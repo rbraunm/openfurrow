@@ -33,6 +33,7 @@ from openfurrow.interop.dataset import Creator, DatasetFacts, Licence
 from openfurrow.osService.deployment import DeploymentError, Role, ServiceState, serviceName
 from openfurrow.retention import RetentionError, summaryOf
 from openfurrow.version import schemaVersion, softwareVersion
+from openfurrow.store.reshape import LevelAddition
 from openfurrow.workspace import (
   AnalysisError,
   DeviationError,
@@ -106,10 +107,15 @@ def _buildParser() -> argparse.ArgumentParser:
   addParser.add_argument("--place", help="the place the trial goes in, a path such as station/fungicides/wheat2025")
   addParser.set_defaults(handler=_commandAdd)
 
-  levelsParser = sub.add_parser("levels", help="show the hierarchy's levels, or set them while the store is empty")
+  levelsParser = sub.add_parser("levels", help="show the hierarchy's levels, set them while the store is empty, or add and take out one while it holds trials")
   levelsParser.add_argument("database")
   levelsParser.add_argument("--set", nargs="*", metavar="CODE[=NAME]",
                             help="the levels, top first; a level not built in needs a name")
+  levelsParser.add_argument("--add", metavar="CODE[=NAME]", help="put a level in while the store holds trials; say above which with --above and what its place is with --place")
+  levelsParser.add_argument("--above", metavar="CODE", help="the level the new one goes above; the last level when left out")
+  levelsParser.add_argument("--place", metavar="CODE=NAME", help="the place at the new level that takes in what is there now")
+  levelsParser.add_argument("--remove", metavar="CODE", help="take a level out; what is in its places goes to the places above, with the roles and settings it had")
+  levelsParser.add_argument("--yes", action="store_true", help="do it; without this, only what --add or --remove would do is printed")
   levelsParser.set_defaults(handler=_commandLevels)
 
   placeParser = sub.add_parser("place", help="add, list or delete places of the hierarchy")
@@ -625,6 +631,20 @@ def _commandLevels(args) -> int:
       code, _, name = entry.partition("=")
       levels.append(HierarchyLevel(levelCode=code, name=name or None))
     workspace.setHierarchyLevels(levels)
+  if args.add is not None or args.remove is not None:
+    if args.add is not None and args.remove is not None:
+      raise StoreError("one change at a time: --add or --remove")
+    if args.add is not None and "=" not in (args.place or ""):
+      raise StoreError("say with --place CODE=NAME what place at the new level takes in what is there now")
+    code, _, name = (args.add or "").partition("=")
+    placeCode, _, placeName = (args.place or "").partition("=")
+    done = workspace.reshapeLevels(args.remove if args.remove is not None else LevelAddition(
+      level=HierarchyLevel(levelCode=code, name=name or None), above=args.above, placeCode=placeCode, placeName=placeName), args.yes)
+    for one in done.places:
+      print(f"{one.before or '-'}\t{one.after or '-'}")
+    for one in done.carriedDown:
+      print(f"carried down: {one}")
+    print(f"{done.trials} trials get another place" + ("" if args.yes else "; nothing has changed yet: say --yes to do it"))
   for level in workspace.hierarchyLevels():
     print(level.levelCode if level.name is None else f"{level.levelCode}\t{level.name}")
   print("trial")

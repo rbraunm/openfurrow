@@ -65,4 +65,5 @@
   </form>
 </section>
 {% endif %}
+{% if mayReshape %}<p><a href="{{ url_for('web.levels', locale=localeArgument) }}">{{ t.text('web.levels.change') }}</a></p>{% endif %}
 {% endblock %}

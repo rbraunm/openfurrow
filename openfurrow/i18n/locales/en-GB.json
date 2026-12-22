@@ -7697,6 +7697,94 @@
       "text": "Hand all of them over",
       "status": "humanApproved"
     },
+    "web.levels.heading": {
+      "text": "Levels of the hierarchy",
+      "status": "humanApproved"
+    },
+    "web.levels.change": {
+      "text": "Add a level or take one out",
+      "status": "humanApproved"
+    },
+    "web.levels.intro": {
+      "text": "Trials live in places, and places in places above them: a small group needs one level, a university several. A level can be added or taken out while trials are there. You see what moves before anything changes; who may do what, and which settings hold, stays as it was.",
+      "status": "humanApproved"
+    },
+    "web.levels.add": {
+      "text": "Add a level",
+      "status": "humanApproved"
+    },
+    "web.levels.name": {
+      "text": "What the level is called, e.g. Department",
+      "status": "humanApproved"
+    },
+    "web.levels.code": {
+      "text": "Its code, e.g. department",
+      "status": "humanApproved"
+    },
+    "web.levels.above": {
+      "text": "It goes above",
+      "status": "humanApproved"
+    },
+    "web.levels.lowest": {
+      "text": "the trials (the lowest level)",
+      "status": "humanApproved"
+    },
+    "web.levels.placeHelp": {
+      "text": "What is there now goes into one place at the new level. Others can be added afterwards.",
+      "status": "humanApproved"
+    },
+    "web.levels.placeName": {
+      "text": "Name of that place, e.g. School of Plant Sciences",
+      "status": "humanApproved"
+    },
+    "web.levels.placeCode": {
+      "text": "Its code, e.g. spls",
+      "status": "humanApproved"
+    },
+    "web.levels.look": {
+      "text": "See what would change",
+      "status": "humanApproved"
+    },
+    "web.levels.remove": {
+      "text": "Take out",
+      "status": "humanApproved"
+    },
+    "web.levels.preview": {
+      "text": "What would change",
+      "status": "humanApproved"
+    },
+    "web.levels.then": {
+      "text": "The levels are then: {levels}",
+      "status": "humanApproved"
+    },
+    "web.levels.before": {
+      "text": "Now",
+      "status": "humanApproved"
+    },
+    "web.levels.after": {
+      "text": "Then",
+      "status": "humanApproved"
+    },
+    "web.levels.isNew": {
+      "text": "new",
+      "status": "humanApproved"
+    },
+    "web.levels.goes": {
+      "text": "goes",
+      "status": "humanApproved"
+    },
+    "web.levels.trials": {
+      "text": "Trials that get another place: {count}",
+      "status": "humanApproved"
+    },
+    "web.levels.carriedDown": {
+      "text": "Roles and settings of the places that go hold on, given to what was in them:",
+      "status": "humanApproved"
+    },
+    "web.levels.confirm": {
+      "text": "Change it",
+      "status": "humanApproved"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "humanApproved"

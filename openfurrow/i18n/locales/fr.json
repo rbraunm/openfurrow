@@ -7697,6 +7697,94 @@
       "text": "Tous les transmettre",
       "status": "machineDraft"
     },
+    "web.levels.heading": {
+      "text": "Niveaux de la hiérarchie",
+      "status": "machineDraft"
+    },
+    "web.levels.change": {
+      "text": "Ajouter ou retirer un niveau",
+      "status": "machineDraft"
+    },
+    "web.levels.intro": {
+      "text": "Les essais sont dans des lieux, et les lieux dans d'autres : un petit groupe a besoin d'un niveau, une université de plusieurs. Un niveau peut être ajouté ou retiré alors que des essais sont là. Vous voyez ce qui se déplace avant tout changement ; qui peut faire quoi et quels réglages valent reste inchangé.",
+      "status": "machineDraft"
+    },
+    "web.levels.add": {
+      "text": "Ajouter un niveau",
+      "status": "machineDraft"
+    },
+    "web.levels.name": {
+      "text": "Nom du niveau, p. ex. Département",
+      "status": "machineDraft"
+    },
+    "web.levels.code": {
+      "text": "Son code, p. ex. department",
+      "status": "machineDraft"
+    },
+    "web.levels.above": {
+      "text": "Il va au-dessus de",
+      "status": "machineDraft"
+    },
+    "web.levels.lowest": {
+      "text": "les essais (le niveau le plus bas)",
+      "status": "machineDraft"
+    },
+    "web.levels.placeHelp": {
+      "text": "Ce qui est là maintenant va dans un lieu du nouveau niveau. D'autres peuvent être ajoutés ensuite.",
+      "status": "machineDraft"
+    },
+    "web.levels.placeName": {
+      "text": "Nom de ce lieu",
+      "status": "machineDraft"
+    },
+    "web.levels.placeCode": {
+      "text": "Son code",
+      "status": "machineDraft"
+    },
+    "web.levels.look": {
+      "text": "Voir ce qui changerait",
+      "status": "machineDraft"
+    },
+    "web.levels.remove": {
+      "text": "Retirer",
+      "status": "machineDraft"
+    },
+    "web.levels.preview": {
+      "text": "Ce qui changerait",
+      "status": "machineDraft"
+    },
+    "web.levels.then": {
+      "text": "Les niveaux seront : {levels}",
+      "status": "machineDraft"
+    },
+    "web.levels.before": {
+      "text": "Maintenant",
+      "status": "machineDraft"
+    },
+    "web.levels.after": {
+      "text": "Ensuite",
+      "status": "machineDraft"
+    },
+    "web.levels.isNew": {
+      "text": "nouveau",
+      "status": "machineDraft"
+    },
+    "web.levels.goes": {
+      "text": "disparaît",
+      "status": "machineDraft"
+    },
+    "web.levels.trials": {
+      "text": "Essais qui changent de lieu : {count}",
+      "status": "machineDraft"
+    },
+    "web.levels.carriedDown": {
+      "text": "Les rôles et réglages des lieux qui disparaissent restent valables pour ce qu'ils contenaient :",
+      "status": "machineDraft"
+    },
+    "web.levels.confirm": {
+      "text": "Appliquer",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

@@ -136,6 +136,7 @@ from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFo
 from openfurrow.store.attachments import addAttachment as _addAttachment, attachmentContent as _attachmentContent, listAttachments as _listAttachments
 from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
 from openfurrow.store.database import TrialRow, readSnapshot as _readSnapshot
+from openfurrow.store.reshape import LevelAddition, Reshaping, addLevel as _addLevel, removeLevel as _removeLevel
 from openfurrow.store.identity import (
   accountsHolding as _accountsHolding,
   actorForToken as _actorForToken,
@@ -644,6 +645,19 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.manageStructure, "server") as session:
       _replaceLevels(session, levels)
       self._audit(session, "levels.set", "server", {"levels": [level.levelCode for level in levels]})
+
+  def reshapeLevels(self, change: LevelAddition | str, apply: bool = True) -> Reshaping:
+    """Add a level to a hierarchy that holds trials, or take the level of a code out; with `apply` False only what would come of it."""
+    with _sessionScope(self._engine) as session:
+      self._require(session, Permission.manageStructure, "server")
+      done = _removeLevel(session, change) if isinstance(change, str) else _addLevel(session, change)
+      if not apply:
+        session.rollback()
+        return done
+      self._audit(session, "levels.remove" if isinstance(change, str) else "levels.add", "server", {
+        "level": change if isinstance(change, str) else change.level.levelCode, "levels": done.levels, "trials": done.trials, "carriedDown": done.carriedDown,
+        "places": [[one.before, one.after] for one in done.places]})
+      return done
 
   def addPlace(self, parent: str | None, code: str, name: str) -> Place:
     """A new place inside `parent` (None for the first level)."""

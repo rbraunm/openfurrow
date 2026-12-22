@@ -37,6 +37,7 @@ from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
+from openfurrow.service.levelPages import registerLevelPages
 from openfurrow.service.openapi import openAPIOf, prefix
 from openfurrow.service.phonePages import registerPhonePages
 from openfurrow.service.qualityPages import registerQualityPages
@@ -502,6 +503,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerInvitationPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _withSession)
   registerCollectPages(blueprint, workspace, _translator, _localeContext)
+  registerLevelPages(blueprint, workspace, _translator, _localeContext, _localized, _levelName)
   registerResponsibilityPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerPhonePages(blueprint, workspace, _translator, _localeContext, _localized)
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
@@ -587,6 +589,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
                     and Permission.manageStructure in workspace.permissionsAt(f"place:{place.path}")},
       "problem": problem,
       "typed": typed,
+      "mayReshape": Permission.manageStructure in workspace.permissionsAt("server"),
     }
     status = 400 if problem else 200
     return Response(render_template("places.html", **context, **_localeContext(translator)), status=status)

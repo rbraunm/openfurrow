@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.levels.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% set here = url_for('web.levels', locale=localeArgument) %}
+{% set arrow = ('&larr;' if direction == 'rtl' else '&rarr;') | safe %}
+<p class="back"><a href="{{ url_for('web.places', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.places.heading') }}</a></p>
+<div class="page-head"><h1>{{ t.text('web.levels.heading') }}</h1></div>
+<p class="intro">{{ t.text('web.levels.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+
+{% if change %}
+<section aria-labelledby="preview">
+  <h2 id="preview">{{ t.text('web.levels.preview') }}</h2>
+  <p>{{ t.text('web.levels.then', levels=change.levels | join(' / ')) }}</p>
+  {% if change.places %}
+  <div class="table-scroll"><table class="trials">
+    <thead><tr><th scope="col">{{ t.text('web.levels.before') }}</th><th scope="col">{{ t.text('web.levels.after') }}</th></tr></thead>
+    <tbody>{% for one in change.places %}<tr><td class="code" dir="ltr">{{ one.before or t.text('web.levels.isNew') }}</td><td class="code" dir="ltr">{{ one.after or t.text('web.levels.goes') }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  <p>{{ t.text('web.levels.trials', count=t.integer(change.trials)) }}</p>
+  {% if change.carriedDown %}
+  <p>{{ t.text('web.levels.carriedDown') }}</p>
+  <ul dir="ltr">{% for one in change.carriedDown %}<li class="code">{{ one }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="post" action="{{ here }}" class="manage-actions">
+    <input type="hidden" name="confirm" value="yes">
+    {% for field, value in typed.items() %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endfor %}
+    <button class="button" type="submit">{{ t.text('web.levels.confirm') }}</button>
+    <a class="cancel" href="{{ here }}">{{ t.text('web.delete.cancel') }}</a>
+  </form>
+</section>
+{% else %}
+{% if levels %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr><th scope="col">{{ t.text('web.places.column.level') }}</th><th scope="col">{{ t.text('web.places.add.code') }}</th><th scope="col" class="num">{{ t.text('web.places.heading') }}</th><th scope="col"><span class="visually-hidden">{{ t.text('web.levels.remove') }}</span></th></tr></thead>
+  <tbody>
+    {% for level in levels %}
+    <tr><td dir="auto">{{ level.name }}</td><td class="code">{{ level.code }}</td><td class="num">{{ t.integer(level.places) }}</td>
+      <td class="row-action"><form method="post" action="{{ here }}"><button class="button button-quiet" type="submit" name="remove" value="{{ level.code }}" aria-label="{{ t.text('web.levels.remove') }} {{ level.name }}">{{ t.text('web.levels.remove') }}</button></form></td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+<section aria-labelledby="add">
+  <h2 id="add">{{ t.text('web.levels.add') }}</h2>
+  <form class="import-form" method="post" action="{{ here }}">
+    <div class="field-row"><label class="field-label" for="levelName">{{ t.text('web.levels.name') }}</label><input type="text" id="levelName" name="levelName" dir="auto" value="{{ typed.levelName }}"></div>
+    <div class="field-row"><label class="field-label" for="levelCode">{{ t.text('web.levels.code') }}</label><input type="text" id="levelCode" name="levelCode" dir="ltr" value="{{ typed.levelCode }}" required></div>
+    <div class="field-row"><label class="field-label" for="above">{{ t.text('web.levels.above') }}</label>
+      <select id="above" name="above">{% for level in levels %}<option value="{{ level.code }}"{% if level.code == typed.above %} selected{% endif %}>{{ level.name }}</option>{% endfor %}<option value=""{% if typed.levelCode and not typed.above %} selected{% endif %}>{{ t.text('web.levels.lowest') }}</option></select></div>
+    <p class="help">{{ t.text('web.levels.placeHelp') }}</p>
+    <div class="field-row"><label class="field-label" for="placeName">{{ t.text('web.levels.placeName') }}</label><input type="text" id="placeName" name="placeName" dir="auto" value="{{ typed.placeName }}" required></div>
+    <div class="field-row"><label class="field-label" for="placeCode">{{ t.text('web.levels.placeCode') }}</label><input type="text" id="placeCode" name="placeCode" dir="ltr" value="{{ typed.placeCode }}" required></div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.levels.look') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

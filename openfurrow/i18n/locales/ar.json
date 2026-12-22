@@ -7697,6 +7697,94 @@
       "text": "تسليمها كلها",
       "status": "machineDraft"
     },
+    "web.levels.heading": {
+      "text": "مستويات التسلسل",
+      "status": "machineDraft"
+    },
+    "web.levels.change": {
+      "text": "إضافة مستوى أو إزالته",
+      "status": "machineDraft"
+    },
+    "web.levels.intro": {
+      "text": "توجد التجارب في أماكن، والأماكن داخل أماكن أعلى: تحتاج المجموعة الصغيرة إلى مستوى واحد والجامعة إلى عدة مستويات. يمكن إضافة مستوى أو إزالته والتجارب موجودة. ترى ما سيتحرك قبل أي تغيير؛ ويبقى من يحق له ماذا والإعدادات السارية كما هي.",
+      "status": "machineDraft"
+    },
+    "web.levels.add": {
+      "text": "إضافة مستوى",
+      "status": "machineDraft"
+    },
+    "web.levels.name": {
+      "text": "اسم المستوى، مثل القسم",
+      "status": "machineDraft"
+    },
+    "web.levels.code": {
+      "text": "رمزه، مثل ⁦department⁩",
+      "status": "machineDraft"
+    },
+    "web.levels.above": {
+      "text": "يوضع فوق",
+      "status": "machineDraft"
+    },
+    "web.levels.lowest": {
+      "text": "التجارب (أدنى مستوى)",
+      "status": "machineDraft"
+    },
+    "web.levels.placeHelp": {
+      "text": "ما هو موجود الآن ينتقل إلى مكان واحد في المستوى الجديد. ويمكن إضافة غيره بعد ذلك.",
+      "status": "machineDraft"
+    },
+    "web.levels.placeName": {
+      "text": "اسم ذلك المكان",
+      "status": "machineDraft"
+    },
+    "web.levels.placeCode": {
+      "text": "رمزه",
+      "status": "machineDraft"
+    },
+    "web.levels.look": {
+      "text": "عرض ما سيتغير",
+      "status": "machineDraft"
+    },
+    "web.levels.remove": {
+      "text": "إزالة",
+      "status": "machineDraft"
+    },
+    "web.levels.preview": {
+      "text": "ما الذي سيتغير",
+      "status": "machineDraft"
+    },
+    "web.levels.then": {
+      "text": "ستكون المستويات: {levels}",
+      "status": "machineDraft"
+    },
+    "web.levels.before": {
+      "text": "الآن",
+      "status": "machineDraft"
+    },
+    "web.levels.after": {
+      "text": "بعد ذلك",
+      "status": "machineDraft"
+    },
+    "web.levels.isNew": {
+      "text": "جديد",
+      "status": "machineDraft"
+    },
+    "web.levels.goes": {
+      "text": "يزول",
+      "status": "machineDraft"
+    },
+    "web.levels.trials": {
+      "text": "التجارب التي يتغير مكانها: {count}",
+      "status": "machineDraft"
+    },
+    "web.levels.carriedDown": {
+      "text": "تبقى أدوار الأماكن الزائلة وإعداداتها سارية على ما كان فيها:",
+      "status": "machineDraft"
+    },
+    "web.levels.confirm": {
+      "text": "تنفيذ",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"
