@@ -22,7 +22,9 @@ from openfurrow.analysis import (
   analyzeTreatments,
   analyzeHalves,
   BlockEffects,
+  CorrelationTables,
   RankTests,
+  analyzeCorrelations,
   analyzeOverTime,
   analyzeRandomBlocks,
   analyzeRanks,
@@ -184,6 +186,8 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   for ratingCode in seriesOf(package, document.observations):
     results[f"{ratingCode} over time"] = {
       "analysis": _attempt(lambda: analyzeOverTime(ratingCode, *held, missing, deviations)), "area under the curve": _attempt(lambda: area(ratingCode))}
+  if CorrelationTables(settings.get("analysis.correlations", CorrelationTables.none)) is CorrelationTables.numericRatings:
+    results["correlations"] = _plain(analyzeCorrelations(*held, deviations))
   return results
 
 

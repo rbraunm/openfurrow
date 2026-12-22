@@ -2469,6 +2469,42 @@
       "text": "no definida, porque todos los bloques ordenan los tratamientos igual; {probability} contando los ordenamientos",
       "status": "machineDraft"
     },
+    "report.correlations.heading": {
+      "text": "Relación entre las evaluaciones",
+      "status": "machineDraft"
+    },
+    "report.correlations.note": {
+      "text": "Correlación de Pearson: 1 cuando una evaluación sube con la otra, -1 cuando baja al subir la otra, 0 cuando ninguna dice nada de la otra. Cada evaluación está en la escala en la que se analizó, y solo cuentan las parcelas con valor de ambas. Entre parcelas todo está mezclado: tratamientos, bloques y azar. Entre medias de tratamientos dice si los que cambian mucho una cambian mucho la otra. La última es entre parcelas iguales en tratamiento y lugar, así que es la que no se debe a los tratamientos. Ninguna correlación dice cuál es la causa.",
+      "status": "machineDraft"
+    },
+    "report.correlations.first": {
+      "text": "Evaluación",
+      "status": "machineDraft"
+    },
+    "report.correlations.second": {
+      "text": "con",
+      "status": "machineDraft"
+    },
+    "report.correlations.overPlots": {
+      "text": "Entre parcelas",
+      "status": "machineDraft"
+    },
+    "report.correlations.overMeans": {
+      "text": "Entre medias de tratamientos",
+      "status": "machineDraft"
+    },
+    "report.correlations.residual": {
+      "text": "Aparte de tratamientos y bloques",
+      "status": "machineDraft"
+    },
+    "report.correlations.many": {
+      "text": "Son {count} pruebas. Aunque nada estuviera relacionado, cerca de {expected} de ellas quedarían por debajo de {alpha}, así que una sola P baja es un indicio y no un resultado.",
+      "status": "machineDraft"
+    },
+    "report.correlations.leftOut": {
+      "text": "{name} no está en ningún par: {reason}",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -3935,6 +3971,10 @@
     },
     "web.administration.setting.analysis.rankTests": {
       "text": "Qué evaluaciones se comparan por rangos, con la prueba de Friedman en bloques completos y la de Kruskal y Wallis en un ensayo completamente aleatorizado. ordinal: las de una escala ordenada de palabras, que no tienen otra prueba. everyRating: también las numéricas, junto a su análisis de varianza.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.correlations": {
+      "text": "Si el informe tiene las correlaciones entre las evaluaciones numéricas. none: no las tiene. numericRatings: cada dos de ellas, entre parcelas, entre medias de tratamientos, y aparte de tratamientos y bloques.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

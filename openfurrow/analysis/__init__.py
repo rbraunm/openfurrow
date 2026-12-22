@@ -31,6 +31,7 @@ from openfurrow.analysis.alphaLattice import analyzeAlphaLattice
 from openfurrow.analysis.augmentedBlocks import analyzeAugmentedBlocks
 from openfurrow.analysis.latinSquare import analyzeLatinSquare
 from openfurrow.analysis.contrasts import ContrastResult, estimateContrasts
+from openfurrow.analysis.correlations import CorrelationResult, CorrelationTables, analyzeCorrelations
 from openfurrow.analysis.crd import analyzeCrd
 from openfurrow.analysis.dunnett import (
   CheckComparison,
@@ -126,6 +127,9 @@ __all__ = [
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",
+  "CorrelationResult",
+  "CorrelationTables",
+  "analyzeCorrelations",
   "RankResult",
   "RankTests",
   "analyzeRanks",

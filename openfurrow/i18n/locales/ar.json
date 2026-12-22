@@ -2469,6 +2469,42 @@
       "text": "غير معرّف، لأن كل القطاعات ترتب المعاملات الترتيب نفسه؛ {probability} بعدّ الترتيبات",
       "status": "machineDraft"
     },
+    "report.correlations.heading": {
+      "text": "العلاقة بين التقييمات",
+      "status": "machineDraft"
+    },
+    "report.correlations.note": {
+      "text": "ارتباط بيرسون: 1 حين يرتفع تقييم مع الآخر، و-1 حين ينخفض أحدهما بارتفاع الآخر، و0 حين لا يدل أحدهما على الآخر. كل تقييم على المقياس الذي حُلّل عليه، ولا تُحسب إلا القطع التي لها قيمة في التقييمين. بين القطع يختلط كل شيء: المعاملات والقطاعات والصدفة. وبين متوسطات المعاملات يبيّن هل المعاملات التي تغيّر أحدهما كثيرًا تغيّر الآخر كثيرًا. والأخير بين قطع متماثلة في المعاملة والمكان، فهو الذي لا تصنعه المعاملات. ولا يبيّن أي ارتباط أيهما السبب.",
+      "status": "machineDraft"
+    },
+    "report.correlations.first": {
+      "text": "التقييم",
+      "status": "machineDraft"
+    },
+    "report.correlations.second": {
+      "text": "مع",
+      "status": "machineDraft"
+    },
+    "report.correlations.overPlots": {
+      "text": "بين القطع",
+      "status": "machineDraft"
+    },
+    "report.correlations.overMeans": {
+      "text": "بين متوسطات المعاملات",
+      "status": "machineDraft"
+    },
+    "report.correlations.residual": {
+      "text": "بمعزل عن المعاملات والقطاعات",
+      "status": "machineDraft"
+    },
+    "report.correlations.many": {
+      "text": "هذه {count} اختبارات. وحتى لو لم يرتبط شيء بشيء، فإن نحو {expected} منها تقع دون {alpha}، فقيمة P منخفضة واحدة إشارة وليست نتيجة.",
+      "status": "machineDraft"
+    },
+    "report.correlations.leftOut": {
+      "text": "{name} ليس في أي زوج: {reason}",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -3935,6 +3971,10 @@
     },
     "web.administration.setting.analysis.rankTests": {
       "text": "أي التقديرات تُقارن بالرتب، باختبار فريدمان في القطاعات الكاملة وكروسكال وواليس في التجربة العشوائية الكاملة. ⁦ordinal⁩: التقديرات على سلم مرتب من الكلمات، ولا اختبار آخر لها. ⁦everyRating⁩: التقديرات العددية أيضا إلى جانب تحليل تباينها.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.correlations": {
+      "text": "هل يتضمن التقرير الارتباطات بين التقييمات الرقمية. none: لا يتضمنها. numericRatings: كل تقييمين منها، بين القطع، وبين متوسطات المعاملات، وبمعزل عن المعاملات والقطاعات.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

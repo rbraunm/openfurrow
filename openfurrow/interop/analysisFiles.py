@@ -9,11 +9,13 @@ import json
 import re
 import zipfile
 from dataclasses import dataclass
+from itertools import combinations
 from typing import Any
 
 from openfurrow.analysis import AnalysisError, MeanComparison, checkPairs
 from openfurrow.analysis.anova import exclusionsFor, withoutExcluded
 from openfurrow.analysis.checks import plotEfficacies
+from openfurrow.analysis.correlations import CorrelationTables
 from openfurrow.analysis.meanSeparation import multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
@@ -249,6 +251,7 @@ class _Scripts:
     self.randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
     self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
                      if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
+    self.correlated = list(combinations(self.analysed, 2)) if settings.get("analysis.correlations") == CorrelationTables.numericRatings else []
     ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
     self.ranked = [column for column in table.columns if column.holds == "value" and ranked.analysed(column.rating.dataType)] if (
       package.design.designType in (DesignType.rcbd, DesignType.crd)) else []
@@ -349,6 +352,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     if control is not None:
       lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
   lines += [line for column in shared.ranked for line in _ranksInR(shared, column)]
+  lines += _correlationsInR(table, shared) if shared.correlated else []
   if shared.package.contrasts:
     lines += ["", "# Planned contrasts of a split or strip plot compare over several errors; the report has them."] if table.strata else [
       "", "print(contrasts)", 'write.csv(contrasts, "r-contrasts.csv", row.names = FALSE)']
@@ -364,6 +368,22 @@ def _ranksInR(shared: _Scripts, column: Column) -> list[str]:
           "d <- droplevels(subset(d, !(block %in% block[is.na(y)])))" if shared.blocked else "d <- subset(d, !is.na(y))",
           "found <- " + ("friedman.test(y ~ treatment | block, data = d)" if shared.blocked else "kruskal.test(y ~ treatment, data = d)"), "print(found)", "print(tapply(d$y, d$treatment, median))",
           f'record("{column.name}", "ranks", "chi-square", found$parameter, NA, found$statistic, found$p.value)']
+
+
+def _correlationsInR(table: PlotTable, shared: _Scripts) -> list[str]:
+  """Every two numeric assessments: over plots, over treatment means, and of the residuals of treatments and blocks."""
+  main, sub = shared.factors if table.strata else ("", "")
+  place = ("block + position + " if table.square else "block:incompleteblock + " if table.lattice else f"block:{main} + " + (f"block:{sub} + " if table.strips else "") if table.strata
+           else "block + " if shared.blocked else "")
+  lines = ["", "# How the assessments go together: over plots, over treatment means, and beside treatments and blocks.", "correlate <- function(first, second, d) {", "  d <- droplevels(subset(d, !is.na(y) & !is.na(z)))",
+           '  told <- function(source, r, df) record(paste(first, second), "correlation", source, df, NA, r, 2 * pt(-abs(r) * sqrt(df / (1 - r^2)), df))',
+           '  told("plots", cor(d$y, d$z), nrow(d) - 2)', "  means <- aggregate(cbind(y, z) ~ treatment, data = d, FUN = mean)", '  told("means", cor(means$y, means$z), nrow(means) - 2)',
+           f"  one <- lm(y ~ {place}treatment, data = d)", f"  other <- lm(z ~ {place}treatment, data = d)", '  told("residual", cor(resid(one), resid(other)), df.residual(one) - 1)', "}"]
+  for (first, rating, _), (second, another, _) in shared.correlated:
+    leaves = shared.leavesOutUntreated(first) or shared.leavesOutUntreated(second)
+    lines += [f"d <- subset(plots, treatment != {_r(shared.untreated)})" if leaves else "d <- plots",
+              f"d$y <- with(d, {_transformed(first.name, rating, False)})", f"d$z <- with(d, {_transformed(second.name, another, False)})", f'correlate("{first.name}", "{second.name}", d)']
+  return lines
 
 
 def _mixedInR(table: PlotTable, shared: _Scripts, column: Column) -> list[str]:
@@ -448,6 +468,12 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
       ["/* Friedman's test is the row Row Mean Scores Differ; it takes the blocks as they are, so leave out those with a plot missing. */", f"proc freq data={data};", *where,
        f"  tables block*treatment*{given} / cmh2 scores=rank noprint;", "run;"] if shared.blocked else
       [f"proc npar1way data={data} wilcoxon;", *where, "  class treatment;", f"  var {given};", "run;"])
+  if shared.correlated:
+    names = " ".join(transformed.get(column.name, column.name) for column, _, _ in shared.analysed)
+    lines += ["", 'title "How the assessments go together, over plots";', "proc corr data=plots;", f"  var {names};", "run;"]
+    if not table.strata:
+      lines += ['title "The same beside treatments and blocks, over the plots that have every assessment: Partial Correlation Coefficients from the Error SSCP Matrix";', "proc glm data=plots order=data;",
+                f"  class {classes}treatment;", f"  model {names} = {block}treatment / nouni;", "  manova / printe;", "run; quit;"]
   return "\n".join(lines + ["", "title;", ""])
 
 

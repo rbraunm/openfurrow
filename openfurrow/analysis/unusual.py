@@ -9,13 +9,14 @@ import numpy
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.anova import exclusionsFor, numericRating, onAnalysedScale, withoutExcluded
+from openfurrow.analysis.designModel import designDirections
 from openfurrow.analysis.distributions import tDistributionSurvival
 from openfurrow.analysis.subsamples import plotValues
 from openfurrow.analysis.transforms import backTransformMean
 from openfurrow.schema.deviation import Deviation
-from openfurrow.schema.layout import PlotAssignment, TrialLayout
+from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
-from openfurrow.schema.trialPackage import DesignType, TrialPackage
+from openfurrow.schema.trialPackage import TrialPackage
 
 
 class UnusualValue(BaseModel):
@@ -29,22 +30,6 @@ class UnusualValue(BaseModel):
   expected: float
   studentizedResidual: float
   probability: float
-
-
-def _classes(plot: PlotAssignment, design: DesignType) -> list[tuple]:
-  """What the plot shares with others: its treatment, and whatever the design sets apart in the field."""
-  shared: list[tuple] = [("treatment", plot.treatmentCode)]
-  if design is DesignType.latinSquare:
-    shared += [("row", plot.block), ("column", plot.positionInBlock)]
-  elif design is DesignType.splitPlot:
-    shared.append(("mainPlot", plot.block, plot.mainPlot))
-  elif design is DesignType.stripPlot:
-    shared += [("along", plot.block, plot.mainPlot), ("across", plot.block, plot.column)]
-  elif design is DesignType.alphaLattice:
-    shared.append(("incompleteBlock", plot.block, plot.incompleteBlock))
-  elif design is not DesignType.crd:
-    shared.append(("block", plot.block))
-  return shared
 
 
 def unusualValues(
@@ -63,13 +48,7 @@ def unusualValues(
     return []
   raw = [float(recorded[plot.plotNumber]) for plot in plots]
   values = numpy.array(onAnalysedScale(assessmentCode, rating, raw))
-  classes = [_classes(plot, package.design.designType) for plot in plots]
-  places = {one: index for index, one in enumerate(dict.fromkeys(one for own in classes for one in own))}
-  model = numpy.zeros((len(plots), len(places)))
-  for row, own in enumerate(classes):
-    model[row, [places[one] for one in own]] = 1.0
-  directions, sizes, _ = numpy.linalg.svd(model, full_matrices=False)
-  directions = directions[:, sizes > 1e-9 * sizes[0]]
+  directions = designDirections(plots, package.design.designType)
   freedom = len(plots) - directions.shape[1] - 1
   if freedom < 1:
     return []

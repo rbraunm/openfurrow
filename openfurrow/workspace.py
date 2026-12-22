@@ -43,11 +43,14 @@ from openfurrow.analysis import (
   analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   BlockEffects,
+  CorrelationResult,
+  CorrelationTables,
   RankResult,
   RankTests,
   ContrastResult,
   RandomBlocksResult,
   analyzeRandomBlocks as _analyzeRandomBlocks,
+  analyzeCorrelations as _analyzeCorrelations,
   analyzeRanks as _analyzeRanks,
   estimateContrasts as _estimateContrasts,
   separateMeans as _separateMeans,
@@ -418,6 +421,7 @@ class AnalysisSettings:
   missingPlots: MissingPlotPolicy
   blocks: BlockEffects
   rankTests: RankTests
+  correlations: CorrelationTables
   sections: str
   letterhead: str | None
   effective: list[EffectiveSetting]
@@ -829,7 +833,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], sections=values["report.sections"], letterhead=values["report.letterhead"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], sections=values["report.sections"], letterhead=values["report.letterhead"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1812,6 +1816,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     trial = self._analysed(trialCode)
     return _analyzeRanks(assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
 
+  def analyzeCorrelations(self, trialCode: str) -> CorrelationResult:
+    """How every two numeric assessments of a trial go together."""
+    trial = self._analysed(trialCode)
+    return _analyzeCorrelations(trial.package, trial.layout, trial.observations, trial.deviations)
+
   def analyzeOverTime(self, trialCode: str, ratingCode: str) -> OverTimeResult:
     """A rating taken several times, analysed over time by the trial's settings."""
     trial = self._analysed(trialCode)
@@ -1830,7 +1839,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
-      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "deviations": trial.deviations,
+      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead,
     }

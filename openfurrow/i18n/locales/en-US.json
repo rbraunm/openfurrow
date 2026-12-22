@@ -3885,6 +3885,10 @@
       "text": "Which ratings are compared by ranks, with Friedman's test in complete blocks and Kruskal and Wallis's in a completely randomized trial. ordinal: ratings on an ordered scale of words, which have no other test. everyRating: numeric ratings too, beside their analysis of variance.",
       "status": "source"
     },
+    "web.administration.setting.analysis.correlations": {
+      "text": "Whether the report has the correlations between the numeric assessments. none: it does not. numericRatings: every two of them, over plots, over treatment means, and beside treatments and blocks.",
+      "status": "source"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "source"
@@ -6595,6 +6599,42 @@
     },
     "report.ranks.alike": {
       "text": "not defined, as every block ranks the treatments alike; {probability} by counting the orders",
+      "status": "source"
+    },
+    "report.correlations.heading": {
+      "text": "How the assessments go together",
+      "status": "source"
+    },
+    "report.correlations.note": {
+      "text": "Pearson's correlation: 1 where one assessment rises with the other, -1 where it falls as the other rises, 0 where neither tells anything of the other. Each assessment is on the scale it was analyzed on, and only plots with a value of both count. Over plots everything is mixed: treatments, blocks and chance. Over treatment means it tells whether treatments that do much to one do much to the other. The last is among plots alike in treatment and place, so it is the one that the treatments do not make. No correlation tells which causes which.",
+      "status": "source"
+    },
+    "report.correlations.first": {
+      "text": "Assessment",
+      "status": "source"
+    },
+    "report.correlations.second": {
+      "text": "with",
+      "status": "source"
+    },
+    "report.correlations.overPlots": {
+      "text": "Over plots",
+      "status": "source"
+    },
+    "report.correlations.overMeans": {
+      "text": "Over treatment means",
+      "status": "source"
+    },
+    "report.correlations.residual": {
+      "text": "Beside treatments and blocks",
+      "status": "source"
+    },
+    "report.correlations.many": {
+      "text": "These are {count} tests. Where nothing goes together at all, about {expected} of them still come out below {alpha}, so a single low P is a hint and not a finding.",
+      "status": "source"
+    },
+    "report.correlations.leftOut": {
+      "text": "{name} is in no pair: {reason}",
       "status": "source"
     },
     "web.deviations.heading": {

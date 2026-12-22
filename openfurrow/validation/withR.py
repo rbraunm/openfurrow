@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from openfurrow.analysis import AnalysisError, RankTests, analyzeFactorial, analyzeRanks, analyzeSplitPlot, analyzeTreatments
+from openfurrow.analysis import AnalysisError, CorrelationTables, RankTests, analyzeCorrelations, analyzeFactorial, analyzeRanks, analyzeSplitPlot, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.interop.analysisFiles import PlotTable, analysisFiles
 from openfurrow.schema import TrialDocument, TrialLayout
@@ -103,4 +103,12 @@ def compareWithR(document: TrialDocument, settings: dict[str, Any], rscript: str
       for row in analyzeFactorial(code, *held, *policy).table:
         if row.factors:
           compare(code, ("factorial", ":".join(table.factorNames[factor] for factor in row.factors)), row)
+  if settings.get("analysis.correlations") == CorrelationTables.numericRatings:
+    for pair in analyzeCorrelations(*held, document.deviations).pairs:
+      for source, own in (("plots", pair.overPlots), ("means", pair.overMeans), ("residual", pair.residual)):
+        if own.coefficient is None:
+          continue
+        other = told[(f"{table.valueNames[pair.firstCode]} {table.valueNames[pair.secondCode]}", "correlation", source)]
+        found.extend(RComparison(f"{pair.firstCode} {pair.secondCode}", f"correlation {source}", figure, float(one), float(other[column])) for figure, one, column in (
+          ("degrees of freedom", own.degreesOfFreedom, "df"), ("correlation", own.coefficient, "f"), ("P", own.pValue, "p")))
   return found

@@ -2469,6 +2469,42 @@
       "text": "non défini, car tous les blocs classent les traitements de la même façon ; {probability} en comptant les ordres",
       "status": "machineDraft"
     },
+    "report.correlations.heading": {
+      "text": "Relations entre les évaluations",
+      "status": "machineDraft"
+    },
+    "report.correlations.note": {
+      "text": "Corrélation de Pearson : 1 quand une évaluation monte avec l’autre, -1 quand elle baisse alors que l’autre monte, 0 quand aucune ne dit rien de l’autre. Chaque évaluation est sur l’échelle de son analyse, et seules comptent les parcelles qui ont une valeur des deux. Entre parcelles, tout est mêlé : traitements, blocs et hasard. Entre moyennes de traitements, elle dit si les traitements qui changent beaucoup l’une changent beaucoup l’autre. La dernière est entre parcelles de même traitement et de même place : c’est celle qui n’est pas due aux traitements. Aucune corrélation ne dit laquelle est la cause.",
+      "status": "machineDraft"
+    },
+    "report.correlations.first": {
+      "text": "Évaluation",
+      "status": "machineDraft"
+    },
+    "report.correlations.second": {
+      "text": "avec",
+      "status": "machineDraft"
+    },
+    "report.correlations.overPlots": {
+      "text": "Entre parcelles",
+      "status": "machineDraft"
+    },
+    "report.correlations.overMeans": {
+      "text": "Entre moyennes de traitements",
+      "status": "machineDraft"
+    },
+    "report.correlations.residual": {
+      "text": "Hors traitements et blocs",
+      "status": "machineDraft"
+    },
+    "report.correlations.many": {
+      "text": "Cela fait {count} tests. Même si rien n’était lié, environ {expected} d’entre eux passeraient sous {alpha} : une seule P basse est un indice, pas un résultat.",
+      "status": "machineDraft"
+    },
+    "report.correlations.leftOut": {
+      "text": "{name} n’est dans aucune paire : {reason}",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -3935,6 +3971,10 @@
     },
     "web.administration.setting.analysis.rankTests": {
       "text": "Quelles notations sont comparées par les rangs, avec le test de Friedman en blocs complets et celui de Kruskal et Wallis dans un essai complètement randomisé. ordinal : celles sur une échelle ordonnée de mots, qui n’ont pas d’autre test. everyRating : aussi les notations numériques, à côté de leur analyse de variance.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.correlations": {
+      "text": "Si le rapport donne les corrélations entre les évaluations numériques. none : il ne les donne pas. numericRatings : pour chaque paire, entre parcelles, entre moyennes de traitements, et hors traitements et blocs.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

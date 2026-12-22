@@ -29,7 +29,9 @@ from openfurrow.analysis import (
   compareWithControl,
   separateFactorMeans,
   BlockEffects,
+  CorrelationTables,
   RankTests,
+  analyzeCorrelations,
   analyzeOverTime,
   analyzeRandomBlocks,
   analyzeRanks,
@@ -164,6 +166,7 @@ def buildReport(
   letterhead: str | None = None,
   blocks: BlockEffects = BlockEffects.fixed,
   rankTests: RankTests = RankTests.ordinal,
+  correlations: CorrelationTables = CorrelationTables.none,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -187,6 +190,8 @@ def buildReport(
       lines += section
       if result is not None and result.missingCells:
         withMissingPlots.append(result)
+    if correlations is CorrelationTables.numericRatings:
+      lines += _correlationLines(package, layout, observations, deviations, significanceLevel, translator)
     return lines
 
   built = {
@@ -1088,6 +1093,30 @@ def _rankLines(assessmentCode: str, package: TrialPackage, layout, observations,
   alpha = _alphaText(significanceLevel, translator)
   if result.leastDifference is not None:
     lines += [_field(translator, "report.ranks.leastDifference", number(result.leastDifference, 2), alpha=alpha), ""]
+  return lines
+
+
+def _correlationLines(package: TrialPackage, layout, observations, deviations, significanceLevel, translator: Translator) -> list[str]:
+  """Every two numeric assessments, with their correlation over plots, over treatment means, and beside treatments and blocks."""
+  found = analyzeCorrelations(package, layout, observations, deviations)
+  if not found.pairs and not found.leftOut:
+    return []
+  names = {assessment.assessmentCode: f"{package.ratingFor(assessment.assessmentCode).name} ({assessment.assessmentCode})" for assessment in package.assessments}
+
+  def shown(one) -> str:
+    coefficient = translator.text("report.value.absent") if one.coefficient is None else translator.number(one.coefficient, decimals=3)
+    return f"| {coefficient} | {_probabilityCell(one.pValue, translator)} "
+
+  text = lambda key, **values: translator.text(f"report.correlations.{key}", **values)
+  lines, probability = [f"## {text('heading')}", ""], translator.text("report.anova.column.probability")
+  if found.pairs:
+    lines += [text("note"), "", f"| {text('first')} | {text('second')} | {translator.text('report.means.column.plots')} | {text('overPlots')} | {probability} | {text('overMeans')} | {probability} | {text('residual')} | {probability} |",
+              "|---|---|" + "---:|" * 7, *(f"| {cellText(names[one.firstCode])} | {cellText(names[one.secondCode])} | {translator.integer(one.plotCount)} {shown(one.overPlots)}{shown(one.overMeans)}{shown(one.residual)}|"
+                                           for one in found.pairs), ""]
+    tests = sum(part.pValue is not None for one in found.pairs for part in (one.overPlots, one.overMeans, one.residual))
+    if tests >= 20:
+      lines += [text("many", count=translator.integer(tests), expected=translator.integer(max(1, round(tests * significanceLevel))), alpha=_alphaText(significanceLevel, translator)), ""]
+  lines += [line for code, reason in found.leftOut.items() for line in (text("leftOut", name=names[code], reason=reason), "")]
   return lines
 
 
