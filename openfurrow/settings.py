@@ -124,6 +124,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition("audit.addressDays", TypeAdapter(Annotated[int, Field(ge=1, le=3650)]), 90, serverOnly),
     SettingDefinition("audit.reads", TypeAdapter(bool), False, everyScope),
     SettingDefinition("editing.changeReason", TypeAdapter(ChangeReason), ChangeReason.optional, everyScope),
+    SettingDefinition("records.underGLP", TypeAdapter(bool), False, everyScope),
     *(_retention(area) for area in StorageArea),
     *(_editing(area) for area in EditArea),
   )

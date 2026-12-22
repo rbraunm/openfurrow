@@ -6,7 +6,9 @@ import json
 
 import pytest
 
+from analysisDocuments import codes, documentOf
 from openfurrow import ConfirmationNeeded, EditRefused, Observation, TrialDocument, TrialPackage, Workspace
+from openfurrow.workspace import Actor, ReasonNeeded
 from openfurrow.i18n import loadCatalog
 from openfurrow.identity import RoleAssignment, RoleDefinition
 from openfurrow.identity.model import Permission
@@ -345,3 +347,20 @@ def testEachAreaTakesItsPermissionAndTheRulesAreChangedByWhoeverChangesSettings(
   assert atServer.status_code == 403
   [event] = [event for event in operator.auditEvents() if event.action == "record.edit"]
   assert (event.actorKind, event.actorName, event.surface) == ("account", "keeper", "web")
+
+
+def testUnderGLPAChangeAlwaysSaysWhy(newStore):
+  """40 CFR 160.130(e): a change to a recorded value says why, whatever the server's own setting says."""
+  location = newStore("underGLP")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  code = workspace.addDocument(documentOf({"designType": "rcbd", "replications": 2}, treatments=codes), standardStudy(workspace))
+  changed = [Observation(plotNumber=101, assessmentCode="YIELD", value=7.5)]
+  assert workspace.recordValues(code, "YIELD", changed) == 1, "with no rule a change needs no reason"
+  workspace.setSetting(f"trial:{code}", "records.underGLP", True)
+  with pytest.raises(ReasonNeeded, match="the trial runs under GLP"):
+    workspace.recordValues(code, "YIELD", [Observation(plotNumber=101, assessmentCode="YIELD", value=8.5)])
+  assert workspace.recordValues(code, "YIELD", [Observation(plotNumber=101, assessmentCode="YIELD", value=8.5)], "weighed again") == 1
+  assert [one.reason for one in workspace.valueHistory(code, "YIELD", 101)][-1] == "weighed again", "the reason is kept with the value's own history"
+  page = createApp(location).test_client().get(f"/trials/{code}").text
+  assert "this trial runs under it" in page and "identity.signInMode to accounts" in page
+  workspace.close()

@@ -26,7 +26,9 @@
     {% endif %}
     {% if signedIn %}<div><dt>{{ t.text('web.handOver.responsible') }}</dt><dd dir="auto">{{ responsible.displayName if responsible else t.text('web.handOver.nobody') }}</dd></div>{% endif %}
     <div><dt>{{ t.text('web.trial.closed') }}</dt><dd>{% if closedOn %}<span dir="ltr">{{ t.date(closedOn) }}</span>{% else %}{{ t.text('web.trial.open') }}{% endif %}</dd></div>
+    {% if underGLP %}<div><dt>{{ t.text('web.trial.underGLP') }}</dt><dd>{{ t.text('web.trial.underGLPYes') }}</dd></div>{% endif %}
   </dl>
+  {% if underGLP and signInOpen %}<div class="warning" role="note">{{ t.text('web.trial.underGLPOpenSignIn') }}</div>{% endif %}
   <p class="hash"><span class="hash-label">{{ t.text('web.trial.contentHash') }}</span> <span class="code hash-value">{{ contentHash }}</span></p>
   {% if observationCount > 0 %}
   <p class="report-link"><a class="button" href="{{ url_for('web.report', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.viewReport') }}</a></p>

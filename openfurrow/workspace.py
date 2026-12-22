@@ -2128,7 +2128,12 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     replacing = any(state(stored.get(key))[0] is not None for key in changed)
     reason = (reason or "").strip() or None
     if replacing and reason is None:
-      rule = next(setting for setting in _effectiveSettings(session, scope) if setting.key == "editing.changeReason")
+      held = {setting.key: setting for setting in _effectiveSettings(session, scope)}
+      underGLP, rule = held["records.underGLP"], held["editing.changeReason"]
+      if underGLP.value:
+        raise ReasonNeeded(
+          f"changing or removing a recorded value of trial '{trialCode}' needs a reason: the trial runs under GLP (setting records.underGLP, {underGLP.source}), "
+          "and 40 CFR 160.130(e) asks the reason of every change")
       if rule.value is ChangeReason.required:
         raise ReasonNeeded(
           f"changing or removing a recorded value of trial '{trialCode}' needs a reason (setting editing.changeReason, {rule.source})")

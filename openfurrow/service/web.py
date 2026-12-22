@@ -186,6 +186,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "mappingText": lambda file: json.dumps(file.mapping, indent=2, sort_keys=True, ensure_ascii=False),
       "closedOn": workspace.closedOn(trialCode), "responsible": workspace.responsibleFor(trialCode),
       "holds": workspace.holdsOn(trialCode),
+      "underGLP": rules["records.underGLP"].value,
+      "signInOpen": {setting.key: setting.value for setting in workspace.effectiveSettings("server")}["identity.signInMode"].value == "open",
       "mayClose": Permission.manageTrials in held,
       "mayManageRetention": Permission.manageRetention in held,
       "retentionRules": [(area, rules[settingKey(area)]) for area in trialBoundAreas],

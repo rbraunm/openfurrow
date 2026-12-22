@@ -6241,6 +6241,18 @@
       "text": "Parcelle {plot}",
       "status": "machineDraft"
     },
+    "web.trial.underGLP": {
+      "text": "Bonnes pratiques de laboratoire",
+      "status": "machineDraft"
+    },
+    "web.trial.underGLPYes": {
+      "text": "cet essai y est soumis",
+      "status": "machineDraft"
+    },
+    "web.trial.underGLPOpenSignIn": {
+      "text": "Cet essai est soumis aux BPL, et quiconque atteint ce serveur peut enregistrer des valeurs sans s’identifier. Les BPL exigent que celui qui saisit une valeur soit identifié au moment de la saisie : un administrateur devrait mettre identity.signInMode sur accounts.",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Code",
       "status": "machineDraft"
@@ -6507,6 +6519,10 @@
     },
     "web.administration.setting.audit.addressDays": {
       "text": "Pendant combien de jours le journal d’audit garde les adresses réseau ; les événements eux-mêmes suivent la règle du journal.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.records.underGLP": {
+      "text": "Si l’essai est soumis aux bonnes pratiques de laboratoire (40 CFR 160). Alors chaque changement d’une valeur enregistrée porte un motif, quoi que dise editing.changeReason, et la page de l’essai l’indique et avertit si quiconque peut enregistrer des valeurs sans s’identifier.",
       "status": "machineDraft"
     },
     "web.administration.access.heading": {

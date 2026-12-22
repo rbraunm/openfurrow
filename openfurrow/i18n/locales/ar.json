@@ -6241,6 +6241,18 @@
       "text": "القطعة {plot}",
       "status": "machineDraft"
     },
+    "web.trial.underGLP": {
+      "text": "ممارسات المختبر الجيدة",
+      "status": "machineDraft"
+    },
+    "web.trial.underGLPYes": {
+      "text": "تخضع لها هذه التجربة",
+      "status": "machineDraft"
+    },
+    "web.trial.underGLPOpenSignIn": {
+      "text": "تخضع هذه التجربة لممارسات المختبر الجيدة، ومع ذلك يستطيع كل من يصل إلى هذا الخادم تسجيل القيم دون تسجيل دخول. وهذه الممارسات تقتضي تحديد من يُدخل القيمة وقت إدخالها، فينبغي لمسؤول أن يضبط identity.signInMode على accounts.",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "الرمز",
       "status": "machineDraft"
@@ -6507,6 +6519,10 @@
     },
     "web.administration.setting.audit.addressDays": {
       "text": "كم يومًا يحفظ سجل التدقيق عناوين الشبكة؛ أما الأحداث نفسها فتتبع قاعدة السجل.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.records.underGLP": {
+      "text": "هل تخضع التجربة لممارسات المختبر الجيدة (40 CFR 160). عندها يحمل كل تغيير لقيمة مسجلة سببًا مهما قال editing.changeReason، وتبيّن صفحة التجربة ذلك وتحذّر إن كان بإمكان أي أحد تسجيل القيم دون تسجيل دخول.",
       "status": "machineDraft"
     },
     "web.administration.access.heading": {

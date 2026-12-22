@@ -6241,6 +6241,18 @@
       "text": "Parcela {plot}",
       "status": "machineDraft"
     },
+    "web.trial.underGLP": {
+      "text": "Buenas Prácticas de Laboratorio",
+      "status": "machineDraft"
+    },
+    "web.trial.underGLPYes": {
+      "text": "este ensayo se rige por ellas",
+      "status": "machineDraft"
+    },
+    "web.trial.underGLPOpenSignIn": {
+      "text": "Este ensayo se rige por las BPL, y cualquiera que llegue a este servidor puede registrar valores sin identificarse. Las BPL exigen identificar a quien introduce un valor en el momento de introducirlo, así que un administrador debería poner identity.signInMode en accounts.",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Código",
       "status": "machineDraft"
@@ -6507,6 +6519,10 @@
     },
     "web.administration.setting.audit.addressDays": {
       "text": "Durante cuántos días guarda el registro de auditoría las direcciones de red; los eventos mismos siguen la regla propia del registro.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.records.underGLP": {
+      "text": "Si el ensayo se rige por las Buenas Prácticas de Laboratorio (40 CFR 160). Entonces cada cambio de un valor registrado lleva un motivo, diga lo que diga editing.changeReason, y la página del ensayo lo indica y avisa si cualquiera puede registrar valores sin identificarse.",
       "status": "machineDraft"
     },
     "web.administration.access.heading": {

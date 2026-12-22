@@ -4741,6 +4741,18 @@
       "text": "Plot {plot}",
       "status": "humanApproved"
     },
+    "web.trial.underGLP": {
+      "text": "Good Laboratory Practice",
+      "status": "humanApproved"
+    },
+    "web.trial.underGLPYes": {
+      "text": "this trial runs under it",
+      "status": "humanApproved"
+    },
+    "web.trial.underGLPOpenSignIn": {
+      "text": "This trial runs under GLP, and anyone who reaches this server may record values without signing in. GLP asks that whoever enters a value is identified when they enter it, so an administrator should set identity.signInMode to accounts.",
+      "status": "humanApproved"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "humanApproved"
@@ -5323,6 +5335,10 @@
     },
     "web.administration.setting.audit.addressDays": {
       "text": "For how many days the audit log keeps network addresses; the events themselves follow the audit log's own rule.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.records.underGLP": {
+      "text": "Whether the trial runs under Good Laboratory Practice (40 CFR 160). Then a reason belongs to every change of a recorded value, whatever editing.changeReason says, and the trial's page says that it runs under GLP and warns where anyone may record values without signing in.",
       "status": "humanApproved"
     },
     "web.administration.access.heading": {
