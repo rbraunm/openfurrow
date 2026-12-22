@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from openfurrow.design.walking import walkingOrder
 from openfurrow.identity import Actor, RoleAssignment, SignInMode
 from openfurrow.interop.brapi import identifier, partsOf
 from openfurrow.schema import TrialPackage
@@ -113,6 +114,11 @@ def testEveryAnswerIsTheSpecifications(client):
     name = next(iter(first))
     assert get(client, f"{kind}/{first[name]}")["result"] == first
     assert client.get(f"/brapi/v2/{kind}/none-such").status_code == 404
+
+
+def testTheServerNamesItsOrganizationThoughItKnowsNone(client):
+  """Field Book 7.3.5 closes with a NullPointerException where the name is not there (BrapiServerInfoViewModel.handleServerInfoSuccess)."""
+  assert get(client, "serverinfo")["result"]["organizationName"] == ""
 
 
 def testTheCallsStatedAreTheCallsServed(client):
@@ -239,6 +245,8 @@ def testUnitsAreTheLayout(client, location):
   assert {units[str(check.plotNumber)]["observationUnitPosition"]["entryType"] for check in layout.checkPlots} == {"CHECK"}
   assert {one["germplasmName"] for one in units.values()} == {package.planting.cultivar} == {one["germplasmName"] for one in rows(client, "germplasm", studyDbId="PAGES-1")}
   assert units["102"]["additionalInfo"]["deviations"] == "1" and "deviations" not in units["101"]["additionalInfo"]
+  walked = [str(plot["plot"]) for plot in walkingOrder(layout)]
+  assert sorted(units, key=lambda name: units[name]["additionalInfo"]["walkingOrder"]) == walked and len(walked) > 9, "Field Book sorts the numbers as text"
   samples = rows(client, "observationunits", studyDbId="PAGES-1", observationUnitLevelName="sample", observationUnitLevelRelationshipName="plot", observationUnitLevelRelationshipCode="102")
   most = max(one.subsamples.count for one in package.assessments if one.subsamples is not None)
   assert [one["observationUnitDbId"] for one in samples] == [f"PAGES-1.102.{number}" for number in range(1, most + 1)]

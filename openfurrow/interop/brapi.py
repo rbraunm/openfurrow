@@ -315,7 +315,7 @@ def units(study: Study, package: TrialPackage, layout: TrialLayout, deviations: 
         "observationUnitDbId": dbID, "observationUnitName": name, "studyDbId": study.studyDbId, "studyName": study.name, "trialDbId": study.trialDbId, "trialName": study.trialName,
         "programDbId": study.programDbId, "programName": study.programName, "locationDbId": study.studyDbId, "locationName": study.entry.site, **grown,
         "treatments": [{"factor": "Treatment", "modality": "untreated check"}] if plot["check"] else treatments[plot["treatment"]],
-        "additionalInfo": {"walkingOrder": str(place)} | ({"deviations": " ".join(str(one.number) for one in concerning[number])} if number in concerning else {}),
+        "additionalInfo": {"walkingOrder": str(place).zfill(len(str(len(plots))))} | ({"deviations": " ".join(str(one.number) for one in concerning[number])} if number in concerning else {}),
         "observationUnitPosition": {"entryType": "CHECK" if plot["check"] else "TEST", "observationLevel": relations[-1], "observationLevelRelationships": relations, **where}}
 
     return Candidate(study.facets | {"observationUnitDbId": [dbID], "observationUnitName": [name], **{key: [value] for key, value in grown.items()}} | _levelFacets(levels), build, levels=levels)

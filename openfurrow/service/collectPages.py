@@ -219,5 +219,5 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       plot["code"] = qrSVG(address, translator.text("web.labels.opens", plot=str(plot["plot"])))
       plot["treatmentName"] = names.get(plot["treatment"], "")
     return Response(render_template("labels.html", package=package, plots=plots, blocks=blocks, shownBlock=shownBlock, shown=request.args.get("treatments") == "shown",
-                                    reachable=site.reachable, **contextOf(translator)))
+                                    **contextOf(translator)))
 

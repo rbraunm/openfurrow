@@ -166,13 +166,13 @@ def registerBrAPIRoutes(application: Flask, workspace: Workspace) -> None:
 
   @application.get(f"{brapiPrefix}/serverinfo", endpoint="brapiServerInfo")
   def serverInfo() -> Response:
-    """What this server answers; anyone may ask."""
+    """What this server answers; anyone may ask. Field Book 7.3 ends when the organization's name is not there at all."""
     calls = {one: ["GET"] for one in ("serverinfo", "observationlevels", "commoncropnames", "studytypes")}
     for kind, name in recordNames.items():
       calls |= {kind: ["GET"], f"{kind}/{{{name}}}": ["GET"]}
     calls |= {f"search/{kind}": ["POST"] for kind in searchable} | {"observations": ["GET", "POST", "PUT"], "observations/{observationDbId}": ["GET", "PUT"]}
     return _answer({
-      "serverName": "OpenFurrow", "serverDescription": f"OpenFurrow {softwareVersion}, a record of agricultural trials", "documentationURL": "https://brapi.org/specification",
+      "serverName": "OpenFurrow", "serverDescription": f"OpenFurrow {softwareVersion}, a record of agricultural trials", "organizationName": "", "documentationURL": "https://brapi.org/specification",
       "calls": [{"service": service, "methods": methods, "versions": [brapiVersion], "contentTypes": ["application/json"], "dataTypes": ["application/json"]}
                 for service, methods in sorted(calls.items())]})
 

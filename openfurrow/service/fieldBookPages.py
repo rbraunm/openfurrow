@@ -32,10 +32,9 @@ def registerFieldBookPages(blueprint: Blueprint, workspace: Workspace, translato
     """The code Field Book scans to know this server."""
     translator = translatorOf()
     settings = {"url": origin(), "name": "OpenFurrow", "v": "v2", "flow": "code", "oidc": origin() + url_for("web.fieldBookMetadata"), "clientId": clientID}
-    return Response(render_template("fieldBook.html", settings=settings, code=qrSVG(json.dumps(settings, separators=(",", ":")), translator.text("web.fieldBook.scan")),
-                                    reachable=current_app.extensions["openfurrowSite"].reachable, **contextOf(translator)))
+    return Response(render_template("fieldBook.html", settings=settings, code=qrSVG(json.dumps(settings, separators=(",", ":")), translator.text("web.fieldBook.scan")), **contextOf(translator)))
 
-  @blueprint.get("/brapi/openid-configuration")
+  @blueprint.get("/.well-known/openid-configuration")
   def fieldBookMetadata() -> Response:
     """Where the app asks for permission and for its token. No ID token is ever issued, so there are no keys."""
     here = origin()
@@ -53,6 +52,8 @@ def registerFieldBookPages(blueprint: Blueprint, workspace: Workspace, translato
   def fieldBookAuthorize() -> Response:
     """Ask the signed-in person whether the app may act as them, and send it back with a code if so."""
     translator, asked = translatorOf(), request.args
+    if asked.get("client_id") == clientID and asked.get("response_type") == "token":
+      return Response(render_template("fieldBookAuthorize.html", problem=translator.text("web.fieldBook.otherFlow"), **contextOf(translator)), 400)
     known = asked.get("client_id") == clientID and asked.get("redirect_uri") == returnAddress
     sound = asked.get("response_type") == "code" and asked.get("code_challenge_method") == "S256" and re.fullmatch(r"[A-Za-z0-9_-]{43}", asked.get("code_challenge", ""))
     if not known or not sound:

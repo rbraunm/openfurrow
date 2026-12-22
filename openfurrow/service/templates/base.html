@@ -25,6 +25,7 @@
         </span>
       </a>
       <nav class="masthead-nav" aria-label="{{ t.text('web.nav.trials') }}">
+        {% if mayLook %}
         <a href="{{ url_for('web.index', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.nav.trials') }}</a>
         <a href="{{ url_for('web.places', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.nav.places') }}</a>
         <a href="{{ url_for('web.protocols', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.protocols.heading') }}</a>
@@ -39,6 +40,7 @@
         {% if signedIn %}
         <a href="{{ url_for('web.account', locale=locale if locale != 'en-US' else none) }}" class="code">{{ signedIn.userName }}</a>
         <form class="sign-out" method="post" action="{{ url_for('web.signOut') }}"><button class="button button-quiet" type="submit">{{ t.text('web.signOut') }}</button></form>
+        {% endif %}
         {% endif %}
         {% if locales | length > 1 %}
         <form class="locale-switch" method="get" action="">
@@ -66,7 +68,7 @@
 
   {% block footer %}
   <footer class="footer">
-    <p>{{ t.text('web.footer.offline') }}</p>
+    {% if not reachable %}<p>{{ t.text('web.footer.offline') }}</p>{% endif %}
   </footer>
   {% endblock %}
 </body>

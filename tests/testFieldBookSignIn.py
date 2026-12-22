@@ -62,7 +62,7 @@ def testTheChallengeIsTheVerifiersHash():
 
 
 def testTheAppSignsInAndItsTokenOpensTheTrials(client):
-  metadata = client.application.test_client().get("/brapi/openid-configuration").json
+  metadata = client.application.test_client().get("/.well-known/openid-configuration").json
   assert {name: urlsplit(metadata[name]).path for name in ("authorization_endpoint", "token_endpoint", "jwks_uri")} == {
     "authorization_endpoint": "/brapi/authorize", "token_endpoint": "/brapi/token", "jwks_uri": "/brapi/keys"}
   assert {"issuer", "response_types_supported", "subject_types_supported", "id_token_signing_alg_values_supported"} <= set(metadata)
@@ -105,6 +105,11 @@ def testARequestThatIsNotFieldBooksIsNeverAnsweredElsewhere(client, changed):
     assert answer.status_code == 400 and "Location" not in answer.headers
 
 
+def testTheAppsOtherFlowIsExplained(client):
+  answer = client.get("/brapi/authorize", query_string={"response_type": "token", "client_id": "fieldbook", "redirect_uri": "https://phenoapps.org/field-book", "state": "s"})
+  assert answer.status_code == 400 and "OAuth2 Authorization Code" in answer.text
+
+
 def testRefusingSendsTheAppBackWithNothing(client):
   assert allow(client, "refuse") == {"error": "access_denied", "state": "s-1"}
 
@@ -114,6 +119,12 @@ def testNobodyIsLetInWithoutSigningInOrFromAnotherSite(client):
   assert stranger.status_code == 302 and "/signin" in stranger.headers["Location"] and "code_challenge" in stranger.headers["Location"]
   forged = client.post("/brapi/authorize", query_string=asked, data={"answer": "allow"}, headers={"Origin": "https://example.org"})
   assert forged.status_code == 403
+
+
+def testWhoIsNotSignedInSeesNoWayIntoTheSite(client):
+  stranger, ways = client.application.test_client().get("/signin").text, ('href="/places"', 'href="/protocols"', 'href="/add"')
+  assert not [way for way in ways if way in stranger] and 'name="locale"' in stranger
+  assert [way for way in ways if way in client.get("/").text][:2] == list(ways[:2])
 
 
 def testACodeEndsWithItsTimeOrItsAccount(location):
@@ -151,6 +162,6 @@ def testAServerWithoutSignInLetsTheAppThroughWithNothingOfWorth(newStore):
 
 def testTheCodeToScanHoldsWhatFieldBookReads(client):
   page = client.get("/field-book")
-  assert page.status_code == 200 and "http://localhost/brapi/openid-configuration" in page.text and "<svg" in page.text
+  assert page.status_code == 200 and "http://localhost" in page.text and "<svg" in page.text
   assert "web.fieldBook" not in page.text
   assert json.dumps(defaultConfig().service.host) not in page.text

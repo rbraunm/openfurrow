@@ -7934,7 +7934,7 @@
       "status": "machineDraft"
     },
     "web.fieldBook.stepImport": {
-      "text": "من الحقول استورد من ⁦BrAPI⁩: اختر التجربة والمستوى قطعة (⁦plot⁩)، أو عينة (⁦sample⁩) حيث تؤخذ عدة قيم في القطعة.",
+      "text": "من الحقول استورد من ⁦BrAPI⁩: اختر التجربة والمستوى ⁦plot⁩ (قطعة)، أو ⁦sample⁩ (عينة) حيث تؤخذ عدة قيم في القطعة، وفي الترتيب ⁦walkingOrder⁩ لتأتي القطع بالترتيب الذي تمشي به.",
       "status": "machineDraft"
     },
     "web.fieldBook.stepSync": {
@@ -7979,6 +7979,10 @@
     },
     "web.fieldBook.notUnderstood": {
       "text": "لم يأت هذا الطلب من ⁦Field Book⁩، أو أن إصداره غير معروف لهذا الخادم. لم يُسمح بشيء.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.otherFlow": {
+      "text": "ضُبط ⁦Field Book⁩ على تسجيل دخول يمرر رمزك عبر موقع آخر. عدّل في ⁦Field Book⁩ حساب هذا الخادم، واجعل ⁦OIDC Flow⁩ على ⁦OAuth2 Authorization Code⁩، ثم فوّض من جديد.",
       "status": "machineDraft"
     },
     "health.store.ok": {

@@ -7934,7 +7934,7 @@
       "status": "source"
     },
     "web.fieldBook.stepImport": {
-      "text": "Under Fields, import from BrAPI: choose the trial, and the level plot, or sample where several values are taken in a plot.",
+      "text": "Under Fields, import from BrAPI: choose the trial, the level plot, or sample where several values are taken in a plot, and under Sort walkingOrder, to have the plots in the order you walk them.",
       "status": "source"
     },
     "web.fieldBook.stepSync": {
@@ -7979,6 +7979,10 @@
     },
     "web.fieldBook.notUnderstood": {
       "text": "This request did not come from Field Book, or its version is not one this server knows. Nothing was allowed.",
+      "status": "source"
+    },
+    "web.fieldBook.otherFlow": {
+      "text": "Field Book is set to sign in in a way that would send your token through another website. In Field Book, edit the account of this server, set OIDC Flow to OAuth2 Authorization Code, and press Authorize again.",
       "status": "source"
     },
     "health.store.ok": {

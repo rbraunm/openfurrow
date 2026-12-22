@@ -87,6 +87,11 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       chosen = workspace.account().locale
     return translatorFor(chosen or request.accept_languages.best_match([sourceLocale, *availableLocales()]) or sourceLocale)
 
+  @blueprint.app_context_processor
+  def whereAndWho() -> dict:
+    """Whether other machines reach this site, and whether whoever asks may look around in it."""
+    return {"reachable": current_app.extensions["openfurrowSite"].reachable, "mayLook": g.get("signedIn") is not None or g.get("signInMode") is SignInMode.open}
+
   @blueprint.after_request
   def keepLocale(response: Response) -> Response:
     """A language chosen on one page holds on the next ones."""
@@ -182,7 +187,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "attachmentCount": len(workspace.attachments(trialCode)),
       "protocolDifferences": workspace.protocolDifferences(trialCode),
       "labelFindings": workspace.labelFindings(trialCode),
-      "reachable": current_app.extensions["openfurrowSite"].reachable,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator) | deviationContext(workspace, trialCode)
 

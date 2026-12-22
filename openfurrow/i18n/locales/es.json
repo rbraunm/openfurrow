@@ -7934,7 +7934,7 @@
       "status": "machineDraft"
     },
     "web.fieldBook.stepImport": {
-      "text": "En campos, importe desde BrAPI: elija el ensayo y el nivel parcela (plot), o muestra (sample) donde se toman varios valores en una parcela.",
+      "text": "En campos, importe desde BrAPI: elija el ensayo, el nivel plot (parcela), o sample (muestra) donde se toman varios valores en una parcela, y en la ordenación walkingOrder, para tener las parcelas en el orden en que se recorren.",
       "status": "machineDraft"
     },
     "web.fieldBook.stepSync": {
@@ -7979,6 +7979,10 @@
     },
     "web.fieldBook.notUnderstood": {
       "text": "Esta solicitud no vino de Field Book, o su versión no es una que este servidor conozca. No se permitió nada.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.otherFlow": {
+      "text": "Field Book está configurado para iniciar sesión de un modo que enviaría su token a través de otro sitio web. En Field Book, edite la cuenta de este servidor, ponga OIDC Flow en OAuth2 Authorization Code y vuelva a autorizar.",
       "status": "machineDraft"
     },
     "health.store.ok": {
