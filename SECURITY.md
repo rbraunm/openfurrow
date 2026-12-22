@@ -26,7 +26,7 @@ against an administrator of the server or of the database.
 | Text typed by one person runs in another's browser | Everything shown is escaped, reports included; the content policy allows this site's own scripts only. The test suite feeds hostile text through every page. |
 | SQL, path or command injection | Statements are parameterised; files are kept in the store under their hash, never under the name they came with; programs are run without a shell. |
 | A file made to exhaust or mislead the server | Requests are bounded before they are read, workbooks and bundles before they are unpacked; XML with a document type is refused; a bundle is taken whole, with every hash checked, or not at all. |
-| A quiet change of results | Every change is in the audit log with who, when and from where. Each value keeps its history. A content hash covers a trial's design, layout and data, and an analysis that is kept can be checked against it. |
+| A quiet change of results | Every change is in the audit log with who, when, and whether by page, API or command. Each value keeps its history. A content hash covers a trial's design, layout and data, and an analysis that is kept can be checked against it. |
 | Loss of the store | Nightly backups that are read back after they are written, with checksums; `/ready` and `openfurrow status` for a monitor. |
 | A dependency with a flaw or a hostile release | Every version is pinned and tested; a release carries a bill of materials (CycloneDX), checksums and GitHub's build attestation. |
 | Personal data in logs | Logs name routes and outcomes, never a person, an address or what was typed. |

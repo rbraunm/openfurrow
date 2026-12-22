@@ -23,6 +23,8 @@ English is reviewed; Spanish, French and Arabic (right to left) are marked machi
 Python, and adds OpenFurrow to the Start menu. Your trials are in the folder `OpenFurrow` of your documents, with a copy of each of
 the last days you used it. (There is no release yet: `python scripts/windowsInstaller.py` builds the file.)
 
+For what an IT, security or purchasing office asks, see [INSTITUTIONS.md](INSTITUTIONS.md).
+
 **For a group, in containers:** see [deploy/container](deploy/container/README.md).
 
 **With Python 3.13 or newer**, on any system, from a clone of this repository:

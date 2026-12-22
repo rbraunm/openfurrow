@@ -1,0 +1,82 @@
+# For the institution that runs it
+
+What a department's IT office, a security office, a purchasing office and a head of research ask about OpenFurrow, answered
+in one place. The answers follow the subjects of EDUCAUSE's HECVAT 4, so that they can be carried over. Where the answer is no, it says no.
+
+## What it is
+
+Software that a department runs itself, for planning, rating, analysing and reporting agricultural field trials. It is not a
+service: nobody but the institution holds its data, and OpenFurrow contacts nobody. The licence is Apache 2.0; there is nothing to buy
+and no contract to sign.
+
+| | |
+|---|---|
+| On one person's computer | A Windows installer, no administrator needed; the data in the person's documents |
+| On a server of the institution | A service on Windows, Linux or macOS, or containers; SQLite or PostgreSQL |
+| In somebody else's data centre | Only if the institution puts it there |
+| What people need | A browser: Chrome 83, Firefox, Safari 13.1, Edge, or newer |
+| What a server needs | The web server takes about 130 MB of memory, the scheduler less; the container image is 330 MB. How many people one server bears has not been measured |
+
+## The data
+
+| Data | What of it | Where it is | How long (each a setting) |
+|---|---|---|---|
+| Trials | Design, layout, treatments, values, reports; unpublished research | The store | Until deleted |
+| Files as received | What people imported, byte for byte; photographs and documents they attached | The store | Until deleted |
+| People | User name, display name, e-mail if given, roles, a scrypt hash of a local password | The store | An account is switched off, not deleted, so that the record keeps its names |
+| Who did what | Audit log and the history of every value: user name, time, whether by page, API or command, what changed | The store | Kept, unless a rule is set |
+| Sessions and tokens | Hashes only | The store | 30 days after they end |
+| Logs | Routes and outcomes, no names, addresses or input | The server's disk, or the container's output | 90 days |
+| Backups | The whole store | A folder the institution chooses | The newest 14 |
+| On a field phone | The plots being rated, values and photographs not sent yet | The browser's own storage | Until sent; the page's copy until sign-out |
+
+OpenFurrow needs no health, payment, student or government identification data and has no field for any. Under a scheme such as the University of
+Arizona's (public, internal, confidential, regulated) a trial is internal, or confidential where a sponsor's agreement says so.
+
+**Where it flows:** between browsers and the server; between the server and the database, when that is PostgreSQL; between the server and the institution's
+identity provider, when sign-in uses one; from a research federation's published list of institutions, when that is switched on. Nowhere else: no telemetry, no
+update checks, no fonts or scripts from other sites, no artificial intelligence service.
+
+## Security
+
+[SECURITY.md](SECURITY.md) has the threats and what stands against each. In short, by subject:
+
+| Subject | Answer |
+|---|---|
+| Sign-in | The institution's own: OpenID Connect, SAML 2.0 (InCommon and eduGAIN metadata), CAS, LDAP over TLS. Local accounts can be left out. Multi-factor sign-in is the provider's. |
+| Accounts | Provisioned over SCIM 2.0, by groups or by hand; roles hold for the server, a place or one trial; the last administrator cannot be locked out. |
+| Encryption in transit | TLS from OpenFurrow itself or a proxy in front; without sign-in and an address of its own it answers only on its own machine. |
+| Encryption at rest | Not by OpenFurrow: of the disk or the database. |
+| Audit | Every change, with person, time and whether it came by page, API or command; on the Administration pages and as text (`openfurrow audit`). Refused sign-ins and network addresses are not recorded. |
+| Development | Public source, every change tested on three systems, two databases and three browsers; dependencies pinned and listed in a CycloneDX bill of materials; releases with checksums and build attestations. |
+| Penetration test, SOC 2, ISO 27001 | None. There is no company whose controls could be attested; a test by the institution is welcome. |
+| Reporting a flaw | Privately on GitHub; see SECURITY.md. |
+
+## Accessibility
+
+[ACCESSIBILITY.md](ACCESSIBILITY.md) is a conformance report for WCAG 2.1 A and AA. No screen reader user has evaluated it yet, and it says so.
+
+## The numbers
+
+[VALIDATION.md](VALIDATION.md) sets every figure of published worked analyses beside what OpenFurrow computes and what R computes. Anyone can repeat it on the machine it
+runs on: `openfurrow validate --with-r`. Each trial's data also leaves with programs for R and SAS that fit the same models.
+
+## Backup, recovery and upgrades
+
+- A backup is made every night while the scheduler runs, read back whole, and written with its SHA-256. Copying it to another machine is the institution's part.
+- To recover: `openfurrow restore <backup> <new place>`. What was entered since the backup is lost, but for what field phones still hold.
+- An upgrade is one step, backs the store up first, and is refused when the store is newer than the program. There is no downgrade but the backup.
+- `/ready` answers a monitor; `openfurrow status` and Administration, State say how the scheduler, tasks, backups, disk and certificate are.
+
+## If the project ends, or you leave
+
+- **The data is yours without OpenFurrow.** The store is SQLite or PostgreSQL. Every trial leaves as JSON with a published schema, as CSV with every column
+  explained, as an Excel workbook, as Word and Markdown reports, and with its programs for R and SAS.
+- **The program is yours too:** the licence cannot be withdrawn, and a release needs nothing from the project's servers once its files are here.
+- To leave: export each trial (`openfurrow export --bundle --dataset`), keep a last backup, uninstall. Uninstalling takes the program and leaves the store.
+
+## Support
+
+OpenFurrow is before its first release and is developed by one maintainer. There is no help desk and no service level. Questions and faults go to the project's issues on
+GitHub. An institution that starts now should count on a person of its own who knows the server, and can agree with the maintainer on how to work together
+during a pilot. Python 3.13 and 3.14, PostgreSQL 18, and current Windows, Debian or Ubuntu and macOS are tested.
