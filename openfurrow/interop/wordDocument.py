@@ -10,7 +10,9 @@ from xml.sax.saxutils import escape
 
 from openfurrow.i18n import Translator
 from openfurrow.interop.workbook import plainText
+from openfurrow.reports.boxCharts import BoxChart, boxAxisRange
 from openfurrow.reports.charts import MeansChart, axisRange, tickDecimals
+from openfurrow.reports.figures import Chart
 from openfurrow.reports.lineCharts import LineChart, lineAxisRange
 
 contentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -125,8 +127,8 @@ class _Body(HTMLParser):
     return f'<w:p><w:pPr><w:pStyle w:val="{style}"/>{direction}{more}</w:pPr>{runs}</w:p>'
 
 
-def _numbers(values: list[float]) -> str:
-  points = "".join(f'<c:pt idx="{index}"><c:v>{value!r}</c:v></c:pt>' for index, value in enumerate(values))
+def _numbers(values: list[float | None]) -> str:
+  points = "".join(f'<c:pt idx="{index}"><c:v>{value!r}</c:v></c:pt>' for index, value in enumerate(values) if value is not None)
   return f'<c:numLit><c:formatCode>General</c:formatCode><c:ptCount val="{len(values)}"/>{points}</c:numLit>'
 
 
@@ -189,16 +191,45 @@ def _linePlot(chart: LineChart) -> str:
           + _axes(chart.axisTitle, *lineAxisRange(chart)))
 
 
-def _chartPart(chart: MeansChart | LineChart) -> str:
-  isLines = isinstance(chart, LineChart)
-  legend = '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' if isLines else ""
+def _boxPlot(chart: BoxChart) -> str:
+  """The boxes as the shown parts of stacked bars, which stack apart above and below zero; whiskers, median and plots hang on lines that are not drawn."""
+  boxes, names = chart.boxes, _names([box.label for box in chart.boxes])
+  hidden = [box.lowerQuartile if box.lowerQuartile > 0.0 else min(box.upperQuartile, 0.0) for box in boxes]
+  above = [max(box.upperQuartile, 0.0) - max(box.lowerQuartile, 0.0) for box in boxes]
+  below = [min(box.lowerQuartile, 0.0) - min(box.upperQuartile, 0.0) for box in boxes]
+  filled = lambda color: f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
+  bars = "".join(
+    f'<c:ser><c:idx val="{index}"/><c:order val="{index}"/><c:tx><c:v> </c:v></c:tx><c:spPr>{paint}</c:spPr><c:invertIfNegative val="0"/>{names}<c:val>{_numbers(values)}</c:val></c:ser>'
+    for index, (values, paint) in enumerate(((hidden, "<a:noFill/>" + _outline(None)), (above, filled("BBD3D9") + _outline(_accent)), (below, filled("BBD3D9") + _outline(_accent)))))
+
+  def line(index: int, values: list[float | None], mark: str, whiskers: str = "") -> str:
+    return (f'<c:ser><c:idx val="{index}"/><c:order val="{index}"/><c:tx><c:v> </c:v></c:tx><c:spPr>{_outline(None)}</c:spPr><c:marker>{mark}</c:marker>'
+            f'{whiskers}{names}<c:val>{_numbers(values)}</c:val><c:smooth val="0"/></c:ser>')
+
+  def whisker(kind: str, lengths: list[float]) -> str:
+    return (f'<c:errBars><c:errDir val="y"/><c:errBarType val="{kind}"/><c:errValType val="cust"/><c:noEndCap val="0"/><c:{kind}>{_numbers(lengths)}</c:{kind}>'
+            f'<c:spPr>{_outline(_ink, 12700)}</c:spPr></c:errBars>')
+
+  unmarked, marked = '<c:symbol val="none"/>', lambda symbol, size, color: f'<c:symbol val="{symbol}"/><c:size val="{size}"/><c:spPr>{filled(color)}{_outline(color)}</c:spPr>'
+  lines = [line(3, [box.upperQuartile for box in boxes], unmarked, whisker("plus", [box.upperWhisker - box.upperQuartile for box in boxes])),
+           line(4, [box.lowerQuartile for box in boxes], unmarked, whisker("minus", [box.lowerQuartile - box.lowerWhisker for box in boxes])),
+           line(5, [box.median for box in boxes], marked("dash", 17, _ink))]
+  lines += [line(6 + place, [box.points[place].value if place < len(box.points) else None for box in boxes], marked("circle", 4, _accent)) for place in range(max(len(box.points) for box in boxes))]
+  return (f'<c:barChart><c:barDir val="col"/><c:grouping val="stacked"/><c:varyColors val="0"/>{bars}<c:gapWidth val="110"/><c:overlap val="100"/><c:axId val="1"/><c:axId val="2"/></c:barChart>'
+          f'<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>{"".join(lines)}<c:marker val="1"/><c:axId val="1"/><c:axId val="2"/></c:lineChart>'
+          + _axes(chart.axisTitle, *boxAxisRange(chart)))
+
+
+def _chartPart(chart: Chart) -> str:
+  plot = {MeansChart: _meansPlot, LineChart: _linePlot, BoxChart: _boxPlot}[type(chart)](chart)
+  legend = '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' if isinstance(chart, LineChart) else ""
   return (f'<c:chartSpace xmlns:c="{_drawing}/chart" xmlns:a="{_drawing}/main" xmlns:r="{_office}"><c:roundedCorners val="0"/><c:chart><c:autoTitleDeleted val="1"/>'
-          f'<c:plotArea><c:layout/>{_linePlot(chart) if isLines else _meansPlot(chart)}</c:plotArea>{legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
+          f'<c:plotArea><c:layout/>{plot}</c:plotArea>{legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
           f'<c:spPr><a:noFill/>{_outline(None)}</c:spPr></c:chartSpace>')
 
 
-def _chartInText(chart: MeansChart | LineChart, number: int, isRightToLeft: bool) -> str:
-  places = len(chart.places) if isinstance(chart, LineChart) else len(chart.bars)
+def _chartInText(chart: Chart, number: int, isRightToLeft: bool) -> str:
+  places = len(chart.places if isinstance(chart, LineChart) else chart.boxes if isinstance(chart, BoxChart) else chart.bars)
   width, height = int(min(6.4, max(3.4, 1.1 + 0.52 * places)) * _emuPerInch), int(2.9 * _emuPerInch)
   described = _t(f"{chart.title}. {chart.caption}").replace('"', "&quot;")
   name = _t(chart.title).replace('"', "&quot;")
@@ -245,7 +276,7 @@ def _styles(locale: str) -> str:
     '<w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="E9EFF0"/></w:tcPr></w:tblStylePr></w:style></w:styles>')
 
 
-def reportDocument(html: str, charts: list[MeansChart | LineChart], markers: list[str], title: str, translator: Translator) -> bytes:
+def reportDocument(html: str, charts: list[Chart], markers: list[str], title: str, translator: Translator) -> bytes:
   """The Word file of a report given as the HTML its Markdown makes, with each chart where its marker stands; the same report gives the same bytes."""
   isRightToLeft = translator.direction == "rtl"
   placed = {marker: _chartInText(chart, number, isRightToLeft) for number, (marker, chart) in enumerate(zip(markers, charts, strict=True), start=1)}

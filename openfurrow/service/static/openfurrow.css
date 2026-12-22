@@ -579,3 +579,19 @@ pre { overflow-x: auto; background: var(--panel); border: 1px solid var(--line);
   .choice, .brand { min-height: 44px; }
   input[type="checkbox"], input[type="radio"] { width: 1.4rem; height: 1.4rem; }
 }
+
+.box-chart .chart-box { fill: color-mix(in srgb, var(--accent) 32%, var(--panel)); stroke: var(--accent); stroke-width: 1.5; }
+.box-chart .chart-median { stroke: var(--ink); stroke-width: 2.5; fill: none; }
+.box-chart .chart-dot { fill: var(--accent); stroke: var(--paper); stroke-width: 1; }
+.box-chart .chart-dot-outside { fill: var(--error); }
+.value-choice { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; }
+.value-choice [aria-current] { font-weight: 600; color: var(--ink); text-decoration: none; }
+.value-map .plot { border-inline-start-width: 1px; border-inline-start-color: var(--line); print-color-adjust: exact; background: var(--shade, var(--panel)); }
+.value-map .plots { flex-wrap: nowrap; }
+.value-map .plot-empty { background: transparent; border-style: dashed; border-color: var(--control); }
+.value-map .plot-number { font-size: 0.72rem; font-weight: 400; }
+.value-map .plot-value { font-size: 0.95rem; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.value-map .plot-excluded .plot-value { text-decoration: line-through; }
+.value-map .plot-number, .value-map .plot-treatment { color: var(--ink); }
+.value-scale { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--furrow); margin-block: 0.6rem; }
+.value-scale-bar { display: block; width: min(16rem, 45vw); height: 0.8rem; border: 1px solid var(--line); border-radius: var(--radius); print-color-adjust: exact; }

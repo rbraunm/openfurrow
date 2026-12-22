@@ -4701,6 +4701,10 @@
       "text": "Incomplete block {number}",
       "status": "humanApproved"
     },
+    "web.trial.plotLabel": {
+      "text": "Plot {plot}",
+      "status": "humanApproved"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "humanApproved"
@@ -5263,6 +5267,10 @@
     },
     "web.administration.setting.report.letterhead": {
       "text": "A line under a report's title: the institution, the department, the sponsor",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.report.boxPlots": {
+      "text": "Whether the report shows each treatment's lowest and highest value, quartiles and median, with a box plot, before the analysis of a numeric assessment.",
       "status": "humanApproved"
     },
     "web.administration.setting.audit.reads": {
@@ -6635,6 +6643,38 @@
     },
     "report.correlations.leftOut": {
       "text": "{name} is in no pair: {reason}",
+      "status": "humanApproved"
+    },
+    "report.spread.heading": {
+      "text": "Values by treatment",
+      "status": "humanApproved"
+    },
+    "report.spread.title": {
+      "text": "Box plots of {name} ({code})",
+      "status": "humanApproved"
+    },
+    "report.spread.caption": {
+      "text": "The box holds the middle half of a treatment's plots and the line in it is their median. The lines beyond reach the furthest values within one and a half times the height of the box; a plot further out is worth a second look. Every dot is a plot.",
+      "status": "humanApproved"
+    },
+    "report.spread.lowest": {
+      "text": "Lowest",
+      "status": "humanApproved"
+    },
+    "report.spread.lowerQuartile": {
+      "text": "Lower quartile",
+      "status": "humanApproved"
+    },
+    "report.spread.median": {
+      "text": "Median",
+      "status": "humanApproved"
+    },
+    "report.spread.upperQuartile": {
+      "text": "Upper quartile",
+      "status": "humanApproved"
+    },
+    "report.spread.highest": {
+      "text": "Highest",
       "status": "humanApproved"
     },
     "web.deviations.heading": {
@@ -8243,6 +8283,42 @@
     },
     "web.fieldBook.otherFlow": {
       "text": "Field Book is set to sign in in a way that would send your token through another website. In Field Book, edit the account of this server, set OIDC Flow to OAuth2 Authorization Code, and press Authorize again.",
+      "status": "humanApproved"
+    },
+    "web.values.heading": {
+      "text": "The values at a glance",
+      "status": "humanApproved"
+    },
+    "web.values.intro": {
+      "text": "A plot that went wrong stands out from its treatment, and a slope in the field shows as a shade that changes from one side to the other.",
+      "status": "humanApproved"
+    },
+    "web.values.which": {
+      "text": "Assessments",
+      "status": "humanApproved"
+    },
+    "web.values.byValue": {
+      "text": "The field by value",
+      "status": "humanApproved"
+    },
+    "web.values.byDifference": {
+      "text": "The field by difference from the treatment's mean",
+      "status": "humanApproved"
+    },
+    "web.values.differenceNote": {
+      "text": "What is left when the treatments are taken away: what the place in the field and chance did.",
+      "status": "humanApproved"
+    },
+    "web.values.noValue": {
+      "text": "no value",
+      "status": "humanApproved"
+    },
+    "web.values.excluded": {
+      "text": "excluded",
+      "status": "humanApproved"
+    },
+    "web.values.link": {
+      "text": "See the values by treatment and on the field",
       "status": "humanApproved"
     },
     "health.store.ok": {

@@ -35,6 +35,7 @@ from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
+from openfurrow.service.fieldMap import fieldBlocks, fieldRows
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
@@ -170,8 +171,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "observationCount": len(workspace.loadObservations(trialCode)),
       "contentHash": workspace.contentHashFor(trialCode),
       "plotCount": len(layout.plots),
-      "blocks": _blocks(layout, package),
-      "fieldRows": _fieldRows(layout),
+      "blocks": fieldBlocks(layout, package),
+      "fieldRows": fieldRows(layout),
       "legend": _legend(package),
       "colorOf": {item["code"]: item["color"] for item in _legend(package)},
       "weatherResult": None,
@@ -833,46 +834,6 @@ def _legend(package: TrialPackage) -> list[dict]:
     {"code": treatment.treatmentCode, "name": treatment.name, "color": colors[treatment.treatmentCode]}
     for treatment in package.treatments
   ]
-
-
-def _blocks(layout, package) -> list[dict]:
-  """The layout as the field is walked: blocks, the main plots of a split plot, and the plots."""
-  levelNames = {}
-  if package.design.mainPlotFactor is not None:
-    factor = next(f for f in package.factors if f.factorCode == package.design.mainPlotFactor)
-    levelNames = {level.levelCode: level.name for level in factor.levels}
-  checksAfter: dict[int, list] = {}
-  positionOf = {plot.plotNumber: (plot.block, plot.positionInBlock) for plot in layout.plots}
-  for check in layout.checkPlots:
-    last = max(check.pairedPlots, key=lambda number: positionOf[number])
-    checksAfter.setdefault(last, []).append(check)
-  grouped: dict[int, list] = {}
-  for plot in layout.plots:
-    grouped.setdefault(plot.block, []).append(plot)
-  blocks = []
-  for block in sorted(grouped):
-    groups: list[dict] = []
-    for plot in sorted(grouped[block], key=lambda plot: (plot.incompleteBlock or 0, plot.positionInBlock)):
-      if not groups or (groups[-1]["mainPlot"], groups[-1]["incompleteBlock"]) != (plot.mainPlot, plot.incompleteBlock):
-        level = layout.mainPlotLevels[plot.treatmentCode] if plot.mainPlot is not None else None
-        groups.append({"mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock, "level": levelNames.get(level), "cells": []})
-      groups[-1]["cells"].append({"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode, "isCheck": False})
-      for check in sorted(checksAfter.get(plot.plotNumber, []), key=lambda check: check.plotNumber):
-        groups[-1]["cells"].append({"plotNumber": check.plotNumber, "treatmentCode": None, "isCheck": True})
-    blocks.append({"block": block, "groups": groups})
-  return blocks
-
-
-def _fieldRows(layout) -> list[dict]:
-  """The plots where they stand: each row of the field with a cell for every column; empty for a layout without places."""
-  placed = {(plot.row, plot.column): {"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode, "block": plot.block, "isCheck": False}
-            for plot in layout.plots if plot.row is not None}
-  if not placed:
-    return []
-  placed |= {(check.row, check.column): {"plotNumber": check.plotNumber, "treatmentCode": None, "block": check.block, "isCheck": True}
-             for check in layout.checkPlots if check.row is not None}
-  columns = range(1, max(column for _, column in placed) + 1)
-  return [{"row": row, "cells": [placed.get((row, column)) for column in columns]} for row in range(1, max(row for row, _ in placed) + 1)]
 
 
 def _examplePackageJson() -> str:

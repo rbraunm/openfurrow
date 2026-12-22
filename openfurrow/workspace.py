@@ -43,6 +43,7 @@ from openfurrow.analysis import (
   analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   BlockEffects,
+  ValueSummary,
   CorrelationResult,
   CorrelationTables,
   RankResult,
@@ -51,6 +52,7 @@ from openfurrow.analysis import (
   RandomBlocksResult,
   analyzeRandomBlocks as _analyzeRandomBlocks,
   analyzeCorrelations as _analyzeCorrelations,
+  summarizeValues as _summarizeValues,
   analyzeRanks as _analyzeRanks,
   estimateContrasts as _estimateContrasts,
   separateMeans as _separateMeans,
@@ -424,6 +426,7 @@ class AnalysisSettings:
   correlations: CorrelationTables
   sections: str
   letterhead: str | None
+  boxPlots: bool
   effective: list[EffectiveSetting]
 
 
@@ -833,7 +836,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], sections=values["report.sections"], letterhead=values["report.letterhead"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1816,6 +1819,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     trial = self._analysed(trialCode)
     return _analyzeRanks(assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
 
+  def summarizeValues(self, trialCode: str, assessmentCode: str) -> ValueSummary:
+    """The values of one assessment by plot and by treatment."""
+    trial = self._analysed(trialCode)
+    return _summarizeValues(assessmentCode, trial.package, trial.layout, trial.observations, trial.deviations)
+
   def analyzeCorrelations(self, trialCode: str) -> CorrelationResult:
     """How every two numeric assessments of a trial go together."""
     trial = self._analysed(trialCode)
@@ -1841,7 +1849,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
-      "letterhead": settings.letterhead,
+      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:

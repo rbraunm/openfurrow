@@ -2505,6 +2505,38 @@
       "text": "{name} no está en ningún par: {reason}",
       "status": "machineDraft"
     },
+    "report.spread.heading": {
+      "text": "Valores por tratamiento",
+      "status": "machineDraft"
+    },
+    "report.spread.title": {
+      "text": "Diagramas de caja de {name} ({code})",
+      "status": "machineDraft"
+    },
+    "report.spread.caption": {
+      "text": "La caja contiene la mitad central de las parcelas de un tratamiento y la línea dentro es su mediana. Las líneas de fuera llegan a los valores más alejados dentro de una vez y media la altura de la caja; una parcela más lejana merece otra mirada. Cada punto es una parcela.",
+      "status": "machineDraft"
+    },
+    "report.spread.lowest": {
+      "text": "Mínimo",
+      "status": "machineDraft"
+    },
+    "report.spread.lowerQuartile": {
+      "text": "Cuartil inferior",
+      "status": "machineDraft"
+    },
+    "report.spread.median": {
+      "text": "Mediana",
+      "status": "machineDraft"
+    },
+    "report.spread.upperQuartile": {
+      "text": "Cuartil superior",
+      "status": "machineDraft"
+    },
+    "report.spread.highest": {
+      "text": "Máximo",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -6037,6 +6069,10 @@
       "text": "Bloque incompleto {number}",
       "status": "machineDraft"
     },
+    "web.trial.plotLabel": {
+      "text": "Parcela {plot}",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Código",
       "status": "machineDraft"
@@ -6283,6 +6319,10 @@
     },
     "web.administration.setting.report.letterhead": {
       "text": "Una línea bajo el título del informe: la institución, el departamento, el patrocinador",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.boxPlots": {
+      "text": "Si el informe muestra el valor mínimo y el máximo, los cuartiles y la mediana de cada tratamiento, con un diagrama de caja, antes del análisis de una evaluación numérica.",
       "status": "machineDraft"
     },
     "web.administration.setting.audit.reads": {
@@ -8243,6 +8283,42 @@
     },
     "web.fieldBook.otherFlow": {
       "text": "Field Book está configurado para iniciar sesión de un modo que enviaría su token a través de otro sitio web. En Field Book, edite la cuenta de este servidor, ponga OIDC Flow en OAuth2 Authorization Code y vuelva a autorizar.",
+      "status": "machineDraft"
+    },
+    "web.values.heading": {
+      "text": "Los valores de un vistazo",
+      "status": "machineDraft"
+    },
+    "web.values.intro": {
+      "text": "Una parcela que salió mal destaca de su tratamiento, y una pendiente del campo se ve como un tono que cambia de un lado al otro.",
+      "status": "machineDraft"
+    },
+    "web.values.which": {
+      "text": "Evaluaciones",
+      "status": "machineDraft"
+    },
+    "web.values.byValue": {
+      "text": "El campo por valor",
+      "status": "machineDraft"
+    },
+    "web.values.byDifference": {
+      "text": "El campo por diferencia con la media del tratamiento",
+      "status": "machineDraft"
+    },
+    "web.values.differenceNote": {
+      "text": "Lo que queda al quitar los tratamientos: lo que hicieron el lugar en el campo y el azar.",
+      "status": "machineDraft"
+    },
+    "web.values.noValue": {
+      "text": "sin valor",
+      "status": "machineDraft"
+    },
+    "web.values.excluded": {
+      "text": "excluida",
+      "status": "machineDraft"
+    },
+    "web.values.link": {
+      "text": "Ver los valores por tratamiento y en el campo",
       "status": "machineDraft"
     },
     "health.store.ok": {

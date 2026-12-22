@@ -57,6 +57,7 @@ from openfurrow.analysis.overTime import OverTimeResult, analyzeOverTime, areaCo
 from openfurrow.analysis.randomBlocks import BlockEffects, RandomBlocksResult, analyzeRandomBlocks
 from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
 from openfurrow.analysis.rcbd import analyzeRcbd
+from openfurrow.analysis.valueSummary import ValueSummary, summarizeValues
 from openfurrow.analysis.splitPlot import (
   FactorSeparation,
   LevelGroup,
@@ -127,6 +128,8 @@ __all__ = [
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",
+  "ValueSummary",
+  "summarizeValues",
   "CorrelationResult",
   "CorrelationTables",
   "analyzeCorrelations",

@@ -15,6 +15,7 @@
 <section aria-labelledby="quality-{{ loop.index }}">
   <h2 id="quality-{{ loop.index }}">{{ rating.name }}{% if assessment.timing %}, {{ assessment.timing }}{% endif %} <span class="code">{{ one.assessmentCode }}</span></h2>
   <p>{{ t.text('web.collect.progress', done=t.integer(one.complete), all=t.integer(one.plots)) }}{% if one.firstAt %}; {{ t.text('web.quality.between', first=moment(one.firstAt), last=moment(one.lastAt)) }}{% endif %}</p>
+  {% if one.firstAt %}<p><a href="{{ url_for('web.values', trialCode=package.trial.trialCode, assessment=one.assessmentCode, locale=localeArgument) }}">{{ t.text('web.values.link') }}</a></p>{% endif %}
   {% if one.raters or one.unnamed %}
   <p>{{ t.text('web.quality.raters') }} {% for name, count in one.raters.items() %}<bdi>{{ name }}</bdi> ({{ t.integer(count) }}){% if not loop.last or one.unnamed %}, {% endif %}{% endfor %}{% if one.unnamed %}{{ t.text('web.quality.unnamed') }} ({{ t.integer(one.unnamed) }}){% endif %}</p>
   {% endif %}

@@ -366,6 +366,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def analyzeRanks(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.analyzeRanks(trialCode, assessmentCode))
 
+  @application.get("/api/v1/trials/<trialCode>/values/<assessmentCode>/summary")
+  def summarizeValues(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.summarizeValues(trialCode, assessmentCode))
+
   @application.get("/api/v1/trials/<trialCode>/correlations")
   def analyzeCorrelations(trialCode: str) -> Response:
     return _json(workspace.analyzeCorrelations(trialCode))

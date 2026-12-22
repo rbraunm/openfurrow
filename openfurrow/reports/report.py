@@ -30,8 +30,10 @@ from openfurrow.analysis import (
   separateFactorMeans,
   BlockEffects,
   CorrelationTables,
+  ValueSummary,
   RankTests,
   analyzeCorrelations,
+  summarizeValues,
   analyzeOverTime,
   analyzeRandomBlocks,
   analyzeRanks,
@@ -67,18 +69,20 @@ from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Rat
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
 from openfurrow.reports.cells import cellText
 from openfurrow.reports.charts import ChartBar, MeansChart
+from openfurrow.reports.boxCharts import BoxChart, BoxPoint, ChartBox
+from openfurrow.reports.figures import Chart
 from openfurrow.reports.lineCharts import ChartSeries, LineChart, mostSeries
 from openfurrow.settings import jsonValue
 from openfurrow.reports.sections import sections as everySection
 from openfurrow.version import softwareVersion
 
-_chartSink: ContextVar[tuple[str, list[MeansChart | LineChart]] | None] = ContextVar("chartSink", default=None)
+_chartSink: ContextVar[tuple[str, list[Chart]] | None] = ContextVar("chartSink", default=None)
 
 
 class ReportWithCharts:
   """A report's Markdown with a marker line where each chart goes, and the charts in order."""
 
-  def __init__(self, markdown: str, marker: str, charts: list[MeansChart | LineChart]) -> None:
+  def __init__(self, markdown: str, marker: str, charts: list[Chart]) -> None:
     self.markdown = markdown
     self.marker = marker
     self.charts = charts
@@ -103,7 +107,7 @@ def buildReportWithCharts(package: TrialPackage, layout: TrialLayout, observatio
   """The report with a chart under each table of means, by the options `buildReport` takes; `marker` must not occur in the trial."""
   if not marker.isalnum():
     raise ValueError(f"a chart marker is letters and digits only, got {marker!r}")
-  charts: list[MeansChart | LineChart] = []
+  charts: list[Chart] = []
   token = _chartSink.set((marker, charts))
   try:
     markdown = buildReport(package, layout, observations, **options)
@@ -112,7 +116,7 @@ def buildReportWithCharts(package: TrialPackage, layout: TrialLayout, observatio
   return ReportWithCharts(markdown, marker, charts)
 
 
-def _chartLines(chart: MeansChart | LineChart) -> list[str]:
+def _chartLines(chart: Chart) -> list[str]:
   sink = _chartSink.get()
   if sink is None:
     return []
@@ -167,6 +171,7 @@ def buildReport(
   blocks: BlockEffects = BlockEffects.fixed,
   rankTests: RankTests = RankTests.ordinal,
   correlations: CorrelationTables = CorrelationTables.none,
+  boxPlots: bool = False,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -185,7 +190,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, blocks, rankTests, translator,
+        missingPlots, blocks, rankTests, boxPlots, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -928,7 +933,7 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
 
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
-  missingPlots, blocks: BlockEffects, rankTests: RankTests, translator: Translator,
+  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
@@ -948,6 +953,8 @@ def _assessmentSection(
   analysed = withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
   lines += _excludedValueLines(assessment, package, layout, observations, exclusions, translator)
   lines += _subsampleLines(assessment, package, analysed, translator)
+  if boxPlots:
+    lines += _spreadLines(assessment.assessmentCode, package, layout, observations, deviations, translator)
   if package.design.designType.hasStrata:
     told, result = _splitPlotSubsections(
       assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
@@ -1050,6 +1057,41 @@ def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout
     translator.text("report.augmented.leastDifference", alpha=_alphaText(significanceLevel, translator))]
   return [f"### {translator.text('report.augmented.heading')}", "", f"| {' | '.join(header)} |", "|---|---:|---:|", *(
     f"| {translator.text(f'report.augmented.{kind}')} | {shown(held)} | {shown([critical * value for value in held])} |" for kind, held in errors.items() if held), ""]
+
+
+def boxChartOf(assessmentCode: str, package: TrialPackage, found: ValueSummary, translator: Translator) -> BoxChart:
+  """The box plots of an assessment's treatments, on the scale it was recorded on."""
+  rating = package.ratingFor(assessmentCode)
+  held = {plot.plotNumber: plot for plot in found.plots if not plot.excluded and plot.value is not None}
+  name = f"{rating.name}{f' ({rating.unit})' if rating.unit else ''}"
+  return BoxChart(
+    title=translator.text("report.spread.title", name=rating.name, code=assessmentCode), axisTitle=name, caption=translator.text("report.spread.caption"), decimals=spreadDecimals(found),
+    boxes=[ChartBox(
+      label=one.treatmentCode, lowerWhisker=one.lowerWhisker, lowerQuartile=one.lowerQuartile, median=one.median, upperQuartile=one.upperQuartile, upperWhisker=one.upperWhisker,
+      points=[BoxPoint(label=translator.text("web.trial.plotLabel", plot=str(number)), value=plot.value, outside=number in one.outside)
+              for number, plot in held.items() if plot.treatmentCode == one.treatmentCode]) for one in found.treatments])
+
+
+def spreadDecimals(found: ValueSummary) -> int:
+  """As many decimals as the values have, three at most."""
+  return min(3, max((_authoredDecimals(plot.value) for plot in found.plots if isinstance(plot.value, float)), default=0))
+
+
+def _spreadLines(assessmentCode: str, package: TrialPackage, layout, observations, deviations, translator: Translator) -> list[str]:
+  """Each treatment's quartiles, with its box plot where charts are drawn."""
+  try:
+    found = summarizeValues(assessmentCode, package, layout, observations, deviations)
+  except AnalysisError as error:
+    return [f"### {translator.text('report.spread.heading')}", "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  if not found.treatments:
+    return []
+  names, decimals = {treatment.treatmentCode: treatment.name for treatment in package.treatments}, spreadDecimals(found)
+  number = lambda value, more=0: translator.number(value, decimals=decimals + more)
+  return [f"### {translator.text('report.spread.heading')}", "",
+          f"| {translator.text('report.means.column.treatment')} | {translator.text('report.means.column.plots')} | {' | '.join(translator.text(f'report.spread.{key}') for key in ('lowest', 'lowerQuartile', 'median', 'upperQuartile', 'highest'))} |",
+          "|---|" + "---:|" * 6, *(
+            f"| {cellText(names[one.treatmentCode])} | {translator.integer(one.plotCount)} | {number(one.lowest)} | {number(one.lowerQuartile, 1)} | {number(one.median, 1)} | {number(one.upperQuartile, 1)} | {number(one.highest)} |"
+            for one in found.treatments), "", *_chartLines(boxChartOf(assessmentCode, package, found, translator))]
 
 
 def _valueCountLines(assessment, package: TrialPackage, layout: TrialLayout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:
@@ -1190,7 +1232,7 @@ def _overTimeSection(
     [own] = derived.ratings
     derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
     section, _ = _assessmentSection(
-      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, translator)
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, translator)
     lines += section
   return lines
 

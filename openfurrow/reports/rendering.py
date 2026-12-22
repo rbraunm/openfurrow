@@ -10,7 +10,7 @@ import markdown as markdownLibrary
 
 from openfurrow.i18n import Translator
 from openfurrow.interop.wordDocument import reportDocument
-from openfurrow.reports.lineCharts import figureOf
+from openfurrow.reports.figures import figureOf
 from openfurrow.reports.report import ReportWithCharts
 
 

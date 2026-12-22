@@ -2505,6 +2505,38 @@
       "text": "{name} n’est dans aucune paire : {reason}",
       "status": "machineDraft"
     },
+    "report.spread.heading": {
+      "text": "Valeurs par traitement",
+      "status": "machineDraft"
+    },
+    "report.spread.title": {
+      "text": "Boîtes à moustaches de {name} ({code})",
+      "status": "machineDraft"
+    },
+    "report.spread.caption": {
+      "text": "La boîte contient la moitié centrale des parcelles d’un traitement et le trait à l’intérieur est leur médiane. Les traits au-delà vont jusqu’aux valeurs les plus éloignées dans une fois et demie la hauteur de la boîte ; une parcelle plus éloignée mérite un second regard. Chaque point est une parcelle.",
+      "status": "machineDraft"
+    },
+    "report.spread.lowest": {
+      "text": "Minimum",
+      "status": "machineDraft"
+    },
+    "report.spread.lowerQuartile": {
+      "text": "Quartile inférieur",
+      "status": "machineDraft"
+    },
+    "report.spread.median": {
+      "text": "Médiane",
+      "status": "machineDraft"
+    },
+    "report.spread.upperQuartile": {
+      "text": "Quartile supérieur",
+      "status": "machineDraft"
+    },
+    "report.spread.highest": {
+      "text": "Maximum",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -6037,6 +6069,10 @@
       "text": "Bloc incomplet {number}",
       "status": "machineDraft"
     },
+    "web.trial.plotLabel": {
+      "text": "Parcelle {plot}",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Code",
       "status": "machineDraft"
@@ -6283,6 +6319,10 @@
     },
     "web.administration.setting.report.letterhead": {
       "text": "Une ligne sous le titre du rapport : l’établissement, le département, le commanditaire",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.boxPlots": {
+      "text": "Si le rapport montre le minimum, le maximum, les quartiles et la médiane de chaque traitement, avec une boîte à moustaches, avant l’analyse d’une évaluation numérique.",
       "status": "machineDraft"
     },
     "web.administration.setting.audit.reads": {
@@ -8243,6 +8283,42 @@
     },
     "web.fieldBook.otherFlow": {
       "text": "Field Book est réglé pour se connecter d’une manière qui ferait passer votre jeton par un autre site web. Dans Field Book, modifiez le compte de ce serveur, mettez OIDC Flow sur OAuth2 Authorization Code, puis autorisez de nouveau.",
+      "status": "machineDraft"
+    },
+    "web.values.heading": {
+      "text": "Les valeurs d’un coup d’œil",
+      "status": "machineDraft"
+    },
+    "web.values.intro": {
+      "text": "Une parcelle ratée se détache de son traitement, et un gradient du champ se voit à une teinte qui change d’un côté à l’autre.",
+      "status": "machineDraft"
+    },
+    "web.values.which": {
+      "text": "Évaluations",
+      "status": "machineDraft"
+    },
+    "web.values.byValue": {
+      "text": "Le champ par valeur",
+      "status": "machineDraft"
+    },
+    "web.values.byDifference": {
+      "text": "Le champ par écart à la moyenne du traitement",
+      "status": "machineDraft"
+    },
+    "web.values.differenceNote": {
+      "text": "Ce qui reste quand on retire les traitements : l’effet de la place dans le champ et du hasard.",
+      "status": "machineDraft"
+    },
+    "web.values.noValue": {
+      "text": "sans valeur",
+      "status": "machineDraft"
+    },
+    "web.values.excluded": {
+      "text": "exclue",
+      "status": "machineDraft"
+    },
+    "web.values.link": {
+      "text": "Voir les valeurs par traitement et sur le champ",
       "status": "machineDraft"
     },
     "health.store.ok": {

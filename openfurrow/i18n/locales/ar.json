@@ -2505,6 +2505,38 @@
       "text": "{name} ليس في أي زوج: {reason}",
       "status": "machineDraft"
     },
+    "report.spread.heading": {
+      "text": "القيم حسب المعاملة",
+      "status": "machineDraft"
+    },
+    "report.spread.title": {
+      "text": "مخططات صندوقية لـ {name} ({code})",
+      "status": "machineDraft"
+    },
+    "report.spread.caption": {
+      "text": "يضم الصندوق النصف الأوسط من قطع المعاملة، والخط داخله وسيطها. وتمتد الخطوط خارجه إلى أبعد القيم ضمن مرة ونصف من ارتفاع الصندوق، والقطعة الأبعد من ذلك تستحق نظرة ثانية. كل نقطة قطعة.",
+      "status": "machineDraft"
+    },
+    "report.spread.lowest": {
+      "text": "الأدنى",
+      "status": "machineDraft"
+    },
+    "report.spread.lowerQuartile": {
+      "text": "الربيع الأدنى",
+      "status": "machineDraft"
+    },
+    "report.spread.median": {
+      "text": "الوسيط",
+      "status": "machineDraft"
+    },
+    "report.spread.upperQuartile": {
+      "text": "الربيع الأعلى",
+      "status": "machineDraft"
+    },
+    "report.spread.highest": {
+      "text": "الأعلى",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -6037,6 +6069,10 @@
       "text": "القطاع غير الكامل {number}",
       "status": "machineDraft"
     },
+    "web.trial.plotLabel": {
+      "text": "القطعة {plot}",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "الرمز",
       "status": "machineDraft"
@@ -6283,6 +6319,10 @@
     },
     "web.administration.setting.report.letterhead": {
       "text": "سطر تحت عنوان التقرير: المؤسسة أو القسم أو الراعي",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.boxPlots": {
+      "text": "هل يعرض التقرير أدنى قيمة وأعلاها والربيعين والوسيط لكل معاملة، مع مخطط صندوقي، قبل تحليل التقييم الرقمي.",
       "status": "machineDraft"
     },
     "web.administration.setting.audit.reads": {
@@ -8243,6 +8283,42 @@
     },
     "web.fieldBook.otherFlow": {
       "text": "ضُبط ⁦Field Book⁩ على تسجيل دخول يمرر رمزك عبر موقع آخر. عدّل في ⁦Field Book⁩ حساب هذا الخادم، واجعل ⁦OIDC Flow⁩ على ⁦OAuth2 Authorization Code⁩، ثم فوّض من جديد.",
+      "status": "machineDraft"
+    },
+    "web.values.heading": {
+      "text": "القيم بنظرة واحدة",
+      "status": "machineDraft"
+    },
+    "web.values.intro": {
+      "text": "القطعة التي حدث فيها خطأ تبرز عن معاملتها، والتدرج في الحقل يظهر لونًا يتغير من جانب إلى آخر.",
+      "status": "machineDraft"
+    },
+    "web.values.which": {
+      "text": "التقييمات",
+      "status": "machineDraft"
+    },
+    "web.values.byValue": {
+      "text": "الحقل حسب القيمة",
+      "status": "machineDraft"
+    },
+    "web.values.byDifference": {
+      "text": "الحقل حسب الفرق عن متوسط المعاملة",
+      "status": "machineDraft"
+    },
+    "web.values.differenceNote": {
+      "text": "ما يبقى بعد استبعاد المعاملات: أثر المكان في الحقل والصدفة.",
+      "status": "machineDraft"
+    },
+    "web.values.noValue": {
+      "text": "بلا قيمة",
+      "status": "machineDraft"
+    },
+    "web.values.excluded": {
+      "text": "مستبعدة",
+      "status": "machineDraft"
+    },
+    "web.values.link": {
+      "text": "عرض القيم حسب المعاملة وعلى الحقل",
       "status": "machineDraft"
     },
     "health.store.ok": {

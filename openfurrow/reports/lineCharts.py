@@ -9,7 +9,7 @@ import math
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.i18n import Translator
-from openfurrow.reports.charts import MeansChart, meansFigure, niceStep, tickDecimals
+from openfurrow.reports.charts import niceStep, tickDecimals
 
 plotHeight = 240.0
 narrowestBand = 84.0
@@ -164,11 +164,6 @@ def _legend(chart: LineChart, width: float) -> tuple[int, list[tuple[float, int]
     places.append((column, row))
     column += needed
   return row + 1, places
-
-
-def figureOf(chart: MeansChart | LineChart, translator: Translator) -> str:
-  """A report's chart, of either kind, as a figure element."""
-  return meansFigure(chart, translator) if isinstance(chart, MeansChart) else lineFigure(chart, translator)
 
 
 def lineFigure(chart: LineChart, translator: Translator) -> str:
