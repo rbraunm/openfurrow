@@ -6,6 +6,8 @@ from __future__ import annotations
 import datetime
 import re
 import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, LargeBinary, Text, case, column, event, inspect, select
@@ -914,6 +916,19 @@ def transientFault(error: Exception) -> str | None:
   if error.connection_invalidated or any(words in said for words in _unreachableWords):
     return said
   return None
+
+
+@contextmanager
+def readSnapshot(engine: Engine) -> Iterator[Session]:
+  """A session for reading whose every query sees the store as it was at one moment."""
+  with engine.connect() as connection:
+    if engine.dialect.name == "sqlite":
+      connection.exec_driver_sql("BEGIN")
+    else:
+      connection = connection.execution_options(isolation_level="REPEATABLE READ")
+    with Session(bind=connection) as session:
+      yield session
+    connection.rollback()
 
 
 def _enableSqliteForeignKeys(dbapiConnection, connectionRecord) -> None:

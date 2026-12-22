@@ -10,8 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from openfurrow.schema.deviation import DeviationKind
 
 coveredDesigns = (
-  "missing plots are handled (setting analysis.missingPlots) only for a single-factor RCBD and a completely "
-  "randomized design, without untreated checks beside the plots and without subsamples"
+  "missing plots are handled (setting analysis.missingPlots) in complete blocks and in a completely randomized "
+  "design; a split plot needs every plot"
 )
 
 

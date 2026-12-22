@@ -7,6 +7,7 @@ import math
 from collections.abc import Callable
 
 from enum import Enum
+from string import ascii_letters
 
 from pydantic import BaseModel, ConfigDict
 
@@ -33,17 +34,6 @@ def criticalValue(
   if meanComparison is MeanComparison.tukeyHSD:
     return studentizedRangeQuantile(1.0 - significanceLevel, meanCount, errorDegreesOfFreedom) / math.sqrt(2.0)
   return tCriticalValue(significanceLevel / 2.0, errorDegreesOfFreedom)
-
-
-def criticalDifference(
-  meanComparison: MeanComparison, significanceLevel: float, meanCount: int,
-  errorMeanSquare: float, errorDegreesOfFreedom: int, perMean: int,
-) -> float:
-  """The difference two of `meanCount` means of `perMean` observations each must exceed to be called different."""
-  return (
-    criticalValue(meanComparison, significanceLevel, meanCount, errorDegreesOfFreedom)
-    * math.sqrt(2.0 * errorMeanSquare / perMean)
-  )
 
 
 def commonValue(values: list[float]) -> float | None:
@@ -157,14 +147,6 @@ def separateMeans(
   )
 
 
-def letterGroups(sortedMeans: list[float], leastSignificantDifference: float) -> list[str]:
-  """Compact letter display for means sorted in descending order, all held to one critical difference."""
-  return lettersFor(
-    len(sortedMeans),
-    lambda higher, lower: (sortedMeans[higher] - sortedMeans[lower]) > leastSignificantDifference,
-  )
-
-
 def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str]:
   """Compact letter display for `count` means in descending order."""
   alike = [
@@ -192,10 +174,5 @@ def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str]:
 
 
 def _letterFor(index: int) -> str:
-  """0 -> 'a', 25 -> 'z', 26 -> 'aa', 27 -> 'ab', ... ."""
-  letters = ""
-  index += 1
-  while index > 0:
-    index, remainder = divmod(index - 1, 26)
-    letters = chr(ord("a") + remainder) + letters
-  return letters
+  """0 -> 'a', 25 -> 'z', 26 -> 'A', 51 -> 'Z', 52 -> '(53)': labels that stay apart when written together."""
+  return ascii_letters[index] if index < len(ascii_letters) else f"({index + 1})"

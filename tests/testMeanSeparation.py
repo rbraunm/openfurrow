@@ -8,7 +8,7 @@ import pytest
 from openfurrow.analysis import MeanComparison
 from openfurrow import schemaVersion
 from openfurrow.analysis import AnalysisError, analyzeRcbd, separateMeans
-from openfurrow.analysis.meanSeparation import _letterFor, letterGroups, lettersFor
+from openfurrow.analysis.meanSeparation import _letterFor, lettersFor
 from openfurrow.design import generateRcbdLayout
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
@@ -47,6 +47,10 @@ def syntheticResult():
   return buildResult(["A", "B", "C", "D"], 3, syntheticCells)
 
 
+def letterGroups(means: list[float], difference: float) -> list[str]:
+  return lettersFor(len(means), lambda higher, lower: means[higher] - means[lower] > difference)
+
+
 def testLetterGroupsAllWithinLsdShareOneLetter():
   assert letterGroups([109.79, 104.5, 97.625], 15.77) == ["a", "a", "a"]
 
@@ -72,8 +76,15 @@ def testLettersForPairsThatDoNotFormRuns():
 def testLetterForSequence():
   assert _letterFor(0) == "a"
   assert _letterFor(25) == "z"
-  assert _letterFor(26) == "aa"
-  assert _letterFor(27) == "ab"
+  assert _letterFor(26) == "A"
+  assert _letterFor(51) == "Z"
+  assert _letterFor(52) == "(53)"
+
+
+def testMoreGroupsThanLettersStayApart():
+  letters = lettersFor(60, lambda higher, lower: lower - higher > 1)
+  assert letters[0] == "a" and letters[1] == "ab" and letters[26] == "zA" and letters[52] == "Z(53)"
+  assert len(set(letters)) == 60
 
 
 def testProtectedSeparatesSignificantTrial():

@@ -73,6 +73,10 @@
       "text": "لم يُحسب: البواقي بلا أي تشتت",
       "status": "machineDraft"
     },
+    "diagnostic.notComputed.tooManyResiduals": {
+      "text": "لم يُحسب: {count} من البواقي (الاختبار معرَّف لما لا يزيد على {maximum})",
+      "status": "machineDraft"
+    },
     "diagnostic.reading": {
       "text": "{verdict} (P {probability}).",
       "status": "machineDraft"
@@ -171,6 +175,22 @@
     },
     "report.anova.typeIIINoBlocks": {
       "text": "المعاملات غير متساوية في عدد المكررات. مجموع مربعات المعاملة من النوع الثالث، وهو مع عامل واحد المجموع التتابعي نفسه، فيساوي مجموع الأسطر المجموع الكلي.",
+      "status": "machineDraft"
+    },
+    "report.anova.grandMeanOnScale": {
+      "text": "المتوسط العام (مقياس {scale})",
+      "status": "machineDraft"
+    },
+    "report.anova.grandMeanBack": {
+      "text": "المتوسط العام بعد التحويل العكسي",
+      "status": "machineDraft"
+    },
+    "report.anova.coefficientOfVariationOnScale": {
+      "text": "معامل الاختلاف (مقياس {scale})",
+      "status": "machineDraft"
+    },
+    "report.anova.noCoefficientOfVariation": {
+      "text": "غير معرَّف، لأن المتوسط العام صفر",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -339,6 +359,10 @@
     },
     "report.assumptions.residualsNote.splitPlot": {
       "text": "بواقي القطع الرئيسية مأخوذة من متوسطات القطع الرئيسية بعد إزالة أثري القطاع والقطعة الرئيسية (الخطأ a)؛ وبواقي القطع الفرعية هي انحراف كل قطعة عن قطعتها الرئيسية بعد إزالة آثار التوليفة (الخطأ b). كلاهما مقيد، لذا فإن اختباري الاعتدالية تقريبيان.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote": {
+      "text": "يُختبر تساوي التباين على قيم القطع لكل معاملة، لذا تدخل الفروق بين المكررات في تشتت كل معاملة وقد تخفي تباينات غير متساوية.",
       "status": "machineDraft"
     },
     "report.chart.againstCheck": {
@@ -525,6 +549,10 @@
       "text": "المعاملات",
       "status": "machineDraft"
     },
+    "report.design.firstBlockConsequence": {
+      "text": "لم يُوزَّع المكرر 1 عشوائيًا: قطعه بترتيب المعاملات، لذا يقع أي تدرّج على امتداده على المعاملات. يعامله التحليل كغيره؛ المكررات الموزعة عشوائيًا وحدها تحمي من مثل هذا التدرّج.",
+      "status": "machineDraft"
+    },
     "report.deviations.application": {
       "text": "التطبيق {code}",
       "status": "machineDraft"
@@ -675,6 +703,18 @@
     },
     "report.factorial.heading": {
       "text": "التحليل العاملي",
+      "status": "machineDraft"
+    },
+    "report.factorial.noPairs": {
+      "text": "لا يوجد تفاعل معنوي بين أي عاملين، لذا تُقارن مستويات كل عامل بمتوسطها على بقية العوامل في الجداول أعلاه.",
+      "status": "machineDraft"
+    },
+    "report.factorial.higherOrder": {
+      "text": "التفاعل {interaction} معنوي: المتوسطات على مستويات أي من هذه العوامل تخفي كيف يغيّر العوامل الأخرى. اقرأ متوسطات المعاملات.",
+      "status": "machineDraft"
+    },
+    "report.factorial.typeIII": {
+      "text": "مجاميع المربعات من النوع الثالث: كل سطر معدَّل لكل ما عداه، فلا يساوي مجموع الأسطر المجموع الكلي. المتوسطات متوسطات المربعات الصغرى.",
       "status": "machineDraft"
     },
     "report.field.crop": {
@@ -1161,6 +1201,10 @@
       "text": "الإصدارات: OpenFurrow {openfurrow}، numpy {numpy}، Python {python}",
       "status": "machineDraft"
     },
+    "report.reproducibility.factorTest": {
+      "text": "{test}؛ ومستويات العوامل وفق {factorTest}",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "الجيب العكسي للجذر التربيعي",
       "status": "machineDraft"
@@ -1470,11 +1514,11 @@
       "status": "machineDraft"
     },
     "report.twoFactor.firstWithinSecond": {
-      "text": "أقل فرق معنوي (ألفا = {alpha}) بين مستويين من {first} عند المستوى نفسه من {second}",
+      "text": "{name} (ألفا = {alpha}) بين مستويين من {first} عند المستوى نفسه من {second}",
       "status": "machineDraft"
     },
     "report.twoFactor.lettersNote": {
-      "text": "تقارن الحروف في كل صف مستويات {second} عند ذلك المستوى من {first}.",
+      "text": "تقارن الحروف في كل صف مستويات {second} عند ذلك المستوى من {first}، وفق {method}.",
       "status": "machineDraft"
     },
     "report.twoFactor.noLettersNote": {
@@ -1482,7 +1526,11 @@
       "status": "machineDraft"
     },
     "report.twoFactor.secondWithinFirst": {
-      "text": "أقل فرق معنوي (ألفا = {alpha}) بين مستويين من {second} عند المستوى نفسه من {first}",
+      "text": "{name} (ألفا = {alpha}) بين مستويين من {second} عند المستوى نفسه من {first}",
+      "status": "machineDraft"
+    },
+    "report.twoFactor.differsByPair": {
+      "text": "يختلف بحسب الزوج، لأن عدد القطع وراء المتوسطات يختلف",
       "status": "machineDraft"
     },
     "report.value.absent": {
@@ -1535,6 +1583,14 @@
     },
     "report.weather.column.rainfall": {
       "text": "الأمطار",
+      "status": "machineDraft"
+    },
+    "report.difference.lsd": {
+      "text": "أقل فرق معنوي",
+      "status": "machineDraft"
+    },
+    "report.difference.hsd": {
+      "text": "HSD",
       "status": "machineDraft"
     },
     "web.account.heading": {

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import numpy
 
-from openfurrow.analysis.anova import AnalysisError
+from openfurrow.analysis.anova import AnalysisError, residualSumOfSquares
 
 
 @dataclass(frozen=True)
@@ -35,9 +35,13 @@ def _solve(designMatrix: numpy.ndarray, values: numpy.ndarray) -> numpy.ndarray:
   return numpy.linalg.lstsq(designMatrix, values, rcond=None)[0]
 
 
-def _residualSumOfSquares(designMatrix: numpy.ndarray, values: numpy.ndarray) -> float:
-  residuals = values - designMatrix @ _solve(designMatrix, values)
-  return float(residuals @ residuals)
+def _fitted(designMatrix: numpy.ndarray, values: numpy.ndarray) -> numpy.ndarray:
+  return designMatrix @ _solve(designMatrix, values)
+
+
+def _explained(fitted: numpy.ndarray, fittedWithout: numpy.ndarray) -> float:
+  """The sum of squares a term adds to a fit of the others: the two fits' difference, squared."""
+  return float(((fitted - fittedWithout) ** 2).sum())
 
 
 def _indicators(index: numpy.ndarray, count: int) -> numpy.ndarray:
@@ -176,14 +180,8 @@ def meanCovariance(
   """The covariance matrix of the adjusted treatment means, in units of the error variance."""
   designMatrix = _designMatrix(treatmentIndex, treatmentCount, blockIndex, blockCount)
   contrasts = _meanContrasts(treatmentCount, blockCount if blockIndex is not None else 0)
-  return contrasts @ numpy.linalg.inv(designMatrix.T @ designMatrix) @ contrasts.T
-
-
-def withoutRoundingResidue(sumOfSquares: float, values: numpy.ndarray) -> float:
-  """A residual sum of squares of `values`, or zero when it is no more than the arithmetic's own rounding."""
-  # A model that reproduces the values exactly leaves residuals near 1e-16 of them, not zeros. Passed on, they would
-  # give an F ratio of rounding errors where the analysis has to refuse for want of any error.
-  return 0.0 if sumOfSquares <= 1.0e-22 * float(values @ values) else sumOfSquares
+  scaled = numpy.linalg.solve(numpy.linalg.qr(designMatrix, mode="r").T, contrasts.T)
+  return scaled.T @ scaled
 
 
 def fitTreatments(
@@ -195,24 +193,27 @@ def fitTreatments(
   parameterCount = designMatrix.shape[1]
   if numpy.linalg.matrix_rank(designMatrix) != parameterCount or values.size <= parameterCount:
     raise AnalysisError("internal error: the least-squares fit was asked for a design that is not estimable")
-  coefficients = _solve(designMatrix, values)
-  residuals = values - designMatrix @ coefficients
-  errorSumOfSquares = withoutRoundingResidue(float(residuals @ residuals), values)
+  level = float(values.mean())
+  departures = values - level
+  coefficients = _solve(designMatrix, departures)
+  fitted = designMatrix @ coefficients
+  residuals = departures - fitted
+  errorSumOfSquares = residualSumOfSquares(residuals, values)
   blockColumns = blockCount - 1 if blockIndex is not None else 0
   withoutTreatments = designMatrix[:, :1 + blockColumns]
-  treatmentSumOfSquares = _residualSumOfSquares(withoutTreatments, values) - errorSumOfSquares
+  treatmentSumOfSquares = _explained(fitted, _fitted(withoutTreatments, departures))
   blockSumOfSquares = None
   blockEffects = None
   if blockIndex is not None:
     withoutBlocks = numpy.delete(designMatrix, numpy.s_[1:1 + blockColumns], axis=1)
-    blockSumOfSquares = _residualSumOfSquares(withoutBlocks, values) - errorSumOfSquares
+    blockSumOfSquares = _explained(fitted, _fitted(withoutBlocks, departures))
     blockEffects = numpy.concatenate(([0.0], coefficients[1:1 + blockColumns]))
     blockEffects = blockEffects - blockEffects.mean()
   treatmentEffects = numpy.concatenate(([0.0], coefficients[1 + blockColumns:]))
   return TreatmentFit(
     designMatrix=designMatrix,
     residuals=residuals,
-    treatmentMeans=_meanContrasts(treatmentCount, blockCount if blockIndex is not None else 0) @ coefficients,
+    treatmentMeans=level + _meanContrasts(treatmentCount, blockCount if blockIndex is not None else 0) @ coefficients,
     meanCovariance=meanCovariance(treatmentIndex, treatmentCount, blockIndex, blockCount),
     treatmentEffects=treatmentEffects - treatmentEffects.mean(),
     blockEffects=blockEffects,
@@ -220,5 +221,5 @@ def fitTreatments(
     errorDegreesOfFreedom=int(values.size - parameterCount),
     treatmentSumOfSquares=treatmentSumOfSquares,
     blockSumOfSquares=blockSumOfSquares,
-    totalSumOfSquares=float(((values - values.mean()) ** 2).sum()),
+    totalSumOfSquares=float((departures ** 2).sum()),
   )

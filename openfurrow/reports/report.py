@@ -4,10 +4,11 @@
 from __future__ import annotations
 
 import platform
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from contextvars import ContextVar
 from dataclasses import dataclass
 from decimal import Decimal
+from itertools import combinations
 
 import numpy
 
@@ -15,9 +16,8 @@ from openfurrow.analysis import (
   AnalysisError,
   analyzeCrd,
   analyzeEfficacy,
-  analyzeFactorialRcbd,
+  analyzeFactorial,
   factorialInteractionComparisons,
-  letterGroups,
   splitPlotInteractionComparisons,
   separateFactorialMeans,
   analyzeHalves,
@@ -34,12 +34,14 @@ from openfurrow.analysis import (
 from openfurrow.analysis.anova import AnovaResult, exclusionsFor, withoutExcluded
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
+from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.subsamples import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
 from openfurrow.schema.document import TrialDocument, contentHash
+from openfurrow.schema.factor import Factor
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.quantity import Quantity
@@ -491,6 +493,7 @@ def _designSection(package: TrialPackage, translator: Translator) -> list[str]:
     lines.append(
       _field(translator, "report.design.firstBlock", translator.text("report.design.firstBlockInOrder"))
     )
+    lines += ["", translator.text("report.design.firstBlockConsequence")]
   lines.append("")
   return lines
 
@@ -819,19 +822,15 @@ def _assessmentSection(
     )
   lines.append("")
   adjusted = bool(result.missingCells)
-  lines.append(_field(
-    translator, "report.anova.adjustedGrandMean" if adjusted else "report.anova.grandMean",
-    f"{translator.number(result.grandMean, decimals=3)}{unit}",
-  ))
-  lines.append(
-    _field(
-      translator,
-      "report.anova.coefficientOfVariationAdjusted" if adjusted else "report.anova.coefficientOfVariation",
-      translator.text(
-        "report.value.percent", value=translator.number(result.coefficientOfVariation, decimals=2)
-      ),
-    )
-  )
+  lines += _grandMeanLines(result, unit, translator, adjusted)
+  if result.transform is not Transform.none:
+    lines.append(_field(
+      translator, "report.anova.coefficientOfVariationOnScale", _variationText(result.coefficientOfVariation, translator),
+      scale=_scaleName(result.transform, result.transformOffset, translator)))
+  else:
+    lines.append(_field(
+      translator, "report.anova.coefficientOfVariationAdjusted" if adjusted else "report.anova.coefficientOfVariation",
+      _variationText(result.coefficientOfVariation, translator)))
   lines.append("")
 
   lines += _treatmentMeansLines(result, package, significanceLevel, meanComparison, unit, 3, translator)
@@ -839,7 +838,7 @@ def _assessmentSection(
   if package.factors:
     lines += _factorialSubsections(
       assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
-      translator,
+      missingPlots, translator,
     )
   lines += _assumptionsSubsection(
     assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, translator, missingPlots,
@@ -932,7 +931,7 @@ def _checksSubsections(
   arrangement = package.design.checkArrangement
   lines = [f"### {translator.text('report.checks.heading')}", ""]
   try:
-    pairs = checkPairs(code, package, layout, observations, deviations)
+    pairs = checkPairs(code, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
     return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   lines += [
@@ -962,7 +961,7 @@ def _checksSubsections(
       lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   if arrangement is CheckArrangement.paired:
     try:
-      comparisons = compareWithChecks(code, package, layout, observations, deviations)
+      comparisons = compareWithChecks(code, package, layout, observations, missingPlots, deviations)
       header = " | ".join(
         translator.text(f"report.checks.column.{column}")
         for column in ("treatment", "treated", "check", "difference", "t", "degreesOfFreedom", "probability")
@@ -1021,7 +1020,7 @@ def _splitPlotSubsections(
   factors = {factor.factorCode: factor for factor in package.factors}
   mainName, subName = factors[result.mainPlotFactor].name, factors[result.subPlotFactor].name
   unit = f" ({rating.unit})" if rating.unit else ""
-  alpha = translator.number(significanceLevel, decimals=2)
+  alpha = _alphaText(significanceLevel, translator)
   sourceNames = {
     "block": translator.text("report.anova.source.block"),
     "mainPlot": mainName,
@@ -1037,147 +1036,158 @@ def _splitPlotSubsections(
   lines += _anovaTable(result.table, sourceNames, translator)
   lines += [
     "",
-    _field(translator, "report.anova.grandMean", f"{translator.number(result.grandMean, decimals=3)}{unit}"),
-    _field(translator, "report.splitPlot.cvMain", translator.text(
-      "report.value.percent", value=translator.number(result.mainPlotCoefficientOfVariation, decimals=2))),
-    _field(translator, "report.splitPlot.cvSub", translator.text(
-      "report.value.percent", value=translator.number(result.subPlotCoefficientOfVariation, decimals=2))),
+    *_grandMeanLines(result, unit, translator),
+    _field(translator, "report.splitPlot.cvMain", _variationText(result.mainPlotCoefficientOfVariation, translator)),
+    _field(translator, "report.splitPlot.cvSub", _variationText(result.subPlotCoefficientOfVariation, translator)),
     "",
   ]
-  lines += _twoFactorMeans(
-    result, package, result.mainPlotFactor, result.subPlotFactor,
-    lambda factorCode: separateFactorMeans(result, factorCode, significanceLevel=significanceLevel, meanComparison=_factorMethod(meanComparison)),
-    lambda factorCode: next(
-      row for row in result.table if row.source == ("mainPlot" if factorCode == result.mainPlotFactor else "subPlot")
-    ),
-    splitPlotInteractionComparisons(result, significanceLevel), meanComparison, unit, alpha, translator,
-  )
+  for code, source in ((result.mainPlotFactor, "mainPlot"), (result.subPlotFactor, "subPlot")):
+    lines += _factorMeans(
+      result, factors[code], separateFactorMeans(result, code, significanceLevel, meanComparison),
+      next(row for row in result.table if row.source == source).pValue, unit, alpha, translator)
+  levelsOf = {treatment.treatmentCode: treatment.factorLevels for treatment in package.treatments}
+  means = {
+    (levelsOf[mean.treatmentCode][result.mainPlotFactor], levelsOf[mean.treatmentCode][result.subPlotFactor]): mean.mean
+    for mean in result.treatmentMeans
+  }
+  lines += _combinationMeans(
+    result, factors[result.mainPlotFactor], factors[result.subPlotFactor], means,
+    splitPlotInteractionComparisons(result, means, significanceLevel, meanComparison), alpha, translator)
   lines += _assumptionsSubsection(
     assessmentCode, package, layout, observations, deviations, significanceLevel, translator,
   )
   return lines
 
 
-def _twoFactorMeans(
-  result, package, firstFactor, secondFactor, separate, rowFor, comparisons, meanComparison, unit, alpha, translator,
+def _factorMeans(
+  result, factor: Factor, separation: FactorSeparation, pValue: float | None, unit: str, alpha: str, translator: Translator,
 ) -> list[str]:
-  """Each factor's level means with their letters, then the combination means with theirs."""
-  factors = {factor.factorCode: factor for factor in package.factors}
-  meanHeaderKey = (
-    "report.means.column.mean" if result.transform is Transform.none else "report.means.column.meanOriginalScale"
+  """One factor's level means with their letters, and their chart."""
+  significance = translator.text(
+    "report.means.significant" if separation.factorSignificant else "report.means.notSignificant"
   )
-  lines: list[str] = []
-  for factorCode in (firstFactor, secondFactor):
-    separation = separate(factorCode)
-    significance = translator.text(
-      "report.means.significant" if separation.factorSignificant else "report.means.notSignificant"
-    )
-    levelNames = {level.levelCode: level.name for level in factors[factorCode].levels}
-    lines += [
-      f"### {translator.text('report.splitPlot.heading.factorMeans', factor=factors[factorCode].name)}",
-      "",
-      translator.text(
-        "report.splitPlot.separation", method=translator.text(separation.methodKey), alpha=alpha,
-        significance=significance, probability=_probabilityStatement(rowFor(factorCode).pValue, translator),
-      ),
-      "",
-      f"| {translator.text('report.splitPlot.column.level')} | {translator.text(meanHeaderKey, unit=unit)} "
-      f"| {translator.text('report.means.column.group')} |",
-      "|---|---:|:--:|",
-      *(
-        f"| {_cell(levelNames[group.levelCode])} "
-        f"| {translator.number(backTransformMean(result.transform, group.mean, result.transformOffset), decimals=3)} | {group.group} |"
-        for group in separation.groups
-      ),
-      "",
-      _field(translator, _differenceKey(_factorMethod(meanComparison)),
-             translator.number(separation.criticalDifference, decimals=3), alpha=alpha),
-      "",
-    ]
-    meanHeader = translator.text(meanHeaderKey, unit=unit)
-    lines += _chartLines(_meansChart(
-      translator.text("report.chart.factorMeans", factor=factors[factorCode].name), meanHeader,
-      [(levelNames[group.levelCode], group.mean, separation.standardError, group.group) for group in separation.groups],
-      result.transform, result.transformOffset, 3, translator.text("report.chart.letters"), translator,
-    ))
-  cellMeans = {mean.treatmentCode: mean.mean for mean in result.treatmentMeans}
-  secondLevels = factors[secondFactor].levels
-  lines += [
-    f"### {translator.text('report.splitPlot.heading.cellMeans', main=factors[firstFactor].name, sub=factors[secondFactor].name)}",
-    "",
-    f"| {firstFactor} | " + " | ".join(_cell(level.name) for level in secondLevels) + " |",
-    "|---|" + "---:|" * len(secondLevels),
-  ]
-  treatmentFor = {
-    (t.factorLevels[firstFactor], t.factorLevels[secondFactor]): t.treatmentCode for t in package.treatments
-  }
-  lettered = comparisons.interactionSignificant or meanComparison is MeanComparison.lsd
-  withinRow = comparisons.secondWithinFirst.leastSignificantDifference
-  for firstLevel in factors[firstFactor].levels:
-    rowMeans = [cellMeans[treatmentFor[(firstLevel.levelCode, level.levelCode)]] for level in secondLevels]
-    ordered = sorted(range(len(rowMeans)), key=lambda index: rowMeans[index], reverse=True)
-    letters = [""] * len(rowMeans)
-    if lettered:
-      for rank, letter in zip(ordered, letterGroups([rowMeans[index] for index in ordered], withinRow)):
-        letters[rank] = f" {letter}"
-    cells = (
-      translator.number(backTransformMean(result.transform, mean, result.transformOffset), decimals=3) + letters[index]
-      for index, mean in enumerate(rowMeans)
-    )
-    lines.append(f"| {_cell(firstLevel.name)} | " + " | ".join(cells) + " |")
-  firstName, secondName = factors[firstFactor].name, factors[secondFactor].name
-  lines += [
+  names = {level.levelCode: level.name for level in factor.levels}
+  meanHeader = translator.text(
+    "report.means.column.mean" if result.transform is Transform.none else "report.means.column.meanOriginalScale", unit=unit)
+  hsd = separation.methodKey != methodKeyFor(MeanComparison.protectedLSD) and separation.methodKey != methodKeyFor(MeanComparison.lsd)
+  comparison = MeanComparison.tukeyHSD if hsd else MeanComparison.lsd
+  if separation.criticalDifference is None:
+    difference = _field(translator, _differenceKey(comparison, byPair=True), translator.text("report.twoFactor.differsByPair"), alpha=alpha)
+  else:
+    difference = _field(translator, _differenceKey(comparison), translator.number(separation.criticalDifference, decimals=3), alpha=alpha)
+  return [
+    f"### {translator.text('report.splitPlot.heading.factorMeans', factor=factor.name)}",
     "",
     translator.text(
-      "report.twoFactor.lettersNote" if lettered else "report.twoFactor.noLettersNote",
-      first=firstName, second=secondName,
+      "report.splitPlot.separation", method=translator.text(separation.methodKey), alpha=alpha,
+      significance=significance, probability=_probabilityStatement(pValue, translator),
     ),
     "",
-    _field(translator, "report.twoFactor.secondWithinFirst", translator.number(withinRow, decimals=3),
-           alpha=alpha, first=firstName, second=secondName),
-    _field(translator, "report.twoFactor.firstWithinSecond",
-           translator.number(comparisons.firstWithinSecond.leastSignificantDifference, decimals=3),
-           alpha=alpha, first=firstName, second=secondName),
+    f"| {translator.text('report.splitPlot.column.level')} | {meanHeader} | {translator.text('report.means.column.group')} |",
+    "|---|---:|:--:|",
+    *(
+      f"| {_cell(names[group.levelCode])} "
+      f"| {translator.number(backTransformMean(result.transform, group.mean, result.transformOffset), decimals=3)} | {group.group} |"
+      for group in separation.groups
+    ),
+    "",
+    difference,
+    "",
+    *_chartLines(_meansChart(
+      translator.text("report.chart.factorMeans", factor=factor.name), meanHeader,
+      [(names[group.levelCode], group.mean, group.standardError, group.group) for group in separation.groups],
+      result.transform, result.transformOffset, 3, translator.text("report.chart.letters"), translator,
+    )),
+  ]
+
+
+def _combinationMeans(
+  result, first: Factor, second: Factor, means: dict[tuple[str, str], float], comparisons: InteractionComparisons,
+  alpha: str, translator: Translator,
+) -> list[str]:
+  """The means of two factors' combinations, with letters along each row, and the differences they must exceed."""
+  words = {"first": first.name, "second": second.name}
+  lines = [
+    f"### {translator.text('report.splitPlot.heading.cellMeans', main=first.name, sub=second.name)}",
+    "",
+    f"| {first.factorCode} | " + " | ".join(_cell(level.name) for level in second.levels) + " |",
+    "|---|" + "---:|" * len(second.levels),
+  ]
+  for row in first.levels:
+    letters = comparisons.letters.get(row.levelCode, {})
+    cells = (
+      translator.number(backTransformMean(result.transform, means[(row.levelCode, level.levelCode)], result.transformOffset), decimals=3)
+      + (f" {letters[level.levelCode]}" if letters else "")
+      for level in second.levels
+    )
+    lines.append(f"| {_cell(row.name)} | " + " | ".join(cells) + " |")
+  name = translator.text(
+    "report.difference.hsd" if comparisons.methodKey == methodKeyFor(MeanComparison.tukeyHSD) else "report.difference.lsd")
+  lines += [
+    "",
+    translator.text("report.twoFactor.lettersNote", method=translator.text(comparisons.methodKey), **words)
+    if comparisons.letters else translator.text("report.twoFactor.noLettersNote", **words),
     "",
   ]
-  return lines
+  for key, critical in (("secondWithinFirst", comparisons.secondWithinFirst), ("firstWithinSecond", comparisons.firstWithinSecond)):
+    lines.append(_field(
+      translator, f"report.twoFactor.{key}",
+      translator.text("report.twoFactor.differsByPair") if critical is None else translator.number(critical.difference, decimals=3),
+      name=name, alpha=alpha, **words))
+  return lines + [""]
+
+
+def _interactionName(names: list[str], translator: Translator) -> str:
+  joined = names[0]
+  for name in names[1:]:
+    joined = translator.text("report.splitPlot.source.interaction", main=joined, sub=name)
+  return joined
 
 
 def _factorialSubsections(
-  assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
+  assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
   translator: Translator,
 ) -> list[str]:
-  """The treatment line of a two-factor RCBD split into its factors."""
+  """The treatment line of a factorial split into its factors and their interactions, and the means of each."""
+  heading = [f"### {translator.text('report.factorial.heading')}", ""]
   try:
-    result = analyzeFactorialRcbd(assessmentCode, package, layout, observations, deviations)
+    result = analyzeFactorial(assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
-    return [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return heading + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   factors = {factor.factorCode: factor for factor in package.factors}
-  firstName, secondName = factors[result.firstFactor].name, factors[result.secondFactor].name
-  sourceNames = {
-    "block": translator.text("report.anova.source.block"),
-    "firstFactor": firstName,
-    "secondFactor": secondName,
-    "interaction": translator.text("report.splitPlot.source.interaction", main=firstName, sub=secondName),
-    "error": translator.text("report.anova.source.error"),
-    "total": translator.text("report.anova.source.total"),
-  }
   unit = f" ({rating.unit})" if rating.unit else ""
-  alpha = translator.number(significanceLevel, decimals=2)
-  lines = [f"### {translator.text('report.factorial.heading')}", ""]
-  lines += _anovaTable(result.table, sourceNames, translator) + [""]
-  lines += _twoFactorMeans(
-    result, package, result.firstFactor, result.secondFactor,
-    lambda factorCode: separateFactorialMeans(result, factorCode, significanceLevel=significanceLevel, meanComparison=_factorMethod(meanComparison)),
-    lambda factorCode: next(
-      row for row in result.table if row.source == ("firstFactor" if factorCode == result.firstFactor else "secondFactor")
-    ),
-    factorialInteractionComparisons(result, significanceLevel), meanComparison, unit, alpha, translator,
-  )
+  alpha = _alphaText(significanceLevel, translator)
+  lines = heading
+  if result.missingCells:
+    lines += [translator.text("report.factorial.typeIII"), ""]
+  sourceNames = {source: translator.text(f"report.anova.source.{source}") for source in ("block", "error", "total")}
+  lines += _anovaTable(
+    result.table, sourceNames, translator,
+    lambda row: _interactionName([factors[code].name for code in row.factors], translator) if row.factors else None) + [""]
+  for code in result.factors:
+    lines += _factorMeans(
+      result, factors[code], separateFactorialMeans(result, code, significanceLevel, meanComparison),
+      result.rowOf(code).pValue, unit, alpha, translator)
+  shown = 0
+  for first, second in combinations(result.factors, 2):
+    comparisons = factorialInteractionComparisons(result, first, second, significanceLevel, meanComparison)
+    if len(result.factors) > 2 and not comparisons.interactionSignificant:
+      continue
+    shown += 1
+    means = {tuple(mean.levelCodes): mean.mean for mean in result.meansOf(first, second).means}
+    lines += _combinationMeans(result, factors[first], factors[second], means, comparisons, alpha, translator)
+  if not shown:
+    lines += [translator.text("report.factorial.noPairs"), ""]
+  for row in result.table:
+    if len(row.factors) > 2 and row.pValue is not None and row.pValue <= significanceLevel:
+      name = _interactionName([factors[code].name for code in row.factors], translator)
+      lines += [translator.text("report.factorial.higherOrder", interaction=name), ""]
   return lines
 
 
-def _anovaTable(table, sourceNames: dict[str, str], translator: Translator) -> list[str]:
+def _anovaTable(
+  table, sourceNames: dict[str, str], translator: Translator, nameOf: Callable[[object], str | None] = lambda row: None,
+) -> list[str]:
   header = " | ".join(
     translator.text(f"report.anova.column.{column}")
     for column in ("source", "degreesOfFreedom", "sumOfSquares", "meanSquare", "fStatistic", "probability")
@@ -1185,7 +1195,7 @@ def _anovaTable(table, sourceNames: dict[str, str], translator: Translator) -> l
   lines = [f"| {header} |", "|---|---:|---:|---:|---:|---:|"]
   for row in table:
     lines.append(
-      f"| {_cell(sourceNames[row.source])} "
+      f"| {_cell(nameOf(row) or sourceNames[row.source])} "
       f"| {translator.integer(row.degreesOfFreedom)} "
       f"| {translator.number(row.sumOfSquares, decimals=4)} "
       f"| {translator.number(row.meanSquare, decimals=4)} "
@@ -1205,7 +1215,7 @@ def _assumptionsSubsection(
   lines = [
     f"### {translator.text('report.heading.assumptions')}",
     "",
-    translator.text("report.assumptions.note", alpha=translator.number(significanceLevel, decimals=2)),
+    translator.text("report.assumptions.note", alpha=_alphaText(significanceLevel, translator)),
     "",
     *(
       _diagnosticLine(outcome, translator)
@@ -1217,6 +1227,7 @@ def _assumptionsSubsection(
     "",
     translator.text(assumptions.residualsNoteKey),
     "",
+    *([translator.text("report.assumptions.varianceNote"), ""] if package.design.designType is not DesignType.crd else []),
   ]
   if assumptions.recommendationKey:
     if assumptions.recommendationTransform is not None:
@@ -1300,6 +1311,10 @@ def _reproducibilitySection(
   missingPlots: MissingPlotPolicy, withMissingPlots: list[AnovaResult], excludedValues: dict[str, _Exclusions],
 ) -> list[str]:
   test = translator.text(methodKeyFor(meanComparison))
+  if package.factors and meanComparison is MeanComparison.dunnett:
+    factorTest = translator.text(methodKeyFor(MeanComparison.protectedLSD))
+    test = factorTest if package.design.designType is DesignType.splitPlot else translator.text(
+      "report.reproducibility.factorTest", test=test, factorTest=factorTest)
   methodKey = {
     DesignType.splitPlot: "report.reproducibility.splitPlotMethodValue",
     DesignType.crd: "report.reproducibility.crdMethodValue",
@@ -1307,7 +1322,7 @@ def _reproducibilitySection(
   method = translator.text(
     methodKey,
     test=test,
-    alpha=translator.number(significanceLevel, decimals=2),
+    alpha=_alphaText(significanceLevel, translator),
   )
   design = package.design
   lines = [
@@ -1367,7 +1382,7 @@ def _treatmentMeansLines(
   meanLabel: str | None = None, heading: str = "###",
 ) -> list[str]:
   """The treatment means after an ANOVA: lettered groups, or each against the check by Dunnett."""
-  alpha = translator.number(significanceLevel, decimals=2)
+  alpha = _alphaText(significanceLevel, translator)
   treatmentRow = next(row for row in result.table if row.source == "treatment")
   adjusted = bool(result.missingCells)
   transformed = result.transform is not Transform.none
@@ -1572,9 +1587,27 @@ def _excludedCheckLines(assessment, package, layout, observations, translator: T
   return [translator.text("report.check.excluded", check=check, mean=mean), ""]
 
 
-def _factorMethod(meanComparison: MeanComparison) -> MeanComparison:
-  """Factor levels are grouped by letters."""
-  return MeanComparison.protectedLSD if meanComparison is MeanComparison.dunnett else meanComparison
+def _alphaText(significanceLevel: float, translator: Translator) -> str:
+  """A significance level with the decimals it was given, two at least."""
+  return translator.number(significanceLevel, decimals=max(2, _authoredDecimals(significanceLevel)))
+
+
+def _grandMeanLines(result, unit: str, translator: Translator, adjusted: bool = False) -> list[str]:
+  """The grand mean on the scale it was computed on, and after a transform on the original scale too."""
+  mean = translator.number(result.grandMean, decimals=3)
+  if result.transform is Transform.none:
+    return [_field(translator, "report.anova.adjustedGrandMean" if adjusted else "report.anova.grandMean", f"{mean}{unit}")]
+  back = translator.number(backTransformMean(result.transform, result.grandMean, result.transformOffset), decimals=3)
+  return [
+    _field(translator, "report.anova.grandMeanOnScale", mean, scale=_scaleName(result.transform, result.transformOffset, translator)),
+    _field(translator, "report.anova.grandMeanBack", f"{back}{unit}"),
+  ]
+
+
+def _variationText(coefficient: float | None, translator: Translator) -> str:
+  if coefficient is None:
+    return translator.text("report.anova.noCoefficientOfVariation")
+  return translator.text("report.value.percent", value=translator.number(coefficient, decimals=2))
 
 
 def _differenceKey(meanComparison: MeanComparison, byPair: bool = False) -> str:

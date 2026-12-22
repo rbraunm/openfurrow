@@ -25,7 +25,7 @@ from openfurrow.analysis import (
   MissingPlotPolicy,
   analyzeCrd,
   analyzeEfficacy,
-  analyzeFactorialRcbd,
+  analyzeFactorial,
   analyzeRcbd,
   analyzeSplitPlot,
   assessAssumptions,
@@ -435,20 +435,20 @@ def testACompletelyRandomizedDesignTreatsExcludedPlotsAsUnequalReplication():
     assert str(refused.value).endswith(f". Deviation 1 (plotLostOrDamaged): {hail}")
 
 
-@pytest.mark.parametrize("policy", list(MissingPlotPolicy))
-def testTheDesignsMissingPlotsDoNotCoverRefuseAnExcludedPlotByName(policy):
+def testAnExcludedPlotIsAMissingPlotOfEveryDesign():
   from testFactorial import gomezInputs as factorialInputs
   from testSplitPlot import gomezInputs as splitPlotInputs
   from testSubsamples import trial as subsampleTrial
 
   package, layout, observations = factorialInputs()
-  lost = [Deviation.model_validate(stated(plotNumbers=[observations[0].plotNumber]) | {"number": 1})]
-  with pytest.raises(AnalysisError) as refused:
-    analyzeRcbd("Y", package, layout, observations, policy, lost)
-  assert "a two-factor RCBD requires a complete table under every policy" in str(refused.value)
-  assert "; excluded by deviation 1)" in str(refused.value) and str(refused.value).endswith(hail)
-  with pytest.raises(AnalysisError, match=r"this analysis requires a complete table under every policy.*excluded by deviation 1\)"):
-    analyzeFactorialRcbd("Y", package, layout, observations, lost)
+  number = observations[0].plotNumber
+  lost = [Deviation.model_validate(stated(plotNumbers=[number]) | {"number": 1})]
+  for analyze in (analyzeRcbd, analyzeFactorial):
+    with pytest.raises(AnalysisError) as refused:
+      analyze("Y", package, layout, observations, MissingPlotPolicy.refuse, lost)
+    assert "; excluded by deviation 1)" in str(refused.value) and str(refused.value).endswith(hail)
+    [cell] = analyze("Y", package, layout, observations, MissingPlotPolicy.leastSquares, lost).missingCells
+    assert cell.plotNumber == number and [deviation.number for deviation in cell.excludedBy] == [1]
 
   package, layout, observations = splitPlotInputs()
   lost = [Deviation.model_validate(stated(plotNumbers=[observations[0].plotNumber]) | {"number": 1})]
@@ -457,31 +457,25 @@ def testTheDesignsMissingPlotsDoNotCoverRefuseAnExcludedPlotByName(policy):
   assert analyzeSplitPlot("Y", package, layout, observations).grandMean > 0
 
   package, layout, observations = subsampleTrial()
-  lost = [Deviation.model_validate(
-    stated(plotNumbers=[layout.plots[0].plotNumber], excludedAssessmentCodes=["SEV"]) | {"number": 1})]
-  with pytest.raises(AnalysisError) as refused:
-    analyzeRcbd("SEV", package, layout, observations, policy, lost)
-  assert "an assessment that takes subsamples requires a complete table under every policy" in str(refused.value)
-  assert f"Missing: plot {layout.plots[0].plotNumber} (treatment" in str(refused.value)
-  assert "excluded by deviation 1)" in str(refused.value)
+  number = layout.plots[0].plotNumber
+  lost = [Deviation.model_validate(stated(plotNumbers=[number], excludedAssessmentCodes=["SEV"]) | {"number": 1})]
+  with pytest.raises(AnalysisError, match=rf"Missing: plot {number} \(treatment.*excluded by deviation 1\)"):
+    analyzeRcbd("SEV", package, layout, observations, MissingPlotPolicy.refuse, lost)
+  assert [cell.plotNumber for cell in analyzeRcbd("SEV", package, layout, observations, MissingPlotPolicy.leastSquares, lost).missingCells] == [number]
 
 
-@pytest.mark.parametrize("policy", list(MissingPlotPolicy))
-def testChecksBesideThePlotsRefuseAnExcludedPlotAndAnExcludedCheckOnlyStopsTheCheckComparisons(policy):
+def testAnExcludedCheckStopsOnlyTheCheckComparisons():
   from testChecks import trial
   package, layout, observations = trial("paired", {"method": "abbott"})
-  treated, check = layout.plots[0].plotNumber, layout.checkPlots[0].plotNumber
-  lostPlot = [Deviation.model_validate(stated(plotNumbers=[treated], excludedAssessmentCodes=["D7"]) | {"number": 1})]
-  with pytest.raises(AnalysisError) as refused:
-    analyzeRcbd("D7", package, layout, observations, policy, lostPlot)
-  assert "a trial with untreated checks beside its plots requires a complete table under every policy" in str(refused.value)
-  assert "excluded by deviation 1)" in str(refused.value)
+  check = layout.checkPlots[0].plotNumber
   lostCheck = [Deviation.model_validate(stated(plotNumbers=[check], excludedAssessmentCodes=["D7"]) | {"number": 1})]
-  assert analyzeRcbd("D7", package, layout, observations, policy, lostCheck) == analyzeRcbd("D7", package, layout, observations, policy)
+  assert analyzeRcbd("D7", package, layout, observations, MissingPlotPolicy.refuse, lostCheck) == analyzeRcbd("D7", package, layout, observations)
   for comparison in (checkPairs, analyzeEfficacy):
     with pytest.raises(AnalysisError) as refused:
       comparison("D7", package, layout, observations, deviations=lostCheck)
     assert f"Missing: [{check}]; of these a deviation excludes [{check}]. Deviation 1 (plotLostOrDamaged): {hail}" in str(refused.value)
+  [cell] = analyzeEfficacy("D7", package, layout, observations, MissingPlotPolicy.leastSquares, lostCheck).missingCells
+  assert cell.plotNumber == layout.checkPlots[0].pairedPlots[0]
 
 
 def testAnUndatedAssessmentUnderADatedExclusionIsNotAnalysed():

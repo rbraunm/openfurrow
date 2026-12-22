@@ -250,3 +250,15 @@ def testReportShowsWhatTheArrangementCallsFor(arrangement, present, absent):
 def testReportOfATrialWithoutChecksSaysNothingOfThem(validPackageDict):
   package = TrialPackage.model_validate(validPackageDict)
   assert "Untreated checks" not in buildReport(package, generateLayout(package), [])
+
+
+def testABaselineOfAnotherThingOrALaterDayIsRefused():
+  data = packageDict("paired", {"method": "hendersonTilton", "baselineAssessmentCode": "PRE"})
+  data["assessments"][0]["date"], data["assessments"][1]["date"] = "2026-06-08", "2026-06-01"
+  with pytest.raises(ValidationError, match="the baseline 'PRE' of 2026-06-08 is not earlier than 2026-06-01"):
+    TrialPackage.model_validate(data)
+  data = packageDict("paired", {"method": "hendersonTilton", "baselineAssessmentCode": "PRE"})
+  data["ratings"].append({"ratingCode": "MITE", "name": "Mites", "dataType": "numeric", "unit": "per leaf"})
+  data["assessments"][0]["ratingCode"] = "MITE"
+  with pytest.raises(ValidationError, match="must count the same thing in the same unit"):
+    TrialPackage.model_validate(data)

@@ -201,6 +201,10 @@
       "text": "Subplot factor",
       "status": "humanApproved"
     },
+    "report.design.firstBlockConsequence": {
+      "text": "Block 1 was not randomized: its plots stand in treatment order, so a gradient along the block falls on the treatments. The analysis treats it like the others; only the randomized blocks protect against such a gradient.",
+      "status": "humanApproved"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "humanApproved"
@@ -238,7 +242,7 @@
       "status": "humanApproved"
     },
     "report.twoFactor.lettersNote": {
-      "text": "Letters in a row compare the {second} levels at that {first} level.",
+      "text": "Letters in a row compare the {second} levels at that {first} level, by {method}.",
       "status": "humanApproved"
     },
     "report.twoFactor.noLettersNote": {
@@ -246,15 +250,31 @@
       "status": "humanApproved"
     },
     "report.twoFactor.secondWithinFirst": {
-      "text": "LSD (alpha = {alpha}) between two {second} levels at the same {first} level",
+      "text": "{name} (alpha = {alpha}) between two {second} levels at the same {first} level",
       "status": "humanApproved"
     },
     "report.twoFactor.firstWithinSecond": {
-      "text": "LSD (alpha = {alpha}) between two {first} levels at the same {second} level",
+      "text": "{name} (alpha = {alpha}) between two {first} levels at the same {second} level",
+      "status": "humanApproved"
+    },
+    "report.twoFactor.differsByPair": {
+      "text": "differs by pair, since the plots behind the means differ in number",
       "status": "humanApproved"
     },
     "report.factorial.heading": {
       "text": "Factorial analysis",
+      "status": "humanApproved"
+    },
+    "report.factorial.noPairs": {
+      "text": "No two-factor interaction is significant, so the levels of each factor are compared over the others, in the tables above.",
+      "status": "humanApproved"
+    },
+    "report.factorial.higherOrder": {
+      "text": "The {interaction} interaction is significant: means over the levels of any one of these factors hide how it changes the others. Read the treatment means.",
+      "status": "humanApproved"
+    },
+    "report.factorial.typeIII": {
+      "text": "Sums of squares are Type III: each line is adjusted for every other, so the lines do not add up to the total. The means are least-squares means.",
       "status": "humanApproved"
     },
     "report.reproducibility.splitPlotMethodValue": {
@@ -941,6 +961,22 @@
       "text": "Coefficient of variation (on the adjusted grand mean)",
       "status": "humanApproved"
     },
+    "report.anova.grandMeanOnScale": {
+      "text": "Grand mean ({scale} scale)",
+      "status": "humanApproved"
+    },
+    "report.anova.grandMeanBack": {
+      "text": "Grand mean, back-transformed",
+      "status": "humanApproved"
+    },
+    "report.anova.coefficientOfVariationOnScale": {
+      "text": "Coefficient of variation ({scale} scale)",
+      "status": "humanApproved"
+    },
+    "report.anova.noCoefficientOfVariation": {
+      "text": "not defined, because the grand mean is zero",
+      "status": "humanApproved"
+    },
     "report.heading.treatmentMeans": {
       "text": "Treatment means",
       "status": "humanApproved"
@@ -1095,6 +1131,10 @@
     },
     "report.assumptions.recommendation": {
       "text": "Recommendation: {recommendation}",
+      "status": "humanApproved"
+    },
+    "report.assumptions.varianceNote": {
+      "text": "Equal variance is tested on the plot values of each treatment, so differences between blocks are part of every treatment's spread and can hide unequal variances.",
       "status": "humanApproved"
     },
     "report.heading.reproducibility": {
@@ -2183,6 +2223,10 @@
     },
     "diagnostic.notComputed.zeroResidualSpread": {
       "text": "not computed: residuals have zero spread",
+      "status": "humanApproved"
+    },
+    "diagnostic.notComputed.tooManyResiduals": {
+      "text": "not computed: {count} residuals (the test is defined for at most {maximum})",
       "status": "humanApproved"
     },
     "diagnostic.line": {
@@ -5327,6 +5371,18 @@
     },
     "report.reproducibility.excludedUndetermined": {
       "text": "{assessment}: not determined, because the assessment has no date and a deviation excludes values from a day on",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.factorTest": {
+      "text": "{test}; factor levels by {factorTest}",
+      "status": "humanApproved"
+    },
+    "report.difference.lsd": {
+      "text": "LSD",
+      "status": "humanApproved"
+    },
+    "report.difference.hsd": {
+      "text": "HSD",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

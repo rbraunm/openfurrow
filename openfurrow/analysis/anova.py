@@ -66,7 +66,7 @@ class AnovaResult(BaseModel):
   treatmentCount: int
   blockCount: int
   grandMean: float
-  coefficientOfVariation: float
+  coefficientOfVariation: float | None
   errorMeanSquare: float
   errorDegreesOfFreedom: int
   sumsOfSquares: SumsOfSquares
@@ -271,25 +271,37 @@ class CompleteTableSums:
 
 
 def completeTableSums(matrix: numpy.ndarray) -> CompleteTableSums:
-  """Total, block and treatment sums of squares of a complete matrix, and the error left over."""
+  """Total, block and treatment sums of squares of a complete matrix, and those of its residuals."""
   blockCount, treatmentCount = matrix.shape
   grandMean = float(matrix.mean())
   treatmentMeans = matrix.mean(axis=0)
-  total = float(((matrix - grandMean) ** 2).sum())
-  treatment = float(blockCount * ((treatmentMeans - grandMean) ** 2).sum())
-  block = float(treatmentCount * ((matrix.mean(axis=1) - grandMean) ** 2).sum())
-  error = total - treatment - block
-  if error < -1.0e-7 * max(1.0, total):
-    raise AnalysisError("internal error: negative error sum of squares")
   return CompleteTableSums(
-    grandMean=grandMean, treatmentMeans=treatmentMeans, total=total, block=block, treatment=treatment,
-    error=max(error, 0.0),
+    grandMean=grandMean, treatmentMeans=treatmentMeans,
+    total=float(((matrix - grandMean) ** 2).sum()),
+    block=float(treatmentCount * ((matrix.mean(axis=1) - grandMean) ** 2).sum()),
+    treatment=float(blockCount * ((treatmentMeans - grandMean) ** 2).sum()),
+    error=residualSumOfSquares(additiveResiduals(matrix), matrix),
   )
 
 
 def additiveResiduals(matrix: numpy.ndarray) -> numpy.ndarray:
   """Each value of a complete block-by-treatment matrix less its treatment mean and block mean."""
   return matrix - matrix.mean(axis=0)[None, :] - matrix.mean(axis=1)[:, None] + float(matrix.mean())
+
+
+def residualSumOfSquares(residuals: numpy.ndarray, values: numpy.ndarray) -> float:
+  """The sum of squares of a model's residuals, or zero when they are no more than the arithmetic's own rounding."""
+  # A model that reproduces the values exactly leaves residuals near 1e-16 of them, not zeros. Passed on, they would
+  # give an F ratio of rounding errors where the analysis has to refuse for want of any error.
+  sumOfSquares = float((residuals ** 2).sum())
+  rounding = 64.0 * numpy.finfo(float).eps * float(numpy.abs(values).max())
+  return 0.0 if sumOfSquares <= residuals.size * rounding ** 2 else sumOfSquares
+
+
+def coefficientOfVariation(errorMeanSquare: float, grandMean: float) -> float | None:
+  """100 times the error's standard deviation over the grand mean, or None where the mean is no divisor."""
+  deviation = math.sqrt(errorMeanSquare)
+  return None if abs(grandMean) <= 1.0e-9 * deviation else 100.0 * deviation / abs(grandMean)
 
 
 def tested(source: str, degreesOfFreedom: int, sumOfSquares: float, errorMeanSquare: float, errorDegreesOfFreedom: int) -> AnovaSource:
@@ -302,16 +314,12 @@ def tested(source: str, degreesOfFreedom: int, sumOfSquares: float, errorMeanSqu
   )
 
 
-def requireErrorAndMean(assessmentCode: str, errorMeanSquare: float, grandMean: float) -> None:
-  """An analysis needs residual variation to test against and a grand mean the CV can be taken on."""
+def requireError(assessmentCode: str, errorMeanSquare: float) -> None:
+  """An analysis needs residual variation to test against."""
   if errorMeanSquare == 0.0:
     raise AnalysisError(
       f"assessment '{assessmentCode}': error mean square is zero (no residual variation); "
       f"AOV cannot be computed"
-    )
-  if grandMean == 0.0:
-    raise AnalysisError(
-      f"assessment '{assessmentCode}': grand mean is zero; coefficient of variation is undefined"
     )
 
 
@@ -326,7 +334,7 @@ def anovaFromMatrix(
   dfBlock = blockCount - 1
   dfError = dfTreatment * dfBlock
   meanSquareError = sums.error / dfError
-  requireErrorAndMean(assessmentCode, meanSquareError, sums.grandMean)
+  requireError(assessmentCode, meanSquareError)
   return AnovaResult(
     assessmentCode=assessmentCode,
     designType=DesignType.rcbd,
@@ -335,7 +343,7 @@ def anovaFromMatrix(
     treatmentCount=treatmentCount,
     blockCount=blockCount,
     grandMean=sums.grandMean,
-    coefficientOfVariation=100.0 * math.sqrt(meanSquareError) / abs(sums.grandMean),
+    coefficientOfVariation=coefficientOfVariation(meanSquareError, sums.grandMean),
     errorMeanSquare=meanSquareError,
     errorDegreesOfFreedom=dfError,
     sumsOfSquares=SumsOfSquares.balanced,

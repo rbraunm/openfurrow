@@ -73,6 +73,10 @@
       "text": "no calculado: los residuos tienen dispersión nula",
       "status": "machineDraft"
     },
+    "diagnostic.notComputed.tooManyResiduals": {
+      "text": "no calculado: {count} residuos (la prueba está definida para un máximo de {maximum})",
+      "status": "machineDraft"
+    },
     "diagnostic.reading": {
       "text": "{verdict} (P {probability}).",
       "status": "machineDraft"
@@ -171,6 +175,22 @@
     },
     "report.anova.typeIIINoBlocks": {
       "text": "Los tratamientos tienen distinto número de repeticiones. La suma de cuadrados de tratamiento es de Tipo III, que con un solo factor es también la secuencial, por lo que las líneas suman el total.",
+      "status": "machineDraft"
+    },
+    "report.anova.grandMeanOnScale": {
+      "text": "Media general (escala {scale})",
+      "status": "machineDraft"
+    },
+    "report.anova.grandMeanBack": {
+      "text": "Media general, retransformada",
+      "status": "machineDraft"
+    },
+    "report.anova.coefficientOfVariationOnScale": {
+      "text": "Coeficiente de variación (escala {scale})",
+      "status": "machineDraft"
+    },
+    "report.anova.noCoefficientOfVariation": {
+      "text": "no definido, porque la media general es cero",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -339,6 +359,10 @@
     },
     "report.assumptions.residualsNote.splitPlot": {
       "text": "Los residuos de parcela principal provienen de las medias de parcela principal tras los efectos de bloque y de parcela principal (error a); los residuos de subparcela son la desviación de cada parcela respecto de su parcela principal tras los efectos de la combinación (error b). Ambos están restringidos, por lo que las pruebas de normalidad son aproximadas.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote": {
+      "text": "La igualdad de varianzas se prueba con los valores de las parcelas de cada tratamiento, de modo que las diferencias entre bloques forman parte de la dispersión de cada tratamiento y pueden ocultar varianzas desiguales.",
       "status": "machineDraft"
     },
     "report.chart.againstCheck": {
@@ -525,6 +549,10 @@
       "text": "Tratamientos",
       "status": "machineDraft"
     },
+    "report.design.firstBlockConsequence": {
+      "text": "El bloque 1 no se aleatorizó: sus parcelas siguen el orden de los tratamientos, de modo que un gradiente a lo largo del bloque recae sobre los tratamientos. El análisis lo trata como a los demás; solo los bloques aleatorizados protegen frente a ese gradiente.",
+      "status": "machineDraft"
+    },
     "report.deviations.application": {
       "text": "aplicación {code}",
       "status": "machineDraft"
@@ -675,6 +703,18 @@
     },
     "report.factorial.heading": {
       "text": "Análisis factorial",
+      "status": "machineDraft"
+    },
+    "report.factorial.noPairs": {
+      "text": "Ninguna interacción de dos factores es significativa, así que los niveles de cada factor se comparan promediando los demás, en las tablas anteriores.",
+      "status": "machineDraft"
+    },
+    "report.factorial.higherOrder": {
+      "text": "La interacción {interaction} es significativa: las medias sobre los niveles de cualquiera de estos factores ocultan cómo cambia los demás. Consulte las medias de los tratamientos.",
+      "status": "machineDraft"
+    },
+    "report.factorial.typeIII": {
+      "text": "Las sumas de cuadrados son de Tipo III: cada línea se ajusta por todas las demás, por lo que las líneas no suman el total. Las medias son de mínimos cuadrados.",
       "status": "machineDraft"
     },
     "report.field.crop": {
@@ -1161,6 +1201,10 @@
       "text": "Versiones: OpenFurrow {openfurrow}, numpy {numpy}, Python {python}",
       "status": "machineDraft"
     },
+    "report.reproducibility.factorTest": {
+      "text": "{test}; niveles de los factores por {factorTest}",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "arcoseno-raíz cuadrada",
       "status": "machineDraft"
@@ -1470,11 +1514,11 @@
       "status": "machineDraft"
     },
     "report.twoFactor.firstWithinSecond": {
-      "text": "DMS (alfa = {alpha}) entre dos niveles de {first} en el mismo nivel de {second}",
+      "text": "{name} (alfa = {alpha}) entre dos niveles de {first} en el mismo nivel de {second}",
       "status": "machineDraft"
     },
     "report.twoFactor.lettersNote": {
-      "text": "Las letras de una fila comparan los niveles de {second} en ese nivel de {first}.",
+      "text": "Las letras de una fila comparan los niveles de {second} en ese nivel de {first}, por {method}.",
       "status": "machineDraft"
     },
     "report.twoFactor.noLettersNote": {
@@ -1482,7 +1526,11 @@
       "status": "machineDraft"
     },
     "report.twoFactor.secondWithinFirst": {
-      "text": "DMS (alfa = {alpha}) entre dos niveles de {second} en el mismo nivel de {first}",
+      "text": "{name} (alfa = {alpha}) entre dos niveles de {second} en el mismo nivel de {first}",
+      "status": "machineDraft"
+    },
+    "report.twoFactor.differsByPair": {
+      "text": "difiere según el par, porque las medias no tienen el mismo número de parcelas",
       "status": "machineDraft"
     },
     "report.value.absent": {
@@ -1535,6 +1583,14 @@
     },
     "report.weather.column.rainfall": {
       "text": "Lluvia",
+      "status": "machineDraft"
+    },
+    "report.difference.lsd": {
+      "text": "DMS",
+      "status": "machineDraft"
+    },
+    "report.difference.hsd": {
+      "text": "DHS",
       "status": "machineDraft"
     },
     "web.account.heading": {

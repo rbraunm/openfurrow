@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from openfurrow.analysis import MeanComparison
 from openfurrow import ImportProfile, TrialPackage, Workspace, schemaVersion
-from openfurrow.analysis import AnalysisError, analyzeFactorialRcbd, analyzeRcbd, separateFactorialMeans
+from openfurrow.analysis import AnalysisError, analyzeFactorial, analyzeRcbd, separateFactorialMeans
 from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema.observation import Observation
@@ -50,28 +50,32 @@ def gomezInputs():
   return package, layout, observations
 
 
+def namedRows(result) -> dict:
+  return {" x ".join(row.factors) or row.source: row for row in result.table}
+
+
 def testMatchesGomezToItsPrintedPrecision():
   package, layout, observations = gomezInputs()
-  result = analyzeFactorialRcbd("Y", package, layout, observations)
-  rows = {row.source: row for row in result.table}
+  result = analyzeFactorial("Y", package, layout, observations)
+  rows = namedRows(result)
   # The book subtracts its correction factor rounded to 1,474.014 (exactly 1,474.0135), so each
   # sum of squares it works out as "sum of squares of totals less C.F." is short by the same
   # amount; the interaction and the error it then takes as differences of those printed figures.
   shortfall = 1474.014 - sum(o.value for o in observations) ** 2 / 60
   treatment = {row.source: row for row in analyzeRcbd("Y", package, layout, observations).table}["treatment"]
-  book = {source: rows[source].sumOfSquares - shortfall for source in ("block", "firstFactor", "secondFactor", "total")}
+  book = {source: rows[source].sumOfSquares - shortfall for source in ("block", "V", "N", "total")}
   book["treatment"] = treatment.sumOfSquares - shortfall
   book = {source: round(value, 3) for source, value in book.items()}
-  book["interaction"] = round(book["treatment"] - book["firstFactor"] - book["secondFactor"], 3)
+  book["V x N"] = round(book["treatment"] - book["V"] - book["N"], 3)
   book["error"] = round(book["total"] - book["block"] - book["treatment"], 3)
-  assert book == {"block": 2.599, "firstFactor": 1.052, "secondFactor": 41.234, "treatment": 44.578,
-                  "interaction": 2.292, "error": 6.353, "total": 53.530}
+  assert book == {"block": 2.599, "V": 1.052, "N": 41.234, "treatment": 44.578,
+                  "V x N": 2.292, "error": 6.353, "total": 53.530}
   assert {source: row.degreesOfFreedom for source, row in rows.items()} == {
-    "block": 3, "firstFactor": 2, "secondFactor": 4, "interaction": 8, "error": 42, "total": 59,
+    "block": 3, "V": 2, "N": 4, "V x N": 8, "error": 42, "total": 59,
   }
   # The book divides mean squares cut to three decimals (0.526 / 0.151, 10.308 / 0.151,
   # 0.286 / 0.151); the error mean square alone, 0.15126 cut to 0.151, moves an F by 0.2 %.
-  for source, printedF in (("firstFactor", 3.48), ("secondFactor", 68.26), ("interaction", 1.89)):
+  for source, printedF in (("V", 3.48), ("N", 68.26), ("V x N", 1.89)):
     assert abs(rows[source].fStatistic - printedF) / printedF < 0.005, source
   assert round(rows["block"].fStatistic, 2) == 5.73
 
@@ -79,10 +83,10 @@ def testMatchesGomezToItsPrintedPrecision():
 def testTreatmentLineIsTheSumOfItsParts():
   package, layout, observations = gomezInputs()
   plain = {row.source: row for row in analyzeRcbd("Y", package, layout, observations).table}
-  parts = {row.source: row for row in analyzeFactorialRcbd("Y", package, layout, observations).table}
+  parts = namedRows(analyzeFactorial("Y", package, layout, observations))
   assert round(plain["treatment"].sumOfSquares, 3) == 44.578
   assert plain["treatment"].sumOfSquares == pytest.approx(
-    parts["firstFactor"].sumOfSquares + parts["secondFactor"].sumOfSquares + parts["interaction"].sumOfSquares, rel=1e-12)
+    parts["V"].sumOfSquares + parts["N"].sumOfSquares + parts["V x N"].sumOfSquares, rel=1e-12)
   assert plain["error"].sumOfSquares == pytest.approx(parts["error"].sumOfSquares, rel=1e-12)
 
 
@@ -96,17 +100,17 @@ def testAgreesWithStatsmodels():
   frame = pandas.DataFrame([{"rep": where[o.plotNumber][0], "V": levels[where[o.plotNumber][1]]["V"],
                              "N": levels[where[o.plotNumber][1]]["N"], "y": o.value} for o in observations])
   table = anova.anova_lm(formula.ols("y ~ C(rep) + C(V) * C(N)", data=frame).fit(), typ=1)
-  rows = {row.source: row for row in analyzeFactorialRcbd("Y", package, layout, observations).table}
-  for source, term in (("block", "C(rep)"), ("firstFactor", "C(V)"), ("secondFactor", "C(N)"),
-                       ("interaction", "C(V):C(N)"), ("error", "Residual")):
+  rows = namedRows(analyzeFactorial("Y", package, layout, observations))
+  for source, term in (("block", "C(rep)"), ("V", "C(V)"), ("N", "C(N)"),
+                       ("V x N", "C(V):C(N)"), ("error", "Residual")):
     assert rows[source].sumOfSquares == pytest.approx(table.loc[term, "sum_sq"], rel=1e-9), source
-  for source, term in (("firstFactor", "C(V)"), ("secondFactor", "C(N)"), ("interaction", "C(V):C(N)")):
+  for source, term in (("V", "C(V)"), ("N", "C(N)"), ("V x N", "C(V):C(N)")):
     assert rows[source].pValue == pytest.approx(table.loc[term, "PR(>F)"], rel=1e-6), source
 
 
 def testEachFactorIsSeparatedOnTheOneError():
   scipyStats = pytest.importorskip("scipy.stats")
-  result = analyzeFactorialRcbd("Y", *gomezInputs())
+  result = analyzeFactorial("Y", *gomezInputs())
   nitrogenSeparation = separateFactorialMeans(result, "N")
   assert nitrogenSeparation.criticalDifference == pytest.approx(
     scipyStats.t.ppf(0.975, 42) * math.sqrt(2 * result.errorMeanSquare / 12), rel=1e-9)
@@ -152,11 +156,11 @@ def rejected(data):
   return " | ".join(error["msg"] for error in excInfo.value.errors())
 
 
-def testThreeFactorsAreRefusedForNow():
+def testMoreThanFourFactorsAreRefused():
   data = packageDict()
-  data["factors"].append({"factorCode": "S", "name": "Spacing", "levels": [{"levelCode": "a", "name": "a"},
-                                                                         {"levelCode": "b", "name": "b"}]})
-  assert "a factorial rcbd has two factors so far" in rejected(data)
+  data["factors"] += [{"factorCode": code, "name": code, "levels": [{"levelCode": "a", "name": "a"}, {"levelCode": "b", "name": "b"}]}
+                      for code in ("P", "S", "T")]
+  assert "a factorial trial has two to 4 factors, got ['V', 'N', 'P', 'S', 'T']" in rejected(data)
 
 
 def testMissingCombinationIsRefused():
@@ -173,14 +177,14 @@ def testFactorLevelsWithoutFactorsAreRefused(validPackageDict):
 def testFactorialCombinationsUseTheOneError():
   scipyStats = pytest.importorskip("scipy.stats")
   from openfurrow.analysis import factorialInteractionComparisons
-  result = analyzeFactorialRcbd("Y", *gomezInputs())
-  comparisons = factorialInteractionComparisons(result)
+  result = analyzeFactorial("Y", *gomezInputs())
+  comparisons = factorialInteractionComparisons(result, "V", "N")
   expected = scipyStats.t.ppf(0.975, 42) * math.sqrt(2 * result.errorMeanSquare / 4)
-  assert comparisons.secondWithinFirst.leastSignificantDifference == pytest.approx(expected, rel=1e-9)
+  assert comparisons.secondWithinFirst.difference == pytest.approx(expected, rel=1e-9)
   assert comparisons.firstWithinSecond == comparisons.secondWithinFirst
   assert not comparisons.interactionSignificant
   report = buildReport(*gomezInputs())
   assert "No letters: the Variety × Nitrogen interaction is not significant" in report
   assert "| V1 | 3.124 | 4.724 | 4.460 | 5.717 | 5.823 |" in report
   unprotected = buildReport(*gomezInputs(), meanComparison=MeanComparison.lsd)
-  assert "Letters in a row compare the Nitrogen levels at that Variety level." in unprotected
+  assert "Letters in a row compare the Nitrogen levels at that Variety level, by Fisher's LSD." in unprotected

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
+from itertools import product
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -23,6 +24,9 @@ class DesignType(str, Enum):
   rcbd = "rcbd"
   crd = "crd"
   splitPlot = "splitPlot"
+
+
+maximumFactors = 4
 
 
 class TrialMetadata(BaseModel):
@@ -150,7 +154,7 @@ class TrialPackage(BaseModel):
 
   @model_validator(mode="after")
   def treatmentsAreTheFactorCombinations(self) -> TrialPackage:
-    """A two-factor trial's treatments are every combination of its factors, each once."""
+    """A factorial trial's treatments are every combination of its factors, each once."""
     design = self.design
     codes = [factor.factorCode for factor in self.factors]
     if design.designType is DesignType.splitPlot:
@@ -159,17 +163,13 @@ class TrialPackage(BaseModel):
           f"a split plot declares exactly its two factors {[design.mainPlotFactor, design.subPlotFactor]}, "
           f"got {codes}"
         )
-      first, second = design.mainPlotFactor, design.subPlotFactor
-    elif design.designType is DesignType.crd and self.factors:
-      raise ValueError("factors are not used by a completely randomized design yet")
+      codes = [design.mainPlotFactor, design.subPlotFactor]
     elif not self.factors:
       if any(treatment.factorLevels for treatment in self.treatments):
         raise ValueError("a treatment states factor levels, but the trial declares no factors")
       return self
-    elif len(codes) != 2:
-      raise ValueError(f"a factorial {design.designType.value} has two factors so far, got {codes}")
-    else:
-      first, second = codes
+    elif not 2 <= len(codes) <= maximumFactors:
+      raise ValueError(f"a factorial trial has two to {maximumFactors} factors, got {codes}")
     if len(set(codes)) != len(codes):
       raise ValueError(f"factor codes used more than once: {codes}")
     levels = {factor.factorCode: [level.levelCode for level in factor.levels] for factor in self.factors}
@@ -184,13 +184,13 @@ class TrialPackage(BaseModel):
           raise ValueError(
             f"treatment '{treatment.treatmentCode}': '{levelCode}' is not a level of factor '{factorCode}'"
           )
-      combinations.append((treatment.factorLevels[first], treatment.factorLevels[second]))
-    expected = [(one, two) for one in levels[first] for two in levels[second]]
+      combinations.append(tuple(treatment.factorLevels[code] for code in codes))
+    expected = list(product(*(levels[code] for code in codes)))
     if sorted(combinations) != sorted(expected):
       repeated = sorted({combination for combination in combinations if combinations.count(combination) > 1})
       absent = sorted(set(expected) - set(combinations))
       raise ValueError(
-        f"the treatments of a two-factor trial are every combination of its factors once; "
+        f"the treatments of a factorial trial are every combination of its factors once; "
         f"repeated {repeated}, absent {absent}"
       )
     return self
@@ -287,7 +287,7 @@ class TrialPackage(BaseModel):
           )
         if self.factors:
           raise ValueError(
-            f"assessment '{assessment.assessmentCode}': a two-factor trial keeps every combination in its "
+            f"assessment '{assessment.assessmentCode}': a factorial trial keeps every combination in its "
             f"analysis; the untreated check cannot be left out"
           )
       timedFrom = assessment.timedFromApplicationCode
@@ -314,6 +314,15 @@ class TrialPackage(BaseModel):
       raise ValueError(f"assessment '{code}': baseline assessment '{baseline}' is not declared in the package")
     if ratings[occasions[baseline].ratingCode].dataType is not AssessmentDataType.numeric:
       raise ValueError(f"assessment '{code}': baseline assessment '{baseline}' is not numeric")
+    counted, now = ratings[occasions[baseline].ratingCode], ratings[assessment.ratingCode]
+    if (counted.unit, counted.targetCode) != (now.unit, now.targetCode):
+      raise ValueError(
+        f"assessment '{code}': the baseline '{baseline}' must count the same thing in the same unit; it rates "
+        f"{counted.targetCode or 'no target'} in {counted.unit or 'no unit'}, not {now.targetCode or 'no target'} in {now.unit or 'no unit'}"
+      )
+    before, after = occasions[baseline].date, assessment.date
+    if before is not None and after is not None and before >= after:
+      raise ValueError(f"assessment '{code}': the baseline '{baseline}' of {before} is not earlier than {after}")
 
   def analysedTreatmentCodes(self, assessmentCode: str) -> list[str]:
     """The treatments an assessment's analysis takes in, in package order."""

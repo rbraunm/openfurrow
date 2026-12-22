@@ -32,7 +32,7 @@ from openfurrow.analysis import (
   SplitPlotResult,
   analyzeCrd as _analyzeCrd,
   compareWithControl as _compareWithControl,
-  analyzeFactorialRcbd as _analyzeFactorialRcbd,
+  analyzeFactorial as _analyzeFactorial,
   analyzeRcbd as _analyzeRcbd,
   separateFactorialMeans as _separateFactorialMeans,
   analyzeSplitPlot as _analyzeSplitPlot,
@@ -124,6 +124,7 @@ from openfurrow.retention import Hold, PruneReport, RetentionError, RetentionSta
 from openfurrow.schema.hierarchy import HierarchyLevel, Place
 from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor
 from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
+from openfurrow.store.database import readSnapshot as _readSnapshot
 from openfurrow.store.identity import (
   accountsHolding as _accountsHolding,
   actorForToken as _actorForToken,
@@ -358,6 +359,17 @@ class AnalysisSettings:
   meanComparison: MeanComparison
   missingPlots: MissingPlotPolicy
   effective: list[EffectiveSetting]
+
+
+@dataclasses.dataclass(frozen=True)
+class AnalysedTrial:
+  """Everything an analysis or a report of a trial is computed from, as the store held it at one moment."""
+
+  package: TrialPackage
+  layout: TrialLayout
+  observations: list[Observation]
+  deviations: list[Deviation]
+  settings: AnalysisSettings
 
 
 @dataclasses.dataclass(frozen=True)
@@ -649,13 +661,19 @@ class Workspace:
         "manage the store"
       )
 
-  def _analysisSettings(self, trialCode: str) -> AnalysisSettings:
-    effective = [setting for setting in self.effectiveSettings(f"trial:{trialCode}") if setting.key.startswith("analysis.")]
-    values = {setting.key: setting.value for setting in effective}
-    return AnalysisSettings(
-      significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
-      missingPlots=values["analysis.missingPlots"], effective=effective,
-    )
+  def _analysed(self, trialCode: str) -> AnalysedTrial:
+    scope = f"trial:{trialCode}"
+    with _readSnapshot(self._engine) as session:
+      self._require(session, Permission.view, scope)
+      package = _loadPackage(session, trialCode)
+      effective = [setting for setting in _effectiveSettings(session, scope) if setting.key.startswith("analysis.")]
+      values = {setting.key: setting.value for setting in effective}
+      return AnalysedTrial(
+        package, self._layoutIn(session, package), _loadObservations(session, trialCode), _loadDeviations(session, trialCode),
+        AnalysisSettings(
+          significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
+          missingPlots=values["analysis.missingPlots"], effective=effective,
+        ))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -1492,80 +1510,80 @@ class Workspace:
 
   def analyze(self, trialCode: str, assessmentCode: str) -> AnovaResult | SplitPlotResult:
     """Run the ANOVA the trial's design calls for, for one numeric assessment, by the trial's settings."""
-    missingPlots = self._analysisSettings(trialCode).missingPlots
-    package, layout, observations, deviations = self._loadContext(trialCode)
-    if package.design.designType is DesignType.splitPlot:
-      return _analyzeSplitPlot(assessmentCode, package, layout, observations, deviations)
-    if package.design.designType is DesignType.crd:
-      return _analyzeCrd(assessmentCode, package, layout, observations, missingPlots, deviations)
-    return _analyzeRcbd(assessmentCode, package, layout, observations, missingPlots, deviations)
+    return self._analyzeIn(self._analysed(trialCode), assessmentCode)
+
+  @staticmethod
+  def _analyzeIn(trial: AnalysedTrial, assessmentCode: str) -> AnovaResult | SplitPlotResult:
+    held = (assessmentCode, trial.package, trial.layout, trial.observations)
+    designType = trial.package.design.designType
+    if designType is DesignType.splitPlot:
+      return _analyzeSplitPlot(*held, trial.deviations)
+    analyze = _analyzeCrd if designType is DesignType.crd else _analyzeRcbd
+    return analyze(*held, trial.settings.missingPlots, trial.deviations)
 
   def separateFactorMeans(self, trialCode: str, assessmentCode: str, factor: str) -> FactorSeparation:
-    """Separate the level means of one factor of a split plot or a two-factor RCBD, by the trial's settings."""
-    settings = self._analysisSettings(trialCode)
-    result = self.analyze(trialCode, assessmentCode)
-    if isinstance(result, SplitPlotResult):
-      return _separateFactorMeans(
-        result, factor, significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison,
-      )
-    package, layout, observations, deviations = self._loadContext(trialCode)
-    if not package.factors:
+    """Separate the level means of one factor of a split plot or a factorial, by the trial's settings."""
+    trial = self._analysed(trialCode)
+    if not trial.package.factors:
       raise AnalysisError(f"trial '{trialCode}' has no factors to separate")
-    factorial = _analyzeFactorialRcbd(assessmentCode, package, layout, observations, deviations)
-    return _separateFactorialMeans(
-      factorial, factor, significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison,
-    )
+    by = (factor, trial.settings.significanceLevel, trial.settings.meanComparison)
+    if trial.package.design.designType is DesignType.splitPlot:
+      return _separateFactorMeans(self._analyzeIn(trial, assessmentCode), *by)
+    return _separateFactorialMeans(self._analyzeFactorialIn(trial, assessmentCode), *by)
 
   def compareWithControl(self, trialCode: str, assessmentCode: str) -> DunnettResult:
     """Dunnett's two-sided test of every treatment against the untreated check."""
-    significanceLevel = self._analysisSettings(trialCode).significanceLevel
-    result = self.analyze(trialCode, assessmentCode)
-    if isinstance(result, (SplitPlotResult, FactorialResult)):
+    trial = self._analysed(trialCode)
+    result = self._analyzeIn(trial, assessmentCode)
+    if isinstance(result, SplitPlotResult):
       raise AnalysisError(f"trial '{trialCode}' compares factor levels, not treatments against a check")
-    return _compareWithControl(result, self.loadPackage(trialCode), significanceLevel)
+    return _compareWithControl(result, trial.package, trial.settings.significanceLevel)
 
   def analyzeFactorial(self, trialCode: str, assessmentCode: str) -> FactorialResult:
-    """The factorial ANOVA of a two-factor RCBD."""
-    package, layout, observations, deviations = self._loadContext(trialCode)
-    return _analyzeFactorialRcbd(assessmentCode, package, layout, observations, deviations)
+    """The factorial ANOVA of a trial whose treatments are combinations of factors, in blocks or completely randomized."""
+    return self._analyzeFactorialIn(self._analysed(trialCode), assessmentCode)
+
+  @staticmethod
+  def _analyzeFactorialIn(trial: AnalysedTrial, assessmentCode: str) -> FactorialResult:
+    return _analyzeFactorial(
+      assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations)
 
   def separateMeans(self, trialCode: str, assessmentCode: str) -> MeanSeparation:
     """Separate treatment means for one assessment, by the trial's settings."""
-    settings = self._analysisSettings(trialCode)
-    result = self.analyze(trialCode, assessmentCode)
+    trial = self._analysed(trialCode)
+    result = self._analyzeIn(trial, assessmentCode)
     if isinstance(result, SplitPlotResult):
       raise AnalysisError(
         f"trial '{trialCode}' is a split plot; its means are separated for each factor (separateFactorMeans)"
       )
-    return _separateMeans(result, significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison)
+    return _separateMeans(result, trial.settings.significanceLevel, trial.settings.meanComparison)
 
   def assessAssumptions(self, trialCode: str, assessmentCode: str) -> Assumptions:
     """Compute the report-only ANOVA assumption diagnostics for one assessment."""
-    settings = self._analysisSettings(trialCode)
-    package, layout, observations, deviations = self._loadContext(trialCode)
+    trial = self._analysed(trialCode)
     return _assessAssumptions(
-      assessmentCode, package, layout, observations, settings.significanceLevel, settings.missingPlots, deviations,
+      assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.significanceLevel,
+      trial.settings.missingPlots, trial.deviations,
     )
+
+  @staticmethod
+  def _reportOptions(trial: AnalysedTrial, locale: str) -> dict:
+    settings = trial.settings
+    return {
+      "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
+      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "deviations": trial.deviations,
+    }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:
     """Build the full Markdown trial report (the AOV Means Table and provenance), by the trial's settings."""
-    settings = self._analysisSettings(trialCode)
-    package, layout, observations, deviations = self._loadContext(trialCode)
-    return _buildReport(
-      package, layout, observations,
-      significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison, locale=locale,
-      settingsUsed=settings.effective, missingPlots=settings.missingPlots, deviations=deviations,
-    )
+    trial = self._analysed(trialCode)
+    return _buildReport(trial.package, trial.layout, trial.observations, **self._reportOptions(trial, locale))
 
   def buildReportWithCharts(self, trialCode: str, marker: str, locale: str = sourceLocale) -> ReportWithCharts:
     """The report with a marker line where each chart of means goes, and the charts."""
-    settings = self._analysisSettings(trialCode)
-    package, layout, observations, deviations = self._loadContext(trialCode)
+    trial = self._analysed(trialCode)
     return _buildReportWithCharts(
-      package, layout, observations, marker,
-      significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison, locale=locale,
-      settingsUsed=settings.effective, missingPlots=settings.missingPlots, deviations=deviations,
-    )
+      trial.package, trial.layout, trial.observations, marker, **self._reportOptions(trial, locale))
 
   def contentHashFor(self, trialCode: str) -> str:
     """The canonical content hash of the trial: its package, layout, observations and deviations."""
@@ -1641,7 +1659,8 @@ class Workspace:
 
   def exportFieldBook(self, trialCode: str, fieldPath: str, traitPath: str) -> None:
     """Write the trial's Field Book field-import CSV and legacy `.trt` trait file."""
-    package, layout, _, deviations = self._loadContext(trialCode)
+    trial = self._analysed(trialCode)
+    package, layout, deviations = trial.package, trial.layout, trial.deviations
     _writeFieldImport(package, layout, fieldPath, deviations)
     _writeTraitFile(package, traitPath)
 
@@ -1871,18 +1890,9 @@ class Workspace:
     trialCode = package.trial.trialCode
     return TrialLayout.forPackage(package, _loadLayout(session, trialCode), _loadCheckPlots(session, trialCode))
 
-  def _loadContext(self, trialCode: str) -> tuple[TrialPackage, TrialLayout, list[Observation], list[Deviation]]:
-    """Load the package, the layout, the observations and the deviations in one session."""
-    with self._acting(Permission.view, f"trial:{trialCode}") as session:
-      package = _loadPackage(session, trialCode)
-      layout = self._layoutIn(session, package)
-      observations = _loadObservations(session, trialCode)
-      deviations = _loadDeviations(session, trialCode)
-    return package, layout, observations, deviations
-
   def _documentFor(self, trialCode: str) -> TrialDocument:
-    package, layout, observations, deviations = self._loadContext(trialCode)
+    trial = self._analysed(trialCode)
     return TrialDocument(
-      package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=observations,
-      deviations=deviations,
+      package=trial.package, layout=trial.layout.plots, checkPlots=trial.layout.checkPlots,
+      observations=trial.observations, deviations=trial.deviations,
     )

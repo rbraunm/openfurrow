@@ -73,6 +73,10 @@
       "text": "non calculé: les résidus ont une dispersion nulle",
       "status": "machineDraft"
     },
+    "diagnostic.notComputed.tooManyResiduals": {
+      "text": "non calculé: {count} résidus (le test est défini pour {maximum} au plus)",
+      "status": "machineDraft"
+    },
     "diagnostic.reading": {
       "text": "{verdict} (P {probability}).",
       "status": "machineDraft"
@@ -171,6 +175,22 @@
     },
     "report.anova.typeIIINoBlocks": {
       "text": "Les traitements n'ont pas le même nombre de répétitions. La somme des carrés du traitement est de type III, qui avec un seul facteur est aussi la somme séquentielle, donc les lignes s'additionnent au total.",
+      "status": "machineDraft"
+    },
+    "report.anova.grandMeanOnScale": {
+      "text": "Moyenne générale (échelle {scale})",
+      "status": "machineDraft"
+    },
+    "report.anova.grandMeanBack": {
+      "text": "Moyenne générale, transformée en retour",
+      "status": "machineDraft"
+    },
+    "report.anova.coefficientOfVariationOnScale": {
+      "text": "Coefficient de variation (échelle {scale})",
+      "status": "machineDraft"
+    },
+    "report.anova.noCoefficientOfVariation": {
+      "text": "non défini, car la moyenne générale est nulle",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -339,6 +359,10 @@
     },
     "report.assumptions.residualsNote.splitPlot": {
       "text": "Les résidus des grandes parcelles viennent des moyennes des grandes parcelles après les effets bloc et grande parcelle (erreur a); les résidus des sous-parcelles sont l'écart de chaque parcelle à sa grande parcelle après les effets de la combinaison (erreur b). Les deux sont contraints; les tests de normalité sont donc approximatifs.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote": {
+      "text": "L'égalité des variances est testée sur les valeurs des parcelles de chaque traitement; les différences entre blocs font donc partie de la dispersion de chaque traitement et peuvent cacher des variances inégales.",
       "status": "machineDraft"
     },
     "report.chart.againstCheck": {
@@ -525,6 +549,10 @@
       "text": "Traitements",
       "status": "machineDraft"
     },
+    "report.design.firstBlockConsequence": {
+      "text": "Le bloc 1 n'a pas été randomisé: ses parcelles suivent l'ordre des traitements, si bien qu'un gradient le long du bloc se confond avec les traitements. L'analyse le traite comme les autres; seuls les blocs randomisés protègent d'un tel gradient.",
+      "status": "machineDraft"
+    },
     "report.deviations.application": {
       "text": "application {code}",
       "status": "machineDraft"
@@ -675,6 +703,18 @@
     },
     "report.factorial.heading": {
       "text": "Analyse factorielle",
+      "status": "machineDraft"
+    },
+    "report.factorial.noPairs": {
+      "text": "Aucune interaction de deux facteurs n'est significative; les niveaux de chaque facteur se comparent donc en moyenne sur les autres, dans les tableaux ci-dessus.",
+      "status": "machineDraft"
+    },
+    "report.factorial.higherOrder": {
+      "text": "L'interaction {interaction} est significative: les moyennes sur les niveaux de l'un de ces facteurs cachent la façon dont il modifie les autres. Lire les moyennes des traitements.",
+      "status": "machineDraft"
+    },
+    "report.factorial.typeIII": {
+      "text": "Les sommes des carrés sont de type III: chaque ligne est ajustée pour toutes les autres, donc les lignes ne s'additionnent pas au total. Les moyennes sont celles des moindres carrés.",
       "status": "machineDraft"
     },
     "report.field.crop": {
@@ -1161,6 +1201,10 @@
       "text": "Versions: OpenFurrow {openfurrow}, numpy {numpy}, Python {python}",
       "status": "machineDraft"
     },
+    "report.reproducibility.factorTest": {
+      "text": "{test}; niveaux des facteurs par {factorTest}",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "arc sinus-racine carrée",
       "status": "machineDraft"
@@ -1470,11 +1514,11 @@
       "status": "machineDraft"
     },
     "report.twoFactor.firstWithinSecond": {
-      "text": "PPDS (alpha = {alpha}) entre deux niveaux de {first} au même niveau de {second}",
+      "text": "{name} (alpha = {alpha}) entre deux niveaux de {first} au même niveau de {second}",
       "status": "machineDraft"
     },
     "report.twoFactor.lettersNote": {
-      "text": "Les lettres d'une ligne comparent les niveaux de {second} à ce niveau de {first}.",
+      "text": "Les lettres d'une ligne comparent les niveaux de {second} à ce niveau de {first}, par {method}.",
       "status": "machineDraft"
     },
     "report.twoFactor.noLettersNote": {
@@ -1482,7 +1526,11 @@
       "status": "machineDraft"
     },
     "report.twoFactor.secondWithinFirst": {
-      "text": "PPDS (alpha = {alpha}) entre deux niveaux de {second} au même niveau de {first}",
+      "text": "{name} (alpha = {alpha}) entre deux niveaux de {second} au même niveau de {first}",
+      "status": "machineDraft"
+    },
+    "report.twoFactor.differsByPair": {
+      "text": "diffère selon la paire, car les moyennes ne reposent pas sur le même nombre de parcelles",
       "status": "machineDraft"
     },
     "report.value.absent": {
@@ -1535,6 +1583,14 @@
     },
     "report.weather.column.rainfall": {
       "text": "Pluie",
+      "status": "machineDraft"
+    },
+    "report.difference.lsd": {
+      "text": "PPDS",
+      "status": "machineDraft"
+    },
+    "report.difference.hsd": {
+      "text": "HSD",
       "status": "machineDraft"
     },
     "web.account.heading": {

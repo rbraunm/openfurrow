@@ -21,7 +21,7 @@ from openfurrow.analysis import (
   SumsOfSquares,
   analyzeCrd,
   analyzeEfficacy,
-  analyzeFactorialRcbd,
+  analyzeFactorial,
   analyzeRcbd,
   analyzeSplitPlot,
   assessAssumptions,
@@ -471,54 +471,69 @@ def testAMissingCheckPlotIsAMissingPlotWhenTheCheckIsAnalysed():
   assert [(cell.treatmentCode, cell.block) for cell in result.missingCells] == [("None", 3)]
 
 
-covered = "only for a single-factor RCBD and a completely randomized design, without untreated checks beside the plots"
-
-
-@pytest.mark.parametrize("policy", list(MissingPlotPolicy))
-def testATwoFactorRCBDRefusesAMissingPlot(policy):
-  from testFactorial import gomezInputs
-  package, layout, observations = gomezInputs()
-  with pytest.raises(AnalysisError) as raised:
-    analyzeRcbd("Y", package, layout, observations[1:], policy)
-  assert "a two-factor RCBD requires a complete table under every policy" in str(raised.value)
-  assert covered in str(raised.value) and f"plot {observations[0].plotNumber} (treatment" in str(raised.value)
-  with pytest.raises(AnalysisError, match="this analysis requires a complete table under every policy"):
-    analyzeFactorialRcbd("Y", package, layout, observations[1:])
-
-
 def testASplitPlotRefusesAMissingPlot():
   from testSplitPlot import gomezInputs
   package, layout, observations = gomezInputs()
   with pytest.raises(AnalysisError) as raised:
     analyzeSplitPlot("Y", package, layout, observations[1:])
   assert "this analysis requires a complete table under every policy" in str(raised.value)
-  assert covered in str(raised.value) and f"plot {observations[0].plotNumber} (treatment" in str(raised.value)
+  assert "a split plot needs every plot" in str(raised.value) and f"plot {observations[0].plotNumber} (treatment" in str(raised.value)
 
 
-@pytest.mark.parametrize("policy", list(MissingPlotPolicy))
-def testATrialWithChecksBesideItsPlotsRefusesAMissingPlot(policy):
-  from testChecks import trial
-  package, layout, observations = trial("paired", {"method": "abbott"})
-  treated = layout.plots[0].plotNumber
-  short = [o for o in observations if (o.plotNumber, o.assessmentCode) != (treated, "D7")]
-  with pytest.raises(AnalysisError) as raised:
-    analyzeRcbd("D7", package, layout, short, policy)
-  assert "a trial with untreated checks beside its plots requires a complete table under every policy" in str(raised.value)
-  assert covered in str(raised.value)
-  with pytest.raises(AnalysisError, match=rf"comparing with the checks needs every plot and every check plot under every policy.*Missing: \[{treated}\]"):
-    analyzeEfficacy("D7", package, layout, short, policy)
+def testAFactorialRefusesAMissingPlotUntilThePolicySaysHowToHandleIt():
+  from testFactorial import gomezInputs
+  package, layout, observations = gomezInputs()
+  for analyze in (analyzeRcbd, analyzeFactorial):
+    with pytest.raises(AnalysisError, match="while the setting analysis.missingPlots is 'refuse'"):
+      analyze("Y", package, layout, observations[1:])
+    assert [cell.plotNumber for cell in analyze("Y", package, layout, observations[1:], MissingPlotPolicy.leastSquares).missingCells] == [
+      observations[0].plotNumber]
 
 
-@pytest.mark.parametrize("policy", list(MissingPlotPolicy))
-def testAnAssessmentWithSubsamplesRefusesAPlotWithoutAValue(policy):
+def agreesWithStatsmodels(result, frame):
+  fit = statsmodelsFormula.ols("y ~ C(block) + C(treatment)", data=frame).fit()
+  table = statsmodelsApi.stats.anova_lm(fit, typ=3)
+  rows = {row.source: row for row in result.table}
+  assert rows["treatment"].sumOfSquares == pytest.approx(table.loc["C(treatment)", "sum_sq"], rel=1e-9)
+  assert rows["treatment"].pValue == pytest.approx(table.loc["C(treatment)", "PR(>F)"], rel=1e-6)
+  assert result.errorMeanSquare == pytest.approx(fit.mse_resid, rel=1e-9) and result.errorDegreesOfFreedom == fit.df_resid
+
+
+def testAPlotWithoutSubsamplesIsAMissingPlot():
   from testSubsamples import trial
   package, layout, _ = trial()
   plot = layout.plots[0].plotNumber
   _, _, empty = trial(drop={(plot, 1), (plot, 2), (plot, 3)})
-  with pytest.raises(AnalysisError) as raised:
-    analyzeRcbd("SEV", package, layout, empty, policy)
-  assert "an assessment that takes subsamples requires a complete table under every policy" in str(raised.value)
-  assert f"Missing: plot {plot} (treatment" in str(raised.value)
+  with pytest.raises(AnalysisError, match=rf"Missing: plot {plot} \(treatment"):
+    analyzeRcbd("SEV", package, layout, empty)
+  result = analyzeRcbd("SEV", package, layout, empty, MissingPlotPolicy.leastSquares)
+  assert [cell.plotNumber for cell in result.missingCells] == [plot]
+  means = {}
+  for observation in empty:
+    if observation.assessmentCode == "SEV" and observation.value is not None:
+      means.setdefault(observation.plotNumber, []).append(observation.value)
+  agreesWithStatsmodels(result, pandas.DataFrame([
+    {"block": one.block, "treatment": one.treatmentCode, "y": sum(means[one.plotNumber]) / len(means[one.plotNumber])}
+    for one in layout.plots if one.plotNumber in means]))
+
+
+def testPercentControlLeavesOutAPlotWhoseOwnValueOrCheckIsMissing():
+  from testChecks import trial
+  from openfurrow.analysis import compareWithChecks, plotEfficacies
+  package, layout, observations = trial("paired", {"method": "abbott"})
+  lostPlot, lostCheck = layout.plots[0], layout.checkFor(layout.plots[4].plotNumber)
+  short = [o for o in observations if (o.plotNumber, o.assessmentCode) not in {(lostPlot.plotNumber, "D7"), (lostCheck.plotNumber, "D7")}]
+  with pytest.raises(AnalysisError, match=rf"while the setting analysis.missingPlots is 'refuse'. Missing: \[{lostPlot.plotNumber}, {lostCheck.plotNumber}\]"):
+    analyzeEfficacy("D7", package, layout, short)
+  assert [cell.plotNumber for cell in analyzeRcbd("D7", package, layout, short, MissingPlotPolicy.leastSquares).missingCells] == [lostPlot.plotNumber]
+  gone = {lostPlot.plotNumber, layout.plots[4].plotNumber}
+  complete = {one.plotNumber: one for one in plotEfficacies("D7", package, layout, observations)}
+  result = analyzeEfficacy("D7", package, layout, short, MissingPlotPolicy.leastSquares)
+  assert {cell.plotNumber for cell in result.missingCells} == gone
+  agreesWithStatsmodels(result, pandas.DataFrame([
+    {"block": one.block, "treatment": one.treatmentCode, "y": one.efficacy} for number, one in complete.items() if number not in gone]))
+  pairs = {row.treatmentCode: row.pairCount for row in compareWithChecks("D7", package, layout, short, MissingPlotPolicy.leastSquares)}
+  assert sum(pairs.values()) == 10 and min(pairs.values()) >= 2
 
 
 def crdTrial(sizes, seed=4, replications=4, check=None):

@@ -13,14 +13,15 @@ from openfurrow.analysis.subsamples import plotValues
 from openfurrow.analysis.anova import (
   AnalysisError,
   AnovaResult,
+  BlockTreatmentCells,
   TreatmentMean,
-  anovaFromMatrix,
   deviationsExplained,
   exclusionsFor,
   withoutExcluded,
 )
 from openfurrow.analysis.distributions import tDistributionSurvival
-from openfurrow.analysis.missingPlots import MissingPlotPolicy, coveredDesigns
+from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.rcbd import analyzeCells, requireHandled
 from openfurrow.analysis.splitPlot import SplitPlotResult, twoStrataAnova
 from openfurrow.analysis.transforms import TransformError, applyTransform
 from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Transform
@@ -75,9 +76,9 @@ class PairedComparison(BaseModel):
 
 def checkPairs(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
-  deviations: Sequence[Deviation] = (),
+  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> list[CheckPair]:
-  """Every treated plot with its check, for one numeric assessment; all values must be there, none excluded."""
+  """Every treated plot with its check where both have a value; a pair without one is refused unless the policy handles it."""
   if layout.checkArrangement is CheckArrangement.none:
     raise AnalysisError(f"trial '{layout.trialCode}' has no untreated checks beside its plots")
   try:
@@ -96,17 +97,19 @@ def checkPairs(
   }
   needed = [plot.plotNumber for plot in layout.plots] + [check.plotNumber for check in layout.checkPlots]
   missing = sorted(number for number in needed if number not in values)
-  if missing:
+  if missing and missingPlots is MissingPlotPolicy.refuse:
     excluded = [number for number in missing if number in excludedBy]
     raise AnalysisError(
       f"assessment '{assessmentCode}' has missing values; comparing with the checks needs every plot "
-      f"and every check plot under every policy: {coveredDesigns}. Missing: {missing}"
+      f"and every check plot while the setting analysis.missingPlots is 'refuse'. Missing: {missing}"
       + (f"; of these a deviation excludes {excluded}" if excluded else "")
       + deviationsExplained(missing, excludedBy)
     )
   pairs = []
   for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber):
     check = layout.checkFor(plot.plotNumber)
+    if plot.plotNumber not in values or check.plotNumber not in values:
+      continue
     pairs.append(CheckPair(
       plotNumber=plot.plotNumber, checkPlotNumber=check.plotNumber, treatmentCode=plot.treatmentCode,
       block=plot.block, treated=float(values[plot.plotNumber]), check=float(values[check.plotNumber]),
@@ -116,23 +119,25 @@ def checkPairs(
 
 def plotEfficacies(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
-  deviations: Sequence[Deviation] = (),
+  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> list[PlotEfficacy]:
-  """Percent control on every treated plot, by the method the assessment declares."""
+  """Percent control on every treated plot whose values it needs are there, by the method the assessment declares."""
   efficacy = package.assessmentFor(assessmentCode).efficacy
   if efficacy is None:
     raise AnalysisError(f"assessment '{assessmentCode}' does not ask for percent control")
-  after = checkPairs(assessmentCode, package, layout, observations, deviations)
+  after = checkPairs(assessmentCode, package, layout, observations, missingPlots, deviations)
   before = None
   if efficacy.method is EfficacyMethod.hendersonTilton:
     before = {
       pair.plotNumber: pair
-      for pair in checkPairs(efficacy.baselineAssessmentCode, package, layout, observations, deviations)
+      for pair in checkPairs(efficacy.baselineAssessmentCode, package, layout, observations, missingPlots, deviations)
     }
   results = []
   for pair in after:
     if efficacy.method is EfficacyMethod.abbott:
       numerator, denominator = pair.treated, pair.check
+    elif pair.plotNumber not in before:
+      continue
     else:
       baseline = before[pair.plotNumber]
       numerator, denominator = pair.treated * baseline.check, baseline.treated * pair.check
@@ -154,12 +159,21 @@ def analyzeEfficacy(
 ) -> AnovaResult:
   """The RCBD ANOVA of percent control, plot by plot."""
   treatmentCodes = package.analysedTreatmentCodes(assessmentCode)
-  efficacies = [result for result in plotEfficacies(assessmentCode, package, layout, observations, deviations)
-                if result.treatmentCode in treatmentCodes]
-  matrix = numpy.empty((layout.replications, len(treatmentCodes)), dtype=float)
-  for result in efficacies:
-    matrix[result.block - 1, treatmentCodes.index(result.treatmentCode)] = result.efficacy
-  return anovaFromMatrix(assessmentCode, matrix, treatmentCodes, Transform.none, 0.0, missingPlots)
+  blocks = list(range(1, layout.replications + 1))
+  plots = {(plot.block, plot.treatmentCode): plot.plotNumber for plot in layout.plots}
+  values = numpy.full((len(blocks), len(treatmentCodes)), numpy.nan)
+  for result in plotEfficacies(assessmentCode, package, layout, observations, missingPlots, deviations):
+    if result.treatmentCode in treatmentCodes:
+      values[result.block - 1, treatmentCodes.index(result.treatmentCode)] = result.efficacy
+  cells = BlockTreatmentCells(
+    values=values, plotNumbers=numpy.array([[plots[(block, code)] for code in treatmentCodes] for block in blocks]),
+    treatmentCodes=treatmentCodes, blocks=blocks, transform=Transform.none, transformOffset=0.0,
+    missing=[(plots[(block, code)], code, block) for row, block in enumerate(blocks) for column, code in enumerate(treatmentCodes)
+             if numpy.isnan(values[row, column])],
+    excludedBy=exclusionsFor(assessmentCode, package, layout, deviations),
+  )
+  requireHandled(assessmentCode, cells, missingPlots)
+  return analyzeCells(assessmentCode, cells, missingPlots)
 
 
 def _onDeclaredScale(
@@ -181,7 +195,7 @@ def analyzeHalves(
   """Treated and untreated halves as subplots of each plot (adjacent checks)."""
   if layout.checkArrangement is not CheckArrangement.adjacent:
     raise AnalysisError("treated and untreated halves are analysed together only for adjacent checks")
-  pairs = checkPairs(assessmentCode, package, layout, observations, deviations)
+  pairs = checkPairs(assessmentCode, package, layout, observations, deviations=deviations)
   treatmentCodes = [treatment.treatmentCode for treatment in package.treatments]
   scaled, transform, offset = _onDeclaredScale(
     assessmentCode, package, [value for pair in pairs for value in (pair.treated, pair.check)],
@@ -203,10 +217,10 @@ def analyzeHalves(
 
 def compareWithChecks(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
-  deviations: Sequence[Deviation] = (),
+  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> list[PairedComparison]:
-  """For each treatment, a paired t-test of its plots against their checks."""
-  pairs = checkPairs(assessmentCode, package, layout, observations, deviations)
+  """For each treatment, a paired t-test of its plots against their checks, over the pairs whose values are there."""
+  pairs = checkPairs(assessmentCode, package, layout, observations, missingPlots, deviations)
   scaled, _, _ = _onDeclaredScale(
     assessmentCode, package, [value for pair in pairs for value in (pair.treated, pair.check)],
   )
@@ -215,8 +229,13 @@ def compareWithChecks(
     byTreatment.setdefault(pair.treatmentCode, []).append((scaled[2 * index], scaled[2 * index + 1]))
   comparisons = []
   for treatment in package.treatments:
-    members = byTreatment[treatment.treatmentCode]
+    members = byTreatment.get(treatment.treatmentCode, [])
     count = len(members)
+    if count < 2:
+      raise AnalysisError(
+        f"assessment '{assessmentCode}', treatment '{treatment.treatmentCode}': {count} plot(s) with a check to compare; "
+        f"a paired t-test needs two"
+      )
     differences = [treated - check for treated, check in members]
     meanDifference = sum(differences) / count
     variance = sum((difference - meanDifference) ** 2 for difference in differences) / (count - 1)

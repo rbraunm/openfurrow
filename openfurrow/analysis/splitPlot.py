@@ -5,13 +5,22 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from itertools import combinations
 
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, AnovaSource, TreatmentMean, buildBlockTreatmentMatrix
-from openfurrow.analysis.distributions import fDistributionSurvival, tCriticalValue
-from openfurrow.analysis.meanSeparation import MeanComparison, criticalDifference, letterGroups, methodKeyFor
+from openfurrow.analysis.anova import (
+  AnalysisError,
+  AnovaSource,
+  TreatmentMean,
+  buildBlockTreatmentMatrix,
+  coefficientOfVariation,
+  equalReplicationCovariance,
+  residualSumOfSquares,
+  tested,
+)
+from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, criticalValue, lettersFor, methodKeyFor
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -46,8 +55,8 @@ class SplitPlotResult(BaseModel):
   mainPlotErrorDegreesOfFreedom: int
   subPlotErrorMeanSquare: float
   subPlotErrorDegreesOfFreedom: int
-  mainPlotCoefficientOfVariation: float
-  subPlotCoefficientOfVariation: float
+  mainPlotCoefficientOfVariation: float | None
+  subPlotCoefficientOfVariation: float | None
   table: list[AnovaSource]
   mainPlotMeans: list[LevelMean]
   subPlotMeans: list[LevelMean]
@@ -55,12 +64,13 @@ class SplitPlotResult(BaseModel):
 
 
 class LevelGroup(BaseModel):
-  """A level's mean and its letter grouping."""
+  """A level's mean, its standard error and its letter grouping."""
 
   model_config = ConfigDict(extra="forbid")
 
   levelCode: str
   mean: float
+  standardError: float
   group: str
 
 
@@ -72,8 +82,9 @@ class FactorSeparation(BaseModel):
   factorCode: str
   methodKey: str
   significanceLevel: float
-  criticalDifference: float
-  standardError: float
+  criticalValue: float
+  criticalDifference: float | None
+  standardError: float | None
   factorSignificant: bool
   groups: list[LevelGroup]
 
@@ -153,22 +164,12 @@ def twoStrataAnova(
   sumOfSquaresTotal = float(((values - grandMean) ** 2).sum())
   sumOfSquaresBlock = float(mainCount * subCount * ((blockMeans - grandMean) ** 2).sum())
   sumOfSquaresMain = float(blockCount * subCount * ((mainMeans - grandMean) ** 2).sum())
-  sumOfSquaresMainError = (
-    float(subCount * ((mainPlotMeansByBlock - grandMean) ** 2).sum()) - sumOfSquaresBlock - sumOfSquaresMain
-  )
+  sumOfSquaresMainError = subCount * residualSumOfSquares(
+    mainPlotMeansByBlock - blockMeans[:, None] - mainMeans[None, :] + grandMean, values)
   sumOfSquaresSub = float(blockCount * mainCount * ((subMeans - grandMean) ** 2).sum())
-  sumOfSquaresInteraction = (
-    float(blockCount * ((cellMeans - grandMean) ** 2).sum()) - sumOfSquaresMain - sumOfSquaresSub
-  )
-  sumOfSquaresSubError = (
-    sumOfSquaresTotal - sumOfSquaresBlock - sumOfSquaresMain - sumOfSquaresMainError
-    - sumOfSquaresSub - sumOfSquaresInteraction
-  )
-  tolerance = 1.0e-7 * max(1.0, sumOfSquaresTotal)
-  if min(sumOfSquaresMainError, sumOfSquaresSubError) < -tolerance:
-    raise AnalysisError("internal error: negative error sum of squares")
-  sumOfSquaresMainError = max(sumOfSquaresMainError, 0.0)
-  sumOfSquaresSubError = max(sumOfSquaresSubError, 0.0)
+  sumOfSquaresInteraction = float(blockCount * ((cellMeans - mainMeans[:, None] - subMeans[None, :] + grandMean) ** 2).sum())
+  sumOfSquaresSubError = residualSumOfSquares(
+    values - mainPlotMeansByBlock[:, :, None] - cellMeans[None, :, :] + mainMeans[None, :, None], values)
 
   dfBlock = blockCount - 1
   dfMain = mainCount - 1
@@ -183,16 +184,6 @@ def twoStrataAnova(
   for name, meanSquare in (("Error(a)", meanSquareMainError), ("Error(b)", meanSquareSubError)):
     if meanSquare == 0.0:
       raise AnalysisError(f"assessment '{assessmentCode}': {name} mean square is zero; AOV cannot be computed")
-  if grandMean == 0.0:
-    raise AnalysisError(f"assessment '{assessmentCode}': grand mean is zero; coefficient of variation is undefined")
-
-  def tested(source: str, df: int, sumOfSquares: float, errorMeanSquare: float, errorDf: int) -> AnovaSource:
-    meanSquare = sumOfSquares / df
-    fStatistic = meanSquare / errorMeanSquare
-    return AnovaSource(
-      source=source, degreesOfFreedom=df, sumOfSquares=sumOfSquares, meanSquare=meanSquare,
-      fStatistic=fStatistic, pValue=fDistributionSurvival(fStatistic, df, errorDf),
-    )
 
   table = [
     AnovaSource(source="block", degreesOfFreedom=dfBlock, sumOfSquares=sumOfSquaresBlock,
@@ -219,8 +210,8 @@ def twoStrataAnova(
     mainPlotErrorDegreesOfFreedom=dfMainError,
     subPlotErrorMeanSquare=meanSquareSubError,
     subPlotErrorDegreesOfFreedom=dfSubError,
-    mainPlotCoefficientOfVariation=100.0 * math.sqrt(meanSquareMainError) / abs(grandMean),
-    subPlotCoefficientOfVariation=100.0 * math.sqrt(meanSquareSubError) / abs(grandMean),
+    mainPlotCoefficientOfVariation=coefficientOfVariation(meanSquareMainError, grandMean),
+    subPlotCoefficientOfVariation=coefficientOfVariation(meanSquareSubError, grandMean),
     table=table,
     mainPlotMeans=[
       LevelMean(levelCode=code, mean=float(mainMeans[index]), observationCount=blockCount * subCount)
@@ -253,12 +244,19 @@ def separateFactorMeans(
       f"nor the subplot factor '{result.subPlotFactor}'"
     )
   row = next(row for row in result.table if row.source == source)
-  return separateLevels(factor, means, errorMeanSquare, errorDf, row.pValue, significanceLevel, meanComparison)
+  covariance = equalReplicationCovariance(len(means), means[0].observationCount)
+  return separateLevels(factor, means, covariance, errorMeanSquare, errorDf, row.pValue, significanceLevel, meanComparison)
+
+
+def factorMethod(meanComparison: MeanComparison) -> MeanComparison:
+  """The test factor levels are separated by: Dunnett's compares treatments with a check, so protected LSD takes over."""
+  return MeanComparison.protectedLSD if meanComparison is MeanComparison.dunnett else meanComparison
 
 
 def separateLevels(
   factor: str,
   means: list[LevelMean],
+  covariance: list[list[float]],
   errorMeanSquare: float,
   errorDf: int,
   pValue: float | None,
@@ -268,48 +266,56 @@ def separateLevels(
   """The level means of one factor separated by the chosen test, on the error that factor is tested against."""
   if not 0.0 < significanceLevel < 1.0:
     raise AnalysisError(f"significance level must be in (0, 1), got {significanceLevel}")
-  difference = criticalDifference(
-    meanComparison, significanceLevel, len(means), errorMeanSquare, errorDf, means[0].observationCount,
-  )
+  method = factorMethod(meanComparison)
+  critical = criticalValue(method, significanceLevel, len(means), errorDf)
   significant = pValue is not None and pValue <= significanceLevel
-  ordered = sorted(means, key=lambda mean: mean.mean, reverse=True)
-  if meanComparison is MeanComparison.protectedLSD and not significant:
-    letters = ["a"] * len(ordered)
-  else:
-    letters = letterGroups([mean.mean for mean in ordered], difference)
+  order = sorted(range(len(means)), key=lambda index: means[index].mean, reverse=True)
+
+  def exceeded(first: int, second: int) -> float:
+    variance = covariance[first][first] + covariance[second][second] - 2.0 * covariance[first][second]
+    return critical * math.sqrt(errorMeanSquare * variance)
+
+  separated = significant or method is not MeanComparison.protectedLSD
+  letters = lettersFor(len(order), lambda higher, lower: (
+    separated and means[order[higher]].mean - means[order[lower]].mean > exceeded(order[higher], order[lower])))
+  common = commonValue([exceeded(first, second) for first, second in combinations(range(len(means)), 2)])
+  standardErrors = [math.sqrt(errorMeanSquare * covariance[index][index]) for index in range(len(means))]
   return FactorSeparation(
     factorCode=factor,
-    methodKey=methodKeyFor(meanComparison),
+    methodKey=methodKeyFor(method, unequalReplication=common is None),
     significanceLevel=significanceLevel,
-    criticalDifference=difference,
-    standardError=math.sqrt(errorMeanSquare / means[0].observationCount),
+    criticalValue=critical,
+    criticalDifference=common,
+    standardError=commonValue(standardErrors),
     factorSignificant=significant,
     groups=[
-      LevelGroup(levelCode=mean.levelCode, mean=mean.mean, group=letters[index])
-      for index, mean in enumerate(ordered)
+      LevelGroup(levelCode=means[index].levelCode, mean=means[index].mean, standardError=standardErrors[index], group=letters[position])
+      for position, index in enumerate(order)
     ],
   )
 
 
-class LeastSignificantDifference(BaseModel):
-  """One LSD: the standard error of a difference, the t it is tested on, and their product."""
+class CriticalDifference(BaseModel):
+  """The difference two means must exceed: its standard error, the value it is multiplied by, and their product."""
 
   model_config = ConfigDict(extra="forbid")
 
   standardError: float
-  criticalT: float
-  leastSignificantDifference: float
+  criticalValue: float
+  difference: float
 
 
 class InteractionComparisons(BaseModel):
-  """The LSDs for comparing combination means inside a two-factor interaction."""
+  """Comparisons of combination means inside a two-factor interaction; a difference is None where pairs have their own."""
 
   model_config = ConfigDict(extra="forbid")
 
+  methodKey: str
   significanceLevel: float
   interactionSignificant: bool
-  secondWithinFirst: LeastSignificantDifference
-  firstWithinSecond: LeastSignificantDifference
+  secondWithinFirst: CriticalDifference | None
+  firstWithinSecond: CriticalDifference | None
+  letters: dict[str, dict[str, str]]
 
 
 def weightedCriticalT(parts: list[tuple[float, float]]) -> float:
@@ -317,29 +323,41 @@ def weightedCriticalT(parts: list[tuple[float, float]]) -> float:
   return sum(weight * t for weight, t in parts) / sum(weight for weight, _ in parts)
 
 
-def _lsd(standardError: float, criticalT: float) -> LeastSignificantDifference:
-  return LeastSignificantDifference(
-    standardError=standardError, criticalT=criticalT, leastSignificantDifference=criticalT * standardError,
-  )
-
-
-def splitPlotInteractionComparisons(result: SplitPlotResult, significanceLevel: float = 0.05) -> InteractionComparisons:
-  """The LSDs for two subplot means at one main-plot level, and two main-plot means at one subplot level."""
+def splitPlotInteractionComparisons(
+  result: SplitPlotResult, combinationMeans: dict[tuple[str, str], float], significanceLevel: float = 0.05,
+  meanComparison: MeanComparison = MeanComparison.protectedLSD,
+) -> InteractionComparisons:
+  """Two subplot means at one main-plot level, and two main-plot means at one subplot level."""
   if not 0.0 < significanceLevel < 1.0:
     raise AnalysisError(f"significance level must be in (0, 1), got {significanceLevel}")
+  method = factorMethod(meanComparison)
   blocks = result.blockCount
-  subLevels = len(result.subPlotMeans)
+  mainLevels = [mean.levelCode for mean in result.mainPlotMeans]
+  subLevels = [mean.levelCode for mean in result.subPlotMeans]
   errorA, errorB = result.mainPlotErrorMeanSquare, result.subPlotErrorMeanSquare
-  tA = tCriticalValue(significanceLevel / 2.0, result.mainPlotErrorDegreesOfFreedom)
-  tB = tCriticalValue(significanceLevel / 2.0, result.subPlotErrorDegreesOfFreedom)
-  weightB = (subLevels - 1) * errorB
+  dfA, dfB = result.mainPlotErrorDegreesOfFreedom, result.subPlotErrorDegreesOfFreedom
+  weightB = (len(subLevels) - 1) * errorB
   interaction = next(row for row in result.table if row.source == "interaction")
+  significant = interaction.pValue is not None and interaction.pValue <= significanceLevel
+
+  def critical(standardError: float, value: float) -> CriticalDifference:
+    return CriticalDifference(standardError=standardError, criticalValue=value, difference=value * standardError)
+
+  within = critical(math.sqrt(2.0 * errorB / blocks), criticalValue(method, significanceLevel, len(subLevels), dfB))
+  letters: dict[str, dict[str, str]] = {}
+  if significant or method is not MeanComparison.protectedLSD:
+    for mainLevel in mainLevels:
+      ordered = sorted(subLevels, key=lambda level: combinationMeans[(mainLevel, level)], reverse=True)
+      held = [combinationMeans[(mainLevel, level)] for level in ordered]
+      letters[mainLevel] = dict(zip(ordered, lettersFor(
+        len(held), lambda higher, lower: held[higher] - held[lower] > within.difference)))
   return InteractionComparisons(
-    significanceLevel=significanceLevel,
-    interactionSignificant=interaction.pValue is not None and interaction.pValue <= significanceLevel,
-    secondWithinFirst=_lsd(math.sqrt(2.0 * errorB / blocks), tB),
-    firstWithinSecond=_lsd(
-      math.sqrt(2.0 * (weightB + errorA) / (blocks * subLevels)),
-      weightedCriticalT([(weightB, tB), (errorA, tA)]),
+    methodKey=methodKeyFor(method), significanceLevel=significanceLevel, interactionSignificant=significant,
+    secondWithinFirst=within,
+    firstWithinSecond=critical(
+      math.sqrt(2.0 * (weightB + errorA) / (blocks * len(subLevels))),
+      weightedCriticalT([(weightB, criticalValue(method, significanceLevel, len(mainLevels), dfB)),
+                         (errorA, criticalValue(method, significanceLevel, len(mainLevels), dfA))]),
     ),
+    letters=letters,
   )

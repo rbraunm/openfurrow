@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -18,9 +17,11 @@ from openfurrow.analysis.anova import (
   equalReplicationCovariance,
   exclusionsFor,
   missingValuesError,
+  coefficientOfVariation,
   numericRating,
   onAnalysedScale,
-  requireErrorAndMean,
+  requireError,
+  residualSumOfSquares,
   tested,
   withoutExcluded,
 )
@@ -31,7 +32,6 @@ from openfurrow.analysis.missingPlots import (
   MissingHandling,
   MissingPlotPolicy,
   SumsOfSquares,
-  coveredDesigns,
 )
 from openfurrow.analysis.subsamples import plotValues
 from openfurrow.schema.assessment import Transform
@@ -90,12 +90,6 @@ def collectCRDGroups(
   )
   if not groups.missing:
     return groups
-  if package.assessmentFor(assessmentCode).subsamples is not None:
-    raise missingValuesError(
-      assessmentCode, groups.missing,
-      f"an assessment that takes subsamples requires every plot under every policy: {coveredDesigns}",
-      excludedBy,
-    )
   if missingPlots is MissingPlotPolicy.refuse:
     raise missingValuesError(
       assessmentCode, groups.missing,
@@ -137,11 +131,11 @@ def analyzeCrd(
   means = matrix.mean(axis=0)
   sumOfSquaresTotal = float(((matrix - grandMean) ** 2).sum())
   sumOfSquaresTreatment = float(replicates * ((means - grandMean) ** 2).sum())
-  sumOfSquaresError = max(sumOfSquaresTotal - sumOfSquaresTreatment, 0.0)
+  sumOfSquaresError = residualSumOfSquares(matrix - means[None, :], matrix)
   dfTreatment = treatmentCount - 1
   dfError = treatmentCount * (replicates - 1)
   meanSquareError = sumOfSquaresError / dfError
-  requireErrorAndMean(assessmentCode, meanSquareError, grandMean)
+  requireError(assessmentCode, meanSquareError)
   return AnovaResult(
     assessmentCode=assessmentCode,
     designType=DesignType.crd,
@@ -150,7 +144,7 @@ def analyzeCrd(
     treatmentCount=treatmentCount,
     blockCount=replicates,
     grandMean=grandMean,
-    coefficientOfVariation=100.0 * math.sqrt(meanSquareError) / abs(grandMean),
+    coefficientOfVariation=coefficientOfVariation(meanSquareError, grandMean),
     errorMeanSquare=meanSquareError,
     errorDegreesOfFreedom=dfError,
     sumsOfSquares=SumsOfSquares.balanced,
@@ -175,7 +169,7 @@ def _leastSquaresResult(assessmentCode: str, groups: CRDGroups, replicates: int)
   errorDegreesOfFreedom = fit.errorDegreesOfFreedom
   errorMeanSquare = fit.errorSumOfSquares / errorDegreesOfFreedom
   grandMean = float(fit.treatmentMeans.mean())
-  requireErrorAndMean(assessmentCode, errorMeanSquare, grandMean)
+  requireError(assessmentCode, errorMeanSquare)
   valueCount = sum(values.size for values in groups.values)
   return AnovaResult(
     assessmentCode=assessmentCode,
@@ -185,7 +179,7 @@ def _leastSquaresResult(assessmentCode: str, groups: CRDGroups, replicates: int)
     treatmentCount=treatmentCount,
     blockCount=replicates,
     grandMean=grandMean,
-    coefficientOfVariation=100.0 * math.sqrt(errorMeanSquare) / abs(grandMean),
+    coefficientOfVariation=coefficientOfVariation(errorMeanSquare, grandMean),
     errorMeanSquare=errorMeanSquare,
     errorDegreesOfFreedom=errorDegreesOfFreedom,
     sumsOfSquares=SumsOfSquares.typeIII,

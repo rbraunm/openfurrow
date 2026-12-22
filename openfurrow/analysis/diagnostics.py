@@ -20,6 +20,7 @@ from openfurrow.schema.assessment import MeasurementKind, Transform
 from openfurrow.schema.trialPackage import DesignType
 
 shapiroWilkMinimum = 3
+shapiroWilkMaximum = 5000
 
 # AS R94 weight-correction polynomials (ascending powers of 1/sqrt(n)).
 _weightPoly1 = (0.0, 0.221157, -0.147981, -2.071190, 4.434685, -2.706056)
@@ -91,6 +92,8 @@ def _shapiroWilkPValue(w, n):
   if n == 3:
     probability = _pi6 * (math.asin(math.sqrt(w)) - _stqr)
     return min(1.0, max(0.0, probability))
+  if w >= 1.0:
+    return 1.0
   y = math.log(1.0 - w)
   if n <= 11:
     gamma = _poly(_gammaPoly, n)
@@ -269,6 +272,11 @@ def shapiroWilkResiduals(residuals, significanceLevel=0.05, nameKey="diagnostic.
       nameKey=nameKey, computed=False,
       notComputedKey="diagnostic.notComputed.tooFewResiduals",
       notComputedDetail={"count": count, "minimum": shapiroWilkMinimum})
+  if count > shapiroWilkMaximum:
+    return DiagnosticOutcome(
+      nameKey=nameKey, computed=False,
+      notComputedKey="diagnostic.notComputed.tooManyResiduals",
+      notComputedDetail={"count": count, "maximum": shapiroWilkMaximum})
   if float(residuals.max() - residuals.min()) <= 0.0:
     return DiagnosticOutcome(
       nameKey=nameKey, computed=False,
