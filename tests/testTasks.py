@@ -99,7 +99,7 @@ def testATaskTakesItsKindsDefaultsAndIsCheckedWhenSaved(location):
   task = operator.createTask("echo", "testEcho", {"message": "hello"})
   assert (task.schedule, task.timeLimitSeconds, task.enabled, task.timeZone) == ("0 0 1 1 *", 60, True, "UTC")
   assert task.nextRunAt.minute % 10 == 0 and task.nextRunAt.second == 0
-  assert 0 < (task.nextRunAt - datetime.datetime.now(datetime.UTC)).total_seconds() <= 600
+  assert (task.nextRunAt.month, task.nextRunAt.day, task.nextRunAt.time()) == (1, 1, datetime.time())
   with pytest.raises(TaskError, match="does not take"):
     operator.createTask("echo2", "testEcho", {"words": "hello"})
   with pytest.raises(TaskError, match="no task kind 'nothing'"):
