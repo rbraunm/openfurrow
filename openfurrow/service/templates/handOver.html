@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.handOver.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.handOver.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.handOver.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+<p>{{ t.text('web.handOver.now') }} {% if responsible %}<span dir="auto">{{ responsible.displayName }}</span> <span class="code">{{ responsible.userName }}</span>{% if not responsible.active %} ({{ t.text('web.administration.accounts.inactive') }}){% endif %}{% else %}{{ t.text('web.handOver.nobody') }}{% endif %}</p>
+<form class="import-form" method="post" action="{{ url_for('web.handOver', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+  <div class="field-row"><label class="field-label" for="userName">{{ t.text('web.handOver.to') }}</label><input type="text" id="userName" name="userName" dir="auto" autocomplete="off" value="{{ typed.userName }}" required></div>
+  <div class="field-row"><label class="field-label" for="roleCode">{{ t.text('web.handOver.role') }}</label>
+    <select id="roleCode" name="roleCode">{% for role in roles %}<option value="{{ role }}"{% if role == typed.roleCode %} selected{% endif %}>{{ t.text('web.administration.role.' ~ role) }}</option>{% endfor %}<option value=""{% if not typed.roleCode %} selected{% endif %}>{{ t.text('web.handOver.noRole') }}</option></select></div>
+  <div class="field-row"><label class="field-label" for="note">{{ t.text('web.handOver.note') }}</label><input type="text" id="note" name="note" dir="auto" size="48" value="{{ typed.note }}"></div>
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.handOver.confirm') }}</button></div>
+</form>
+{% endblock %}

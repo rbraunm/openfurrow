@@ -50,6 +50,22 @@
   </form>
 </section>
 
+<section aria-labelledby="accountTrials">
+  <h2 id="accountTrials">{{ t.text('web.handOver.answersFor') }}</h2>
+  {% if answersFor %}
+  <p>{% for code in answersFor %}<a class="code" href="{{ url_for('web.trial', trialCode=code, locale=localeArgument) }}">{{ code }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  <form class="import-form administration-form" method="post" action="{{ here }}">
+    <input type="hidden" name="action" value="handOver">
+    <div class="field-row"><label class="field-label" for="successor">{{ t.text('web.handOver.to') }}</label><input type="text" id="successor" name="successor" dir="auto" autocomplete="off" value="{{ typed.successor }}"></div>
+    <div class="field-row"><label class="field-label" for="handOverNote">{{ t.text('web.handOver.note') }}</label><input type="text" id="handOverNote" name="handOverNote" dir="auto" value="{{ typed.handOverNote }}"></div>
+    <label class="choice"><input type="checkbox" name="withRole" value="yes" checked> {{ t.text('web.handOver.withRole') }}</label>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.handOver.all') }}</button></div>
+  </form>
+  {% else %}
+  <p class="notice">{{ t.text('web.handOver.none') }}</p>
+  {% endif %}
+</section>
+
 <section aria-labelledby="accountActive">
   <h2 id="accountActive">{{ t.text('web.administration.account.activeHeading') }}</h2>
   <form class="import-form administration-form" method="post" action="{{ here }}">

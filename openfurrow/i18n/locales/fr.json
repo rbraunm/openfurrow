@@ -2877,6 +2877,10 @@
       "text": "Lien retiré.",
       "status": "machineDraft"
     },
+    "web.administration.done.handedOver": {
+      "text": "Les essais ont été transmis.",
+      "status": "machineDraft"
+    },
     "web.administration.enabled": {
       "text": "activé",
       "status": "machineDraft"
@@ -5905,6 +5909,10 @@
       "text": "Une ligne sous le titre du rapport : l'établissement, le département, le commanditaire",
       "status": "machineDraft"
     },
+    "web.administration.setting.audit.reads": {
+      "text": "Si le journal d'audit garde aussi qui a lu un essai et qui en a sorti des données, une fois par jour pour chaque partie.",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "Le dossier de l'essai",
       "status": "machineDraft"
@@ -7603,6 +7611,62 @@
     },
     "web.phone.stayOpen": {
       "text": "Les valeurs sont gardées sur ce téléphone et passent à l'ordinateur dès qu'il est à portée. Hors de portée, laissez cette page ouverte et ne la rechargez pas.",
+      "status": "machineDraft"
+    },
+    "web.handOver.heading": {
+      "text": "Transmettre",
+      "status": "machineDraft"
+    },
+    "web.handOver.responsible": {
+      "text": "Responsable",
+      "status": "machineDraft"
+    },
+    "web.handOver.nobody": {
+      "text": "Personne pour l'instant",
+      "status": "machineDraft"
+    },
+    "web.handOver.intro": {
+      "text": "Une personne répond d'un essai. Quand elle part, nommez-en une autre : ce qui a été enregistré reste sous les noms d'origine.",
+      "status": "machineDraft"
+    },
+    "web.handOver.now": {
+      "text": "Responsable actuel :",
+      "status": "machineDraft"
+    },
+    "web.handOver.to": {
+      "text": "Nom d'utilisateur de la personne qui répond désormais",
+      "status": "machineDraft"
+    },
+    "web.handOver.role": {
+      "text": "Rôle sur cet essai",
+      "status": "machineDraft"
+    },
+    "web.handOver.noRole": {
+      "text": "Laisser ses rôles inchangés",
+      "status": "machineDraft"
+    },
+    "web.handOver.note": {
+      "text": "Note pour le journal d'audit",
+      "status": "machineDraft"
+    },
+    "web.handOver.confirm": {
+      "text": "Transmettre l'essai",
+      "status": "machineDraft"
+    },
+    "web.handOver.answersFor": {
+      "text": "Essais dont cette personne répond",
+      "status": "machineDraft"
+    },
+    "web.handOver.none": {
+      "text": "Cette personne ne répond d'aucun essai.",
+      "status": "machineDraft"
+    },
+    "web.handOver.withRole": {
+      "text": "Lui donner le rôle de gestionnaire d'essais sur chacun",
+      "status": "machineDraft"
+    },
+    "web.handOver.all": {
+      "text": "Tous les transmettre",
       "status": "machineDraft"
     },
     "health.store.ok": {

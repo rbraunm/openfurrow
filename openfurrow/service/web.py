@@ -43,6 +43,7 @@ from openfurrow.service.qualityPages import registerQualityPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.registryPages import registerRegistryPages
 from openfurrow.service.refusalPages import registerRefusalPages
+from openfurrow.service.responsibilityPages import registerResponsibilityPages
 from openfurrow.service.retentionWords import ruleText, sizeText
 from openfurrow.service.signIn import localeCookie, pendingCookie, sessionCookie
 from openfurrow.workspace import (
@@ -170,7 +171,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "verifyResult": None,
       "receivedFiles": workspace.receivedFiles(trialCode) if Permission.importValues in held else None,
       "mappingText": lambda file: json.dumps(file.mapping, indent=2, sort_keys=True, ensure_ascii=False),
-      "closedOn": workspace.closedOn(trialCode),
+      "closedOn": workspace.closedOn(trialCode), "responsible": workspace.responsibleFor(trialCode),
       "holds": workspace.holdsOn(trialCode),
       "mayClose": Permission.manageTrials in held,
       "mayManageRetention": Permission.manageRetention in held,
@@ -501,6 +502,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerInvitationPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _withSession)
   registerCollectPages(blueprint, workspace, _translator, _localeContext)
+  registerResponsibilityPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerPhonePages(blueprint, workspace, _translator, _localeContext, _localized)
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,

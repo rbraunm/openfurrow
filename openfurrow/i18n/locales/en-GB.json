@@ -4949,6 +4949,10 @@
       "text": "Nothing was pruned: no rule lets anything go.",
       "status": "humanApproved"
     },
+    "web.administration.done.handedOver": {
+      "text": "The trials were handed over.",
+      "status": "humanApproved"
+    },
     "web.retention.pruning.audit": {
       "text": "What prunings removed, in the audit log",
       "status": "humanApproved"
@@ -5111,6 +5115,10 @@
     },
     "web.administration.setting.report.letterhead": {
       "text": "A line under a report's title: the institution, the department, the sponsor",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.audit.reads": {
+      "text": "Whether the audit log also keeps who read a trial and who took data out of it, once a day for each part.",
       "status": "humanApproved"
     },
     "web.record.heading": {
@@ -7603,6 +7611,62 @@
     },
     "web.phone.stayOpen": {
       "text": "Values are kept on this phone and go to the computer when it is in reach. Out of reach, leave this page open and do not reload it.",
+      "status": "humanApproved"
+    },
+    "web.handOver.heading": {
+      "text": "Hand over",
+      "status": "humanApproved"
+    },
+    "web.handOver.responsible": {
+      "text": "Responsible",
+      "status": "humanApproved"
+    },
+    "web.handOver.nobody": {
+      "text": "Nobody yet",
+      "status": "humanApproved"
+    },
+    "web.handOver.intro": {
+      "text": "One person answers for a trial. When they leave, name another: what has been recorded stays under the names it was recorded under.",
+      "status": "humanApproved"
+    },
+    "web.handOver.now": {
+      "text": "Responsible now:",
+      "status": "humanApproved"
+    },
+    "web.handOver.to": {
+      "text": "User name of the person who answers from now on",
+      "status": "humanApproved"
+    },
+    "web.handOver.role": {
+      "text": "Role on this trial",
+      "status": "humanApproved"
+    },
+    "web.handOver.noRole": {
+      "text": "Leave their roles as they are",
+      "status": "humanApproved"
+    },
+    "web.handOver.note": {
+      "text": "Note for the audit log",
+      "status": "humanApproved"
+    },
+    "web.handOver.confirm": {
+      "text": "Hand it over",
+      "status": "humanApproved"
+    },
+    "web.handOver.answersFor": {
+      "text": "Trials this person answers for",
+      "status": "humanApproved"
+    },
+    "web.handOver.none": {
+      "text": "This person answers for no trial.",
+      "status": "humanApproved"
+    },
+    "web.handOver.withRole": {
+      "text": "Give them the role of trial manager on each",
+      "status": "humanApproved"
+    },
+    "web.handOver.all": {
+      "text": "Hand all of them over",
       "status": "humanApproved"
     },
     "health.store.ok": {

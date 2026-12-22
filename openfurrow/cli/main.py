@@ -133,6 +133,16 @@ def _buildParser() -> argparse.ArgumentParser:
   moveParser.add_argument("place")
   moveParser.set_defaults(handler=_commandMove)
 
+  handOverParser = sub.add_parser("hand-over", help="name who answers for a trial, or hand every trial of one person to another")
+  handOverParser.add_argument("database")
+  handOverParser.add_argument("to", help="the user name of the one who answers from now on")
+  handOverWhat = handOverParser.add_mutually_exclusive_group(required=True)
+  handOverWhat.add_argument("--trial", dest="trialCode", help="this trial")
+  handOverWhat.add_argument("--all-of", dest="fromUserName", metavar="USER", help="every trial this person answers for")
+  handOverParser.add_argument("--role", dest="roleCode", help="give them this role on each trial, e.g. trialManager")
+  handOverParser.add_argument("--note", default="", help="why, for the audit log")
+  handOverParser.set_defaults(handler=_commandHandOver)
+
   settingParser = sub.add_parser("setting", help="show, set or clear settings at a scope")
   settingSub = settingParser.add_subparsers(dest="settingCommand", required=True)
   settingShow = settingSub.add_parser("show", help="every setting's value at a scope, and where it was set")
@@ -646,6 +656,16 @@ def _commandPlaceDelete(args) -> int:
 def _commandMove(args) -> int:
   Workspace.open(args.database, Actor.operator("cli")).moveTrial(args.trialCode, args.place)
   print(f"Moved trial '{args.trialCode}' to '{args.place}'")
+  return 0
+
+
+def _commandHandOver(args) -> int:
+  workspace = Workspace.open(args.database, Actor.operator("cli"))
+  handed = ([workspace.handOver(args.trialCode, args.to, args.note, args.roleCode)] if args.trialCode is not None
+            else workspace.handOverAll(args.fromUserName, args.to, args.note, args.roleCode))
+  for one in handed:
+    print(f"{one.trialCode}\t{one.previous or '-'}\t{one.responsible}")
+  print(f"{len(handed)} trials handed over")
   return 0
 
 

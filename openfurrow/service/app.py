@@ -25,6 +25,7 @@ from openfurrow.service.openapi import registerOpenAPI
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
 from openfurrow.service.registryRoutes import registerRegistryRoutes
 from openfurrow.service.providerRoutes import installProvisioning
+from openfurrow.service.responsibilityPages import recordReadings, registerResponsibilityRoutes
 from openfurrow.service.runner import ServiceError, serviceUrl
 from openfurrow.service.signIn import RequestWorkspace, installSignIn
 from openfurrow.service.site import Site, installHeaders
@@ -66,6 +67,8 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   _registerErrorHandlers(application)
   _registerRoutes(application, workspace, settings)
   registerDeviationRoutes(application, workspace, _json)
+  registerResponsibilityRoutes(application, workspace, _json)
+  recordReadings(application, workspace)
   registerOpenAPI(application)
   application.register_blueprint(createWebBlueprint(workspace, settings))
   return application

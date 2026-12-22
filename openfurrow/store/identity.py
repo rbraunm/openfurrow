@@ -43,7 +43,7 @@ def now() -> datetime.datetime:
   return datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
 
 
-def _account(row: AccountRow) -> Account:
+def accountOf(row: AccountRow) -> Account:
   return Account(accountID=row.accountID, userName=row.userName, displayName=row.displayName, email=row.email,
                  locale=row.locale, active=row.active)
 
@@ -65,11 +65,11 @@ def createAccount(session: Session, userName: str, displayName: str, email: str 
                    passwordHash=None if password is None else hashPassword(password), createdAt=now())
   session.add(row)
   session.flush()
-  return _account(row)
+  return accountOf(row)
 
 
 def listAccounts(session: Session) -> list[Account]:
-  return [_account(row) for row in session.execute(select(AccountRow).order_by(AccountRow.userName)).scalars().all()]
+  return [accountOf(row) for row in session.execute(select(AccountRow).order_by(AccountRow.userName)).scalars().all()]
 
 
 def setPassword(session: Session, userName: str, password: str) -> None:
@@ -108,10 +108,10 @@ def setDetails(session: Session, userName: str, displayName: str, email: str | N
   row = accountRow(session, userName)
   if not displayName.strip():
     raise IdentityError("an account needs a display name")
-  before = _account(row)
+  before = accountOf(row)
   row.displayName, row.email = displayName.strip(), (email or "").strip() or None
   session.flush()
-  return before, _account(row)
+  return before, accountOf(row)
 
 
 def setLocale(session: Session, userName: str, locale: str | None) -> None:
@@ -127,7 +127,7 @@ def signIn(session: Session, userName: str, password: str) -> Account:
     raise IdentityError(wrongSignIn) from None
   if row.passwordHash is None or not row.active or not passwordMatches(password, row.passwordHash):
     raise IdentityError(wrongSignIn)
-  return _account(row)
+  return accountOf(row)
 
 
 def createGroup(session: Session, name: str) -> Group:

@@ -28,7 +28,9 @@ from openfurrow.schema.product import Product
 from openfurrow.schema.protocol import Protocol
 from openfurrow.schema.trialPackage import TrialMetadata
 from openfurrow.schema.valueRecord import ValueRevision
+from openfurrow.operations.responsibility import HandedOver
 from openfurrow.service.givenValues import GivenValues
+from openfurrow.service.responsibilityPages import HandOver
 from openfurrow.store.registry import ProtocolSummary, ProtocolVersion
 from openfurrow.version import softwareVersion
 from openfurrow.workspace import RoundTripCheck
@@ -92,6 +94,8 @@ operations: dict[str, Operation] = {
     {"fileName": (str, "The file's name; its ending says what it is."), "profile": (str, "How its columns are read, as the JSON of an import profile.")}),
   "importFieldBook": Operation("Values", "Import a Field Book database export.", _facts(trialCode=_text, imported={"type": "integer"}, contentHash=_hash), 201, "text/csv",
                                {"fileName": (str, "The file's name.")}),
+  "getResponsible": Operation("Trials", "Who answers for a trial.", _facts(trialCode=_text, responsible={"type": ["string", "null"]})),
+  "handTrialOver": Operation("Trials", "Name who answers for a trial from now on, and give them a role there if one is named.", HandedOver, takes=HandOver),
   "recordValues": Operation("Values", "Record values of one assessment. Each may say what it was opened as, and is refused with 409 when another has changed it since; null takes a value out.",
                             _facts(trialCode=_text, changed={"type": "integer"}, contentHash=_hash), takes=GivenValues),
   "valueHistory": Operation("Values", "Every state the values of an assessment have had, with who recorded it, when and why.", list[ValueRevision], query={"plot": (int, "One plot only.")}),

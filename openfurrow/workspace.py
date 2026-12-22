@@ -134,7 +134,7 @@ from openfurrow.schema.hierarchy import HierarchyLevel, Place
 from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor, jsonValue as _jsonValue
 from openfurrow.store.attachments import addAttachment as _addAttachment, attachmentContent as _attachmentContent, listAttachments as _listAttachments
 from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
-from openfurrow.store.database import readSnapshot as _readSnapshot
+from openfurrow.store.database import TrialRow, readSnapshot as _readSnapshot
 from openfurrow.store.identity import (
   accountsHolding as _accountsHolding,
   actorForToken as _actorForToken,
@@ -267,6 +267,7 @@ from openfurrow.operations.health import HealthOperations
 from openfurrow.operations.invitations import InvitationOperations
 from openfurrow.operations.quality import QualityOperations
 from openfurrow.operations.registry import RegistryOperations
+from openfurrow.operations.responsibility import ResponsibilityOperations
 from openfurrow.store.stagedUploads import discard as _discardUpload, stage as _stage, staged as _staged
 from openfurrow.importers.reconciliation import ReconciledRow, reconcile as _reconcile, sameColumns as _sameColumns
 from openfurrow.schema.valueRecord import (
@@ -457,7 +458,7 @@ class RoundTripCheck(BaseModel):
 
 
 class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, HealthOperations, InvitationOperations, QualityOperations,
-                RegistryOperations):
+                RegistryOperations, ResponsibilityOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
@@ -519,6 +520,12 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   def _recordAs(self, session, actor: Actor, action: str, scope: str, detail: dict) -> None:
     _record(session, actor, action, scope, detail, self._clock())
 
+  def _savePackage(self, session, package: TrialPackage, layout, checkPlots, place: str | None) -> None:
+    """Store a trial; whoever adds it with an account answers for it until it is handed over."""
+    _savePackage(session, package, layout, checkPlots, place)
+    if self.actor.kind is ActorKind.account:
+      session.get(TrialRow, package.trial.trialCode).responsibleID = self.actor.accountID
+
   def _audit(self, session, action: str, scope: str, detail: dict) -> None:
     self._recordAs(session, self.actor, action, scope, detail)
 
@@ -557,7 +564,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     layout = _generateLayout(package)
     scope = "server" if place is None else f"place:{place}"
     with self._acting(Permission.manageTrials, scope) as session:
-      _savePackage(session, package, layout.plots, layout.checkPlots, place)
+      self._savePackage(session, package, layout.plots, layout.checkPlots, place)
       self._audit(session, "trial.add", f"trial:{package.trial.trialCode}", {"place": place})
 
   def addPackageAsPlanted(self, package: TrialPackage, place: str | None, fileName: str, data: bytes) -> None:
@@ -567,7 +574,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     document = TrialDocument(package=package, layout=planted.plots, observations=[])
     trialCode = package.trial.trialCode
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
-      _savePackage(session, document.package, document.layout, document.checkPlots, place)
+      self._savePackage(session, document.package, document.layout, document.checkPlots, place)
       kept = _keepFile(
         session, trialCode, ReceivedFileKind.layout, fileName, None, data,
         {"columns": planted.columns, "unreadColumns": planted.unreadColumns}, {"plots": len(planted.plots)},
@@ -1715,7 +1722,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Store a validated trial document (its package, plots, checks, values and deviations) in `place`."""
     trialCode = document.package.trial.trialCode
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
-      _savePackage(session, document.package, document.layout, document.checkPlots, place)
+      self._savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
       self._writeRevisions(session, trialCode, document.observations, ValueSource.document)
       _saveDeviations(session, trialCode, document.deviations)
@@ -1756,7 +1763,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     trialCode = document.package.trial.trialCode
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
-      _savePackage(session, document.package, document.layout, document.checkPlots, place)
+      self._savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
       _restoreRevisions(session, trialCode, context.valueHistory)
       _saveDeviations(session, trialCode, document.deviations)

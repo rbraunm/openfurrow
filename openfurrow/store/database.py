@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 32
+storeVersion = 33
 
 
 class StoreError(RuntimeError):
@@ -350,6 +350,8 @@ class TrialRow(Base):
   documentBytes: Mapped[int] = mapped_column(BigInteger, default=0)
   # Another one with every change to the trial's package or layout, so that both can be kept in memory.
   recordMark: Mapped[str | None]
+  # The account that answers for the trial; accounts are switched off, never deleted.
+  responsibleID: Mapped[int | None]
   title: Mapped[str]
   crop: Mapped[str]
   season: Mapped[str]

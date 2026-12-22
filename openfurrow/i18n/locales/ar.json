@@ -2877,6 +2877,10 @@
       "text": "أُلغي الربط.",
       "status": "machineDraft"
     },
+    "web.administration.done.handedOver": {
+      "text": "سُلّمت التجارب.",
+      "status": "machineDraft"
+    },
     "web.administration.enabled": {
       "text": "مفعّل",
       "status": "machineDraft"
@@ -5905,6 +5909,10 @@
       "text": "سطر تحت عنوان التقرير: المؤسسة أو القسم أو الراعي",
       "status": "machineDraft"
     },
+    "web.administration.setting.audit.reads": {
+      "text": "هل يحفظ سجل التدقيق أيضًا من قرأ التجربة ومن أخذ بيانات منها، مرة في اليوم لكل جزء.",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "سجل التجربة",
       "status": "machineDraft"
@@ -7603,6 +7611,62 @@
     },
     "web.phone.stayOpen": {
       "text": "تُحفظ القيم على هذا الهاتف وتنتقل إلى الحاسوب عندما يكون في المتناول. وخارج النطاق اترك هذه الصفحة مفتوحة ولا تُعِد تحميلها.",
+      "status": "machineDraft"
+    },
+    "web.handOver.heading": {
+      "text": "تسليم التجربة",
+      "status": "machineDraft"
+    },
+    "web.handOver.responsible": {
+      "text": "المسؤول",
+      "status": "machineDraft"
+    },
+    "web.handOver.nobody": {
+      "text": "لا أحد بعد",
+      "status": "machineDraft"
+    },
+    "web.handOver.intro": {
+      "text": "شخص واحد مسؤول عن التجربة. وعندما يغادر سمِّ غيره: يبقى ما سُجّل تحت الأسماء التي سُجّل بها.",
+      "status": "machineDraft"
+    },
+    "web.handOver.now": {
+      "text": "المسؤول الآن:",
+      "status": "machineDraft"
+    },
+    "web.handOver.to": {
+      "text": "اسم المستخدم لمن يتولى المسؤولية من الآن",
+      "status": "machineDraft"
+    },
+    "web.handOver.role": {
+      "text": "الدور في هذه التجربة",
+      "status": "machineDraft"
+    },
+    "web.handOver.noRole": {
+      "text": "ترك أدواره كما هي",
+      "status": "machineDraft"
+    },
+    "web.handOver.note": {
+      "text": "ملاحظة لسجل التدقيق",
+      "status": "machineDraft"
+    },
+    "web.handOver.confirm": {
+      "text": "تسليمها",
+      "status": "machineDraft"
+    },
+    "web.handOver.answersFor": {
+      "text": "التجارب التي يسأل عنها هذا الشخص",
+      "status": "machineDraft"
+    },
+    "web.handOver.none": {
+      "text": "هذا الشخص غير مسؤول عن أي تجربة.",
+      "status": "machineDraft"
+    },
+    "web.handOver.withRole": {
+      "text": "منحه دور مدير التجارب في كل منها",
+      "status": "machineDraft"
+    },
+    "web.handOver.all": {
+      "text": "تسليمها كلها",
       "status": "machineDraft"
     },
     "health.store.ok": {

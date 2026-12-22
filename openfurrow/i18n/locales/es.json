@@ -2877,6 +2877,10 @@
       "text": "Desvinculada.",
       "status": "machineDraft"
     },
+    "web.administration.done.handedOver": {
+      "text": "Los ensayos se han entregado.",
+      "status": "machineDraft"
+    },
     "web.administration.enabled": {
       "text": "activado",
       "status": "machineDraft"
@@ -5905,6 +5909,10 @@
       "text": "Una línea bajo el título del informe: la institución, el departamento, el patrocinador",
       "status": "machineDraft"
     },
+    "web.administration.setting.audit.reads": {
+      "text": "Si el registro de auditoría guarda también quién leyó un ensayo y quién sacó datos de él, una vez al día por cada parte.",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "El registro del ensayo",
       "status": "machineDraft"
@@ -7603,6 +7611,62 @@
     },
     "web.phone.stayOpen": {
       "text": "Los valores se guardan en este teléfono y pasan a la computadora cuando está al alcance. Fuera de alcance, deje esta página abierta y no la recargue.",
+      "status": "machineDraft"
+    },
+    "web.handOver.heading": {
+      "text": "Entregar a otra persona",
+      "status": "machineDraft"
+    },
+    "web.handOver.responsible": {
+      "text": "Responsable",
+      "status": "machineDraft"
+    },
+    "web.handOver.nobody": {
+      "text": "Nadie todavía",
+      "status": "machineDraft"
+    },
+    "web.handOver.intro": {
+      "text": "Una persona responde por un ensayo. Cuando se va, nombre a otra: lo registrado permanece bajo los nombres con que se registró.",
+      "status": "machineDraft"
+    },
+    "web.handOver.now": {
+      "text": "Responsable ahora:",
+      "status": "machineDraft"
+    },
+    "web.handOver.to": {
+      "text": "Nombre de usuario de quien responde a partir de ahora",
+      "status": "machineDraft"
+    },
+    "web.handOver.role": {
+      "text": "Rol en este ensayo",
+      "status": "machineDraft"
+    },
+    "web.handOver.noRole": {
+      "text": "Dejar sus roles como están",
+      "status": "machineDraft"
+    },
+    "web.handOver.note": {
+      "text": "Nota para el registro de auditoría",
+      "status": "machineDraft"
+    },
+    "web.handOver.confirm": {
+      "text": "Entregarlo",
+      "status": "machineDraft"
+    },
+    "web.handOver.answersFor": {
+      "text": "Ensayos por los que responde esta persona",
+      "status": "machineDraft"
+    },
+    "web.handOver.none": {
+      "text": "Esta persona no responde por ningún ensayo.",
+      "status": "machineDraft"
+    },
+    "web.handOver.withRole": {
+      "text": "Darle el rol de gestor de ensayos en cada uno",
+      "status": "machineDraft"
+    },
+    "web.handOver.all": {
+      "text": "Entregarlos todos",
       "status": "machineDraft"
     },
     "health.store.ok": {

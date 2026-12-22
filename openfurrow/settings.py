@@ -108,6 +108,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition(
       "tasks.maximumConcurrentRuns", TypeAdapter(Annotated[int, Field(ge=1, le=64)]), 2, serverOnly,
     ),
+    SettingDefinition("audit.reads", TypeAdapter(bool), False, everyScope),
     SettingDefinition("editing.changeReason", TypeAdapter(ChangeReason), ChangeReason.optional, everyScope),
     *(_retention(area) for area in StorageArea),
     *(_editing(area) for area in EditArea),

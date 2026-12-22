@@ -24,6 +24,7 @@
     {% else %}
     <div><dt>{{ t.text('report.design.seed') }}</dt><dd class="code">{{ t.integer(package.design.randomizationSeed) }}</dd></div>
     {% endif %}
+    {% if signedIn %}<div><dt>{{ t.text('web.handOver.responsible') }}</dt><dd dir="auto">{{ responsible.displayName if responsible else t.text('web.handOver.nobody') }}</dd></div>{% endif %}
     <div><dt>{{ t.text('web.trial.closed') }}</dt><dd>{% if closedOn %}<span dir="ltr">{{ t.date(closedOn) }}</span>{% else %}{{ t.text('web.trial.open') }}{% endif %}</dd></div>
   </dl>
   <p class="hash"><span class="hash-label">{{ t.text('web.trial.contentHash') }}</span> <span class="code hash-value">{{ contentHash }}</span></p>
@@ -334,6 +335,7 @@
   <div class="manage-actions">
     <a class="button button-quiet" href="{{ url_for('web.verify', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.verify.action') }}</a>
     <a class="button button-quiet" href="{{ url_for('web.moveTrial', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.move.heading') }}</a>
+    {% if signedIn %}<a class="button button-quiet" href="{{ url_for('web.handOver', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.handOver.heading') }}</a>{% endif %}
     <a class="delete-link" href="{{ url_for('web.confirmDelete', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.delete.action') }}</a>
   </div>
 </section>

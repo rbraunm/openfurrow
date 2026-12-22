@@ -48,7 +48,7 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
     """One account: its password, whether it is active, its providers' identities, its groups and its roles."""
     translator = pages.translator()
     account = accountNamed(userName, translator)
-    typed = {"provider": "", "subject": "", "roleCode": "", "scope": "", "displayName": account.displayName,
+    typed = {"provider": "", "subject": "", "roleCode": "", "scope": "", "displayName": account.displayName, "successor": "", "handOverNote": "",
              "email": account.email or ""}
     problems: list[str] = []
     if request.method == "POST":
@@ -80,6 +80,9 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
         elif action in ("join", "leave"):
           workspace.setMembership(request.form.get("group", ""), account.userName, action == "join")
           done = "joined" if action == "join" else "left"
+        elif action == "handOver":
+          workspace.handOverAll(account.userName, typed["successor"], typed["handOverNote"], "trialManager" if request.form.get("withRole") == "yes" else None)
+          done = "handedOver"
         elif action in ("give", "takeBack"):
           pages.changeAssignment(request.form, action == "give", "user", account.userName, translator)
           done = "given" if action == "give" else "takenBack"
@@ -94,6 +97,7 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
             if assignment.userName == account.userName or assignment.groupName in {group.name for group in memberOf}]
     context = {
       "account": accountNamed(userName, translator), "identities": workspace.linkedIdentities(account.userName),
+      "answersFor": workspace.trialsAnsweredFor(account.userName),
       "tokens": tokenRows(workspace.apiTokens(account.userName), pages.moment, translator),
       "providers": workspace.providers(), "memberOf": memberOf,
       "joinable": [group for group in groups if group.providerName is None and account.userName not in group.members],

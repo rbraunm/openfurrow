@@ -32,7 +32,7 @@ sectionEndpoints = {
 }
 doneCodes = frozenset({
   "created", "passwordSet", "deactivated", "reactivated", "linked", "joined", "left", "deleted", "defined", "saved",
-  "given", "takenBack", "set", "cleared", "added", "enabled", "disabled", "removed", "pruned", "nothingPruned",
+  "given", "takenBack", "handedOver", "set", "cleared", "added", "enabled", "disabled", "removed", "pruned", "nothingPruned",
   "unlinked", "revoked",
 })
 refusals = (IdentityError, StoreError, TaskError, SettingError, ScopeError, ValidationError, RetentionError)

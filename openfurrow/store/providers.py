@@ -22,7 +22,7 @@ from openfurrow.store.database import (AccountGroupRow, AccountRow, AuthTokenRow
                                        ExternalIdentityRow, GroupMemberRow, IdentityProviderRow, PendingSignInRow,
                                        ProviderSessionRow, ProvisionedResourceRow, ReplayClaimRow, RoleAssignmentRow)
 from openfurrow.store.hierarchy import writtenScope
-from openfurrow.store.identity import _account, _hashed as _tokenHash, accountRow, now
+from openfurrow.store.identity import accountOf, _hashed as _tokenHash, accountRow, now
 from openfurrow.store.tasks import deleteTasksKeptFor, tasksKeptFor
 
 pendingMinutes = 10
@@ -282,7 +282,7 @@ def completeSignIn(session: Session, configured: Provider, identity: ProvidedIde
     raise IdentityError("this account is deactivated")
   if configured.settings.groups is GroupPolicy.mirror:
     mirrorMembership(session, configured.name, account.accountID, identity.groups)
-  return _account(account)
+  return accountOf(account)
 
 
 def _newLink(session: Session, configured: Provider, identity: ProvidedIdentity) -> AccountRow:

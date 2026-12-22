@@ -246,6 +246,12 @@ Windows, outside home directories on Linux. The install refuses, saying why, whe
 are not. The store's folder is closed to everyone but administrators and the services, so run
 `openfurrow` commands on a served store from an elevated shell.
 
+### When people leave
+
+One account answers for each trial: whoever added it, until it is handed over on the trial's page, on the account's page for all of a
+person's trials at once, or with `openfurrow hand-over`. What was recorded stays under the names it was recorded under. The setting
+`audit.reads` also keeps who read a trial and who took data out of it, once a day for each part.
+
 ### From your own computer to the department's server
 
 `openfurrow send trials.db MY-TRIAL https://trials.example.edu --place station/fungicides/wheat` sends a trial with its files, history and kept
