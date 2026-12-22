@@ -4605,6 +4605,14 @@
       "text": "No se añadió el lugar: {reason}",
       "status": "machineDraft"
     },
+    "web.places.delete": {
+      "text": "Eliminar",
+      "status": "machineDraft"
+    },
+    "web.places.notDeleted": {
+      "text": "El lugar no se eliminó: {reason}",
+      "status": "machineDraft"
+    },
     "web.received.bundle": {
       "text": "Descargar el ensayo con sus archivos",
       "status": "machineDraft"
@@ -7203,6 +7211,42 @@
     },
     "web.api.example": {
       "text": "Los ensayos que puede ver:",
+      "status": "machineDraft"
+    },
+    "web.move.heading": {
+      "text": "Mover a otro lugar",
+      "status": "machineDraft"
+    },
+    "web.move.now": {
+      "text": "Está en",
+      "status": "machineDraft"
+    },
+    "web.move.then": {
+      "text": "Pasa a",
+      "status": "machineDraft"
+    },
+    "web.move.changes": {
+      "text": "Qué cambia con ello",
+      "status": "machineDraft"
+    },
+    "web.move.access": {
+      "text": "Quien tiene un rol en el lugar anterior lo pierde para este ensayo, y quien lo tiene en el nuevo lo obtiene. Los roles dados en el propio ensayo permanecen.",
+      "status": "machineDraft"
+    },
+    "web.move.sameSettings": {
+      "text": "Sus ajustes siguen como están.",
+      "status": "machineDraft"
+    },
+    "web.move.confirm": {
+      "text": "Mover",
+      "status": "machineDraft"
+    },
+    "web.move.another": {
+      "text": "Elegir otro lugar",
+      "status": "machineDraft"
+    },
+    "web.move.next": {
+      "text": "Ver qué cambia",
       "status": "machineDraft"
     },
     "health.store.ok": {

@@ -545,7 +545,13 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     translator = _translator()
     problem = None
     typed = {"code": "", "name": ""}
-    if request.method == "POST":
+    if request.method == "POST" and request.form.get("action") == "delete":
+      try:
+        workspace.deletePlace(request.form.get("path", ""))
+        return redirect(_localized(url_for("web.places"), translator))
+      except (StoreError, ValueError) as error:
+        problem = translator.text("web.places.notDeleted", reason=str(error))
+    elif request.method == "POST":
       typed = {"code": request.form.get("code", "").strip(), "name": request.form.get("name", "").strip()}
       try:
         workspace.addPlace(request.form.get("parent") or None, typed["code"], typed["name"])
@@ -560,6 +566,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "places": every,
       "parents": [place for place in every if levels and place.levelCode != levels[-1].levelCode],
       "trialCounts": {place.path: len(workspace.trialsIn(place.path)) for place in every},
+      "deletable": {place.path for place in every if not workspace.trialsIn(place.path) and not any(other.path.startswith(place.path + "/") for other in every)
+                    and Permission.manageStructure in workspace.permissionsAt(f"place:{place.path}")},
       "problem": problem,
       "typed": typed,
     }
@@ -569,6 +577,29 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   @blueprint.get("/trials/<trialCode>")
   def trial(trialCode: str) -> Response:
     return _trialPage(trialCode, _translator())
+
+  @blueprint.route("/trials/<trialCode>/move", methods=["GET", "POST"])
+  def moveTrial(trialCode: str) -> Response:
+    """Put a trial in another place, after saying which settings and whose access change with it."""
+    translator = _translator()
+    workspace.require(Permission.manageTrials, f"trial:{trialCode}")
+    choices, current, problem = _placeChoices(translator), workspace.placeOf(trialCode), None
+    chosen = request.values.get("place")
+    if request.method == "POST":
+      try:
+        workspace.moveTrial(trialCode, chosen)
+        return redirect(_localized(url_for("web.trial", trialCode=trialCode), translator))
+      except StoreError as error:
+        problem = str(error)
+    changes = []
+    if chosen and chosen in {place.path for place in choices["places"]} and chosen != current:
+      then = {one.key: one.value for one in workspace.effectiveSettings(f"place:{chosen}")}
+      changes = [{"key": one.key, "now": one.value, "then": then[one.key]} for one in workspace.effectiveSettings(f"trial:{trialCode}")
+                 if not one.source.startswith("trial") and then[one.key] != one.value]
+    else:
+      chosen = None
+    return Response(render_template("moveTrial.html", package=workspace.loadPackage(trialCode), placeChoices=choices, current=current, chosen=chosen, changes=changes,
+                                    problem=problem, valueOf=lambda value: getattr(value, "value", value), **_localeContext(translator)), 400 if problem else 200)
 
   @blueprint.get("/trials/<trialCode>/verify")
   def verify(trialCode: str) -> Response:

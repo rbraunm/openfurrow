@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.move.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.move.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+{% if problem %}<div class="error" role="alert">{{ problem }}</div>{% endif %}
+<p>{{ t.text('web.move.now') }} <span class="code">{{ current or t.text('report.value.absent') }}</span></p>
+{% if chosen %}
+<p>{{ t.text('web.move.then') }} <span class="code">{{ chosen }}</span></p>
+<h2>{{ t.text('web.move.changes') }}</h2>
+<ul>
+  <li>{{ t.text('web.move.access') }}</li>
+  {% for change in changes %}
+  <li><span class="code">{{ change.key }}</span>: <span class="code" dir="ltr">{{ valueOf(change.now) }}</span> {{ ('&larr;' if direction == 'rtl' else '&rarr;') | safe }} <span class="code" dir="ltr">{{ valueOf(change.then) }}</span></li>
+  {% else %}
+  <li>{{ t.text('web.move.sameSettings') }}</li>
+  {% endfor %}
+</ul>
+<form method="post" class="manage-actions">
+  <input type="hidden" name="place" value="{{ chosen }}">
+  <button class="button" type="submit">{{ t.text('web.move.confirm') }}</button>
+  <a class="cancel" href="{{ url_for('web.moveTrial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.move.another') }}</a>
+</form>
+{% else %}
+<form method="get" class="import-form">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  {% set selectedPlace = current %}
+  {% include "placePicker.html" %}
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.move.next') }}</button></div>
+</form>
+{% endif %}
+{% endblock %}

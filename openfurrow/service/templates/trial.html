@@ -324,6 +324,7 @@
   <p class="intro">{{ t.text('web.verify.intro') }}</p>
   <div class="manage-actions">
     <a class="button button-quiet" href="{{ url_for('web.verify', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.verify.action') }}</a>
+    <a class="button button-quiet" href="{{ url_for('web.moveTrial', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.move.heading') }}</a>
     <a class="delete-link" href="{{ url_for('web.confirmDelete', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.delete.action') }}</a>
   </div>
 </section>

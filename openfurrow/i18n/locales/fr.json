@@ -4605,6 +4605,14 @@
       "text": "L'emplacement n'a pas été ajouté : {reason}",
       "status": "machineDraft"
     },
+    "web.places.delete": {
+      "text": "Supprimer",
+      "status": "machineDraft"
+    },
+    "web.places.notDeleted": {
+      "text": "L'emplacement n'a pas été supprimé : {reason}",
+      "status": "machineDraft"
+    },
     "web.received.bundle": {
       "text": "Télécharger l'essai avec ses fichiers",
       "status": "machineDraft"
@@ -7203,6 +7211,42 @@
     },
     "web.api.example": {
       "text": "Les essais que vous pouvez voir :",
+      "status": "machineDraft"
+    },
+    "web.move.heading": {
+      "text": "Déplacer vers un autre emplacement",
+      "status": "machineDraft"
+    },
+    "web.move.now": {
+      "text": "Il se trouve dans",
+      "status": "machineDraft"
+    },
+    "web.move.then": {
+      "text": "Il va dans",
+      "status": "machineDraft"
+    },
+    "web.move.changes": {
+      "text": "Ce qui change avec lui",
+      "status": "machineDraft"
+    },
+    "web.move.access": {
+      "text": "Qui a un rôle à l'ancien emplacement le perd pour cet essai, et qui en a un au nouveau l'obtient. Les rôles donnés à l'essai lui-même restent.",
+      "status": "machineDraft"
+    },
+    "web.move.sameSettings": {
+      "text": "Ses réglages restent tels quels.",
+      "status": "machineDraft"
+    },
+    "web.move.confirm": {
+      "text": "Déplacer",
+      "status": "machineDraft"
+    },
+    "web.move.another": {
+      "text": "Choisir un autre emplacement",
+      "status": "machineDraft"
+    },
+    "web.move.next": {
+      "text": "Voir ce qui change",
       "status": "machineDraft"
     },
     "health.store.ok": {

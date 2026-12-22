@@ -293,7 +293,7 @@ def testTheFieldPageKeepsItsBudgetsOnACheapPhoneWithTwoThousandPlots(site, brows
 
 pages = ["/", "/places", "/protocols", "/products", "/trials/new", "/tasks", "/administration", "/across-trials", "/trials/FIELD-1", "/trials/FIELD-1/report",
          "/trials/FIELD-1/entry", f"/trials/FIELD-1/collect?{both}", "/trials/FIELD-1/labels", "/trials/FIELD-1/invitations", "/trials/FIELD-1/deviations",
-         "/trials/FIELD-1/analyses", "/trials/FIELD-1/dataset", "/api-guide", "/trials/FIELD-1/quality", "/trials/FIELD-1/field-sheet", "/trials/FIELD-1/attachments", "/trials/FIELD-1/record/ratings"]
+         "/trials/FIELD-1/analyses", "/trials/FIELD-1/dataset", "/api-guide", "/trials/FIELD-1/move", "/trials/FIELD-1/quality", "/trials/FIELD-1/field-sheet", "/trials/FIELD-1/attachments", "/trials/FIELD-1/record/ratings"]
 
 
 @pytest.fixture(scope="session")

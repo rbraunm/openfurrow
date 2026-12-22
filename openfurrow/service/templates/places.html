@@ -23,6 +23,7 @@
       <th scope="col">{{ t.text('web.places.column.level') }}</th>
       <th scope="col">{{ t.text('web.places.column.name') }}</th>
       <th scope="col" class="num">{{ t.text('web.places.column.trials') }}</th>
+      {% if deletable %}<th scope="col"><span class="visually-hidden">{{ t.text('web.places.delete') }}</span></th>{% endif %}
     </tr>
   </thead>
   <tbody>
@@ -32,6 +33,7 @@
       <td>{{ levelName[place.levelCode] }}</td>
       <td dir="auto">{{ place.name }}</td>
       <td class="num code">{{ t.integer(trialCounts[place.path]) }}</td>
+      {% if deletable %}<td>{% if place.path in deletable %}<form method="post" action="{{ url_for('web.places', locale=localeArgument) }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="path" value="{{ place.path }}"><button class="button button-quiet" type="submit" aria-label="{{ t.text('web.places.delete') }} {{ place.path }}">{{ t.text('web.places.delete') }}</button></form>{% endif %}</td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>

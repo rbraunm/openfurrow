@@ -4605,6 +4605,14 @@
       "text": "لم يُضف المكان: {reason}",
       "status": "machineDraft"
     },
+    "web.places.delete": {
+      "text": "احذف",
+      "status": "machineDraft"
+    },
+    "web.places.notDeleted": {
+      "text": "لم يُحذف المكان: {reason}",
+      "status": "machineDraft"
+    },
     "web.received.bundle": {
       "text": "تنزيل التجربة مع ملفاتها",
       "status": "machineDraft"
@@ -7203,6 +7211,42 @@
     },
     "web.api.example": {
       "text": "التجارب التي يمكنك رؤيتها:",
+      "status": "machineDraft"
+    },
+    "web.move.heading": {
+      "text": "انقل إلى مكان آخر",
+      "status": "machineDraft"
+    },
+    "web.move.now": {
+      "text": "موجودة في",
+      "status": "machineDraft"
+    },
+    "web.move.then": {
+      "text": "تنتقل إلى",
+      "status": "machineDraft"
+    },
+    "web.move.changes": {
+      "text": "ما يتغير معها",
+      "status": "machineDraft"
+    },
+    "web.move.access": {
+      "text": "من له دور في المكان السابق يفقده في هذه التجربة، ومن له دور في المكان الجديد يكتسبه. وتبقى الأدوار الممنوحة على التجربة نفسها.",
+      "status": "machineDraft"
+    },
+    "web.move.sameSettings": {
+      "text": "تبقى إعداداتها كما هي.",
+      "status": "machineDraft"
+    },
+    "web.move.confirm": {
+      "text": "انقلها",
+      "status": "machineDraft"
+    },
+    "web.move.another": {
+      "text": "اختر مكانًا آخر",
+      "status": "machineDraft"
+    },
+    "web.move.next": {
+      "text": "اعرض ما يتغير",
       "status": "machineDraft"
     },
     "health.store.ok": {

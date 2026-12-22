@@ -2009,6 +2009,14 @@
       "text": "The place was not added: {reason}",
       "status": "humanApproved"
     },
+    "web.places.delete": {
+      "text": "Delete",
+      "status": "humanApproved"
+    },
+    "web.places.notDeleted": {
+      "text": "The place was not deleted: {reason}",
+      "status": "humanApproved"
+    },
     "web.signIn.heading": {
       "text": "Sign in",
       "status": "humanApproved"
@@ -7203,6 +7211,42 @@
     },
     "web.api.example": {
       "text": "The trials you may see:",
+      "status": "humanApproved"
+    },
+    "web.move.heading": {
+      "text": "Move to another place",
+      "status": "humanApproved"
+    },
+    "web.move.now": {
+      "text": "It is in",
+      "status": "humanApproved"
+    },
+    "web.move.then": {
+      "text": "It goes to",
+      "status": "humanApproved"
+    },
+    "web.move.changes": {
+      "text": "What changes with it",
+      "status": "humanApproved"
+    },
+    "web.move.access": {
+      "text": "Whoever has a role at the old place loses it for this trial, and whoever has one at the new place gets it. Roles given at the trial itself stay.",
+      "status": "humanApproved"
+    },
+    "web.move.sameSettings": {
+      "text": "Its settings stay as they are.",
+      "status": "humanApproved"
+    },
+    "web.move.confirm": {
+      "text": "Move it",
+      "status": "humanApproved"
+    },
+    "web.move.another": {
+      "text": "Choose another place",
+      "status": "humanApproved"
+    },
+    "web.move.next": {
+      "text": "See what changes",
       "status": "humanApproved"
     },
     "health.store.ok": {

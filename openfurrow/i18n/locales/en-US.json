@@ -2009,6 +2009,14 @@
       "text": "The place was not added: {reason}",
       "status": "source"
     },
+    "web.places.delete": {
+      "text": "Delete",
+      "status": "source"
+    },
+    "web.places.notDeleted": {
+      "text": "The place was not deleted: {reason}",
+      "status": "source"
+    },
     "web.signIn.heading": {
       "text": "Sign in",
       "status": "source"
@@ -7203,6 +7211,42 @@
     },
     "web.api.example": {
       "text": "The trials you may see:",
+      "status": "source"
+    },
+    "web.move.heading": {
+      "text": "Move to another place",
+      "status": "source"
+    },
+    "web.move.now": {
+      "text": "It is in",
+      "status": "source"
+    },
+    "web.move.then": {
+      "text": "It goes to",
+      "status": "source"
+    },
+    "web.move.changes": {
+      "text": "What changes with it",
+      "status": "source"
+    },
+    "web.move.access": {
+      "text": "Whoever has a role at the old place loses it for this trial, and whoever has one at the new place gets it. Roles given at the trial itself stay.",
+      "status": "source"
+    },
+    "web.move.sameSettings": {
+      "text": "Its settings stay as they are.",
+      "status": "source"
+    },
+    "web.move.confirm": {
+      "text": "Move it",
+      "status": "source"
+    },
+    "web.move.another": {
+      "text": "Choose another place",
+      "status": "source"
+    },
+    "web.move.next": {
+      "text": "See what changes",
       "status": "source"
     },
     "health.store.ok": {
