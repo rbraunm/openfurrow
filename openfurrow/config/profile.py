@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import ipaddress
 from enum import Enum
+from urllib.parse import urlparse
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -156,8 +158,20 @@ class TLSSettings(BaseModel):
 defaultMaxUploadBytes = 16 * 1024 * 1024
 
 
+def isLoopback(host: str | None) -> bool:
+  """Whether a host name or address reaches this machine only."""
+  if host is None:
+    return False
+  if host.lower() == "localhost":
+    return True
+  try:
+    return ipaddress.ip_address(host.strip("[]")).is_loopback
+  except ValueError:
+    return False
+
+
 class ServiceSettings(BaseModel):
-  """How the HTTP service binds."""
+  """How the web service binds, and the address people reach it at."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -171,6 +185,33 @@ class ServiceSettings(BaseModel):
                 "file an import keeps as received, on every surface.",
   )
   tls: TLSSettings = Field(default_factory=TLSSettings)
+  threads: int = Field(default=16, ge=1, le=256, description="How many requests are served at once.")
+  publicAddress: str | None = Field(
+    default=None, description="The address people open, such as https://trials.example.edu; needed behind a reverse proxy.",
+  )
+  trustedProxies: list[str] = Field(
+    default_factory=list, description="Addresses or networks of reverse proxies whose X-Forwarded-For is believed.",
+  )
+  openToNetwork: bool = Field(
+    default=False, description="Serve a store without sign-in to other machines: everyone who reaches it may change everything.",
+  )
+
+  @field_validator("publicAddress")
+  @classmethod
+  def isAnOrigin(cls, value: str | None) -> str | None:
+    if value is None:
+      return None
+    parsed = urlparse(value)
+    if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.path.strip("/") or parsed.query or parsed.fragment:
+      raise ValueError("a public address is a scheme and a host, such as https://trials.example.edu")
+    return f"{parsed.scheme}://{parsed.netloc}"
+
+  @field_validator("trustedProxies")
+  @classmethod
+  def areNetworks(cls, value: list[str]) -> list[str]:
+    for network in value:
+      ipaddress.ip_network(network)
+    return value
 
 
 class OpenFurrowConfig(BaseModel):

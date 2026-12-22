@@ -70,7 +70,7 @@ def edits(workspace: Workspace) -> list:
 def testTheDefaultsProtectAResult(setup):
   workspace, _, pages = setup
   effective = {setting.key: (setting.value.value, setting.source) for setting in workspace.effectiveSettings(f"trial:{trialCode}")
-               if setting.key.startswith("editing.")}
+               if setting.key.startswith("editing.") and setting.key != "editing.changeReason"}
   assert effective == {key: (rule, "default") for key, rule in defaults.items()}
 
   enterYield(workspace)

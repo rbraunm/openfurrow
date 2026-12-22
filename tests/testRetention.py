@@ -446,7 +446,8 @@ def testExpiredSessionsTokensSignInsAndClaimsLeaveAPeriodAfterTheyExpire(locatio
   _, session = operator.signIn("ana", password, "web")
   _, stale = operator.signIn("ana", password, "web")
   ana = operator.actingAs(operator.actorForSession(session, "web"))
-  forever, week = ana.issueAPIToken("forever", None), ana.issueAPIToken("week", 7)
+  operator.setSetting("server", "identity.longestTokenDays", 3650)
+  forever, week = ana.issueAPIToken("forever", 3650), ana.issueAPIToken("week", 7)
   withStandIn(operator, standIn, monkeypatch)
   operator.beginProviderSignIn("standin", "/")
   engine = createDatabase(location, create=False)
@@ -481,7 +482,7 @@ def testExpiredSessionsTokensSignInsAndClaimsLeaveAPeriodAfterTheyExpire(locatio
   [line] = operator.prune().lines
   assert (line.count, line.detail) == (1, {"expiredSessions": 0, "expiredTokens": 1, "pendingSignIns": 0,
                                          "messageClaims": 0})
-  clock.moment = now + days(36500)
+  clock.moment = now + days(3650)
   assert operator.prune().lines == []
   assert operator.actorForAPIToken(forever, "api").userName == "ana"
   with pytest.raises(IdentityError, match="the token is not valid"):
@@ -769,7 +770,7 @@ def testATrialsSizeIsKeptWithItAndIsItsWeightAfterEveryKindOfChange(location, va
 
 
 def testEveryTableOfATrialIsWeighedWithItOrNamedAsStandingBesideItsDocument():
-  besideTheDocument = {"receivedFile", "retentionHold", "observationRevision"}
+  besideTheDocument = {"receivedFile", "retentionHold", "observationRevision", "stagedUpload"}
   ofATrial = {table.name for table in Base.metadata.tables.values()
               if any(key.column.table.name == "trial" for key in table.foreign_keys)}
   assert ofATrial == {row.__tablename__ for row in documentRows if row is not TrialRow} | besideTheDocument

@@ -1653,6 +1653,22 @@
       "text": "رمزك الجديد، يُعرض هذه المرة فقط؛ انسخه الآن:",
       "status": "machineDraft"
     },
+    "web.account.currentPassword": {
+      "text": "كلمة المرور الحالية",
+      "status": "machineDraft"
+    },
+    "web.account.passwordHelp": {
+      "text": "تنتهي جميع جلساتك الأخرى عند تغيير كلمة المرور.",
+      "status": "machineDraft"
+    },
+    "web.account.tokenDays": {
+      "text": "عدد الأيام حتى تنتهي صلاحيته ({most} على الأكثر)",
+      "status": "machineDraft"
+    },
+    "web.account.revokeTokens": {
+      "text": "إلغاء رموز API الخاصة بي أيضًا",
+      "status": "machineDraft"
+    },
     "web.actor.everyone": {
       "text": "الجميع (بلا تسجيل دخول)",
       "status": "machineDraft"
@@ -2437,6 +2453,10 @@
       "text": "قراءة سجل التدقيق",
       "status": "machineDraft"
     },
+    "web.administration.permission.readReceivedFiles": {
+      "text": "تنزيل الملفات كما وردت والحِزم",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "تسجيل الدخول عبر خادم Apereo CAS.",
       "status": "machineDraft"
@@ -3003,6 +3023,10 @@
     },
     "web.administration.setting.identity.workloadAudience": {
       "text": "الجمهور (audience) الذي يجب أن يسمّيه رمز كل حمل عمل موثوق: الاسم الذي يعرّف به هذا الخادم نفسه، وهو عادةً عنوانه. ما دام غير معيَّن لا يُقبل أي رمز حمل عمل.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.longestTokenDays": {
+      "text": "أقصى عدد من الأيام لصلاحية رمز API",
       "status": "machineDraft"
     },
     "web.administration.setting.retention.auditLog": {
@@ -4001,6 +4025,10 @@
       "text": "يمكن للتقييم ذي العينات الفرعية أن يأخذ عدة أعمدة، عمودًا لكل عينة فرعية، بترتيب الملف: {codes}.",
       "status": "machineDraft"
     },
+    "web.importFile.asBefore": {
+      "text": "ضُبطت الأعمدة كما في آخر استيراد لملف مثل هذا.",
+      "status": "machineDraft"
+    },
     "web.locale.draftNotice": {
       "text": "هذه الترجمة مسودة آلية لم تُراجع؛ قد تكون الصياغة غير دقيقة.",
       "status": "machineDraft"
@@ -4559,6 +4587,10 @@
     },
     "web.signIn.with": {
       "text": "تسجيل الدخول عبر {provider}",
+      "status": "machineDraft"
+    },
+    "web.signIn.wait": {
+      "text": "محاولات كثيرة جدًا. انتظر {minutes} دقيقة ثم حاول مرة أخرى.",
       "status": "machineDraft"
     },
     "web.signOut": {
@@ -5699,6 +5731,50 @@
     },
     "web.history.source.document": {
       "text": "مع وثيقة التجربة",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.download": {
+      "text": "تنزيل ما آل إليه كل صف (CSV)",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.row": {
+      "text": "الصف في الملف",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.assessment": {
+      "text": "التقييم",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.subsample": {
+      "text": "العينة الفرعية",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.source": {
+      "text": "كما كُتبت في الملف",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.value": {
+      "text": "القيمة المسجَّلة",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.outcome": {
+      "text": "النتيجة",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.outcome.imported": {
+      "text": "استُورد",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.outcome.missing": {
+      "text": "مفقودة في الملف، حُفظت بلا قيمة",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.outcome.notInFile": {
+      "text": "لا يوجد في الملف صف لهذه القطعة",
       "status": "machineDraft"
     }
   }

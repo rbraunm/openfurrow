@@ -271,7 +271,7 @@ def testTreatmentsKeepTheirLinesAndFactorsMakeATwoFactorTrial(setup):
     "treatments.2.level.0": "P1", "treatments.2.level.1": "L",
   }
   page = refused(pages, "treatments", levels, page=wide)
-  assert "the treatments of a two-factor trial are every combination of its factors once" in page
+  assert "the treatments of a factorial trial are every combination of its factors once" in page
   assert "absent [(&#39;P0&#39;, &#39;L&#39;)]" in page and 'name="factors.1.name" value="Timing"' in page
   page = refused(pages, "treatments", levels | {"treatments.0.level.2": "X"}, page=wide)
   assert "A level is given for a factor that has no code." in beside(page, "factors.2")
@@ -500,4 +500,4 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
   assert {key for key in keys if key.startswith("editing.area.")} == {f"editing.area.{area.value}" for area in EditArea}
   assert {key for key in keys if key.startswith("editing.rule.")} == {f"editing.rule.{rule.value}" for rule in EditRule}
   assert {key for key in keys if key.startswith("web.administration.setting.editing.")} == {
-    f"web.administration.setting.editing.{area.value}" for area in EditArea}
+    f"web.administration.setting.editing.{name}" for name in [*(area.value for area in EditArea), "changeReason"]}

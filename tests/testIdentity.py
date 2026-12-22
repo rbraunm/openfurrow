@@ -215,3 +215,30 @@ def testTheSameNameTypedTwoWaysIsOneAccount(newStore):
     operator.createAccount("JOSE\u0301", "Jos\u00e9 again")
   account, _ = operator.signIn("Jos\u00e9", password, "web")
   assert account.userName == "jos\u00e9"
+
+
+def testChangingAPasswordTakesThePresentOneAndEndsTheOtherSessions(store):
+  store.assignRole(RoleAssignment(roleCode="administrator", scope="server", userName="chen"))
+  _, here = store.signIn("ana", password, "web")
+  _, elsewhere = store.signIn("ana", password, "web")
+  ana = store.actingAs(store.actorForSession(here, "web"))
+  token = ana.issueAPIToken("script", 30)
+  with pytest.raises(IdentityError, match="the present password is wrong"):
+    ana.setPassword("ana", "another good password", "guess", here)
+  assert ana.setPassword("ana", "another good password", password, here) == 1
+  assert store.actorForSession(here, "web").userName == "ana" and store.actorForAPIToken(token, "api").userName == "ana"
+  with pytest.raises(IdentityError):
+    store.actorForSession(elsewhere, "web")
+  assert acting(store, "chen").setPassword("ana", "a third good password", revokeTokens=True) == 2
+  with pytest.raises(IdentityError):
+    store.actorForAPIToken(token, "api")
+
+
+def testAnAPITokenLivesNoLongerThanTheServerAllows(store):
+  ana = acting(store, "ana")
+  ana.issueAPIToken("default")
+  [held] = ana.apiTokens("ana")
+  assert (held.expiresAt - held.createdAt).days == 365
+  store.setSetting("server", "identity.longestTokenDays", 90)
+  with pytest.raises(IdentityError, match="from 1 to 90 days"):
+    ana.issueAPIToken("long", 91)

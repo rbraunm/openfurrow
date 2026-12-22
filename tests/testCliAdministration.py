@@ -140,7 +140,7 @@ def testAnAccountIsShownInFullAndItsDetailsLanguageAndTokensAreChanged(database,
   assert shown[:6] == ["Account: ben (Ben Okafor), active", "E-mail: b@example.org", "Language: fr", "Group: team",
                        f"Role: analyst at place:{standardPath} through group team", "Role: viewer at server"]
   assert [line.split("\t")[0] for line in shown[6:]] == ["API token: notebook", "API token: pipeline"]
-  assert shown[6].split("\t")[2] == "expires -" and shown[7].split("\t")[2].startswith("expires 20")
+  assert shown[6].split("\t")[2].startswith("expires 20") and shown[7].split("\t")[2].startswith("expires 20")
   assert done(run("account", "language", database, "ben")) == "'ben' has no preferred language\n"
   assert "no account 'nobody'" in refused(run("account", "show", database, "nobody"))
 

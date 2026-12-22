@@ -1653,6 +1653,22 @@
       "text": "Su nuevo token, mostrado solo esta vez; cópielo ahora:",
       "status": "machineDraft"
     },
+    "web.account.currentPassword": {
+      "text": "Contraseña actual",
+      "status": "machineDraft"
+    },
+    "web.account.passwordHelp": {
+      "text": "Al cambiar la contraseña terminan todas sus demás sesiones.",
+      "status": "machineDraft"
+    },
+    "web.account.tokenDays": {
+      "text": "Días hasta que caduque (como máximo {most})",
+      "status": "machineDraft"
+    },
+    "web.account.revokeTokens": {
+      "text": "Revocar también mis tokens de API",
+      "status": "machineDraft"
+    },
     "web.actor.everyone": {
       "text": "todos (sin inicio de sesión)",
       "status": "machineDraft"
@@ -2437,6 +2453,10 @@
       "text": "Leer el registro de auditoría",
       "status": "machineDraft"
     },
+    "web.administration.permission.readReceivedFiles": {
+      "text": "Descargar los archivos tal como se recibieron, y los paquetes",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "Inicio de sesión mediante un servidor Apereo CAS.",
       "status": "machineDraft"
@@ -3003,6 +3023,10 @@
     },
     "web.administration.setting.identity.workloadAudience": {
       "text": "La audiencia que debe nombrar el token de toda carga de trabajo de confianza: el nombre que este servidor se da a sí mismo, normalmente su dirección. Mientras no esté fijada, no se acepta ningún token de carga de trabajo.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.longestTokenDays": {
+      "text": "Cuántos días puede durar como máximo un token de API",
       "status": "machineDraft"
     },
     "web.administration.setting.retention.auditLog": {
@@ -4001,6 +4025,10 @@
       "text": "Una evaluación con submuestras puede tomar varias columnas, una por submuestra, en el orden del archivo: {codes}.",
       "status": "machineDraft"
     },
+    "web.importFile.asBefore": {
+      "text": "Las columnas están como en la última importación de un archivo como este.",
+      "status": "machineDraft"
+    },
     "web.locale.draftNotice": {
       "text": "Esta traducción es un borrador automático sin revisar; la redacción puede ser imprecisa.",
       "status": "machineDraft"
@@ -4559,6 +4587,10 @@
     },
     "web.signIn.with": {
       "text": "Iniciar sesión con {provider}",
+      "status": "machineDraft"
+    },
+    "web.signIn.wait": {
+      "text": "Demasiados intentos. Espere {minutes} minutos y vuelva a intentarlo.",
       "status": "machineDraft"
     },
     "web.signOut": {
@@ -5699,6 +5731,50 @@
     },
     "web.history.source.document": {
       "text": "con el documento del ensayo",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.download": {
+      "text": "Descargar qué pasó con cada fila (CSV)",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.row": {
+      "text": "Fila del archivo",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.plot": {
+      "text": "Parcela",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.assessment": {
+      "text": "Evaluación",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.subsample": {
+      "text": "Submuestra",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.source": {
+      "text": "Como está en el archivo",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.value": {
+      "text": "Valor registrado",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.column.outcome": {
+      "text": "Resultado",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.outcome.imported": {
+      "text": "importado",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.outcome.missing": {
+      "text": "falta en el archivo, guardado sin valor",
+      "status": "machineDraft"
+    },
+    "web.reconciliation.outcome.notInFile": {
+      "text": "el archivo no tiene fila para esta parcela",
       "status": "machineDraft"
     }
   }

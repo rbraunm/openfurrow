@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """The file as received: every import keeps its file byte for byte with the mapping that read it."""
 
-import base64
 import datetime
 import hashlib
 import io
@@ -21,7 +20,7 @@ from openfurrow.store import NotFoundError, StoreError
 from openfurrow.store.database import ReceivedFileRow, createDatabase
 from openfurrow.workspace import NotPermitted
 
-from storeHelpers import standardPath, standardStudy, standardStudyAt
+from storeHelpers import standardPath, standardStudy, standardStudyAt, uploaded
 
 password = "correct horse battery"
 trialCode = "ESV-2025-01"
@@ -89,7 +88,8 @@ def testACsvImportedOnTheCommandLineComesBackByteForByteWithItsMapping(location,
                                   "assessments": {"YIELD": {"values": 12, "missing": 0, "plotsWithout": 0}}}
   assert json.loads(mapping) == {
     "format": "long", "plotNumber": "plotNumber", "assessmentCode": "assessmentCode", "value": "value",
-    "subsample": None, "assessmentColumns": [], "unreadColumns": ["notes"], "decimalSeparator": ".",
+    "subsample": None, "observedAt": None, "observedBy": None, "observedWhere": None,
+    "assessmentColumns": [], "unreadColumns": ["notes"], "decimalSeparator": ".",
     "naTokens": naTokens}
   output = tmp_path / "back.csv"
   assert main(["received", "download", location, trialCode, "1", str(output)]) == 0
@@ -124,7 +124,7 @@ def testAWorkbookImportedOnTheWebComesBackByteForByteWithItsSheetAndMapping(loca
   data = buffer.getvalue()
   client = createApp(location).test_client()
   response = client.post(f"/trials/{trialCode}/import", data={
-    "fileName": "harvest.xlsx", "fileData": base64.b64encode(data).decode(), "previewedSheet": "Harvest",
+    "upload": uploaded(Workspace.open(location), trialCode, "harvest.xlsx", data), "previewedSheet": "Harvest",
     "sheet": "Harvest", "decimal": ".", "shape": "wide", "plot": "0", "column-1": "YIELD", "column-2": "",
     "action": "import"})
   assert response.status_code == 200 and "Imported 12 observations from harvest.xlsx." in response.get_data(as_text=True)
@@ -136,6 +136,7 @@ def testAWorkbookImportedOnTheWebComesBackByteForByteWithItsSheetAndMapping(loca
   assert abs((datetime.datetime.now(datetime.UTC) - kept.importedAt).total_seconds()) < 300
   assert kept.mapping == {
     "format": "wide", "plotNumber": "Plot", "assessmentCode": None, "value": None, "subsample": None,
+    "observedAt": None, "observedBy": None, "observedWhere": None,
     "assessmentColumns": [{"column": "Yield kg", "assessmentCode": "YIELD", "subsample": None}],
     "unreadColumns": ["Notes"], "decimalSeparator": ".", "naTokens": naTokens}
   assert kept.produced == {"values": 11, "missing": 1,
@@ -259,9 +260,10 @@ def signedInClient(location, userName):
 def testReadingReceivedFilesTakesThePermissionThatBringsThemIn(people, location):
   [kept] = people.receivedFiles(trialCode)
   vera, ana, nora = (actingAs(people, userName) for userName in ("vera", "ana", "nora"))
-  for attempt in (lambda: vera.receivedFiles(trialCode), lambda: vera.receivedFile(trialCode, kept.fileID),
-                  lambda: vera.bundleFor(trialCode)):
-    with pytest.raises(NotPermitted, match=f"vera may not importValues at trial:{trialCode}"):
+  for attempt, permission in ((lambda: vera.receivedFiles(trialCode), "importValues"),
+                              (lambda: vera.receivedFile(trialCode, kept.fileID), "readReceivedFiles"),
+                              (lambda: vera.bundleFor(trialCode), "readReceivedFiles")):
+    with pytest.raises(NotPermitted, match=f"vera may not {permission} at trial:{trialCode}"):
       attempt()
   with pytest.raises(NotFoundError, match=f"trial '{trialCode}' not found"):
     nora.receivedFiles(trialCode)

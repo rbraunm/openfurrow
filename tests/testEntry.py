@@ -225,8 +225,8 @@ def testBackArrowFollowsThePageDirection(served):
 
 def testReportPageOffersPrinting(served):
   _, client = served
-  assert 'onclick="window.print()">Print</button>' in client.get("/trials/ENT-1/report").get_data(as_text=True)
-  assert 'onclick="window.print()">Imprimir</button>' in client.get("/trials/ENT-1/report?locale=es").get_data(as_text=True)
+  assert "data-prints hidden>Print</button>" in client.get("/trials/ENT-1/report").get_data(as_text=True)
+  assert "data-prints hidden>Imprimir</button>" in client.get("/trials/ENT-1/report?locale=es").get_data(as_text=True)
 
 def testFieldMapOutlinesMainPlotsAndDrawsChecks(tmp_path, newStore):
   from testSplitPlot import gomezPackageDict

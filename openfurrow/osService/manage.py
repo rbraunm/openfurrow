@@ -11,7 +11,7 @@ from pathlib import Path
 from openfurrow.osService.deployment import (
   Deployment, DeploymentError, Role, ServiceState, checkedSuffix, logsFolderName, readEnvironmentFile, serviceName,
 )
-from openfurrow.store.database import createDatabase, isDatabaseURL
+from openfurrow.store.database import isDatabaseURL
 from openfurrow.tasks.run import storeVariable
 
 startSeconds = 150
@@ -55,7 +55,7 @@ def _names(suffix: str | None) -> str:
 
 
 def install(location: str, host: str, port: int, suffix: str | None = None, environmentFile: str | None = None,
-            logsFolder: str | None = None, manager=None) -> Deployment:
+            logsFolder: str | None = None, configFile: str | None = None, manager=None) -> Deployment:
   """Install the web server and the scheduler on the store at `location`, to start with the machine."""
   manager = manager or managerFor()
   _requireElevation(manager, "install")
@@ -64,7 +64,7 @@ def install(location: str, host: str, port: int, suffix: str | None = None, envi
   if taken:
     raise DeploymentError(f"{' and '.join(taken)} already installed: uninstall first (openfurrow service uninstall"
                           f"{_hint(suffix)}), or install this deployment under a --suffix of its own")
-  deployment = _deployment(location, host, port, suffix, environmentFile, logsFolder)
+  deployment = _deployment(location, host, port, suffix, environmentFile, logsFolder, configFile)
   manager.check(deployment)
   _requireFreeAddress(host, port)
   makesLogsFolder = not deployment.logsFolder.exists()
@@ -81,7 +81,7 @@ def install(location: str, host: str, port: int, suffix: str | None = None, envi
 
 
 def _deployment(location: str, host: str, port: int, suffix: str | None, environmentFile: str | None,
-                logsFolder: str | None) -> Deployment:
+                logsFolder: str | None, configFile: str | None) -> Deployment:
   environmentPath = None if environmentFile is None else Path(environmentFile).resolve()
   variables = {} if environmentPath is None else readEnvironmentFile(environmentPath)
   if isDatabaseURL(location):
@@ -94,20 +94,42 @@ def _deployment(location: str, host: str, port: int, suffix: str | None, environ
     storeFile = None
   else:
     storeFile = Path(location).resolve()
-  createDatabase(location, create=False).dispose()
+  _requireServable(location, host, port, configFile)
   logs = storeFile.parent / logsFolderName if logsFolder is None else Path(logsFolder).resolve()
   if not logs.parent.is_dir():
     raise DeploymentError(f"the logs folder '{logs}' has no folder to be made in")
   deployment = Deployment(storeFile=storeFile, logsFolder=logs, suffix=suffix, environmentFile=environmentPath,
-                          python=Path(sys.executable), host=host, port=port)
+                          python=Path(sys.executable), host=host, port=port,
+                          configFile=None if configFile is None else Path(configFile).resolve())
   if storeFile is not None:
     _requireOwnFolder(deployment)
   return deployment
 
 
+def _requireServable(location: str, host: str, port: int, configFile: str | None) -> None:
+  """Refuse at the install what the web service would refuse at every start."""
+  from openfurrow.config import defaultConfig, loadConfig
+  from openfurrow.service import ServiceError, requireSignInOnANetwork
+  from openfurrow.service.runner import certificateFor
+  from openfurrow.workspace import Workspace
+  try:
+    config = defaultConfig() if configFile is None else loadConfig(configFile)
+  except (OSError, ValueError) as error:
+    raise DeploymentError(f"the config file '{configFile}' cannot be used: {error}") from error
+  config = config.model_copy(update={"service": config.service.model_copy(update={"host": host, "port": port})})
+  store = Workspace.open(location)
+  try:
+    requireSignInOnANetwork(store, config)
+    certificateFor(config.service.tls)
+  except ServiceError as error:
+    raise DeploymentError(str(error)) from error
+  finally:
+    store.close()
+
+
 def _requireOwnFolder(deployment: Deployment) -> None:
   folder = deployment.storeFile.parent
-  expected = {*deployment.storeFiles(), deployment.logsFolder, deployment.environmentFile}
+  expected = {*deployment.storeFiles(), deployment.logsFolder, deployment.environmentFile, deployment.configFile}
   others = sorted(entry.name for entry in folder.iterdir() if entry not in expected)
   if others:
     raise DeploymentError(f"the services' accounts are given the store's whole folder, and {folder} holds more than "

@@ -4,10 +4,8 @@
 from __future__ import annotations
 
 import logging
-import sys
 
 from flask import Flask, Response, request
-from werkzeug.serving import ThreadedWSGIServer, WSGIRequestHandler
 
 from openfurrow.osService.host import describe
 
@@ -28,20 +26,3 @@ def logRequestsByRoute(application: Flask) -> None:
     requestLog.error("%s %s failed: %s", request.method, _route(), describe(errorInformation[1]))
 
   application.log_exception = logException
-
-
-class QuietRequestHandler(WSGIRequestHandler):
-  def log(self, type: str, message: str, *args) -> None:
-    pass
-
-  def send_error(self, code, message=None, explain=None) -> None:
-    requestLog.warning("a request was refused before it reached a route: %s", int(code))
-    super().send_error(code, message, explain)
-
-
-class QuietServer(ThreadedWSGIServer):
-  def handle_error(self, request, client_address) -> None:
-    requestLog.error("a connection failed: %s", describe(sys.exception()))
-
-  def log(self, type: str, message: str, *args) -> None:
-    requestLog.error("a request failed in the server: %s", describe(sys.exception()))

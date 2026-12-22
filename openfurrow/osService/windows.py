@@ -22,6 +22,7 @@ failedStartsAgain = True
 localService = "NT AUTHORITY\\LocalService"
 administratorsSID = "S-1-5-32-544"
 systemSID = "S-1-5-18"
+ownerRightsSID = "S-1-3-4"
 failureResetSeconds = 86400
 restartDelaysMilliseconds = (5000, 30000, 60000)
 deletionSeconds = 10
@@ -73,8 +74,11 @@ def definition(deployment: Deployment, role: Role) -> ServiceDefinition:
 
 
 def grantCommands(deployment: Deployment) -> list[list[str]]:
+  """Close the folders the services write in to all but administrators, the system and the two services. The files a service makes
+  belong to LocalService, which other services run as: the last right leaves an owner nothing but reading who may open them."""
   identifiers = [serviceSID(deployment.name(role)) for role in Role]
-  commands = [["icacls", str(folder), "/grant", *[f"*{identifier}:(OI)(CI)M" for identifier in identifiers]]
+  commands = [["icacls", str(folder), "/inheritance:r", "/grant:r", f"*{administratorsSID}:(OI)(CI)F", f"*{systemSID}:(OI)(CI)F",
+               *[f"*{identifier}:(OI)(CI)M" for identifier in identifiers], f"*{ownerRightsSID}:(OI)(CI)(RC)"]
               for folder in deployment.writtenFolders()]
   if deployment.environmentFile is not None:
     commands.append(["icacls", str(deployment.environmentFile), "/inheritance:r", "/grant:r",
@@ -84,8 +88,10 @@ def grantCommands(deployment: Deployment) -> list[list[str]]:
 
 def revokeCommands(deployment: Deployment) -> list[list[str]]:
   identifiers = [f"*{serviceSID(deployment.name(role))}" for role in Role]
-  paths = [*deployment.writtenFolders(), *([] if deployment.environmentFile is None else [deployment.environmentFile])]
-  return [["icacls", str(path), "/remove", *identifiers] for path in paths]
+  folders = [["icacls", str(folder), "/remove", *identifiers, f"*{ownerRightsSID}"] for folder in deployment.writtenFolders()]
+  inherited = [["icacls", str(folder), "/inheritance:e"] for folder in deployment.writtenFolders()]
+  environment = [] if deployment.environmentFile is None else [["icacls", str(deployment.environmentFile), "/remove", *identifiers]]
+  return folders + inherited + environment
 
 
 class SERVICE_STATUS(ctypes.Structure):

@@ -8,7 +8,8 @@ import pytest
 
 from openfurrow import Workspace, defaultConfig, schemaVersion
 from openfurrow.config import OpenFurrowConfig, TLSSettings
-from openfurrow.service import ServiceError, createApp, serviceUrl, tlsContext
+from openfurrow.service import ServiceError, createApp, serviceUrl
+from openfurrow.service.runner import certificateFor
 from storeHelpers import standardPath, standardStudy, standardStudyAt
 
 _packageDict = {
@@ -210,7 +211,7 @@ def testFieldBookImportOverHttp(client, workspace, tmp_path):
 def testTlsOffByDefault():
   config = defaultConfig()
   assert config.service.tls.enabled is False
-  assert tlsContext(config) is None
+  assert certificateFor(config.service.tls) is None
   assert serviceUrl(config) == "http://127.0.0.1:8420"
 
 
@@ -226,22 +227,16 @@ def testTlsEnabledWithMissingFileFailsLoud(tmp_path):
                         "privateKeyFile": str(tmp_path / "absent.key")}},
   })
   with pytest.raises(ServiceError):
-    tlsContext(config)
+    certificateFor(config.service.tls)
 
 
-def testTlsContextIsUsedWhenFilesExist(tmp_path):
-  certificate = tmp_path / "cert.pem"
-  key = tmp_path / "key.pem"
-  certificate.write_text("certificate", encoding="utf-8")
-  key.write_text("key", encoding="utf-8")
-  config = OpenFurrowConfig.model_validate({
-    "service": {"host": "0.0.0.0", "port": 8443,
-                "tls": {"enabled": True,
-                        "certificateFile": str(certificate),
-                        "privateKeyFile": str(key)}},
-  })
-  assert tlsContext(config) == (str(certificate), str(key))
-  assert serviceUrl(config) == "https://0.0.0.0:8443"
+def testThePublicAddressIsWhatPeopleAreTold():
+  config = OpenFurrowConfig.model_validate({"service": {"host": "0.0.0.0", "publicAddress": "https://trials.example.edu/"}})
+  assert serviceUrl(config) == "https://trials.example.edu"
+  assert serviceUrl(OpenFurrowConfig.model_validate({"service": {"host": "::1"}})) == "http://[::1]:8420"
+  for wrong in ("trials.example.edu", "https://trials.example.edu/openfurrow", "ftp://trials.example.edu"):
+    with pytest.raises(ValueError, match="a public address is a scheme and a host"):
+      OpenFurrowConfig.model_validate({"service": {"publicAddress": wrong}})
 
 
 def testOversizeRequestIsRejectedWith413(databasePath):

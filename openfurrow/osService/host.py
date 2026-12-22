@@ -66,26 +66,29 @@ class _StoreWork:
 class WebWork(_StoreWork):
   stopSeconds = 15.0
 
-  def __init__(self, store: str | None, environmentFile: Path | None, host: str, port: int) -> None:
+  def __init__(self, store: str | None, environmentFile: Path | None, host: str, port: int, configFile: Path | None = None) -> None:
     super().__init__(store, environmentFile)
     self.host = host
     self.port = port
+    self.configFile = configFile
     self.server = None
 
   def start(self) -> None:
-    from openfurrow.config import OpenFurrowConfig
-    from openfurrow.osService.quietServer import QuietRequestHandler, QuietServer, logRequestsByRoute
+    from openfurrow.config import defaultConfig, loadConfig
+    from openfurrow.osService.quietServer import logRequestsByRoute
     from openfurrow.service import createApp, makeServer
-    config = OpenFurrowConfig.model_validate({"service": {"host": self.host, "port": self.port}})
+    config = defaultConfig() if self.configFile is None else loadConfig(self.configFile)
+    service = config.service.model_copy(update={"host": self.host, "port": self.port})
+    config = config.model_copy(update={"service": service})
     application = createApp(self.location(), config)
     logRequestsByRoute(application)
-    self.server = makeServer(application, config, QuietServer, QuietRequestHandler)
+    self.server = makeServer(application, config)
 
   def run(self) -> None:
-    self.server.serve_forever()
+    self.server.run()
 
   def stop(self, hurry: bool) -> None:
-    self.server.shutdown()
+    self.server.stop()
 
 
 class SchedulerWork(_StoreWork):
@@ -226,7 +229,8 @@ def workOf(options) -> Work:
   environmentFile = None if options.environmentFile is None else Path(options.environmentFile)
   if Role(options.role) is Role.scheduler:
     return SchedulerWork(options.store, environmentFile)
-  return WebWork(options.store, environmentFile, options.host, options.port)
+  return WebWork(options.store, environmentFile, options.host, options.port,
+                 None if options.configFile is None else Path(options.configFile))
 
 
 def tellSystemd(phase: Phase, exitCode: int) -> None:
@@ -242,6 +246,9 @@ def tellSystemd(phase: Phase, exitCode: int) -> None:
 def main(argv: list[str]) -> int:
   options = hostOptions(argv)
   log = openLog(Path(options.logs), serviceName(Role(options.role), options.suffix))
+  temporary = Path(options.logs) / "temporary"
+  temporary.mkdir(exist_ok=True)
+  os.environ.update(dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(temporary)))
   supervisor = Supervisor(workOf(options), tellSystemd, log)
 
   def onSignal(number, frame) -> None:

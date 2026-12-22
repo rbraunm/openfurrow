@@ -77,6 +77,24 @@ def setPassword(session: Session, userName: str, password: str) -> None:
   session.flush()
 
 
+def requirePassword(session: Session, userName: str, current: str | None) -> None:
+  """Refuse unless `current` is the account's password; an account without one has nothing to give."""
+  held = accountRow(session, userName).passwordHash
+  if held is not None and not passwordMatches(current or "", held):
+    raise IdentityError("the present password is wrong")
+
+
+def endTokens(session: Session, userName: str, keepSession: str | None, revokeTokens: bool) -> int:
+  """End an account's sessions but the one kept, and its API tokens if asked."""
+  row = AuthTokenRow.__table__
+  ending = row.delete().where(row.c.accountID == accountRow(session, userName).accountID)
+  if keepSession is not None:
+    ending = ending.where(row.c.tokenHash != _hashed(keepSession))
+  if not revokeTokens:
+    ending = ending.where(row.c.kind == "session")
+  return session.execute(ending).rowcount
+
+
 def setActive(session: Session, userName: str, active: bool) -> None:
   row = accountRow(session, userName)
   row.active = active

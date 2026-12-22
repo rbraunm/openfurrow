@@ -202,7 +202,7 @@ def testNoExternalAssetReferences(client, populated):
 def testLocaleSwitchHasNoScriptFallback(client, populated):
   body = _text(client.get("/"))
   assert "<noscript>" in body
-  assert "this.form.submit()" in body
+  assert "data-submits" in body and "page.js" in body
 
 
 def testTrialsTableHeadersHaveScope(client, populated):

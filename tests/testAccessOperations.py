@@ -309,7 +309,7 @@ def testAnAccountsAPITokensAreListedByNameAndRevokedByItselfOrAnAccessManager(lo
 
   listed = viewer.apiTokens("viewer")
   assert [token.name for token in listed] == ["notebook", "pipeline"] and admin.apiTokens("Viewer") == listed
-  assert listed[0].expiresAt is None and listed[1].expiresAt - listed[1].createdAt == datetime.timedelta(days=30)
+  assert listed[0].expiresAt - listed[0].createdAt == datetime.timedelta(days=365) and listed[1].expiresAt - listed[1].createdAt == datetime.timedelta(days=30)
   assert abs((datetime.datetime.now(datetime.UTC) - listed[1].createdAt).total_seconds()) < 60
   assert set(type(listed[0]).model_fields) == {"name", "createdAt", "expiresAt"}
   for token in (first, second, adminsOwn):

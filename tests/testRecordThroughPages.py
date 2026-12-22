@@ -253,7 +253,7 @@ def testEveryRecordPageIsNamedForAssistiveTechnologyMirrorsInArabicAndFetchesNot
     unnamed = [control.get("name") for control in found.controls
                if control.get("id") not in found.labelled and not control.get("aria-label")]
     assert unnamed == [], (part, unnamed)
-    assert (found.unscoped, found.firstHeadings, found.fetched, found.scripts) == (0, 1, [], 0), part
+    assert (found.unscoped, found.firstHeadings, found.fetched, found.scripts) == (0, 1, [], 1), part
     mirrored = structureOf(arabic.show(part))
     assert (mirrored.root["dir"], mirrored.root["lang"]) == ("rtl", "ar"), part
     assert len(mirrored.controls) == len(found.controls), part

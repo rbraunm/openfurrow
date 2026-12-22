@@ -167,7 +167,7 @@ def testAnAccountsPasswordActivityIdentitiesGroupsAndRolesAreChangedOnItsPage(lo
 
   byAdmin = [(action, detail) for who, action, detail in reversed(audited(operator, "")) if who == "admin" and action != "signIn"]
   assert byAdmin == [
-    ("account.password", {"userName": "viewer"}),
+    ("account.password", {"userName": "viewer", "ended": 0, "tokensRevoked": False}),
     ("account.active", {"userName": "viewer", "active": False}),
     ("account.active", {"userName": "viewer", "active": True}),
     ("provider.link", {"provider": "campus", "subject": "campus-user-17", "userName": "viewer"}),

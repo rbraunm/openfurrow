@@ -4,11 +4,11 @@
 from __future__ import annotations
 
 import json
-from urllib.parse import urlparse
 
 from flask import Flask, Response, g, redirect, request, url_for
 
 from openfurrow.identity.model import Actor, SignInMode
+from openfurrow.service.site import SignInThrottle, Site
 from openfurrow.workspace import IdentityError, Workspace
 
 sessionCookie = "openfurrowSession"
@@ -27,30 +27,38 @@ class RequestWorkspace:
     return getattr(g.workspace, name)
 
 
-def _sameSite() -> bool:
-  source = request.headers.get("Origin") or request.headers.get("Referer")
-  if not source:
-    return False
-  parsed = urlparse(source)
-  return f"{parsed.scheme}://{parsed.netloc}" == request.host_url.rstrip("/")
+_openWarning = ("refused: this store has no sign-in, so everyone who reaches this address could change everything. Switch on "
+                "sign-in by accounts (setting identity.signInMode), serve on 127.0.0.1, or set service.openToNetwork.")
 
 
 def _unauthorized(why: str) -> Response:
   return Response(json.dumps({"error": why}), 401, mimetype="application/json", headers={"WWW-Authenticate": "Bearer"})
 
 
-def installSignIn(application: Flask, base: Workspace, secureCookies: bool) -> None:
-  application.config["openfurrowSecureCookies"] = secureCookies
+def installSignIn(application: Flask, base: Workspace, site: Site) -> None:
+  application.config["openfurrowSecureCookies"] = site.secure
+  application.extensions["openfurrowSite"] = site
+  application.extensions["openfurrowThrottle"] = SignInThrottle()
 
   @application.before_request
   def actAsTheRequester():
     surface = "api" if request.path.startswith("/api/") else "web"
     g.signInMode = base.signInMode()
     g.signedIn = None
+    openMode = g.signInMode is SignInMode.open
+    if request.endpoint != "health":
+      if openMode and site.reachable and not site.settings.openToNetwork:
+        return Response(_openWarning, 503, mimetype="text/plain")
+      if not site.isOwnHost(request, openMode):
+        return Response(f"refused: '{request.host}' is not this site's name (service.publicAddress)", 421, mimetype="text/plain")
+    changes = request.method not in ("GET", "HEAD", "OPTIONS")
+    own = site.isOwnOrigin(request)
+    if changes and own is False and request.endpoint not in _crossSite and request.endpoint != "provisioning":
+      return Response("refused: a change must come from this site's own pages", 403)
     if request.endpoint == "provisioning":
       g.workspace = base
       return None
-    if g.signInMode is SignInMode.open:
+    if openMode:
       g.workspace = base.actingAs(Actor.everyone(surface))
       return None
     if surface == "api":
@@ -66,7 +74,7 @@ def installSignIn(application: Flask, base: Workspace, secureCookies: bool) -> N
         return _unauthorized(str(error))
       g.workspace = base.actingAs(actor)
       return None
-    if request.method not in ("GET", "HEAD", "OPTIONS") and request.endpoint not in _crossSite and not _sameSite():
+    if changes and request.endpoint not in _crossSite and not own:
       return Response("refused: a change must come from this site's own pages", 403)
     if request.endpoint in _open:
       g.workspace = base.actingAs(Actor.everyone(surface))

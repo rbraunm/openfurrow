@@ -17,10 +17,12 @@ from openfurrow.retention import RetentionError
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.valueRecord import Circumstance, HeldValue
-from openfurrow.identity.model import Actor
+from openfurrow.identity.model import Actor, SignInMode
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
 from openfurrow.service.providerRoutes import installProvisioning
+from openfurrow.service.runner import ServiceError, serviceUrl
 from openfurrow.service.signIn import RequestWorkspace, installSignIn
+from openfurrow.service.site import Site, installHeaders
 from openfurrow.service.web import createWebBlueprint
 from openfurrow.store import NotFoundError, TrialExistsError
 from openfurrow.store.hierarchy import ScopeError
@@ -50,7 +52,10 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   application.config["MAX_CONTENT_LENGTH"] = settings.service.maxUploadBytes
   base = Workspace.open(databasePath, Actor.operator("service"), maximumFileBytes=settings.service.maxUploadBytes)
   workspace = RequestWorkspace()
-  installSignIn(application, base, settings.service.tls.enabled)
+  site = Site(settings.service)
+  requireSignInOnANetwork(base, settings)
+  installSignIn(application, base, site)
+  installHeaders(application, site)
   installProvisioning(application, base)
 
   _registerErrorHandlers(application)
@@ -58,6 +63,15 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   registerDeviationRoutes(application, workspace, _json)
   application.register_blueprint(createWebBlueprint(workspace, settings))
   return application
+
+
+def requireSignInOnANetwork(workspace: Workspace, config: OpenFurrowConfig) -> None:
+  """Refuse to serve a store without sign-in where other machines reach it, unless the config says so."""
+  if workspace.signInMode() is SignInMode.open and Site(config.service).reachable and not config.service.openToNetwork:
+    raise ServiceError(
+      f"the store has no sign-in, and {serviceUrl(config)} is an address other machines can reach: everyone there could change "
+      "everything. Switch on sign-in by accounts (openfurrow setting set <store> server identity.signInMode accounts), serve on "
+      "127.0.0.1, or say openToNetwork: true under service in the config file")
 
 
 def _json(payload: object, status: int = 200) -> Response:

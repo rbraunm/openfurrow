@@ -29,9 +29,15 @@
   <form class="import-form" method="post" action="{{ url_for('web.account', locale=localeArgument) }}">
     <input type="hidden" name="action" value="password">
     <div class="field-row">
-      <label class="field-label" for="newPassword">{{ t.text('web.account.newPassword') }}</label>
-      <input type="password" id="newPassword" name="newPassword" autocomplete="new-password">
+      <label class="field-label" for="currentPassword">{{ t.text('web.account.currentPassword') }}</label>
+      <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password">
     </div>
+    <div class="field-row">
+      <label class="field-label" for="newPassword">{{ t.text('web.account.newPassword') }}</label>
+      <input type="password" id="newPassword" name="newPassword" autocomplete="new-password" aria-describedby="passwordHelp">
+    </div>
+    <p class="help" id="passwordHelp">{{ t.text('web.account.passwordHelp') }}</p>
+    <label><input type="checkbox" name="revokeTokens" value="yes"> {{ t.text('web.account.revokeTokens') }}</label>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.account.save') }}</button></div>
   </form>
 </section>
@@ -44,6 +50,10 @@
     <div class="field-row">
       <label class="field-label" for="tokenName">{{ t.text('web.account.tokenName') }}</label>
       <input type="text" id="tokenName" name="tokenName" dir="auto">
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="tokenDays">{{ t.text('web.account.tokenDays', most=t.integer(longestTokenDays)) }}</label>
+      <input type="number" id="tokenDays" name="tokenDays" min="1" max="{{ longestTokenDays }}" value="{{ [90, longestTokenDays] | min }}">
     </div>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.account.issueToken') }}</button></div>
   </form>

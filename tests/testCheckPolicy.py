@@ -66,7 +66,7 @@ def testTwoFactorTrialsKeepEveryCombination():
   data = packageDict()
   data["treatments"][0]["role"] = "untreatedControl"
   data["assessments"][0]["untreatedCheck"] = "excluded"
-  with pytest.raises(ValidationError, match="a two-factor trial keeps every combination"):
+  with pytest.raises(ValidationError, match="a factorial trial keeps every combination"):
     TrialPackage.model_validate(data)
 
 

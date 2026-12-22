@@ -130,27 +130,14 @@ def importTable(
       f"layout trialCode '{layout.trialCode}' does not match package trial '{package.trial.trialCode}'"
     )
   profile = profile or ImportProfile()
-  assessments = {
-    assessment.assessmentCode: package.ratingFor(assessment.assessmentCode)
-    for assessment in package.assessments
-  }
-  subsampleCounts = {
-    assessment.assessmentCode: assessment.subsamples.count
-    for assessment in package.assessments if assessment.subsamples is not None
-  }
+  assessments = _ratingsOf(package)
+  subsampleCounts = _subsampleCounts(package)
   validPlots = {plot.plotNumber for plot in layout.plots} | {check.plotNumber for check in layout.checkPlots}
 
-  rows = [
-    (rowNumber, dict(zip(table.header, cells))) for rowNumber, cells in zip(table.rowNumbers, table.rows)
-  ]
-  fieldnames = table.header
-  if profile.format is ImportFormat.long:
-    parsed, read = _parseLong(rows, fieldnames, profile, assessments)
-  else:
-    parsed, read = _parseWide(rows, fieldnames, profile, assessments, subsampleCounts)
+  parsed, read = readRows(table, package, profile)
   mapping = ColumnMapping(
     format=profile.format, decimalSeparator=profile.parsing.decimalSeparator, naTokens=profile.parsing.naTokens,
-    unreadColumns=[column for column in fieldnames if column not in _columnsOf(read)], **read,
+    unreadColumns=[column for column in table.header if column not in _columnsOf(read)], **read,
   )
 
   observations: list[Observation] = []
@@ -194,6 +181,23 @@ def importTable(
       warnings.append(warning)
 
   return ImportResult(observations=observations, circumstances=circumstances, warnings=warnings, mapping=mapping)
+
+
+def _ratingsOf(package: TrialPackage) -> dict[str, Rating]:
+  return {assessment.assessmentCode: package.ratingFor(assessment.assessmentCode) for assessment in package.assessments}
+
+
+def _subsampleCounts(package: TrialPackage) -> dict[str, int]:
+  return {assessment.assessmentCode: assessment.subsamples.count
+          for assessment in package.assessments if assessment.subsamples is not None}
+
+
+def readRows(table: SheetTable, package: TrialPackage, profile: ImportProfile) -> tuple[list[tuple], dict]:
+  """Each value of a table as (row, plot, assessment, subsample, text, circumstance), and the columns read."""
+  rows = [(rowNumber, dict(zip(table.header, cells))) for rowNumber, cells in zip(table.rowNumbers, table.rows)]
+  if profile.format is ImportFormat.long:
+    return _parseLong(rows, table.header, profile, _ratingsOf(package))
+  return _parseWide(rows, table.header, profile, _ratingsOf(package), _subsampleCounts(package))
 
 
 def _columnsOf(read: dict) -> set[str]:

@@ -43,17 +43,17 @@
     <ul>{% for warning in imported.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
   </details>
   {% endif %}
+  <p><a href="{{ url_for('web.reconciliation', trialCode=package.trial.trialCode, fileID=imported.fileID, locale=localeArgument) }}">{{ t.text('web.reconciliation.download') }}</a></p>
   <p><a class="button" href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.entry.back') }}</a></p>
 </section>
 
 {% elif table %}
 <form class="import-map" method="post" action="{{ url_for('web.importFile', trialCode=package.trial.trialCode, locale=localeArgument) }}">
-  <input type="hidden" name="fileName" value="{{ fileName }}">
-  <input type="hidden" name="fileData" value="{{ fileData }}">
+  <input type="hidden" name="upload" value="{{ upload }}">
   <input type="hidden" name="previewedSheet" value="{{ table.sheetName or '' }}">
   <button class="visually-hidden" type="submit" name="action" value="preview" tabindex="-1" aria-hidden="true"></button>
 
-  <p class="intro">{{ t.text('web.importFile.previewIntro', file=fileName, rows=t.integer(table.rows | length)) }}</p>
+  <p class="intro">{{ t.text('web.importFile.previewIntro', file=fileName, rows=t.integer(table.rows | length)) }}{% if mapping.asBefore %} {{ t.text('web.importFile.asBefore') }}{% endif %}</p>
 
   {% if table.sheetNames | length > 1 %}
   <div class="field-row">

@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Subsamples within a plot."""
 
-import base64
 import csv
 
 import numpy
@@ -15,7 +14,7 @@ from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import TrialDocument
 from openfurrow.schema.observation import Observation
-from storeHelpers import standardStudy
+from storeHelpers import standardStudy, uploaded
 
 
 def packageDict(rule="mean", count=3):
@@ -150,7 +149,7 @@ def testWideFileGivesOneColumnPerSubsample(tmp_path, newStore):
   from openfurrow.service import createApp
   client = createApp(newStore("t")).test_client()
   response = client.post("/trials/SUB-1/import", data={
-    "fileName": "leaves.csv", "fileData": base64.b64encode(data).decode(), "previewedSheet": "", "shape": "wide",
+    "upload": uploaded(workspace, "SUB-1", "leaves.csv", data), "previewedSheet": "", "shape": "wide",
     "plot": "0", "column-1": "SEV", "column-2": "SEV", "column-3": "SEV", "decimal": ".", "action": "import"})
   assert response.status_code == 200, response.get_data(as_text=True)
   stored = {(o.plotNumber, o.subsample): o.value for o in workspace.loadObservations("SUB-1")}

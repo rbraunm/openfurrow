@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """A place for test trials in the default hierarchy."""
 
+from openfurrow.identity.model import Actor
 from openfurrow import Workspace
 
 standardPath = "station/trials/study"
@@ -19,3 +20,8 @@ def standardStudy(workspace: Workspace) -> str:
 
 def standardStudyAt(location: str) -> str:
   return standardStudy(Workspace.create(location))
+
+
+def uploaded(workspace, trialCode: str, fileName: str, data: bytes) -> str:
+  """The key a preview page carries for a file uploaded in a browser without sign-in."""
+  return workspace.actingAs(Actor.everyone("web")).stageUpload(trialCode, fileName, data)

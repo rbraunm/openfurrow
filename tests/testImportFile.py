@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The import page: preview a CSV or workbook, map its columns, import, reconcile."""
 
-import base64
+import csv
 import io
 import re
 from io import BytesIO
@@ -14,7 +14,8 @@ from openfurrow.schema.observation import Observation
 from openfurrow.service import createApp
 
 from testWebReport import _packageDict
-from storeHelpers import standardStudy
+from openfurrow.workspace import NotFoundError
+from storeHelpers import standardStudy, uploaded
 
 openpyxl = pytest.importorskip("openpyxl")
 
@@ -48,8 +49,8 @@ def selected(body, name):
   return re.search(r'<option value="([^"]*)" selected', select).group(1) if " selected" in select else ""
 
 
-def mappingForm(data, **fields):
-  return {"fileName": "harvest.xlsx", "fileData": base64.b64encode(data).decode(), "previewedSheet": "Harvest",
+def mappingForm(workspace, data, **fields):
+  return {"upload": uploaded(workspace, "D2-1", "harvest.xlsx", data), "previewedSheet": "Harvest",
           "sheet": "Harvest", "decimal": ".", **fields}
 
 
@@ -59,7 +60,7 @@ def testPreviewShowsTheSheetAndSuggestsAMapping(setup):
   first = client.post("/trials/D2-1/import", data={"file": (BytesIO(data), "harvest.xlsx")},
                       content_type="multipart/form-data").get_data(as_text=True)
   assert "harvest.xlsx: 0 rows" in first and "Collected by the field team" in first
-  body = client.post("/trials/D2-1/import", data=mappingForm(data, previewedSheet="Readme", action="preview")).get_data(as_text=True)
+  body = client.post("/trials/D2-1/import", data=mappingForm(workspace, data, previewedSheet="Readme", action="preview")).get_data(as_text=True)
   assert "harvest.xlsx: 11 rows; the first ten are shown." in body
   assert selected(body, "plot") == "0" and selected(body, "longPlot") == "0"
   assert selected(body, "column-1") == "" and selected(body, "longValue") == ""
@@ -72,7 +73,7 @@ def testImportSavesTheMappedColumnAndReconciles(setup):
   workspace, client = setup
   plots, data = fieldBook(workspace)
   response = client.post("/trials/D2-1/import", data=mappingForm(
-    data, shape="wide", plot="0", **{"column-1": "YIELD", "column-2": ""}, action="import"))
+    workspace, data, shape="wide", plot="0", **{"column-1": "YIELD", "column-2": ""}, action="import"))
   body = response.get_data(as_text=True)
   assert response.status_code == 200
   assert "Imported 11 observations from harvest.xlsx." in body
@@ -85,9 +86,9 @@ def testImportSavesTheMappedColumnAndReconciles(setup):
 def testAnImportNeverReplacesStoredValues(setup):
   workspace, client = setup
   _, data = fieldBook(workspace)
-  form = mappingForm(data, shape="wide", plot="0", **{"column-1": "YIELD"}, action="import")
+  form = mappingForm(workspace, data, shape="wide", plot="0", **{"column-1": "YIELD"}, action="import")
   client.post("/trials/D2-1/import", data=form)
-  again = client.post("/trials/D2-1/import", data=form)
+  again = client.post("/trials/D2-1/import", data=form | {"upload": uploaded(workspace, "D2-1", "harvest.xlsx", data)})
   assert again.status_code == 400
   assert "already holds 11 of these values" in again.get_data(as_text=True)
   assert len(workspace.loadObservations("D2-1")) == 11
@@ -108,7 +109,7 @@ def testAnImportNeverReplacesStoredValues(setup):
 def testEveryMappingChoiceMustBeMade(setup, fields, message):
   workspace, client = setup
   _, data = fieldBook(workspace)
-  response = client.post("/trials/D2-1/import", data=mappingForm(data, action="import", **fields))
+  response = client.post("/trials/D2-1/import", data=mappingForm(workspace, data, action="import", **fields))
   assert response.status_code == 400
   assert message in response.get_data(as_text=True)
   assert workspace.loadObservations("D2-1") == []
@@ -119,7 +120,7 @@ def testCommaDecimalsFromACsv(setup):
   plot = sorted(p.plotNumber for p in workspace.layoutFor("D2-1").plots)[0]
   data = f"Plot;Yield\n{plot};\"4812,5\"\n".replace(";", ",").encode()
   client.post("/trials/D2-1/import", data={
-    "fileName": "y.csv", "fileData": base64.b64encode(data).decode(), "previewedSheet": "",
+    "upload": uploaded(workspace, "D2-1", "y.csv", data), "previewedSheet": "",
     "shape": "wide", "plot": "0", "column-1": "YIELD", "decimal": ",", "action": "import"})
   assert [(o.plotNumber, o.value) for o in workspace.loadObservations("D2-1")] == [(plot, 4812.5)]
 
@@ -135,3 +136,41 @@ def testCountsAgainstEveryPlotAndCheckPlot(setup):
                                         value="value", unreadColumns=[], decimalSeparator=".", naTokens=[]))
   [count] = countByAssessment(result, layout)
   assert (count.assessmentCode, count.values, count.missing, count.plotsWithout) == ("YIELD", 1, 1, numbers[2:])
+
+
+def testTheNextFileWithTheSameColumnsIsMappedAsTheLast(setup):
+  workspace, client = setup
+  plots, data = fieldBook(workspace)
+  client.post("/trials/D2-1/import", data=mappingForm(workspace, data, shape="wide", plot="0", **{"column-1": "YIELD"}, action="import"))
+  second = f"Plot,Yield kg,Notes\n{plots[0]},1,ok\n".encode()
+  body = client.post("/trials/D2-1/import", data={"file": (BytesIO(second), "again.csv")}, content_type="multipart/form-data").get_data(as_text=True)
+  assert "The columns are set as in the last import of a file like this one." in body
+  assert selected(body, "plot") == "0" and selected(body, "column-1") == "YIELD"
+  other = client.post("/trials/D2-1/import", data={"file": (BytesIO(b"Plot,Mass\n1,2\n"), "other.csv")}, content_type="multipart/form-data")
+  assert "as in the last import" not in other.get_data(as_text=True)
+
+
+def testEveryRowOfTheFileIsReconciled(setup):
+  workspace, client = setup
+  plots, data = fieldBook(workspace)
+  page = client.post("/trials/D2-1/import", data=mappingForm(
+    workspace, data, shape="wide", plot="0", **{"column-1": "YIELD"}, action="import")).get_data(as_text=True)
+  address = re.search(r'href="(/trials/D2-1/received/\d+/reconciliation)"', page).group(1)
+  rows = list(csv.reader(io.StringIO(client.get(address).get_data().decode("utf-8-sig"))))
+  assert rows[0] == ["Row in the file", "Plot", "Assessment", "Subsample", "As written in the file", "Value recorded", "Outcome"]
+  assert rows[1] == ["2", str(plots[0]), "YIELD", "", "NA", "", "missing in the file, kept as no value"]
+  assert rows[2] == ["3", str(plots[1]), "YIELD", "", "4010.5", "4010.5", "imported"]
+  absent = sorted(p.plotNumber for p in workspace.layoutFor("D2-1").plots)[-1]
+  assert rows[-1] == ["", str(absent), "YIELD", "", "", "", "the file has no row for this plot"] and len(rows) == 13
+
+
+def testAnUploadIsHeldForItsUploaderOnlyAndGoesWithTheImport(setup):
+  workspace, client = setup
+  _, data = fieldBook(workspace)
+  key = uploaded(workspace, "D2-1", "harvest.xlsx", data)
+  with pytest.raises(NotFoundError, match="no longer held"):
+    workspace.stagedUpload("D2-1", key)
+  form = mappingForm(workspace, data, shape="wide", plot="0", **{"column-1": "YIELD"}, action="import") | {"upload": key}
+  assert client.post("/trials/D2-1/import", data=form).status_code == 200
+  gone = client.post("/trials/D2-1/import", data=form)
+  assert gone.status_code == 400 and "the uploaded file is no longer held; choose it again" in gone.get_data(as_text=True)

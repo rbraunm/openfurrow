@@ -348,14 +348,19 @@ def testTheWindowsServiceDefinitions():
     restartDelaysMilliseconds=(5000, 30000, 60000), restartsOnExitCode=True)
 
 
-def testTheServicesOwnIdentifiersAreGivenTheStoresFolderAndTheEnvironmentFileToReadAndNothingElse():
+closedToAllBut = ["/inheritance:r", "/grant:r", "*S-1-5-32-544:(OI)(CI)F", "*S-1-5-18:(OI)(CI)F", f"*{webSID}:(OI)(CI)M",
+                  f"*{schedulerSID}:(OI)(CI)M", "*S-1-3-4:(OI)(CI)(RC)"]
+
+
+def testTheStoresFolderIsClosedToAllButAdministratorsAndTheServicesAndTheEnvironmentFileIsTheirsToRead():
   assert windows.grantCommands(onWindows) == [
-    ["icacls", "C:\\OpenFurrow", "/grant", f"*{webSID}:(OI)(CI)M", f"*{schedulerSID}:(OI)(CI)M"],
+    ["icacls", "C:\\OpenFurrow", *closedToAllBut],
     ["icacls", "C:\\OpenFurrow\\openfurrow.env", "/inheritance:r", "/grant:r", "*S-1-5-32-544:F", "*S-1-5-18:F",
      f"*{webSID}:R", f"*{schedulerSID}:R"],
   ]
   assert windows.revokeCommands(onWindows) == [
-    ["icacls", "C:\\OpenFurrow", "/remove", f"*{webSID}", f"*{schedulerSID}"],
+    ["icacls", "C:\\OpenFurrow", "/remove", f"*{webSID}", f"*{schedulerSID}", "*S-1-3-4"],
+    ["icacls", "C:\\OpenFurrow", "/inheritance:e"],
     ["icacls", "C:\\OpenFurrow\\openfurrow.env", "/remove", f"*{webSID}", f"*{schedulerSID}"],
   ]
 
@@ -363,8 +368,8 @@ def testTheServicesOwnIdentifiersAreGivenTheStoresFolderAndTheEnvironmentFileToR
 def testLogsKeptOutsideTheStoresFolderAreGivenToo():
   apart = replace(onWindows, logsFolder=PureWindowsPath(r"D:\Logs\OpenFurrow"), environmentFile=None)
   assert windows.grantCommands(apart) == [
-    ["icacls", "C:\\OpenFurrow", "/grant", f"*{webSID}:(OI)(CI)M", f"*{schedulerSID}:(OI)(CI)M"],
-    ["icacls", "D:\\Logs\\OpenFurrow", "/grant", f"*{webSID}:(OI)(CI)M", f"*{schedulerSID}:(OI)(CI)M"],
+    ["icacls", "C:\\OpenFurrow", *closedToAllBut],
+    ["icacls", "D:\\Logs\\OpenFurrow", *closedToAllBut],
   ]
 
 

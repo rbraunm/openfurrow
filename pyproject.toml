@@ -24,6 +24,7 @@ dependencies = [
 service = [
   "flask>=3.1",
   "markdown>=3.7",
+  "cheroot>=10.0.1",
 ]
 # A PostgreSQL store needs a driver; pg8000 is pure Python under a BSD licence.
 postgresql = [
@@ -37,6 +38,7 @@ test = [
   "pg8000>=1.31.2",
   "flask>=3.1",
   "markdown>=3.7",
+  "cheroot>=10.0.1",
   "build>=1.2.2",
   "ruff>=0.17",
   # A federation aggregate signed in the test, as a federation signs one.
@@ -61,6 +63,7 @@ openfurrow = [
   "i18n/locales/*.json",
   "service/templates/*.html",
   "service/static/*.css",
+  "service/static/*.js",
 ]
 
 [tool.pytest.ini_options]

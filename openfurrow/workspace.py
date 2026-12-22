@@ -133,6 +133,8 @@ from openfurrow.store.identity import (
   createAccount as _createAccount,
   createGroup as _createGroup,
   defineRole as _defineRole,
+  endTokens as _endTokens,
+  requirePassword as _requirePassword,
   deleteGroup as _deleteGroup,
   deleteRole as _deleteRole,
   issueToken as _issueToken,
@@ -244,6 +246,8 @@ from openfurrow.store.retention import (
   status as _retentionStatus,
   written as _written,
 )
+from openfurrow.store.stagedUploads import discard as _discardUpload, stage as _stage, staged as _staged
+from openfurrow.importers.reconciliation import ReconciledRow, reconcile as _reconcile, sameColumns as _sameColumns
 from openfurrow.schema.valueRecord import (
   ChangeReason,
   Circumstance,
@@ -445,6 +449,10 @@ class Workspace:
            maximumFileBytes: int = defaultMaxUploadBytes) -> "Workspace":
     """Open an existing store; raise if the file does not exist or the database holds none."""
     return cls(_createDatabase(location, create=False), actor, clock, maximumFileBytes)
+
+  def close(self) -> None:
+    """Let go of the store's file or its connections."""
+    self._engine.dispose()
 
   def actingAs(self, actor: Actor) -> "Workspace":
     """The same store, acting as `actor`."""
@@ -704,12 +712,18 @@ class Workspace:
       return
     self._require(session, Permission.manageAccess, "server")
 
-  def setPassword(self, userName: str, password: str) -> None:
-    """A person sets their own password; an access manager sets anyone's."""
+  def setPassword(self, userName: str, password: str, current: str | None = None, keepSession: str | None = None,
+                  revokeTokens: bool = False) -> int:
+    """A person sets their own password by giving the present one; an access manager sets anyone's. The account's other sessions
+    end, and its API tokens if asked; how many went."""
     with _sessionScope(self._engine) as session:
       self._selfOrManager(session, userName)
+      if self.actor.kind is ActorKind.account and self.actor.userName == _foldedUserName(userName):
+        _requirePassword(session, userName, current)
       _setPassword(session, userName, password)
-      self._audit(session, "account.password", "server", {"userName": userName})
+      ended = _endTokens(session, userName, keepSession, revokeTokens)
+      self._audit(session, "account.password", "server", {"userName": userName, "ended": ended, "tokensRevoked": revokeTokens})
+      return ended
 
   def setAccountActive(self, userName: str, active: bool) -> None:
     """Deactivating an account ends its sessions and tokens."""
@@ -835,12 +849,24 @@ class Workspace:
       return self.actorForWorkloadToken(token, surface)
     return self.actorForAPIToken(token, surface)
 
-  def issueAPIToken(self, name: str, days: int | None) -> str:
-    """A token for this workspace's own account, to use from scripts."""
+  def longestTokenDays(self) -> int:
+    with _sessionScope(self._engine) as session:
+      return self._longestTokenDaysIn(session)
+
+  @staticmethod
+  def _longestTokenDaysIn(session) -> int:
+    return {setting.key: setting.value for setting in _effectiveSettings(session, "server")}["identity.longestTokenDays"]
+
+  def issueAPIToken(self, name: str, days: int | None = None) -> str:
+    """A token for this workspace's own account, to use from scripts; it lives as long as the server allows unless `days` is less."""
     if self.actor.kind is not ActorKind.account:
       raise IdentityError("an API token belongs to an account; sign in first")
     with _sessionScope(self._engine) as session:
-      token = _issueToken(session, self.actor.userName, "api", None if days is None else datetime.timedelta(days=days), name)
+      longest = self._longestTokenDaysIn(session)
+      days = longest if days is None else days
+      if not 1 <= days <= longest:
+        raise IdentityError(f"an API token lives from 1 to {longest} days here (setting identity.longestTokenDays), not {days}")
+      token = _issueToken(session, self.actor.userName, "api", datetime.timedelta(days=days), name)
       self._audit(session, "token.issue", "server", {"name": name.strip(), "days": days})
       return token
 
@@ -1633,7 +1659,7 @@ class Workspace:
   def bundleFor(self, trialCode: str) -> bytes:
     """The trial as a bundle: its document, exactly as `exportDocument` writes it."""
     document = self._documentFor(trialCode)
-    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+    with self._acting(Permission.readReceivedFiles, f"trial:{trialCode}") as session:
       kept = [_fileContent(session, trialCode, file.fileID) for file in _listFiles(session, trialCode)]
     return _bundleBytes(document, [(file.record(), content) for file, content in kept])
 
@@ -1888,8 +1914,51 @@ class Workspace:
 
   def receivedFile(self, trialCode: str, fileID: int) -> tuple[ReceivedFile, bytes]:
     """A received file and its bytes exactly as they came, checked against their SHA-256 on the way out."""
-    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+    with self._acting(Permission.readReceivedFiles, f"trial:{trialCode}") as session:
       return _fileContent(session, trialCode, fileID)
+
+  def stageUpload(self, trialCode: str, fileName: str, data: bytes) -> str:
+    """Hold an uploaded file while its columns are mapped; the key returned is only its uploader's."""
+    self._checkSize(fileName, len(data))
+    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+      _loadPackage(session, trialCode)
+      return _stage(session, trialCode, self.actor, fileName, data)
+
+  def stagedUpload(self, trialCode: str, key: str) -> tuple[str, bytes]:
+    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+      return _staged(session, trialCode, self.actor, key)
+
+  def discardUpload(self, trialCode: str, key: str) -> None:
+    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+      _discardUpload(session, key)
+
+  def lastMapping(self, trialCode: str, header: list[str]) -> dict | None:
+    """How the latest import of values from a file with exactly these columns read them, in this trial or beside it."""
+    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+      place = _trialPlace(session, trialCode)
+      codes = [trialCode] + [code for code, _ in _listTrials(session) if code != trialCode and _trialPlace(session, code) == place]
+      declared = {assessment.assessmentCode for assessment in _loadPackage(session, trialCode).assessments}
+      for code in codes:
+        if Permission.importValues not in _permissionsAt(session, self.actor, f"trial:{code}"):
+          continue
+        for file in reversed(_listFiles(session, code)):
+          mapping = file.mapping
+          if file.kind is not ReceivedFileKind.observations or not _sameColumns(mapping, header):
+            continue
+          if {column["assessmentCode"] for column in mapping["assessmentColumns"]} <= declared:
+            return mapping
+    return None
+
+  def reconcile(self, trialCode: str, fileID: int) -> list[ReconciledRow]:
+    """Every value of an imported file as it was read, and each plot and assessment of the file it held nothing for."""
+    with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+      file, content = _fileContent(session, trialCode, fileID)
+      package = _loadPackage(session, trialCode)
+      layout = self._layoutIn(session, package)
+    if file.kind is not ReceivedFileKind.observations:
+      raise ObservationImportError(f"file {fileID} of trial '{trialCode}' holds no values")
+    table = self.readObservationTable(file.fileName or unnamedCSV, content, file.sheetName)
+    return _reconcile(table, package, layout, file.mapping)
 
   def closedOn(self, trialCode: str) -> datetime.date | None:
     """The day the trial was closed; None while it is open."""

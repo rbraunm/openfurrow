@@ -40,6 +40,12 @@ def testServeMissingDatabaseFailsLoud(tmp_path, newStore):
     _commandServe(args)
 
 
+def testAStoreWithoutSignInIsNotServedToANetwork(databasePath, tmp_path, capsys):
+  args = _buildParser().parse_args(["serve", databasePath, "--host", "0.0.0.0", "--port", str(_freePort())])
+  assert args.handler(args) == 1
+  assert "the store has no sign-in" in capsys.readouterr().err
+
+
 def testServeOverridesConfigBindFromFlags(databasePath, monkeypatch):
   from openfurrow.cli import main as cli
 
@@ -51,9 +57,9 @@ def testServeOverridesConfigBindFromFlags(databasePath, monkeypatch):
 
   monkeypatch.setattr("openfurrow.service.runService", fakeRun)
 
-  args = _buildParser().parse_args(["serve", databasePath, "--host", "0.0.0.0", "--port", "9123"])
+  args = _buildParser().parse_args(["serve", databasePath, "--host", "::1", "--port", "9123"])
   assert cli._commandServe(args) == 0
-  assert captured == {"host": "0.0.0.0", "port": 9123}
+  assert captured == {"host": "::1", "port": 9123}
 
 
 def testServerBindsAndAnswers(databasePath):

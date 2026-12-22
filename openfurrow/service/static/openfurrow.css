@@ -61,6 +61,8 @@ a:hover { color: var(--accent); }
   background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 
+[hidden] { display: none !important; }
+
 .masthead {
   border-block-end: 1px solid var(--line);
   background: var(--panel);

@@ -20,6 +20,7 @@ class Permission(str, Enum):
   view = "view"
   enterValues = "enterValues"
   importValues = "importValues"
+  readReceivedFiles = "readReceivedFiles"
   editRecord = "editRecord"
   editDesign = "editDesign"
   manageTrials = "manageTrials"
@@ -174,7 +175,7 @@ class RoleDefinition(BaseModel):
 
 _viewer = frozenset({Permission.view})
 _collector = _viewer | {Permission.enterValues}
-_analyst = _collector | {Permission.importValues}
+_analyst = _collector | {Permission.importValues, Permission.readReceivedFiles}
 _manager = _analyst | {Permission.editRecord, Permission.editDesign, Permission.manageTrials, Permission.changeSettings}
 
 builtInRoles: dict[str, RoleDefinition] = {

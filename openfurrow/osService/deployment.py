@@ -73,6 +73,7 @@ class Deployment:
   python: Path
   host: str | None = None
   port: int | None = None
+  configFile: Path | None = None
 
   def name(self, role: Role) -> str:
     return serviceName(role, self.suffix)
@@ -112,6 +113,8 @@ class Deployment:
     arguments += ["--logs", str(self.logsFolder)]
     if role is Role.web:
       arguments += ["--host", self.host, "--port", str(self.port)]
+      if self.configFile is not None:
+        arguments += ["--config", str(self.configFile)]
     if readsEnvironmentFile and self.environmentFile is not None:
       arguments += ["--environment-file", str(self.environmentFile)]
     return arguments
@@ -131,6 +134,7 @@ def hostOptions(arguments: list[str]) -> argparse.Namespace:
   parser.add_argument("--logs", required=True, help="the folder the service's log file is kept in")
   parser.add_argument("--host")
   parser.add_argument("--port", type=int)
+  parser.add_argument("--config", dest="configFile")
   parser.add_argument("--environment-file", dest="environmentFile")
   options = parser.parse_args(arguments)
   if options.role == Role.web.value and (options.host is None or options.port is None):
@@ -145,7 +149,8 @@ def deploymentOf(python: str, arguments: list[str], environmentFile: Path | None
     environmentFile = Path(options.environmentFile)
   deployment = Deployment(storeFile=None if options.store is None else Path(options.store), logsFolder=Path(options.logs),
                           suffix=options.suffix, environmentFile=environmentFile, python=Path(python),
-                          host=options.host, port=options.port)
+                          host=options.host, port=options.port,
+                          configFile=None if options.configFile is None else Path(options.configFile))
   return Role(options.role), deployment
 
 

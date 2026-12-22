@@ -534,6 +534,8 @@ def _buildParser() -> argparse.ArgumentParser:
   serviceInstall.add_argument("--environment-file", dest="environmentFile",
                               help="a file of NAME=value lines the services take their environment from: "
                                    "identity providers' secrets and the like")
+  serviceInstall.add_argument("--config", dest="configFile",
+                              help="a project config file whose service section says how to serve: HTTPS, the public address, limits")
   serviceInstall.add_argument("--logs", help="the folder for the services' logs (default: logs beside the store)")
   serviceInstall.set_defaults(handler=_commandServiceInstall)
   for name, handler, text in (
@@ -1413,7 +1415,7 @@ def _commandServe(args) -> int:
   # at module load, so every other command works without Flask installed and 'serve'
   # gives a clear install hint instead of an opaque ImportError at startup.
   try:
-    from openfurrow.service import createApp, runService, serviceUrl
+    from openfurrow.service import ServiceError, createApp, runService, serviceUrl
   except ImportError as error:
     print(
       f"error: the HTTP service requires Flask, which is not installed ({error}). "
@@ -1430,9 +1432,15 @@ def _commandServe(args) -> int:
     })
     config = config.model_copy(update={"service": service})
 
-  application = createApp(args.database, config)
-  print(f"Serving OpenFurrow on {serviceUrl(config)} (Ctrl-C to stop)")
-  runService(application, config)
+  try:
+    application = createApp(args.database, config)
+    print(f"Serving OpenFurrow on {serviceUrl(config)} (Ctrl-C to stop)")
+    runService(application, config)
+  except ServiceError as error:
+    print(f"error: {error}", file=sys.stderr)
+    return 1
+  except KeyboardInterrupt:
+    pass
   return 0
 
 
@@ -1442,12 +1450,13 @@ def _serviceSuffixHint(suffix: str | None) -> str:
 
 def _commandServiceInstall(args) -> int:
   from openfurrow.osService import manage
-  service = defaultConfig().service
+  service = (defaultConfig() if args.configFile is None else loadConfig(args.configFile)).service
   deployment = manage.install(args.database, args.host or service.host, service.port if args.port is None else args.port,
-                              args.suffix, args.environmentFile, args.logs)
+                              args.suffix, args.environmentFile, args.logs, args.configFile)
   print(f"Installed {deployment.name(Role.web)} and {deployment.name(Role.scheduler)}; they start with the machine")
   print(f"Web server: http://{deployment.host}:{deployment.port}")
   print(f"Logs: {deployment.logsFolder}")
+  print("Only administrators and the two services can open the store now: run openfurrow commands on it from an elevated shell")
   print(f"Start them now with: openfurrow service start{_serviceSuffixHint(deployment.suffix)}")
   return 0
 

@@ -1,15 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The HTTP service: one Flask API over the core facade."""
+"""The HTTP service."""
 
-from openfurrow.service.app import createApp
-from openfurrow.service.runner import ServiceError, listen, makeServer, runService, serviceUrl, tlsContext
+from openfurrow.service.app import createApp, requireSignInOnANetwork
+from openfurrow.service.runner import ServiceError, WebServer, listen, makeServer, runService, serviceUrl
 
 __all__ = [
   "ServiceError",
+  "WebServer",
   "createApp",
   "listen",
   "makeServer",
+  "requireSignInOnANetwork",
   "runService",
   "serviceUrl",
-  "tlsContext",
 ]

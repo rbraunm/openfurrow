@@ -35,8 +35,10 @@ def ownedPaths(deployment: Deployment) -> list[Path]:
 
 
 def give(deployment: Deployment, userID: int, groupID: int) -> None:
+  """The store and the folders the services write in become the account's, and closed to every other but its group."""
   for path in ownedPaths(deployment):
     os.chown(path, userID, groupID)
+    os.chmod(path, 0o750 if path.is_dir() else 0o640)
 
 
 def takeBack(deployment: Deployment, userID: int) -> None:

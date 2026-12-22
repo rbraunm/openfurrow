@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for the analyst web UI import and report views (D2)."""
 
-import base64
 from io import BytesIO
 
 import csv
 import io
+import re
 
 import pytest
 
@@ -76,7 +76,7 @@ def _importLong(client, data: bytes, fileName: str = "obs.csv"):
                         content_type="multipart/form-data")
   assert preview.status_code == 200
   return client.post("/trials/D2-1/import", data={
-    "fileName": fileName, "fileData": base64.b64encode(data).decode(), "previewedSheet": "",
+    "upload": re.search(r'name="upload" value="([^"]+)"', preview.get_data(as_text=True)).group(1), "previewedSheet": "",
     "shape": "long", "longPlot": "0", "longAssessment": "1", "longValue": "2", "decimal": ".", "action": "import",
   })
 
@@ -179,3 +179,12 @@ def testReportEscapesHtmlInTrialFields(client, workspace, tmp_path):
 def testReportStillRendersLiteralLessThan(client, populated):
   body = client.get("/trials/D2-1/report").get_data(as_text=True)
   assert "<table>" in body
+
+
+def testWhatSomeoneTypedMakesNoLinkImageOrTagInTheReport():
+  from openfurrow.service.web import _renderMarkdown
+  hostile = ("# [click](javascript:alert(1)) ![x](https://evil.example/pixel.png) <https://evil.example> <a@b.example> "
+             "<script>alert(1)</script> [ref][1]\n\n[1]: https://evil.example\n\n| A | B |\n|---|---|\n| [x](https://evil.example) | **bold** |\n")
+  rendered = str(_renderMarkdown(hostile))
+  assert "<a" not in rendered and "<img" not in rendered and "<script" not in rendered and "href" not in rendered and "src=" not in rendered
+  assert "<table>" in rendered and "<strong>bold</strong>" in rendered and "[click](javascript:alert(1))" in rendered

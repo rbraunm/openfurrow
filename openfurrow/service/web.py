@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-import base64
-import binascii
 import datetime
 import html
 import io
@@ -21,7 +19,6 @@ from openfurrow.config import OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
 from openfurrow.reports.charts import meansFigure
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
-from openfurrow.interop.fieldbook import fieldBookTraitColumn, fieldBookValueColumn, fieldUniqueIDColumn
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
 from openfurrow.schema import RandomizationMethod, TrialPackage
 from openfurrow.version import schemaVersion
@@ -30,6 +27,7 @@ from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
+from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.refusalPages import registerRefusalPages
@@ -38,7 +36,6 @@ from openfurrow.service.signIn import pendingCookie, sessionCookie
 from openfurrow.workspace import (
   IdentityError,
   LayoutFileError,
-  ObservationImportError,
   StoreError,
   TaskError,
   WeatherFileError,
@@ -239,12 +236,21 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     if request.method == "POST":
       userName, password = request.form.get("userName", ""), request.form.get("password", "")
       directory = request.form.get("provider", "")
+      throttle = current_app.extensions["openfurrowThrottle"]
+      address = current_app.extensions["openfurrowSite"].clientAddress(request)
+      if wait := throttle.waitFor(userName, address):
+        minutes = translator.integer((wait + 59) // 60)
+        response = _signInPage(translator, translator.text("web.signIn.wait", minutes=minutes), userName, 429)
+        response.headers["Retry-After"] = str(wait)
+        return response
       try:
         if directory:
           _, token = workspace.signInWithDirectory(directory, userName, password, "web")
         else:
           _, token = workspace.signIn(userName, password, "web")
+        throttle.succeeded(userName, address)
       except IdentityError as error:
+        throttle.failed(userName, address)
         return _signInPage(translator, translator.text("web.signIn.refused", reason=str(error)), userName, 401)
       return _withSession(redirect(_target()), token)
     return _signInPage(translator)
@@ -381,13 +387,15 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
           workspace.setPreferredLocale(me.userName, request.form.get("preferredLocale") or None)
           return redirect(url_for("web.account"))
         if action == "password":
-          workspace.setPassword(me.userName, request.form.get("newPassword", ""))
+          workspace.setPassword(
+            me.userName, request.form.get("newPassword", ""), request.form.get("currentPassword", ""),
+            request.cookies.get(sessionCookie), request.form.get("revokeTokens") == "yes")
           context["notice"] = translator.text("web.account.passwordChanged")
         elif action == "token":
           name = request.form.get("tokenName", "").strip()
           if not name:
             raise IdentityError(translator.text("web.account.tokenNeedsName"))
-          context["newToken"] = workspace.issueAPIToken(name, None)
+          context["newToken"] = workspace.issueAPIToken(name, request.form.get("tokenDays", type=int))
         elif action == "revokeToken":
           workspace.revokeAPIToken(me.userName, request.form.get("tokenName", ""))
           context["notice"] = translator.text("web.account.tokenRevoked")
@@ -396,6 +404,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       except IdentityError as error:
         context["problem"] = str(error)
       me = workspace.account()
+    context["longestTokenDays"] = workspace.longestTokenDays()
     context["tokens"] = tokenRows(workspace.apiTokens(me.userName), _moment, translator)
     status = 400 if context["problem"] else 200
     return Response(render_template("account.html", account=me, **context, **_localeContext(translator)), status=status)
@@ -424,6 +433,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerRefusalPages(blueprint, _translator, _localeContext)
   registerDeviationPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
@@ -555,49 +565,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     workspace.deleteTrial(trialCode)
     return redirect(_localized(url_for("web.index"), translator))
 
-  @blueprint.route("/trials/<trialCode>/import", methods=["GET", "POST"])
-  def importFile(trialCode: str) -> Response:
-    """Upload a file, preview it, map its columns, then import."""
-    translator = _translator()
-    package = workspace.loadPackage(trialCode)
-    context = {
-      "package": package, "table": None, "problem": None, "imported": None,
-      "assessments": [
-        {"code": assessment.assessmentCode, "rating": package.ratingFor(assessment.assessmentCode)}
-        for assessment in package.assessments
-      ],
-      "subsampleAssessments": ", ".join(
-        f"{a.assessmentCode} ({a.subsamples.count})" for a in package.assessments if a.subsamples is not None
-      ),
-    }
-    if request.method == "GET":
-      return Response(render_template("importFile.html", **context, **_localeContext(translator)))
-    try:
-      fileName, data = _submittedFile()
-      requestedSheet = request.form.get("sheet") or None
-      table = workspace.readObservationTable(fileName, data, requestedSheet)
-      sameSheet = "shape" in request.form and request.form.get("previewedSheet", "") == (table.sheetName or "")
-      mapping = _formMapping(table) if sameSheet else _suggestedMapping(table, package, settings.importProfile)
-      context |= {
-        "table": table, "fileName": fileName, "fileData": base64.b64encode(data).decode("ascii"),
-        "mapping": mapping,
-      }
-      if request.form.get("action") == "import" and sameSheet:
-        result = workspace.importObservationFile(
-          trialCode, fileName, data, _profileFor(mapping, table, settings.importProfile, package), table.sheetName)
-        context["imported"] = {
-          "count": len(result.observations),
-          "warnings": [warning.message for warning in result.warnings],
-          "assessments": workspace.countImported(trialCode, result),
-          "plotCount": package.plotCount + len(workspace.layoutFor(trialCode).checkPlots),
-        }
-    except _MappingProblem as problem:
-      context["problem"] = translator.text(problem.key)
-    except (ObservationImportError, ValidationError) as error:
-      context["problem"] = translator.text("web.import.error", reason=str(error))
-    status = 400 if context["problem"] else 200
-    return Response(render_template("importFile.html", **context, **_localeContext(translator)), status=status)
-
   @blueprint.post("/trials/<trialCode>/weather")
   def importWeather(trialCode: str) -> Response:
     """Replace the trial's weather log from an uploaded CSV."""
@@ -633,118 +600,12 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
 
 def _renderMarkdown(text: str) -> Markup:
-  """Render the generated Markdown report to HTML for the browser view."""
-  safeSource = html.escape(text)
-  rendered = markdownLibrary.markdown(safeSource, extensions=["tables"], output_format="html")
-  return Markup(rendered)
-
-
-class _MappingProblem(Exception):
-  """A choice missing from the column mapping, named by its catalog key."""
-
-  def __init__(self, key: str) -> None:
-    super().__init__(key)
-    self.key = key
-
-
-_plotColumnNames = {"plotnumber", "plot", "plotno", "plotid", "parcela", "parcelle"}
-_assessmentColumnNames = {"assessmentcode", "assessment", "trait"}
-_valueColumnNames = {"value", "valor", "valeur"}
-_subsampleColumnNames = {"subsample", "subsamplenumber", "submuestra", "souséchantillon", "sample"}
-
-
-def _normalized(name: str) -> str:
-  return "".join(character for character in name.lower() if character.isalnum())
-
-
-def _submittedFile() -> tuple[str, bytes]:
-  upload = request.files.get("file")
-  if upload and upload.filename:
-    return upload.filename, upload.read()
-  fileName, encoded = request.form.get("fileName", ""), request.form.get("fileData", "")
-  if not fileName or not encoded:
-    raise _MappingProblem("web.importFile.problem.noFile")
-  try:
-    return fileName, base64.b64decode(encoded, validate=True)
-  except binascii.Error as error:
-    raise ObservationImportError("the file sent with the form is damaged; choose it again") from error
-
-
-def _suggestedMapping(table, package, profile) -> dict:
-  """A first mapping by column names, shown for the person to confirm or change."""
-  names = [_normalized(name) for name in table.header]
-
-  def find(candidates):
-    return next((index for index, name in enumerate(names) if name in candidates), None)
-
-  plot = find(_plotColumnNames | {_normalized(profile.long.plotNumber), _normalized(profile.wide.plotNumber),
-                                  _normalized(fieldUniqueIDColumn)})
-  assessment = find(_assessmentColumnNames | {_normalized(profile.long.assessmentCode), _normalized(fieldBookTraitColumn)})
-  value = find(_valueColumnNames | {_normalized(profile.long.value), _normalized(fieldBookValueColumn)})
-  subsample = find(_subsampleColumnNames)
-  codes = {_normalized(a.assessmentCode): a.assessmentCode for a in package.assessments}
-  return {
-    "shape": "long" if assessment is not None and value is not None else "wide",
-    "plot": plot,
-    "columns": {index: codes.get(name, "") for index, name in enumerate(names) if index != plot},
-    "longPlot": plot,
-    "longAssessment": assessment,
-    "longValue": value,
-    "longSubsample": subsample,
-    "decimal": profile.parsing.decimalSeparator,
-  }
-
-
-def _formMapping(table) -> dict:
-  def index(field):
-    text = request.form.get(field, "")
-    return int(text) if text.isdigit() and int(text) < len(table.header) else None
-
-  return {
-    "shape": request.form.get("shape", ""),
-    "plot": index("plot"),
-    "columns": {column: request.form.get(f"column-{column}", "") for column in range(len(table.header))},
-    "longPlot": index("longPlot"),
-    "longAssessment": index("longAssessment"),
-    "longValue": index("longValue"),
-    "longSubsample": index("longSubsample"),
-    "decimal": request.form.get("decimal", ""),
-  }
-
-
-def _profileFor(mapping, table, base, package):
-  """The import profile the person's mapping states; every choice must be made."""
-  if mapping["decimal"] not in (".", ","):
-    raise _MappingProblem("web.importFile.problem.decimal")
-  header = table.header
-  parsing = {"decimalSeparator": mapping["decimal"]}
-  if mapping["shape"] == "wide":
-    if mapping["plot"] is None:
-      raise _MappingProblem("web.importFile.problem.plotColumn")
-    columns = {header[index]: code for index, code in mapping["columns"].items() if code}
-    if not columns:
-      raise _MappingProblem("web.importFile.problem.noAssessmentColumn")
-    takesSubsamples = {a.assessmentCode for a in package.assessments if a.subsamples is not None}
-    codes = [code for code in columns.values() if code not in takesSubsamples]
-    if len(set(codes)) != len(codes):
-      raise _MappingProblem("web.importFile.problem.repeatedAssessment")
-    return base.withOverrides(
-      format="wide", parsing=parsing,
-      wide={"plotNumber": header[mapping["plot"]], "assessmentColumns": columns, "ignoreColumns": []},
-    )
-  if mapping["shape"] == "long":
-    chosen = [mapping["longPlot"], mapping["longAssessment"], mapping["longValue"]]
-    if None in chosen:
-      raise _MappingProblem("web.importFile.problem.longColumns")
-    subsample = mapping["longSubsample"]
-    if len(set(chosen + ([subsample] if subsample is not None else []))) != len(chosen) + (subsample is not None):
-      raise _MappingProblem("web.importFile.problem.sameColumn")
-    return base.withOverrides(
-      format="long", parsing=parsing,
-      long={"plotNumber": header[chosen[0]], "assessmentCode": header[chosen[1]], "value": header[chosen[2]],
-            "subsample": None if subsample is None else header[subsample]},
-    )
-  raise _MappingProblem("web.importFile.problem.shape")
+  """The generated Markdown report as HTML; what someone typed in the trial makes no tag, link or image."""
+  renderer = markdownLibrary.Markdown(extensions=["tables"], output_format="html")
+  for pattern in ("reference", "link", "image_link", "image_reference", "short_reference", "short_image_ref", "autolink", "automail", "html"):
+    renderer.inlinePatterns.deregister(pattern)
+  renderer.parser.blockprocessors.deregister("reference")
+  return Markup(renderer.convert(html.escape(text)))
 
 
 def _submittedPackage() -> str:

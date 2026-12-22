@@ -2029,6 +2029,10 @@
       "text": "An assessment that takes subsamples can take several columns, one per subsample, in the order of the file: {codes}.",
       "status": "source"
     },
+    "web.importFile.asBefore": {
+      "text": "The columns are set as in the last import of a file like this one.",
+      "status": "source"
+    },
     "web.entry.subsamples": {
       "text": "Each plot takes {count} subsamples; the plot's value is {rule}.",
       "status": "source"
@@ -2921,6 +2925,22 @@
       "text": "The token is revoked.",
       "status": "source"
     },
+    "web.account.currentPassword": {
+      "text": "Present password",
+      "status": "source"
+    },
+    "web.account.passwordHelp": {
+      "text": "Every other session of yours ends when the password changes.",
+      "status": "source"
+    },
+    "web.account.tokenDays": {
+      "text": "Days until it expires (at most {most})",
+      "status": "source"
+    },
+    "web.account.revokeTokens": {
+      "text": "Revoke my API tokens too",
+      "status": "source"
+    },
     "web.administration.provider.changeSettings": {
       "text": "Change the settings",
       "status": "source"
@@ -3087,6 +3107,10 @@
     },
     "web.administration.permission.manageTasks": {
       "text": "Manage scheduled tasks",
+      "status": "source"
+    },
+    "web.administration.permission.readReceivedFiles": {
+      "text": "Download files as received, and bundles",
       "status": "source"
     },
     "web.administration.role.viewer": {
@@ -3463,6 +3487,10 @@
     },
     "web.administration.setting.identity.workloadAudience": {
       "text": "The audience every trusted workload's token must name: this server's own name for itself, usually its address. While it is not set, no workload token is accepted.",
+      "status": "source"
+    },
+    "web.administration.setting.identity.longestTokenDays": {
+      "text": "How many days an API token may live at most",
       "status": "source"
     },
     "web.administration.setting.tasks.timeZone": {
@@ -4163,6 +4191,10 @@
     },
     "web.signIn.search.more": {
       "text": "More institutions match than the first {count} shown; type more of the name to narrow them.",
+      "status": "source"
+    },
+    "web.signIn.wait": {
+      "text": "Too many tries. Wait {minutes} minutes, then try again.",
       "status": "source"
     },
     "web.task.ownerFeature": {
@@ -5699,6 +5731,50 @@
     },
     "web.history.source.document": {
       "text": "with the trial's document",
+      "status": "source"
+    },
+    "web.reconciliation.download": {
+      "text": "Download what became of every row (CSV)",
+      "status": "source"
+    },
+    "web.reconciliation.column.row": {
+      "text": "Row in the file",
+      "status": "source"
+    },
+    "web.reconciliation.column.plot": {
+      "text": "Plot",
+      "status": "source"
+    },
+    "web.reconciliation.column.assessment": {
+      "text": "Assessment",
+      "status": "source"
+    },
+    "web.reconciliation.column.subsample": {
+      "text": "Subsample",
+      "status": "source"
+    },
+    "web.reconciliation.column.source": {
+      "text": "As written in the file",
+      "status": "source"
+    },
+    "web.reconciliation.column.value": {
+      "text": "Value recorded",
+      "status": "source"
+    },
+    "web.reconciliation.column.outcome": {
+      "text": "Outcome",
+      "status": "source"
+    },
+    "web.reconciliation.outcome.imported": {
+      "text": "imported",
+      "status": "source"
+    },
+    "web.reconciliation.outcome.missing": {
+      "text": "missing in the file, kept as no value",
+      "status": "source"
+    },
+    "web.reconciliation.outcome.notInFile": {
+      "text": "the file has no row for this plot",
       "status": "source"
     }
   }

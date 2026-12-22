@@ -55,7 +55,6 @@ import:
 # read `maxUploadBytes` as well.
 service:
   # Loopback by default: the tool must not become a network service by accident.
-  # In the open sign-in mode there is no authentication: do not bind that to a reachable address.
   host: 127.0.0.1
   port: 8420
 
@@ -65,11 +64,17 @@ service:
   # `import-bundle` read it too and refuse a larger file.
   maxUploadBytes: 16777216
 
-  # HTTPS is off by default because a local single-user tool on loopback gains nothing
-  # from it. When enabled, both files must exist or the service refuses to start --
-  # it never quietly falls back to plain HTTP. Certificates are supplied by you;
-  # automatic issuance (ACME / Let's Encrypt) belongs with the internet-facing server
-  # and is not implemented.
+  # The address people open, needed behind a reverse proxy: cookies, origins and links follow it.
+  publicAddress: null
+  # Reverse proxies (addresses or networks) whose X-Forwarded-For is believed.
+  trustedProxies: []
+  # Serve a store without sign-in to other machines. Everyone who reaches it may then change everything.
+  openToNetwork: false
+  # How many requests are served at once.
+  threads: 16
+
+  # HTTPS with your own certificate, read again whenever its files change. When enabled,
+  # both files must exist or the service refuses to start.
   tls:
     enabled: false
     certificateFile: null

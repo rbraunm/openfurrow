@@ -99,9 +99,27 @@ read the AOV Means Table in the browser, and run the reproducibility check. Ever
 served locally with no external assets, so it works offline, and the report renders in
 any shipped locale. The same process exposes a JSON API under `/api` for scripting.
 
-It binds to loopback by default and, in its default open mode, **has no authentication**,
-so as installed it is a local single-user tool: do not put it on a network. Sign-in by
-accounts with roles is switched on by the setting `identity.signInMode`, and HTTPS is configuration (`service.tls`).
+It answers on this machine only. Without sign-in (the default) a store is **not served to a network**: everyone who
+reached it could change everything. For a group:
+
+1. Switch on sign-in by accounts: `openfurrow setting set trials.db server identity.signInMode accounts` (an administrator's account first).
+2. Say in the config file how it is reached, and serve with it (`serve --config`, or `service install --config`):
+
+```yaml
+service:
+  host: 0.0.0.0
+  port: 443
+  publicAddress: https://trials.example.edu   # what people open; behind a reverse proxy too
+  tls:
+    enabled: true
+    certificateFile: /etc/openfurrow/server.pem   # read again whenever it changes, so a renewal needs no restart
+    privateKeyFile: /etc/openfurrow/server.key
+  trustedProxies: []                            # proxies whose X-Forwarded-For is believed
+```
+
+Behind a reverse proxy that ends HTTPS, leave `tls` out, keep the service on 127.0.0.1 and set `publicAddress`. Five wrong
+passwords for a name make the next try wait a quarter of an hour. API tokens expire (`identity.longestTokenDays`, a year at most
+unless the server says otherwise), and a changed password ends the account's other sessions.
 
 The **Administration** area, linked from the top of every page for whoever may use part of
 it, manages what the command line does: accounts, groups, roles and who holds them where,
@@ -155,14 +173,16 @@ openfurrow service uninstall   # the store, its logs and the environment file st
   with a quote or a backslash in single quotes. The install closes the file to everyone
   but administrators and the services. A PostgreSQL store's URL goes in it too, as
   `OPENFURROW_STORE`, with `--logs` naming a folder for the logs.
-- **The address** is `--host` and `--port`, 127.0.0.1:8420 unless given.
+- **The address** is `--host` and `--port`, 127.0.0.1:8420 unless given; HTTPS, the public address and the
+  limits come from the file named with `--config`.
 - **A second deployment** on the same machine takes `--suffix`: `--suffix pilot` makes
   `openfurrow-web-pilot` and `openfurrow-scheduler-pilot`, and every other `service`
   command then takes the same suffix.
 
 Python and OpenFurrow must be installed where a service can read them: for all users on
 Windows, outside home directories on Linux. The install refuses, saying why, when they
-are not. It does not set up HTTPS or a reverse proxy.
+are not. The store's folder is closed to everyone but administrators and the services, so run
+`openfurrow` commands on a served store from an elevated shell.
 
 ### Calling the API from a GitHub Actions job
 

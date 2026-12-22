@@ -810,6 +810,20 @@ class DeviationRow(Base):
   trial: Mapped[TrialRow] = relationship(back_populates="deviations")
 
 
+class StagedUploadRow(Base):
+  """An uploaded file whose preview is open; its key is kept as a SHA-256."""
+
+  __tablename__ = "stagedUpload"
+
+  keyHash: Mapped[str] = mapped_column(primary_key=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"))
+  actorKind: Mapped[str]
+  actorName: Mapped[str | None]
+  fileName: Mapped[str]
+  content: Mapped[bytes] = mapped_column(LargeBinary)
+  expiresAt: Mapped[datetime.datetime] = mapped_column(index=True)
+
+
 class ReceivedFileRow(Base):
   """A file as an import received it."""
 

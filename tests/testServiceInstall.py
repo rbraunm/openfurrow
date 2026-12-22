@@ -136,10 +136,14 @@ def assertInstalledAsThisPlatformShould(throwaway):
     assert re.findall(r"RESTART -- Delay = (\d+) milliseconds", recovery) == ["5000", "30000", "60000"]
     rights = output("icacls", str(throwaway.environmentFile)).replace(str(throwaway.environmentFile), "")
     assert f"NT SERVICE\\{web}:(R)" in rights and "Users" not in rights and "Everyone" not in rights
+    for path in (throwaway.folder, throwaway.store):
+      rights = output("icacls", str(path)).replace(str(path), "")
+      assert f"NT SERVICE\\{web}" in rights and "Users" not in rights and "Everyone" not in rights and "Authenticated" not in rights
   elif sys.platform == "linux":
     account = systemd.userEntry(systemd.account(throwaway.suffix))
     assert account.pw_uid < 1000 and account.pw_shell == "/usr/sbin/nologin"
     assert (throwaway.store.stat().st_uid, throwaway.folder.stat().st_uid) == (account.pw_uid, account.pw_uid)
+    assert (throwaway.folder.stat().st_mode & 0o777, throwaway.store.stat().st_mode & 0o777) == (0o750, 0o640)
     environment = throwaway.environmentFile.stat()
     assert (environment.st_uid, environment.st_mode & 0o777) == (0, 0o600)
     assert output("systemctl", "is-enabled", f"{web}.service").strip() == "enabled"
@@ -148,6 +152,7 @@ def assertInstalledAsThisPlatformShould(throwaway):
     environment = throwaway.environmentFile.stat()
     assert (environment.st_uid, environment.st_mode & 0o777) == (0, 0o640)
     assert throwaway.store.stat().st_uid == throwaway.folder.stat().st_uid != 0
+    assert (throwaway.folder.stat().st_mode & 0o777, throwaway.store.stat().st_mode & 0o777) == (0o750, 0o640)
 
 
 def testBothServicesInstallRunComeBackAfterAFailureAndLeaveNothing(throwaway, capsys):
