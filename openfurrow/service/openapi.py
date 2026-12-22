@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, SplitPlotResult, ValueSummary
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.attachments import Attachment
@@ -108,6 +108,10 @@ operations: dict[str, Operation] = {
   "separateMeans": Operation("Analysis", "The treatment means with letters, and every pair compared.", MeanSeparation),
   "estimateContrasts": Operation("Analysis", "The contrasts the trial planned, each with its standard error, interval and test.", ContrastResult),
   "analyzeRanks": Operation("Analysis", "The treatments of an ordinal or numeric assessment compared by ranks: Friedman's test, or Kruskal and Wallis's.", RankResult),
+  "planReplications": Operation("Analysis", "How many replications find a difference between two treatments, from the coefficient of variation to expect.", ReplicationPlan, query={
+    "design": (str, "rcbd (complete blocks) or crd (completely randomized)."), "treatments": (int, "How many treatments."), "coefficientOfVariation": (float, "In percent of the mean."),
+    "difference": (float, "The difference worth finding, in percent of the mean."), "significanceLevel": (float, "Default: the server's setting analysis.significanceLevel."),
+    "power": (float, "The chance of finding it, 0.5 to 0.99; default 0.8.")}, required=("treatments", "coefficientOfVariation", "difference")),
   "summarizeValues": Operation("Analysis", "An assessment's value on every plot with its distance from the treatment's mean, and each treatment's quartiles.", ValueSummary),
   "analyzeCorrelations": Operation("Analysis", "How every two numeric assessments go together: over plots, over treatment means, and beside treatments and blocks.", CorrelationResult),
   "analyzeRandomBlocks": Operation("Analysis", "The mixed model with blocks and whole plots random: variances by REML, tests, adjusted means.", RandomBlocksResult),
@@ -171,8 +175,8 @@ def _schemaOf(given: Any) -> Any:
     return {"type": "array", "items": _schemaOf(get_args(given)[0])}
   if get_args(given):
     return {"anyOf": [_schemaOf(argument) for argument in get_args(given)]}
-  if given in (str, int):
-    return {"type": "string" if given is str else "integer"}
+  if given in (str, int, float):
+    return {"type": {str: "string", int: "integer", float: "number"}[given]}
   return given
 
 

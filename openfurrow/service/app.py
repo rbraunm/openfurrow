@@ -11,7 +11,7 @@ from flask import Flask, Response, request
 from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from openfurrow.analysis import Environments
+from openfurrow.analysis import Environments, ReplicationQuestion
 from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
@@ -381,6 +381,15 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   @application.get("/api/v1/trials/<trialCode>/assumptions/<assessmentCode>")
   def assessAssumptions(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.assessAssumptions(trialCode, assessmentCode))
+
+  @application.get("/api/v1/replications")
+  def planReplications() -> Response:
+    """How many replications find a difference; everything is asked in the query."""
+    try:
+      question = ReplicationQuestion.model_validate({"significanceLevel": workspace.significanceLevel()} | {name: request.args[name] for name in ReplicationQuestion.model_fields if name in request.args})
+    except ValidationError as error:
+      raise AnalysisError("; ".join(f"{'.'.join(map(str, problem['loc']))}: {problem['msg']}" for problem in error.errors())) from error
+    return _json(workspace.planReplications(question))
 
   @application.get("/api/v1/across-trials")
   def analyzeAcrossTrials() -> Response:

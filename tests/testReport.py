@@ -280,7 +280,7 @@ def testRecordedTrialRendersInTheReadersLocale():
     "| T2 | Program A | En ensayo | Fungicide A | Fungicida | azoxystrobin 200 g/L + difenoconazole 125 g/L "
     "| SC | 0,125 kg/ha de sustancia activa | A, B |"
   ) in spanish
-  assert "| Humedad relativa | 64,5% | - |" in spanish
+  assert "| Humedad relativa | 64,5\N{NO-BREAK SPACE}% | - |" in spanish
   assert "| Humedad del suelo | H\u00famedo | - |" in spanish
   assert "| Date | 02/05/2025 | - |" in recordedReport(locale="en-GB")
 

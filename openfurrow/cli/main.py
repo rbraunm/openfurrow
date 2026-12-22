@@ -12,6 +12,7 @@ import sys
 import time
 from pathlib import Path
 
+from openfurrow.analysis import PlannedDesign, ReplicationQuestion, planReplications
 from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.exchange import addExchangeCommands
@@ -197,6 +198,15 @@ def _buildParser() -> argparse.ArgumentParser:
     help=f"locale for the report's display text and numbers (default: {sourceLocale})",
   )
   reportParser.set_defaults(handler=_commandReport)
+
+  planParser = sub.add_parser("replications", help="how many replications a trial needs to find a difference worth finding")
+  planParser.add_argument("--treatments", type=int, required=True)
+  planParser.add_argument("--variation", type=float, required=True, help="the coefficient of variation to expect, in percent")
+  planParser.add_argument("--difference", type=float, required=True, help="the difference worth finding, in percent of the mean")
+  planParser.add_argument("--design", choices=[one.value for one in PlannedDesign], default=PlannedDesign.rcbd.value)
+  planParser.add_argument("--power", type=float, default=0.8, help="the chance of finding it, 0.5 to 0.99 (default: 0.8)")
+  planParser.add_argument("--alpha", type=float, default=0.05, help="the significance level (default: 0.05)")
+  planParser.set_defaults(handler=_commandReplications)
 
   exportParser = sub.add_parser("export", help="export a trial to JSON, CSV and/or a bundle with its received files")
   exportParser.add_argument("database")
@@ -1328,6 +1338,20 @@ def _commandImport(args) -> int:
   print(f"Imported {len(result.observations)} observations for '{args.trialCode}'")
   for warning in result.warnings:
     print(f"  warning: {warning.message}")
+  return 0
+
+
+def _commandReplications(args: argparse.Namespace) -> int:
+  try:
+    question = ReplicationQuestion(design=args.design, treatments=args.treatments, coefficientOfVariation=args.variation, difference=args.difference, power=args.power, significanceLevel=args.alpha)
+  except ValidationError as error:
+    print("; ".join(f"{problem['loc'][0]}: {problem['msg']}" for problem in error.errors()), file=sys.stderr)
+    return 1
+  plan = planReplications(question)
+  print(f"{plan.replications} replications" if plan.replications else "More than 100 replications")
+  print(f"{'replications':>12} {'plots':>6} {'two treatments':>15} {'F test':>7} {'LSD %':>7} {'found %':>8}")
+  for one in plan.options:
+    print(f"{one.replications:>12} {one.plots:>6} {one.power:>15.0%} {one.overallPower:>7.0%} {one.leastSignificantDifference:>7.1f} {one.differenceFound:>8.1f}")
   return 0
 
 

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.replications.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% macro percent(value, decimals=0) %}{{ t.text('report.value.percent', value=t.number(value, decimals=decimals)) }}{% endmacro %}
+{% macro field(name, label, help) %}
+  <div class="field-row">
+    <label class="field-label" for="{{ name }}">{{ label }}</label>
+    <input type="text" class="number" inputmode="decimal" id="{{ name }}" name="{{ name }}" value="{{ typed[name] }}" required{% if name in wrong %} aria-invalid="true"{% endif %} aria-describedby="{{ name }}-help">
+    <p class="{{ 'field-problem' if name in wrong else 'help' }}" id="{{ name }}-help">{{ t.text('web.replications.wrong.' ~ name) if name in wrong else help }}</p>
+  </div>
+{% endmacro %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.index', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.nav.trials') }}</a></p>
+<div class="page-head"><h1>{{ t.text('web.replications.heading') }}</h1></div>
+<p class="intro">{{ t.text('web.replications.intro') }}</p>
+{% if missing %}<div class="error" role="alert" dir="auto">{{ missing }}</div>{% elif trialCode %}<p class="notice">{{ t.text('web.replications.taken', trial=trialCode) }}</p>{% endif %}
+<form class="import-form record-form" method="get" action="{{ url_for('web.replications') }}">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  <fieldset class="format">
+    <legend>{{ t.text('report.heading.design') }}</legend>
+    {% for one in designs %}<label class="choice"><input type="radio" name="design" value="{{ one.value }}"{% if typed.design == one.value %} checked{% endif %}> {{ t.text('report.design.' ~ one.value) }}</label>{% endfor %}
+  </fieldset>
+  {{ field('treatments', t.text('report.design.treatments'), t.text('web.replications.treatmentsHelp')) }}
+  {{ field('coefficientOfVariation', t.text('web.replications.variation'), t.text('web.replications.variationHelp')) }}
+  {{ field('difference', t.text('web.replications.difference'), t.text('web.replications.differenceHelp')) }}
+  {{ field('power', t.text('web.replications.power'), t.text('web.replications.powerHelp')) }}
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.replications.ask') }}</button></div>
+</form>
+{% if plan %}
+<section aria-labelledby="plan">
+  <h2 id="plan">{% if plan.replications %}{{ t.text('web.replications.answer', count=t.integer(plan.replications)) }}{% else %}{{ t.text('web.replications.tooMany') }}{% endif %}</h2>
+  <p>{% if plan.replications %}{{ t.text('web.replications.answerIn', difference=t.text('report.value.percent', value=typed.difference), power=typed.power, plots=t.integer(plan.replications * plan.question.treatments)) }}{% else %}{{ t.text('web.replications.tooManyHelp') }}{% endif %}</p>
+  <div class="table-scroll"><table class="trials">
+    <thead><tr><th scope="col" class="num">{{ t.text('web.form.replications') }}</th><th scope="col" class="num">{{ t.text('report.means.column.plots') }}</th><th scope="col" class="num">{{ t.text('web.replications.pair') }}</th>
+      <th scope="col" class="num">{{ t.text('web.replications.overall') }}</th><th scope="col" class="num">{{ t.text('web.replications.expectedLSD') }}</th><th scope="col" class="num">{{ t.text('web.replications.found', power=typed.power) }}</th></tr></thead>
+    <tbody>
+      {% for one in plan.options %}
+      <tr{% if one.replications == plan.replications %} class="chosen-row" aria-current="true"{% endif %}><th scope="row" class="num">{{ t.integer(one.replications) }}</th><td class="num">{{ t.integer(one.plots) }}</td><td class="num">{{ percent(100 * one.power) }}</td>
+        <td class="num">{{ percent(100 * one.overallPower) }}</td><td class="num">{{ percent(one.leastSignificantDifference, 1) }}</td><td class="num">{{ percent(one.differenceFound, 1) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {{ chart }}
+  <p class="help">{{ t.text('web.replications.note', alpha=t.number(alpha, decimals=3 if alpha * 100 % 1 else 2)) }}</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -8321,6 +8321,114 @@
       "text": "عرض القيم حسب المعاملة وعلى الحقل",
       "status": "machineDraft"
     },
+    "web.replications.heading": {
+      "text": "كم عدد المكررات؟",
+      "status": "machineDraft"
+    },
+    "web.replications.intro": {
+      "text": "بيّن مقدار اختلاف القطع بالصدفة وما الفرق الذي يهمك. كل شيء بالنسبة المئوية من متوسط التجربة.",
+      "status": "machineDraft"
+    },
+    "web.replications.taken": {
+      "text": "التصميم وعدد المعاملات والتباين من التجربة {trial}.",
+      "status": "machineDraft"
+    },
+    "web.replications.treatmentsHelp": {
+      "text": "الشواهد محسوبة أيضًا.",
+      "status": "machineDraft"
+    },
+    "web.replications.variation": {
+      "text": "معامل الاختلاف (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.variationHelp": {
+      "text": "مقدار اختلاف قطع المعاملة الواحدة فيما بينها. تجده في تقرير تجربة سابقة للمحصول نفسه والتقييم نفسه.",
+      "status": "machineDraft"
+    },
+    "web.replications.difference": {
+      "text": "الفرق الذي يستحق الكشف (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.differenceHelp": {
+      "text": "أصغر فرق بين معاملتين من شأنه أن يغيّر ما تفعله.",
+      "status": "machineDraft"
+    },
+    "web.replications.power": {
+      "text": "احتمال الكشف عنه (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.powerHelp": {
+      "text": "من 50 إلى 99، والمعتاد 80.",
+      "status": "machineDraft"
+    },
+    "web.replications.ask": {
+      "text": "احسب",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.treatments": {
+      "text": "عدد صحيح من 2 إلى 500.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.coefficientOfVariation": {
+      "text": "عدد أكبر من 0، مثل 12.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.difference": {
+      "text": "عدد أكبر من 0، مثل 15.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.power": {
+      "text": "عدد من 50 إلى 99.",
+      "status": "machineDraft"
+    },
+    "web.replications.answer": {
+      "text": "عدد المكررات: {count}",
+      "status": "machineDraft"
+    },
+    "web.replications.answerIn": {
+      "text": "أي {plots} قطعة. والمعاملتان المختلفتان حقًا بمقدار {difference} من المتوسط يُميَّز بينهما عندئذ في {power} على الأقل من كل 100 تجربة كهذه.",
+      "status": "machineDraft"
+    },
+    "web.replications.tooMany": {
+      "text": "أكثر من 100 مكرر",
+      "status": "machineDraft"
+    },
+    "web.replications.tooManyHelp": {
+      "text": "لا يمكن لتجربة حقلية أن تكشف فرقًا بهذا الصغر أمام هذا التباين. ابحث عن فرق أكبر، أو قلّل التباين بقطع أكبر أو أرض أكثر تجانسًا أو عدة قراءات في كل قطعة.",
+      "status": "machineDraft"
+    },
+    "web.replications.pair": {
+      "text": "التمييز بين معاملتين",
+      "status": "machineDraft"
+    },
+    "web.replications.overall": {
+      "text": "اختبار F معنوي",
+      "status": "machineDraft"
+    },
+    "web.replications.expectedLSD": {
+      "text": "أقل فرق معنوي متوقع",
+      "status": "machineDraft"
+    },
+    "web.replications.found": {
+      "text": "الفرق المكتشف {power} مرة من 100",
+      "status": "machineDraft"
+    },
+    "web.replications.chart": {
+      "text": "احتمال الكشف عن الفرق حسب عدد المكررات",
+      "status": "machineDraft"
+    },
+    "web.replications.chartCaption": {
+      "text": "الاحتمال بالنسبة المئوية حسب عدد المكررات.",
+      "status": "machineDraft"
+    },
+    "web.replications.note": {
+      "text": "الاختبارات عند ألفا = {alpha}. تُقارن معاملتان بأقل فرق معنوي لفيشر، ويحتاج اختبار توكي، واختبار دونيت مقابل شاهد، إلى مكررات أكثر للاحتمال نفسه. واختبار F لأصعب حالة، حيث تختلف معاملتان فقط وتقع بقية المعاملات في منتصف المسافة بينهما. وأقل فرق معنوي المحمي يشترط أولًا معنوية اختبار F.",
+      "status": "machineDraft"
+    },
+    "web.replications.fromThis": {
+      "text": "كم مكررًا تحتاج التجربة التالية؟",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

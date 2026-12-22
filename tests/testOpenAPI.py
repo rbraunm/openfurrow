@@ -53,7 +53,7 @@ def testEveryRouteIsDescribedAndNothingElse(application):
 def testTheAnswersAreWhatTheDocumentSays(application):
   client = application.test_client()
   placed = {"trialCode": "yatesOats1935", "assessmentCode": "yield", "protocolCode": "OATS", "number": "1", "fileID": "1", "attachmentID": "1"}
-  asked = {"analyzeAcrossTrials", "analyzeOverTime"}
+  asked = {"analyzeAcrossTrials", "analyzeOverTime", "planReplications"}
   checked = 0
   for rule in application.url_map.iter_rules():
     if not rule.rule.startswith(prefix) or "GET" not in rule.methods or rule.endpoint in asked:

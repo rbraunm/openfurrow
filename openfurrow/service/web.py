@@ -41,6 +41,7 @@ from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
 from openfurrow.service.levelPages import registerLevelPages
 from openfurrow.service.openapi import openAPIOf, prefix
+from openfurrow.service.planningPages import registerPlanningPages
 from openfurrow.service.phonePages import registerPhonePages
 from openfurrow.service.qualityPages import registerQualityPages
 from openfurrow.service.recordPages import registerRecordPages
@@ -518,6 +519,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)
   registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, _reportHTML)
+  registerPlanningPages(blueprint, workspace, _translator, _localeContext)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerFieldBookPages(blueprint, workspace, _translator, _localeContext)

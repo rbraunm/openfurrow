@@ -43,6 +43,9 @@ from openfurrow.analysis import (
   analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   BlockEffects,
+  PlannedDesign,
+  ReplicationPlan,
+  ReplicationQuestion,
   ValueSummary,
   CorrelationResult,
   CorrelationTables,
@@ -52,6 +55,7 @@ from openfurrow.analysis import (
   RandomBlocksResult,
   analyzeRandomBlocks as _analyzeRandomBlocks,
   analyzeCorrelations as _analyzeCorrelations,
+  planReplications as _planReplications,
   summarizeValues as _summarizeValues,
   analyzeRanks as _analyzeRanks,
   estimateContrasts as _estimateContrasts,
@@ -114,6 +118,8 @@ from openfurrow.schema import (
   TrialPackage,
   contentHash as _contentHash,
 )
+from openfurrow.schema.assessment import Transform
+from openfurrow.schema.trialPackage import DesignType
 from openfurrow.schema.deviation import (
   Deviation,
   DeviationError,
@@ -412,6 +418,15 @@ def _utcNow() -> datetime.datetime:
 
 class ReasonNeeded(ValueError):
   """A recorded value is changed without the reason the setting asks for."""
+
+
+@dataclasses.dataclass(frozen=True)
+class KnownVariation:
+  """What an earlier trial says of the variation to expect."""
+
+  design: PlannedDesign
+  treatments: int
+  coefficientOfVariation: float
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1818,6 +1833,26 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """The treatments of one ordinal or numeric assessment compared by ranks, by the trial's settings."""
     trial = self._analysed(trialCode)
     return _analyzeRanks(assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
+
+  def significanceLevel(self) -> float:
+    """The level a trial of this server is judged at, where nothing nearer says otherwise."""
+    return {setting.key: setting.value for setting in self.effectiveSettings("server")}["analysis.significanceLevel"]
+
+  @staticmethod
+  def planReplications(question: ReplicationQuestion) -> ReplicationPlan:
+    """How many replications a trial needs."""
+    return _planReplications(question)
+
+  def variationOf(self, trialCode: str, assessmentCode: str) -> KnownVariation:
+    """What an earlier trial tells the planning of the next: its coefficient of variation, its treatments and whether it had blocks."""
+    trial = self._analysed(trialCode)
+    result = self._analyzeIn(trial, assessmentCode)
+    if isinstance(result, SplitPlotResult):
+      raise AnalysisError(f"a {trial.package.design.designType.value} design has a variation for each of its errors, and none of them plans a trial of one factor")
+    if result.transform is not Transform.none or result.coefficientOfVariation is None:
+      raise AnalysisError(f"assessment '{assessmentCode}' was analysed on a transformed scale or has a mean of zero, so its variation is in no percent of its mean")
+    return KnownVariation(design=PlannedDesign.crd if trial.package.design.designType is DesignType.crd else PlannedDesign.rcbd,
+                          treatments=len(result.treatmentMeans), coefficientOfVariation=result.coefficientOfVariation)
 
   def summarizeValues(self, trialCode: str, assessmentCode: str) -> ValueSummary:
     """The values of one assessment by plot and by treatment."""

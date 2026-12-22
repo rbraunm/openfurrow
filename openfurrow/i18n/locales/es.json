@@ -1882,7 +1882,7 @@
       "status": "machineDraft"
     },
     "report.value.percent": {
-      "text": "{value}%",
+      "text": "{value} %",
       "status": "machineDraft"
     },
     "report.value.range": {
@@ -2150,7 +2150,7 @@
       "status": "machineDraft"
     },
     "report.contrasts.column.interval": {
-      "text": "Intervalo del {level} %",
+      "text": "Intervalo del {level} %",
       "status": "machineDraft"
     },
     "report.contrasts.between": {
@@ -2286,7 +2286,7 @@
       "status": "machineDraft"
     },
     "report.randomBlocks.incomplete": {
-      "text": "Este es el análisis que debe comunicarse para un alfa-látice: usa también lo que las diferencias entre bloques incompletos dicen de los tratamientos. Sus comparaciones tienen una eficiencia del {efficiency} % respecto a bloques completos en las mismas parcelas; por encima del 100 % los bloques pequeños valieron la pena.",
+      "text": "Este es el análisis que debe comunicarse para un alfa-látice: usa también lo que las diferencias entre bloques incompletos dicen de los tratamientos. Sus comparaciones tienen una eficiencia del {efficiency} % respecto a bloques completos en las mismas parcelas; por encima del 100 % los bloques pequeños valieron la pena.",
       "status": "machineDraft"
     },
     "report.audit.title": {
@@ -8319,6 +8319,114 @@
     },
     "web.values.link": {
       "text": "Ver los valores por tratamiento y en el campo",
+      "status": "machineDraft"
+    },
+    "web.replications.heading": {
+      "text": "¿Cuántas repeticiones?",
+      "status": "machineDraft"
+    },
+    "web.replications.intro": {
+      "text": "Indique cuánto difieren las parcelas por azar y qué diferencia le importa. Todo va en porcentaje de la media del ensayo.",
+      "status": "machineDraft"
+    },
+    "web.replications.taken": {
+      "text": "El diseño, el número de tratamientos y la variación son los del ensayo {trial}.",
+      "status": "machineDraft"
+    },
+    "web.replications.treatmentsHelp": {
+      "text": "Los testigos también cuentan.",
+      "status": "machineDraft"
+    },
+    "web.replications.variation": {
+      "text": "Coeficiente de variación (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.variationHelp": {
+      "text": "Cuánto difieren entre sí las parcelas de un mismo tratamiento. Está en el informe de un ensayo anterior con el mismo cultivo y evaluación.",
+      "status": "machineDraft"
+    },
+    "web.replications.difference": {
+      "text": "Diferencia que importa hallar (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.differenceHelp": {
+      "text": "La menor diferencia entre dos tratamientos que cambiaría lo que usted hace.",
+      "status": "machineDraft"
+    },
+    "web.replications.power": {
+      "text": "Probabilidad de hallarla (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.powerHelp": {
+      "text": "De 50 a 99; lo habitual es 80.",
+      "status": "machineDraft"
+    },
+    "web.replications.ask": {
+      "text": "Calcular",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.treatments": {
+      "text": "Un número entero de 2 a 500.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.coefficientOfVariation": {
+      "text": "Un número mayor que 0, como 12.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.difference": {
+      "text": "Un número mayor que 0, como 15.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.power": {
+      "text": "Un número de 50 a 99.",
+      "status": "machineDraft"
+    },
+    "web.replications.answer": {
+      "text": "{count} repeticiones",
+      "status": "machineDraft"
+    },
+    "web.replications.answerIn": {
+      "text": "Son {plots} parcelas. Dos tratamientos que de verdad difieren en un {difference} de la media se distinguen entonces en al menos {power} de cada 100 ensayos así.",
+      "status": "machineDraft"
+    },
+    "web.replications.tooMany": {
+      "text": "Más de 100 repeticiones",
+      "status": "machineDraft"
+    },
+    "web.replications.tooManyHelp": {
+      "text": "Un ensayo de campo no puede hallar una diferencia tan pequeña frente a tanta variación. Busque una diferencia mayor, o reduzca la variación con parcelas más grandes, un terreno más uniforme o varias lecturas en cada parcela.",
+      "status": "machineDraft"
+    },
+    "web.replications.pair": {
+      "text": "Dos tratamientos distinguidos",
+      "status": "machineDraft"
+    },
+    "web.replications.overall": {
+      "text": "Prueba F significativa",
+      "status": "machineDraft"
+    },
+    "web.replications.expectedLSD": {
+      "text": "LSD esperable",
+      "status": "machineDraft"
+    },
+    "web.replications.found": {
+      "text": "Diferencia hallada {power} de cada 100 veces",
+      "status": "machineDraft"
+    },
+    "web.replications.chart": {
+      "text": "Probabilidad de hallar la diferencia según el número de repeticiones",
+      "status": "machineDraft"
+    },
+    "web.replications.chartCaption": {
+      "text": "La probabilidad, en porcentaje, según el número de repeticiones.",
+      "status": "machineDraft"
+    },
+    "web.replications.note": {
+      "text": "Pruebas con alfa = {alpha}. Dos tratamientos se comparan con la LSD de Fisher; la prueba de Tukey, y la de Dunnett contra un testigo, necesitan más repeticiones para la misma probabilidad. La prueba F es para el caso más difícil, en el que solo dos tratamientos difieren y todos los demás están a medio camino entre ellos. La LSD protegida exige primero una prueba F significativa.",
+      "status": "machineDraft"
+    },
+    "web.replications.fromThis": {
+      "text": "¿Cuántas repeticiones necesitaría el próximo ensayo?",
       "status": "machineDraft"
     },
     "health.store.ok": {

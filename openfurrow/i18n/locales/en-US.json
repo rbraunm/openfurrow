@@ -8321,6 +8321,114 @@
       "text": "See the values by treatment and on the field",
       "status": "source"
     },
+    "web.replications.heading": {
+      "text": "How many replications?",
+      "status": "source"
+    },
+    "web.replications.intro": {
+      "text": "Say how much plots differ by chance and how large a difference matters to you. Everything is in percent of the trial's mean.",
+      "status": "source"
+    },
+    "web.replications.taken": {
+      "text": "The design, the number of treatments and the variation are those of the trial {trial}.",
+      "status": "source"
+    },
+    "web.replications.treatmentsHelp": {
+      "text": "Checks count too.",
+      "status": "source"
+    },
+    "web.replications.variation": {
+      "text": "Coefficient of variation (%)",
+      "status": "source"
+    },
+    "web.replications.variationHelp": {
+      "text": "How much plots of one treatment differ from each other. The report of an earlier trial with the same crop and rating has it.",
+      "status": "source"
+    },
+    "web.replications.difference": {
+      "text": "Difference worth finding (%)",
+      "status": "source"
+    },
+    "web.replications.differenceHelp": {
+      "text": "The smallest difference between two treatments that would change what you do.",
+      "status": "source"
+    },
+    "web.replications.power": {
+      "text": "Chance of finding it (%)",
+      "status": "source"
+    },
+    "web.replications.powerHelp": {
+      "text": "From 50 to 99; 80 is usual.",
+      "status": "source"
+    },
+    "web.replications.ask": {
+      "text": "Work it out",
+      "status": "source"
+    },
+    "web.replications.wrong.treatments": {
+      "text": "A whole number from 2 to 500.",
+      "status": "source"
+    },
+    "web.replications.wrong.coefficientOfVariation": {
+      "text": "A number above 0, such as 12.",
+      "status": "source"
+    },
+    "web.replications.wrong.difference": {
+      "text": "A number above 0, such as 15.",
+      "status": "source"
+    },
+    "web.replications.wrong.power": {
+      "text": "A number from 50 to 99.",
+      "status": "source"
+    },
+    "web.replications.answer": {
+      "text": "{count} replications",
+      "status": "source"
+    },
+    "web.replications.answerIn": {
+      "text": "That is {plots} plots. Two treatments that truly differ by {difference} of the mean are then told apart in at least {power} of 100 such trials.",
+      "status": "source"
+    },
+    "web.replications.tooMany": {
+      "text": "More than 100 replications",
+      "status": "source"
+    },
+    "web.replications.tooManyHelp": {
+      "text": "A field trial cannot find a difference so small against so much variation. Look for a larger difference, or bring the variation down with larger plots, more even ground or several readings in each plot.",
+      "status": "source"
+    },
+    "web.replications.pair": {
+      "text": "Two treatments told apart",
+      "status": "source"
+    },
+    "web.replications.overall": {
+      "text": "F test significant",
+      "status": "source"
+    },
+    "web.replications.expectedLSD": {
+      "text": "LSD to expect",
+      "status": "source"
+    },
+    "web.replications.found": {
+      "text": "Difference found {power} times in 100",
+      "status": "source"
+    },
+    "web.replications.chart": {
+      "text": "Chance of finding the difference by the number of replications",
+      "status": "source"
+    },
+    "web.replications.chartCaption": {
+      "text": "The chance, in percent, over the number of replications.",
+      "status": "source"
+    },
+    "web.replications.note": {
+      "text": "Tests at alpha = {alpha}. Two treatments are compared by Fisher's LSD; Tukey's test, and Dunnett's against a check, need more replications for the same chance. The F test is for the hardest case, where only two treatments differ and all others lie midway between them. The protected LSD asks for a significant F test first.",
+      "status": "source"
+    },
+    "web.replications.fromThis": {
+      "text": "How many replications would the next trial need?",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

@@ -1882,7 +1882,7 @@
       "status": "machineDraft"
     },
     "report.value.percent": {
-      "text": "{value}%",
+      "text": "{value} %",
       "status": "machineDraft"
     },
     "report.value.range": {
@@ -2150,7 +2150,7 @@
       "status": "machineDraft"
     },
     "report.contrasts.column.interval": {
-      "text": "Intervalle à {level} %",
+      "text": "Intervalle à {level} %",
       "status": "machineDraft"
     },
     "report.contrasts.between": {
@@ -2286,7 +2286,7 @@
       "status": "machineDraft"
     },
     "report.randomBlocks.incomplete": {
-      "text": "C’est l’analyse à présenter pour un alpha-lattice : elle utilise aussi ce que les différences entre blocs incomplets disent des traitements. Ses comparaisons ont une efficacité de {efficiency} % par rapport à des blocs complets sur les mêmes parcelles ; au-dessus de 100 %, les petits blocs ont été utiles.",
+      "text": "C’est l’analyse à présenter pour un alpha-lattice : elle utilise aussi ce que les différences entre blocs incomplets disent des traitements. Ses comparaisons ont une efficacité de {efficiency} % par rapport à des blocs complets sur les mêmes parcelles ; au-dessus de 100 %, les petits blocs ont été utiles.",
       "status": "machineDraft"
     },
     "report.audit.title": {
@@ -8319,6 +8319,114 @@
     },
     "web.values.link": {
       "text": "Voir les valeurs par traitement et sur le champ",
+      "status": "machineDraft"
+    },
+    "web.replications.heading": {
+      "text": "Combien de répétitions ?",
+      "status": "machineDraft"
+    },
+    "web.replications.intro": {
+      "text": "Dites de combien les parcelles diffèrent par hasard et quelle différence compte pour vous. Tout est en pourcentage de la moyenne de l’essai.",
+      "status": "machineDraft"
+    },
+    "web.replications.taken": {
+      "text": "Le dispositif, le nombre de traitements et la variation sont ceux de l’essai {trial}.",
+      "status": "machineDraft"
+    },
+    "web.replications.treatmentsHelp": {
+      "text": "Les témoins comptent aussi.",
+      "status": "machineDraft"
+    },
+    "web.replications.variation": {
+      "text": "Coefficient de variation (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.variationHelp": {
+      "text": "De combien les parcelles d’un même traitement diffèrent entre elles. Le rapport d’un essai antérieur sur la même culture et la même notation le donne.",
+      "status": "machineDraft"
+    },
+    "web.replications.difference": {
+      "text": "Différence à déceler (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.differenceHelp": {
+      "text": "La plus petite différence entre deux traitements qui changerait vos choix.",
+      "status": "machineDraft"
+    },
+    "web.replications.power": {
+      "text": "Chance de la déceler (%)",
+      "status": "machineDraft"
+    },
+    "web.replications.powerHelp": {
+      "text": "De 50 à 99 ; 80 est l’usage.",
+      "status": "machineDraft"
+    },
+    "web.replications.ask": {
+      "text": "Calculer",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.treatments": {
+      "text": "Un nombre entier de 2 à 500.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.coefficientOfVariation": {
+      "text": "Un nombre supérieur à 0, comme 12.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.difference": {
+      "text": "Un nombre supérieur à 0, comme 15.",
+      "status": "machineDraft"
+    },
+    "web.replications.wrong.power": {
+      "text": "Un nombre de 50 à 99.",
+      "status": "machineDraft"
+    },
+    "web.replications.answer": {
+      "text": "{count} répétitions",
+      "status": "machineDraft"
+    },
+    "web.replications.answerIn": {
+      "text": "Cela fait {plots} parcelles. Deux traitements qui diffèrent réellement de {difference} de la moyenne sont alors distingués dans au moins {power} essais semblables sur 100.",
+      "status": "machineDraft"
+    },
+    "web.replications.tooMany": {
+      "text": "Plus de 100 répétitions",
+      "status": "machineDraft"
+    },
+    "web.replications.tooManyHelp": {
+      "text": "Un essai au champ ne peut pas déceler une si petite différence face à tant de variation. Visez une différence plus grande, ou réduisez la variation par des parcelles plus grandes, un terrain plus homogène ou plusieurs mesures par parcelle.",
+      "status": "machineDraft"
+    },
+    "web.replications.pair": {
+      "text": "Deux traitements distingués",
+      "status": "machineDraft"
+    },
+    "web.replications.overall": {
+      "text": "Test F significatif",
+      "status": "machineDraft"
+    },
+    "web.replications.expectedLSD": {
+      "text": "PPDS à attendre",
+      "status": "machineDraft"
+    },
+    "web.replications.found": {
+      "text": "Différence décelée {power} fois sur 100",
+      "status": "machineDraft"
+    },
+    "web.replications.chart": {
+      "text": "Chance de déceler la différence selon le nombre de répétitions",
+      "status": "machineDraft"
+    },
+    "web.replications.chartCaption": {
+      "text": "La chance, en pourcentage, selon le nombre de répétitions.",
+      "status": "machineDraft"
+    },
+    "web.replications.note": {
+      "text": "Tests au seuil alpha = {alpha}. Deux traitements sont comparés par la PPDS de Fisher ; le test de Tukey, et celui de Dunnett contre un témoin, demandent plus de répétitions pour la même chance. Le test F est pour le cas le plus difficile, où seuls deux traitements diffèrent et tous les autres sont à mi-chemin entre eux. La PPDS protégée exige d’abord un test F significatif.",
+      "status": "machineDraft"
+    },
+    "web.replications.fromThis": {
+      "text": "Combien de répétitions faudrait-il au prochain essai ?",
       "status": "machineDraft"
     },
     "health.store.ok": {

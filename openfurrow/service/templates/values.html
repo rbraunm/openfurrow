@@ -58,6 +58,7 @@
 {% if boxes %}
 <section aria-labelledby="values-boxes"><h3 id="values-boxes">{{ t.text('report.spread.heading') }}</h3>{{ boxes }}</section>
 {% endif %}
+{% if boxes and not package.design.designType.hasStrata %}<p><a href="{{ url_for('web.replications', trial=package.trial.trialCode, assessment=code, locale=localeArgument) }}">{{ t.text('web.replications.fromThis') }}</a></p>{% endif %}
 <section aria-labelledby="values-map"><h3 id="values-map">{{ t.text('web.values.byValue') }}</h3>
 {% if lowest is not none %}<p class="value-scale"><span>{{ t.number(lowest, decimals=decimals) }}</span><span class="value-scale-bar" style="background: linear-gradient(to {{ 'left' if direction == 'rtl' else 'right' }}, var(--panel), color-mix(in srgb, var(--accent) 65%, var(--panel)))" aria-hidden="true"></span><span>{{ t.number(highest, decimals=decimals) }}</span></p>{% endif %}
 {{ map(false) }}

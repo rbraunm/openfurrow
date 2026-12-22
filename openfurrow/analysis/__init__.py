@@ -54,6 +54,7 @@ from openfurrow.analysis.missingPlots import (
   SumsOfSquares,
 )
 from openfurrow.analysis.overTime import OverTimeResult, analyzeOverTime, areaCode, areaUnderCurve, seriesOf
+from openfurrow.analysis.planning import PlannedDesign, PlannedReplications, ReplicationPlan, ReplicationQuestion, planReplications
 from openfurrow.analysis.randomBlocks import BlockEffects, RandomBlocksResult, analyzeRandomBlocks
 from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
 from openfurrow.analysis.rcbd import analyzeRcbd
@@ -128,6 +129,11 @@ __all__ = [
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",
+  "PlannedDesign",
+  "PlannedReplications",
+  "ReplicationPlan",
+  "ReplicationQuestion",
+  "planReplications",
   "ValueSummary",
   "summarizeValues",
   "CorrelationResult",

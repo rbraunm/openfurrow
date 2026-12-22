@@ -75,6 +75,7 @@
       <span class="field-label">{{ t.text('web.form.replications') }}</span>
       <input type="text" class="number" inputmode="numeric" name="replications" value="{{ typed.replications }}">
     </label>
+    <p class="help"><a href="{{ url_for('web.replications', locale=locale if locale != 'en-US' else none) }}" target="_blank">{{ t.text('web.replications.heading') }}</a></p>
     <div class="layout-source">
       <label class="choice"><input type="radio" name="layoutSource" value="generate" {% if typed.layoutSource != 'upload' %}checked{% endif %}> {{ t.text('web.form.layoutGenerate') }}</label>
       <label class="indent">
