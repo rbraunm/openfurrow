@@ -88,6 +88,7 @@ from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _re
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
 from openfurrow.fieldWork import WorkItem, workDue as _workDue
+from openfurrow.merge import MergeReport, partsThatDiffer, valuesToMerge
 from openfurrow.exchange import (
   BundleContext as _BundleContext,
   CarriedSetting as _CarriedSetting,
@@ -1959,6 +1960,34 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       self._audit(session, "trial.add", f"trial:{trialCode}", {
         "place": place, "values": len(document.observations), "deviations": len(document.deviations)})
     return trialCode
+
+  def mergeValues(self, trialCode: str, other: TrialDocument, fromWhere: str) -> MergeReport:
+    """Bring in the values of the same trial kept in another store: those this one lacks, with a reason naming where they came from.
+
+    The two must agree on the package and the layout. A plot both have a value for is left as it is and named in the report, so that whoever
+    runs the merge decides; nothing is overwritten here.
+    """
+    if other.package.trial.trialCode != trialCode:
+      raise StoreError(f"the trial given is '{other.package.trial.trialCode}', not '{trialCode}'")
+    here = self._documentFor(trialCode)
+    differ = partsThatDiffer(here, other)
+    if differ:
+      raise StoreError(f"'{trialCode}' is not the same trial in the two stores: its {', '.join(differ)} differ; nothing was merged")
+    added, same, disagreements = valuesToMerge(here.observations, other.observations)
+    byAssessment: dict[str, list[Observation]] = {}
+    for one in added:
+      byAssessment.setdefault(one.assessmentCode, []).append(one)
+    if added:
+      with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+        self._requireEditable(session, trialCode, EditArea.values)
+        _saveObservations(session, trialCode, added)
+        self._writeRevisions(session, trialCode, added, ValueSource.merged, reason=f"merged from {fromWhere}")
+    report = MergeReport(trialCode=trialCode, added=len(added), same=same, disagreements=disagreements,
+                         deviationsDiffer=[one.model_dump(mode="json") for one in here.deviations] != [one.model_dump(mode="json") for one in other.deviations])
+    with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+      self._audit(session, "values.merge", f"trial:{trialCode}", {
+        "from": fromWhere, "added": report.added, "same": report.same, "disagreements": len(report.disagreements), "deviationsDiffer": report.deviationsDiffer})
+    return report
 
   def bundleFor(self, trialCode: str) -> bytes:
     """The trial as a bundle: its document exactly as `exportDocument` writes it, its received files, and what the store knows

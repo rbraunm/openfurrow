@@ -7225,6 +7225,10 @@
       "text": "with the trial's document",
       "status": "source"
     },
+    "web.history.source.merged": {
+      "text": "merged from another store",
+      "status": "source"
+    },
     "web.reconciliation.download": {
       "text": "Download what became of every row (CSV)",
       "status": "source"

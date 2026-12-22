@@ -7225,6 +7225,10 @@
       "text": "avec le document de l’essai",
       "status": "machineDraft"
     },
+    "web.history.source.merged": {
+      "text": "fusionné depuis un autre dépôt",
+      "status": "machineDraft"
+    },
     "web.reconciliation.download": {
       "text": "Télécharger le sort de chaque ligne (CSV)",
       "status": "machineDraft"

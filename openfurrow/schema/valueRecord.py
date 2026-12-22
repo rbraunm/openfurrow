@@ -21,6 +21,7 @@ class ValueSource(str, Enum):
   entered = "entered"
   imported = "imported"
   document = "document"
+  merged = "merged"
 
 
 class Circumstance(BaseModel):

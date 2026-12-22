@@ -10,6 +10,7 @@ import urllib.request
 from urllib.parse import quote, urlencode, urlparse
 
 from openfurrow.cli.setup import secretFromInput
+from openfurrow.exchange import readBundle
 from openfurrow.identity import Actor
 from openfurrow.store.database import StoreError
 from openfurrow.workspace import Workspace
@@ -32,6 +33,11 @@ def addExchangeCommands(sub) -> None:
   fetch.add_argument("server", help="the server's address, such as https://trials.example.edu")
   fetch.add_argument("--place", help="the place it goes in here")
   fetch.set_defaults(handler=_commandFetch)
+  merge = sub.add_parser("merge", help="bring in the values of the same trial from a server's store: those this one lacks", epilog=told)
+  merge.add_argument("database")
+  merge.add_argument("trialCode")
+  merge.add_argument("server", help="the server's address, such as https://trials.example.edu")
+  merge.set_defaults(handler=_commandMerge)
 
 
 class _StaysHere(urllib.request.HTTPRedirectHandler):
@@ -107,6 +113,25 @@ def _commandSend(args) -> int:
     raise StoreError(f"{server.address} took the trial and has another content hash for it; compare before you rely on it")
   print(f"Sent '{args.trialCode}' to {server.address}; its content hash there is the one here ({own[:12]})")
   return 0
+
+
+def _commandMerge(args) -> int:
+  workspace = Workspace.open(args.database, Actor.operator("cli"))
+  server = _serverFor(args.server)
+  if server.hashOf(args.trialCode) is None:
+    raise StoreError(f"{server.address} has no trial '{args.trialCode}' that you may see")
+  status, content = server.ask("GET", f"/trials/{quote(args.trialCode, safe='')}/bundle")
+  if status != 200:
+    raise server.refuse(status, content)
+  document, _, _, _ = readBundle(content, workspace.maximumFileBytes)
+  report = workspace.mergeValues(args.trialCode, document, server.address)
+  print(f"Merged '{args.trialCode}' from {server.address}: {report.added} values added, {report.same} already the same, {len(report.disagreements)} disagreed about")
+  for one in report.disagreements:
+    print(f"  plot {one.plotNumber} {one.assessmentCode}{'' if one.subsample is None else f' subsample {one.subsample}'}: here {one.here!r}, there {one.there!r}")
+  if report.deviationsDiffer:
+    print("  the two stores record different deviations; those are not merged")
+  print(f"Content hash here is now {workspace.contentHashFor(args.trialCode)[:12]}")
+  return 0 if report.settled else 1
 
 
 def _commandFetch(args) -> int:

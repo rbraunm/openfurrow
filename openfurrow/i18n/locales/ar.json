@@ -7225,6 +7225,10 @@
       "text": "مع وثيقة التجربة",
       "status": "machineDraft"
     },
+    "web.history.source.merged": {
+      "text": "مدمج من مخزن آخر",
+      "status": "machineDraft"
+    },
     "web.reconciliation.download": {
       "text": "تنزيل ما آل إليه كل صف (CSV)",
       "status": "machineDraft"

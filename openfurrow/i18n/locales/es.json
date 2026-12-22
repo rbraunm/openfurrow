@@ -7225,6 +7225,10 @@
       "text": "con el documento del ensayo",
       "status": "machineDraft"
     },
+    "web.history.source.merged": {
+      "text": "fusionado desde otro almacén",
+      "status": "machineDraft"
+    },
     "web.reconciliation.download": {
       "text": "Descargar qué pasó con cada fila (CSV)",
       "status": "machineDraft"

@@ -138,7 +138,7 @@ trials of one protocol), studies (single trials), locations, germplasm, seasons,
 token from the page of its user's account and sees and does what that user may. `/brapi/v2/serverinfo` lists the calls.
 
 A new observation never replaces a value the plot already has, a changed one goes through the trial's rules for changes, and
-a request is saved whole for each trial or not at all. Studies are not written: BrAPI has no words for a design and its randomization.
+a request is saved whole for each trial or not at all. Studies are not written: BrAPI has no words for a design and its randomization. A client announces a picture of a plot with `POST /images`, sends its bytes with `PUT /images/{id}/imagecontent`, and they are kept as an attachment of that plot.
 
 ### Whether the numbers are right
 
@@ -268,6 +268,10 @@ person's trials at once, or with `openfurrow hand-over`. What was recorded stays
 `openfurrow send trials.db MY-TRIAL https://trials.example.edu --place station/fungicides/wheat` sends a trial with its files, history and kept
 analyses, and `openfurrow fetch` brings one back. The content hash proves that it arrived as it left. A trial that the other side has
 already, but different, is refused: nothing is merged and nothing is written over.
+
+`openfurrow merge trials.db MY-TRIAL https://trials.example.edu` brings in the values of the same trial from the server's store where two people
+rated different plots. Only values this store lacks are added, each marked as merged and saying where it came from; a plot both have a value for is
+left as it is and named, so that whoever runs the merge decides. The two must agree on the treatments, the design, the layout and what is rated.
 
 ### Calling the API from a GitHub Actions job
 

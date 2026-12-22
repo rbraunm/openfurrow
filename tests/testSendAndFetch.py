@@ -9,7 +9,7 @@ from analysisDocuments import codes, documentOf
 from openfurrow.cli.main import main
 from openfurrow.config import defaultConfig
 from openfurrow.identity import Actor, RoleAssignment
-from openfurrow.schema import Observation
+from openfurrow.schema import DeviationFacts, Observation
 from openfurrow.service import createApp
 from openfurrow.service.runner import makeServer
 from openfurrow.workspace import Workspace
@@ -89,3 +89,67 @@ def testWhatTheServerDoesNotAllowIsSaid(laptop, server, newStore, capsys, monkey
   assert "not sent over plain HTTP" in said(capsys, "send", newStore("laptop"), "KIT-1", "http://trials.example.edu")[1]
   assert "cannot be reached" in said(capsys, "send", newStore("laptop"), "KIT-1", "http://127.0.0.1:9")[1]
   assert "is not a server's address" in said(capsys, "send", newStore("laptop"), "KIT-1", "trials.example.edu")[1]
+
+
+@pytest.fixture
+def desk(newStore, server, capsys):
+  """A store of someone's own with the trial of the server's store, neither holding a value yet."""
+  there, address, _ = server
+  workspace = Workspace.create(newStore("desk"), Actor.operator("test"))
+  workspace.addDocument(documentOf({"designType": "rcbd", "replications": 3}, treatments=codes, without=range(10 ** 6)), standardStudy(workspace))
+  assert said(capsys, "send", newStore("desk"), "KIT-1", address, "--place", standardPath)[0] == 0
+  yield workspace, there, address, newStore("desk")
+  workspace.close()
+
+
+def valuesIn(workspace, plots, value=None):
+  """A value on each of the plots named, so that two stores hold different parts of one trial."""
+  workspace.recordValues("KIT-1", "YIELD", [Observation(plotNumber=number, assessmentCode="YIELD", value=float(number if value is None else value)) for number in plots])
+
+
+def testTheValuesOfOneTrialInTwoStoresAreBroughtTogether(desk, capsys):
+  here, there, address, path = desk
+  valuesIn(here, [101, 102])
+  valuesIn(there, [103, 201])
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 0 and "2 values added, 0 already the same, 0 disagreed about" in told
+  assert {one.plotNumber: one.value for one in here.loadObservations("KIT-1")} == {101: 101.0, 102: 102.0, 103: 103.0, 201: 201.0}
+  told = {one.plotNumber: (one.source.value, one.reason) for one in here.valueHistory("KIT-1", "YIELD")}
+  assert told[103] == ("merged", f"merged from {address}") and told[101] == ("entered", None), "a merged value says where it came from"
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 0 and "0 values added, 2 already the same" in told
+
+
+def testWhereTheTwoDisagreeNothingIsOverwritten(desk, capsys):
+  here, there, address, path = desk
+  valuesIn(here, [101, 102])
+  valuesIn(there, [102, 103], value=7.5)
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 1 and "1 values added, 0 already the same, 1 disagreed about" in told
+  assert "plot 102 YIELD: here 102.0, there 7.5" in told
+  assert {one.plotNumber: one.value for one in here.loadObservations("KIT-1")} == {101: 101.0, 102: 102.0, 103: 7.5}, "what is here stays, and what is only there comes in"
+
+
+def testADeviationOnlyOneStoreRecordsIsSaid(desk, capsys):
+  here, there, address, path = desk
+  valuesIn(there, [101])
+  there.recordDeviation("KIT-1", DeviationFacts(kind="plotLostOrDamaged", noticedOn="2026-06-09", noticedBy="Field lead", description="Deer in the plot", extent="plots",
+                                                plotNumbers=[101], consequence="valuesExcluded", excludedAssessmentCodes=["YIELD"]))
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 1 and "different deviations; those are not merged" in told and here.deviations("KIT-1") == []
+
+
+def testAnotherTrialOfTheSameCodeIsRefused(desk, newStore, capsys):
+  here, there, address, path = desk
+  valuesIn(here, [101])
+  there.editPackage("KIT-1", there.loadPackage("KIT-1").model_copy(update={"trial": there.loadPackage("KIT-1").trial.model_copy(update={"title": "Another trial"})}))
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 0, "a title is no part of what the two must share"
+  bigger = Workspace.create(newStore("bigger"), Actor.operator("test"))
+  bigger.addDocument(documentOf({"designType": "rcbd", "replications": 4}, treatments=codes, without=range(10 ** 6)), standardStudy(bigger))
+  there.deleteTrial("KIT-1")
+  assert said(capsys, "send", newStore("bigger"), "KIT-1", address, "--place", standardPath)[0] == 0
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 1 and "is not the same trial in the two stores" in told and "nothing was merged" in told
+  assert [one.plotNumber for one in here.loadObservations("KIT-1")] == [101]
+  bigger.close()
