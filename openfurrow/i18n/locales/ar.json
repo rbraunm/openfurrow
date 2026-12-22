@@ -7249,6 +7249,14 @@
       "text": "اعرض ما يتغير",
       "status": "machineDraft"
     },
+    "web.demonstration.intro": {
+      "text": "أو ألقِ نظرة أولًا: تجربتان بأرقام مخترعة، إحداهما منتهية والأخرى جاهزة للتقييم. احذفهما عندما تكتفي.",
+      "status": "machineDraft"
+    },
+    "web.demonstration.add": {
+      "text": "أضف تجارب العرض",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

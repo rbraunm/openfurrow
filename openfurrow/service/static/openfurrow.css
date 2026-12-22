@@ -550,6 +550,7 @@ pre { overflow-x: auto; background: var(--panel); border: 1px solid var(--line);
 .api-call { border-block-end: 1px solid var(--line); padding-block: 0.5rem; }
 .api-call summary { cursor: pointer; overflow-wrap: anywhere; }
 .api-method { font-weight: 700; }
+.empty-other { margin-block-start: 2rem; }
 .sheet-line { margin-block: 1rem; }
 .sheet-blank { display: inline-block; min-width: 11rem; border-block-end: 1px solid var(--ink); }
 .sheet-table { width: 100%; border-collapse: collapse; }

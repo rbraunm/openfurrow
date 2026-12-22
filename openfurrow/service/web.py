@@ -16,6 +16,7 @@ from flask import Blueprint, Response, current_app, g, redirect, render_template
 from markupsafe import Markup
 
 from openfurrow.config import OpenFurrowConfig, defaultConfig
+from openfurrow.demonstration import addDemonstration
 from openfurrow.health import schedulerLateSeconds
 from openfurrow.interop.dataset import Creator, DatasetFacts, Licence, licenceNames
 from openfurrow.interop.wordDocument import contentType as wordContentType
@@ -195,7 +196,19 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "year": sorted({str(one.year) for one in listed if one.year is not None}, reverse=True),
       "crop": sorted({one.crop for one in listed}), "protocol": sorted({one.protocolCode for one in listed if one.protocolCode}),
     }
-    return Response(render_template("trials.html", trials=trials, total=len(listed), chosen=chosen, choices=choices, **_localeContext(translator)))
+    return Response(render_template("trials.html", trials=trials, total=len(listed), chosen=chosen, choices=choices, mayDemonstrate=not listed and workspace.permissionsAt("server").issuperset(demonstrating),
+                                    **_localeContext(translator)))
+
+  demonstrating = (Permission.manageTrials, Permission.manageStructure, Permission.changeSettings)
+
+  @blueprint.post("/demonstration")
+  def demonstration() -> Response:
+    """Add the demonstration trials to an empty store."""
+    for permission in demonstrating:
+      workspace.require(permission, "server")
+    if workspace.listTrials():
+      return redirect(_localized(url_for("web.index"), _translator()))
+    return redirect(_localized(url_for("web.trial", trialCode=addDemonstration(workspace)), _translator()))
 
   @blueprint.get("/trials/new")
   def newTrial() -> Response:

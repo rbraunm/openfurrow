@@ -47,7 +47,7 @@ update checks, no fonts or scripts from other sites, no artificial intelligence 
 | Accounts | Provisioned over SCIM 2.0, by groups or by hand; roles hold for the server, a place or one trial; the last administrator cannot be locked out. |
 | Encryption in transit | TLS from OpenFurrow itself or a proxy in front; without sign-in and an address of its own it answers only on its own machine. |
 | Encryption at rest | Not by OpenFurrow: of the disk or the database. |
-| Audit | Every change, with person, time and whether it came by page, API or command; on the Administration pages and as text (`openfurrow audit`). Refused sign-ins and network addresses are not recorded. |
+| Audit | Every change and every sign-in, with person, time and whether it came by page, API or command; on the Administration pages and as text (`openfurrow audit`). Refused sign-ins are among them; the network address is not recorded. |
 | Development | Public source, every change tested on three systems, two databases and three browsers; dependencies pinned and listed in a CycloneDX bill of materials; releases with checksums and build attestations. |
 | Penetration test, SOC 2, ISO 27001 | None. There is no company whose controls could be attested; a test by the institution is welcome. |
 | Reporting a flaw | Privately on GitHub; see SECURITY.md. |

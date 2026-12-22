@@ -36,7 +36,8 @@ openfurrow desktop         # opens it for yourself, as the Windows menu entry do
 
 Add `--constraint constraints.txt` for exactly the versions the project is validated with.
 
-**To look around first**, make the demonstration store: [examples/lettuceFusarium](examples/lettuceFusarium/README.md).
+**To look around first**, press *Add the demonstration trials* on the empty first page: two lettuce trials with invented numbers.
+[examples/lettuceFusarium](examples/lettuceFusarium/README.md) walks through them in ten minutes.
 
 ## The loop on the command line
 

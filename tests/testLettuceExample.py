@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from openfurrow.identity import Actor
+from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.service import createApp
 from openfurrow.workspace import Workspace
 
@@ -44,3 +44,24 @@ def testNextSeasonsTrialOpensReadyToRatePlantByPlant(location):
   [wilt] = told["assessments"]
   assert (wilt["code"], wilt["subsamples"], [score["value"] for score in wilt["scores"]]) == ("WILT75", 50, [0, 1, 2, 3, 4])
   assert len(told["plots"]) == 48 and set(told["plots"][0]["values"]) == {None}
+
+
+def testAnEmptyStoreOffersTheDemonstrationOnceToWhoeverMayManageIt(newStore):
+  workspace = Workspace.create(newStore("empty"), Actor.operator("test"))
+  client, origin = createApp(newStore("empty")).test_client(), {"Origin": "http://localhost"}
+  assert 'action="/demonstration"' in client.get("/").get_data(as_text=True)
+  added = client.post("/demonstration", headers=origin)
+  assert added.status_code == 302 and added.headers["Location"] == "/trials/LFW-2025"
+  assert [code for code, _ in workspace.listTrials()] == ["LFW-2025", "LFW-2026"] and workspace.placeOf("LFW-2026") == "demonstration/lettuce/wilt"
+  assert 'action="/demonstration"' not in client.get("/").get_data(as_text=True)
+  assert client.post("/demonstration", headers=origin).headers["Location"] == "/" and len(workspace.listTrials()) == 2
+  for code in ("LFW-2025", "LFW-2026"):
+    workspace.deleteTrial(code)
+  workspace.createAccount("vic", "Vic", None, "a long enough password")
+  workspace.assignRole(RoleAssignment(roleCode="viewer", scope="server", userName="vic"))
+  workspace.createAccount("ada", "Ada", None, "a long enough password")
+  workspace.assignRole(RoleAssignment(roleCode="administrator", scope="server", userName="ada"))
+  workspace.setSetting("server", "identity.signInMode", "accounts")
+  client.post("/signin", data={"userName": "vic", "password": "a long enough password"}, headers=origin)
+  assert 'action="/demonstration"' not in client.get("/").get_data(as_text=True) and client.post("/demonstration", headers=origin).status_code == 403
+  workspace.close()

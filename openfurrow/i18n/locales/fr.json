@@ -7249,6 +7249,14 @@
       "text": "Voir ce qui change",
       "status": "machineDraft"
     },
+    "web.demonstration.intro": {
+      "text": "Ou regardez d'abord : deux essais aux chiffres inventés, l'un terminé, l'autre prêt à noter. Supprimez-les quand vous en avez assez vu.",
+      "status": "machineDraft"
+    },
+    "web.demonstration.add": {
+      "text": "Ajouter les essais de démonstration",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

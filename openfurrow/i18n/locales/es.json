@@ -7249,6 +7249,14 @@
       "text": "Ver qué cambia",
       "status": "machineDraft"
     },
+    "web.demonstration.intro": {
+      "text": "O mire primero cómo es: dos ensayos con números inventados, uno terminado y otro listo para evaluar. Elimínelos cuando haya visto lo suficiente.",
+      "status": "machineDraft"
+    },
+    "web.demonstration.add": {
+      "text": "Añadir los ensayos de demostración",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "El almacén responde y es de la versión {version}.",
       "status": "machineDraft"

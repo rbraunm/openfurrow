@@ -7249,6 +7249,14 @@
       "text": "See what changes",
       "status": "source"
     },
+    "web.demonstration.intro": {
+      "text": "Or look around first: two trials with invented numbers, one finished and one ready to rate. Delete them when you have seen enough.",
+      "status": "source"
+    },
+    "web.demonstration.add": {
+      "text": "Add the demonstration trials",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

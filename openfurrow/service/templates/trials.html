@@ -9,6 +9,10 @@
 <div class="empty">
   <p>{{ t.text('web.trials.empty') }}</p>
   <a class="button" href="{{ url_for('web.trialForm', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.nav.addTrial') }}</a>
+  {% if mayDemonstrate %}
+  <p class="empty-other">{{ t.text('web.demonstration.intro') }}</p>
+  <form method="post" action="{{ url_for('web.demonstration', locale=locale if locale != 'en-US' else none) }}"><button class="button button-quiet" type="submit">{{ t.text('web.demonstration.add') }}</button></form>
+  {% endif %}
 </div>
 {% else %}
 <form class="trial-filter" method="get" action="{{ url_for('web.index') }}" role="search">
