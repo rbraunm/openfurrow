@@ -6909,6 +6909,14 @@
       "text": "تراجع عن الأخير",
       "status": "machineDraft"
     },
+    "web.collect.saveFile": {
+      "text": "حفظ القيم المنتظرة في ملف",
+      "status": "machineDraft"
+    },
+    "web.collect.saveFileHelp": {
+      "text": "عندما لا يمكن إرسالها: استورد الملف في صفحة التجربة.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "ملصقات القطع",
       "status": "machineDraft"
@@ -7275,6 +7283,114 @@
     },
     "web.demonstration.add": {
       "text": "أضف تجارب العرض",
+      "status": "machineDraft"
+    },
+    "web.phone.heading": {
+      "text": "التقييم على هاتفك",
+      "status": "machineDraft"
+    },
+    "web.phone.intro": {
+      "text": "يمكن لهاتف على الشبكة نفسها التي عليها هذا الحاسوب أن يفتح صفحة الحقل لهذه التجربة فقط. يقيّم القطع في الحقل، حتى خارج نطاق الشبكة، ويسلّم القيم عند عودته.",
+      "status": "machineDraft"
+    },
+    "web.phone.open": {
+      "text": "السماح للهواتف",
+      "status": "machineDraft"
+    },
+    "web.phone.extend": {
+      "text": "تحديد المدة من جديد",
+      "status": "machineDraft"
+    },
+    "web.phone.close": {
+      "text": "إغلاقه الآن",
+      "status": "machineDraft"
+    },
+    "web.phone.days": {
+      "text": "مدة الفتح بالأيام",
+      "status": "machineDraft"
+    },
+    "web.phone.sameNetwork": {
+      "text": "صِل الهاتف بشبكة Wi-Fi نفسها التي عليها هذا الحاسوب. وإن لم توجد شبكة، فشغّل نقطة الاتصال المحمولة في هذا الحاسوب وصِل الهاتف بها.",
+      "status": "machineDraft"
+    },
+    "web.phone.scan": {
+      "text": "امسح هذا الرمز بكاميرا الهاتف.",
+      "status": "machineDraft"
+    },
+    "web.phone.hotspotCode": {
+      "text": "لهاتف متصل بنقطة اتصال هذا الحاسوب:",
+      "status": "machineDraft"
+    },
+    "web.phone.leaveOpen": {
+      "text": "اترك الصفحة مفتوحة على الهاتف وأنت في الحقل. وعندما يعود الهاتف إلى الشبكة يرسل القيم من تلقاء نفسه.",
+      "status": "machineDraft"
+    },
+    "web.phone.otherWays": {
+      "text": "لا يفتح الرمز؟ هذا الحاسوب على أكثر من شبكة: جرّب هذه",
+      "status": "machineDraft"
+    },
+    "web.phone.noNetwork": {
+      "text": "هذا الحاسوب ليس على أي شبكة الآن. صِله بشبكة Wi-Fi أو شغّل نقطة اتصاله المحمولة، ثم انظر مرة أخرى.",
+      "status": "machineDraft"
+    },
+    "web.phone.seen": {
+      "text": "آخر مرة كان هاتف هنا:",
+      "status": "machineDraft"
+    },
+    "web.phone.notSeen": {
+      "text": "لم يأتِ أي هاتف بعد.",
+      "status": "machineDraft"
+    },
+    "web.phone.lookAgain": {
+      "text": "انظر مرة أخرى",
+      "status": "machineDraft"
+    },
+    "web.phone.ends": {
+      "text": "يُسمح للهواتف حتى",
+      "status": "machineDraft"
+    },
+    "web.phone.keepsRunning": {
+      "text": "وحتى ذلك الحين يواصل OpenFurrow العمل بعد إغلاق صفحاته. وإذا أُطفئ الحاسوب فافتح OpenFurrow من جديد: يبقى الرمز نفسه صالحًا.",
+      "status": "machineDraft"
+    },
+    "web.phone.trouble": {
+      "text": "إذا لم يفتح الهاتف الصفحة",
+      "status": "machineDraft"
+    },
+    "web.phone.firewall": {
+      "text": "في المرة الأولى يسأل Windows هل يمكن الوصول إلى OpenFurrow (Python) من الشبكة. اسمح بذلك للشبكات الخاصة والعامة. وإذا طلب Windows مسؤولًا فاطلب ذلك مرة واحدة من مكتب تقنية المعلومات.",
+      "status": "machineDraft"
+    },
+    "web.phone.apart": {
+      "text": "تمنع شبكات كثيرة في الجامعات وشبكات الضيوف الأجهزة من رؤية بعضها. ونقطة الاتصال المحمولة في هذا الحاسوب تتجنب ذلك.",
+      "status": "machineDraft"
+    },
+    "web.phone.asleep": {
+      "text": "يجب أن يكون الحاسوب مستيقظًا عندما يعود الهاتف بقيمه.",
+      "status": "machineDraft"
+    },
+    "web.phone.whoSees": {
+      "text": "كل من لديه الرمز يستطيع إدخال قيم لهذه التجربة حتى انتهاء الرابط. والاتصال خاص بقدر خصوصية شبكة Wi-Fi التي يمر عبرها: استخدم شبكة تثق بها.",
+      "status": "machineDraft"
+    },
+    "web.phone.problem": {
+      "text": "لا يمكن للهواتف الدخول: {reason}",
+      "status": "machineDraft"
+    },
+    "web.phone.ended": {
+      "text": "هذا الرابط غير مفتوح",
+      "status": "machineDraft"
+    },
+    "web.phone.scanAgain": {
+      "text": "على الحاسوب، افتح التجربة واضغط \"التقييم على هاتفك\" وامسح الرمز هناك. القيم المحفوظة على هذا الهاتف لا تضيع.",
+      "status": "machineDraft"
+    },
+    "web.phone.linkEnded": {
+      "text": "لم يعد الحاسوب يقبل القيم عبر هذا الرابط. تبقى على هذا الهاتف: على الحاسوب، افتح التجربة واضغط \"التقييم على هاتفك\" وامسح الرمز من جديد.",
+      "status": "machineDraft"
+    },
+    "web.phone.stayOpen": {
+      "text": "تُحفظ القيم على هذا الهاتف وتنتقل إلى الحاسوب عندما يكون في المتناول. وخارج النطاق اترك هذه الصفحة مفتوحة ولا تُعِد تحميلها.",
       "status": "machineDraft"
     },
     "health.store.ok": {

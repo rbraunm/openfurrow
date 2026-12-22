@@ -6909,6 +6909,14 @@
       "text": "Deshacer el último",
       "status": "machineDraft"
     },
+    "web.collect.saveFile": {
+      "text": "Guardar los valores pendientes en un archivo",
+      "status": "machineDraft"
+    },
+    "web.collect.saveFileHelp": {
+      "text": "Por si no se pueden enviar: importe el archivo en la página del ensayo.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Etiquetas de parcela",
       "status": "machineDraft"
@@ -7275,6 +7283,114 @@
     },
     "web.demonstration.add": {
       "text": "Añadir los ensayos de demostración",
+      "status": "machineDraft"
+    },
+    "web.phone.heading": {
+      "text": "Evaluar con su teléfono",
+      "status": "machineDraft"
+    },
+    "web.phone.intro": {
+      "text": "Un teléfono en la misma red que esta computadora puede abrir la página de campo de este ensayo, y nada más. Evalúa las parcelas en el campo, también fuera de alcance, y entrega los valores cuando vuelve.",
+      "status": "machineDraft"
+    },
+    "web.phone.open": {
+      "text": "Dejar entrar a los teléfonos",
+      "status": "machineDraft"
+    },
+    "web.phone.extend": {
+      "text": "Volver a fijar la duración",
+      "status": "machineDraft"
+    },
+    "web.phone.close": {
+      "text": "Cerrarlo ahora",
+      "status": "machineDraft"
+    },
+    "web.phone.days": {
+      "text": "Abierto durante cuántos días",
+      "status": "machineDraft"
+    },
+    "web.phone.sameNetwork": {
+      "text": "Conecte el teléfono a la misma red Wi-Fi que esta computadora. Si no hay Wi-Fi, active la zona con cobertura inalámbrica móvil de esta computadora y conecte el teléfono a ella.",
+      "status": "machineDraft"
+    },
+    "web.phone.scan": {
+      "text": "Escanee este código con la cámara del teléfono.",
+      "status": "machineDraft"
+    },
+    "web.phone.hotspotCode": {
+      "text": "Para un teléfono conectado a la zona inalámbrica de esta computadora:",
+      "status": "machineDraft"
+    },
+    "web.phone.leaveOpen": {
+      "text": "Deje la página abierta en el teléfono mientras está en el campo. Cuando el teléfono vuelve a la red, envía los valores por sí solo.",
+      "status": "machineDraft"
+    },
+    "web.phone.otherWays": {
+      "text": "¿El código no se abre? Esta computadora está en más de una red: pruebe estos",
+      "status": "machineDraft"
+    },
+    "web.phone.noNetwork": {
+      "text": "Esta computadora no está ahora en ninguna red. Conéctela a una red Wi-Fi o active su zona inalámbrica móvil y vuelva a mirar.",
+      "status": "machineDraft"
+    },
+    "web.phone.seen": {
+      "text": "Último teléfono visto aquí:",
+      "status": "machineDraft"
+    },
+    "web.phone.notSeen": {
+      "text": "Todavía no ha venido ningún teléfono.",
+      "status": "machineDraft"
+    },
+    "web.phone.lookAgain": {
+      "text": "Mirar de nuevo",
+      "status": "machineDraft"
+    },
+    "web.phone.ends": {
+      "text": "Los teléfonos pueden entrar hasta",
+      "status": "machineDraft"
+    },
+    "web.phone.keepsRunning": {
+      "text": "Hasta entonces, OpenFurrow sigue funcionando después de cerrar sus páginas. Si la computadora se apagó, abra OpenFurrow de nuevo: el mismo código sigue valiendo.",
+      "status": "machineDraft"
+    },
+    "web.phone.trouble": {
+      "text": "Si el teléfono no abre la página",
+      "status": "machineDraft"
+    },
+    "web.phone.firewall": {
+      "text": "La primera vez, Windows pregunta si se puede acceder a OpenFurrow (Python) desde la red. Permítalo en redes privadas y públicas. Si Windows pide un administrador, pídalo una vez a su oficina de informática.",
+      "status": "machineDraft"
+    },
+    "web.phone.apart": {
+      "text": "Muchas redes de campus y de invitados impiden que los dispositivos se vean entre sí. La zona inalámbrica móvil de esta computadora evita ese problema.",
+      "status": "machineDraft"
+    },
+    "web.phone.asleep": {
+      "text": "La computadora tiene que estar encendida y activa cuando el teléfono vuelve con sus valores.",
+      "status": "machineDraft"
+    },
+    "web.phone.whoSees": {
+      "text": "Quien tenga el código puede introducir valores en este ensayo hasta que termine el enlace. La conexión es tan privada como la red Wi-Fi que utiliza: use una red de confianza.",
+      "status": "machineDraft"
+    },
+    "web.phone.problem": {
+      "text": "Los teléfonos no pueden entrar: {reason}",
+      "status": "machineDraft"
+    },
+    "web.phone.ended": {
+      "text": "Este enlace no está abierto",
+      "status": "machineDraft"
+    },
+    "web.phone.scanAgain": {
+      "text": "En la computadora, abra el ensayo, pulse \"Evaluar con su teléfono\" y escanee allí el código. Los valores guardados en este teléfono no se pierden.",
+      "status": "machineDraft"
+    },
+    "web.phone.linkEnded": {
+      "text": "La computadora ya no acepta valores por este enlace. Siguen en este teléfono: en la computadora, abra el ensayo, pulse \"Evaluar con su teléfono\" y vuelva a escanear el código.",
+      "status": "machineDraft"
+    },
+    "web.phone.stayOpen": {
+      "text": "Los valores se guardan en este teléfono y pasan a la computadora cuando está al alcance. Fuera de alcance, deje esta página abierta y no la recargue.",
       "status": "machineDraft"
     },
     "health.store.ok": {

@@ -6909,6 +6909,14 @@
       "text": "Annuler le dernier",
       "status": "machineDraft"
     },
+    "web.collect.saveFile": {
+      "text": "Enregistrer les valeurs en attente dans un fichier",
+      "status": "machineDraft"
+    },
+    "web.collect.saveFileHelp": {
+      "text": "Si elles ne peuvent pas être envoyées : importez le fichier sur la page de l'essai.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Étiquettes de parcelle",
       "status": "machineDraft"
@@ -7275,6 +7283,114 @@
     },
     "web.demonstration.add": {
       "text": "Ajouter les essais de démonstration",
+      "status": "machineDraft"
+    },
+    "web.phone.heading": {
+      "text": "Noter avec votre téléphone",
+      "status": "machineDraft"
+    },
+    "web.phone.intro": {
+      "text": "Un téléphone sur le même réseau que cet ordinateur peut ouvrir la page de terrain de cet essai, et rien d'autre. Il note les parcelles au champ, même hors de portée, et remet les valeurs à son retour.",
+      "status": "machineDraft"
+    },
+    "web.phone.open": {
+      "text": "Laisser entrer les téléphones",
+      "status": "machineDraft"
+    },
+    "web.phone.extend": {
+      "text": "Fixer à nouveau la durée",
+      "status": "machineDraft"
+    },
+    "web.phone.close": {
+      "text": "Fermer maintenant",
+      "status": "machineDraft"
+    },
+    "web.phone.days": {
+      "text": "Ouvert pendant combien de jours",
+      "status": "machineDraft"
+    },
+    "web.phone.sameNetwork": {
+      "text": "Connectez le téléphone au même Wi-Fi que cet ordinateur. Sans Wi-Fi, activez le point d'accès mobile de cet ordinateur et connectez-y le téléphone.",
+      "status": "machineDraft"
+    },
+    "web.phone.scan": {
+      "text": "Scannez ce code avec l'appareil photo du téléphone.",
+      "status": "machineDraft"
+    },
+    "web.phone.hotspotCode": {
+      "text": "Pour un téléphone connecté au point d'accès de cet ordinateur :",
+      "status": "machineDraft"
+    },
+    "web.phone.leaveOpen": {
+      "text": "Laissez la page ouverte sur le téléphone pendant que vous êtes au champ. De retour sur le réseau, le téléphone envoie les valeurs de lui-même.",
+      "status": "machineDraft"
+    },
+    "web.phone.otherWays": {
+      "text": "Le code ne s'ouvre pas ? Cet ordinateur est sur plusieurs réseaux : essayez ceux-ci",
+      "status": "machineDraft"
+    },
+    "web.phone.noNetwork": {
+      "text": "Cet ordinateur n'est sur aucun réseau pour le moment. Connectez-le à un Wi-Fi ou activez son point d'accès mobile, puis regardez à nouveau.",
+      "status": "machineDraft"
+    },
+    "web.phone.seen": {
+      "text": "Dernier passage d'un téléphone :",
+      "status": "machineDraft"
+    },
+    "web.phone.notSeen": {
+      "text": "Aucun téléphone n'est encore venu.",
+      "status": "machineDraft"
+    },
+    "web.phone.lookAgain": {
+      "text": "Regarder à nouveau",
+      "status": "machineDraft"
+    },
+    "web.phone.ends": {
+      "text": "Les téléphones peuvent entrer jusqu'au",
+      "status": "machineDraft"
+    },
+    "web.phone.keepsRunning": {
+      "text": "Jusque-là, OpenFurrow continue de fonctionner après la fermeture de ses pages. Si l'ordinateur a été éteint, rouvrez OpenFurrow : le même code reste valable.",
+      "status": "machineDraft"
+    },
+    "web.phone.trouble": {
+      "text": "Si le téléphone n'ouvre pas la page",
+      "status": "machineDraft"
+    },
+    "web.phone.firewall": {
+      "text": "La première fois, Windows demande si OpenFurrow (Python) peut être joint depuis le réseau. Autorisez-le pour les réseaux privés et publics. Si Windows demande un administrateur, adressez-vous une fois à votre service informatique.",
+      "status": "machineDraft"
+    },
+    "web.phone.apart": {
+      "text": "Beaucoup de réseaux de campus et d'invités empêchent les appareils de se voir. Le point d'accès mobile de cet ordinateur évite ce problème.",
+      "status": "machineDraft"
+    },
+    "web.phone.asleep": {
+      "text": "L'ordinateur doit être éveillé quand le téléphone revient avec ses valeurs.",
+      "status": "machineDraft"
+    },
+    "web.phone.whoSees": {
+      "text": "Quiconque a le code peut saisir des valeurs pour cet essai jusqu'à la fin du lien. La connexion est aussi privée que le Wi-Fi qu'elle emprunte : utilisez un réseau de confiance.",
+      "status": "machineDraft"
+    },
+    "web.phone.problem": {
+      "text": "Les téléphones ne peuvent pas entrer : {reason}",
+      "status": "machineDraft"
+    },
+    "web.phone.ended": {
+      "text": "Ce lien n'est pas ouvert",
+      "status": "machineDraft"
+    },
+    "web.phone.scanAgain": {
+      "text": "Sur l'ordinateur, ouvrez l'essai, appuyez sur « Noter avec votre téléphone » et scannez-y le code. Les valeurs gardées sur ce téléphone ne sont pas perdues.",
+      "status": "machineDraft"
+    },
+    "web.phone.linkEnded": {
+      "text": "L'ordinateur n'accepte plus de valeurs par ce lien. Elles restent sur ce téléphone : sur l'ordinateur, ouvrez l'essai, appuyez sur « Noter avec votre téléphone » et scannez à nouveau le code.",
+      "status": "machineDraft"
+    },
+    "web.phone.stayOpen": {
+      "text": "Les valeurs sont gardées sur ce téléphone et passent à l'ordinateur dès qu'il est à portée. Hors de portée, laissez cette page ouverte et ne la rechargez pas.",
       "status": "machineDraft"
     },
     "health.store.ok": {

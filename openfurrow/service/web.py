@@ -38,6 +38,7 @@ from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
 from openfurrow.service.openapi import openAPIOf, prefix
+from openfurrow.service.phonePages import registerPhonePages
 from openfurrow.service.qualityPages import registerQualityPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.registryPages import registerRegistryPages
@@ -500,6 +501,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerInvitationPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _withSession)
   registerCollectPages(blueprint, workspace, _translator, _localeContext)
+  registerPhonePages(blueprint, workspace, _translator, _localeContext, _localized)
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)

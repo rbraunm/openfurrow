@@ -6909,6 +6909,14 @@
       "text": "Undo the last one",
       "status": "source"
     },
+    "web.collect.saveFile": {
+      "text": "Save the waiting values as a file",
+      "status": "source"
+    },
+    "web.collect.saveFileHelp": {
+      "text": "For when they cannot be sent: import the file on the trial's page.",
+      "status": "source"
+    },
     "web.labels.heading": {
       "text": "Plot labels",
       "status": "source"
@@ -7275,6 +7283,114 @@
     },
     "web.demonstration.add": {
       "text": "Add the demonstration trials",
+      "status": "source"
+    },
+    "web.phone.heading": {
+      "text": "Rate on your phone",
+      "status": "source"
+    },
+    "web.phone.intro": {
+      "text": "A phone on the same network as this computer can open this trial's field page, and nothing else. It rates the plots out in the field, also out of reach, and hands the values over when it is back.",
+      "status": "source"
+    },
+    "web.phone.open": {
+      "text": "Let phones in",
+      "status": "source"
+    },
+    "web.phone.extend": {
+      "text": "Set anew how long",
+      "status": "source"
+    },
+    "web.phone.close": {
+      "text": "Close it now",
+      "status": "source"
+    },
+    "web.phone.days": {
+      "text": "Open for how many days",
+      "status": "source"
+    },
+    "web.phone.sameNetwork": {
+      "text": "Put the phone on the same Wi-Fi as this computer. Without Wi-Fi, switch on this computer's mobile hotspot and join it with the phone.",
+      "status": "source"
+    },
+    "web.phone.scan": {
+      "text": "Scan this code with the phone's camera.",
+      "status": "source"
+    },
+    "web.phone.hotspotCode": {
+      "text": "For a phone on this computer's own hotspot:",
+      "status": "source"
+    },
+    "web.phone.leaveOpen": {
+      "text": "Leave the page open on the phone while you are in the field. When the phone is back on the network, it sends the values by itself.",
+      "status": "source"
+    },
+    "web.phone.otherWays": {
+      "text": "The code does not open? This computer is on more than one network: try these",
+      "status": "source"
+    },
+    "web.phone.noNetwork": {
+      "text": "This computer is on no network now. Join a Wi-Fi or switch on its mobile hotspot, then look again.",
+      "status": "source"
+    },
+    "web.phone.seen": {
+      "text": "A phone was last here:",
+      "status": "source"
+    },
+    "web.phone.notSeen": {
+      "text": "No phone has come yet.",
+      "status": "source"
+    },
+    "web.phone.lookAgain": {
+      "text": "Look again",
+      "status": "source"
+    },
+    "web.phone.ends": {
+      "text": "Phones are let in until",
+      "status": "source"
+    },
+    "web.phone.keepsRunning": {
+      "text": "Until then OpenFurrow goes on running after you close its pages. After the computer was switched off, open OpenFurrow again: the same code goes on working.",
+      "status": "source"
+    },
+    "web.phone.trouble": {
+      "text": "If the phone does not open the page",
+      "status": "source"
+    },
+    "web.phone.firewall": {
+      "text": "The first time, Windows asks whether OpenFurrow (Python) may be reached from the network. Allow it for private and public networks. If Windows wants an administrator, ask your IT office once.",
+      "status": "source"
+    },
+    "web.phone.apart": {
+      "text": "Many campus and guest networks keep devices from seeing each other. This computer's mobile hotspot avoids that.",
+      "status": "source"
+    },
+    "web.phone.asleep": {
+      "text": "The computer has to be awake when the phone comes back with its values.",
+      "status": "source"
+    },
+    "web.phone.whoSees": {
+      "text": "Whoever has the code can enter values for this trial until the link ends. The connection is as private as the Wi-Fi it runs over: use a network you trust.",
+      "status": "source"
+    },
+    "web.phone.problem": {
+      "text": "Phones cannot come in: {reason}",
+      "status": "source"
+    },
+    "web.phone.ended": {
+      "text": "This link is not open",
+      "status": "source"
+    },
+    "web.phone.scanAgain": {
+      "text": "On the computer, open the trial, press \"Rate on your phone\" and scan the code there. Values kept on this phone are not lost.",
+      "status": "source"
+    },
+    "web.phone.linkEnded": {
+      "text": "The computer takes no values over this link any more. They stay on this phone: on the computer, open the trial, press \"Rate on your phone\" and scan the code again.",
+      "status": "source"
+    },
+    "web.phone.stayOpen": {
+      "text": "Values are kept on this phone and go to the computer when it is in reach. Out of reach, leave this page open and do not reload it.",
       "status": "source"
     },
     "health.store.ok": {

@@ -19,7 +19,7 @@ import pytest
 from analysisDocuments import codes, documentOf
 from openfurrow.config import defaultConfig
 from openfurrow.identity import Actor
-from openfurrow.service import createApp
+from openfurrow.service import createApp, phones
 from openfurrow.service.runner import makeServer
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
@@ -40,9 +40,9 @@ def fieldTrial(trialCode, treatments, replications):
 class Line:
   """The connection between the browser and the server, which can be cut or go silent."""
 
-  def __init__(self, port):
+  def __init__(self, port, address="127.0.0.1"):
     self.server, self.state, self._pairs = port, "good", []
-    self._listener = socket.create_server(("127.0.0.1", 0))
+    self._listener = socket.create_server((address, 0))
     self.port = self._listener.getsockname()[1]
     threading.Thread(target=self._accept, daemon=True).start()
 
@@ -102,7 +102,9 @@ def site(tmp_path):
 def browser(browserName):
   playwright = pytest.importorskip("playwright.sync_api")
   with playwright.sync_playwright() as started:
-    browser = getattr(started, browserName).launch()
+    # A name of the network for this computer, which a browser does not trust as it trusts localhost.
+    options = {"chromium": {"args": ["--host-resolver-rules=MAP phone.test 127.0.0.1"]}, "firefox": {"firefox_user_prefs": {"network.dns.localDomains": "phone.test"}}}
+    browser = getattr(started, browserName).launch(**options.get(browserName, {}))
     yield browser
     browser.close()
 
@@ -173,6 +175,73 @@ def testARatingSurvivesALostConnectionAndAClosedPage(site, phone):
   part(again, "keepOwn").click()
   waitUntil(again, "status", "Everything is saved")
   assert held(site) == {101: 12.5, first: 20.0, second: 21.0}
+
+
+@pytest.fixture
+def ownPhone(browser, phone, tmp_path):
+  """A phone that keeps pages from one opening to the next, which WebKit does only for a browser with a profile of its own."""
+  if browser.browser_type.name != "webkit":
+    yield phone
+    return
+  context = browser.browser_type.launch_persistent_context(str(tmp_path / "profile"), viewport={"width": 360, "height": 640}, is_mobile=True, has_touch=True, locale="en-US")
+  context.set_default_timeout(20000)
+  yield context.new_page()
+  context.close()
+
+
+def testAPhoneLetInByTheComputersCodeWorksOutOfReachWithoutHTTPS(tmp_path, browser, ownPhone, monkeypatch):
+  phone = ownPhone
+  name, near = ("phone.test", "127.0.0.1") if browser.browser_type.name != "webkit" else (phones.networkAddresses()[0],) * 2
+  monkeypatch.setattr(phones, "listenAddress", "127.0.0.1")
+  path = str(tmp_path / "field.db")
+  workspace = Workspace.create(path, Actor.operator("test"))
+  workspace.addDocument(fieldTrial("FIELD-1", codes, 3), standardStudy(workspace))
+  application = createApp(path)
+  application.config["openfurrowDesktop"] = True
+  letIn = phones.Phones(tmp_path, application)
+  link = letIn.open("FIELD-1", 1)
+  line = Line(letIn.port, near)
+  given = lambda: {one.plotNumber: one.value for one in workspace.loadObservations("FIELD-1")}
+  phone.goto(f"http://{name}:{line.port}/phone/{link.token}")
+  assert not phone.evaluate("isSecureContext") and re.fullmatch(rf"http://{re.escape(name)}:\d+/trials/FIELD-1/collect\?opened=\w+", phone.url)
+  phone.locator("#collect summary", has_text="Who rates, and what is shown").click()
+  phone.locator("[name=assessment][value=VIG]").uncheck()
+  phone.get_by_role("button", name="Show").click()
+  waitUntil(phone, "plot", 101)
+  assert part(phone, "noWorker").is_visible() and not part(phone, "toFile").is_visible() and phone.locator("a[href^='/trials/']").count() == 0
+  give(phone, "12.5")
+  waitUntil(phone, "status", "Everything is saved")
+  assert given() == {101: 12.5}
+
+  line.to("cut")
+  give(phone, "20")
+  waitUntil(phone, "status", "No connection; kept on this phone: 1")
+  address, context = phone.url, phone.context
+  phone.close()
+  again = context.new_page()
+  again.goto(address)
+  waitUntil(again, "status", "kept on this phone: 1")
+  give(again, "21")
+  waitUntil(again, "status", "kept on this phone: 2")
+  again.locator("#collect summary", has_text="Who rates, and what is shown").click()
+  with again.expect_download() as saved:
+    part(again, "saveFile").click()
+  table = saved.value.path().read_text(encoding="utf-8").splitlines()
+  assert re.fullmatch(r"FIELD-1-\d{8}T\d{4}\.csv", saved.value.suggested_filename) and table[0] == "plotNumber,assessmentCode,subsample,value,observedAt,observedBy"
+  assert [line.split(",")[:4] for line in table[1:]] == [["102", "SEV", "", "20"], ["103", "SEV", "", "21"]]
+
+  line.to("good")
+  again.evaluate("dispatchEvent(new Event('online'))")
+  waitUntil(again, "status", "Everything is saved")
+  assert given() == {101: 12.5, 102: 20, 103: 21}
+  letIn.close("FIELD-1")
+  letIn.open("FIELD-1", 1)
+  give(again, "22")
+  again.wait_for_function("() => !document.querySelector('[data-part=\"signIn\"]').hidden")
+  assert "scan the code again" in part(again, "signIn").text_content() and len(given()) == 3
+  letIn.stop()
+  line.close()
+  workspace.close()
 
 
 def testAValueOutsideItsLimitsIsAskedAboutAndTwoRatingsAreGivenAtOneStop(site, phone):

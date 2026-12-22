@@ -105,6 +105,7 @@ const isUndecided = (key) => conflicts.has(key) || refusals.has(key);
 
 function showStatus() {
   const count = waiting.size, undecided = conflicts.size + refusals.size;
+  part("toFile").hidden = count === 0;
   const state = count === 0 ? "saved" : undecided ? "undecided" : offline ? "offline" : "sending";
   const box = part("status");
   box.textContent = said({ saved: "allSaved", undecided: "undecided", offline: "waitingOffline", sending: "waiting" }[state], { count: undecided || count });
@@ -456,6 +457,18 @@ async function send() {
   }
 }
 
+function saveFile() {
+  const quoted = (cell) => { const text = cell === null ? "" : String(cell); return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text; };
+  const rows = [...waiting.values()].filter((entry) => entry.trialCode === trial.trialCode)
+    .map((entry) => [entry.plot, entry.assessment, entry.subsample, entry.value, entry.observedAt, entry.observedBy]);
+  const lines = [["plotNumber", "assessmentCode", "subsample", "value", "observedAt", "observedBy"], ...rows].map((cells) => `${cells.map(quoted).join(",")}\r\n`);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob(lines, { type: "text/csv" }));
+  link.download = `${trial.trialCode}-${new Date().toISOString().slice(0, 16).replace(/[-:]/g, "")}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
 async function sendPhotos() {
   for (const photo of await stored("photos", "readonly", (store) => store.getAll())) {
     if (photo.address !== addresses.photo) continue;
@@ -549,6 +562,7 @@ async function start() {
   part("keepOwn").addEventListener("click", () => settle(true));
   part("sendReason").addEventListener("click", () => settle(true));
   part("keepTheirs").addEventListener("click", () => settle(false));
+  part("saveFile").addEventListener("click", saveFile);
   part("photo").addEventListener("change", takePhoto);
   part("plots").addEventListener("toggle", showList);
   part("toMissing").addEventListener("click", () => show(trial.plots.findIndex((plot) => undone.has(plot.plot) && !plot.excluded)));
@@ -563,7 +577,11 @@ async function start() {
   if (newer) newer.then((act) => { act(); send(); });
   else send();
   if ("serviceWorker" in navigator) keepPage().then(() => { part("ready").hidden = false; }, () => { part("noWorker").hidden = false; });
-  else part("noWorker").hidden = false;
+  else {
+    part("noWorker").hidden = false;
+    // Pulling the page down would load it again, which fails out of reach.
+    document.documentElement.style.overscrollBehaviorY = "contain";
+  }
 }
 
 start().catch((failure) => {

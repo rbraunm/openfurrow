@@ -64,6 +64,7 @@ class WebServer(Server):
     self.ssl_adapter = certificate
     self._listener = listener
     self._stopped = threading.Event()
+    self._starting = threading.Lock()
 
   @property
   def port(self) -> int:
@@ -79,15 +80,20 @@ class WebServer(Server):
 
   def run(self) -> None:
     """Serve until `stop`, called from another thread, has answered what was under way."""
-    self.prepare()
+    with self._starting:
+      if self._stopped.is_set():
+        return
+      self.prepare()
     self.serve()
     self._stopped.wait()
 
   def stop(self) -> None:
-    try:
-      super().stop()
-    finally:
-      self._stopped.set()
+    with self._starting:
+      try:
+        super().stop()
+      finally:
+        self._listener.close()
+        self._stopped.set()
 
 
 def runService(application: Flask, config: OpenFurrowConfig | None = None) -> None:

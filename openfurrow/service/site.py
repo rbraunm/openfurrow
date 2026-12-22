@@ -14,6 +14,8 @@ from flask import Flask, Request, Response, request
 
 from openfurrow.config.profile import ServiceSettings, isLoopback
 
+phoneMark = "openfurrow.phone"
+
 contentPolicy = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; "
                  "base-uri 'none'; frame-ancestors 'none'")
 compressible = {"text/html", "text/css", "text/javascript", "text/csv", "text/plain", "application/json", "image/svg+xml"}
@@ -45,7 +47,7 @@ class Site:
     host = urlparse(f"//{request.host}").hostname or ""
     if self.address is not None and host == self.address.hostname:
       return True
-    if isLoopback(host):
+    if isLoopback(host) or request.environ.get(phoneMark):
       return True
     return self.address is None and (not openMode or self.settings.openToNetwork)
 

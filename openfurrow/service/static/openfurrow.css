@@ -266,6 +266,8 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
 }
 section > details > summary { cursor: pointer; margin-block: 2.2rem 0.6rem; padding-block: 0.3rem; }
 section > details > summary h2 { display: inline; }
+.phone-code svg { width: 13rem; height: 13rem; }
+.phone-steps > li { margin-block: 0.8rem; }
 .notice details { margin-block-start: 0.5rem; }
 .notice summary { cursor: pointer; color: var(--accent-ink); }
 

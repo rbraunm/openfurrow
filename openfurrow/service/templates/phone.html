@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.phone.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% set here = url_for('web.phone', trialCode=package.trial.trialCode, locale=localeArgument) %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.phone.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.phone.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ t.text('web.phone.problem', reason=problem) }}</div>{% endif %}
+{% if link %}
+{% if ways %}
+<ol class="phone-steps">
+  <li>{{ t.text('web.phone.sameNetwork') }}</li>
+  <li>{{ t.text('web.phone.scan') }}
+    <div class="phone-code">{{ ways[0].code | safe }}</div>
+    <p class="help">{% if ways[0].hotspot %}{{ t.text('web.phone.hotspotCode') }} {% endif %}<span class="code" dir="ltr">{{ ways[0].address }}</span></p>
+  </li>
+  <li>{{ t.text('web.phone.leaveOpen') }}</li>
+</ol>
+{% if ways | length > 1 %}
+<details>
+  <summary>{{ t.text('web.phone.otherWays') }}</summary>
+  {% for way in ways[1:] %}<div class="phone-code">{{ way.code | safe }}</div><p class="help code" dir="ltr">{{ way.address }}</p>{% endfor %}
+</details>
+{% endif %}
+{% elif not problem %}
+<div class="warning" role="note">{{ t.text('web.phone.noNetwork') }}</div>
+{% endif %}
+<p role="status">{% if seenAt %}{{ t.text('web.phone.seen') }} <span dir="ltr">{{ seenAt }}</span>{% else %}{{ t.text('web.phone.notSeen') }}{% endif %} <a href="{{ here }}">{{ t.text('web.phone.lookAgain') }}</a></p>
+<p>{{ t.text('web.phone.ends') }} <span dir="ltr">{{ endsAt }}</span>. {{ t.text('web.phone.keepsRunning') }}</p>
+{% endif %}
+<form class="import-form" method="post" action="{{ here }}">
+  <div class="field-row"><label class="field-label" for="days">{{ t.text('web.phone.days') }}</label>
+    <select id="days" name="days">{% for days in linkDays %}<option value="{{ days }}"{% if days == 7 %} selected{% endif %}>{{ t.integer(days) }}</option>{% endfor %}</select></div>
+  <div class="form-actions">
+    <button class="button{% if link %} button-quiet{% endif %}" type="submit">{{ t.text('web.phone.extend' if link else 'web.phone.open') }}</button>
+    {% if link %}<button class="button button-quiet" type="submit" name="close" value="yes">{{ t.text('web.phone.close') }}</button>{% endif %}
+  </div>
+</form>
+<section aria-labelledby="trouble">
+  <details{% if link and not seenAt %} open{% endif %}>
+  <summary><h2 id="trouble">{{ t.text('web.phone.trouble') }}</h2></summary>
+  <ul>
+    <li>{{ t.text('web.phone.firewall') }}</li>
+    <li>{{ t.text('web.phone.apart') }}</li>
+    <li>{{ t.text('web.phone.asleep') }}</li>
+  </ul>
+  </details>
+</section>
+<p class="help">{{ t.text('web.phone.whoSees') }}</p>
+{% endblock %}

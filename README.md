@@ -23,6 +23,15 @@ English is reviewed; Spanish, French and Arabic (right to left) are marked machi
 Python, and adds OpenFurrow to the Start menu. Your trials are in the folder `OpenFurrow` of your documents, with a copy of each of
 the last days you used it. (There is no release yet: `python scripts/windowsInstaller.py` builds the file.)
 
+To rate on your phone, press *Rate on your phone* on the trial's page and scan the code. The phone then reaches that trial's field
+page and nothing else, over the Wi-Fi both are on or the computer's own mobile hotspot, until the day the link ends (port 8440 to
+8449, plain HTTP, a secret in the link). It goes on out of reach and hands the values over when it is back. Windows asks once whether
+OpenFurrow's Python may be reached from the network; an administrator can allow it beforehand:
+
+```powershell
+New-NetFirewallRule -DisplayName "OpenFurrow field page" -Direction Inbound -Protocol TCP -LocalPort 8440-8449 -Program "$env:LOCALAPPDATA\Programs\OpenFurrow\python\pythonw.exe" -Action Allow
+```
+
 For what an IT, security or purchasing office asks, see [INSTITUTIONS.md](INSTITUTIONS.md).
 
 **For a group, in containers:** see [deploy/container](deploy/container/README.md).

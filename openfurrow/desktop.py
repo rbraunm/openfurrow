@@ -109,11 +109,11 @@ def makeReady(store: Path) -> None:
 
 
 class Watch(threading.Thread):
-  """Stops the server when no page has asked for anything for a while, or when it is asked to."""
+  """Stops the server when no page has asked for anything for a while and no phone may come, or when it is asked to."""
 
-  def __init__(self, server, running: Running, idle: float, pause: float = 1.0) -> None:
+  def __init__(self, server, running: Running, phones, idle: float, pause: float = 1.0) -> None:
     super().__init__(daemon=True)
-    self.server, self.running, self.idle, self.pause = server, running, idle, pause
+    self.server, self.running, self.phones, self.idle, self.pause = server, running, phones, idle, pause
     self.lastAsked = time.monotonic()
 
   def asked(self) -> None:
@@ -124,8 +124,8 @@ class Watch(threading.Thread):
     while True:
       time.sleep(self.pause)
       now = time.monotonic()
-      if now - before > 60 + self.pause:
-        # The computer slept; its pages have had no time to ask.
+      if self.phones.tidy() or now - before > 60 + self.pause:
+        # After the computer slept, its pages have had no time to ask.
         self.asked()
       before = now
       if not self.running.path.exists():
@@ -184,12 +184,15 @@ def openDesktop(store: Path, folder: Path, showPage: bool = True, idle: float = 
       raise OSError("another OpenFurrow was starting and has stopped again; open it once more")
     makeReady(store)
     from openfurrow.service import createApp
+    from openfurrow.service.phones import Phones
     application = createApp(str(store))
     application.config["openfurrowDesktop"] = True
+    phones = application.extensions["openfurrowPhones"] = Phones(folder, application)
     server = _serverOn(application, port)
-    watch = Watch(server, running, idle)
+    watch = Watch(server, running, phones, idle)
     application.before_request(watch.asked)
     running.write(server.port, store)
+  phones.resume()
   watch.start()
   log.info("open on port %s", server.port)
   if showPage:
@@ -197,6 +200,7 @@ def openDesktop(store: Path, folder: Path, showPage: bool = True, idle: float = 
   try:
     server.run()
   finally:
+    phones.stop()
     running.remove()
     log.info("closed")
 

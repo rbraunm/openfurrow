@@ -20,9 +20,11 @@ from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.valueRecord import Circumstance, HeldValue
 from openfurrow.service.entryPages import limitsText
+from openfurrow.service.site import phoneMark
 from openfurrow.workspace import NotFoundError, ObservationImportError, ReasonNeeded, StoreError, ValueConflict, Workspace
 
 mostAtOnce = 200
+pageHours = 12
 mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
@@ -103,13 +105,18 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     package, chosen = ratedIn(trialCode)
     context = contextOf(translator)
     signedIn = workspace.account() if context["signedIn"] else None
+    onPhone = bool(request.environ.get(phoneMark))
     asked = {"assessment": [one.assessmentCode for one in chosen], "blind": request.args.get("blind")}
-    return Response(render_template(
-      "collect.html", package=package, chosen=[one.assessmentCode for one in chosen], ratings=[package.ratingFor(one.assessmentCode) for one in chosen],
+    response = Response(render_template(
+      "collect.html", onPhone=onPhone, package=package, chosen=[one.assessmentCode for one in chosen], ratings=[package.ratingFor(one.assessmentCode) for one in chosen],
       observer=signedIn.displayName if signedIn else "", words=json.dumps({word: translator.template(f"web.collect.{word}") for word in _words}),
       dataAddress=url_for("web.collectData", trialCode=trialCode, **asked, locale=request.args.get("locale")), valuesAddress=url_for("web.collectValues", trialCode=trialCode),
       photoAddress=url_for("web.collectPhoto", trialCode=trialCode),
       pageAddress=url_for("web.collect", trialCode=trialCode, **{**request.args.to_dict(flat=False), "plot": None}), **context))
+    if onPhone:
+      # Without HTTPS a browser runs no worker; the page then opens out of reach from what the browser itself keeps.
+      response.headers["Cache-Control"] = f"private, max-age={pageHours * 3600}"
+    return response
 
   @blueprint.get("/trials/<trialCode>/collect/data")
   def collectData(trialCode: str) -> Response:

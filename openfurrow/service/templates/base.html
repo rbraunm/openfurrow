@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="{{ asset('icon180.png') }}">
   {% block manifest %}<link rel="manifest" href="{{ url_for('web.manifest') }}">{% endblock %}
 </head>
-<body{% if config.get('openfurrowDesktop') %} data-desktop{% endif %}>
+<body{% if config.get('openfurrowDesktop') and not onPhone %} data-desktop{% endif %}>
   <a class="skip-link" href="#main">{{ t.text('web.nav.skip') }}</a>
   {% block masthead %}
   <header class="masthead">
