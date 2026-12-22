@@ -8,13 +8,13 @@ import math
 import numpy
 from pydantic import BaseModel, ConfigDict, Field
 
-from openfurrow.analysis.anova import additiveResiduals
+from openfurrow.analysis.anova import additiveResiduals, collectBlockTreatmentCells
 from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups
 from openfurrow.analysis.leastSquares import TreatmentFit
 from openfurrow.analysis.latinSquare import fitLatinSquare
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.rcbd import collectRCBDCells, fitRCBDCells
-from openfurrow.analysis.splitPlot import buildSplitPlotValues
+from openfurrow.analysis.splitPlot import fitStrata, splitPlotValues
 from openfurrow.analysis.distributions import fDistributionSurvival, inverseNormalCdf, normalCdf
 from openfurrow.analysis.transforms import preferredTransform
 from openfurrow.schema.assessment import MeasurementKind, Transform
@@ -323,23 +323,27 @@ def assessAssumptions(
   designType = package.design.designType
   nonAdditivity = None
   mainPlotNormality = None
-  if designType is DesignType.stripPlot:
-    values, _, _, matrix, _, _ = buildSplitPlotValues(assessmentCode, package, layout, observations, deviations)
+  if designType.hasStrata:
+    strips = designType is DesignType.stripPlot
+    cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations, deviations)
+    if cells.missing:
+      fit = fitStrata(assessmentCode, package, cells, missingPlots, designType).model
+      mainResiduals, residuals = rcbdResiduals(fit.meansOf(("block", package.design.mainPlotFactor))[1].reshape(len(cells.blocks), -1)), fit.residuals
+    else:
+      values = splitPlotValues(package, cells)[0]
+      mainResiduals, residuals = splitPlotResiduals(values)
+      if strips:
+        residuals = stripPlotResiduals(values)
     mainPlotNormality = shapiroWilkResiduals(
-      splitPlotResiduals(values)[0], significanceLevel, "diagnostic.stripNormality.name")
-    normality = shapiroWilkResiduals(stripPlotResiduals(values), significanceLevel, "diagnostic.interactionNormality.name")
-    equalVariance = brownForsythe(matrix, significanceLevel)
+      mainResiduals, significanceLevel, "diagnostic.stripNormality.name" if strips else "diagnostic.mainPlotNormality.name")
+    normality = shapiroWilkResiduals(
+      residuals, significanceLevel, "diagnostic.interactionNormality.name" if strips else "diagnostic.subPlotNormality.name")
+    equalVariance = brownForsytheGroups([column[~numpy.isnan(column)] for column in cells.values.T], significanceLevel)
   elif designType is DesignType.latinSquare:
     fit = fitLatinSquare(assessmentCode, package, layout, observations, missingPlots, deviations)
     normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
     equalVariance = brownForsytheGroups(
       [fit.values[fit.treatmentIndex == index] for index in range(len(fit.treatmentCodes))], significanceLevel)
-  elif designType is DesignType.splitPlot:
-    values, _, _, matrix, _, _ = buildSplitPlotValues(assessmentCode, package, layout, observations, deviations)
-    mainResiduals, subResiduals = splitPlotResiduals(values)
-    mainPlotNormality = shapiroWilkResiduals(mainResiduals, significanceLevel, "diagnostic.mainPlotNormality.name")
-    normality = shapiroWilkResiduals(subResiduals, significanceLevel, "diagnostic.subPlotNormality.name")
-    equalVariance = brownForsythe(matrix, significanceLevel)
   elif designType is DesignType.crd:
     groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
     if groups.missing:

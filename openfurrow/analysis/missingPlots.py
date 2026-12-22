@@ -9,11 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from openfurrow.schema.deviation import DeviationKind
 
-coveredDesigns = (
-  "missing plots are handled (setting analysis.missingPlots) in complete blocks and in a completely randomized "
-  "design; a split plot needs every plot"
-)
-
 
 class MissingPlotPolicy(str, Enum):
   """What an analysis does with a plot that has no value."""

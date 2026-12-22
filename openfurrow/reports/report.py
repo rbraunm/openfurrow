@@ -31,6 +31,7 @@ from openfurrow.analysis import (
   separateMeans,
 )
 from openfurrow.analysis.anova import AnovaResult, exclusionsFor, withoutExcluded
+from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, multipleRange, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
@@ -889,10 +890,11 @@ def _assessmentSection(
   lines += _excludedValueLines(assessment, package, layout, observations, exclusions, translator)
   lines += _subsampleLines(assessment, package, analysed, translator)
   if package.design.designType.hasStrata:
-    return lines + _splitPlotSubsections(
+    told, result = _splitPlotSubsections(
       assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
-      translator,
-    ), None
+      missingPlots, translator,
+    )
+    return lines + told, result
   try:
     result = analyzeTreatments(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
@@ -1124,14 +1126,14 @@ def _efficacySubsection(
 
 
 def _splitPlotSubsections(
-  assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
+  assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
   translator: Translator,
-) -> list[str]:
-  """The split-plot ANOVA, each factor's separated means, and the cell means."""
+) -> tuple[list[str], SplitPlotResult | None]:
+  """The split-plot ANOVA, each factor's separated means, and the cell means, with the result they are of."""
   try:
-    result = analyzeSplitPlot(assessmentCode, package, layout, observations, deviations)
+    result = analyzeSplitPlot(assessmentCode, package, layout, observations, deviations, missingPlots)
   except AnalysisError as error:
-    return [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""], None
   factors = {factor.factorCode: factor for factor in package.factors}
   mainName, subName = factors[result.mainPlotFactor].name, factors[result.subPlotFactor].name
   unit = f" ({rating.unit})" if rating.unit else ""
@@ -1150,10 +1152,13 @@ def _splitPlotSubsections(
   lines = [f"### {translator.text('report.heading.anova')}", ""]
   if result.transform is not Transform.none:
     lines += [translator.text("report.anova.transformedScale", scale=_scaleName(result.transform, result.transformOffset, translator)), ""]
+  lines += _missingPlotLines(result, translator)
+  if result.missingCells:
+    lines += [translator.text("report.splitPlot.typeIII"), ""]
   lines += _anovaTable(result.table, sourceNames, translator)
   lines += [
     "",
-    *_grandMeanLines(result, unit, translator),
+    *_grandMeanLines(result, unit, translator, adjusted=bool(result.missingCells)),
     _field(translator, "report.splitPlot.cvAlong" if strips else "report.splitPlot.cvMain",
            _variationText(result.mainPlotCoefficientOfVariation, translator)),
     _field(translator, "report.splitPlot.cvAcross" if strips else "report.splitPlot.cvSub",
@@ -1174,9 +1179,9 @@ def _splitPlotSubsections(
     result, factors[result.mainPlotFactor], factors[result.subPlotFactor], means,
     splitPlotInteractionComparisons(result, means, significanceLevel, meanComparison), alpha, translator)
   lines += _assumptionsSubsection(
-    assessmentCode, package, layout, observations, deviations, significanceLevel, translator,
+    assessmentCode, package, layout, observations, deviations, significanceLevel, translator, missingPlots,
   )
-  return lines
+  return lines, result
 
 
 def _factorMeans(
@@ -1191,10 +1196,9 @@ def _factorMeans(
     "report.means.column.mean" if result.transform is Transform.none else "report.means.column.meanOriginalScale", unit=unit)
   hsd = separation.methodKey != methodKeyFor(MeanComparison.protectedLSD) and separation.methodKey != methodKeyFor(MeanComparison.lsd)
   comparison = MeanComparison.tukeyHSD if hsd else MeanComparison.lsd
-  if separation.criticalDifference is None:
-    difference = _field(translator, _differenceKey(comparison, byPair=True), translator.text("report.twoFactor.differsByPair"), alpha=alpha)
-  else:
-    difference = _field(translator, _differenceKey(comparison), translator.number(separation.criticalDifference, decimals=3), alpha=alpha)
+  critical = separation.criticalDifference
+  difference = _field(translator, _differenceKey(comparison), translator.text("report.twoFactor.differsByPair") if critical is None
+                      else translator.number(critical, decimals=3), alpha=alpha)
   return [
     f"### {translator.text('report.splitPlot.heading.factorMeans', factor=factor.name)}",
     "",
@@ -1356,8 +1360,7 @@ def _anovaTable(
 
 
 def _assumptionsSubsection(
-  assessmentCode, package, layout, observations, deviations, significanceLevel, translator: Translator,
-  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
+  assessmentCode, package, layout, observations, deviations, significanceLevel, translator: Translator, missingPlots: MissingPlotPolicy,
 ) -> list[str]:
   assumptions = assessAssumptions(
     assessmentCode, package, layout, observations, significanceLevel, missingPlots, deviations,

@@ -1573,6 +1573,10 @@
       "text": "Coeficiente de variación, interacción (c)",
       "status": "machineDraft"
     },
+    "report.splitPlot.typeIII": {
+      "text": "Las sumas de cuadrados son de tipo III: cada línea está ajustada por todas las demás, así que no suman el total. Las líneas de las parcelas principales se prueban con el error de las parcelas principales, lo que es aproximado cuando faltan parcelas.",
+      "status": "machineDraft"
+    },
     "report.subsamples.mean": {
       "text": "El valor de cada parcela es la media de sus {count} submuestras, sobre las registradas.",
       "status": "machineDraft"

@@ -1573,6 +1573,10 @@
       "text": "Coefficient de variation, interaction (c)",
       "status": "machineDraft"
     },
+    "report.splitPlot.typeIII": {
+      "text": "Les sommes des carrés sont de type III : chaque ligne est ajustée pour toutes les autres, elles ne s'additionnent donc pas au total. Les lignes des grandes parcelles sont testées sur l'erreur des grandes parcelles, ce qui est approché quand des parcelles manquent.",
+      "status": "machineDraft"
+    },
     "report.subsamples.mean": {
       "text": "La valeur de chaque parcelle est la moyenne de ses {count} sous-échantillons, sur ceux relevés.",
       "status": "machineDraft"

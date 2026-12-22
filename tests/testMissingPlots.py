@@ -470,13 +470,11 @@ def testAMissingCheckPlotIsAMissingPlotWhenTheCheckIsAnalysed():
   assert [(cell.treatmentCode, cell.block) for cell in result.missingCells] == [("None", 3)]
 
 
-def testASplitPlotRefusesAMissingPlot():
+def testASplitPlotRefusesAMissingPlotByDefault():
   from testSplitPlot import gomezInputs
   package, layout, observations = gomezInputs()
-  with pytest.raises(AnalysisError) as raised:
+  with pytest.raises(AnalysisError, match=rf"while the setting analysis.missingPlots is 'refuse'. Missing: plot {observations[0].plotNumber} \(treatment"):
     analyzeSplitPlot("Y", package, layout, observations[1:])
-  assert "this analysis requires a complete table under every policy" in str(raised.value)
-  assert "a split plot needs every plot" in str(raised.value) and f"plot {observations[0].plotNumber} (treatment" in str(raised.value)
 
 
 def testAFactorialRefusesAMissingPlotUntilThePolicySaysHowToHandleIt():

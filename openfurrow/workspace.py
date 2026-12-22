@@ -1601,7 +1601,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     held = (assessmentCode, trial.package, trial.layout, trial.observations)
     designType = trial.package.design.designType
     if designType.hasStrata:
-      return _analyzeSplitPlot(*held, trial.deviations)
+      return _analyzeSplitPlot(*held, trial.deviations, trial.settings.missingPlots)
     return _analyzeTreatments(*held, trial.settings.missingPlots, trial.deviations)
 
   def separateFactorMeans(self, trialCode: str, assessmentCode: str, factor: str) -> FactorSeparation:

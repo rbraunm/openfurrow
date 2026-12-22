@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from dataclasses import dataclass
 from itertools import combinations
 
 import numpy
@@ -13,14 +14,18 @@ from pydantic import BaseModel, ConfigDict
 from openfurrow.analysis.anova import (
   AnalysisError,
   AnovaSource,
+  BlockTreatmentCells,
   TreatmentMean,
-  buildBlockTreatmentMatrix,
   coefficientOfVariation,
+  collectBlockTreatmentCells,
   equalReplicationCovariance,
+  missingValuesError,
   residualSumOfSquares,
   tested,
 )
+from openfurrow.analysis.linearModel import ModelFactor, ModelFit, fitModel
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, criticalValue, lettersFor, methodKeyFor, ownTreatmentsOnly
+from openfurrow.analysis.missingPlots import MissingCell, MissingHandling, MissingPlotPolicy, SumsOfSquares
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -64,6 +69,12 @@ class SplitPlotResult(BaseModel):
   mainPlotMeans: list[LevelMean]
   subPlotMeans: list[LevelMean]
   treatmentMeans: list[TreatmentMean]
+  sumsOfSquares: SumsOfSquares = SumsOfSquares.balanced
+  missingPlotPolicy: MissingPlotPolicy = MissingPlotPolicy.refuse
+  missingCells: list[MissingCell] = []
+  mainPlotCovariance: list[list[float]] | None = None
+  subPlotCovariance: list[list[float]] | None = None
+  combinationCovariance: list[list[float]] | None = None
 
 
 class LevelGroup(BaseModel):
@@ -92,32 +103,22 @@ class FactorSeparation(BaseModel):
   groups: list[LevelGroup]
 
 
-def buildSplitPlotValues(
-  assessmentCode: str,
-  package: TrialPackage,
-  layout: TrialLayout,
-  observations: list[Observation],
-  deviations: Sequence[Deviation] = (),
-) -> tuple[numpy.ndarray, list[str], list[str], numpy.ndarray, list[str], Transform]:
-  """The values indexed [block, main-plot level, subplot level]."""
-  if not layout.designType.hasStrata:
-    raise AnalysisError(f"analyzeSplitPlot requires a split-plot or strip-plot layout, got {layout.designType.value}")
-  design = package.design
-  matrix, treatmentCodes, blocks, transform = buildBlockTreatmentMatrix(
-    assessmentCode, package, layout, observations, deviations,
-  )
-  factors = {factor.factorCode: factor for factor in package.factors}
+def splitPlotValues(package: TrialPackage, cells: BlockTreatmentCells) -> tuple[numpy.ndarray, list[str], list[str]]:
+  """The values of a complete table, indexed [block, main-plot level, subplot level], with the levels."""
+  mainLevels, subLevels, mainOf, subOf = _levels(package, cells.treatmentCodes)
+  values = numpy.empty((len(cells.blocks), len(mainLevels), len(subLevels)), dtype=float)
+  values[:, mainOf, subOf] = cells.values
+  return values, mainLevels, subLevels
+
+
+def _levels(package: TrialPackage, treatmentCodes: list[str]) -> tuple[list[str], list[str], numpy.ndarray, numpy.ndarray]:
+  """Both factors' levels, and which of them each treatment has."""
+  design, factors = package.design, {factor.factorCode: factor for factor in package.factors}
   mainLevels = [level.levelCode for level in factors[design.mainPlotFactor].levels]
   subLevels = [level.levelCode for level in factors[design.subPlotFactor].levels]
-  blockCount, mainCount, subCount = len(blocks), len(mainLevels), len(subLevels)
-
-  values = numpy.empty((blockCount, mainCount, subCount), dtype=float)
-  for treatmentIndex, treatmentCode in enumerate(treatmentCodes):
-    levels = next(t for t in package.treatments if t.treatmentCode == treatmentCode).factorLevels
-    values[:, mainLevels.index(levels[design.mainPlotFactor]), subLevels.index(levels[design.subPlotFactor])] = (
-      matrix[:, treatmentIndex]
-    )
-  return values, mainLevels, subLevels, matrix, treatmentCodes, transform
+  levelsOf = {treatment.treatmentCode: treatment.factorLevels for treatment in package.treatments}
+  return (mainLevels, subLevels, numpy.array([mainLevels.index(levelsOf[code][design.mainPlotFactor]) for code in treatmentCodes]),
+          numpy.array([subLevels.index(levelsOf[code][design.subPlotFactor]) for code in treatmentCodes]))
 
 
 def analyzeSplitPlot(
@@ -126,21 +127,118 @@ def analyzeSplitPlot(
   layout: TrialLayout,
   observations: list[Observation],
   deviations: Sequence[Deviation] = (),
+  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
 ) -> SplitPlotResult:
-  """Run the split-plot or strip-plot ANOVA for one numeric assessment; a plot a deviation excludes is missing, and refused."""
-  design = package.design
-  values, mainLevels, subLevels, matrix, treatmentCodes, transform = buildSplitPlotValues(
-    assessmentCode, package, layout, observations, deviations,
-  )
-  blockCount = values.shape[0]
+  """Run the split-plot or strip-plot ANOVA for one numeric assessment; a plot a deviation excludes is missing."""
+  if not layout.designType.hasStrata:
+    raise AnalysisError(f"analyzeSplitPlot requires a split-plot or strip-plot layout, got {layout.designType.value}")
+  cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations, deviations)
+  if cells.missing:
+    return _withPlotsMissing(assessmentCode, package, cells, missingPlots, layout.designType)
+  values, mainLevels, subLevels = splitPlotValues(package, cells)
   treatmentMeans = [
-    TreatmentMean(treatmentCode=code, mean=float(matrix[:, index].mean()), observationCount=blockCount)
-    for index, code in enumerate(treatmentCodes)
+    TreatmentMean(treatmentCode=code, mean=float(cells.values[:, index].mean()), observationCount=len(cells.blocks))
+    for index, code in enumerate(cells.treatmentCodes)
   ]
   return twoStrataAnova(
-    assessmentCode, values, mainLevels, subLevels, design.mainPlotFactor, design.subPlotFactor,
-    transform, package.ratingFor(assessmentCode).transformOffset, treatmentMeans, layout.designType,
+    assessmentCode, values, mainLevels, subLevels, package.design.mainPlotFactor, package.design.subPlotFactor,
+    cells.transform, cells.transformOffset, treatmentMeans, layout.designType,
   )
+
+
+_refusals = {
+  MissingPlotPolicy.refuse: "the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'",
+  MissingPlotPolicy.estimate: "the setting analysis.missingPlots is 'estimate', and an estimate for one error does not fit the errors of "
+                              "main plots and subplots; 'leastSquares' analyses the plots that have a value",
+}
+
+
+@dataclass(frozen=True)
+class StrataFit:
+  """A split or strip plot's linear model on the plots that have a value; `mainOf` and `subOf` give each treatment's levels."""
+
+  model: ModelFit
+  values: numpy.ndarray
+  treatmentIndex: numpy.ndarray
+  mainLevels: list[str]
+  subLevels: list[str]
+  mainOf: numpy.ndarray
+  subOf: numpy.ndarray
+
+
+def fitStrata(
+  assessmentCode: str, package: TrialPackage, cells: BlockTreatmentCells, missingPlots: MissingPlotPolicy, designType: DesignType,
+) -> StrataFit:
+  """Fit blocks, both factors, the main plots and the interaction, and in a strip plot the strips across, to the plots present."""
+  if missingPlots in _refusals:
+    raise missingValuesError(assessmentCode, cells.missing, _refusals[missingPlots], cells.excludedBy)
+  mainLevels, subLevels, mainOf, subOf = _levels(package, cells.treatmentCodes)
+  blockIndex, treatmentIndex = numpy.nonzero(~numpy.isnan(cells.values))
+  values, blockCount = cells.values[blockIndex, treatmentIndex], len(cells.blocks)
+  block, main, sub = "block", package.design.mainPlotFactor, package.design.subPlotFactor
+  terms = [(block,), (main,), (block, main), (sub,), *([(block, sub)] if designType is DesignType.stripPlot else []), (main, sub)]
+  try:
+    fit = fitModel(values, [ModelFactor(block, blockCount, blockIndex), ModelFactor(main, len(mainLevels), mainOf[treatmentIndex]),
+                            ModelFactor(sub, len(subLevels), subOf[treatmentIndex])], terms)
+  except AnalysisError as error:
+    raise AnalysisError(f"assessment '{assessmentCode}' is {error}") from error
+  return StrataFit(fit, values, treatmentIndex, mainLevels, subLevels, mainOf, subOf)
+
+
+def _withPlotsMissing(
+  assessmentCode: str, package: TrialPackage, cells: BlockTreatmentCells, missingPlots: MissingPlotPolicy, designType: DesignType,
+) -> SplitPlotResult:
+  """The ANOVA of the plots that have a value, as SAS's PROC GLM gives it: each line's Type III sum of squares in the model with the main plots,
+  the main-plot factor tested on the main plots' line, and least-squares means."""
+  strips = designType is DesignType.stripPlot
+  strata = fitStrata(assessmentCode, package, cells, missingPlots, designType)
+  fit, mainLevels, subLevels = strata.model, strata.mainLevels, strata.subLevels
+  block, main, sub = "block", package.design.mainPlotFactor, package.design.subPlotFactor
+  squares, freedom = fit.sumsOfSquares, fit.degreesOfFreedom
+  residual, dfResidual = fit.errorSumOfSquares / fit.errorDegreesOfFreedom, fit.errorDegreesOfFreedom
+  mainError, dfMainError = squares[(block, main)] / freedom[(block, main)], freedom[(block, main)]
+  subError, dfSubError = (squares[(block, sub)] / freedom[(block, sub)], freedom[(block, sub)]) if strips else (residual, dfResidual)
+  for name, meanSquare in (("Error(a)", mainError), ("Error(b)", subError), ("Error(c)", residual)):
+    if meanSquare <= 0.0:
+      raise AnalysisError(f"assessment '{assessmentCode}': {name} mean square is zero; AOV cannot be computed")
+
+  def untested(source: str, squaresOf: float, freedomOf: int) -> AnovaSource:
+    return AnovaSource(source=source, degreesOfFreedom=freedomOf, sumOfSquares=squaresOf, meanSquare=squaresOf / freedomOf)
+
+  table = [
+    untested("block", squares[(block,)], freedom[(block,)]),
+    tested("mainPlot", freedom[(main,)], squares[(main,)], mainError, dfMainError),
+    untested("mainPlotError", squares[(block, main)], dfMainError),
+    tested("subPlot", freedom[(sub,)], squares[(sub,)], subError, dfSubError),
+    *([untested("subPlotError", squares[(block, sub)], dfSubError)] if strips else []),
+    tested("interaction", freedom[(main, sub)], squares[(main, sub)], residual, dfResidual),
+    untested("interactionError" if strips else "subPlotError", fit.errorSumOfSquares, dfResidual),
+    AnovaSource(source="total", degreesOfFreedom=strata.values.size - 1, sumOfSquares=fit.totalSumOfSquares),
+  ]
+
+  def levelMeans(over: str, codes: list[str], index: numpy.ndarray) -> tuple[list[LevelMean], list[list[float]]]:
+    _, means, covariance = fit.meansOf((over,))
+    counts = numpy.bincount(index[strata.treatmentIndex], minlength=len(codes))
+    return [LevelMean(levelCode=code, mean=float(mean), observationCount=int(count)) for code, mean, count in zip(codes, means, counts)], covariance.tolist()
+
+  mainMeans, mainCovariance = levelMeans(main, mainLevels, strata.mainOf)
+  subMeans, subCovariance = levelMeans(sub, subLevels, strata.subOf)
+  held, combined, covariance = fit.meansOf((main, sub))
+  meanAt = dict(zip(held, combined))
+  grandMean = float(numpy.mean(combined))
+  return SplitPlotResult(
+    assessmentCode=assessmentCode, designType=designType, transform=cells.transform, transformOffset=cells.transformOffset, mainPlotFactor=main, subPlotFactor=sub,
+    blockCount=len(cells.blocks), grandMean=grandMean, mainPlotErrorMeanSquare=mainError, mainPlotErrorDegreesOfFreedom=dfMainError, subPlotErrorMeanSquare=subError,
+    subPlotErrorDegreesOfFreedom=dfSubError, interactionErrorMeanSquare=residual, interactionErrorDegreesOfFreedom=dfResidual,
+    mainPlotCoefficientOfVariation=coefficientOfVariation(mainError, grandMean), subPlotCoefficientOfVariation=coefficientOfVariation(subError, grandMean),
+    interactionCoefficientOfVariation=coefficientOfVariation(residual, grandMean), table=table, mainPlotMeans=mainMeans, subPlotMeans=subMeans,
+    treatmentMeans=[TreatmentMean(treatmentCode=code, mean=float(meanAt[(int(strata.mainOf[index]), int(strata.subOf[index]))]),
+                                  observationCount=int((strata.treatmentIndex == index).sum()))
+                    for index, code in enumerate(cells.treatmentCodes)],
+    sumsOfSquares=SumsOfSquares.typeIII, missingPlotPolicy=missingPlots, mainPlotCovariance=mainCovariance, subPlotCovariance=subCovariance,
+    combinationCovariance=covariance.tolist(),
+    missingCells=[MissingCell(plotNumber=number, treatmentCode=code, block=inBlock, handling=MissingHandling.leftOut, excludedBy=cells.excludedBy.get(number, []))
+                  for number, code, inBlock in cells.missing])
 
 
 def twoStrataAnova(
@@ -255,10 +353,10 @@ def separateFactorMeans(
 ) -> FactorSeparation:
   """Separate the level means of the main-plot or the subplot factor by the chosen test."""
   if factor == result.mainPlotFactor:
-    means, source = result.mainPlotMeans, "mainPlot"
+    means, source, covariance = result.mainPlotMeans, "mainPlot", result.mainPlotCovariance
     errorMeanSquare, errorDf = result.mainPlotErrorMeanSquare, result.mainPlotErrorDegreesOfFreedom
   elif factor == result.subPlotFactor:
-    means, source = result.subPlotMeans, "subPlot"
+    means, source, covariance = result.subPlotMeans, "subPlot", result.subPlotCovariance
     errorMeanSquare, errorDf = result.subPlotErrorMeanSquare, result.subPlotErrorDegreesOfFreedom
   else:
     raise AnalysisError(
@@ -266,7 +364,8 @@ def separateFactorMeans(
       f"nor the subplot factor '{result.subPlotFactor}'"
     )
   row = next(row for row in result.table if row.source == source)
-  covariance = equalReplicationCovariance(len(means), means[0].observationCount)
+  if covariance is None:
+    covariance = equalReplicationCovariance(len(means), means[0].observationCount)
   return separateLevels(factor, means, covariance, errorMeanSquare, errorDf, row.pValue, significanceLevel, meanComparison)
 
 
@@ -371,6 +470,8 @@ def splitPlotInteractionComparisons(
   def critical(standardError: float, value: float) -> CriticalDifference:
     return CriticalDifference(standardError=standardError, criticalValue=value, difference=value * standardError)
 
+  if result.combinationCovariance is not None:
+    return _pairsOfTheirOwn(result, combinationMeans, method, significanceLevel, significant)
   if result.designType is DesignType.stripPlot:
     within = between(len(subLevels), len(mainLevels), result.subPlotErrorMeanSquare, result.subPlotErrorDegreesOfFreedom)
   else:
@@ -388,3 +489,27 @@ def splitPlotInteractionComparisons(
     firstWithinSecond=between(len(mainLevels), len(subLevels), result.mainPlotErrorMeanSquare, result.mainPlotErrorDegreesOfFreedom),
     letters=letters,
   )
+
+
+def _pairsOfTheirOwn(
+  result: SplitPlotResult, combinationMeans: dict[tuple[str, str], float], method: MeanComparison, significanceLevel: float, significant: bool,
+) -> InteractionComparisons:
+  """With plots missing every pair of combinations has a standard error of its own. Two subplot means of one main plot are held to theirs;
+  in strips, where two errors mix in it, no letters are given."""
+  mainLevels, subLevels = ([mean.levelCode for mean in means] for means in (result.mainPlotMeans, result.subPlotMeans))
+  covariance, letters = result.combinationCovariance, {}
+  value = criticalValue(method, significanceLevel, len(subLevels), result.interactionErrorDegreesOfFreedom)
+  if result.designType is DesignType.splitPlot and (significant or method is not MeanComparison.protectedLSD):
+    for row, mainLevel in enumerate(mainLevels):
+      order = sorted(range(len(subLevels)), key=lambda index: combinationMeans[(mainLevel, subLevels[index])], reverse=True)
+
+      def differ(higher: int, lower: int) -> bool:
+        first, second = (row * len(subLevels) + order[position] for position in (higher, lower))
+        variance = covariance[first][first] + covariance[second][second] - 2.0 * covariance[first][second]
+        apart = combinationMeans[(mainLevel, subLevels[order[higher]])] - combinationMeans[(mainLevel, subLevels[order[lower]])]
+        return apart > value * math.sqrt(result.interactionErrorMeanSquare * variance)
+
+      letters[mainLevel] = dict(zip((subLevels[index] for index in order), lettersFor(len(order), differ)))
+  return InteractionComparisons(
+    methodKey=methodKeyFor(method), significanceLevel=significanceLevel, interactionSignificant=significant, secondWithinFirst=None, firstWithinSecond=None,
+    letters=letters)

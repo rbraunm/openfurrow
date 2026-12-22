@@ -17,7 +17,6 @@ from openfurrow.analysis.missingPlots import (
   MissingPlotEstimation,
   MissingPlotPolicy,
   SumsOfSquares,
-  coveredDesigns,
 )
 from openfurrow.analysis.transforms import TransformError, applyTransform, checkTransformKind
 from openfurrow.schema.deviation import Deviation, DeviationError, excludedPlots
@@ -239,23 +238,6 @@ def collectBlockTreatmentCells(
     ],
     excludedBy=excludedBy,
   )
-
-
-def buildBlockTreatmentMatrix(
-  assessmentCode: str,
-  package: TrialPackage,
-  layout: TrialLayout,
-  observations: list[Observation],
-  deviations: Sequence[Deviation] = (),
-) -> tuple[numpy.ndarray, list[str], list[int], Transform]:
-  """The complete block-by-treatment matrix an analysis without a missing-plot method needs."""
-  cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations, deviations)
-  if cells.missing:
-    raise missingValuesError(
-      assessmentCode, cells.missing, f"this analysis requires a complete table under every policy: {coveredDesigns}",
-      cells.excludedBy,
-    )
-  return cells.values, cells.treatmentCodes, cells.blocks, cells.transform
 
 
 @dataclass(frozen=True)

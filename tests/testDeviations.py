@@ -452,9 +452,10 @@ def testAnExcludedPlotIsAMissingPlotOfEveryDesign():
 
   package, layout, observations = splitPlotInputs()
   lost = [Deviation.model_validate(stated(plotNumbers=[observations[0].plotNumber]) | {"number": 1})]
-  with pytest.raises(AnalysisError, match=r"this analysis requires a complete table under every policy.*excluded by deviation 1\)"):
+  with pytest.raises(AnalysisError, match=r"analysis.missingPlots is 'refuse'.*excluded by deviation 1\)"):
     analyzeSplitPlot("Y", package, layout, observations, lost)
-  assert analyzeSplitPlot("Y", package, layout, observations).grandMean > 0
+  [cell] = analyzeSplitPlot("Y", package, layout, observations, lost, MissingPlotPolicy.leastSquares).missingCells
+  assert cell.plotNumber == observations[0].plotNumber and [deviation.number for deviation in cell.excludedBy] == [1]
 
   package, layout, observations = subsampleTrial()
   number = layout.plots[0].plotNumber

@@ -297,6 +297,10 @@
       "text": "Coefficient of variation, interaction (c)",
       "status": "humanApproved"
     },
+    "report.splitPlot.typeIII": {
+      "text": "Sums of squares are Type III: each line is adjusted for all the others, so they do not add up to the total. The lines of the main plots are tested on the main plots' error, which is approximate when plots are missing.",
+      "status": "humanApproved"
+    },
     "report.twoFactor.lettersNote": {
       "text": "Letters in a row compare the {second} levels at that {first} level, by {method}.",
       "status": "humanApproved"

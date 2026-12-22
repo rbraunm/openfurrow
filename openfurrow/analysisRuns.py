@@ -117,7 +117,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
     return separateMeans(result, alpha, comparison)
 
   def splitPlot(code: str) -> dict[str, Any]:
-    result = analyzeSplitPlot(code, *held, deviations)
+    result = analyzeSplitPlot(code, *held, deviations, missing)
     return {"analysis": _plain(result)} | {
       f"means of {factor}": _attempt(lambda: separateFactorMeans(result, factor, alpha, comparison)) for factor in factors
     } | {"interaction": _attempt(lambda: splitPlotInteractionComparisons(result, _splitPlotMeans(result, package), alpha, comparison))}

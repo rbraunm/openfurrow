@@ -209,6 +209,10 @@ def _sas(text: str) -> str:
   return "'" + text.replace("'", "''") + "'"
 
 
+def _incomplete(table: PlotTable, column: Column) -> bool:
+  return any(row[table.columns.index(column)] is None for row in table.rows)
+
+
 def _comment(text: str) -> str:
   return re.sub(r"\s+", " ", text).replace("*/", "* /").replace(";", ",")
 
@@ -287,6 +291,20 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     lines += ["", f"# {shared.heading(column)}",
               f"d <- subset(plots, treatment != {_r(shared.untreated)})" if shared.leavesOutUntreated(column) else "d <- plots",
               "d <- droplevels(d)", f"d$y <- with(d, {_transformed(column.name, rating, False)})"]
+    if table.strata and _incomplete(table, column):
+      main, sub = shared.factors
+      across = f" + block:{sub}" if table.strips else ""
+      errors = f'list({main} = "block:{main}"' + (f', {sub} = "block:{sub}")' if table.strips else ")")
+      lines += ["# Plots are missing: each term is adjusted for all the others (Type III), and a factor of whole plots is tested on their error.",
+                f"fit <- lm(y ~ block + {main} + block:{main} + {sub}{across} + {main}:{sub}, data = d)", 'adjusted <- drop1(fit, . ~ ., test = "F")[-1, ]',
+                "rownames(adjusted) <- trimws(rownames(adjusted))", 'meanSquares <- setNames(adjusted[["Sum of Sq"]] / adjusted$Df, rownames(adjusted))',
+                f"onItsError <- {errors}", "for (term in rownames(adjusted)) {", "  f <- adjusted[term, 'F value']", "  p <- adjusted[term, 'Pr(>F)']",
+                "  error <- onItsError[[term]]", "  if (!is.null(error)) {", "    f <- meanSquares[[term]] / meanSquares[[error]]",
+                "    p <- pf(f, adjusted[term, 'Df'], adjusted[error, 'Df'], lower.tail = FALSE)", "  }",
+                f'''  record("{column.name}", "least squares", term, adjusted[term, 'Df'], adjusted[term, 'Sum of Sq'], f, p)''', "}",
+                f'record("{column.name}", "least squares", "error", df.residual(fit), deviance(fit), NA, NA)', "print(results)",
+                f'for (by in list("{main}", "{sub}", c("{main}", "{sub}"))) print(leastSquaresMeans(fit, by))']
+      continue
     if table.strata:
       main, sub = shared.factors
       error = f"block + block:{main} + block:{sub}" if table.strips else f"block / {main}"
@@ -340,10 +358,11 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
     if table.strata:
       main, sub = shared.factors
       strip = f"block*{sub} " if table.strips else ""
+      means, compared = ("lsmeans", "pdiff") if _incomplete(table, column) else ("means", "lsd lines")
       lines += ["proc glm data=plots order=data;", *where, f"  class block {main} {sub};",
                 f"  model {value} = block {main} block*{main} {sub} {strip}{main}*{sub} / ss3;", f"  test h={main} e=block*{main};",
-                *([f"  test h={sub} e=block*{sub};"] if table.strips else []), f"  means {main} / lsd lines alpha={shared.alpha:g} e=block*{main};",
-                f"  means {sub} / lsd lines alpha={shared.alpha:g}{f' e=block*{sub}' if table.strips else ''};", "run; quit;",
+                *([f"  test h={sub} e=block*{sub};"] if table.strips else []), f"  {means} {main} / {compared} alpha={shared.alpha:g} e=block*{main};",
+                f"  {means} {sub} / {compared} alpha={shared.alpha:g}{f' e=block*{sub}' if table.strips else ''};", "run; quit;",
                 "proc mixed data=plots order=data;", *where, f"  class block {main} {sub};", f"  model {value} = {main}|{sub} / ddfm=satterthwaite;",
                 f"  random block block*{main}{f' block*{sub}' if table.strips else ''};", f"  lsmeans {main}|{sub} / diff alpha={shared.alpha:g};", "run;"]
       continue

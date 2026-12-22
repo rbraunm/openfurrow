@@ -9,7 +9,7 @@ Every result carries its provenance: a trial is described by a package plus its 
 Before its first release, and looking for a first university pilot. What works today, in the browser, from the command line and through an HTTP API:
 
 - **Designs:** randomized complete blocks, completely randomized, Latin squares, split plots, strip plots, factorials of two to four factors, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
-- **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Dunnett against the check; transformations, percent control, subsamples, missing plots, assumption checks, several trials together. Computed natively and checked against published tables, statsmodels and R ([VALIDATION.md](VALIDATION.md)).
+- **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Duncan, Student-Newman-Keuls, Dunnett against the check; transformations, percent control, subsamples, missing plots, assumption checks, several trials together. Computed natively and checked against published tables, statsmodels and R ([VALIDATION.md](VALIDATION.md)).
 - **In the field:** rating on a phone, plot after plot, with or without a connection; a button for each score; several ratings at one stop; photographs; plot labels whose code opens the plot; an invitation by link.
 - **The trial record:** treatments and product lines, applications, targets, planting, soil, weather, ratings and assessments, after EPPO PP 1/181; protocols, a product catalog, deviations, attachments.
 - **Reports:** on the page, in print, as a Word file; data and programs for R, SAS and Excel; Field Book files both ways.
@@ -60,9 +60,10 @@ in the ground -- comes in whole with `import-json`: a trial document whose packa
 position and treatment. Its plot numbers and assignments are kept exactly as supplied.
 
 Other commands: `list`, `info` (design, transforms, and content hash), `delete`,
-`import-json` (import a trial document into the store), and `serve` (below). Analysis settings (significance level, mean-comparison test) come
-from a project config file passed with `--config`; the defaults are ARM's
-conventional alpha 0.05 and protected LSD.
+`import-json` (import a trial document into the store), and `serve` (below). The analysis settings
+(significance level, mean-comparison test, missing plots) are set for the server, for a place or for
+a trial, on the settings pages or with `openfurrow setting`; the defaults are ARM's conventional
+alpha 0.05 and protected LSD.
 
 ## What is kept, and for how long
 
@@ -289,9 +290,9 @@ in the test suite against the Yates oats published table and against statsmodels
 
 A table with missing plots is refused by default, naming the plots. The setting
 `analysis.missingPlots` analyses it instead, by least squares on the plots present
-(adjusted means, each pair compared on its own standard error) or with Yates' estimates,
-for a single-factor randomized complete block or completely randomized design; the report
-records the policy and how each missing plot was handled.
+(adjusted means, each pair compared on its own standard error), in complete blocks, a completely
+randomized design, a Latin square, a split plot or a strip plot, or with Yates' estimates in the
+first two; the report records the policy and how each missing plot was handled.
 
 ## Reproducibility and ownership
 
