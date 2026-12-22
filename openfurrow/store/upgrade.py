@@ -274,7 +274,12 @@ def _to40(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["brapiImage"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40}
+def _to41(connection: Connection) -> None:
+  """The score of a rating that a picture shows."""
+  _addColumns(connection, "attachment", {"score": Integer})
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41}
 
 
 def versionOf(location: str) -> int:

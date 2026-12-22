@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 40
+storeVersion = 41
 
 
 class StoreError(RuntimeError):
@@ -969,6 +969,7 @@ class AttachmentRow(Base):
   takenOn: Mapped[datetime.date | None]
   plotNumber: Mapped[int | None]
   assessmentCode: Mapped[str | None]
+  score: Mapped[int | None]
   fileName: Mapped[str]
   mediaType: Mapped[str]
   sha256: Mapped[str]

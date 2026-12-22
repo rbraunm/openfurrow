@@ -7469,6 +7469,14 @@
       "text": "Why it is removed",
       "status": "source"
     },
+    "web.attachments.score": {
+      "text": "The score this picture shows",
+      "status": "source"
+    },
+    "web.attachments.scoreHelp": {
+      "text": "For a rating with a meaning for each score: the picture then stands on that score's button in the field, so a technician can match what is in front of them.",
+      "status": "source"
+    },
     "web.protocols.heading": {
       "text": "Protocols",
       "status": "source"

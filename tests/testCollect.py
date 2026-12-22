@@ -3,6 +3,7 @@
 
 import hashlib
 import html
+import io
 import json
 import re
 
@@ -15,7 +16,7 @@ from openfurrow.reports.qrCode import qrMatrix, qrSVG
 from openfurrow.schema import Observation, TrialLayout
 from openfurrow.service import createApp
 from openfurrow.service.collectPages import dueNow
-from openfurrow.workspace import Workspace
+from openfurrow.workspace import StoreError, Workspace
 from storeHelpers import standardStudy
 
 ratings = [{"ratingCode": "SEV", "name": "Severity", "partRated": "flag leaf", "method": "By eye", "dataType": "numeric", "unit": "%", "minValue": 0, "maxValue": 100},
@@ -175,3 +176,48 @@ def testEachLabelLeadsToItsPlot(client):
   second = client.get("/trials/KIT-1/labels?block=2").get_data(as_text=True)
   assert re.findall(r'label-plot code">(\d+)<', second) == ["201", "202", "203", "204"] and "<strong>Block 2</strong>" in second and 'labels?block=all"' in second
   assert client.get("/trials/KIT-1/labels?block=all").get_data(as_text=True).count('class="qr-code"') == 8
+
+
+def pngOf(red, green, blue):
+  """A picture of 8 by 8 pixels of one colour, to stand for a photograph of a score."""
+  import struct
+  import zlib
+  chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+  raw = b"".join(b"\x00" + bytes([red, green, blue]) * 8 for _ in range(8))
+  return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 8, 8, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b"")
+
+
+def scoredTrial(workspace):
+  document = documentOf({"designType": "rcbd", "replications": 3}, treatments=codes, without=range(10 ** 6),
+                        ratings=[{"ratingCode": "SEV", "name": "Leaf spotting", "dataType": "numeric", "minValue": 0, "maxValue": 2, "scoreMeanings": ["no spots", "a few spots", "many spots"]}],
+                        assessments=[{"assessmentCode": "SEV", "ratingCode": "SEV"}])
+  return workspace.addDocument(document, standardStudy(workspace))
+
+
+def testAPictureOfEachScoreIsHeldUpBesideItsButton(newStore):
+  location = newStore("scores")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  code = scoredTrial(workspace)
+  client = createApp(location).test_client()
+  held = client.get(f"/trials/{code}/collect/data").get_json()["assessments"][0]["scores"]
+  assert [one["picture"] for one in held] == [None, None, None]
+  first = workspace.addAttachment(code, "spots.png", pngOf(150, 180, 70), "What one spot looks like", None, None, "SEV", 1)
+  assert first.score == 1
+  held = client.get(f"/trials/{code}/collect/data").get_json()["assessments"][0]["scores"]
+  assert [one["picture"] for one in held] == [None, f"/trials/{code}/attachments/{first.attachmentID}", None]
+  assert client.get(held[1]["picture"]).mimetype == "image/png"
+  page = client.get(f"/trials/{code}/attachments").text
+  assert "What one spot looks like" in page and 'name="score"' in page
+
+
+def testAPictureOfAScoreNamesAnAssessmentThatIsScored(newStore):
+  location = newStore("scoresRefused")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  code = scoredTrial(workspace)
+  with pytest.raises(StoreError, match="has no score 7; its scores are 0, 1, 2"):
+    workspace.addAttachment(code, "spots.png", pngOf(1, 2, 3), "", None, None, "SEV", 7)
+  with pytest.raises(StoreError, match="names the assessment whose rating is scored"):
+    workspace.addAttachment(code, "spots.png", pngOf(1, 2, 3), "", None, None, None, 1)
+  client = createApp(location).test_client()
+  answer = client.post(f"/trials/{code}/attachments", data={"files": (io.BytesIO(pngOf(1, 2, 3)), "spots.png"), "assessmentCode": "SEV", "score": "9"}, content_type="multipart/form-data")
+  assert answer.status_code == 400 and "has no score 9" in answer.text

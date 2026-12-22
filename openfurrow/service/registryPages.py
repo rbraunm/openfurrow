@@ -76,7 +76,7 @@ def registerRegistryPages(blueprint: Blueprint, workspace: Workspace, translator
     translator = translatorOf()
     if request.method == "GET":
       return attachmentsPage(trialCode, translator)
-    typed = {name: request.form.get(name, "") for name in ("caption", "takenOn", "plotNumber", "assessmentCode")}
+    typed = {name: request.form.get(name, "") for name in ("caption", "takenOn", "plotNumber", "assessmentCode", "score")}
     try:
       if request.form.get("remove"):
         workspace.removeAttachment(trialCode, int(request.form["remove"]), request.form.get("reason", ""))
@@ -86,7 +86,8 @@ def registerRegistryPages(blueprint: Blueprint, workspace: Workspace, translator
           raise StoreError(translator.text("web.attachments.chooseFile"))
         for upload in chosen:
           workspace.addAttachment(trialCode, upload.filename, upload.read(), typed["caption"], _day(typed["takenOn"]),
-                                  int(typed["plotNumber"]) if typed["plotNumber"].strip() else None, typed["assessmentCode"] or None)
+                                  int(typed["plotNumber"]) if typed["plotNumber"].strip() else None, typed["assessmentCode"] or None,
+                                  int(typed["score"]) if typed["score"].strip() else None)
     except (StoreError, ValueError) as error:
       return attachmentsPage(trialCode, translator, 400, problem=str(error), typed=typed)
     return back("web.attachments", translator, trialCode=trialCode)

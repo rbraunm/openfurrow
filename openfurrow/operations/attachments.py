@@ -17,8 +17,8 @@ from openfurrow.store.repository import loadCheckPlots, loadLayout, loadPackage
 
 class AttachmentOperations:
   def addAttachment(self, trialCode: str, fileName: str, content: bytes, caption: str = "", takenOn: datetime.date | None = None,
-                    plotNumber: int | None = None, assessmentCode: str | None = None) -> Attachment:
-    """Keep a file with the trial, byte for byte, with what it shows and the plot or assessment it belongs to."""
+                    plotNumber: int | None = None, assessmentCode: str | None = None, score: int | None = None) -> Attachment:
+    """Keep a file with the trial, byte for byte, with what it shows and the plot, assessment or score it belongs to."""
     self._checkSize(fileName, len(content))
     if not content:
       raise StoreError(f"'{fileName}' is empty")
@@ -30,9 +30,15 @@ class AttachmentOperations:
         raise StoreError(f"trial '{trialCode}' has no plot {plotNumber}")
       if assessmentCode is not None and assessmentCode not in {one.assessmentCode for one in package.assessments}:
         raise StoreError(f"trial '{trialCode}' has no assessment '{assessmentCode}'")
+      if score is not None:
+        if assessmentCode is None:
+          raise StoreError("a picture of a score names the assessment whose rating is scored")
+        scores = package.ratingFor(assessmentCode).scores
+        if score not in scores:
+          raise StoreError(f"assessment '{assessmentCode}' has no score {score}; its scores are {', '.join(map(str, scores)) or 'none'}")
       try:
         record = AttachmentRecord(
-          caption=caption, takenOn=takenOn, plotNumber=plotNumber, assessmentCode=assessmentCode, fileName=fileName,
+          caption=caption, takenOn=takenOn, plotNumber=plotNumber, assessmentCode=assessmentCode, score=score, fileName=fileName,
           mediaType=mediaTypeOf(content), sha256=sha256Of(content), sizeBytes=len(content),
           addedBy=Importer(kind=self.actor.kind, name=self.actor.name), addedAt=self._clock())
       except ValidationError as error:

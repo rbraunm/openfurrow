@@ -190,8 +190,12 @@ function scoreButtons(scores, label, chosen) {
   const group = made("div", "collect-choices collect-scores");
   group.setAttribute("role", "group");
   group.setAttribute("aria-label", label);
-  for (const { value, meaning } of scores) {
+  for (const { value, meaning, picture } of scores) {
     const button = Object.assign(made("button"), { type: "button" });
+    if (picture) {
+      const shown = Object.assign(made("img", "score-picture"), { src: picture, alt: "", loading: "lazy" });
+      button.append(shown);
+    }
     button.append(made("strong", "code", value), made("span", "", meaning));
     button.dataset.value = value;
     button.addEventListener("click", () => inTurn(() => chosen(value)));

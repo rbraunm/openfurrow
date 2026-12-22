@@ -7469,6 +7469,14 @@
       "text": "سبب الإزالة",
       "status": "machineDraft"
     },
+    "web.attachments.score": {
+      "text": "الدرجة التي تظهرها هذه الصورة",
+      "status": "machineDraft"
+    },
+    "web.attachments.scoreHelp": {
+      "text": "لتقييم لكل درجة فيه معنى: تظهر الصورة عندئذٍ على زر تلك الدرجة في الحقل، ليقارن الفني بما أمامه.",
+      "status": "machineDraft"
+    },
     "web.protocols.heading": {
       "text": "البروتوكولات",
       "status": "machineDraft"

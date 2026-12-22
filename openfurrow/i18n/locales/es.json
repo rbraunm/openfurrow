@@ -7469,6 +7469,14 @@
       "text": "Por qué se quita",
       "status": "machineDraft"
     },
+    "web.attachments.score": {
+      "text": "La puntuación que muestra esta foto",
+      "status": "machineDraft"
+    },
+    "web.attachments.scoreHelp": {
+      "text": "Para una evaluación con un significado por puntuación: la foto aparece entonces en el botón de esa puntuación en el campo, para que el técnico compare con lo que tiene delante.",
+      "status": "machineDraft"
+    },
     "web.protocols.heading": {
       "text": "Protocolos",
       "status": "machineDraft"

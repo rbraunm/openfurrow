@@ -7469,6 +7469,14 @@
       "text": "Pourquoi il est retiré",
       "status": "machineDraft"
     },
+    "web.attachments.score": {
+      "text": "La note que montre cette photo",
+      "status": "machineDraft"
+    },
+    "web.attachments.scoreHelp": {
+      "text": "Pour une notation dont chaque note a un sens : la photo figure alors sur le bouton de cette note au champ, pour que le technicien compare avec ce qu’il a devant lui.",
+      "status": "machineDraft"
+    },
     "web.protocols.heading": {
       "text": "Protocoles",
       "status": "machineDraft"

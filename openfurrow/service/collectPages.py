@@ -124,13 +124,15 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       plot["excluded"] = plot["plot"] in excluded
       if request.args.get("blind"):
         plot["treatment"], plot["check"] = None, False
+    pictures = {(one.assessmentCode, one.score): url_for("web.attachment", trialCode=trialCode, attachmentID=one.attachmentID)
+                for one in workspace.attachments(trialCode) if one.score is not None and one.isPicture}
     rules = []
     for assessment in chosen:
       rating = package.ratingFor(assessment.assessmentCode)
       rules.append({
         "code": assessment.assessmentCode, "name": rating.name, "unit": rating.unit, "allowedValues": rating.allowedValues, "minimum": rating.minValue,
         "maximum": rating.maxValue, "limits": limitsText(rating, translator) or "", "how": ". ".join(one for one in (rating.partRated, rating.method) if one),
-        "scores": [{"value": score, "meaning": meaning} for score, meaning in rating.scores.items()] or None,
+        "scores": [{"value": score, "meaning": meaning, "picture": pictures.get((assessment.assessmentCode, score))} for score, meaning in rating.scores.items()] or None,
         "subsamples": None if assessment.subsamples is None else assessment.subsamples.count})
     return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots}), mimetype="application/json")
 

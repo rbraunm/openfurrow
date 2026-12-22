@@ -77,6 +77,11 @@
         {% for assessment in package.assessments %}<option{% if typed.assessmentCode == assessment.assessmentCode %} selected{% endif %}>{{ assessment.assessmentCode }}</option>{% endfor %}
       </select>
     </div>
+    <div class="field-row">
+      <label class="field-label" for="score">{{ t.text('web.attachments.score') }}</label>
+      <input type="text" id="score" name="score" class="number" inputmode="numeric" value="{{ typed.score }}" aria-describedby="score-help">
+      <p class="help" id="score-help">{{ t.text('web.attachments.scoreHelp') }}</p>
+    </div>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.attachments.add') }}</button></div>
   </form>
 </section>

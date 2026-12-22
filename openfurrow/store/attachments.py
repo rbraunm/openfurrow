@@ -15,7 +15,7 @@ from openfurrow.store.tasks import aware, stored
 def _attachment(row: AttachmentRow) -> Attachment:
   return Attachment(
     attachmentID=row.attachmentID, trialCode=row.trialCode, caption=row.caption, takenOn=row.takenOn, plotNumber=row.plotNumber,
-    assessmentCode=row.assessmentCode, fileName=row.fileName, mediaType=row.mediaType, sha256=row.sha256, sizeBytes=row.sizeBytes,
+    assessmentCode=row.assessmentCode, score=row.score, fileName=row.fileName, mediaType=row.mediaType, sha256=row.sha256, sizeBytes=row.sizeBytes,
     addedBy=Importer(kind=row.addedByKind, name=row.addedByName), addedAt=aware(row.addedAt))
 
 
@@ -25,7 +25,7 @@ def addAttachment(session: Session, trialCode: str, record: AttachmentRecord, co
   if len(content) != record.sizeBytes or sha256Of(content) != record.sha256:
     raise StoreError(f"the bytes given for attachment '{record.fileName}' are not those its record names")
   row = AttachmentRow(
-    trialCode=trialCode, caption=record.caption, takenOn=record.takenOn, plotNumber=record.plotNumber, assessmentCode=record.assessmentCode,
+    trialCode=trialCode, caption=record.caption, takenOn=record.takenOn, plotNumber=record.plotNumber, assessmentCode=record.assessmentCode, score=record.score,
     fileName=record.fileName, mediaType=record.mediaType, sha256=record.sha256, sizeBytes=record.sizeBytes, content=content,
     addedByKind=record.addedBy.kind.value, addedByName=record.addedBy.name, addedAt=stored(record.addedAt))
   session.add(row)

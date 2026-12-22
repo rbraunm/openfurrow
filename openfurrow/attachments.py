@@ -27,6 +27,7 @@ class AttachmentRecord(BaseModel):
   takenOn: datetime.date | None = None
   plotNumber: int | None = None
   assessmentCode: str | None = None
+  score: int | None = Field(default=None, description="The score of its assessment's rating that the picture shows, so the field page can hold it up beside the button.")
   fileName: str
   mediaType: str
   sha256: str
