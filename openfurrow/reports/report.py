@@ -31,7 +31,7 @@ from openfurrow.analysis import (
   separateMeans,
 )
 from openfurrow.analysis.anova import AnovaResult, exclusionsFor, withoutExcluded
-from openfurrow.analysis.meanSeparation import MeanComparison, commonValue
+from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, multipleRange, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.subsamples import missingSubsamples, plotValues
@@ -1442,7 +1442,7 @@ def _reproducibilitySection(
   missingPlots: MissingPlotPolicy, withMissingPlots: list[AnovaResult], excludedValues: dict[str, _Exclusions],
 ) -> list[str]:
   test = translator.text(methodKeyFor(meanComparison))
-  if package.factors and meanComparison is MeanComparison.dunnett:
+  if package.factors and meanComparison in ownTreatmentsOnly:
     factorTest = translator.text(methodKeyFor(MeanComparison.protectedLSD))
     test = factorTest if package.design.designType.hasStrata else translator.text(
       "report.reproducibility.factorTest", test=test, factorTest=factorTest)
@@ -1645,7 +1645,14 @@ def _treatmentMeansLines(
       translator.text("report.means.backTransformNote", scale=_scaleName(result.transform, result.transformOffset, translator)),
       "",
     ]
-  if byPair:
+  if separation.criticalRanges is not None:
+    lines += [
+      f"| {translator.text('report.ranges.spanned')} | {' | '.join(translator.integer(index) for index in range(2, len(separation.groups) + 1))} |",
+      "|---|" + "---:|" * len(separation.criticalRanges),
+      f"| {translator.text('report.ranges.critical', alpha=alpha)} | {' | '.join(figure(value) for value in separation.criticalRanges)} |", "",
+      translator.text("report.ranges.note"),
+    ]
+  elif byPair:
     lines.append(_field(
       translator, _differenceKey(meanComparison, byPair=True),
       differenceByItem([pair.criticalDifference for pair in separation.comparisons]), alpha=alpha,
@@ -1656,7 +1663,7 @@ def _treatmentMeansLines(
   if meanComparison is MeanComparison.protectedLSD and not separation.treatmentSignificant:
     lines.append(f"- {translator.text('report.means.notSeparated')}")
   lines.append("")
-  if byPair:
+  if byPair and separation.criticalRanges is None:
     differenceHeader = translator.text(
       "report.pairs.column.differenceAnalysed" if transformed else "report.pairs.column.difference"
     )
@@ -1668,7 +1675,9 @@ def _treatmentMeansLines(
     ]
     if meanComparison is MeanComparison.tukeyHSD and result.designType is not DesignType.crd:
       lines += [translator.text("report.pairs.tukeyKramerInBlocks"), ""]
-    if len(separation.comparisons) > mostPairsListed:
+    if meanComparison in multipleRange:
+      lines += [translator.text("report.ranges.note") + " " + translator.text("report.ranges.kramer"), ""]
+    if len(separation.comparisons) > mostPairsListed and meanComparison not in multipleRange:
       lines += _pairsByDifference(separation, meanComparison, figure, errorHeader, translator)
     else:
       lines += [
@@ -1779,7 +1788,8 @@ def _variationText(coefficient: float | None, translator: Translator) -> str:
 
 def _differenceKey(meanComparison: MeanComparison, byPair: bool = False) -> str:
   """The label of the critical difference: the one LSD or HSD, or the range of those that differ by pair."""
-  name = "honestlySignificantDifference" if meanComparison is MeanComparison.tukeyHSD else "leastSignificantDifference"
+  name = {MeanComparison.tukeyHSD: "honestlySignificantDifference", MeanComparison.duncan: "criticalRange", MeanComparison.studentNewmanKeuls: "criticalRange"}.get(
+    meanComparison, "leastSignificantDifference")
   return f"report.means.{name}ByPair" if byPair else f"report.means.{name}"
 
 

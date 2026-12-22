@@ -20,7 +20,7 @@ from openfurrow.analysis.anova import (
   residualSumOfSquares,
   tested,
 )
-from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, criticalValue, lettersFor, methodKeyFor
+from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, criticalValue, lettersFor, methodKeyFor, ownTreatmentsOnly
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -271,8 +271,9 @@ def separateFactorMeans(
 
 
 def factorMethod(meanComparison: MeanComparison) -> MeanComparison:
-  """The test factor levels are separated by: Dunnett's compares treatments with a check, so protected LSD takes over."""
-  return MeanComparison.protectedLSD if meanComparison is MeanComparison.dunnett else meanComparison
+  """The test factor levels are separated by: Dunnett's compares treatments with a check, and the multiple range tests have no one
+  critical difference for a two-way table, so protected LSD takes over."""
+  return MeanComparison.protectedLSD if meanComparison in ownTreatmentsOnly else meanComparison
 
 
 def separateLevels(

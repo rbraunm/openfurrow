@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Mean separation for an ANOVA: Fisher's LSD, protected or not, and Tukey's HSD."""
+"""Mean separation for an ANOVA: Fisher's LSD, protected or not, Tukey's HSD, and the multiple range tests of Duncan and of Student, Newman and Keuls."""
 
 from __future__ import annotations
 
@@ -22,7 +22,14 @@ class MeanComparison(str, Enum):
   protectedLSD = "protectedLSD"
   lsd = "lsd"
   tukeyHSD = "tukeyHSD"
+  duncan = "duncan"
+  studentNewmanKeuls = "studentNewmanKeuls"
   dunnett = "dunnett"
+
+
+multipleRange = frozenset({MeanComparison.duncan, MeanComparison.studentNewmanKeuls})
+# The tests that hold for a table of treatments and not for the levels of factors.
+ownTreatmentsOnly = multipleRange | {MeanComparison.dunnett}
 
 
 def criticalValue(
@@ -31,9 +38,17 @@ def criticalValue(
   """What the standard error of a difference between two of `meanCount` means is multiplied by to test it."""
   if meanComparison is MeanComparison.dunnett:
     raise AnalysisError("Dunnett's critical difference compares with the check; see analysis.dunnett")
+  if meanComparison in multipleRange:
+    raise AnalysisError("a multiple range test has a critical value for each number of means spanned; see rangeValue")
   if meanComparison is MeanComparison.tukeyHSD:
     return studentizedRangeQuantile(1.0 - significanceLevel, meanCount, errorDegreesOfFreedom) / math.sqrt(2.0)
   return tCriticalValue(significanceLevel / 2.0, errorDegreesOfFreedom)
+
+
+def rangeValue(meanComparison: MeanComparison, significanceLevel: float, spanned: int, errorDegreesOfFreedom: int) -> float:
+  """What the standard error of a difference is multiplied by to test the outer two of `spanned` means in order (Duncan 1955; Newman 1939, Keuls 1952)."""
+  confidence = (1.0 - significanceLevel) ** (spanned - 1) if meanComparison is MeanComparison.duncan else 1.0 - significanceLevel
+  return studentizedRangeQuantile(confidence, spanned, errorDegreesOfFreedom) / math.sqrt(2.0)
 
 
 def commonValue(values: list[float]) -> float | None:
@@ -74,6 +89,8 @@ def methodKeyFor(meanComparison: MeanComparison, unequalReplication: bool = Fals
     MeanComparison.protectedLSD: "report.method.fisherProtectedLSD",
     MeanComparison.lsd: "report.method.fisherLSD",
     MeanComparison.tukeyHSD: "report.method.tukeyHSD",
+    MeanComparison.duncan: "report.method.duncan",
+    MeanComparison.studentNewmanKeuls: "report.method.studentNewmanKeuls",
     MeanComparison.dunnett: "report.method.dunnett",
   }[meanComparison]
 
@@ -85,8 +102,9 @@ class MeanSeparation(BaseModel):
 
   methodKey: str
   significanceLevel: float
-  criticalValue: float
+  criticalValue: float | None
   criticalDifference: float | None
+  criticalRanges: list[float] | None = None
   standardError: float | None
   treatmentSignificant: bool
   groups: list[TreatmentGroup]
@@ -103,9 +121,11 @@ def separateMeans(
     raise AnalysisError("Dunnett's test compares each treatment with the check rather than grouping them; use compareWithControl")
   if not 0.0 < significanceLevel < 1.0:
     raise AnalysisError(f"significance level must be in (0, 1), got {significanceLevel}")
-  critical = criticalValue(
-    meanComparison, significanceLevel, anovaResult.treatmentCount, anovaResult.errorDegreesOfFreedom,
-  )
+  count, freedom = anovaResult.treatmentCount, anovaResult.errorDegreesOfFreedom
+  byRange = meanComparison in multipleRange
+  # By how many means a pair spans, from two on; the other tests hold every pair to one value.
+  critical = [rangeValue(meanComparison, significanceLevel, spanned, freedom) for spanned in range(2, count + 1)] if byRange else (
+    [criticalValue(meanComparison, significanceLevel, count, freedom)] * (count - 1))
   treatmentRow = next(row for row in anovaResult.table if row.source == "treatment")
   treatmentSignificant = treatmentRow.pValue is not None and treatmentRow.pValue <= significanceLevel
   separated = meanComparison is not MeanComparison.protectedLSD or treatmentSignificant
@@ -114,26 +134,34 @@ def separateMeans(
   comparisons = []
   differing = set()
   for higher in range(len(order)):
-    for lower in range(higher + 1, len(order)):
+    for lower in range(len(order) - 1, higher, -1) if byRange else range(higher + 1, len(order)):
       first, second = order[higher], order[lower]
       difference = means[first].mean - means[second].mean
       standardError = differenceStandardError(anovaResult, first, second)
-      significant = separated and difference > critical * standardError
+      needed = critical[lower - higher - 1] * standardError
+      significant = separated and difference > needed
+      if byRange:
+        # No two means within a range that is not significant are told apart.
+        significant = significant and all(pair in differing for pair in ((higher, lower + 1), (higher - 1, lower)) if pair[0] >= 0 and pair[1] < len(order))
       if significant:
         differing.add((higher, lower))
       comparisons.append(PairComparison(
         firstTreatmentCode=means[first].treatmentCode, secondTreatmentCode=means[second].treatmentCode,
-        difference=difference, standardError=standardError, criticalDifference=critical * standardError,
+        difference=difference, standardError=standardError, criticalDifference=needed,
         significant=significant,
       ))
+  places = {means[index].treatmentCode: place for place, index in enumerate(order)}
+  comparisons.sort(key=lambda pair: (places[pair.firstTreatmentCode], places[pair.secondTreatmentCode]))
   letters = lettersFor(len(order), lambda higher, lower: (higher, lower) in differing)
-  common = commonValue([comparison.criticalDifference for comparison in comparisons])
+  commonError = commonValue([comparison.standardError for comparison in comparisons])
+  common = None if byRange else commonValue([comparison.criticalDifference for comparison in comparisons])
   standardErrors = [meanStandardError(anovaResult, index) for index in order]
   return MeanSeparation(
-    methodKey=methodKeyFor(meanComparison, unequalReplication=common is None),
+    methodKey=methodKeyFor(meanComparison, unequalReplication=commonError is None),
     significanceLevel=significanceLevel,
-    criticalValue=critical,
+    criticalValue=None if byRange else critical[0],
     criticalDifference=common,
+    criticalRanges=[value * commonError for value in critical] if byRange and commonError is not None else None,
     standardError=commonValue(standardErrors),
     treatmentSignificant=treatmentSignificant,
     groups=[

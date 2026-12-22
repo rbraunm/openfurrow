@@ -989,6 +989,10 @@
       "text": "significatif",
       "status": "machineDraft"
     },
+    "report.means.criticalRangeByPair": {
+      "text": "Étendue critique (alpha = {alpha}), qui diffère selon la paire",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "test de Dunnett",
       "status": "machineDraft"
@@ -1007,6 +1011,14 @@
     },
     "report.method.tukeyKramer": {
       "text": "Tukey-Kramer",
+      "status": "machineDraft"
+    },
+    "report.method.duncan": {
+      "text": "test de Duncan (étendue multiple)",
+      "status": "machineDraft"
+    },
+    "report.method.studentNewmanKeuls": {
+      "text": "test de Student-Newman-Keuls",
       "status": "machineDraft"
     },
     "report.missing.cell": {
@@ -1975,6 +1987,22 @@
     },
     "report.across.inputHash": {
       "text": "Empreinte des données de {trial} (SHA-256)",
+      "status": "machineDraft"
+    },
+    "report.ranges.spanned": {
+      "text": "Moyennes couvertes",
+      "status": "machineDraft"
+    },
+    "report.ranges.critical": {
+      "text": "Étendue critique (alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.ranges.note": {
+      "text": "Deux moyennes diffèrent quand leur écart dépasse l'étendue critique pour le nombre de moyennes qu'elles couvrent dans l'ordre, et qu'aucune étendue plus large qui les contient ne tient ensemble.",
+      "status": "machineDraft"
+    },
+    "report.ranges.kramer": {
+      "text": "Comme le nombre de parcelles diffère, chaque paire est comparée à sa propre erreur type (extension de Kramer).",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -3402,7 +3430,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "Le test qui sépare les moyennes des traitements : protectedLSD (la PPDS de Fisher seulement après un test F significatif), lsd, tukeyHSD ou dunnett (chaque traitement contre le témoin).",
+      "text": "Le test qui sépare les moyennes des traitements : protectedLSD (la PPDS de Fisher seulement après un test F significatif), lsd, tukeyHSD, duncan, studentNewmanKeuls ou dunnett (chaque traitement contre le témoin). Le test de Duncan est peu exigeant : avec beaucoup de traitements il déclare des différences plus souvent que son seuil ne le dit.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.missingPlots": {

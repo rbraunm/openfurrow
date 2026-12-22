@@ -989,6 +989,10 @@
       "text": "معنوي",
       "status": "machineDraft"
     },
+    "report.means.criticalRangeByPair": {
+      "text": "المدى الحرج (ألفا = {alpha})، ويختلف باختلاف الزوج",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "اختبار دانيت",
       "status": "machineDraft"
@@ -1007,6 +1011,14 @@
     },
     "report.method.tukeyKramer": {
       "text": "توكي-كرامر",
+      "status": "machineDraft"
+    },
+    "report.method.duncan": {
+      "text": "اختبار دنكن متعدد المدى",
+      "status": "machineDraft"
+    },
+    "report.method.studentNewmanKeuls": {
+      "text": "اختبار ستودنت-نيومان-كولز",
       "status": "machineDraft"
     },
     "report.missing.cell": {
@@ -1975,6 +1987,22 @@
     },
     "report.across.inputHash": {
       "text": "بصمة مدخلات {trial} (SHA-256)",
+      "status": "machineDraft"
+    },
+    "report.ranges.spanned": {
+      "text": "عدد المتوسطات المشمولة",
+      "status": "machineDraft"
+    },
+    "report.ranges.critical": {
+      "text": "المدى الحرج (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.ranges.note": {
+      "text": "يختلف متوسطان عندما يتجاوز الفرق بينهما المدى الحرج لعدد المتوسطات التي يشملانها بالترتيب، ولا يبقى مدى أوسع يحتويهما متماسكًا.",
+      "status": "machineDraft"
+    },
+    "report.ranges.kramer": {
+      "text": "لاختلاف عدد القطع يُقارَن كل زوج بخطئه المعياري الخاص (توسعة كرامر).",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -3402,7 +3430,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "الاختبار الذي يفصل متوسطات المعاملات: protectedLSD (اختبار LSD لفيشر بعد اختبار F معنوي فقط)، أو lsd، أو tukeyHSD، أو dunnett (كل معاملة مقابل الشاهد).",
+      "text": "الاختبار الذي يفصل متوسطات المعاملات: protectedLSD (اختبار LSD لفيشر بعد اختبار F معنوي فقط)، أو lsd، أو tukeyHSD، أو duncan، أو studentNewmanKeuls، أو dunnett (كل معاملة مقابل الشاهد). واختبار دنكن متساهل: فمع كثرة المعاملات يعدّ الفروق حقيقية أكثر مما ينص عليه مستواه.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.missingPlots": {

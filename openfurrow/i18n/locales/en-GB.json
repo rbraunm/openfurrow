@@ -1349,6 +1349,14 @@
       "text": "Dunnett's test",
       "status": "humanApproved"
     },
+    "report.method.duncan": {
+      "text": "Duncan's new multiple range test",
+      "status": "humanApproved"
+    },
+    "report.method.studentNewmanKeuls": {
+      "text": "Student-Newman-Keuls test",
+      "status": "humanApproved"
+    },
     "report.dunnett.separation": {
       "text": "Each treatment against {check} by Dunnett's two-sided test (alpha = {alpha}). Treatment effect {significance} (P {probability}).",
       "status": "humanApproved"
@@ -1383,6 +1391,10 @@
     },
     "report.means.honestlySignificantDifferenceByPair": {
       "text": "HSD (alpha = {alpha}), which differs by pair",
+      "status": "humanApproved"
+    },
+    "report.means.criticalRangeByPair": {
+      "text": "Critical range (alpha = {alpha}), which differs by pair",
       "status": "humanApproved"
     },
     "report.reproducibility.seed": {
@@ -3726,7 +3738,7 @@
       "status": "humanApproved"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "The test that separates the treatment means: protectedLSD (Fisher's LSD only after a significant F test), lsd, tukeyHSD, or dunnett (each treatment against the check).",
+      "text": "The test that separates the treatment means: protectedLSD (Fisher's LSD only after a significant F test), lsd, tukeyHSD, duncan, studentNewmanKeuls, or dunnett (each treatment against the check). Duncan's test is lenient: with many treatments it calls differences real more often than its level says.",
       "status": "humanApproved"
     },
     "web.administration.setting.analysis.missingPlots": {
@@ -5955,6 +5967,22 @@
     },
     "report.across.inputHash": {
       "text": "Input hash of {trial} (SHA-256)",
+      "status": "humanApproved"
+    },
+    "report.ranges.spanned": {
+      "text": "Means spanned",
+      "status": "humanApproved"
+    },
+    "report.ranges.critical": {
+      "text": "Critical range (alpha = {alpha})",
+      "status": "humanApproved"
+    },
+    "report.ranges.note": {
+      "text": "Two means differ when they are further apart than the critical range for as many means as they span in order, and no wider range around them holds together.",
+      "status": "humanApproved"
+    },
+    "report.ranges.kramer": {
+      "text": "As the plots differ in number, each pair is held to its own standard error (Kramer's extension).",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

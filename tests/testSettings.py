@@ -62,7 +62,7 @@ def testTheAnalysisFollowsTheTrialsSettings(workspace):
 @pytest.mark.parametrize("scope, key, value, message", [
   ("server", "analysis.colour", 1, "no setting 'analysis.colour'"),
   ("server", "analysis.significanceLevel", 1.0, "does not take 1.0"),
-  ("server", "analysis.meanComparison", "duncan", "does not take 'duncan'"),
+  ("server", "analysis.meanComparison", "scheffe", "does not take 'scheffe'"),
   ("galaxy", "analysis.significanceLevel", 0.1, "'galaxy' is not a scope"),
   ("place:station/nowhere", "analysis.significanceLevel", 0.1, "no place 'station/nowhere'"),
   ("trial:NOPE", "analysis.significanceLevel", 0.1, "trial 'NOPE' not found"),

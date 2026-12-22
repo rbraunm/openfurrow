@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Callable
 
@@ -123,6 +124,7 @@ def quantileOf(cdf: Callable[[float], float], probability: float) -> float:
   raise ArithmeticError(f"the quantile did not converge for probability {probability}")
 
 
+@functools.lru_cache(maxsize=1024)
 def studentizedRangeQuantile(probability: float, groups: int, degreesOfFreedom: float) -> float:
   """The q with P(Q < q) = probability."""
   return quantileOf(lambda q: studentizedRangeCdf(q, groups, degreesOfFreedom), probability)

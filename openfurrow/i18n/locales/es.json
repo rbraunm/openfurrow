@@ -989,6 +989,10 @@
       "text": "significativo",
       "status": "machineDraft"
     },
+    "report.means.criticalRangeByPair": {
+      "text": "Rango crítico (alfa = {alpha}), que difiere según el par",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "prueba de Dunnett",
       "status": "machineDraft"
@@ -1007,6 +1011,14 @@
     },
     "report.method.tukeyKramer": {
       "text": "Tukey-Kramer",
+      "status": "machineDraft"
+    },
+    "report.method.duncan": {
+      "text": "prueba de rango múltiple de Duncan",
+      "status": "machineDraft"
+    },
+    "report.method.studentNewmanKeuls": {
+      "text": "prueba de Student-Newman-Keuls",
       "status": "machineDraft"
     },
     "report.missing.cell": {
@@ -1975,6 +1987,22 @@
     },
     "report.across.inputHash": {
       "text": "Hash de entrada de {trial} (SHA-256)",
+      "status": "machineDraft"
+    },
+    "report.ranges.spanned": {
+      "text": "Medias abarcadas",
+      "status": "machineDraft"
+    },
+    "report.ranges.critical": {
+      "text": "Rango crítico (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.ranges.note": {
+      "text": "Dos medias difieren cuando las separa más que el rango crítico para tantas medias como abarcan en orden, y ningún rango más amplio que las contenga se mantiene unido.",
+      "status": "machineDraft"
+    },
+    "report.ranges.kramer": {
+      "text": "Como el número de parcelas difiere, cada par se compara con su propio error estándar (extensión de Kramer).",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -3402,7 +3430,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "La prueba que separa las medias de los tratamientos: protectedLSD (la LSD de Fisher solo tras una prueba F significativa), lsd, tukeyHSD o dunnett (cada tratamiento frente al testigo).",
+      "text": "La prueba que separa las medias de los tratamientos: protectedLSD (la LSD de Fisher solo tras una prueba F significativa), lsd, tukeyHSD, duncan, studentNewmanKeuls o dunnett (cada tratamiento frente al testigo). La prueba de Duncan es permisiva: con muchos tratamientos da por reales las diferencias más a menudo de lo que dice su nivel.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.missingPlots": {
