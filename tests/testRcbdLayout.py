@@ -137,7 +137,7 @@ def testPlotCountEqualsTreatmentsTimesReplications(validPackageDict):
   package = packageWithSeed(validPackageDict, 42)
   layout = generateRcbdLayout(package)
   assert len(layout.plots) == 12
-  assert len(layout.plots) == package.plotCount
+  assert len(layout.plots) == len(package.treatments) * package.design.replications
 
 
 def testPlotNumbersFollowBlockTimesHundredScheme(validPackageDict):

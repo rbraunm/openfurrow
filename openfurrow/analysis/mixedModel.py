@@ -32,6 +32,19 @@ class MixedFit:
     slopes = numpy.array([float(contrast @ derivative @ contrast) for derivative in self.derivatives])
     return float(contrast @ self.coefficients), math.sqrt(variance), 2.0 * variance ** 2 / float(slopes @ self.variancesCovariance @ slopes)
 
+  def differences(self, rows: numpy.ndarray) -> tuple[numpy.ndarray, numpy.ndarray, numpy.ndarray]:
+    """Every combination less every other: the estimates, their standard errors and their degrees of freedom."""
+    def between(matrix: numpy.ndarray) -> numpy.ndarray:
+      held = rows @ matrix @ rows.T
+      own = numpy.diag(held)
+      return own[:, None] + own[None, :] - 2.0 * held
+
+    estimates, variances = rows @ self.coefficients, between(self.covariance)
+    numpy.fill_diagonal(variances, numpy.nan)
+    slopes = numpy.stack([between(derivative) for derivative in self.derivatives], axis=-1)
+    freedoms = 2.0 * variances ** 2 / numpy.einsum("ijk,kl,ijl->ij", slopes, self.variancesCovariance, slopes)
+    return estimates[:, None] - estimates[None, :], numpy.sqrt(variances), freedoms
+
   def test(self, contrasts: numpy.ndarray) -> tuple[float, int, float, float]:
     """F of several combinations together, its degrees of freedom and P, as Fai and Cornelius (1996) approximate the denominator."""
     sizes, axes = numpy.linalg.eigh(contrasts @ self.covariance @ contrasts.T)

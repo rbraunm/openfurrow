@@ -241,7 +241,7 @@ def testUnitsAreTheLayout(client, location):
     unit, treatment = units[str(plot.plotNumber)], next(one for one in package.treatments if one.treatmentCode == plot.treatmentCode)
     assert unit["treatments"] == [{"factor": factor.name, "modality": levels[factor.name, treatment.factorLevels[factor.factorCode]]} for factor in package.factors]
     position = unit["observationUnitPosition"]
-    assert (position["entryType"], position["observationLevelRelationships"][0]) == ("TEST", {"levelName": "block", "levelOrder": 0, "levelCode": str(plot.block)})
+    assert (position["entryType"], position["observationLevelRelationships"][0]) == ("CHECK" if treatment.treatmentCode in package.checkCodes else "TEST", {"levelName": "block", "levelOrder": 0, "levelCode": str(plot.block)})
   assert {units[str(check.plotNumber)]["observationUnitPosition"]["entryType"] for check in layout.checkPlots} == {"CHECK"}
   assert {one["germplasmName"] for one in units.values()} == {package.planting.cultivar} == {one["germplasmName"] for one in rows(client, "germplasm", studyDbId="PAGES-1")}
   assert units["102"]["additionalInfo"]["deviations"] == "1" and "deviations" not in units["101"]["additionalInfo"]

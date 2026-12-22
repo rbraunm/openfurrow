@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from collections.abc import Sequence
 from enum import Enum
@@ -113,13 +114,17 @@ def _letters(fit: MixedFit, rows: numpy.ndarray, order: list[int], comparison: M
   if comparison is MeanComparison.dunnett or comparison in multipleRange:
     return None
 
-  def differ(higher: int, lower: int) -> bool:
-    difference, standardError, freedom = fit.estimate(rows[order[higher]] - rows[order[lower]])
-    if comparison is MeanComparison.tukeyHSD:
-      return difference > criticalValue(comparison, alpha, len(order), freedom) * standardError
-    return fDistributionSurvival((difference / standardError) ** 2, 1, freedom) < alpha
+  differences, standardErrors, freedoms = fit.differences(rows[order])
 
-  return lettersFor(len(order), differ)
+  @functools.cache
+  def differ(higher: int, lower: int) -> bool:
+    ratio, freedom = float(differences[higher, lower] / standardErrors[higher, lower]), float(freedoms[higher, lower])
+    if comparison is MeanComparison.tukeyHSD:
+      return ratio > criticalValue(comparison, alpha, len(order), freedom)
+    return fDistributionSurvival(ratio ** 2, 1, freedom) < alpha
+
+  letters = lettersFor(len(order), differ)
+  return None if letters[0] is None else letters
 
 
 def meanDifferenceVariance(covariance: numpy.ndarray) -> float:

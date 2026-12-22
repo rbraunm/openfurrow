@@ -43,6 +43,8 @@ codes = [{"treatmentCode": code, "name": f"Treatment {code}"} for code in ("UTC"
 codes[0]["role"] = "untreatedControl"
 entries = [{"treatmentCode": f"E{number:02d}", "name": f"Entry {number}"} for number in range(1, 12)]
 lattice = {"designType": "alphaLattice", "replications": 3, "incompleteBlocks": 4, "randomizationMethod": "sha256AlphaLattice1"}
+newLines = [{"treatmentCode": code, "name": code, "role": "reference"} for code in ("C1", "C2", "C3")] + [{"treatmentCode": f"N{number}", "name": f"Line {number}"} for number in range(1, 11)]
+augmented = {"designType": "augmentedBlocks", "replications": 4}
 kinds = {
   "blocks": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes),
   "blocks with missing plots": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes, without=(2, 9)),
@@ -65,6 +67,8 @@ kinds = {
                                    {"N": ["0", "60", "120"], "V": ["early", "late", "x"]}),
   "alpha-lattice": lambda: documentOf(lattice, treatments=entries),
   "alpha-lattice with missing plots": lambda: documentOf(lattice, treatments=entries, without=(0, 14)),
+  "augmented blocks": lambda: documentOf(augmented, treatments=newLines),
+  "augmented blocks with missing plots": lambda: documentOf(augmented, treatments=newLines, without=(2, 11)),
   "Latin square": lambda: documentOf({"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}]),
   "Latin square with missing plots": lambda: documentOf(
     {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}], without=(0, 13)),

@@ -197,6 +197,18 @@
       "text": "Bloques incompletos dentro de repeticiones",
       "status": "machineDraft"
     },
+    "report.anova.source.checks": {
+      "text": "Testigos",
+      "status": "machineDraft"
+    },
+    "report.anova.source.entries": {
+      "text": "Entradas",
+      "status": "machineDraft"
+    },
+    "report.anova.source.checksAgainstEntries": {
+      "text": "Testigos frente a entradas",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "Analizado en la escala {scale}; la tabla, la media general y el CV siguientes están en esa escala.",
       "status": "machineDraft"
@@ -231,6 +243,10 @@
     },
     "report.anova.typeIIIIncomplete": {
       "text": "Análisis dentro de los bloques incompletos. Las sumas de cuadrados son de tipo III: los bloques incompletos se ajustan por los tratamientos y los tratamientos por los bloques incompletos, de modo que las líneas no suman el total. Las medias de abajo están ajustadas por los bloques en que estuvo cada tratamiento.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIAugmented": {
+      "text": "Las sumas de cuadrados son de tipo III: los bloques se ajustan por los tratamientos y los tratamientos por los bloques. Las líneas de testigos, de entradas y de unos frente a otras son partes de la línea de tratamientos, cada una también ajustada, de modo que nada suma el total. El error es lo que varían los testigos de un bloque a otro. La media de una entrada es el valor de su única parcela, ajustado según el resultado de los testigos en su bloque.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -411,6 +427,10 @@
     },
     "report.assumptions.residualsNote.alphaLattice": {
       "text": "Los residuos son del modelo de repeticiones, bloques incompletos y tratamientos y están restringidos (suman cero en cada bloque incompleto y tratamiento), por lo que la prueba de normalidad es aproximada.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.augmentedBlocks": {
+      "text": "Los residuos son los de las parcelas de los testigos tras bloques y testigos; una entrada está en una sola parcela, que el modelo ajusta exactamente y que nada dice del azar. Son pocos y están restringidos, por lo que la prueba de normalidad es aproximada.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -667,6 +687,18 @@
     },
     "report.design.efficiency": {
       "text": "Factor de eficiencia medio dentro de los bloques incompletos (los bloques completos tienen 1)",
+      "status": "machineDraft"
+    },
+    "report.design.augmentedBlocks": {
+      "text": "Diseño aumentado (testigos en cada bloque, cada entrada en una parcela)",
+      "status": "machineDraft"
+    },
+    "report.design.checks": {
+      "text": "Testigos en cada bloque",
+      "status": "machineDraft"
+    },
+    "report.design.entries": {
+      "text": "Entradas, cada una en una parcela",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1041,6 +1073,10 @@
       "text": "Rango crítico (alfa = {alpha}), que difiere según el par",
       "status": "machineDraft"
     },
+    "report.means.tooManyGroups": {
+      "text": "Se solapan más de 52 grupos de medias, demasiados para letras. Juzgue dos tratamientos por la diferencia crítica de su par.",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "prueba de Dunnett",
       "status": "machineDraft"
@@ -1155,6 +1191,10 @@
     },
     "report.pairs.different": {
       "text": "Dos medias difieren cuando las separa al menos la diferencia crítica de su par; las letras de arriba dicen cuáles.",
+      "status": "machineDraft"
+    },
+    "report.pairs.noteAdjusted": {
+      "text": "En este diseño el error estándar de una diferencia depende del par, por lo que cada par se compara con su propia diferencia crítica.",
       "status": "machineDraft"
     },
     "report.planting.cropEPPOCode": {
@@ -1387,6 +1427,10 @@
     },
     "report.reproducibility.alphaLatticeMethodValue": {
       "text": "ANOVA de alfa-látice dentro de los bloques incompletos y modelo mixto con repeticiones y bloques incompletos aleatorios (REML, Satterthwaite); {test} (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.augmentedMethodValue": {
+      "text": "ANOVA de diseño aumentado, entradas ajustadas por bloques mediante los testigos; {test} (alfa = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -2311,6 +2355,38 @@
     },
     "report.audit.column.trial": {
       "text": "Ensayo",
+      "status": "machineDraft"
+    },
+    "report.augmented.heading": {
+      "text": "Cuánto debe ser una diferencia para contar",
+      "status": "machineDraft"
+    },
+    "report.augmented.comparison": {
+      "text": "Entre",
+      "status": "machineDraft"
+    },
+    "report.augmented.standardError": {
+      "text": "Error estándar de la diferencia",
+      "status": "machineDraft"
+    },
+    "report.augmented.leastDifference": {
+      "text": "Diferencia mínima significativa (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.augmented.checks": {
+      "text": "dos testigos",
+      "status": "machineDraft"
+    },
+    "report.augmented.checkAndEntry": {
+      "text": "un testigo y una entrada",
+      "status": "machineDraft"
+    },
+    "report.augmented.entriesOfOneBlock": {
+      "text": "dos entradas de un bloque",
+      "status": "machineDraft"
+    },
+    "report.augmented.entriesOfTwoBlocks": {
+      "text": "dos entradas de bloques distintos",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -4550,7 +4626,7 @@
       "status": "machineDraft"
     },
     "web.form.layoutGenerate": {
-      "text": "Disponer el ensayo aquí (bloques completos al azar)",
+      "text": "Distribuir el ensayo aquí, al azar a partir de una semilla",
       "status": "machineDraft"
     },
     "web.form.layoutHelp": {
@@ -4659,6 +4735,10 @@
     },
     "web.form.incompleteBlocksHelp": {
       "text": "Para muchos tratamientos, como en ensayos de variedades: cada repetición se divide en bloques pequeños. Si se deja vacío, el número se elige de modo que cada uno tenga tantas parcelas como bloques hay, aproximadamente.",
+      "status": "machineDraft"
+    },
+    "web.form.augmentedHelp": {
+      "text": "Para muchas líneas nuevas con poca semilla: cada una está en una sola parcela. Dé a dos o más tratamientos un papel distinto de ensayo; son los testigos, están en cada bloque y permiten distinguir los bloques.",
       "status": "machineDraft"
     },
     "web.import.error": {

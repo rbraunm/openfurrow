@@ -9,6 +9,7 @@ import numpy
 from pydantic import BaseModel, ConfigDict, Field
 
 from openfurrow.analysis.alphaLattice import blockColumns, fitAlphaLattice
+from openfurrow.analysis.augmentedBlocks import fitAugmentedBlocks
 from openfurrow.analysis.anova import additiveResiduals, collectBlockTreatmentCells
 from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups
 from openfurrow.analysis.homogeneity import Mirrored, leveneOfModel, leveneOfTable
@@ -369,6 +370,14 @@ def assessAssumptions(
     blocks = list(blockColumns(fit.held.plots, layout.replications, layout.incompleteBlocks).values())
     equalVariance = leveneOutcome(lambda: leveneOfModel(
       fit.model.residuals, [*blocks, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], blocks, fit.held.treatmentIndex), significanceLevel)
+  elif designType is DesignType.augmentedBlocks:
+    # An entry's one plot is fitted exactly; what varies by chance shows on the checks' plots alone.
+    fit = fitAugmentedBlocks(assessmentCode, package, layout, observations, missingPlots, deviations)
+    ofChecks = fit.isCheck[fit.held.treatmentIndex]
+    residuals, checkIndex = fit.model.residuals[ofChecks], numpy.unique(fit.held.treatmentIndex[ofChecks], return_inverse=True)[1]
+    normality = shapiroWilkResiduals(residuals, significanceLevel)
+    blocks = [fit.blockColumns()[ofChecks]]
+    equalVariance = leveneOutcome(lambda: leveneOfModel(residuals, [*blocks, codedColumns([(int(checkIndex.max()) + 1, checkIndex)])], blocks, checkIndex), significanceLevel)
   elif designType is DesignType.crd:
     groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
     if groups.missing:

@@ -8,7 +8,7 @@ import pytest
 from openfurrow.analysis import MeanComparison
 from openfurrow import schemaVersion
 from openfurrow.analysis import AnalysisError, analyzeRcbd, separateMeans
-from openfurrow.analysis.meanSeparation import _letterFor, lettersFor
+from openfurrow.analysis.meanSeparation import lettersFor
 from openfurrow.design import generateRcbdLayout
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
@@ -73,18 +73,11 @@ def testLettersForPairsThatDoNotFormRuns():
   assert lettersFor(4, lambda higher, lower: (higher, lower) in {(0, 3), (1, 2)}) == ["ab", "ac", "bd", "cd"]
 
 
-def testLetterForSequence():
-  assert _letterFor(0) == "a"
-  assert _letterFor(25) == "z"
-  assert _letterFor(26) == "A"
-  assert _letterFor(51) == "Z"
-  assert _letterFor(52) == "(53)"
-
-
-def testMoreGroupsThanLettersStayApart():
-  letters = lettersFor(60, lambda higher, lower: lower - higher > 1)
-  assert letters[0] == "a" and letters[1] == "ab" and letters[26] == "zA" and letters[52] == "Z(53)"
-  assert len(set(letters)) == 60
+def testLettersRunFromSmallToLargeAndNoFurther():
+  overlapping = lambda count: lettersFor(count, lambda higher, lower: lower - higher > 1)
+  letters = overlapping(53)
+  assert (letters[0], letters[1], letters[25], letters[26], letters[52]) == ("a", "ab", "yz", "zA", "Z") and len(set(letters)) == 53
+  assert overlapping(54) == [None] * 54
 
 
 def testProtectedSeparatesSignificantTrial():

@@ -8,7 +8,7 @@ Every result carries its provenance: a trial is described by a package plus its 
 
 Before its first release, and looking for a first university pilot. What works today, in the browser, from the command line and through an HTTP API:
 
-- **Designs:** randomized complete blocks, completely randomized, Latin squares, alpha-lattices, split plots, strip plots, factorials of two to four factors, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
+- **Designs:** randomized complete blocks, completely randomized, Latin squares, alpha-lattices, augmented designs, split plots, strip plots, factorials of two to four factors, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
 - **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Duncan, Student-Newman-Keuls, Dunnett against the check; planned contrasts with their intervals; ratings over time and the area under their curve; blocks and whole plots as random effects (REML); transformations, percent control, subsamples, missing plots, assumption checks, several trials together. Computed natively and checked against published tables, statsmodels and R ([VALIDATION.md](VALIDATION.md)).
 - **In the field:** rating on a phone, plot after plot, with or without a connection; a button for each score; several ratings at one stop; photographs; plot labels whose code opens the plot; an invitation by link.
 - **The trial record:** treatments and product lines, applications, targets, planting, soil, weather, ratings and assessments, after EPPO PP 1/181; protocols, a product catalog, deviations, attachments.

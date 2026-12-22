@@ -65,7 +65,7 @@ class TreatmentGroup(BaseModel):
   treatmentCode: str
   mean: float
   standardError: float
-  group: str
+  group: str | None
 
 
 class PairComparison(BaseModel):
@@ -175,8 +175,12 @@ def separateMeans(
   )
 
 
-def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str]:
-  """Compact letter display for `count` means in descending order."""
+class _TooManyGroups(Exception):
+  """There are more groups of means alike than there are letters."""
+
+
+def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str] | list[None]:
+  """Compact letter display for `count` means in descending order; None for each where more groups overlap than there are letters."""
   alike = [
     {other for other in range(count) if other != index and not differ(min(index, other), max(index, other))}
     for index in range(count)
@@ -185,6 +189,8 @@ def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str]:
 
   def grow(chosen: list[int], candidates: set[int], excluded: set[int]) -> None:
     if not candidates and not excluded:
+      if len(sets) == len(ascii_letters):
+        raise _TooManyGroups
       sets.append(sorted(chosen))
       return
     pivot = max(sorted(candidates | excluded), key=lambda index: len(candidates & alike[index]))
@@ -193,14 +199,12 @@ def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str]:
       candidates = candidates - {index}
       excluded = excluded | {index}
 
-  grow([], set(range(count)), set())
+  try:
+    grow([], set(range(count)), set())
+  except _TooManyGroups:
+    return [None] * count
   membership: list[list[int]] = [[] for _ in range(count)]
   for letterIndex, members in enumerate(sorted(sets)):
     for position in members:
       membership[position].append(letterIndex)
-  return ["".join(_letterFor(letterIndex) for letterIndex in letters) for letters in membership]
-
-
-def _letterFor(index: int) -> str:
-  """0 -> 'a', 25 -> 'z', 26 -> 'A', 51 -> 'Z', 52 -> '(53)': labels that stay apart when written together."""
-  return ascii_letters[index] if index < len(ascii_letters) else f"({index + 1})"
+  return ["".join(ascii_letters[letterIndex] for letterIndex in letters) for letters in membership]

@@ -197,6 +197,18 @@
       "text": "القطاعات غير الكاملة داخل المكررات",
       "status": "machineDraft"
     },
+    "report.anova.source.checks": {
+      "text": "الشواهد",
+      "status": "machineDraft"
+    },
+    "report.anova.source.entries": {
+      "text": "المدخلات",
+      "status": "machineDraft"
+    },
+    "report.anova.source.checksAgainstEntries": {
+      "text": "الشواهد مقابل المدخلات",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "حُلل على مقياس {scale}؛ الجدول والمتوسط العام ومعامل الاختلاف أدناه على ذلك المقياس.",
       "status": "machineDraft"
@@ -231,6 +243,10 @@
     },
     "report.anova.typeIIIIncomplete": {
       "text": "تحليل داخل القطاعات غير الكاملة. مجاميع المربعات من النوع الثالث: تُعدَّل القطاعات غير الكاملة للمعاملات والمعاملات للقطاعات غير الكاملة، فلا يساوي مجموع الأسطر المجموع الكلي. المتوسطات أدناه معدلة للقطاعات التي وُجدت فيها كل معاملة.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIAugmented": {
+      "text": "مجاميع المربعات من النوع الثالث: تُعدَّل القطاعات للمعاملات والمعاملات للقطاعات. أسطر الشواهد والمدخلات ومقابلة بعضها ببعض أجزاء من سطر المعاملات، وكل منها معدل كذلك، فلا يساوي مجموعها المجموع الكلي. الخطأ هو تفاوت الشواهد من قطاع إلى آخر. ومتوسط المدخل هو قيمة قطعته الوحيدة معدلة بحسب أداء الشواهد في قطاعه.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -411,6 +427,10 @@
     },
     "report.assumptions.residualsNote.alphaLattice": {
       "text": "البواقي من نموذج المكررات والقطاعات غير الكاملة والمعاملات، وهي مقيدة (مجموعها صفر في كل قطاع غير كامل وكل معاملة)، فاختبار التوزيع الطبيعي تقريبي.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.augmentedBlocks": {
+      "text": "البواقي هي بواقي قطع الشواهد بعد القطاعات والشواهد؛ فالمدخل في قطعة واحدة يطابقها النموذج تماما ولا تدل على المصادفة. وهي قليلة ومقيدة، فاختبار التوزيع الطبيعي تقريبي.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -667,6 +687,18 @@
     },
     "report.design.efficiency": {
       "text": "متوسط معامل الكفاءة داخل القطاعات غير الكاملة (قيمته 1 في القطاعات الكاملة)",
+      "status": "machineDraft"
+    },
+    "report.design.augmentedBlocks": {
+      "text": "تصميم مزيد (شواهد في كل قطاع، وكل مدخل في قطعة واحدة)",
+      "status": "machineDraft"
+    },
+    "report.design.checks": {
+      "text": "الشواهد في كل قطاع",
+      "status": "machineDraft"
+    },
+    "report.design.entries": {
+      "text": "المدخلات، كل منها في قطعة واحدة",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1041,6 +1073,10 @@
       "text": "المدى الحرج (ألفا = {alpha})، ويختلف باختلاف الزوج",
       "status": "machineDraft"
     },
+    "report.means.tooManyGroups": {
+      "text": "تتداخل أكثر من 52 مجموعة من المتوسطات، وهي أكثر مما تكفيه الحروف. احكم على معاملتين بالفرق الحرج لزوجهما.",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "اختبار دانيت",
       "status": "machineDraft"
@@ -1155,6 +1191,10 @@
     },
     "report.pairs.different": {
       "text": "يختلف متوسطان عندما يبلغ الفرق بينهما الفرق الحرج لزوجهما على الأقل؛ والحروف أعلاه تبيّن أيها.",
+      "status": "machineDraft"
+    },
+    "report.pairs.noteAdjusted": {
+      "text": "في هذا التصميم يتوقف الخطأ المعياري للفرق على الزوج، فيُقارن كل زوج بفرقه الحرج الخاص.",
       "status": "machineDraft"
     },
     "report.planting.cropEPPOCode": {
@@ -1387,6 +1427,10 @@
     },
     "report.reproducibility.alphaLatticeMethodValue": {
       "text": "تحليل التباين لتصميم ألفا الشبكي داخل القطاعات غير الكاملة، ونموذج مختلط بمكررات وقطاعات غير كاملة عشوائية (⁦REML⁩، ⁦Satterthwaite⁩)؛ {test} (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.augmentedMethodValue": {
+      "text": "تحليل التباين لتصميم مزيد، مع تعديل المدخلات للقطاعات بواسطة الشواهد؛ {test} (ألفا = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -2311,6 +2355,38 @@
     },
     "report.audit.column.trial": {
       "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "report.augmented.heading": {
+      "text": "مقدار الفرق المعتبر",
+      "status": "machineDraft"
+    },
+    "report.augmented.comparison": {
+      "text": "بين",
+      "status": "machineDraft"
+    },
+    "report.augmented.standardError": {
+      "text": "الخطأ المعياري للفرق",
+      "status": "machineDraft"
+    },
+    "report.augmented.leastDifference": {
+      "text": "أقل فرق معنوي (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.augmented.checks": {
+      "text": "شاهدين",
+      "status": "machineDraft"
+    },
+    "report.augmented.checkAndEntry": {
+      "text": "شاهد ومدخل",
+      "status": "machineDraft"
+    },
+    "report.augmented.entriesOfOneBlock": {
+      "text": "مدخلين في قطاع واحد",
+      "status": "machineDraft"
+    },
+    "report.augmented.entriesOfTwoBlocks": {
+      "text": "مدخلين في قطاعين مختلفين",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -4550,7 +4626,7 @@
       "status": "machineDraft"
     },
     "web.form.layoutGenerate": {
-      "text": "تخطيط التجربة هنا (قطاعات كاملة عشوائية)",
+      "text": "توزيع التجربة هنا عشوائيا من بذرة",
       "status": "machineDraft"
     },
     "web.form.layoutHelp": {
@@ -4659,6 +4735,10 @@
     },
     "web.form.incompleteBlocksHelp": {
       "text": "للمعاملات الكثيرة كما في تجارب الأصناف: يقسم كل مكرر إلى قطاعات صغيرة. إذا تُرك فارغا اختير العدد بحيث يكون في كل قطاع نحو ما هنالك من هذه القطاعات.",
+      "status": "machineDraft"
+    },
+    "web.form.augmentedHelp": {
+      "text": "لسلالات جديدة كثيرة بذورها قليلة: كل منها في قطعة واحدة. أعط معاملتين أو أكثر دورا غير دور الاختبار؛ فهي الشواهد، وتوجد في كل قطاع، وبها تُعرف فروق القطاعات.",
       "status": "machineDraft"
     },
     "web.import.error": {

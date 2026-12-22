@@ -159,3 +159,13 @@ def testTheSettingAddsItToTheReportTheScriptsAndTheKeptAnalysis(newStore):
   assert workspace.reproduceAnalysis(trialCode, run.number).matches
   served = createApp(path).test_client().get(f"/api/v1/trials/{trialCode}/random-blocks/{code}").get_json()
   assert RandomBlocksResult.model_validate(served).components[1].variance == pytest.approx(whole)
+
+
+def testDifferencesOfManyMeansAreThoseOfEachPair():
+  document = shifted(without(_splitPlot(), ("N0V2", 2)))
+  values, fixed = np.array([one.value for one in document.observations]), np.array([[1.0, one.plotNumber % 3, one.plotNumber % 5] for one in document.observations])
+  blocks = np.array([[float(one.plotNumber // 100 == block) for block in (1, 2, 3)] for one in document.observations])
+  fit, rows = fitMixed(values, fixed, [blocks]), np.array([[1.0, 0.0, 1.0], [1.0, 2.0, 0.0], [1.0, 1.0, 4.0]])
+  estimates, errors, freedoms = fit.differences(rows)
+  for first, second in ((0, 1), (2, 0), (1, 2)):
+    assert (estimates[first, second], errors[first, second], freedoms[first, second]) == pytest.approx(fit.estimate(rows[first] - rows[second]), rel=1e-9)

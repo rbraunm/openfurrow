@@ -621,10 +621,11 @@ def _commandAdd(args) -> int:
   package = _readPackage(args.package)
   workspace = Workspace.create(args.database, Actor.operator("cli"))
   workspace.addPackage(package, args.place)
+  plots = workspace.layoutFor(package.trial.trialCode).plots
   print(
     f"Added trial '{package.trial.trialCode}' "
     f"({len(package.treatments)} treatments, {len(package.ratings)} ratings, "
-    f"{len(package.assessments)} assessments, {package.plotCount} plots)"
+    f"{len(package.assessments)} assessments, {len(plots)} plots)"
   )
   return 0
 
@@ -1204,7 +1205,7 @@ def _commandInfo(args) -> int:
   print(f"Crop: {trial.crop}   Season: {trial.season}   Site: {trial.site}")
   print(
     f"Design: {package.design.designType.value}, {package.design.replications} blocks, "
-    f"{len(package.treatments)} treatments, {package.plotCount} plots"
+    f"{len(package.treatments)} treatments, {len(workspace.layoutFor(args.trialCode).plots)} plots"
   )
   print(f"Layout: {_layoutOrigin(package.design)}")
   if package.planting is not None:

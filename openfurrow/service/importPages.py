@@ -187,12 +187,13 @@ def registerImportPages(
         result = workspace.importObservationFile(
           trialCode, fileName, data, _profileFor(mapping, table, importProfile, package), table.sheetName)
         workspace.discardUpload(trialCode, key)
+        layout = workspace.layoutFor(trialCode)
         context["imported"] = {
           "fileID": workspace.receivedFiles(trialCode)[-1].fileID,
           "count": len(result.observations),
           "warnings": [warning.message for warning in result.warnings],
           "assessments": workspace.countImported(trialCode, result),
-          "plotCount": package.plotCount + len(workspace.layoutFor(trialCode).checkPlots),
+          "plotCount": len(layout.plots) + len(layout.checkPlots),
         }
     except _MappingProblem as problem:
       context["problem"] = translator.text(problem.key)

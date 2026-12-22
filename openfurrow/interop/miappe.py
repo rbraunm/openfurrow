@@ -63,7 +63,7 @@ _facility = {Setting.field: "field", Setting.glasshouse: "glasshouse", Setting.g
 _design = {
   DesignType.rcbd: "Randomized complete block design", DesignType.crd: "Completely randomized design", DesignType.splitPlot: "Split-plot design in complete blocks",
   DesignType.latinSquare: "Latin square", DesignType.stripPlot: "Strip-plot design in complete blocks",
-  DesignType.alphaLattice: "Alpha-lattice design (resolvable incomplete blocks)",
+  DesignType.augmentedBlocks: "Augmented design (replicated checks, unreplicated entries in blocks)", DesignType.alphaLattice: "Alpha-lattice design (resolvable incomplete blocks)",
 }
 
 

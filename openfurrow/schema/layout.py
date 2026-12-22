@@ -179,6 +179,28 @@ def checkIncompleteBlocks(count: int, plots: list[PlotAssignment]) -> None:
     raise ValueError(f"treatments {sorted(joined)[:5]} and {sorted(sets[0])[:5]} are never compared, through no chain of incomplete blocks")
 
 
+def checkAugmentedBlocks(checkCodes: list[str], treatmentCodes: list[str], blocks: int, plots: list[PlotAssignment]) -> None:
+  """Raise unless every block holds every check and each other treatment stands on one plot of the trial."""
+  numbers = [plot.plotNumber for plot in plots]
+  if len(set(numbers)) != len(numbers):
+    raise ValueError(f"plot numbers used more than once: {sorted({number for number in numbers if numbers.count(number) > 1})}")
+  held = {block: [plot.treatmentCode for plot in plots if plot.block == block] for block in sorted({plot.block for plot in plots})}
+  if set(held) != set(range(1, blocks + 1)):
+    raise ValueError(f"blocks {sorted(held)} are not 1..{blocks}")
+  for block, codes in held.items():
+    without = sorted(set(checkCodes) - set(codes))
+    if without:
+      raise ValueError(f"block {block} of an augmented design has every check; {without} are not in it")
+    places = [plot.positionInBlock for plot in plots if plot.block == block]
+    if len(set(places)) != len(places):
+      raise ValueError(f"block {block} has two plots at the same position")
+  every = [plot.treatmentCode for plot in plots]
+  strange = sorted(set(every) - set(treatmentCodes))
+  wrong = sorted(code for code in treatmentCodes if code not in checkCodes and every.count(code) != 1)
+  if strange or wrong:
+    raise ValueError(f"each entry of an augmented design stands on one plot: {wrong} do not" if wrong else f"treatments {strange} are not in the trial")
+
+
 def checkCompletelyRandomized(treatmentCodes: list[str], replications: int, plots: list[PlotAssignment]) -> None:
   """Raise unless the plots are one field holding each treatment `replications` times, each plot distinct."""
   if len(plots) != len(treatmentCodes) * replications:
@@ -218,6 +240,7 @@ class TrialLayout(BaseModel):
     default=None, description="Split plot: each treatment's main-plot level.",
   )
   incompleteBlocks: int | None = Field(default=None, description="Alpha-lattice: the incomplete blocks of each replication.")
+  checkCodes: list[str] | None = Field(default=None, description="Augmented design: the treatments in every block.")
   checkArrangement: CheckArrangement
   checkPlots: list[CheckPlot]
 
@@ -225,6 +248,10 @@ class TrialLayout(BaseModel):
   def plotsFormCompleteBlocks(self) -> TrialLayout:
     if self.designType is DesignType.crd:
       checkCompletelyRandomized(self.treatmentCodes, self.replications, self.plots)
+    elif self.designType is DesignType.augmentedBlocks:
+      if self.checkCodes is None:
+        raise ValueError("an augmented layout says which treatments are its checks")
+      checkAugmentedBlocks(self.checkCodes, self.treatmentCodes, self.replications, self.plots)
     else:
       checkCompleteBlocks(self.treatmentCodes, self.replications, self.plots)
     if self.designType.hasStrata:
@@ -263,6 +290,7 @@ class TrialLayout(BaseModel):
       checkArrangement=package.design.checkArrangement,
       checkPlots=checkPlots,
       incompleteBlocks=package.design.incompleteBlocks,
+      checkCodes=package.checkCodes if package.design.designType is DesignType.augmentedBlocks else None,
       mainPlotLevels=(
         {treatment.treatmentCode: package.mainPlotLevelOf(treatment.treatmentCode) for treatment in package.treatments}
         if package.design.designType.hasStrata else None

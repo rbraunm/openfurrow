@@ -169,6 +169,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "package": package,
       "observationCount": len(workspace.loadObservations(trialCode)),
       "contentHash": workspace.contentHashFor(trialCode),
+      "plotCount": len(layout.plots),
       "blocks": _blocks(layout, package),
       "fieldRows": _fieldRows(layout),
       "legend": _legend(package),

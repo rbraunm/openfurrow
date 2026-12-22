@@ -51,7 +51,7 @@ def testFullLoopThroughPublicSurfaceOnly(tmp_path, newStore):
 
   layout = workspace.layoutFor("PUB-1")
   assert isinstance(layout, TrialLayout)
-  assert len(layout.plots) == package.plotCount
+  assert len(layout.plots) == len(package.treatments) * package.design.replications
 
   csvPath = tmp_path / "obs.csv"
   with csvPath.open("w", newline="", encoding="utf-8") as handle:
@@ -62,7 +62,7 @@ def testFullLoopThroughPublicSurfaceOnly(tmp_path, newStore):
 
   result = workspace.importObservations("PUB-1", str(csvPath), defaultConfig().importProfile)
   assert isinstance(result, ImportResult)
-  assert len(result.observations) == package.plotCount
+  assert len(result.observations) == len(package.treatments) * package.design.replications
   assert all(isinstance(observation, Observation) for observation in workspace.loadObservations("PUB-1"))
 
   anova = workspace.analyze("PUB-1", "YIELD")

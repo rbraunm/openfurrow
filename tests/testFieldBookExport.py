@@ -50,7 +50,7 @@ def testFieldImportHeaderAndRowCount(package, tmp_path):
   writeFieldImport(package, generateRcbdLayout(package), path)
   rows = _readCsv(path)
   assert rows[0] == ["plotNumber", "block", "positionInBlock", "treatment", "deviations"]
-  assert len(rows) - 1 == package.plotCount
+  assert len(rows) - 1 == len(package.treatments) * package.design.replications
 
 
 def testFieldImportRowsCoverEveryPlotOrdered(package, tmp_path):

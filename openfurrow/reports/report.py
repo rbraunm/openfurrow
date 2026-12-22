@@ -38,7 +38,8 @@ from openfurrow.analysis import (
   separateMeans,
   seriesOf,
 )
-from openfurrow.analysis.anova import AnovaResult, exclusionsFor, withoutExcluded
+from openfurrow.analysis.anova import AnovaResult, differenceStandardError, exclusionsFor, withoutExcluded
+from openfurrow.analysis.distributions import tCriticalValue
 from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, multipleRange, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
@@ -564,7 +565,7 @@ def _designSection(package: TrialPackage, layout: TrialLayout, translator: Trans
     _field(translator, "report.design.treatments", translator.integer(len(package.treatments))),
     _field(translator, "report.design.rowsAndColumns" if design.designType is DesignType.latinSquare else "report.design.blocks",
            translator.integer(design.replications)),
-    _field(translator, "report.design.plots", translator.integer(package.plotCount)),
+    _field(translator, "report.design.plots", translator.integer(len(layout.plots))),
   ]
   if design.plotDimensions is not None:
     dimensions = design.plotDimensions
@@ -579,6 +580,9 @@ def _designSection(package: TrialPackage, layout: TrialLayout, translator: Trans
     keys = ("alongFactor", "acrossFactor") if design.designType is DesignType.stripPlot else ("mainPlotFactor", "subPlotFactor")
     lines.append(_field(translator, f"report.design.{keys[0]}", factors[design.mainPlotFactor].name))
     lines.append(_field(translator, f"report.design.{keys[1]}", factors[design.subPlotFactor].name))
+  if design.designType is DesignType.augmentedBlocks:
+    lines.append(_field(translator, "report.design.checks", ", ".join(package.checkCodes)))
+    lines.append(_field(translator, "report.design.entries", translator.integer(len(package.treatments) - len(package.checkCodes))))
   if design.designType is DesignType.alphaLattice:
     sizes = Counter((plot.block, plot.incompleteBlock) for plot in layout.plots).values()
     lines.append(_field(translator, "report.design.incompleteBlocks", translator.integer(design.incompleteBlocks)))
@@ -1008,6 +1012,8 @@ def _assessmentSection(
   lines.append("")
 
   lines += _treatmentMeansLines(result, package, significanceLevel, meanComparison, unit, 3, translator)
+  if package.design.designType is DesignType.augmentedBlocks:
+    lines += _augmentedDifferenceLines(result, package, layout, significanceLevel, translator)
   lines += _contrastLines(result, package, significanceLevel, unit, translator)
 
   if package.factors:
@@ -1024,6 +1030,27 @@ def _assessmentSection(
       translator,
     )
   return lines + withRandomBlocks(), result
+
+
+def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout: TrialLayout, significanceLevel: float, translator: Translator) -> list[str]:
+  """What a difference needs to be to count, by what is compared: two checks, a check and an entry, entries of one block or of two."""
+  blockOf = {plot.treatmentCode: plot.block for plot in layout.plots if plot.treatmentCode not in package.checkCodes}
+  codes = [mean.treatmentCode for mean in result.treatmentMeans]
+  errors: dict[str, list[float]] = {"checks": [], "checkAndEntry": [], "entriesOfOneBlock": [], "entriesOfTwoBlocks": []}
+  for (first, one), (second, other) in combinations(enumerate(codes), 2):
+    places = [blockOf[code] for code in (one, other) if code in blockOf]
+    kind = "checks" if not places else "checkAndEntry" if len(places) == 1 else "entriesOfOneBlock" if places[0] == places[1] else "entriesOfTwoBlocks"
+    errors[kind].append(differenceStandardError(result, first, second))
+  critical = tCriticalValue(significanceLevel / 2.0, result.errorDegreesOfFreedom)
+
+  def shown(values: list[float]) -> str:
+    low, high = (translator.number(value, decimals=3) for value in (min(values), max(values)))
+    return low if low == high else translator.text("report.value.range", low=low, high=high)
+
+  header = [translator.text(f"report.augmented.{column}") for column in ("comparison", "standardError")] + [
+    translator.text("report.augmented.leastDifference", alpha=_alphaText(significanceLevel, translator))]
+  return [f"### {translator.text('report.augmented.heading')}", "", f"| {' | '.join(header)} |", "|---|---:|---:|", *(
+    f"| {translator.text(f'report.augmented.{kind}')} | {shown(held)} | {shown([critical * value for value in held])} |" for kind, held in errors.items() if held), ""]
 
 
 def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator: Translator) -> list[str]:
@@ -1071,7 +1098,8 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
       lines.append(f"| {cellText(label)} | {number(one.mean)} | {number(one.standardError)} | {freedom(one.degreesOfFreedom)} |" + (f" {one.group} |" if lettered else ""))
     lines.append("")
   if any(one.group is None for held in result.means for one in held.means):
-    lines += [translator.text("report.randomBlocks.noLetters"), ""]
+    lettered = result.meanComparison is not MeanComparison.dunnett and result.meanComparison not in multipleRange
+    lines += [translator.text("report.means.tooManyGroups" if lettered else "report.randomBlocks.noLetters"), ""]
   return lines
 
 
@@ -1198,7 +1226,8 @@ def _sumsOfSquaresLines(result: AnovaResult, translator: Translator) -> list[str
       ),
       "",
     ]
-  key = {DesignType.crd: "report.anova.typeIIINoBlocks", DesignType.latinSquare: "report.anova.typeIIISquare", DesignType.alphaLattice: "report.anova.typeIIIIncomplete"}.get(
+  key = {DesignType.crd: "report.anova.typeIIINoBlocks", DesignType.latinSquare: "report.anova.typeIIISquare", DesignType.alphaLattice: "report.anova.typeIIIIncomplete",
+         DesignType.augmentedBlocks: "report.anova.typeIIIAugmented"}.get(
     result.designType, "report.anova.typeIIIBlocks")
   return [translator.text(key), ""]
 
@@ -1364,6 +1393,7 @@ def _factorMeans(
   critical = separation.criticalDifference
   difference = _field(translator, _differenceKey(comparison), translator.text("report.twoFactor.differsByPair") if critical is None
                       else translator.number(critical, decimals=3), alpha=alpha)
+  lettered = separation.groups[0].group is not None
   return [
     f"### {translator.text('report.splitPlot.heading.factorMeans', factor=factor.name)}",
     "",
@@ -1372,14 +1402,15 @@ def _factorMeans(
       significance=significance, probability=_probabilityStatement(pValue, translator),
     ),
     "",
-    f"| {translator.text('report.splitPlot.column.level')} | {meanHeader} | {translator.text('report.means.column.group')} |",
-    "|---|---:|:--:|",
+    f"| {translator.text('report.splitPlot.column.level')} | {meanHeader} |" + (f" {translator.text('report.means.column.group')} |" if lettered else ""),
+    "|---|---:|" + (":--:|" if lettered else ""),
     *(
       f"| {cellText(names[group.levelCode])} "
-      f"| {translator.number(backTransformMean(result.transform, group.mean, result.transformOffset), decimals=3)} | {group.group} |"
+      f"| {translator.number(backTransformMean(result.transform, group.mean, result.transformOffset), decimals=3)} |" + (f" {group.group} |" if lettered else "")
       for group in separation.groups
     ),
     "",
+    *([] if lettered else [translator.text("report.means.tooManyGroups"), ""]),
     difference,
     "",
     *_chartLines(_meansChart(
@@ -1406,7 +1437,7 @@ def _combinationMeans(
     letters = comparisons.letters.get(row.levelCode, {})
     cells = (
       translator.number(backTransformMean(result.transform, means[(row.levelCode, level.levelCode)], result.transformOffset), decimals=3)
-      + (f" {letters[level.levelCode]}" if letters else "")
+      + (f" {letters[level.levelCode]}" if letters.get(level.levelCode) else "")
       for level in second.levels
     )
     lines.append(f"| {cellText(row.name)} | " + " | ".join(cells) + " |")
@@ -1640,6 +1671,7 @@ def _reproducibilitySection(
     DesignType.latinSquare: "report.reproducibility.latinSquareMethodValue",
     DesignType.stripPlot: "report.reproducibility.stripPlotMethodValue",
     DesignType.alphaLattice: "report.reproducibility.alphaLatticeMethodValue",
+    DesignType.augmentedBlocks: "report.reproducibility.augmentedMethodValue",
   }.get(package.design.designType, "report.reproducibility.methodValue")
   method = translator.text(
     methodKey,
@@ -1815,19 +1847,21 @@ def _treatmentMeansLines(
     "report.means.significant" if separation.treatmentSignificant else "report.means.notSignificant"
   )
   byPair = separation.criticalDifference is None
+  lettered = separation.groups[0].group is not None
   lines += [
     translator.text(
       "report.means.separation", method=translator.text(separation.methodKey), alpha=alpha,
       significance=significance, probability=_probabilityStatement(treatmentRow.pValue, translator),
     ),
     "",
-    meanHeaders + f"| {translator.text('report.means.column.group')} |",
-    meanAlignment + ":--:|",
+    meanHeaders + (f"| {translator.text('report.means.column.group')} |" if lettered else "|"),
+    meanAlignment + (":--:|" if lettered else ""),
     *(
-      meanCells(group.treatmentCode, group.mean, group.standardError) + f"| {group.group} |"
+      meanCells(group.treatmentCode, group.mean, group.standardError) + (f"| {group.group} |" if lettered else "|")
       for group in separation.groups
     ),
     "",
+    *([] if lettered else [translator.text("report.means.tooManyGroups"), ""]),
   ]
   if transformed:
     lines += [
@@ -1859,7 +1893,7 @@ def _treatmentMeansLines(
     lines += [
       f"{heading}# {translator.text('report.heading.pairs')}",
       "",
-      translator.text("report.pairs.note"),
+      translator.text("report.pairs.note" if result.missingCells else "report.pairs.noteAdjusted"),
       "",
     ]
     if meanComparison is MeanComparison.tukeyHSD and result.designType is not DesignType.crd:

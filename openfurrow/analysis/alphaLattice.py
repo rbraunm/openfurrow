@@ -9,7 +9,7 @@ from dataclasses import dataclass
 import numpy
 
 from openfurrow.analysis.anova import AnalysisError, AnovaResult, AnovaSource, TreatmentMean, coefficientOfVariation, requireError, tested
-from openfurrow.analysis.linearModel import ColumnFit, NotEstimable, codedColumns, fitColumns
+from openfurrow.analysis.linearModel import ColumnFit, NotEstimable, adjustedMeans, codedColumns, fitColumns
 from openfurrow.analysis.missingPlots import MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.plotsPresent import PlotsPresent, plotsPresent
 from openfurrow.schema.deviation import Deviation
@@ -29,15 +29,6 @@ def blockColumns(plots: Sequence[PlotAssignment], replications: int, incompleteB
 class AlphaLatticeFit:
   model: ColumnFit
   held: PlotsPresent
-
-  def means(self) -> tuple[numpy.ndarray, numpy.ndarray]:
-    """The adjusted mean of each treatment, over every incomplete block alike, and their covariance in units of the error variance."""
-    count = len(self.held.treatmentCodes)
-    rows = numpy.zeros((count, self.model.coefficients.size))
-    rows[:, 0] = 1.0
-    rows[:, self.model.columns["treatment"]] = codedColumns([(count, numpy.arange(count))])
-    scaled = numpy.linalg.solve(self.model.triangle.T, rows.T)
-    return self.model.level + rows @ self.model.coefficients, scaled.T @ scaled
 
 
 def fitAlphaLattice(
@@ -67,7 +58,7 @@ def analyzeAlphaLattice(
   errorDf = model.errorDegreesOfFreedom
   errorMeanSquare = model.errorSumOfSquares / errorDf
   requireError(assessmentCode, errorMeanSquare)
-  means, covariance = fit.means()
+  means, covariance = adjustedMeans(model, len(held.treatmentCodes))
   grandMean = float(means.mean())
   rating = package.ratingFor(assessmentCode)
   return AnovaResult(

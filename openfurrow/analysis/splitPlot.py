@@ -85,7 +85,7 @@ class LevelGroup(BaseModel):
   levelCode: str
   mean: float
   standardError: float
-  group: str
+  group: str | None
 
 
 class FactorSeparation(BaseModel):

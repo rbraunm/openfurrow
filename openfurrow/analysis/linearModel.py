@@ -118,6 +118,15 @@ def fitColumns(values: numpy.ndarray, groups: dict) -> ColumnFit:
   )
 
 
+def adjustedMeans(fit: ColumnFit, treatments: int) -> tuple[numpy.ndarray, numpy.ndarray]:
+  """The mean of each treatment over all the rest of the model alike, and their covariance in units of the error variance; the other columns sum to 0 over what they part."""
+  rows = numpy.zeros((treatments, fit.coefficients.size))
+  rows[:, 0] = 1.0
+  rows[:, fit.columns["treatment"]] = codedColumns([(treatments, numpy.arange(treatments))])
+  scaled = numpy.linalg.solve(fit.triangle.T, rows.T)
+  return fit.level + rows @ fit.coefficients, scaled.T @ scaled
+
+
 def fitModel(values: numpy.ndarray, factors: Sequence[ModelFactor], terms: Sequence[Term]) -> ModelFit:
   """Fit the terms to the values; every combination a term needs must be estimable from the values present."""
   byName = {factor.name: factor for factor in factors}

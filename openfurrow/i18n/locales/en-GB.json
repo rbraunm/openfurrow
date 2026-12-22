@@ -265,6 +265,18 @@
       "text": "Average efficiency factor within the incomplete blocks (complete blocks have 1)",
       "status": "humanApproved"
     },
+    "report.design.augmentedBlocks": {
+      "text": "Augmented design (checks in every block, each entry on one plot)",
+      "status": "humanApproved"
+    },
+    "report.design.checks": {
+      "text": "Checks in every block",
+      "status": "humanApproved"
+    },
+    "report.design.entries": {
+      "text": "Entries, each on one plot",
+      "status": "humanApproved"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "humanApproved"
@@ -1117,6 +1129,18 @@
       "text": "Incomplete blocks within replications",
       "status": "humanApproved"
     },
+    "report.anova.source.checks": {
+      "text": "Checks",
+      "status": "humanApproved"
+    },
+    "report.anova.source.entries": {
+      "text": "Entries",
+      "status": "humanApproved"
+    },
+    "report.anova.source.checksAgainstEntries": {
+      "text": "Checks against entries",
+      "status": "humanApproved"
+    },
     "report.anova.grandMean": {
       "text": "Grand mean",
       "status": "humanApproved"
@@ -1155,6 +1179,10 @@
     },
     "report.anova.typeIIIIncomplete": {
       "text": "Analysis within the incomplete blocks. Sums of squares are Type III: incomplete blocks are adjusted for treatments and treatments for incomplete blocks, so the lines do not add up to the total. The treatment means below are adjusted for the blocks each treatment stood in.",
+      "status": "humanApproved"
+    },
+    "report.anova.typeIIIAugmented": {
+      "text": "Sums of squares are Type III: blocks are adjusted for treatments and treatments for blocks. The lines for checks, entries and the one against the other are parts of the treatments' line, each adjusted as well, so nothing here adds up to the total. The error is what the checks vary by from block to block. An entry's mean is its one plot's value, adjusted by how the checks did in its block.",
       "status": "humanApproved"
     },
     "report.heading.treatmentMeans": {
@@ -1269,6 +1297,10 @@
       "text": "Two means differ when they are at least their pair's critical difference apart; the letters above say which do.",
       "status": "humanApproved"
     },
+    "report.pairs.noteAdjusted": {
+      "text": "In this design the standard error of a difference depends on the pair, so each pair is held to a critical difference of its own.",
+      "status": "humanApproved"
+    },
     "report.chart.treatmentMeans": {
       "text": "Treatment means: {mean}",
       "status": "humanApproved"
@@ -1343,6 +1375,10 @@
     },
     "report.assumptions.residualsNote.alphaLattice": {
       "text": "Residuals are from the model of replications, incomplete blocks and treatments and are constrained (they sum to zero within each incomplete block and treatment), so the normality test is approximate.",
+      "status": "humanApproved"
+    },
+    "report.assumptions.residualsNote.augmentedBlocks": {
+      "text": "Residuals are those of the checks' plots after blocks and checks; an entry stands on one plot, which the model fits exactly and which says nothing of chance. They are few and constrained, so the normality test is approximate.",
       "status": "humanApproved"
     },
     "report.assumptions.recommendation": {
@@ -1435,6 +1471,10 @@
     },
     "report.means.criticalRangeByPair": {
       "text": "Critical range (alpha = {alpha}), which differs by pair",
+      "status": "humanApproved"
+    },
+    "report.means.tooManyGroups": {
+      "text": "More than 52 groups of means overlap, too many for letters. Judge two treatments by the critical difference of their pair.",
       "status": "humanApproved"
     },
     "report.reproducibility.seed": {
@@ -1702,7 +1742,7 @@
       "status": "humanApproved"
     },
     "web.form.layoutGenerate": {
-      "text": "Lay the trial out here (randomised complete blocks)",
+      "text": "Lay the trial out here, at random from a seed",
       "status": "humanApproved"
     },
     "web.form.seedHelp": {
@@ -1791,6 +1831,10 @@
     },
     "web.form.incompleteBlocksHelp": {
       "text": "For many treatments, as in variety trials: each replication is divided into small blocks. Left empty, the number is chosen so that each has about as many plots as there are such blocks.",
+      "status": "humanApproved"
+    },
+    "web.form.augmentedHelp": {
+      "text": "For many new lines with little seed: each stands on one plot. Give two or more treatments another role than test; they are the checks, stand in every block, and tell the blocks apart.",
       "status": "humanApproved"
     },
     "web.add.error": {
@@ -5981,6 +6025,10 @@
       "text": "Alpha-lattice ANOVA within incomplete blocks, and a mixed model with random replications and incomplete blocks (REML, Satterthwaite); {test} (alpha = {alpha})",
       "status": "humanApproved"
     },
+    "report.reproducibility.augmentedMethodValue": {
+      "text": "Augmented design ANOVA, entries adjusted for blocks by the checks; {test} (alpha = {alpha})",
+      "status": "humanApproved"
+    },
     "report.difference.lsd": {
       "text": "LSD",
       "status": "humanApproved"
@@ -6431,6 +6479,38 @@
     },
     "report.audit.column.trial": {
       "text": "Trial",
+      "status": "humanApproved"
+    },
+    "report.augmented.heading": {
+      "text": "What a difference must be to count",
+      "status": "humanApproved"
+    },
+    "report.augmented.comparison": {
+      "text": "Between",
+      "status": "humanApproved"
+    },
+    "report.augmented.standardError": {
+      "text": "Standard error of the difference",
+      "status": "humanApproved"
+    },
+    "report.augmented.leastDifference": {
+      "text": "Least significant difference (alpha = {alpha})",
+      "status": "humanApproved"
+    },
+    "report.augmented.checks": {
+      "text": "two checks",
+      "status": "humanApproved"
+    },
+    "report.augmented.checkAndEntry": {
+      "text": "a check and an entry",
+      "status": "humanApproved"
+    },
+    "report.augmented.entriesOfOneBlock": {
+      "text": "two entries of one block",
+      "status": "humanApproved"
+    },
+    "report.augmented.entriesOfTwoBlocks": {
+      "text": "two entries of different blocks",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

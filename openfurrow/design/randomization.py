@@ -41,6 +41,8 @@ def generateLayout(package: TrialPackage) -> TrialLayout:
     return generateLatinSquareLayout(package)
   elif design.designType is DesignType.crd:
     layout = generateCrdLayout(package)
+  elif design.designType is DesignType.augmentedBlocks:
+    layout = generateAugmentedLayout(package)
   elif design.designType is DesignType.alphaLattice:
     layout = generateAlphaLatticeLayout(package)
   elif design.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
@@ -130,6 +132,21 @@ def generateCrdLayout(package: TrialPackage) -> TrialLayout:
     for position, index in enumerate(order, start=1)
   ]
   return TrialLayout.forPackage(package, plots, generatedCheckPlots(package, plots))
+
+
+def generateAugmentedLayout(package: TrialPackage) -> TrialLayout:
+  """An augmented design from its seed: the entries are shuffled and dealt to the blocks in turn, then each block with its checks is shuffled."""
+  design = package.design
+  _requireShuffled(design)
+  checks = package.checkCodes
+  entries = [treatment.treatmentCode for treatment in package.treatments if treatment.treatmentCode not in checks]
+  stream = Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value)
+  order = [entries[index] for index in shuffled(len(entries), stream)]
+  members = [[*checks, *order[block::design.replications]] for block in range(design.replications)]
+  step = blockStep(max(map(len, members)))
+  plots = [PlotAssignment(plotNumber=block * step + position, block=block, positionInBlock=position, treatmentCode=own[index])
+           for block, own in enumerate(members, start=1) for position, index in enumerate(shuffled(len(own), stream), start=1)]
+  return TrialLayout.forPackage(package, plots, [])
 
 
 def generateSplitPlotLayout(package: TrialPackage) -> TrialLayout:

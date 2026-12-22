@@ -17,7 +17,7 @@
     <div><dt>{{ t.text('report.field.site') }}</dt><dd>{{ package.trial.site }}</dd></div>
     <div><dt>{{ t.text('report.design.treatments') }}</dt><dd class="code">{{ t.integer(package.treatments | length) }}</dd></div>
     <div><dt>{{ t.text('report.design.rowsAndColumns' if package.design.designType.value == 'latinSquare' else 'report.design.blocks') }}</dt><dd class="code">{{ t.integer(package.design.replications) }}</dd></div>
-    <div><dt>{{ t.text('report.design.plots') }}</dt><dd class="code">{{ t.integer(package.plotCount) }}</dd></div>
+    <div><dt>{{ t.text('report.design.plots') }}</dt><dd class="code">{{ t.integer(plotCount) }}</dd></div>
     <div><dt>{{ t.text('web.trial.observations') }}</dt><dd class="code">{{ t.integer(observationCount) }}</dd></div>
     {% if package.design.randomizationSeed is none %}
     <div><dt>{{ t.text('report.design.layout') }}</dt><dd>{{ t.text('report.design.layoutSupplied') }}</dd></div>
@@ -48,7 +48,7 @@
 </section>
 
 <section class="layout" aria-label="{{ t.text('web.trial.layoutHeading') }}">
-  <details{% if package.plotCount <= 240 %} open{% endif %}>
+  <details{% if plotCount <= 240 %} open{% endif %}>
   <summary><h2>{{ t.text('web.trial.layoutHeading') }}</h2></summary>
   {% if package.design.randomizationSeed is none %}
   <p class="intro">{{ t.text('web.trial.layoutIntroSupplied') }}</p>

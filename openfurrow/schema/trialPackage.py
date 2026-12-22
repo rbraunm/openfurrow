@@ -30,6 +30,7 @@ class DesignType(str, Enum):
   latinSquare = "latinSquare"
   stripPlot = "stripPlot"
   alphaLattice = "alphaLattice"
+  augmentedBlocks = "augmentedBlocks"
 
   @property
   def hasStrata(self) -> bool:
@@ -110,7 +111,7 @@ class DesignSpecification(BaseModel):
   model_config = ConfigDict(extra="forbid")
 
   designType: DesignType = DesignType.rcbd
-  replications: int = Field(ge=2, description="Complete blocks, or for a CRD the plots of each treatment; at least 2.")
+  replications: int = Field(ge=2, description="Complete blocks, for a CRD the plots of each treatment, for an augmented design its blocks; at least 2.")
   randomizationMethod: RandomizationMethod = Field(description="The procedure that made the layout, or 'imported'.")
   randomizationSeed: int | None = Field(
     default=None, ge=0, description="The seed of a generated layout; absent for an imported one.",
@@ -173,6 +174,13 @@ class DesignSpecification(BaseModel):
         raise ValueError("untreated checks beside plots apply to an RCBD, not to an alpha-lattice")
       if self.firstBlockInTreatmentOrder:
         raise ValueError("an alpha-lattice's first replication is randomized like the others; none is kept in treatment order")
+    if self.designType is DesignType.augmentedBlocks:
+      if self.checkArrangement is not CheckArrangement.none:
+        raise ValueError("an augmented design's checks are treatments of their own; untreated checks beside plots apply to an RCBD")
+      if self.firstBlockInTreatmentOrder:
+        raise ValueError("an augmented design's first block is randomized like the others; none is kept in treatment order")
+      if self.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
+        raise ValueError("spatial balance arranges complete blocks; those of an augmented design hold different entries")
     if self.fieldMap is not None:
       if not generated:
         raise ValueError("an imported layout gives each plot its row and column; fieldMap applies to generated ones")
@@ -243,6 +251,12 @@ class TrialPackage(BaseModel):
         raise ValueError("an alpha-lattice of factorial treatments is not analysed by factors yet; declare no factors")
       if 2 * design.incompleteBlocks > len(self.treatments):
         raise ValueError(f"{len(self.treatments)} treatments do not fill {design.incompleteBlocks} incomplete blocks with two or more plots each")
+    if design.designType is DesignType.augmentedBlocks:
+      if self.factors:
+        raise ValueError("an augmented design of factorial treatments is not analysed by factors; declare no factors")
+      if len(self.checkCodes) < 2 or len(self.checkCodes) == len(self.treatments):
+        raise ValueError(f"an augmented design has two or more checks, which are the treatments with a role other than test, and entries, which are the others; this one has "
+                         f"{len(self.checkCodes)} of {len(self.treatments)}")
     if design.designType.hasStrata:
       if sorted(codes) != sorted([design.mainPlotFactor, design.subPlotFactor]):
         raise ValueError(
@@ -280,6 +294,11 @@ class TrialPackage(BaseModel):
         f"repeated {repeated}, absent {absent}"
       )
     return self
+
+  @property
+  def checkCodes(self) -> list[str]:
+    """The treatments the others are judged by: those with a role other than test."""
+    return [treatment.treatmentCode for treatment in self.treatments if treatment.role not in (None, TreatmentRole.test)]
 
   def mainPlotLevelOf(self, treatmentCode: str) -> str:
     """The main-plot level of a split-plot or strip-plot treatment."""
@@ -471,11 +490,6 @@ class TrialPackage(BaseModel):
     if application.date is None:
       return None
     return (assessment.date - application.date).days
-
-  @property
-  def plotCount(self) -> int:
-    """Total plots the design produces; derived, never stored."""
-    return len(self.treatments) * self.design.replications
 
 
 def _duplicates(values: list[str]) -> set[str]:

@@ -36,15 +36,6 @@ def testValidPackageConstructs(validPackageDict):
   assert package.ratings[1].dataType is AssessmentDataType.ordinal
 
 
-def testPlotCountIsTreatmentsTimesReplications(validPackageDict):
-  assert buildPackage(validPackageDict).plotCount == 12
-
-
-def testPlotCountTracksDesignChange(validPackageDict):
-  validPackageDict["design"]["replications"] = 6
-  assert buildPackage(validPackageDict).plotCount == 18
-
-
 def testTreatmentCarriesItsRoleAndLines(validPackageDict):
   package = buildPackage(validPackageDict)
   control, program, reference = package.treatments

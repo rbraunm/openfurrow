@@ -112,15 +112,15 @@ def testLayoutMatchesDirectRegeneration(trial):
   workspace = Workspace.create(trial["db"])
   workspace.addPackage(trial["package"], standardStudy(workspace))
   assert workspace.layoutFor("WS-1") == generateRcbdLayout(trial["package"])
-  assert len(workspace.layoutFor("WS-1").plots) == trial["package"].plotCount
+  assert len(workspace.layoutFor("WS-1").plots) == len(trial["package"].treatments) * trial["package"].design.replications
 
 
 def testImportSavesEveryObservation(trial):
   workspace = Workspace.create(trial["db"])
   workspace.addPackage(trial["package"], standardStudy(workspace))
   result = workspace.importObservations("WS-1", trial["csv"], defaultConfig().importProfile)
-  assert len(result.observations) == trial["package"].plotCount
-  assert len(workspace.loadObservations("WS-1")) == trial["package"].plotCount
+  assert len(result.observations) == len(workspace.layoutFor("WS-1").plots)
+  assert len(workspace.loadObservations("WS-1")) == len(workspace.layoutFor("WS-1").plots)
 
 
 def testAnalyzeBeforeImportRaises(trial):
@@ -229,7 +229,7 @@ def testExportObservationsCsvWritesEveryRow(trial):
   assert rows[0] == [
     "plotNumber", "block", "treatment", "checkFor", "assessmentCode", "subsample", "value", "excludedBy",
   ]
-  assert len(rows) - 1 == trial["package"].plotCount
+  assert len(rows) - 1 == len(workspace.layoutFor("WS-1").plots)
 
 
 def testVerifyRoundTripPasses(trial):
