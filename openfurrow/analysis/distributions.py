@@ -92,6 +92,40 @@ def _betaContinuedFraction(x: float, a: float, b: float) -> float:
   raise ValueError(f"incomplete beta continued fraction did not converge for x={x}, a={a}, b={b}")
 
 
+def chiSquareSurvival(x: float, df: int) -> float:
+  """P(X > x) for a chi-square variable: the regularized upper incomplete gamma function Q(df / 2, x / 2)."""
+  if df <= 0:
+    raise ValueError(f"degrees of freedom must be positive, got {df}")
+  if x <= 0.0:
+    return 1.0
+  a, half = df / 2.0, x / 2.0
+  front = math.exp(-half + a * math.log(half) - math.lgamma(a))
+  if half < a + 1.0:
+    term = total = 1.0 / a
+    for step in range(1, 10 * _maxIterations):
+      term *= half / (a + step)
+      total += term
+      if term < total * _epsilon:
+        return 1.0 - front * total
+    raise ArithmeticError(f"the incomplete gamma series did not converge for x={x}, df={df}")
+  b, c = half + 1.0 - a, 1.0 / _tiny
+  d = 1.0 / b
+  fraction = d
+  for step in range(1, 10 * _maxIterations):
+    numerator = -step * (step - a)
+    b += 2.0
+    d = 1.0 / _away(numerator * d + b)
+    c = _away(b + numerator / c)
+    fraction *= d * c
+    if abs(d * c - 1.0) < 4.0 * _epsilon:
+      return front * fraction
+  raise ArithmeticError(f"the incomplete gamma fraction did not converge for x={x}, df={df}")
+
+
+def _away(value: float) -> float:
+  return _tiny if abs(value) < _tiny else value
+
+
 def fDistributionSurvival(fStatistic: float, numeratorDf: int, denominatorDf: int) -> float:
   """Upper-tail probability P(F > fStatistic) for F(numeratorDf, denominatorDf)."""
   if numeratorDf <= 0 or denominatorDf <= 0:

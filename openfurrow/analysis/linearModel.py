@@ -14,6 +14,10 @@ from openfurrow.analysis.anova import AnalysisError, residualSumOfSquares
 Term = tuple[str, ...]
 
 
+class NotEstimable(AnalysisError):
+  """The values present leave something in the model without an estimate."""
+
+
 @dataclass(frozen=True)
 class ModelFactor:
   """A classification of the values: how many levels it has, and the level of each value."""
@@ -49,13 +53,13 @@ class ModelFit:
     for term, columns in self.columns.items():
       if set(term) <= set(over):
         for row, levels in enumerate(combinations):
-          contrasts[row, columns] = _coded(
+          contrasts[row, columns] = codedColumns(
             [(self.levelCounts[name], numpy.array([levels[over.index(name)]])) for name in term])[0]
     scaled = numpy.linalg.solve(self.triangle.T, contrasts.T)
     return combinations, self.level + contrasts @ self.coefficients, scaled.T @ scaled
 
 
-def _coded(factors: Sequence[tuple[int, numpy.ndarray]]) -> numpy.ndarray:
+def codedColumns(factors: Sequence[tuple[int, numpy.ndarray]]) -> numpy.ndarray:
   """The sum-to-zero columns of a term: products of its factors' columns."""
   columns = numpy.ones((factors[0][1].size, 1))
   for levelCount, index in factors:
@@ -64,20 +68,35 @@ def _coded(factors: Sequence[tuple[int, numpy.ndarray]]) -> numpy.ndarray:
   return columns
 
 
-def fitModel(values: numpy.ndarray, factors: Sequence[ModelFactor], terms: Sequence[Term]) -> ModelFit:
-  """Fit the terms to the values; every combination a term needs must be estimable from the values present."""
-  byName = {factor.name: factor for factor in factors}
+@dataclass(frozen=True)
+class ColumnFit:
+  """A least-squares fit of named groups of columns beside a general level."""
+
+  level: float
+  coefficients: numpy.ndarray
+  triangle: numpy.ndarray
+  columns: dict
+  sumsOfSquares: dict
+  degreesOfFreedom: dict
+  errorSumOfSquares: float
+  errorDegreesOfFreedom: int
+  totalSumOfSquares: float
+  fitted: numpy.ndarray
+  residuals: numpy.ndarray
+
+
+def fitColumns(values: numpy.ndarray, groups: dict) -> ColumnFit:
+  """Fit the groups of columns to the values; each group's sum of squares is what it adds to all the others."""
   blocks, columns, at = [numpy.ones((values.size, 1))], {}, 1
-  for term in terms:
-    coded = _coded([(byName[name].levelCount, byName[name].index) for name in term])
+  for name, coded in groups.items():
     blocks.append(coded)
-    columns[term] = slice(at, at + coded.shape[1])
+    columns[name] = slice(at, at + coded.shape[1])
     at += coded.shape[1]
   design = numpy.hstack(blocks)
   if values.size <= at:
     raise AnalysisError(f"no degrees of freedom are left for error: {values.size} plots have values, and the model takes {at} of them")
   if numpy.linalg.matrix_rank(design) != at:
-    raise AnalysisError(_notEstimable(byName, terms))
+    raise NotEstimable("not estimable with its missing plots: the plots present do not connect every level with every other")
 
   level = float(values.mean())
   departures = values - level
@@ -86,18 +105,29 @@ def fitModel(values: numpy.ndarray, factors: Sequence[ModelFactor], terms: Seque
   fitted = design @ coefficients
   residuals = departures - fitted
 
-  def explained(term: Term) -> float:
-    without, _ = numpy.linalg.qr(numpy.delete(design, columns[term], axis=1))
+  def explained(name) -> float:
+    without, _ = numpy.linalg.qr(numpy.delete(design, columns[name], axis=1))
     return float(((fitted - without @ (without.T @ departures)) ** 2).sum())
 
-  return ModelFit(
-    terms=tuple(terms), level=level, coefficients=coefficients, triangle=triangle, columns=columns,
-    levelCounts={factor.name: factor.levelCount for factor in factors},
-    sumsOfSquares={term: explained(term) for term in terms},
-    degreesOfFreedom={term: columns[term].stop - columns[term].start for term in terms},
+  return ColumnFit(
+    level=level, coefficients=coefficients, triangle=triangle, columns=columns,
+    sumsOfSquares={name: explained(name) for name in groups},
+    degreesOfFreedom={name: columns[name].stop - columns[name].start for name in groups},
     errorSumOfSquares=residualSumOfSquares(residuals, values), errorDegreesOfFreedom=int(values.size - at),
     totalSumOfSquares=float((departures ** 2).sum()), fitted=level + fitted, residuals=residuals,
   )
+
+
+def fitModel(values: numpy.ndarray, factors: Sequence[ModelFactor], terms: Sequence[Term]) -> ModelFit:
+  """Fit the terms to the values; every combination a term needs must be estimable from the values present."""
+  byName = {factor.name: factor for factor in factors}
+  groups = {term: codedColumns([(byName[name].levelCount, byName[name].index) for name in term]) for term in terms}
+  try:
+    fit = fitColumns(values, groups)
+  except NotEstimable as error:
+    raise AnalysisError(_notEstimable(byName, terms)) from error
+  return ModelFit(terms=tuple(terms), levelCounts={factor.name: factor.levelCount for factor in factors},
+                  **{name: getattr(fit, name) for name in ColumnFit.__dataclass_fields__})
 
 
 def _notEstimable(factors: dict[str, ModelFactor], terms: Sequence[Term]) -> str:

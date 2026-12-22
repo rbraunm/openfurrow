@@ -425,6 +425,18 @@
       "text": "Las barras son medias retransformadas a la escala original; los bigotes son un error estándar ({error} en la escala {scale}), retransformado, por lo que pueden no ser simétricos.",
       "status": "machineDraft"
     },
+    "report.chart.interaction": {
+      "text": "Medias de {first} y {second}",
+      "status": "machineDraft"
+    },
+    "report.chart.interactionCaption": {
+      "text": "Las líneas paralelas muestran que no hay interacción.",
+      "status": "machineDraft"
+    },
+    "report.chart.interactionDifference": {
+      "text": "La barra es la {name} (alfa = {alpha}) entre dos líneas en un mismo punto.",
+      "status": "machineDraft"
+    },
     "report.check.excluded": {
       "text": "El testigo sin tratar ({check}) queda fuera de este análisis; su media registrada es {mean}.",
       "status": "machineDraft"
@@ -1839,6 +1851,110 @@
     },
     "report.attachments.column.sha256": {
       "text": "SHA-256",
+      "status": "machineDraft"
+    },
+    "report.across.heading": {
+      "text": "{assessment} en varios ensayos: {rating}",
+      "status": "machineDraft"
+    },
+    "report.across.trials": {
+      "text": "Los ensayos uno por uno",
+      "status": "machineDraft"
+    },
+    "report.across.column.replications": {
+      "text": "Repeticiones",
+      "status": "machineDraft"
+    },
+    "report.across.column.mean": {
+      "text": "Media",
+      "status": "machineDraft"
+    },
+    "report.across.column.errorMeanSquare": {
+      "text": "Cuadrado medio del error",
+      "status": "machineDraft"
+    },
+    "report.across.column.probability": {
+      "text": "P de los tratamientos",
+      "status": "machineDraft"
+    },
+    "report.across.column.overall": {
+      "text": "Todos los ensayos",
+      "status": "machineDraft"
+    },
+    "report.across.column.difference": {
+      "text": "DMS dentro del ensayo",
+      "status": "machineDraft"
+    },
+    "report.across.leftOut": {
+      "text": "No están en todos los ensayos y por eso no entran en el análisis combinado: {treatments}.",
+      "status": "machineDraft"
+    },
+    "report.across.homogeneity": {
+      "text": "Si los errores se pueden agrupar",
+      "status": "machineDraft"
+    },
+    "report.across.bartlettAlike": {
+      "text": "La prueba de Bartlett no halla diferencia entre las varianzas del error de los ensayos (ji cuadrado {statistic}, {df} gl, P {probability}), por lo que un error conjunto sirve para todos.",
+      "status": "machineDraft"
+    },
+    "report.across.bartlettDiffer": {
+      "text": "La prueba de Bartlett indica que las varianzas del error de los ensayos difieren (ji cuadrado {statistic}, {df} gl, P {probability}). El error conjunto es demasiado grande para unos ensayos y demasiado pequeño para otros: lea con cautela las pruebas combinadas, y los ensayos uno por uno.",
+      "status": "machineDraft"
+    },
+    "report.across.analysis": {
+      "text": "Análisis de varianza combinado",
+      "status": "machineDraft"
+    },
+    "report.across.environments.random": {
+      "text": "Los ensayos representan otros sitios y años semejantes: los tratamientos se prueban contra el cuadrado medio de tratamiento por ambiente, y también sus medias.",
+      "status": "machineDraft"
+    },
+    "report.across.environments.fixed": {
+      "text": "Los ensayos se representan solo a sí mismos: los tratamientos se prueban contra el error conjunto, y también sus medias.",
+      "status": "machineDraft"
+    },
+    "report.across.typeIII": {
+      "text": "Los ensayos difieren en repeticiones o tienen parcelas perdidas. Las sumas de cuadrados son de tipo III y las medias son de mínimos cuadrados, con igual peso para cada ensayo; las pruebas contra la interacción son aproximadas.",
+      "status": "machineDraft"
+    },
+    "report.across.source.environment": {
+      "text": "Ensayo (ambiente)",
+      "status": "machineDraft"
+    },
+    "report.across.source.blockInEnvironment": {
+      "text": "Bloque dentro del ensayo",
+      "status": "machineDraft"
+    },
+    "report.across.source.treatmentByEnvironment": {
+      "text": "Tratamiento por ensayo",
+      "status": "machineDraft"
+    },
+    "report.across.source.error": {
+      "text": "Error conjunto",
+      "status": "machineDraft"
+    },
+    "report.across.noDunnett": {
+      "text": "Aquí los tratamientos se comparan entre sí, no con el testigo: la prueba de Dunnett no se aplica a varios ensayos.",
+      "status": "machineDraft"
+    },
+    "report.across.interacts": {
+      "text": "Los tratamientos no se comportaron igual en todos los ensayos (tratamiento por ensayo significativo con alfa = {alpha}): lea las medias de cada ensayo antes que las generales.",
+      "status": "machineDraft"
+    },
+    "report.across.means": {
+      "text": "Medias en cada ensayo",
+      "status": "machineDraft"
+    },
+    "report.across.chart": {
+      "text": "Medias de los tratamientos en cada ensayo",
+      "status": "machineDraft"
+    },
+    "report.across.method": {
+      "text": "ANOVA combinado de varios ensayos; {test} (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.across.inputHash": {
+      "text": "Hash de entrada de {trial} (SHA-256)",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -6471,6 +6587,42 @@
     },
     "web.products.findings": {
       "text": "Comparado con las etiquetas del catálogo:",
+      "status": "machineDraft"
+    },
+    "web.across.heading": {
+      "text": "Varios ensayos juntos",
+      "status": "machineDraft"
+    },
+    "web.across.intro": {
+      "text": "Elija ensayos que evalúen lo mismo en tratamientos comunes, en distintos sitios o años. Cada uno se analiza por separado, se comparan sus errores y se comparan los tratamientos en todos ellos.",
+      "status": "machineDraft"
+    },
+    "web.across.trials": {
+      "text": "Ensayos",
+      "status": "machineDraft"
+    },
+    "web.across.choose": {
+      "text": "Elegir estos ensayos",
+      "status": "machineDraft"
+    },
+    "web.across.analyse": {
+      "text": "Analizarlos juntos",
+      "status": "machineDraft"
+    },
+    "web.across.noAssessment": {
+      "text": "Estos ensayos no tienen ninguna evaluación con el mismo código.",
+      "status": "machineDraft"
+    },
+    "web.across.environments": {
+      "text": "Qué representan los sitios y años",
+      "status": "machineDraft"
+    },
+    "web.across.environments.random": {
+      "text": "otros semejantes: la conclusión vale más allá de estos ensayos",
+      "status": "machineDraft"
+    },
+    "web.across.environments.fixed": {
+      "text": "solo a sí mismos",
       "status": "machineDraft"
     },
     "health.store.ok": {

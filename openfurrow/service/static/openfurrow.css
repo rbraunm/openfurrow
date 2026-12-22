@@ -444,3 +444,26 @@ textarea.deviation-description { font-family: var(--sans); font-size: 1rem; }
 .attachments p { margin-block: 0.3rem; }
 .trial-filter { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: end; margin-block: 1rem; }
 .trial-filter label { display: grid; gap: 0.2rem; }
+
+.line-chart { display: block; max-width: none; font-family: var(--sans); }
+.line-chart .chart-grid { stroke: var(--line); stroke-width: 1; }
+.line-chart .chart-error { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+.line-chart .chart-hit { fill: transparent; }
+.line-chart .chart-tick, .line-chart .chart-label { fill: var(--furrow); font-size: 12px; font-variant-numeric: tabular-nums; }
+.line-chart .chart-axis-title { fill: var(--furrow); font-size: 12px; }
+.line-chart .chart-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; }
+.line-chart .chart-point { fill: var(--series); stroke: var(--paper); stroke-width: 1.5; }
+.line-chart .series-1 { --series: #005DB9; }
+.line-chart .series-2 { --series: #D17400; }
+.line-chart .series-2 .chart-line { stroke-dasharray: 7 3; }
+.line-chart .series-3 { --series: #005D17; }
+.line-chart .series-3 .chart-line { stroke-dasharray: 2 3; }
+.line-chart .series-4 { --series: #17A28B; }
+.line-chart .series-4 .chart-line { stroke-dasharray: 9 3 2 3; }
+.line-chart .series-5 { --series: #8B2E74; }
+.line-chart .series-6 { --series: #748BE8; }
+.line-chart .series-6 .chart-line { stroke-dasharray: 4 4; }
+.field-map td.plot { display: table-cell; width: auto; }
+.field-map td.plot > span { display: block; }
+.field-map caption { caption-side: bottom; text-align: start; }
+fieldset { min-width: 0; }

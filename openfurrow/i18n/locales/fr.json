@@ -425,6 +425,18 @@
       "text": "Les barres sont les moyennes retransformées à l'échelle d'origine; les moustaches valent une erreur type ({error} sur l'échelle {scale}), retransformée, donc pas forcément symétrique.",
       "status": "machineDraft"
     },
+    "report.chart.interaction": {
+      "text": "Moyennes de {first} et {second}",
+      "status": "machineDraft"
+    },
+    "report.chart.interactionCaption": {
+      "text": "Des lignes parallèles montrent l'absence d'interaction.",
+      "status": "machineDraft"
+    },
+    "report.chart.interactionDifference": {
+      "text": "La barre est la {name} (alpha = {alpha}) entre deux lignes au même endroit.",
+      "status": "machineDraft"
+    },
     "report.check.excluded": {
       "text": "Le témoin non traité ({check}) est exclu de cette analyse; sa moyenne relevée est {mean}.",
       "status": "machineDraft"
@@ -1839,6 +1851,110 @@
     },
     "report.attachments.column.sha256": {
       "text": "SHA-256",
+      "status": "machineDraft"
+    },
+    "report.across.heading": {
+      "text": "{assessment} sur plusieurs essais : {rating}",
+      "status": "machineDraft"
+    },
+    "report.across.trials": {
+      "text": "Les essais un par un",
+      "status": "machineDraft"
+    },
+    "report.across.column.replications": {
+      "text": "Répétitions",
+      "status": "machineDraft"
+    },
+    "report.across.column.mean": {
+      "text": "Moyenne",
+      "status": "machineDraft"
+    },
+    "report.across.column.errorMeanSquare": {
+      "text": "Carré moyen de l'erreur",
+      "status": "machineDraft"
+    },
+    "report.across.column.probability": {
+      "text": "P des traitements",
+      "status": "machineDraft"
+    },
+    "report.across.column.overall": {
+      "text": "Tous les essais",
+      "status": "machineDraft"
+    },
+    "report.across.column.difference": {
+      "text": "PPDS dans l'essai",
+      "status": "machineDraft"
+    },
+    "report.across.leftOut": {
+      "text": "Absents d'au moins un essai, donc hors de l'analyse combinée : {treatments}.",
+      "status": "machineDraft"
+    },
+    "report.across.homogeneity": {
+      "text": "Si les erreurs peuvent être regroupées",
+      "status": "machineDraft"
+    },
+    "report.across.bartlettAlike": {
+      "text": "Le test de Bartlett ne trouve pas de différence entre les variances d'erreur des essais (khi-deux {statistic}, {df} ddl, P {probability}) ; une erreur commune convient donc à tous.",
+      "status": "machineDraft"
+    },
+    "report.across.bartlettDiffer": {
+      "text": "Le test de Bartlett montre que les variances d'erreur des essais diffèrent (khi-deux {statistic}, {df} ddl, P {probability}). L'erreur commune est trop grande pour certains essais et trop petite pour d'autres : lisez les tests combinés avec prudence, et les essais un par un.",
+      "status": "machineDraft"
+    },
+    "report.across.analysis": {
+      "text": "Analyse de variance combinée",
+      "status": "machineDraft"
+    },
+    "report.across.environments.random": {
+      "text": "Les essais représentent d'autres sites et années semblables : les traitements sont testés contre le carré moyen traitement par environnement, et leurs moyennes aussi.",
+      "status": "machineDraft"
+    },
+    "report.across.environments.fixed": {
+      "text": "Les essais ne représentent qu'eux-mêmes : les traitements sont testés contre l'erreur commune, et leurs moyennes aussi.",
+      "status": "machineDraft"
+    },
+    "report.across.typeIII": {
+      "text": "Les essais diffèrent par leurs répétitions ou ont des parcelles manquantes. Les sommes des carrés sont de type III et les moyennes sont ajustées, chaque essai comptant autant ; les tests contre l'interaction sont approchés.",
+      "status": "machineDraft"
+    },
+    "report.across.source.environment": {
+      "text": "Essai (environnement)",
+      "status": "machineDraft"
+    },
+    "report.across.source.blockInEnvironment": {
+      "text": "Bloc dans l'essai",
+      "status": "machineDraft"
+    },
+    "report.across.source.treatmentByEnvironment": {
+      "text": "Traitement par essai",
+      "status": "machineDraft"
+    },
+    "report.across.source.error": {
+      "text": "Erreur commune",
+      "status": "machineDraft"
+    },
+    "report.across.noDunnett": {
+      "text": "Ici les traitements sont comparés entre eux, pas au témoin : le test de Dunnett n'est pas étendu à plusieurs essais.",
+      "status": "machineDraft"
+    },
+    "report.across.interacts": {
+      "text": "Les traitements ne se sont pas comportés de même dans tous les essais (traitement par essai significatif à alpha = {alpha}) : lisez les moyennes de chaque essai ci-dessous avant les moyennes générales.",
+      "status": "machineDraft"
+    },
+    "report.across.means": {
+      "text": "Moyennes à chaque essai",
+      "status": "machineDraft"
+    },
+    "report.across.chart": {
+      "text": "Moyennes des traitements à chaque essai",
+      "status": "machineDraft"
+    },
+    "report.across.method": {
+      "text": "ANOVA combinée sur plusieurs essais ; {test} (alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.across.inputHash": {
+      "text": "Empreinte des données de {trial} (SHA-256)",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -6471,6 +6587,42 @@
     },
     "web.products.findings": {
       "text": "Comparé aux étiquettes du catalogue :",
+      "status": "machineDraft"
+    },
+    "web.across.heading": {
+      "text": "Plusieurs essais ensemble",
+      "status": "machineDraft"
+    },
+    "web.across.intro": {
+      "text": "Choisissez des essais qui notent la même chose sur des traitements communs, sur des sites ou des années différents. Chacun est analysé séparément, leurs erreurs sont comparées, puis les traitements sur l'ensemble.",
+      "status": "machineDraft"
+    },
+    "web.across.trials": {
+      "text": "Essais",
+      "status": "machineDraft"
+    },
+    "web.across.choose": {
+      "text": "Choisir ces essais",
+      "status": "machineDraft"
+    },
+    "web.across.analyse": {
+      "text": "Les analyser ensemble",
+      "status": "machineDraft"
+    },
+    "web.across.noAssessment": {
+      "text": "Ces essais n'ont aucune notation de même code.",
+      "status": "machineDraft"
+    },
+    "web.across.environments": {
+      "text": "Ce que représentent les sites et les années",
+      "status": "machineDraft"
+    },
+    "web.across.environments.random": {
+      "text": "d'autres semblables : la conclusion va au-delà de ces essais",
+      "status": "machineDraft"
+    },
+    "web.across.environments.fixed": {
+      "text": "eux-mêmes seulement",
       "status": "machineDraft"
     },
     "health.store.ok": {

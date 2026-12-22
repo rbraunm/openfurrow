@@ -11,6 +11,7 @@ from flask import Flask, Response, request
 from pydantic import BaseModel, ConfigDict, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
+from openfurrow.analysis import Environments
 from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
@@ -331,6 +332,15 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   @application.get("/api/trials/<trialCode>/assumptions/<assessmentCode>")
   def assessAssumptions(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.assessAssumptions(trialCode, assessmentCode))
+
+  @application.get("/api/across-trials")
+  def analyzeAcrossTrials() -> Response:
+    """One assessment of the trials named, each as `trial`, analysed together; `environments` is random or fixed."""
+    try:
+      environments = Environments(request.args.get("environments", Environments.random.value))
+    except ValueError as error:
+      raise AnalysisError("environments is 'random' or 'fixed'") from error
+    return _json(workspace.analyzeAcrossTrials(request.args.getlist("trial"), request.args.get("assessment", ""), environments))
 
   @application.get("/api/trials/<trialCode>/report")
   def report(trialCode: str) -> Response:

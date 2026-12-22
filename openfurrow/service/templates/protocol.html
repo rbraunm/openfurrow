@@ -28,6 +28,7 @@
 {% if trials %}
 <section aria-labelledby="made">
   <h2 id="made">{{ t.text('web.protocols.trials') }}</h2>
+  {% if trials | length > 1 %}<p><a href="{{ url_for('web.acrossTrials', protocol=protocolCode, trial=trials | map(attribute=0) | list, locale=localeArgument) }}">{{ t.text('web.across.heading') }}</a></p>{% endif %}
   <ul>
     {% for code, version in trials %}
     <li><a class="code" href="{{ url_for('web.trial', trialCode=code, locale=localeArgument) }}">{{ code }}</a> ({{ t.text('web.protocols.versionNumber', number=t.integer(version)) }})</li>

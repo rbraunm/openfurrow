@@ -41,6 +41,7 @@
   {% endif %}
 
   <form method="post" action="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, locale=locale if locale != 'en-US' else none) }}">
+    <div class="table-scroll">
     <table class="entry-table" data-entry-grid>
       <thead>
         <tr>
@@ -82,6 +83,7 @@
         {% endfor %}
       </tbody>
     </table>
+    </div>
     {% if holdsValues %}
     <p>
       <label class="field-label" for="reason">{{ t.text('web.entry.reason') }}</label>

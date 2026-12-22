@@ -1249,6 +1249,18 @@
       "text": "The table above compares each treatment with {check}.",
       "status": "humanApproved"
     },
+    "report.chart.interaction": {
+      "text": "Means of {first} and {second}",
+      "status": "humanApproved"
+    },
+    "report.chart.interactionCaption": {
+      "text": "Lines that run side by side show no interaction.",
+      "status": "humanApproved"
+    },
+    "report.chart.interactionDifference": {
+      "text": "The bar is the {name} (alpha = {alpha}) between two lines at one place.",
+      "status": "humanApproved"
+    },
     "report.heading.assumptions": {
       "text": "Assumption checks",
       "status": "humanApproved"
@@ -5805,6 +5817,110 @@
       "text": "SHA-256",
       "status": "humanApproved"
     },
+    "report.across.heading": {
+      "text": "{assessment} over several trials: {rating}",
+      "status": "humanApproved"
+    },
+    "report.across.trials": {
+      "text": "The trials one by one",
+      "status": "humanApproved"
+    },
+    "report.across.column.replications": {
+      "text": "Replications",
+      "status": "humanApproved"
+    },
+    "report.across.column.mean": {
+      "text": "Mean",
+      "status": "humanApproved"
+    },
+    "report.across.column.errorMeanSquare": {
+      "text": "Error mean square",
+      "status": "humanApproved"
+    },
+    "report.across.column.probability": {
+      "text": "P of treatments",
+      "status": "humanApproved"
+    },
+    "report.across.column.overall": {
+      "text": "All trials",
+      "status": "humanApproved"
+    },
+    "report.across.column.difference": {
+      "text": "LSD within the trial",
+      "status": "humanApproved"
+    },
+    "report.across.leftOut": {
+      "text": "Not in every trial, so not in the combined analysis: {treatments}.",
+      "status": "humanApproved"
+    },
+    "report.across.homogeneity": {
+      "text": "Whether the errors may be pooled",
+      "status": "humanApproved"
+    },
+    "report.across.bartlettAlike": {
+      "text": "Bartlett's test finds no difference between the trials' error variances (chi-square {statistic}, {df} df, P {probability}), so one pooled error serves them all.",
+      "status": "humanApproved"
+    },
+    "report.across.bartlettDiffer": {
+      "text": "Bartlett's test finds that the trials' error variances differ (chi-square {statistic}, {df} df, P {probability}). The pooled error is too large for some trials and too small for others: read the combined tests with care, and the trials one by one.",
+      "status": "humanApproved"
+    },
+    "report.across.analysis": {
+      "text": "Combined analysis of variance",
+      "status": "humanApproved"
+    },
+    "report.across.environments.random": {
+      "text": "The trials stand for other sites and years like them: treatments are tested against the treatment-by-environment mean square, and so are their means.",
+      "status": "humanApproved"
+    },
+    "report.across.environments.fixed": {
+      "text": "The trials stand for themselves alone: treatments are tested against the pooled error, and so are their means.",
+      "status": "humanApproved"
+    },
+    "report.across.typeIII": {
+      "text": "The trials differ in replication or have missing plots. Sums of squares are Type III and means are least-squares means, every trial counting alike; tests against the interaction are approximate.",
+      "status": "humanApproved"
+    },
+    "report.across.source.environment": {
+      "text": "Trial (environment)",
+      "status": "humanApproved"
+    },
+    "report.across.source.blockInEnvironment": {
+      "text": "Block within trial",
+      "status": "humanApproved"
+    },
+    "report.across.source.treatmentByEnvironment": {
+      "text": "Treatment by trial",
+      "status": "humanApproved"
+    },
+    "report.across.source.error": {
+      "text": "Pooled error",
+      "status": "humanApproved"
+    },
+    "report.across.noDunnett": {
+      "text": "Treatments are compared with one another here, not with the check: Dunnett's test is not carried over to several trials.",
+      "status": "humanApproved"
+    },
+    "report.across.interacts": {
+      "text": "Treatments did not behave alike in every trial (treatment by trial significant at alpha = {alpha}): read the means of each trial below before the overall ones.",
+      "status": "humanApproved"
+    },
+    "report.across.means": {
+      "text": "Means at each trial",
+      "status": "humanApproved"
+    },
+    "report.across.chart": {
+      "text": "Treatment means at each trial",
+      "status": "humanApproved"
+    },
+    "report.across.method": {
+      "text": "ANOVA combined over trials; {test} (alpha = {alpha})",
+      "status": "humanApproved"
+    },
+    "report.across.inputHash": {
+      "text": "Input hash of {trial} (SHA-256)",
+      "status": "humanApproved"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "humanApproved"
@@ -6471,6 +6587,42 @@
     },
     "web.products.findings": {
       "text": "Held against the labels in the catalog:",
+      "status": "humanApproved"
+    },
+    "web.across.heading": {
+      "text": "Several trials together",
+      "status": "humanApproved"
+    },
+    "web.across.intro": {
+      "text": "Choose trials that rate the same thing on treatments they share, at different sites or in different years. Each is analysed on its own, their errors are compared, and the treatments are compared over all of them.",
+      "status": "humanApproved"
+    },
+    "web.across.trials": {
+      "text": "Trials",
+      "status": "humanApproved"
+    },
+    "web.across.choose": {
+      "text": "Choose these trials",
+      "status": "humanApproved"
+    },
+    "web.across.analyse": {
+      "text": "Analyse them together",
+      "status": "humanApproved"
+    },
+    "web.across.noAssessment": {
+      "text": "These trials have no assessment with the same code.",
+      "status": "humanApproved"
+    },
+    "web.across.environments": {
+      "text": "What the sites and years stand for",
+      "status": "humanApproved"
+    },
+    "web.across.environments.random": {
+      "text": "others like them: the conclusion is meant beyond these trials",
+      "status": "humanApproved"
+    },
+    "web.across.environments.fixed": {
+      "text": "themselves alone",
       "status": "humanApproved"
     },
     "health.store.ok": {

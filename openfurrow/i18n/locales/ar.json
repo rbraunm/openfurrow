@@ -425,6 +425,18 @@
       "text": "الأعمدة متوسطات أُعيد تحويلها إلى المقياس الأصلي؛ والشعيرات خطأ معياري واحد ({error} على مقياس {scale})، أُعيد تحويله، لذا قد لا تكون متماثلة.",
       "status": "machineDraft"
     },
+    "report.chart.interaction": {
+      "text": "متوسطات {first} و{second}",
+      "status": "machineDraft"
+    },
+    "report.chart.interactionCaption": {
+      "text": "الخطوط المتوازية تدل على عدم وجود تفاعل.",
+      "status": "machineDraft"
+    },
+    "report.chart.interactionDifference": {
+      "text": "العمود هو {name} (ألفا = {alpha}) بين خطين عند موضع واحد.",
+      "status": "machineDraft"
+    },
     "report.check.excluded": {
       "text": "الشاهد غير المعامل ({check}) مستبعد من هذا التحليل؛ متوسطه المسجل {mean}.",
       "status": "machineDraft"
@@ -1839,6 +1851,110 @@
     },
     "report.attachments.column.sha256": {
       "text": "SHA-256",
+      "status": "machineDraft"
+    },
+    "report.across.heading": {
+      "text": "{assessment} عبر عدة تجارب: {rating}",
+      "status": "machineDraft"
+    },
+    "report.across.trials": {
+      "text": "التجارب واحدة تلو الأخرى",
+      "status": "machineDraft"
+    },
+    "report.across.column.replications": {
+      "text": "المكررات",
+      "status": "machineDraft"
+    },
+    "report.across.column.mean": {
+      "text": "المتوسط",
+      "status": "machineDraft"
+    },
+    "report.across.column.errorMeanSquare": {
+      "text": "متوسط مربعات الخطأ",
+      "status": "machineDraft"
+    },
+    "report.across.column.probability": {
+      "text": "احتمال المعاملات",
+      "status": "machineDraft"
+    },
+    "report.across.column.overall": {
+      "text": "كل التجارب",
+      "status": "machineDraft"
+    },
+    "report.across.column.difference": {
+      "text": "أقل فرق معنوي داخل التجربة",
+      "status": "machineDraft"
+    },
+    "report.across.leftOut": {
+      "text": "ليست في كل التجارب، لذا فهي خارج التحليل المجمع: {treatments}.",
+      "status": "machineDraft"
+    },
+    "report.across.homogeneity": {
+      "text": "هل يجوز دمج الأخطاء",
+      "status": "machineDraft"
+    },
+    "report.across.bartlettAlike": {
+      "text": "لا يجد اختبار بارتليت فرقًا بين تباينات الخطأ في التجارب (مربع كاي {statistic}، درجات الحرية {df}، P {probability})، لذا يصلح خطأ مجمع واحد لها كلها.",
+      "status": "machineDraft"
+    },
+    "report.across.bartlettDiffer": {
+      "text": "يجد اختبار بارتليت أن تباينات الخطأ في التجارب مختلفة (مربع كاي {statistic}، درجات الحرية {df}، P {probability}). الخطأ المجمع أكبر مما يجب لبعض التجارب وأصغر مما يجب لغيرها: اقرأ الاختبارات المجمعة بحذر، والتجارب واحدة تلو الأخرى.",
+      "status": "machineDraft"
+    },
+    "report.across.analysis": {
+      "text": "تحليل التباين المجمع",
+      "status": "machineDraft"
+    },
+    "report.across.environments.random": {
+      "text": "تمثل التجارب مواقع وسنوات أخرى مشابهة: تُختبر المعاملات ومتوسطاتها مقابل متوسط مربعات المعاملة في البيئة.",
+      "status": "machineDraft"
+    },
+    "report.across.environments.fixed": {
+      "text": "تمثل التجارب نفسها فقط: تُختبر المعاملات ومتوسطاتها مقابل الخطأ المجمع.",
+      "status": "machineDraft"
+    },
+    "report.across.typeIII": {
+      "text": "تختلف التجارب في التكرار أو بها قطع مفقودة. مجاميع المربعات من النوع الثالث والمتوسطات بالمربعات الصغرى ولكل تجربة الوزن نفسه؛ والاختبارات مقابل التفاعل تقريبية.",
+      "status": "machineDraft"
+    },
+    "report.across.source.environment": {
+      "text": "التجربة (البيئة)",
+      "status": "machineDraft"
+    },
+    "report.across.source.blockInEnvironment": {
+      "text": "القطاع داخل التجربة",
+      "status": "machineDraft"
+    },
+    "report.across.source.treatmentByEnvironment": {
+      "text": "المعاملة في التجربة",
+      "status": "machineDraft"
+    },
+    "report.across.source.error": {
+      "text": "الخطأ المجمع",
+      "status": "machineDraft"
+    },
+    "report.across.noDunnett": {
+      "text": "تُقارن المعاملات هنا بعضها ببعض لا بالشاهد: لا يُطبق اختبار دنت على عدة تجارب.",
+      "status": "machineDraft"
+    },
+    "report.across.interacts": {
+      "text": "لم تتصرف المعاملات بالطريقة نفسها في كل التجارب (المعاملة في التجربة معنوية عند ألفا = {alpha}): اقرأ متوسطات كل تجربة أدناه قبل المتوسطات العامة.",
+      "status": "machineDraft"
+    },
+    "report.across.means": {
+      "text": "المتوسطات في كل تجربة",
+      "status": "machineDraft"
+    },
+    "report.across.chart": {
+      "text": "متوسطات المعاملات في كل تجربة",
+      "status": "machineDraft"
+    },
+    "report.across.method": {
+      "text": "تحليل تباين مجمع عبر التجارب؛ {test} (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.across.inputHash": {
+      "text": "بصمة مدخلات {trial} (SHA-256)",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -6471,6 +6587,42 @@
     },
     "web.products.findings": {
       "text": "بالمقارنة مع الملصقات في الكتالوج:",
+      "status": "machineDraft"
+    },
+    "web.across.heading": {
+      "text": "عدة تجارب معًا",
+      "status": "machineDraft"
+    },
+    "web.across.intro": {
+      "text": "اختر تجارب تقيّم الشيء نفسه على معاملات مشتركة في مواقع أو سنوات مختلفة. تُحلل كل منها على حدة، وتُقارن أخطاؤها، ثم تُقارن المعاملات عبرها كلها.",
+      "status": "machineDraft"
+    },
+    "web.across.trials": {
+      "text": "التجارب",
+      "status": "machineDraft"
+    },
+    "web.across.choose": {
+      "text": "اختر هذه التجارب",
+      "status": "machineDraft"
+    },
+    "web.across.analyse": {
+      "text": "حللها معًا",
+      "status": "machineDraft"
+    },
+    "web.across.noAssessment": {
+      "text": "لا تحوي هذه التجارب تقييمًا بالرمز نفسه.",
+      "status": "machineDraft"
+    },
+    "web.across.environments": {
+      "text": "ما تمثله المواقع والسنوات",
+      "status": "machineDraft"
+    },
+    "web.across.environments.random": {
+      "text": "غيرها من المثيلات: الاستنتاج يتجاوز هذه التجارب",
+      "status": "machineDraft"
+    },
+    "web.across.environments.fixed": {
+      "text": "نفسها فقط",
       "status": "machineDraft"
     },
     "health.store.ok": {

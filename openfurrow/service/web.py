@@ -18,7 +18,7 @@ from markupsafe import Markup
 from openfurrow.config import OpenFurrowConfig, defaultConfig
 from openfurrow.health import schedulerLateSeconds
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
-from openfurrow.reports.charts import meansFigure
+from openfurrow.reports.lineCharts import figureOf
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
 from openfurrow.schema import RandomizationMethod, TrialPackage
@@ -27,6 +27,7 @@ from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
+from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
 from openfurrow.service.importPages import registerImportPages
@@ -444,6 +445,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)
+  registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, reportHTML)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, reportHTML)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
@@ -628,7 +630,7 @@ def reportHTML(built, translator) -> Markup:
     paragraph = f"<p>{built.markerFor(index)}</p>"
     if body.count(paragraph) != 1:
       raise RuntimeError(f"chart {index} has {body.count(paragraph)} places in the rendered report")
-    body = body.replace(paragraph, meansFigure(chart, translator))
+    body = body.replace(paragraph, figureOf(chart, translator))
   return Markup(body)
 
 

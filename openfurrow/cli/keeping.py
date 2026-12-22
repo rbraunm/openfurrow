@@ -7,6 +7,7 @@ import datetime
 import subprocess
 from pathlib import Path
 
+from openfurrow.analysis import Environments
 from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.health import Level, checkText, worst
 from openfurrow.i18n import sourceLocale, translatorFor
@@ -49,6 +50,17 @@ def addKeepingCommands(sub) -> None:
   validate.add_argument("--report", metavar="FILE", help="write the comparison to a Markdown file")
   validate.add_argument("--with-r", dest="withR", action="store_true", help="also compute each analysis in R, which must be installed")
   validate.set_defaults(handler=_commandValidate)
+
+  across = sub.add_parser("across-trials", help="analyse one assessment of several trials together",
+                          epilog="The treatments every trial has are compared on the treatment-by-environment mean square, or with --fixed on the "
+                                 "pooled error.")
+  across.add_argument("database")
+  across.add_argument("assessmentCode")
+  across.add_argument("trialCodes", nargs="+", metavar="trialCode")
+  across.add_argument("--fixed", action="store_true", help="the sites and years stand for themselves, not for others like them")
+  across.add_argument("--output", help="write the report to this file instead of stdout")
+  across.add_argument("--locale", default=sourceLocale)
+  across.set_defaults(handler=_commandAcrossTrials)
 
   analysis = sub.add_parser("analysis", help="analyses that are kept: their inputs, settings, software, results and report")
   commands = analysis.add_subparsers(dest="analysisCommand", required=True)
@@ -161,6 +173,17 @@ def _commandValidate(args) -> int:
     Path(args.report).write_text(validationReport(outcomes, environment(), compared, rVersion), encoding="utf-8", newline="\n")
     print(f"Wrote {args.report}")
   return 0 if agreed else 1
+
+
+def _commandAcrossTrials(args) -> int:
+  environments = Environments.fixed if args.fixed else Environments.random
+  report = _operator(args.database).reportAcrossTrials(args.trialCodes, args.assessmentCode, environments, args.locale).markdown
+  if args.output is None:
+    print(report, end="")
+  else:
+    Path(args.output).write_text(report, encoding="utf-8", newline="\n")
+    print(f"Wrote {args.output}")
+  return 0
 
 
 def _line(run) -> str:

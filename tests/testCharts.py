@@ -109,8 +109,8 @@ def testEveryTableOfMeansGetsItsChartOnThePageOnly(tmp_path):
   inputs = gomezInputs()
   plain = buildReport(*inputs)
   built = buildReportWithCharts(*inputs, marker="m0rk3r")
-  assert built.markdown.replace("m0rk3r0\n\n", "").replace("m0rk3r1\n\n", "") == plain
-  assert [c.title for c in built.charts] == ["Means of Nitrogen", "Means of Variety"]
+  assert re.sub(r"m0rk3r[0-2]\s\s", "", built.markdown) == plain
+  assert [c.title for c in built.charts] == ["Means of Nitrogen", "Means of Variety", "Means of Nitrogen and Variety"]
   assert len(built.charts[0].bars) == 6 and all(bar.group for bar in built.charts[0].bars)
   with pytest.raises(ValueError, match="letters and digits only"):
     buildReportWithCharts(*inputs, marker="<p>")

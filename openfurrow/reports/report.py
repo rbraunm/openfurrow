@@ -50,16 +50,17 @@ from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, Treatmen
 from openfurrow.schema.assessment import AssessmentDataType, Rating, SubsampleRule, Transform, UntreatedCheck
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
 from openfurrow.reports.charts import ChartBar, MeansChart
+from openfurrow.reports.lineCharts import ChartSeries, LineChart, mostSeries
 from openfurrow.settings import jsonValue
 from openfurrow.version import softwareVersion
 
-_chartSink: ContextVar[tuple[str, list[MeansChart]] | None] = ContextVar("chartSink", default=None)
+_chartSink: ContextVar[tuple[str, list[MeansChart | LineChart]] | None] = ContextVar("chartSink", default=None)
 
 
 class ReportWithCharts:
   """A report's Markdown with a marker line where each chart goes, and the charts in order."""
 
-  def __init__(self, markdown: str, marker: str, charts: list[MeansChart]) -> None:
+  def __init__(self, markdown: str, marker: str, charts: list[MeansChart | LineChart]) -> None:
     self.markdown = markdown
     self.marker = marker
     self.charts = charts
@@ -96,7 +97,7 @@ def buildReportWithCharts(
   """The report with a chart under each table of means; `marker` must not occur in the trial."""
   if not marker.isalnum():
     raise ValueError(f"a chart marker is letters and digits only, got {marker!r}")
-  charts: list[MeansChart] = []
+  charts: list[MeansChart | LineChart] = []
   token = _chartSink.set((marker, charts))
   try:
     markdown = buildReport(
@@ -108,7 +109,7 @@ def buildReportWithCharts(
   return ReportWithCharts(markdown, marker, charts)
 
 
-def _chartLines(chart: MeansChart) -> list[str]:
+def _chartLines(chart: MeansChart | LineChart) -> list[str]:
   sink = _chartSink.get()
   if sink is None:
     return []
@@ -1226,7 +1227,37 @@ def _combinationMeans(
       translator, f"report.twoFactor.{key}",
       translator.text("report.twoFactor.differsByPair") if critical is None else translator.number(critical.difference, decimals=3),
       name=name, alpha=alpha, **words))
-  return lines + [""]
+  lines.append("")
+  chart = interactionChart(
+    translator.text("report.chart.interaction", first=first.name, second=second.name),
+    translator.text("report.means.column.mean" if result.transform is Transform.none else "report.means.column.meanOriginalScale", unit=""),
+    [level.name for level in first.levels], [level.name for level in second.levels],
+    [[backTransformMean(result.transform, means[(row.levelCode, column.levelCode)], result.transformOffset) for column in second.levels]
+     for row in first.levels],
+    None if result.transform is not Transform.none else (
+      comparisons.firstWithinSecond and comparisons.firstWithinSecond.difference, comparisons.secondWithinFirst and comparisons.secondWithinFirst.difference),
+    name, alpha, translator)
+  return lines + ([] if chart is None else _chartLines(chart))
+
+
+def interactionChart(
+  title: str, axisTitle: str, rows: list[str], columns: list[str], means: list[list[float]],
+  differences: tuple[float | None, float | None] | None, differenceName: str, alpha: str, translator: Translator,
+) -> LineChart | None:
+  """A two-way table as lines: along its longer side, a line for each entry of the shorter; None where that is too many lines.
+
+  `differences` are the least significant differences between two rows in one column and between two columns in one row.
+  """
+  overColumns = len(columns) >= len(rows)
+  names, places = (rows, columns) if overColumns else (columns, rows)
+  if len(names) > mostSeries:
+    return None
+  lines = means if overColumns else [list(column) for column in zip(*means)]
+  difference = None if differences is None else differences[0 if overColumns else 1]
+  caption = translator.text("report.chart.interactionCaption") + (
+    "" if difference is None else " " + translator.text("report.chart.interactionDifference", name=differenceName, alpha=alpha))
+  return LineChart(title=title, axisTitle=axisTitle, caption=caption, decimals=3, places=places, difference=difference, differenceLabel=differenceName,
+                   series=[ChartSeries(label=name, means=line) for name, line in zip(names, lines)])
 
 
 def _interactionName(names: list[str], translator: Translator) -> str:

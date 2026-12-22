@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.across.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="page-head">
+  <h1>{{ t.text('web.across.heading') }}</h1>
+  {% if report %}<a class="download" href="{{ url_for('web.acrossTrialsReport') }}?{{ query }}">{{ t.text('web.report.download') }}</a>
+  <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>{% endif %}
+</div>
+<p class="intro">{{ t.text('web.across.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+
+<form class="import-form" method="get" action="{{ url_for('web.acrossTrials') }}">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  {% if protocol %}<input type="hidden" name="protocol" value="{{ protocol }}">{% endif %}
+  <fieldset class="format">
+    <legend>{{ t.text('web.across.trials') }}</legend>
+    <div class="table-scroll">
+    <table class="trials">
+      <thead><tr>
+        <th scope="col"></th><th scope="col">{{ t.text('web.trials.column.code') }}</th><th scope="col">{{ t.text('web.trials.column.title') }}</th>
+        <th scope="col">{{ t.text('report.field.season') }}</th><th scope="col">{{ t.text('report.field.site') }}</th><th scope="col">{{ t.text('report.field.protocol') }}</th>
+      </tr></thead>
+      <tbody>
+        {% for one in trials %}
+        <tr>
+          <td><input type="checkbox" name="trial" value="{{ one.trialCode }}" id="trial-{{ loop.index }}"{% if one.trialCode in chosen %} checked{% endif %}></td>
+          <th scope="row"><label class="code" for="trial-{{ loop.index }}">{{ one.trialCode }}</label></th>
+          <td dir="auto">{{ one.title }}</td><td>{{ one.season }}</td><td dir="auto">{{ one.site }}</td>
+          <td class="code">{% if one.protocolCode %}{{ one.protocolCode }} / {{ t.integer(one.protocolVersion) }}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </fieldset>
+  {% if chosen %}
+  <div class="field-row">
+    <label class="field-label" for="assessment">{{ t.text('report.attachments.column.assessment') }}</label>
+    {% if assessments %}<select id="assessment" name="assessment">{% for code in assessments %}<option{% if code == assessment %} selected{% endif %}>{{ code }}</option>{% endfor %}</select>
+    {% else %}<p class="notice">{{ t.text('web.across.noAssessment') }}</p>{% endif %}
+  </div>
+  {% endif %}
+  <fieldset class="format">
+    <legend>{{ t.text('web.across.environments') }}</legend>
+    {% for one in choices %}
+    <label class="choice"><input type="radio" name="environments" value="{{ one.value }}"{% if one == environments %} checked{% endif %}> {{ t.text('web.across.environments.' ~ one.value) }}</label>
+    {% endfor %}
+  </fieldset>
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.across.analyse' if chosen else 'web.across.choose') }}</button></div>
+</form>
+
+{% if report %}<article class="report">{{ report }}</article>{% endif %}
+{% endblock %}

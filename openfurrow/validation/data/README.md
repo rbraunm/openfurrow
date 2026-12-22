@@ -129,3 +129,11 @@ in three replications, grain yield in kg/ha (`variety, nitrogen, replication, yi
 - Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Table 3.11, with
   the ANOVA of Table 3.15; via agridat 1.27 (MIT), `gomez.stripplot`. agridat notes the data are
   used with permission of K. A. Gomez.
+
+## gomezWetDry.csv
+
+Grain yield of rice (t/ha) at five nitrogen rates in three replications of a randomized complete
+block design, in a dry and a wet season (`season, nitrogen, rep, yield`).
+
+- Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, page 318; via agridat
+  1.27 (MIT), `gomez.wetdry`. The tests hold the combined analysis over the seasons against R's.
