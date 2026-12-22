@@ -233,7 +233,7 @@ def testTheRefreshStoresTheOfferedInstitutionsAndSearchFindsThem(location):
   assert "Universit\u00e9 de Gen\u00e8ve" in french and "University of Geneva" not in french
   arabic = found("cairo", "ar")[1]
   assert "\u062c\u0627\u0645\u0639\u0629 \u0627\u0644\u0642\u0627\u0647\u0631\u0629" in arabic and 'dir="rtl"' in arabic
-  stations = client.get("/signin/with/fed", query_string={"q": "research station"}).get_data(as_text=True)
+  stations = client.get("/signin/with/fed", query_string={"q": "research station", "locale": "en-US"}).get_data(as_text=True)
   assert stations.count("Research Station ") == 50 and "More institutions match than the first 50 shown" in stations
   assert "Research Station 00" in stations and "Research Station 54" not in stations
 

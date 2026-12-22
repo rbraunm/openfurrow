@@ -11,12 +11,13 @@ import pytest
 from analysisDocuments import codes, documentOf
 from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.reports.qrCode import qrMatrix, qrSVG
+from openfurrow.schema import Observation, TrialLayout
 from openfurrow.service import createApp
-from openfurrow.service.collectPages import walkingOrder
+from openfurrow.service.collectPages import dueNow, walkingOrder
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
 
-ratings = [{"ratingCode": "SEV", "name": "Severity", "dataType": "numeric", "unit": "%", "minValue": 0, "maxValue": 100},
+ratings = [{"ratingCode": "SEV", "name": "Severity", "partRated": "flag leaf", "method": "By eye", "dataType": "numeric", "unit": "%", "minValue": 0, "maxValue": 100},
            {"ratingCode": "VIG", "name": "Vigour", "dataType": "ordinal", "allowedValues": ["poor", "good"]}]
 assessments = [{"assessmentCode": "SEV", "ratingCode": "SEV"}, {"assessmentCode": "VIG", "ratingCode": "VIG"},
                {"assessmentCode": "SEV3", "ratingCode": "SEV", "subsamples": {"count": 3, "rule": "mean"}}]
@@ -39,7 +40,7 @@ def client(location):
 
 
 def send(client, *values, assessment="SEV", status=200):
-  answer = client.post(f"/trials/KIT-1/collect/values?assessment={assessment}", data=json.dumps({"values": [{"opened": None} | value for value in values]}))
+  answer = client.post("/trials/KIT-1/collect/values", data=json.dumps({"values": [{"opened": None, "assessment": assessment} | value for value in values]}))
   assert answer.status_code == status, answer.get_data(as_text=True)
   return answer.get_json()["results"] if status == 200 else answer.get_json()
 
@@ -74,25 +75,38 @@ def testSendingAgainChangesNothingAndAnotherPersonsValueIsNotWrittenOver(client,
 
 
 def testThePageCarriesTheTrialAlong(client):
-  send(client, {"plot": 101, "subsample": 2, "value": 7}, assessment="SEV3")
-  told = client.get("/trials/KIT-1/collect/data?assessment=SEV3").get_json()
-  assert told["assessment"] == {"code": "SEV3", "name": "Severity", "unit": "%", "allowedValues": None, "minimum": 0.0, "maximum": 100.0, "subsamples": 3}
+  send(client, {"plot": 101, "subsample": 2, "value": 7}, {"plot": 101, "assessment": "VIG", "value": "good"}, assessment="SEV3")
+  told = client.get("/trials/KIT-1/collect/data?assessment=SEV3&assessment=VIG&assessment=SEV3").get_json()
+  assert told["assessments"] == [
+    {"code": "SEV3", "name": "Severity", "unit": "%", "allowedValues": None, "minimum": 0.0, "maximum": 100.0, "limits": "0 to 100", "how": "flag leaf. By eye", "subsamples": 3},
+    {"code": "VIG", "name": "Vigour", "unit": None, "allowedValues": ["poor", "good"], "minimum": None, "maximum": None, "limits": "", "how": "", "subsamples": None}]
   assert [plot["plot"] for plot in told["plots"]] == [101, 102, 103, 104, 201, 202, 203, 204]
-  assert told["plots"][0]["values"] == [None, 7.0, None] and told["plots"][0]["treatment"] in ("UTC", "a-1", "a_1", 'B"2')
+  assert told["plots"][0]["values"] == [None, 7.0, None, "good"] and told["plots"][0]["treatment"] in ("UTC", "a-1", "a_1", 'B"2')
   blind = client.get("/trials/KIT-1/collect/data?assessment=VIG&blind=yes").get_json()
-  assert {plot["treatment"] for plot in blind["plots"]} == {None} and blind["assessment"]["allowedValues"] == ["poor", "good"]
-  page = client.get("/trials/KIT-1/collect?assessment=SEV&plot=103").get_data(as_text=True)
-  words = json.loads(html.unescape(re.search(r'data-words="([^"]*)"', page).group(1)))
-  assert words["progress"] == "{done} of {all} plots" and 'data-plot="103"' in page and 'data-limits="0 to 100"' in page
+  assert {plot["treatment"] for plot in blind["plots"]} == {None}
+  page = html.unescape(client.get("/trials/KIT-1/collect?assessment=SEV&plot=103").get_data(as_text=True))
+  assert json.loads(re.search(r'data-words="(.*?)" data-data', page).group(1))["progress"] == "{done} of {all} plots"
+  assert 'data-page="/trials/KIT-1/collect?assessment=SEV"' in page
   assert client.get("/trials/KIT-1/collect?assessment=NOPE").status_code == 404
   for locale in ("en-GB", "es", "fr", "ar"):
     assert client.get(f"/trials/KIT-1/collect?locale={locale}").status_code == 200 and client.get(f"/trials/KIT-1/labels?locale={locale}").status_code == 200
 
 
+def testWithoutAChoiceThePageRatesWhatIsDueTogether():
+  def due(*timings, rated=()):
+    document = documentOf({"designType": "rcbd", "replications": 2}, treatments=codes, without=range(99), ratings=ratings,
+                          assessments=[{"assessmentCode": code, "ratingCode": "SEV", "timing": timing} for code, timing in zip("ABCD", timings)])
+    layout = TrialLayout.forPackage(document.package, document.layout, [])
+    held = [Observation(plotNumber=plot.plotNumber, assessmentCode=code, value=1.0) for code in rated for plot in layout.plots]
+    return dueNow(document.package, layout, held), dueNow(document.package, layout, held[:-1])
+  assert due("7 days", "7 days", "14 days", "14 days", rated="AB") == (["C", "D"], ["A", "B"])
+  assert due("7 days", "7 days", "14 days", "14 days", rated="ABCD")[0] == ["C", "D"]
+  assert due(None, None, rated="A")[0] == ["B"]
+
+
 def testTheWalkGoesUpOneRowAndDownTheNextOrByNumber():
   def order(**design):
     layout = documentOf({"designType": "rcbd", "replications": 2} | design, treatments=codes).layout
-    from openfurrow.schema import TrialLayout
     package = documentOf({"designType": "rcbd", "replications": 2} | design, treatments=codes).package
     return [(plot["row"], plot["column"], plot["plot"]) for plot in walkingOrder(TrialLayout.forPackage(package, layout, []))]
   assert order(fieldMap={"plotsAcross": 2, "walking": "straight"})[:4] == [(1, 1, 101), (1, 2, 102), (2, 2, 104), (2, 1, 103)]
@@ -104,7 +118,7 @@ def testTheWorkerMayServeTheWholeSiteAndOnlyKeepsTheCollectionPages(client):
   assert worker.mimetype == "text/javascript" and worker.headers["Cache-Control"] == "no-cache"
   kept = re.search(r"/(\^\\/trials.*?\$)/\.test", worker.get_data(as_text=True)).group(1).replace("\\/", "/")
   assert [bool(re.match(kept, path)) for path in ("/trials/A/collect", "/trials/A/collect/data", "/trials/A", "/trials/A/report", "/account")] == [
-    True, True, False, False, False]
+    True, False, False, False, False]
 
 
 def testAPhotographOfAPlotIsKeptWithTheTrial(client):

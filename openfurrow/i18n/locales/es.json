@@ -4477,6 +4477,10 @@
       "text": "Ensayos",
       "status": "machineDraft"
     },
+    "web.nav.skip": {
+      "text": "Ir al contenido",
+      "status": "machineDraft"
+    },
     "web.notFound.heading": {
       "text": "No encontrado",
       "status": "machineDraft"
@@ -6775,6 +6779,46 @@
     },
     "web.collect.someone": {
       "text": "Otra persona",
+      "status": "machineDraft"
+    },
+    "web.collect.opening": {
+      "text": "Preparando las parcelas. Si no ocurre nada:",
+      "status": "machineDraft"
+    },
+    "web.collect.ready": {
+      "text": "Lista: esta página ahora se abre también sin conexión.",
+      "status": "machineDraft"
+    },
+    "web.collect.finished": {
+      "text": "Las {all} parcelas están evaluadas.",
+      "status": "machineDraft"
+    },
+    "web.collect.finishedSaved": {
+      "text": "Todo está guardado. Puede cerrar esta página.",
+      "status": "machineDraft"
+    },
+    "web.collect.finishedWaiting": {
+      "text": "Guardados en este teléfono, sin enviar todavía: {count}. Abra esta página otra vez donde haya conexión.",
+      "status": "machineDraft"
+    },
+    "web.collect.missing": {
+      "text": "Parcelas sin valor: {count}. La primera es la parcela {plot}.",
+      "status": "machineDraft"
+    },
+    "web.collect.goThere": {
+      "text": "Ir a la parcela {plot}",
+      "status": "machineDraft"
+    },
+    "web.collect.elsewhere": {
+      "text": "Hay valores dados en otra página que necesitan una decisión:",
+      "status": "machineDraft"
+    },
+    "web.collect.refused": {
+      "text": "El servidor no aceptó este valor ({status}).",
+      "status": "machineDraft"
+    },
+    "web.collect.whatToRate": {
+      "text": "Qué evaluar en cada parcela",
       "status": "machineDraft"
     },
     "web.labels.heading": {

@@ -1,20 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // Rating plots on a phone. A value is kept in this browser the moment it is given and leaves it only once the server has it.
+// Kept to what Chrome 83 and Safari 13.1 understand: field phones are old.
 "use strict";
 
 const page = document.getElementById("collect");
 const words = JSON.parse(page.dataset.words);
 const addresses = { data: page.dataset.data, values: page.dataset.values, photo: page.dataset.photo };
 const separator = page.dataset.separator;
+const cacheName = "openfurrow-collect";
 const part = (name) => page.querySelector(`[data-part="${name}"]`);
-const said = (key, facts = {}) => Object.entries(facts).reduce((text, [name, value]) => text.replaceAll(`{${name}}`, value), words[key]);
+const said = (key, facts = {}) => Object.keys(facts).reduce((text, name) => text.split(`{${name}}`).join(facts[name]), words[key]);
+const fill = (element, children) => { element.textContent = ""; element.append(...children); };
+const made = (tag, className, text = "") => Object.assign(document.createElement(tag), { className, textContent: text });
 
-let trial, database, at = 0, sending = false, offline = false;
+let trial, newer, database, at = 0, sending = false, offline = false, touched = false;
+let slots = [];
 const waiting = new Map();
 const conflicts = new Map();
 const refusals = new Map();
 
-const keyOf = (plot, subsample) => `${trial.trialCode}|${trial.assessment.code}|${plot}|${subsample ?? ""}`;
+const slotOf = (entry) => (entry.trialCode === trial.trialCode
+  ? slots.find((slot) => slot.assessment.code === entry.assessment && slot.subsample === entry.subsample) : undefined);
+const keyOf = (plot, slot) => `${trial.trialCode}|${slot.assessment.code}|${plot.plot}|${slot.subsample === null ? "" : slot.subsample}`;
 
 function opened() {
   return new Promise((resolve, reject) => {
@@ -31,108 +38,182 @@ function opened() {
 
 function stored(name, mode, act) {
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(name, mode);
+    const transaction = database.transaction(name, mode, { durability: "relaxed" });
     const asked = act(transaction.objectStore(name));
     transaction.oncomplete = () => resolve(asked.result);
     transaction.onerror = transaction.onabort = () => reject(transaction.error);
   });
 }
 
+async function keepTrial() {
+  await stored("trials", "readwrite", (store) => store.put(trial, addresses.data));
+  // The trial as kept now holds these already.
+  const sent = (await stored("values", "readonly", (store) => store.getAll())).filter((entry) => entry.saved && slotOf(entry));
+  await stored("values", "readwrite", (store) => { sent.forEach((entry) => store.delete(entry.key)); return store.count(); });
+}
+
+function ask(address, options = {}) {
+  const control = new AbortController();
+  const timer = setTimeout(() => control.abort(), 20000);
+  return fetch(address, { ...options, signal: control.signal }).finally(() => clearTimeout(timer));
+}
+
+async function fetchedTrial() {
+  const answer = await ask(addresses.data, { headers: { Accept: "application/json" } });
+  if (!answer.ok || answer.redirected) throw new Error(`${answer.status}`);
+  return answer.json();
+}
+
 async function loadTrial() {
-  try {
-    const answer = await fetch(addresses.data, { headers: { Accept: "application/json" } });
-    if (!answer.ok || answer.redirected) throw new Error(`${answer.status}`);
-    const found = await answer.json();
-    await stored("trials", "readwrite", (store) => store.put(found, addresses.data));
-    return found;
-  } catch (failure) {
-    const kept = await stored("trials", "readonly", (store) => store.get(addresses.data));
-    if (kept === undefined) throw failure;
-    offline = true;
-    return kept;
-  }
+  const kept = await stored("trials", "readonly", (store) => store.get(addresses.data));
+  const fetched = fetchedTrial();
+  if (kept === undefined) return fetched;
+  newer = fetched.then((found) => () => adopt(found), () => () => { offline = true; });
+  return kept;
+}
+
+function adopt(found) {
+  offline = false;
+  if (JSON.stringify(found.assessments) !== JSON.stringify(trial.assessments)) return;
+  const byNumber = new Map(found.plots.map((plot) => [plot.plot, plot]));
+  for (const plot of trial.plots) if (byNumber.has(plot.plot)) plot.values = byNumber.get(plot.plot).values;
+  countDone();
+  keepTrial();
+  if (touched) { showStatus(); showList(); } else show(firstToRate());
+}
+
+function firstToRate() {
+  const wanted = Number(new URLSearchParams(location.search).get("plot"));
+  return Math.max(trial.plots.findIndex((plot) => (wanted ? plot.plot === wanted : undone.has(plot.plot))), 0);
 }
 
 // --- what is shown
 
-const valueAt = (plot, index) => {
-  const held = waiting.get(keyOf(plot.plot, trial.assessment.subsamples ? index + 1 : null));
-  return held ? held.value : plot.values[index];
+const valueAt = (plot, slot) => {
+  const held = waiting.size ? waiting.get(keyOf(plot, slot)) : undefined;
+  return held ? held.value : plot.values[slot.index];
 };
-const isDone = (plot) => plot.values.every((_, index) => valueAt(plot, index) !== null);
+const isDone = (plot) => slots.every((slot) => valueAt(plot, slot) !== null);
+const undone = new Set();
+const noteDone = (plot) => (isDone(plot) ? undone.delete(plot.plot) : undone.add(plot.plot));
+const countDone = () => trial.plots.forEach(noteDone);
 const written = (value) => (value === null ? "" : String(value).replace(".", separator));
+const isUndecided = (key) => conflicts.has(key) || refusals.has(key);
 
 function showStatus() {
   const count = waiting.size, undecided = conflicts.size + refusals.size;
-  const box = part("status");
   const state = count === 0 ? "saved" : undecided ? "undecided" : offline ? "offline" : "sending";
-  box.textContent = said({ saved: "allSaved", undecided: "undecided", offline: "waitingOffline", sending: "waiting" }[state],
-    { count: undecided || count });
+  const box = part("status");
+  box.textContent = said({ saved: "allSaved", undecided: "undecided", offline: "waitingOffline", sending: "waiting" }[state], { count: undecided || count });
   box.dataset.state = state;
-  part("progress").textContent = said("progress", { done: trial.plots.filter(isDone).length, all: trial.plots.length });
+  part("progress").textContent = said("progress", { done: trial.plots.length - undone.size, all: trial.plots.length });
+  const pages = new Map([...waiting.values()].filter((entry) => isUndecided(entry.key) && !slotOf(entry)).map((entry) => [entry.page, entry]));
+  part("elsewhere").hidden = pages.size === 0;
+  fill(part("elsewhereLinks"), [...pages].map(([address, entry]) => Object.assign(made("a", "code", `${entry.trialCode} ${entry.assessment}`), { href: address })));
+  if (!part("finished").hidden) showFinished();
+}
+
+function plotState(plot) {
+  if (slots.some((slot) => isUndecided(keyOf(plot, slot)))) return "conflict";
+  return isDone(plot) ? "done" : "empty";
 }
 
 function showList() {
-  part("list").replaceChildren(...trial.plots.map((plot, index) => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "collect-plot";
-    button.dataset.state = plot.values.some((_, own) => conflicts.has(keyOf(plot.plot, trial.assessment.subsamples ? own + 1 : null))) ? "conflict"
-      : isDone(plot) ? "done" : "empty";
+  if (!part("plots").open) return;
+  const list = part("list");
+  if (list.childElementCount !== trial.plots.length) {
+    fill(list, trial.plots.map((plot, index) => {
+      const button = Object.assign(made("button", "collect-plot", plot.plot), { type: "button" });
+      button.addEventListener("click", () => { part("plots").open = false; show(index); });
+      return button;
+    }));
+  }
+  trial.plots.forEach((plot, index) => {
+    const button = list.children[index], state = plotState(plot);
+    if (button.dataset.state !== state) button.dataset.state = state;
     if (index === at) button.setAttribute("aria-current", "true");
-    button.textContent = plot.plot;
-    button.addEventListener("click", () => { show(index); part("plots").open = false; });
-    return button;
-  }));
+    else if (button.hasAttribute("aria-current")) button.removeAttribute("aria-current");
+  });
 }
 
-function choiceButtons(plot, index) {
-  const group = document.createElement("div");
-  group.className = "collect-choices";
+function choiceButtons(slot, label) {
+  const group = made("div", "collect-choices");
   group.setAttribute("role", "group");
-  group.setAttribute("aria-label", trial.assessment.name);
-  for (const choice of trial.assessment.allowedValues) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = choice;
-    button.setAttribute("aria-pressed", String(valueAt(plot, index) === choice));
+  group.setAttribute("aria-label", label);
+  for (const choice of slot.assessment.allowedValues) {
+    const button = Object.assign(made("button", "", choice), { type: "button" });
     button.addEventListener("click", async () => {
-      await keep(plot, index, valueAt(plot, index) === choice ? null : choice, false);
-      if (index === plot.values.length - 1 && valueAt(plot, index) !== null) step(1); else show(at);
+      const plot = trial.plots[at];
+      const chosen = valueAt(plot, slot) === choice ? null : choice;
+      if (slots.length > 1 && !(await keepShown(false))) return;
+      await keep(plot, slot, chosen, false);
+      if (slots.length === 1 && chosen !== null) onward(1); else showValues(plot);
     });
     group.append(button);
   }
+  slot.group = group;
   return group;
 }
 
-function numberField(plot, index) {
-  const row = document.createElement("div");
-  row.className = "collect-number";
-  const input = document.createElement("input");
-  input.type = "text";
-  input.inputMode = "decimal";
-  input.autocomplete = "off";
-  input.enterKeyHint = "next";
-  input.value = written(valueAt(plot, index));
-  input.setAttribute("aria-label", trial.assessment.subsamples ? said("subsample", { number: index + 1 }) : trial.assessment.name);
-  input.dataset.index = index;
+function numberField(slot, label) {
+  const row = made("div", "collect-number");
+  const input = Object.assign(document.createElement("input"), { type: "text", inputMode: "decimal", autocomplete: "off", enterKeyHint: "next" });
+  input.setAttribute("aria-label", label);
+  input.addEventListener("focus", () => input.select());
+  input.addEventListener("keydown", (event) => {
+    const following = slots.slice(slot.index + 1).find((one) => one.input);
+    if (event.key === "Enter" && following) { event.preventDefault(); following.input.focus(); }
+  });
+  slot.input = input;
   row.append(input);
-  if (trial.assessment.unit) row.append(Object.assign(document.createElement("span"), { textContent: trial.assessment.unit }));
+  if (slot.assessment.unit) row.append(made("span", "", slot.assessment.unit));
   return row;
+}
+
+function buildFields() {
+  slots = [];
+  const several = trial.assessments.length > 1;
+  fill(part("fields"), trial.assessments.map((assessment) => {
+    const box = made("div", "collect-field");
+    if (several) box.append(made("p", "collect-field-name", assessment.name));
+    const numbers = assessment.subsamples === null ? [null] : Array.from({ length: assessment.subsamples }, (_, index) => index + 1);
+    const fields = made("div", numbers.length > 1 ? "collect-subsamples" : "");
+    for (const subsample of numbers) {
+      const slot = { index: slots.length, assessment, subsample };
+      slots.push(slot);
+      const label = subsample === null ? assessment.name : `${assessment.name}, ${said("subsample", { number: subsample })}`;
+      const field = assessment.allowedValues ? choiceButtons(slot, label) : numberField(slot, label);
+      if (subsample !== null) field.prepend(made("span", "collect-subsample", subsample));
+      fields.append(field);
+    }
+    box.append(fields);
+    for (const line of [assessment.limits, assessment.how]) if (line) box.append(made("p", "help", line));
+    return box;
+  }));
+  part("fields").classList.toggle("collect-many", slots.length > 1);
+}
+
+function showValues(plot) {
+  for (const slot of slots) {
+    const value = valueAt(plot, slot);
+    if (slot.input) slot.input.value = written(value);
+    else for (const button of slot.group.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.textContent === value));
+  }
 }
 
 function show(index, focus = true) {
   at = Math.min(Math.max(index, 0), trial.plots.length - 1);
   const plot = trial.plots[at];
+  part("form").hidden = false;
+  part("finished").hidden = true;
   part("plot").textContent = plot.plot;
   const where = [said("block", { block: plot.block })];
   if (plot.row !== null) where.push(said("place", { row: plot.row, column: plot.column }));
   part("where").textContent = where.join(", ");
-  const treatment = plot.treatment ?? (plot.check ? said("check") : null);
+  const treatment = plot.treatment !== null ? plot.treatment : plot.check ? said("check") : null;
   part("treatment").textContent = part("showTreatments").checked && treatment !== null ? treatment : "";
   part("excluded").hidden = !plot.excluded;
-  const fields = plot.values.map((_, own) => (trial.assessment.allowedValues ? choiceButtons(plot, own) : numberField(plot, own)));
-  part("fields").replaceChildren(...fields);
+  showValues(plot);
   part("problem").hidden = true;
   part("confirm").hidden = true;
   part("previous").disabled = at === 0;
@@ -140,26 +221,38 @@ function show(index, focus = true) {
   showConflict(plot);
   showStatus();
   showList();
-  if (focus && !trial.assessment.allowedValues) {
-    const input = part("fields").querySelector("input");
-    input.focus();
-    input.select();
+  const wanted = slots.find((slot) => slot.input && valueAt(plot, slot) === null) || slots.find((slot) => slot.input);
+  if (focus && wanted && slots[0].input) {
+    wanted.input.focus();
+    wanted.input.select();
   }
 }
 
 function showConflict(plot) {
-  const found = plot.values.map((_, own) => keyOf(plot.plot, trial.assessment.subsamples ? own + 1 : null)).find((key) => conflicts.has(key) || refusals.has(key));
+  const slot = slots.find((one) => isUndecided(keyOf(plot, one)));
   const box = part("conflict");
-  box.hidden = found === undefined;
-  if (found === undefined) return;
+  box.hidden = slot === undefined;
+  if (slot === undefined) return;
+  const found = keyOf(plot, slot);
   const conflict = conflicts.get(found);
-  part("conflictText").textContent = conflict
-    ? said("conflict", { stored: written(conflict.stored) || said("nothing"), who: conflict.who ?? "?", own: written(waiting.get(found).value) || said("nothing") })
+  const text = conflict
+    ? said("conflict", { stored: written(conflict.stored) || said("nothing"), who: conflict.who || "?", own: written(waiting.get(found).value) || said("nothing") })
     : refusals.get(found);
+  part("conflictText").textContent = slots.length > 1 ? `${slot.assessment.name}: ${text}` : text;
   part("keepOwn").hidden = !conflict;
-  part("reasonRow").hidden = !(refusals.has(found) && waiting.get(found)?.needsReason);
+  part("reasonRow").hidden = !(refusals.has(found) && waiting.get(found).needsReason);
   part("sendReason").hidden = part("reasonRow").hidden;
   box.dataset.key = found;
+}
+
+function showFinished() {
+  const missing = trial.plots.filter((plot) => undone.has(plot.plot) && !plot.excluded);
+  part("form").hidden = true;
+  part("finished").hidden = false;
+  part("finishedText").textContent = missing.length ? said("missing", { count: missing.length, plot: missing[0].plot }) : said("finished", { all: trial.plots.length });
+  part("finishedHelp").textContent = waiting.size ? said("finishedWaiting", { count: waiting.size }) : said("finishedSaved");
+  part("toMissing").hidden = missing.length === 0;
+  if (missing.length) part("toMissing").textContent = said("goThere", { plot: missing[0].plot });
 }
 
 // --- giving a value
@@ -167,89 +260,116 @@ function showConflict(plot) {
 function read(text) {
   const typed = text.trim();
   if (typed === "") return { value: null };
-  const plain = separator === "." ? typed : typed.replace(separator, ".");
-  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(plain)) return { problem: said("notNumber", { text: typed }) };
+  // A phone's number keys follow the phone's language, not the page's: the other sign is taken too, unless it could part thousands.
+  const isThousands = new RegExp(`\\d[${separator === "." ? "," : "."}]\\d{3}$`).test(typed);
+  const plain = typed.replace(",", ".");
+  if (isThousands || !/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(plain)) return { problem: said("notNumber", { text: typed }) };
   return { value: Number(plain) };
 }
 
-const outside = (value) => typeof value === "number"
-  && ((trial.assessment.minimum !== null && value < trial.assessment.minimum) || (trial.assessment.maximum !== null && value > trial.assessment.maximum));
+const outside = ({ minimum, maximum }, value) => typeof value === "number" && ((minimum !== null && value < minimum) || (maximum !== null && value > maximum));
 
-async function keep(plot, index, value, confirmed) {
-  const subsample = trial.assessment.subsamples ? index + 1 : null;
-  const key = keyOf(plot.plot, subsample);
-  if (value === plot.values[index] && !waiting.has(key)) return;
+async function keep(plot, slot, value, confirmed) {
+  const key = keyOf(plot, slot);
+  if (value === plot.values[slot.index] && !waiting.has(key)) return;
   const entry = {
-    key, trialCode: trial.trialCode, assessment: trial.assessment.code, address: addresses.values, plot: plot.plot, subsample, value, confirmed,
-    opened: waiting.has(key) ? waiting.get(key).opened : plot.values[index], observedAt: new Date().toISOString(), observedBy: part("who").value.trim() || null,
+    key, trialCode: trial.trialCode, assessment: slot.assessment.code, address: addresses.values, page: page.dataset.page, plot: plot.plot, subsample: slot.subsample,
+    value, confirmed, opened: waiting.has(key) ? waiting.get(key).opened : plot.values[slot.index], observedAt: new Date().toISOString(),
+    observedBy: part("who").value.trim() || null,
   };
   await stored("values", "readwrite", (store) => store.put(entry));
   waiting.set(key, entry);
   conflicts.delete(key);
   refusals.delete(key);
+  noteDone(plot);
+  if (navigator.vibrate) navigator.vibrate(15);
   send();
 }
 
 async function keepShown(confirmed) {
   const plot = trial.plots[at];
-  if (trial.assessment.allowedValues) return true;
-  const inputs = [...part("fields").querySelectorAll("input")];
-  const readings = inputs.map((input) => read(input.value));
-  const broken = readings.findIndex((reading) => reading.problem);
-  const box = part("problem");
-  box.hidden = broken < 0;
-  if (broken >= 0) {
-    box.textContent = readings[broken].problem;
-    inputs[broken].focus();
+  const given = slots.filter((slot) => slot.input).map((slot) => ({ slot, ...read(slot.input.value) }));
+  const broken = given.find((one) => one.problem);
+  part("problem").hidden = !broken;
+  if (broken) {
+    part("problem").textContent = broken.problem;
+    broken.slot.input.focus();
     return false;
   }
-  const beyond = readings.findIndex((reading, index) => outside(reading.value) && reading.value !== valueAt(plot, index));
-  if (beyond >= 0 && !confirmed) {
-    part("confirmText").textContent = said("outside", { value: written(readings[beyond].value), limits: page.dataset.limits });
+  const beyond = given.find((one) => outside(one.slot.assessment, one.value) && one.value !== valueAt(plot, one.slot));
+  if (beyond && !confirmed) {
+    part("confirmText").textContent = said("outside", { value: written(beyond.value), limits: beyond.slot.assessment.limits });
     part("confirm").hidden = false;
     part("confirmYes").focus();
     return false;
   }
-  for (const [index, reading] of readings.entries()) {
-    if (reading.value !== valueAt(plot, index)) await keep(plot, index, reading.value, outside(reading.value));
+  for (const { slot, value } of given) {
+    if (value !== valueAt(plot, slot)) await keep(plot, slot, value, outside(slot.assessment, value));
   }
   return true;
 }
 
+function onward(by) {
+  if (at + by >= trial.plots.length) { showFinished(); showStatus(); showList(); } else show(at + by);
+}
+
 async function step(by, confirmed = false) {
-  if (await keepShown(confirmed)) show(at + by);
+  if (await keepShown(confirmed)) onward(by);
 }
 
 // --- sending
 
+async function post(batch) {
+  const answer = await ask(batch[0].address, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ values: batch.map(({ assessment, plot, subsample, value, confirmed, opened: before, observedAt, observedBy, reason }) => (
+      { assessment, plot, subsample, value, confirmed, opened: before, observedAt, observedBy, reason: reason || null })) }),
+  });
+  if (answer.redirected || answer.status === 401 || answer.status === 403) return null;
+  if (answer.ok) return (await answer.json()).results;
+  if (answer.status < 500) return batch.map(() => ({ status: "refused", message: said("refused", { status: answer.status }) }));
+  throw new Error(`${answer.status}`);
+}
+
+function applySent(entry) {
+  const slot = slotOf(entry);
+  const plot = slot && trial.plots.find((one) => one.plot === entry.plot);
+  if (plot) plot.values[slot.index] = entry.value;
+}
+
+async function settleBatch(batch, results) {
+  const sent = [];
+  for (const [index, result] of results.entries()) {
+    const entry = batch[index];
+    if (waiting.get(entry.key) !== entry) continue;
+    if (result.status === "saved") {
+      applySent(entry);
+      waiting.delete(entry.key);
+      sent.push(entry);
+    } else if (result.status === "conflict") {
+      conflicts.set(entry.key, result);
+    } else {
+      entry.needsReason = result.status === "reason";
+      refusals.set(entry.key, result.message);
+    }
+  }
+  if (sent.length) await stored("values", "readwrite", (store) => { sent.forEach((entry) => store.put({ ...entry, saved: true })); return store.count(); });
+}
+
 async function send() {
-  if (sending || waiting.size === 0) { if (trial) showStatus(); return; }
+  if (sending) return;
   sending = true;
-  const batch = [...waiting.values()].filter((entry) => !conflicts.has(entry.key) && !refusals.has(entry.key)).slice(0, 50);
   try {
-    if (batch.length === 0) return;
-    const answer = await fetch(addresses.values, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ values: batch.map(({ plot, subsample, value, confirmed, opened, observedAt, observedBy, reason }) => (
-        { plot, subsample, value, confirmed, opened, observedAt, observedBy, reason: reason ?? null })) }),
-    });
-    if (answer.redirected || answer.status === 401 || answer.status === 403) { part("signIn").hidden = false; return; }
-    if (!answer.ok) throw new Error(`${answer.status}`);
-    offline = false;
-    for (const [index, result] of (await answer.json()).results.entries()) {
-      const entry = batch[index];
-      if (waiting.get(entry.key) !== entry) continue;
-      const plot = trial.plots.find((one) => one.plot === entry.plot);
-      if (result.status === "saved") {
-        plot.values[(entry.subsample ?? 1) - 1] = entry.value;
-        waiting.delete(entry.key);
-        await stored("values", "readwrite", (store) => store.delete(entry.key));
-      } else if (result.status === "conflict") {
-        conflicts.set(entry.key, result);
-      } else {
-        entry.needsReason = result.status === "reason";
-        refusals.set(entry.key, result.message);
-      }
+    for (;;) {
+      const open = [...waiting.values()].filter((entry) => !isUndecided(entry.key));
+      if (open.length === 0) break;
+      const batch = open.filter((entry) => entry.address === open[0].address).slice(0, 50);
+      const results = await post(batch);
+      part("signIn").hidden = results !== null;
+      if (results === null) return;
+      offline = false;
+      await settleBatch(batch, results);
+      showStatus();
     }
     await sendPhotos();
   } catch (failure) {
@@ -260,7 +380,6 @@ async function send() {
     showList();
     showConflict(trial.plots[at]);
   }
-  if (!offline && [...waiting.keys()].some((key) => !conflicts.has(key) && !refusals.has(key))) send();
 }
 
 async function sendPhotos() {
@@ -271,6 +390,10 @@ async function sendPhotos() {
     if (!answer.ok) throw new Error(`${answer.status}`);
     await stored("photos", "readwrite", (store) => store.delete(photo.key));
   }
+  await showPhotos();
+}
+
+async function showPhotos() {
   const left = (await stored("photos", "readonly", (store) => store.getAll())).filter((photo) => photo.address === addresses.photo).length;
   part("photoStatus").textContent = left ? said("photosWaiting", { count: left }) : "";
 }
@@ -283,38 +406,56 @@ async function takePhoto(event) {
   }
   event.target.value = "";
   part("photoStatus").textContent = said("photoKept");
-  sendPhotos().catch(() => { offline = true; part("photoStatus").textContent = said("photosWaiting", { count: "…" }); });
+  sendPhotos().catch(() => { offline = true; showPhotos(); });
 }
 
 async function settle(own) {
   const key = part("conflict").dataset.key;
   const entry = waiting.get(key), conflict = conflicts.get(key);
   const plot = trial.plots.find((one) => one.plot === entry.plot);
+  const slot = slots.find((one) => keyOf(plot, one) === key);
+  if (conflict) plot.values[slot.index] = conflict.stored;
   if (own) {
-    entry.opened = conflict ? conflict.stored : entry.opened;
+    if (conflict) entry.opened = conflict.stored;
     entry.reason = part("reason").value.trim() || entry.reason;
-    if (conflict) plot.values[(entry.subsample ?? 1) - 1] = conflict.stored;
     await stored("values", "readwrite", (store) => store.put(entry));
   } else {
-    if (conflict) plot.values[(entry.subsample ?? 1) - 1] = conflict.stored;
     waiting.delete(key);
     await stored("values", "readwrite", (store) => store.delete(key));
   }
   conflicts.delete(key);
   refusals.delete(key);
+  noteDone(plot);
   show(at);
   send();
 }
 
 // --- starting
 
+async function keepPage() {
+  await navigator.serviceWorker.register(page.dataset.worker, { scope: "/" });
+  await navigator.serviceWorker.ready;
+  const cache = await caches.open(cacheName);
+  const assets = [...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((one) => one.src || one.href);
+  for (const address of [new URL(page.dataset.page, location.href).href, ...assets]) {
+    if (await cache.match(address)) continue;
+    const answer = await fetch(address);
+    if (!answer.ok || answer.redirected) throw new Error(`${answer.status}`);
+    await cache.put(address, answer);
+  }
+}
+
 async function start() {
   database = await opened();
-  if (navigator.storage?.persist) navigator.storage.persist();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   trial = await loadTrial();
+  buildFields();
   for (const entry of await stored("values", "readonly", (store) => store.getAll())) {
-    if (entry.trialCode === trial.trialCode && entry.assessment === trial.assessment.code) waiting.set(entry.key, entry);
+    if (!entry.saved) waiting.set(entry.key, entry);
+    else if (newer) applySent(entry);
   }
+  countDone();
+  if (!newer) await keepTrial();
   const remembered = { who: localStorage.getItem("openfurrowObserver"), treatments: localStorage.getItem("openfurrowTreatments") };
   if (!part("who").value && remembered.who) part("who").value = remembered.who;
   part("who").addEventListener("change", () => localStorage.setItem("openfurrowObserver", part("who").value.trim()));
@@ -325,26 +466,31 @@ async function start() {
   });
   part("form").addEventListener("submit", (event) => { event.preventDefault(); step(1); });
   part("previous").addEventListener("click", () => step(-1));
+  for (const name of ["previous", "next"]) part(name).addEventListener("mousedown", (event) => event.preventDefault());
   part("confirmYes").addEventListener("click", () => step(1, true));
-  part("confirmNo").addEventListener("click", () => { part("confirm").hidden = true; part("fields").querySelector("input").focus(); });
+  part("confirmNo").addEventListener("click", () => { part("confirm").hidden = true; slots.find((slot) => slot.input).input.focus(); });
   part("keepOwn").addEventListener("click", () => settle(true));
   part("sendReason").addEventListener("click", () => settle(true));
   part("keepTheirs").addEventListener("click", () => settle(false));
   part("photo").addEventListener("change", takePhoto);
-  addEventListener("online", () => { offline = false; send(); sendPhotos().catch(() => { offline = true; }); });
+  part("plots").addEventListener("toggle", showList);
+  part("toMissing").addEventListener("click", () => show(trial.plots.findIndex((plot) => undone.has(plot.plot) && !plot.excluded)));
+  part("again").addEventListener("click", () => show(at));
+  addEventListener("online", () => { offline = false; send(); });
   addEventListener("offline", () => { offline = true; showStatus(); });
   setInterval(() => { if (waiting.size) send(); }, 20000);
-  const wanted = Number(page.dataset.plot);
-  const first = trial.plots.findIndex((plot) => (wanted ? plot.plot === wanted : !isDone(plot)));
+  part("opening").hidden = true;
   part("work").hidden = false;
-  show(Math.max(first, 0));
-  send();
-  sendPhotos().catch(() => { offline = true; });
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register(page.dataset.worker, { scope: "/" }).catch(() => { part("noWorker").hidden = false; });
+  for (const name of ["input", "click"]) part("work").addEventListener(name, () => { touched = true; });
+  show(firstToRate());
+  if (newer) newer.then((act) => { act(); send(); });
+  else send();
+  if ("serviceWorker" in navigator) keepPage().then(() => { part("ready").hidden = false; }, () => { part("noWorker").hidden = false; });
   else part("noWorker").hidden = false;
 }
 
 start().catch((failure) => {
+  part("opening").hidden = true;
   part("cannot").hidden = false;
   part("cannotReason").textContent = failure.message;
 });

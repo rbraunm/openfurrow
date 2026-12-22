@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import datetime
+import functools
+import hashlib
 import html
 import io
 import json
 import secrets
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
 
 import markdown as markdownLibrary
@@ -38,7 +40,7 @@ from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.registryPages import registerRegistryPages
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.retentionWords import ruleText, sizeText
-from openfurrow.service.signIn import pendingCookie, sessionCookie
+from openfurrow.service.signIn import localeCookie, pendingCookie, sessionCookie
 from openfurrow.workspace import (
   IdentityError,
   LayoutFileError,
@@ -55,6 +57,11 @@ _treatmentPalette = [
 ]
 
 
+@functools.cache
+def assetVersion(name: str) -> str:
+  return hashlib.sha256((Path(__file__).parent / "static" / name).read_bytes()).hexdigest()[:12]
+
+
 def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = None) -> Blueprint:
   """Build the HTML UI blueprint over `workspace`."""
   settings = config or defaultConfig()
@@ -67,9 +74,23 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   def _translator():
     chosen = request.args.get("locale")
+    if chosen is None and request.cookies.get(localeCookie) in availableLocales():
+      chosen = request.cookies[localeCookie]
     if chosen is None and g.signedIn is not None:
       chosen = workspace.account().locale
-    return translatorFor(chosen or sourceLocale)
+    return translatorFor(chosen or request.accept_languages.best_match([sourceLocale, *availableLocales()]) or sourceLocale)
+
+  @blueprint.after_request
+  def keepLocale(response: Response) -> Response:
+    """A language chosen on one page holds on the next ones."""
+    if request.args.get("locale") in availableLocales() and request.cookies.get(localeCookie) != request.args["locale"]:
+      response.set_cookie(localeCookie, request.args["locale"], max_age=365 * 86400, samesite="Lax", secure=current_app.config["openfurrowSecureCookies"])
+    return response
+
+  @blueprint.app_template_global()
+  def asset(name: str) -> str:
+    """The address of a static file, which changes with its content, so that a browser may keep the file."""
+    return url_for("web.static", filename=name, v=assetVersion(name))
 
   def _localeContext(translator):
     mayManageTasks = ((g.signedIn is not None or g.signInMode is SignInMode.open)
@@ -83,6 +104,20 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "signedIn": g.signedIn,
       "mayManageTasks": mayManageTasks,
     }
+
+  @blueprint.get("/manifest.webmanifest")
+  def manifest() -> Response:
+    """What a phone needs to put a page on its home screen."""
+    start = request.args.get("page", "/")
+    name = _translator().text("web.app.name")
+    if not start.startswith("/") or start.startswith("//"):
+      start = "/"
+    title = request.args.get("title")
+    return Response(json.dumps({
+      "name": f"{title} - {name}" if title else name, "short_name": title or name, "start_url": start, "scope": "/", "display": "minimal-ui",
+      "background_color": "#FBFAF7", "theme_color": "#2F6E7E",
+      "icons": [{"src": asset(f"icon{size}.png"), "sizes": f"{size}x{size}", "type": "image/png"} for size in (192, 512)],
+    }), mimetype="application/manifest+json")
 
   def _levelName(level, translator) -> str:
     return level.name if level.name is not None else translator.text(f"hierarchy.level.{level.levelCode}")
@@ -231,6 +266,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     hours = hours or {s.key: s.value for s in workspace.effectiveSettings("server")}["identity.sessionHours"]
     response.set_cookie(sessionCookie, token, max_age=hours * 3600, httponly=True, samesite="Strict",
                         secure=current_app.config["openfurrowSecureCookies"])
+    response.delete_cookie(localeCookie)
     return response
 
   def _signInPage(translator, problem: str | None = None, userName: str = "", status: int = 200) -> Response:
@@ -396,7 +432,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       try:
         if action == "locale":
           workspace.setPreferredLocale(me.userName, request.form.get("preferredLocale") or None)
-          return redirect(url_for("web.account"))
+          changed = redirect(url_for("web.account"))
+          changed.delete_cookie(localeCookie)
+          return changed
         if action == "password":
           workspace.setPassword(
             me.userName, request.form.get("newPassword", ""), request.form.get("currentPassword", ""),

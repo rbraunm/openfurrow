@@ -29,6 +29,16 @@ def pytest_addoption(parser):
                         "needs an elevated shell (root on Linux and macOS)")
 
 
+  parser.addoption("--in-browser", metavar="NAMES", help="also run the tests that need a real browser, in these of Playwright's: chromium, firefox, webkit")
+
+
+def pytest_generate_tests(metafunc):
+  if "browserName" in metafunc.fixturenames:
+    names = metafunc.config.getoption("--in-browser")
+    given = names.split(",") if names else [pytest.param("none", marks=pytest.mark.skip(reason="run with --in-browser=chromium,firefox,webkit"))]
+    metafunc.parametrize("browserName", given, scope="session")
+
+
 def pytest_configure(config):
   if config.getoption("--store") == "postgresql" and not os.environ.get(postgresVariable):
     raise pytest.UsageError(

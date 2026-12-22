@@ -3,18 +3,20 @@
 
 from __future__ import annotations
 
+import gzip
 import ipaddress
 import threading
 import time
 from collections import deque
 from urllib.parse import urlparse
 
-from flask import Flask, Request, Response
+from flask import Flask, Request, Response, request
 
 from openfurrow.config.profile import ServiceSettings, isLoopback
 
 contentPolicy = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; "
                  "base-uri 'none'; frame-ancestors 'none'")
+compressible = {"text/html", "text/css", "text/javascript", "text/csv", "text/plain", "application/json", "image/svg+xml"}
 
 
 class Site:
@@ -73,10 +75,29 @@ def installHeaders(application: Flask, site: Site) -> None:
     }
     if site.secure:
       headers["Strict-Transport-Security"] = "max-age=31536000"
-    if response.cache_control.max_age is None and not response.cache_control.no_store:
+    if request.endpoint == "web.static" and request.args.get("v") and response.status_code == 200:
+      headers["Cache-Control"] = "public, max-age=31536000, immutable"
+      response.headers.pop("Cache-Control", None)
+    elif response.cache_control.max_age is None and not response.cache_control.no_store:
       headers.setdefault("Cache-Control", "private, no-cache")
     for name, value in headers.items():
       response.headers.setdefault(name, value)
+    return response
+
+  @application.after_request
+  def compress(response: Response) -> Response:
+    """Text goes out compressed: a field phone may have one bar."""
+    if response.mimetype not in compressible or response.status_code != 200 or "Content-Encoding" in response.headers:
+      return response
+    response.vary.add("Accept-Encoding")
+    if not request.accept_encodings["gzip"] or (response.content_length or 0) < 1000:
+      return response
+    response.direct_passthrough = False
+    response.set_data(gzip.compress(response.get_data(), 6, mtime=0))
+    response.headers["Content-Encoding"] = "gzip"
+    tag, isWeak = response.get_etag()
+    if tag is not None and not isWeak:
+      response.set_etag(tag, weak=True)
     return response
 
 

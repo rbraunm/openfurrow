@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from openfurrow.editing import EditRefused
 from openfurrow.identity.model import ActorKind, Permission
 from openfurrow.reports.qrCode import qrSVG
+from openfurrow.schema import TrialPackage
 from openfurrow.schema.document import isOutOfRange
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
@@ -24,7 +25,7 @@ from openfurrow.workspace import NotFoundError, ObservationImportError, ReasonNe
 mostAtOnce = 200
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting")
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused")
 
 
 class CollectedValue(BaseModel):
@@ -32,6 +33,7 @@ class CollectedValue(BaseModel):
 
   model_config = ConfigDict(extra="forbid")
 
+  assessment: str
   plot: int
   subsample: int | None = None
   value: float | str | None
@@ -64,6 +66,16 @@ def walkingOrder(layout: TrialLayout) -> list[dict]:
   return walked
 
 
+def dueNow(package: TrialPackage, layout: TrialLayout, observations: list[Observation]) -> list[str]:
+  """The assessments of the first timing with a value missing, together; the last timing when nothing is missing."""
+  plots = {plot.plotNumber for plot in (*layout.plots, *layout.checkPlots)}
+  rated: dict[str, set[int]] = {}
+  for one in observations:
+    rated.setdefault(one.assessmentCode, set()).add(one.plotNumber)
+  first = next((one for one in package.assessments if plots - rated.get(one.assessmentCode, set())), package.assessments[-1])
+  return [one.assessmentCode for one in package.assessments if one is first or (first.timing is not None and one.timing == first.timing)]
+
+
 def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorOf: Callable, contextOf: Callable) -> None:
   @blueprint.get("/collectWorker.js")
   def collectWorker() -> Response:
@@ -72,56 +84,67 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     response.headers["Cache-Control"] = "no-cache"
     return response
 
-  def ratedIn(trialCode: str):
+  def ratedIn(trialCode: str) -> tuple:
+    """The trial and the assessments to rate: those asked for, else those due at the first timing that is not complete."""
     package = workspace.loadPackage(trialCode)
-    code = request.args.get("assessment") or package.assessments[0].assessmentCode
-    if code not in {one.assessmentCode for one in package.assessments}:
-      raise NotFoundError(f"no assessment '{code}' in trial '{trialCode}'")
-    return package, package.assessmentFor(code), package.ratingFor(code)
+    known = [one.assessmentCode for one in package.assessments]
+    codes = list(dict.fromkeys(request.args.getlist("assessment")))
+    for code in codes:
+      if code not in known:
+        raise NotFoundError(f"no assessment '{code}' in trial '{trialCode}'")
+    return package, [package.assessmentFor(code) for code in codes or dueNow(package, workspace.layoutFor(trialCode), workspace.loadObservations(trialCode))]
 
   @blueprint.get("/trials/<trialCode>/collect")
   def collect(trialCode: str) -> Response:
-    """One assessment, plot after plot in walking order, on a phone and without a connection."""
+    """One or more assessments, plot after plot in walking order, on a phone and without a connection."""
     translator = translatorOf()
     workspace.require(Permission.enterValues, f"trial:{trialCode}")
-    package, assessment, rating = ratedIn(trialCode)
-    signedIn = workspace.account() if contextOf(translator)["signedIn"] else None
-    chosen = {"trialCode": trialCode, "assessment": assessment.assessmentCode}
+    package, chosen = ratedIn(trialCode)
+    context = contextOf(translator)
+    signedIn = workspace.account() if context["signedIn"] else None
+    asked = {"assessment": [one.assessmentCode for one in chosen], "blind": request.args.get("blind")}
     return Response(render_template(
-      "collect.html", package=package, assessment=assessment, rating=rating, limits=limitsText(rating, translator) or "", observer=signedIn.displayName if signedIn else "",
-      words=json.dumps({word: translator.template(f"web.collect.{word}") for word in _words}),
-      dataAddress=url_for("web.collectData", **chosen, blind=request.args.get("blind")), valuesAddress=url_for("web.collectValues", **chosen),
-      photoAddress=url_for("web.collectPhoto", trialCode=trialCode), plot=request.args.get("plot", type=int), **contextOf(translator)))
+      "collect.html", package=package, chosen=[one.assessmentCode for one in chosen], ratings=[package.ratingFor(one.assessmentCode) for one in chosen],
+      observer=signedIn.displayName if signedIn else "", words=json.dumps({word: translator.template(f"web.collect.{word}") for word in _words}),
+      dataAddress=url_for("web.collectData", trialCode=trialCode, **asked, locale=request.args.get("locale")), valuesAddress=url_for("web.collectValues", trialCode=trialCode),
+      photoAddress=url_for("web.collectPhoto", trialCode=trialCode),
+      pageAddress=url_for("web.collect", trialCode=trialCode, **{**request.args.to_dict(flat=False), "plot": None}), **context))
 
   @blueprint.get("/trials/<trialCode>/collect/data")
   def collectData(trialCode: str) -> Response:
-    """What the page needs to go on without a connection: the rating's rules, and the plots with their values."""
+    """What the page needs to go on without a connection: each rating's rules, and the plots with their values."""
     workspace.require(Permission.enterValues, f"trial:{trialCode}")
-    _, assessment, rating = ratedIn(trialCode)
-    code = assessment.assessmentCode
-    layout = workspace.layoutFor(trialCode)
-    held = {(one.plotNumber, one.subsample): one.value for one in workspace.loadObservations(trialCode) if one.assessmentCode == code}
-    try:
-      excluded = set(workspace.excludedPlots(trialCode, code))
-    except StoreError:
-      excluded = set()
-    numbers = [None] if assessment.subsamples is None else range(1, assessment.subsamples.count + 1)
-    plots = walkingOrder(layout)
+    translator = translatorOf()
+    package, chosen = ratedIn(trialCode)
+    held = {(one.assessmentCode, one.plotNumber, one.subsample): one.value for one in workspace.loadObservations(trialCode)}
+    excluded: set[int] = set()
+    for assessment in chosen:
+      try:
+        excluded |= set(workspace.excludedPlots(trialCode, assessment.assessmentCode))
+      except StoreError:
+        continue
+    slots = [(one.assessmentCode, number) for one in chosen for number in ([None] if one.subsamples is None else range(1, one.subsamples.count + 1))]
+    plots = walkingOrder(workspace.layoutFor(trialCode))
     for plot in plots:
-      plot["values"] = [held.get((plot["plot"], number)) for number in numbers]
+      plot["values"] = [held.get((code, plot["plot"], number)) for code, number in slots]
       plot["excluded"] = plot["plot"] in excluded
       if request.args.get("blind"):
         plot["treatment"], plot["check"] = None, False
-    return Response(json.dumps({
-      "trialCode": trialCode, "plots": plots,
-      "assessment": {"code": code, "name": rating.name, "unit": rating.unit, "allowedValues": rating.allowedValues, "minimum": rating.minValue,
-                     "maximum": rating.maxValue, "subsamples": None if assessment.subsamples is None else assessment.subsamples.count}}), mimetype="application/json")
+    rules = []
+    for assessment in chosen:
+      rating = package.ratingFor(assessment.assessmentCode)
+      rules.append({
+        "code": assessment.assessmentCode, "name": rating.name, "unit": rating.unit, "allowedValues": rating.allowedValues, "minimum": rating.minValue,
+        "maximum": rating.maxValue, "limits": limitsText(rating, translator) or "", "how": ". ".join(one for one in (rating.partRated, rating.method) if one),
+        "subsamples": None if assessment.subsamples is None else assessment.subsamples.count})
+    return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots}), mimetype="application/json")
 
   @blueprint.post("/trials/<trialCode>/collect/values")
   def collectValues(trialCode: str) -> Response:
     """Record each value on its own, so that one that is refused holds up no other; sending one again changes nothing."""
-    _, assessment, rating = ratedIn(trialCode)
-    code = assessment.assessmentCode
+    workspace.require(Permission.enterValues, f"trial:{trialCode}")
+    package = workspace.loadPackage(trialCode)
+    known = {one.assessmentCode for one in package.assessments}
     try:
       given = CollectedValues.model_validate_json(request.get_data()).values
     except ValidationError as error:
@@ -130,8 +153,10 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       return Response(json.dumps({"error": f"at most {mostAtOnce} values at once"}), 400, mimetype="application/json")
 
     def recorded(one: CollectedValue) -> dict:
-      key = (one.plot, one.subsample)
-      outside = isinstance(one.value, float) and isOutOfRange(rating, one.value)
+      code, key = one.assessment, (one.plot, one.subsample)
+      if code not in known:
+        return {"status": "refused", "message": f"no assessment '{code}' in trial '{trialCode}'"}
+      outside = isinstance(one.value, float) and isOutOfRange(package.ratingFor(code), one.value)
       try:
         workspace.recordValues(
           trialCode, code, [Observation(plotNumber=one.plot, assessmentCode=code, value=one.value, subsample=one.subsample,

@@ -160,7 +160,7 @@ def testAManagerMakesALinkOnThePageAndAGuestStartsRatingWithIt(store, location):
   started = guest.post(path, data={"name": "Ana"}, headers=origin)
   assert started.location == "/trials/KIT-1/collect" and guest.get(started.location).status_code == 200
   assert guest.get("/trials/OTHER").status_code in (403, 404)
-  assert guest.post("/trials/KIT-1/collect/values", data=json.dumps({"values": [{"plot": 101, "value": 3, "opened": 14}]}), headers=origin).status_code == 200
+  assert guest.post("/trials/KIT-1/collect/values", data=json.dumps({"values": [{"assessment": "YIELD", "plot": 101, "value": 3, "opened": 14}]}), headers=origin).status_code == 200
   late = application.test_client().get(path)
   assert late.status_code == 404 and "not open any more" in late.get_data(as_text=True)
   assert manager.post("/trials/KIT-1/invitations", data={"withdraw": "1"}, headers=origin).status_code == 302

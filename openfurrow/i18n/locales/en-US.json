@@ -2517,6 +2517,10 @@
       "text": "Tasks",
       "status": "source"
     },
+    "web.nav.skip": {
+      "text": "Skip to the content",
+      "status": "source"
+    },
     "web.tasks.heading": {
       "text": "Scheduled tasks",
       "status": "source"
@@ -6775,6 +6779,46 @@
     },
     "web.collect.someone": {
       "text": "Someone else",
+      "status": "source"
+    },
+    "web.collect.opening": {
+      "text": "Getting the plots ready. If nothing happens:",
+      "status": "source"
+    },
+    "web.collect.ready": {
+      "text": "Ready: this page now opens without a connection too.",
+      "status": "source"
+    },
+    "web.collect.finished": {
+      "text": "All {all} plots are rated.",
+      "status": "source"
+    },
+    "web.collect.finishedSaved": {
+      "text": "Everything is saved. You can close this page.",
+      "status": "source"
+    },
+    "web.collect.finishedWaiting": {
+      "text": "Kept on this phone, not sent yet: {count}. Open this page again where there is a connection.",
+      "status": "source"
+    },
+    "web.collect.missing": {
+      "text": "Plots without a value: {count}. The first is plot {plot}.",
+      "status": "source"
+    },
+    "web.collect.goThere": {
+      "text": "Go to plot {plot}",
+      "status": "source"
+    },
+    "web.collect.elsewhere": {
+      "text": "Values given on another page need a decision:",
+      "status": "source"
+    },
+    "web.collect.refused": {
+      "text": "The server did not take this value ({status}).",
+      "status": "source"
+    },
+    "web.collect.whatToRate": {
+      "text": "What to rate at each plot",
       "status": "source"
     },
     "web.labels.heading": {

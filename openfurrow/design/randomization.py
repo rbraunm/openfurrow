@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from openfurrow.design.plotNumbers import blockStep, checkOffset
 from openfurrow.design.spatialBalance import generateSpatiallyBalancedLayout
 from openfurrow.design.stream import Sha256Stream, shuffled
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
@@ -16,17 +17,14 @@ from openfurrow.schema.trialPackage import (
   Walking,
 )
 
-_maxTreatmentsPerBlock = 99  # plotNumber = block * 100 + position; positions must stay 2-digit
-
 
 def generatedCheckPlots(package: TrialPackage, plots: list[PlotAssignment]) -> list[CheckPlot]:
-  """One untreated check beside each plot, numbered 10000 + the plot's number."""
+  """One untreated check beside each plot, numbered 10000 (or the next power of ten that is free) + the plot's number."""
   if package.design.checkArrangement is CheckArrangement.none:
     return []
-  if package.design.replications > 99:
-    raise ValueError("generated check plots are numbered 10000 + plot number, which needs at most 99 blocks")
+  offset = checkOffset(max(plot.plotNumber for plot in plots))
   return [
-    CheckPlot(plotNumber=10000 + plot.plotNumber, block=plot.block, pairedPlots=[plot.plotNumber])
+    CheckPlot(plotNumber=offset + plot.plotNumber, block=plot.block, pairedPlots=[plot.plotNumber])
     for plot in sorted(plots, key=lambda plot: plot.plotNumber)
   ]
 
@@ -78,12 +76,11 @@ def generateLatinSquareLayout(package: TrialPackage) -> TrialLayout:
   _requireShuffled(design)
   codes = [treatment.treatmentCode for treatment in package.treatments]
   size = len(codes)
-  if size > _maxTreatmentsPerBlock:
-    raise ValueError(f"{size} treatments exceeds the {_maxTreatmentsPerBlock}-per-row plot-number scheme")
   stream = Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value)
   rows, columns, letters = (shuffled(size, stream) for _ in range(3))
+  step = blockStep(size)
   plots = [
-    PlotAssignment(plotNumber=row * 100 + column, block=row, positionInBlock=column, row=row, column=column,
+    PlotAssignment(plotNumber=row * step + column, block=row, positionInBlock=column, row=row, column=column,
                    treatmentCode=codes[letters[(rowOfSquare + columnOfSquare) % size]])
     for row, rowOfSquare in enumerate(rows, start=1) for column, columnOfSquare in enumerate(columns, start=1)
   ]
@@ -97,8 +94,7 @@ def generateStripPlotLayout(package: TrialPackage) -> TrialLayout:
   factors = {factor.factorCode: factor for factor in package.factors}
   along = [level.levelCode for level in factors[design.mainPlotFactor].levels]
   across = [level.levelCode for level in factors[design.subPlotFactor].levels]
-  if len(along) * len(across) > _maxTreatmentsPerBlock:
-    raise ValueError(f"{len(along) * len(across)} plots per block exceeds the {_maxTreatmentsPerBlock}-per-block plot-number scheme")
+  step = blockStep(len(along) * len(across))
   treatmentFor = {(treatment.factorLevels[design.mainPlotFactor], treatment.factorLevels[design.subPlotFactor]): treatment.treatmentCode
                   for treatment in package.treatments}
   stream = Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value)
@@ -111,7 +107,7 @@ def generateStripPlotLayout(package: TrialPackage) -> TrialLayout:
       for column, acrossIndex in enumerate(acrossOrder, start=1):
         position = (strip - 1) * len(across) + column
         plots.append(PlotAssignment(
-          plotNumber=block * 100 + position, block=block, positionInBlock=position, mainPlot=strip,
+          plotNumber=block * step + position, block=block, positionInBlock=position, mainPlot=strip,
           row=(block - 1) * len(along) + strip, column=column, treatmentCode=treatmentFor[(along[alongIndex], across[acrossIndex])]))
   return TrialLayout.forPackage(package, plots, [])
 
@@ -124,11 +120,10 @@ def generateCrdLayout(package: TrialPackage) -> TrialLayout:
       f"a layout with randomization method '{design.randomizationMethod.value}' is supplied with the trial, not generated"
     )
   codes = [treatment.treatmentCode for treatment in package.treatments for _ in range(design.replications)]
-  if len(codes) > _maxTreatmentsPerBlock:
-    raise ValueError(f"{len(codes)} plots exceeds the {_maxTreatmentsPerBlock}-plot numbering of a completely randomized design")
   order = shuffled(len(codes), Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value))
+  step = blockStep(len(codes))
   plots = [
-    PlotAssignment(plotNumber=100 + position, block=1, positionInBlock=position, treatmentCode=codes[index])
+    PlotAssignment(plotNumber=step + position, block=1, positionInBlock=position, treatmentCode=codes[index])
     for position, index in enumerate(order, start=1)
   ]
   return TrialLayout.forPackage(package, plots, generatedCheckPlots(package, plots))
@@ -147,11 +142,7 @@ def generateSplitPlotLayout(package: TrialPackage) -> TrialLayout:
   factors = {factor.factorCode: factor for factor in package.factors}
   mainLevels = [level.levelCode for level in factors[design.mainPlotFactor].levels]
   subLevels = [level.levelCode for level in factors[design.subPlotFactor].levels]
-  if len(mainLevels) * len(subLevels) > _maxTreatmentsPerBlock:
-    raise ValueError(
-      f"{len(mainLevels) * len(subLevels)} plots per block exceeds the "
-      f"{_maxTreatmentsPerBlock}-per-block plot-number scheme"
-    )
+  step = blockStep(len(mainLevels) * len(subLevels))
   treatmentFor = {
     (treatment.factorLevels[design.mainPlotFactor], treatment.factorLevels[design.subPlotFactor]): treatment.treatmentCode
     for treatment in package.treatments
@@ -166,7 +157,7 @@ def generateSplitPlotLayout(package: TrialPackage) -> TrialLayout:
       for subPosition, subIndex in enumerate(subOrder, start=1):
         positionInBlock = (mainPlot - 1) * len(subLevels) + subPosition
         plots.append(PlotAssignment(
-          plotNumber=block * 100 + positionInBlock,
+          plotNumber=block * step + positionInBlock,
           block=block,
           positionInBlock=positionInBlock,
           mainPlot=mainPlot,
@@ -188,11 +179,7 @@ def generateRcbdLayout(package: TrialPackage) -> TrialLayout:
 
   treatmentCodes = [treatment.treatmentCode for treatment in package.treatments]
   treatmentCount = len(treatmentCodes)
-  if treatmentCount > _maxTreatmentsPerBlock:
-    raise ValueError(
-      f"{treatmentCount} treatments exceeds the {_maxTreatmentsPerBlock}-per-block plot-number scheme"
-    )
-
+  step = blockStep(treatmentCount)
   stream = Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value)
   plots: list[PlotAssignment] = []
   for block in range(1, design.replications + 1):
@@ -203,7 +190,7 @@ def generateRcbdLayout(package: TrialPackage) -> TrialLayout:
     for positionInBlock, treatmentIndex in enumerate(order, start=1):
       plots.append(
         PlotAssignment(
-          plotNumber=block * 100 + positionInBlock,
+          plotNumber=block * step + positionInBlock,
           block=block,
           positionInBlock=positionInBlock,
           treatmentCode=treatmentCodes[treatmentIndex],

@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ t.text('web.app.name') }}{% endblock %}</title>
   {% block head %}{% endblock %}
-  <script src="{{ url_for('web.static', filename='page.js') }}" defer></script>
+  <script src="{{ asset('page.js') }}" defer></script>
   {% block scripts %}{% endblock %}
-  <link rel="stylesheet" href="{{ url_for('web.static', filename='openfurrow.css') }}">
+  <link rel="stylesheet" href="{{ asset('openfurrow.css') }}">
+  <link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ asset('icon180.png') }}">
+  {% block manifest %}<link rel="manifest" href="{{ url_for('web.manifest') }}">{% endblock %}
 </head>
 <body>
-  <a class="skip-link" href="#main">{{ t.text('web.nav.trials') }}</a>
+  <a class="skip-link" href="#main">{{ t.text('web.nav.skip') }}</a>
+  {% block masthead %}
   <header class="masthead">
     <div class="masthead-inner">
       <a class="brand" href="{{ url_for('web.index', locale=locale if locale != 'en-US' else none) }}">
@@ -50,6 +54,7 @@
       </nav>
     </div>
   </header>
+  {% endblock %}
 
   {% if not t.isAuthoritative %}
   <div class="draft-banner" role="note">{{ t.text('web.locale.draftNotice') }}</div>
@@ -59,8 +64,10 @@
     {% block content %}{% endblock %}
   </main>
 
+  {% block footer %}
   <footer class="footer">
     <p>{{ t.text('web.footer.offline') }}</p>
   </footer>
+  {% endblock %}
 </body>
 </html>

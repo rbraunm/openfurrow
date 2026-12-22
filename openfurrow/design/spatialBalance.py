@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import functools
 
+from openfurrow.design.plotNumbers import blockStep
 from openfurrow.design.stream import Sha256Stream, shuffled
 from openfurrow.schema.layout import PlotAssignment, TrialLayout
 from openfurrow.schema.trialPackage import DesignType, RandomizationMethod, TrialPackage
@@ -124,14 +125,13 @@ def generateSpatiallyBalancedLayout(package: TrialPackage) -> TrialLayout:
   if design.randomizationMethod is not RandomizationMethod.sha256SpatialBalance1:
     raise ValueError("generateSpatiallyBalancedLayout requires method sha256SpatialBalance1")
   treatmentCodes = [treatment.treatmentCode for treatment in package.treatments]
-  if len(treatmentCodes) > 99:
-    raise ValueError(f"{len(treatmentCodes)} treatments exceeds the 99-per-block plot-number scheme")
+  step = blockStep(len(treatmentCodes))
   orders, _ = spatiallyBalancedOrders(
     len(treatmentCodes), design.replications, design.randomizationSeed, design.firstBlockInTreatmentOrder,
   )
   plots = [
     PlotAssignment(
-      plotNumber=(block + 1) * 100 + place + 1,
+      plotNumber=(block + 1) * step + place + 1,
       block=block + 1,
       positionInBlock=place + 1,
       treatmentCode=treatmentCodes[treatment],

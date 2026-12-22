@@ -12,8 +12,9 @@ from openfurrow.service.site import SignInThrottle, Site
 from openfurrow.workspace import IdentityError, Workspace
 
 sessionCookie = "openfurrowSession"
+localeCookie = "openfurrowLocale"
 pendingCookie = "openfurrowPending"
-_open = {"web.static", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
+_open = {"web.static", "web.manifest", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
          "web.providerSignOut", "web.backChannelLogout", "web.invite"}
 # A provider's messages arrive from the provider's site (SAML by POST) or its server (back-channel and CAS logout); the
 # signature, or for CAS the ticket only its server and this one know, is their proof, not their origin.

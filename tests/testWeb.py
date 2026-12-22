@@ -212,7 +212,7 @@ def testTrialsTableHeadersHaveScope(client, populated):
 
 def testDraftBannerShowsForDraftLocaleOnly(client, populated):
   spanish = _text(client.get("/?locale=es"))
-  english = _text(client.get("/"))
+  english = _text(client.get("/?locale=en-US"))
   assert "borrador automático" in spanish
   assert "draft-banner" in spanish
   assert "draft-banner" not in english

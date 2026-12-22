@@ -384,7 +384,7 @@ def testASettingIsSetAndClearedAtTheChosenScopeAndARefusedValueStaysInItsField(l
 
   serverOnly = post("set", "tasks.timeZone", "Africa/Nairobi")
   assert serverOnly.status_code == 400 and shown("setting 'tasks.timeZone' is not set at the trial level") in text(serverOnly)
-  elsewhere = admin.post("/administration/settings?scope=server", data={"action": "set", "key": "identity.signInMode", "value": "open"},
+  elsewhere = admin.post("/administration/settings?scope=server&locale=en-US", data={"action": "set", "key": "identity.signInMode", "value": "open"},
                          headers=origin)
   assert elsewhere.status_code == 400 and english.text("web.administration.settings.onItsOwnPage") in text(elsewhere)
   assert operator.signInMode() is SignInMode.accounts

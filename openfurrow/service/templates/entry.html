@@ -94,7 +94,7 @@
     <p class="help" data-entry-keys hidden>{{ t.text('web.entry.keys') }}</p>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.entry.save') }}</button></div>
   </form>
-  <script src="{{ url_for('web.static', filename='entryGrid.js') }}" defer></script>
+  <script src="{{ asset('entryGrid.js') }}" defer></script>
 </section>
 {% endif %}
 {% endblock %}

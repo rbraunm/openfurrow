@@ -15,6 +15,7 @@
 <p class="notice">{{ t.text('web.places.noLevels') }}</p>
 {% else %}
 {% if places %}
+<div class="table-scroll">
 <table class="trials places">
   <thead>
     <tr>
@@ -35,6 +36,7 @@
     {% endfor %}
   </tbody>
 </table>
+</div>
 {% else %}
 <p class="notice">{{ t.text('web.places.empty') }}</p>
 {% endif %}

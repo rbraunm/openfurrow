@@ -180,7 +180,7 @@ def testFactorialCombinationsUseTheOneError():
   comparisons = factorialInteractionComparisons(result, "V", "N")
   expected = scipyStats.t.ppf(0.975, 42) * math.sqrt(2 * result.errorMeanSquare / 4)
   assert comparisons.secondWithinFirst.difference == pytest.approx(expected, rel=1e-9)
-  assert comparisons.firstWithinSecond == comparisons.secondWithinFirst
+  assert comparisons.firstWithinSecond.model_dump() == pytest.approx(comparisons.secondWithinFirst.model_dump(), rel=1e-14)
   assert not comparisons.interactionSignificant
   report = buildReport(*gomezInputs())
   assert "No letters: the Variety × Nitrogen interaction is not significant" in report

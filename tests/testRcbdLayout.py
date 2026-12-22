@@ -154,15 +154,16 @@ def testLayoutCarriesDesignAndCodesFromPackage(validPackageDict):
   assert layout.treatmentCodes == ["T1", "T2", "T3"]
 
 
-def testTooManyTreatmentsRejected(validPackageDict):
+def testAHundredTreatmentsAreNumberedInThousands(validPackageDict):
   validPackageDict["treatments"] = [
     {"treatmentCode": f"T{index:03d}", "name": f"Treatment {index}"}
     for index in range(1, 101)
   ]
   validPackageDict["design"]["replications"] = 2
   package = TrialPackage.model_validate(validPackageDict)
-  with pytest.raises(ValueError, match="exceeds the 99-per-block"):
-    generateRcbdLayout(package)
+  assert [plot.plotNumber for plot in generateRcbdLayout(package).plots] == [*range(1001, 1101), *range(2001, 2101)]
+  validPackageDict["treatments"].pop()
+  assert [plot.plotNumber for plot in generateRcbdLayout(TrialPackage.model_validate(validPackageDict)).plots] == [*range(101, 200), *range(201, 300)]
 
 
 def testImportedLayoutIsNotGenerated(validPackageDict):

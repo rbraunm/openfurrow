@@ -82,6 +82,27 @@ jobs:
       - name: Compute the published analyses in both
         run: openfurrow validate --with-r
 
+  # The pages in the three browser engines, on a phone's screen: rating without a connection, speed, accessibility, target sizes.
+  browser:
+    name: browsers
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            constraints.txt
+            pyproject.toml
+      - name: Install the project and the browsers
+        run: |
+          python -m pip install --constraint constraints.txt --editable ".[test,service,browser]"
+          python -m playwright install --with-deps chromium firefox webkit
+      - name: Run the pages in them
+        run: python -m pytest tests/testInBrowser.py -n0 --in-browser=chromium,firefox,webkit --durations=10
+
   # The suite on the oldest versions pyproject.toml allows, on the oldest supported Python, so its lower bounds
   # (set as SPEC 0 has them: two years of core dependencies, three of Python) are bounds the suite has passed on.
   oldest:
@@ -254,7 +275,7 @@ jobs:
   validated:
     name: validated
     if: always()
-    needs: [test, oldest, postgresql, providers, service, r]
+    needs: [test, oldest, postgresql, providers, service, r, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -266,4 +287,5 @@ jobs:
           serviceResult: ${{ needs.service.result }}
           oldestResult: ${{ needs.oldest.result }}
           rResult: ${{ needs.r.result }}
-        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success"
+          browserResult: ${{ needs.browser.result }}
+        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success" && test "$browserResult" = "success"

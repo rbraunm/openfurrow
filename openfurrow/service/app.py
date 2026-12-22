@@ -50,7 +50,7 @@ _jsonType = "application/json"
 
 def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flask:
   """Build the Flask app over the trial database at `databasePath`."""
-  application = Flask(__name__)
+  application = Flask(__name__, static_folder=None)
   settings = config or defaultConfig()
   application.config["MAX_CONTENT_LENGTH"] = settings.service.maxUploadBytes
   base = Workspace.open(databasePath, Actor.operator("service"), maximumFileBytes=settings.service.maxUploadBytes)

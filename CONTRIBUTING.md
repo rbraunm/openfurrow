@@ -43,7 +43,7 @@ write the versions that passed (`python -m pip freeze --exclude-editable`, plus 
 setuptools the build used), and let the workflow confirm them on every platform. A
 pre-release is never pinned when a release satisfies the requirement.
 
-The `latest` workflow (`.github/workflows/latest.yml`) runs the suite every Monday on Linux
+The `latest` workflow (`.github/workflows/latest.yml`), started by hand, runs the suite on Linux
 and Windows with Python 3.13 and 3.14 against the newest releases, without
 `constraints.txt`, and records what it installed. It does not gate `main`: a red run there
 says a new release breaks the project, and is the cue to fix the code or hold the pin.
@@ -58,13 +58,7 @@ code starts to need something newer; the job fails until the bound says so.
 
 ## Validation: every change is tested on Linux and Windows
 
-Every push to `claude` and every pull request into `main` runs the `validate` workflow
-(`.github/workflows/validate.yml`) on Linux and Windows with Python 3.13 and 3.14: a
-check for unused, undefined and redefined names (ruff's F rules), the test suite, then
-`scripts/productSmoke.py`, which builds the source distribution and the wheel,
-installs the wheel into a clean environment, and runs the worked example and the service
-from there. `main` accepts a pull request only when the workflow's `validated` check has
-passed, and that rule has no bypass. Both parts run locally the same way:
+Work is tested locally. On the machine you develop on:
 
 ```bash
 python -m ruff check --select F openfurrow tests scripts
@@ -72,10 +66,39 @@ python -m pytest
 python scripts/productSmoke.py
 ```
 
+`productSmoke.py` builds the source distribution and the wheel, installs the wheel into a
+clean environment, and runs the worked example and the service from there. On any Linux
+machine with Docker, `scripts/localCI.py` runs the Linux jobs of the workflow in containers:
+the suite on Python 3.13 and 3.14, on the oldest allowed versions and on PostgreSQL, the
+tests that use R, the pages in three browsers, the wheel, and the services under systemd.
+Name jobs to run only those:
+
+```bash
+python3 scripts/localCI.py oldest postgresql-3.14
+```
+
+A pull request into `main` runs the `validate` workflow (`.github/workflows/validate.yml`)
+on Linux, Windows and macOS. `main` accepts it only when the workflow's `validated` check
+has passed, and that rule has no bypass. Pushes to `claude` run nothing: the runners'
+minutes are for merges.
+
 The suite runs on every processor core (pytest-xdist, `-n auto` in `pyproject.toml`), so
 each test must stand alone: its own store and files, no shared state, no fixed port. Add
 `-n0` to run in one process, for a single test or a debugger. The workflow caches the
 packages it installs, keyed on `constraints.txt` and `pyproject.toml`.
+
+### Real browsers
+
+The pages of the field work, their speed on a slowed-down phone, the WCAG 2.1 AA rules (axe)
+and the sizes of what is tapped are tested in the browsers Playwright installs. The tests
+fetch axe once and check it against its known content; `OPENFURROW_AXE` names a copy to use
+instead:
+
+```bash
+python -m pip install --constraint constraints.txt --editable ".[test,service,browser]"
+python -m playwright install chromium firefox webkit
+python -m pytest tests/testInBrowser.py -n0 --in-browser=chromium,firefox,webkit
+```
 
 ### Real services
 

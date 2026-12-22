@@ -126,6 +126,7 @@ def testTheRefusalPageIsInThePersonsLanguageAndSaysWhere(location):
   assert english.text("web.refused.heading") not in page
 
   Workspace.open(location).setPreferredLocale("viewer", "fr")
+  viewer = signedIn(location, "viewer")
   french = translatorFor("fr")
   change = {"action": "set", "key": "analysis.meanComparison", "value": "lsd"}
   refused = viewer.post(f"/administration/settings?scope=trial:{trialCode}", data=change, headers=origin)

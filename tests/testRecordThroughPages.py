@@ -245,7 +245,7 @@ def structureOf(page: str) -> _Structure:
 def testEveryRecordPageIsNamedForAssistiveTechnologyMirrorsInArabicAndFetchesNothing(stores):
   workspace, client, fromFile = stores
   workspace.addPackage(fromFile.loadPackage(trialCode), standardPath)
-  english = RecordPages(client, trialCode)
+  english = RecordPages(client, trialCode, "?locale=en-US")
   arabic = RecordPages(client, trialCode, "?locale=ar")
   for part in parts:
     page = english.show(part)
@@ -275,4 +275,4 @@ def testANumberIsTypedInTheReadersDecimalMark(stores):
   soil = workspace.loadPackage(trialCode).soil
   assert (soil.pH, soil.organicMatter) == (6.8, 2.4)
   assert 'name="soil.pH" value="6,8"' in french.show("soil")
-  assert 'name="soil.pH" value="6.8"' in RecordPages(client, trialCode).show("soil")
+  assert 'name="soil.pH" value="6.8"' in RecordPages(client, trialCode, "?locale=en-US").show("soil")

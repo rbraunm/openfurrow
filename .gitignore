@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+tests/.cache/
 .venv/
 
 # Local, host-specific Claude notes
