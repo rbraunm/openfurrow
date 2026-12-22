@@ -36,7 +36,15 @@ def testEveryAllowanceIsExplained():
 
 
 def testTheRepositorysDocumentIsWhatTheCodeComputes(outcomes):
-  assert Path("VALIDATION.md").read_text(encoding="utf-8") == validationReport(outcomes)
+  """Word for word; a computed figure to one unit of its last digit, where platforms round a tie apart."""
+  held, made = (text.splitlines() for text in (Path("VALIDATION.md").read_text(encoding="utf-8"), validationReport(outcomes)))
+  assert len(held) == len(made)
+  for own, now in zip(held, made):
+    if own == now:
+      continue
+    ownCells, nowCells = own.split(" | "), now.split(" | ")
+    assert ownCells[:2] + ownCells[3:] == nowCells[:2] + nowCells[3:]
+    assert float(ownCells[2]) == pytest.approx(float(nowCells[2]), abs=1.01 * 10.0 ** -len(ownCells[2].partition(".")[2]))
 
 
 def testAFigureThatDisagreesIsShown(outcomes):
