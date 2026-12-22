@@ -141,6 +141,49 @@ def startingText(items, decimalSeparator: str) -> dict[str, str]:
           for field in fields(items)}
 
 
+def _shownText(kind: FieldKind, value, decimalSeparator: str) -> str:
+  """What a field shows for a value as the model writes it in JSON."""
+  if value is None:
+    return ""
+  if kind is FieldKind.flag:
+    return "yes" if value else ""
+  if kind is FieldKind.lines:
+    return "\n".join(value)
+  if kind is FieldKind.json:
+    return json.dumps(value)
+  if kind is FieldKind.number:
+    return str(value).replace(".", decimalSeparator)
+  return str(value)
+
+
+def filledForm(model: type[BaseModel], values: dict, decimalSeparator: str,
+               longText: frozenset[str] = frozenset()) -> tuple[list, dict[str, str]]:
+  """The form showing values a model holds, given as the model writes them in JSON."""
+  def held(name: str):
+    found = values
+    for part in name.split("."):
+      if found is None:
+        return None
+      found = found[int(part)] if isinstance(found, list) else found.get(part)
+    return found
+
+  items = formItems(model, longText, lambda name: max(1, len(held(name) or [])))
+  typed = {}
+
+  def fill(row, source: dict) -> None:
+    for item in row:
+      inner = source.get(item.setting)
+      if isinstance(item, FieldGroup):
+        rows = (inner or []) if item.repeated else [inner or {}]
+        for number, fields in enumerate(item.rows):
+          fill(fields, rows[number] if number < len(rows) else {})
+      else:
+        typed[item.name] = _shownText(item.kind, inner, decimalSeparator)
+
+  fill(items, values)
+  return items, typed
+
+
 def postedForm(model: type[BaseModel], form, longText: frozenset[str] = frozenset()) -> tuple[list, dict[str, str]]:
   """The form as it was posted: its fields, with the rows it had and one more where its button was pressed."""
   def rowsOf(name: str) -> int:

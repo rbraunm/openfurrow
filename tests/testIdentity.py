@@ -134,11 +134,23 @@ def testOnlyHashesOfTokensAreStored(store):
   assert stored == [hashlib.sha256(token.encode()).hexdigest()]
 
 
-def testSignInByAccountsNeedsAnAdministratorFirst(store):
-  with pytest.raises(IdentityError, match="needs an active account that is administrator at the server first"):
-    store.setSetting("server", "identity.signInMode", "accounts")
-  assert store.signInMode().value == "open"
-  store.assignRole(RoleAssignment(roleCode="administrator", scope="server", userName="ana"))
+def testSignInByAccountsNeedsAnActiveAccountThatManagesAccessAtTheServerFirst(store):
+  def refused():
+    with pytest.raises(IdentityError, match="needs an active account that holds manageAccess at the server first"):
+      store.setSetting("server", "identity.signInMode", "accounts")
+    assert store.signInMode().value == "open"
+
+  refused()
+  store.assignRole(RoleAssignment(roleCode="administrator", scope="place:station", userName="ana"))
+  store.assignRole(RoleAssignment(roleCode="trialManager", scope="server", userName="ana"))
+  refused()
+  store.createGroup("admins")
+  store.assignRole(RoleAssignment(roleCode="administrator", scope="server", groupName="admins"))
+  refused()
+  store.setMembership("admins", "ben", True)
+  store.setAccountActive("ben", False)
+  refused()
+  store.setAccountActive("ben", True)
   store.setSetting("server", "identity.signInMode", "accounts")
   assert store.signInMode().value == "accounts"
 

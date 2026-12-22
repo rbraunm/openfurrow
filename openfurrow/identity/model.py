@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime
 import re
 import unicodedata
 from enum import Enum
@@ -132,6 +133,16 @@ class Account(BaseModel):
   email: str | None = None
   locale: str | None = None
   active: bool
+
+
+class APIToken(BaseModel):
+  """An account's API token as it is listed."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  name: str
+  createdAt: datetime.datetime
+  expiresAt: datetime.datetime | None
 
 
 class Group(BaseModel):

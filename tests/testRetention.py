@@ -10,10 +10,11 @@ from pathlib import Path
 
 import pytest
 from markupsafe import escape
-from sqlalchemy import func, select, update
+from sqlalchemy import event, func, select, update
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
-from openfurrow import TrialPackage, Workspace, defaultConfig
+from openfurrow import Observation, TrialPackage, Workspace, defaultConfig
 from openfurrow.cli.main import main
 from openfurrow.i18n import translatorFor
 from openfurrow.identity import Actor, ActorKind, IdentityError, Permission, RoleAssignment, RoleDefinition
@@ -31,9 +32,10 @@ from openfurrow.retention import (
 )
 from openfurrow.service import createApp
 from openfurrow.settings import SettingError
-from openfurrow.store import NotFoundError
-from openfurrow.store.database import AuthTokenRow, PendingSignInRow, createDatabase
+from openfurrow.store import NotFoundError, StoreError
+from openfurrow.store.database import AuthTokenRow, Base, PendingSignInRow, TrialRow, createDatabase
 from openfurrow.store.providers import claimOnce
+from openfurrow.store.repository import documentRows
 from openfurrow.tasks.model import RunState, TaskError
 from openfurrow.tasks.scheduler import Scheduler
 from openfurrow.workspace import NotPermitted
@@ -689,6 +691,169 @@ def testClosingIsADaySetAndClearedAndChangesNothingElse(store, clock):
   ]
 
 
+def keptSizes(location):
+  with Session(createDatabase(location, create=False)) as session:
+    return dict(session.execute(select(TrialRow.trialCode, TrialRow.documentBytes)).all())
+
+
+def testATrialsSizeIsKeptWithItAndIsItsWeightAfterEveryKindOfChange(location, validPackageDict, tmp_path):
+  now = datetime.datetime.now(datetime.UTC)
+  operator = populated(location, validPackageDict, Clock(now))
+  seen = []
+
+  def weighed():
+    kept = keptSizes(location)
+    assert kept == {code: exportedBytes(operator, code, tmp_path) for code, _ in operator.listTrials()}
+    assert areas(operator)[StorageArea.trialRecords] == (len(kept), sum(kept.values()))
+    seen.append(kept)
+    return kept
+
+  added = weighed()
+  assert set(added) == {"TRIAL-A", "TRIAL-B"} and added["TRIAL-A"] == added["TRIAL-B"] > 1000
+
+  imported(operator, "TRIAL-A")
+  assert weighed()["TRIAL-A"] > added["TRIAL-A"] and seen[-1]["TRIAL-B"] == added["TRIAL-B"]
+
+  plots = sorted(plot.plotNumber for plot in operator.layoutFor("TRIAL-A").plots)
+  operator.recordValues("TRIAL-A", "YIELD", [
+    Observation(plotNumber=plot, assessmentCode="YIELD", value=123456.789) for plot in plots])
+  changed = weighed()["TRIAL-A"]
+  assert changed != seen[-2]["TRIAL-A"]
+  operator.recordValues("TRIAL-A", "YIELD", [Observation(plotNumber=plots[0], assessmentCode="YIELD", value=1.0)])
+  assert weighed()["TRIAL-A"] < changed
+  operator.recordValues("TRIAL-A", "SEV", [Observation(plotNumber=plots[1], assessmentCode="SEV", value="high")])
+  assert weighed()["TRIAL-A"] > seen[-2]["TRIAL-A"]
+
+  operator.importWeatherFile("TRIAL-B", "weather.csv", b"date,rainfall [mm]\n2026-05-01,3\n2026-05-02,0\n")
+  withWeather = weighed()["TRIAL-B"]
+  assert withWeather > added["TRIAL-B"]
+  operator.importWeatherFile("TRIAL-B", "weather.csv", b"date,rainfall [mm]\n2026-05-01,3\n")
+  assert added["TRIAL-B"] < weighed()["TRIAL-B"] < withWeather
+
+  document = tmp_path / "document.json"
+  operator.exportDocument("TRIAL-A", str(document))
+  copied = json.loads(document.read_text(encoding="utf-8"))
+  copied["package"]["trial"]["trialCode"] = "TRIAL-C"
+  document.write_text(json.dumps(copied), encoding="utf-8")
+  assert operator.importDocument(str(document), otherPath) == "TRIAL-C"
+  assert weighed()["TRIAL-C"] == seen[-1]["TRIAL-A"]
+
+  bundle = operator.bundleFor("TRIAL-B")
+  operator.deleteTrial("TRIAL-B")
+  assert set(weighed()) == {"TRIAL-A", "TRIAL-C"}
+  assert operator.addBundle(bundle, standardPath) == "TRIAL-B"
+  assert weighed()["TRIAL-B"] == seen[-3]["TRIAL-B"]
+
+  planted = copy.deepcopy(validPackageDict)
+  planted["trial"]["trialCode"] = "TRIAL-D"
+  planted["design"] = {"designType": "rcbd", "replications": 2, "randomizationMethod": "imported"}
+  layout = "plotNumber,block,positionInBlock,treatmentCode\n" + "".join(
+    f"{block}0{position},{block},{position},T{position}\n" for block in (1, 2) for position in (1, 2, 3))
+  operator.addPackageAsPlanted(TrialPackage.model_validate(planted), otherPath, "layout.csv", layout.encode())
+  assert 1000 < weighed()["TRIAL-D"] < added["TRIAL-A"]
+
+  before = weighed()
+  operator.moveTrial("TRIAL-A", otherPath)
+  operator.setSetting("trial:TRIAL-A", "retention.trialRecords", "keepUntilClosed:P1D")
+  operator.closeTrial("TRIAL-A", now.date() - days(30))
+  operator.holdTrial("TRIAL-C", "Kept")
+  operator.setSetting("trial:TRIAL-C", "retention.trialRecords", "keepUntilClosed:P1D")
+  operator.closeTrial("TRIAL-C", now.date() - days(30))
+  assert weighed() == before
+
+  [gone] = [line for line in operator.prune().lines if line.area is StorageArea.trialRecords]
+  assert (gone.scope, gone.sizeBytes) == ("trial:TRIAL-A", before["TRIAL-A"])
+  assert weighed() == {code: size for code, size in before.items() if code != "TRIAL-A"}
+
+
+def testEveryTableOfATrialIsWeighedWithItOrNamedAsStandingBesideItsDocument():
+  besideTheDocument = {"receivedFile", "retentionHold"}
+  ofATrial = {table.name for table in Base.metadata.tables.values()
+              if any(key.column.table.name == "trial" for key in table.foreign_keys)}
+  assert ofATrial == {row.__tablename__ for row in documentRows if row is not TrialRow} | besideTheDocument
+  assert documentRows[0] is TrialRow
+
+
+def testAChangeThatIsRefusedAfterItWasWrittenLeavesTheSizeAsItWas(store, location, tmp_path):
+  before = keptSizes(location)
+  with pytest.raises(StoreError, match="the file cannot be kept as received"):
+    store.importWeatherFile("TRIAL-A", "weather\x01.csv", b"date,rainfall [mm]\n2026-05-01,3\n")
+  assert store.loadPackage("TRIAL-A").weather == [] and keptSizes(location) == before
+  store.importWeatherFile("TRIAL-A", "weather.csv", b"date,rainfall [mm]\n2026-05-01,3\n")
+  after = keptSizes(location)
+  assert after["TRIAL-A"] == exportedBytes(store, "TRIAL-A", tmp_path) > before["TRIAL-A"]
+  assert after["TRIAL-B"] == before["TRIAL-B"]
+
+
+@pytest.fixture
+def statements():
+  sent = []
+
+  def note(connection, cursor, statement, parameters, context, executemany):
+    sent.append(statement)
+
+  def counted(action) -> int:
+    sent.clear()
+    action()
+    return len(sent)
+
+  event.listen(Engine, "before_cursor_execute", note)
+  yield counted
+  event.remove(Engine, "before_cursor_execute", note)
+
+
+def testTheAreasAndAPreviewReadTheStoreInAsManyStatementsHoweverManyTrialsItHolds(location, validPackageDict, clock,
+                                                                                statements):
+  operator = populated(location, validPackageDict, clock)
+  operator.setSetting("server", "retention.auditLog", "keepFor:P1Y")
+  operator.setSetting(f"place:{otherPath}", "retention.auditLog", "keepUntilClosed:P1Y")
+  operator.setSetting("server", "retention.receivedFiles", "keepFor:P1Y")
+  operator.setSetting("server", "retention.trialRecords", "keepUntilClosed:P5Y")
+  for code in ("TRIAL-A", "TRIAL-B"):
+    imported(operator, code)
+
+  def cost():
+    return (statements(operator.retentionStatus), statements(operator.previewPruning), len(operator.previewPruning().lines))
+
+  young = cost()
+  clock.moment = start + days(800)
+  aged = cost()
+  assert young[2] == 0 and aged[2] == 2 + 6
+
+  clock.moment = start
+  for number in range(6):
+    package = copy.deepcopy(validPackageDict)
+    package["trial"]["trialCode"] = f"TRIAL-{number}"
+    operator.addPackage(TrialPackage.model_validate(package), (standardPath, otherPath)[number % 2])
+    imported(operator, f"TRIAL-{number}")
+  assert cost()[:2] == young[:2]
+  clock.moment = start + days(800)
+  more = cost()
+  assert more[:2] == aged[:2] and more[2] == 8 + 9
+
+
+def testAPreviewsRulesAreThoseTheSettingsSayAtEachTrial(store, clock):
+  store.setSetting("server", "retention.receivedFiles", "keepFor:P1Y")
+  store.setSetting("place:station/trials", "retention.auditLog", "keepFor:P2Y")
+  store.setSetting(f"place:{otherPath}", "retention.receivedFiles", "keepFor:P3M")
+  store.setSetting("trial:TRIAL-A", "retention.receivedFiles", "keepFor:P30D")
+  store.setSetting("trial:TRIAL-A", "retention.auditLog", "keepFor:P60D")
+  for code in ("TRIAL-A", "TRIAL-B"):
+    imported(store, code)
+  clock.moment = start + days(1200)
+  lines = {(line.area, line.scope): (line.rule, line.source) for line in store.previewPruning().lines}
+  for code in ("TRIAL-A", "TRIAL-B"):
+    said = rules(store, f"trial:{code}")
+    assert lines[(StorageArea.receivedFiles, f"trial:{code}")] == said["retention.receivedFiles"]
+    assert lines[(StorageArea.auditLog, f"trial:{code}")] == said["retention.auditLog"]
+  assert lines[(StorageArea.receivedFiles, "trial:TRIAL-A")] == ("keepFor:P30D", "trial:TRIAL-A")
+  assert lines[(StorageArea.receivedFiles, "trial:TRIAL-B")] == ("keepFor:P3M", f"place:{otherPath}")
+  assert lines[(StorageArea.auditLog, "trial:TRIAL-B")] == ("keepFor:P2Y", "place:station/trials")
+  assert lines[(StorageArea.auditLog, f"place:{otherPath}")] == ("keepFor:P2Y", "place:station/trials")
+  assert lines[(StorageArea.auditLog, "place:station/trials")] == ("keepFor:P2Y", "place:station/trials")
+  assert (StorageArea.auditLog, "place:station") not in lines and (StorageArea.auditLog, "server") not in lines
+
+
 @pytest.fixture
 def people(store):
   store.defineRole(RoleDefinition(roleCode="retentionOfficer", name="Retention officer",
@@ -742,6 +907,45 @@ def testRetentionRulesHoldsAndPruningTakeManageRetention(people):
   ada.setSetting("server", "retention.sessionsAndTokens", "keepFor:P30D")
   assert [area.area for area in ada.retentionStatus().areas] == list(StorageArea)
   assert ada.prune().lines == [] and ada.previewPruning().lines == []
+
+
+def testRetentionThroughTheAPIIsItsStatusAPreviewAndPruningForThoseWhoManageIt(people, location):
+  data = imported(people, "TRIAL-A")
+  people.setSetting("server", "retention.receivedFiles", "keepFor:P30D")
+  api = createApp(location).test_client()
+  bearer = {userName: {"Authorization": f"Bearer {actingAs(people, userName).issueAPIToken('script', None)}"}
+            for userName in ("ada", "rex", "vic")}
+  for address, ask in (("/api/retention", api.get), ("/api/retention/preview", api.get), ("/api/retention/prune", api.post)):
+    assert ask(address).status_code == 401
+    for userName in ("rex", "vic"):
+      refused = ask(address, headers=bearer[userName])
+      assert refused.status_code == 403 and refused.mimetype == "application/json"
+      assert json.loads(refused.get_data()) == {"error": f"{userName} may not manageRetention at server"}
+  assert len(people.receivedFiles("TRIAL-A")) == 1
+
+  status = api.get("/api/retention", headers=bearer["ada"])
+  assert status.status_code == 200 and status.mimetype == "application/json"
+  said = json.loads(status.get_data())
+  assert said == json.loads(people.retentionStatus().model_dump_json())
+  assert [area["area"] for area in said["areas"]] == [area.value for area in StorageArea] and said["holds"] == []
+  assert said["areas"][1] == {"area": "receivedFiles", "count": 1, "sizeBytes": len(data), "rule": "keepFor:P30D",
+                              "source": "server", "setBelow": []}
+
+  preview = json.loads(api.get("/api/retention/preview", headers=bearer["ada"]).get_data())
+  [line] = preview["lines"]
+  assert {key: line[key] for key in ("area", "scope", "count", "sizeBytes", "rule", "source")} == {
+    "area": "receivedFiles", "scope": "trial:TRIAL-A", "count": 1, "sizeBytes": len(data), "rule": "keepFor:P30D",
+    "source": "server"}
+  assert [file["sha256"] for file in line["detail"]["files"]] == [sha256(data)]
+  assert len(people.receivedFiles("TRIAL-A")) == 1
+
+  pruned = api.post("/api/retention/prune", headers=bearer["ada"])
+  assert pruned.status_code == 200 and json.loads(pruned.get_data())["lines"] == preview["lines"]
+  assert people.receivedFiles("TRIAL-A") == []
+  [recorded] = [event for event in people.auditEvents(limit=1000) if event.action == "retention.prune"]
+  assert (recorded.actorName, recorded.surface, recorded.scope, recorded.detail["count"]) == ("ada", "api", "trial:TRIAL-A", 1)
+  assert json.loads(api.post("/api/retention/prune", headers=bearer["ada"]).get_data())["lines"] == []
+  assert api.get("/api/retention/prune", headers=bearer["ada"]).status_code == 405
 
 
 def testTheCommandLineShowsHoldsPreviewsAndPrunes(location, validPackageDict, capsys):

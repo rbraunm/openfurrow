@@ -3,6 +3,7 @@
 
 import base64
 import copy
+import datetime
 import hashlib
 import json
 import os
@@ -18,10 +19,11 @@ from sqlalchemy.orm import Session
 from openfurrow import TrialPackage, Workspace
 from openfurrow.cli.main import main
 from openfurrow.identity import ActorKind, IdentityError, Permission, RoleAssignment
-from openfurrow.identity.workloads import (Verifiers, WorkloadTokenRefused, discoveryRetrySeconds, gitlab, isWorkloadToken,
-                                           runOf)
+from openfurrow.identity.workloads import (Verifiers, WorkloadRule, WorkloadTokenRefused, discoveryRetrySeconds, gitlab,
+                                           isWorkloadToken, runOf)
 from openfurrow.service import createApp
 from openfurrow.store.database import AccountRow, RoleAssignmentRow, createDatabase
+from openfurrow.store.workloads import addRule
 from openfurrow.workspace import NotPermitted
 
 from storeHelpers import standardPath, standardStudy
@@ -214,9 +216,44 @@ def testATokenNoRuleAcceptsIsRefusedWithWhatIsWrongWithItAndNothingOfTheRules(lo
   assert "workload" not in {event.actorKind for event in operator.auditEvents()}
 
 
+def testRulesThatCouldAcceptOneTokenAreRefusedWhenTheSecondIsMade(location, standIn):
+  operator = trust(location, standIn, "nightly")
+  issuer, authority = standIn.issuer("ci"), str(standIn.certificateAuthority)
+
+  def overlapsWith(name, claims, other):
+    with pytest.raises(IdentityError) as refusal:
+      operator.addWorkloadRule(name, issuer, claims, authority)
+    assert str(refusal.value).startswith(
+      f"workload rule '{name}' could accept a token that rule '{other}' accepts: both are for {issuer}, and no "
+      f"claim is required by both with different values.")
+
+  for claims in ({"repository_id": repositoryID, "ref": "refs/heads/main"}, {"ref": "refs/heads/main"},
+                 {"repository_id": repositoryID}):
+    overlapsWith("weather", claims, "nightly")
+  operator.setWorkloadRuleEnabled("nightly", False)
+  overlapsWith("weather", {"ref": "refs/heads/main"}, "nightly")
+
+  operator.addWorkloadRule("other", issuer, {"repository_id": "1", "ref": "refs/heads/main"}, authority)
+  operator.addWorkloadRule("trial-branch", issuer, {"repository_id": "1", "ref": "refs/heads/trial"}, authority)
+  operator.addWorkloadRule("elsewhere", standIn.issuer("lab"), {"repository_id": repositoryID}, authority)
+  overlapsWith("third", {"ref": "refs/heads/trial"}, "nightly")
+  overlapsWith("third", {"repository_id": "1", "workflow": "nightly.yml"}, "other")
+  operator.removeWorkloadRule("nightly")
+  overlapsWith("third", {"ref": "refs/heads/trial"}, "trial-branch")
+  operator.addWorkloadRule("third", issuer, {"repository_id": repositoryID}, authority)
+  assert [rule.name for rule in operator.workloadRules()] == ["elsewhere", "other", "third", "trial-branch"]
+  added = [event.detail["rule"] for event in operator.auditEvents() if event.action == "workload.add"]
+  assert added == ["third", "elsewhere", "trial-branch", "other", "nightly"]
+
+
 def testATokenTwoRulesAcceptIsRefusedAsAmbiguous(location, standIn, client):
-  trust(location, standIn, "nightly")
-  trust(location, standIn, "weather", {"repository_id": repositoryID, "ref": "refs/heads/main"})
+  operator = trust(location, standIn, "nightly")
+  with Session(createDatabase(location, create=False)) as session:
+    addRule(session, WorkloadRule(
+      name="weather", issuer=standIn.issuer("ci"), claims={"repository_id": repositoryID, "ref": "refs/heads/main"},
+      certificateAuthority=str(standIn.certificateAuthority), createdAt=datetime.datetime(2026, 1, 1)))
+    session.commit()
+  operator.assignRole(RoleAssignment(roleCode="analyst", scope=f"place:{standardPath}", ruleName="weather"))
   refused = client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
   assert refused.status_code == 401
   assert errorOf(refused) == ("the token is ambiguous: the workload rules 'nightly', 'weather' all accept it, and a "

@@ -101,8 +101,13 @@ class Task(BaseModel):
 
 
 class SchedulerHeartbeat(BaseModel):
+  """A scheduler as it last checked in."""
+
   model_config = ConfigDict(extra="forbid")
 
   host: str
   processID: int
   lastSeenAt: datetime.datetime
+  lastSucceededAt: datetime.datetime | None
+  lastFailedAt: datetime.datetime | None
+  lastFailure: str | None

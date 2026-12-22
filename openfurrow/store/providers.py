@@ -11,16 +11,19 @@ import secrets
 from dataclasses import dataclass
 
 from carnelian.saml import SAMLRefused
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import Account, IdentityError, normalizedUserName
 from openfurrow.identity.providers import GroupPolicy, NewAccounts, ProvidedIdentity, Provider, ProviderKind
-from openfurrow.store.database import (AccountGroupRow, AccountRow, AuthTokenRow, ExternalIdentityRow, GroupMemberRow,
-                                       IdentityProviderRow, PendingSignInRow, ProviderSessionRow, ReplayClaimRow)
+from openfurrow.store.database import (AccountGroupRow, AccountRow, AuthTokenRow, DiscoveredInstitutionRow,
+                                       ExternalIdentityRow, GroupMemberRow, IdentityProviderRow, PendingSignInRow,
+                                       ProviderSessionRow, ProvisionedResourceRow, ReplayClaimRow, RoleAssignmentRow)
+from openfurrow.store.hierarchy import writtenScope
 from openfurrow.store.identity import _account, _hashed as _tokenHash, accountRow, now
+from openfurrow.store.tasks import deleteTasksKeptFor, tasksKeptFor
 
 pendingMinutes = 10
 
@@ -61,6 +64,106 @@ def listProviders(session: Session) -> list[Provider]:
 def setProviderEnabled(session: Session, name: str, enabled: bool) -> None:
   providerRow(session, name).enabled = enabled
   session.flush()
+
+
+identitySettings: dict[ProviderKind, tuple[str, ...]] = {
+  ProviderKind.openIDConnect: ("issuer",),
+  ProviderKind.samlFederation: ("subjectAttribute",),
+  ProviderKind.ldap: ("userAttribute",),
+}
+
+
+def _count(session: Session, row, *conditions) -> int:
+  return session.execute(select(func.count()).select_from(row).where(*conditions)).scalar_one()
+
+
+def changeSettings(session: Session, changed: Provider) -> Provider:
+  """Replace a provider's settings with ones of its kind, already checked as a new provider's are."""
+  row = providerRow(session, changed.name)
+  before = _provider(row)
+  name = before.name
+  links = _count(session, ExternalIdentityRow, ExternalIdentityRow.providerName == name)
+  for setting in identitySettings.get(before.kind, ()):
+    if getattr(changed.settings, setting) != getattr(before.settings, setting) and links:
+      raise IdentityError(
+        f"'{setting}' of provider '{name}' is not changed while identities are linked to it ({links}): each link "
+        f"is the provider's own name for a person under that setting, and would name somebody else. Unlink them "
+        f"first, or add the other provider beside this one")
+  if changed.settings.groups is not before.settings.groups:
+    mirrored = _count(session, AccountGroupRow, AccountGroupRow.providerName == name)
+    if changed.settings.groups is GroupPolicy.ignore and mirrored:
+      raise IdentityError(
+        f"'groups' of provider '{name}' is not changed to ignore while it mirrors groups here ({mirrored}): "
+        f"their members could never be changed again. Remove the provider, which takes its groups with it, and add "
+        f"it again")
+    provisioned = _count(session, ProvisionedResourceRow, ProvisionedResourceRow.providerName == name,
+                         ProvisionedResourceRow.resourceType == "Group")
+    if changed.settings.groups is GroupPolicy.mirror and provisioned:
+      raise IdentityError(
+        f"'groups' of provider '{name}' is not changed to mirror while it has provisioned groups that are no "
+        f"groups here ({provisioned}). Remove the provider and add it again, so that it provisions them as groups")
+  row.settingsJSON = changed.settings.model_dump_json()
+  session.flush()
+  return before
+
+
+@dataclass(frozen=True)
+class MirroredGroup:
+  name: str
+  members: int
+  roles: list[dict[str, str]]
+
+
+@dataclass(frozen=True)
+class ProviderHoldings:
+  """What a provider keeps here, and so what goes with it when it is removed."""
+
+  linkedIdentities: int
+  mirroredGroups: list[MirroredGroup]
+  provisionedUsers: int
+  provisionedGroups: int
+  sessions: int
+  pendingSignIns: int
+  discoveredInstitutions: int
+  tasks: list[str]
+
+
+def holdingsOf(session: Session, name: str) -> ProviderHoldings:
+  providerRow(session, name)
+  groups = []
+  for group in session.execute(select(AccountGroupRow).where(AccountGroupRow.providerName == name)
+                               .order_by(AccountGroupRow.name)).scalars().all():
+    given = session.execute(select(RoleAssignmentRow.roleCode, RoleAssignmentRow.scope)
+                            .where(RoleAssignmentRow.groupID == group.groupID)
+                            .order_by(RoleAssignmentRow.assignmentID)).all()
+    groups.append(MirroredGroup(
+      name=group.name, members=_count(session, GroupMemberRow, GroupMemberRow.groupID == group.groupID),
+      roles=[{"roleCode": roleCode, "scope": writtenScope(session, scope)} for roleCode, scope in given]))
+
+  def provisioned(resourceType: str) -> int:
+    return _count(session, ProvisionedResourceRow, ProvisionedResourceRow.providerName == name,
+                  ProvisionedResourceRow.resourceType == resourceType)
+
+  return ProviderHoldings(
+    linkedIdentities=_count(session, ExternalIdentityRow, ExternalIdentityRow.providerName == name),
+    mirroredGroups=groups, provisionedUsers=provisioned("User"), provisionedGroups=provisioned("Group"),
+    sessions=_count(session, ProviderSessionRow, ProviderSessionRow.providerName == name),
+    pendingSignIns=_count(session, PendingSignInRow, PendingSignInRow.providerName == name),
+    discoveredInstitutions=_count(session, DiscoveredInstitutionRow, DiscoveredInstitutionRow.providerName == name),
+    tasks=tasksKeptFor(session, name),
+  )
+
+
+def removeProvider(session: Session, name: str) -> ProviderHoldings:
+  """Remove a provider and everything it keeps here; what went."""
+  gone = holdingsOf(session, name)
+  session.execute(delete(AuthTokenRow).where(AuthTokenRow.tokenHash.in_(
+    select(ProviderSessionRow.tokenHash).where(ProviderSessionRow.providerName == name))))
+  deleteTasksKeptFor(session, name)
+  session.delete(providerRow(session, name))
+  session.flush()
+  session.expire_all()
+  return gone
 
 
 def issueProvisioningToken(session: Session, name: str) -> str:
@@ -218,6 +321,18 @@ def linkIdentity(session: Session, name: str, subject: str, userName: str) -> No
     raise IdentityError(f"that {name} identity is already linked")
   session.add(ExternalIdentityRow(providerName=name, subject=subject, accountID=account.accountID))
   session.flush()
+
+
+def unlinkIdentity(session: Session, name: str, subject: str) -> tuple[str, int]:
+  """Take away the link from a provider's identity to its account."""
+  providerRow(session, name)
+  link = session.get(ExternalIdentityRow, (name, subject))
+  if link is None:
+    raise IdentityError(f"no {name} identity '{subject}' is linked to an account here")
+  userName = session.get(AccountRow, link.accountID).userName
+  session.delete(link)
+  session.flush()
+  return userName, endProviderSessions(session, name, subject=subject)
 
 
 @dataclass(frozen=True)

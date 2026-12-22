@@ -5,3 +5,32 @@
 {% else %}
 <p class="notice" role="status">{{ t.text('web.tasks.scheduler.seen', seconds=t.integer(heartbeatAge)) }}</p>
 {% endif %}
+{% for scheduler in schedulers if scheduler.failing %}
+<div class="error" role="alert">{{ t.text('web.tasks.scheduler.failing', host=scheduler.host, reason=scheduler.failure) }}</div>
+{% endfor %}
+{% if schedulers %}
+<div class="table-scroll">
+<table class="trials schedulers" aria-label="{{ t.text('web.tasks.scheduler.heading') }}">
+  <thead>
+    <tr>
+      <th scope="col">{{ t.text('web.tasks.scheduler.column.host') }}</th>
+      <th scope="col" class="num">{{ t.text('web.tasks.scheduler.column.process') }}</th>
+      <th scope="col">{{ t.text('web.tasks.scheduler.column.seen') }}</th>
+      <th scope="col">{{ t.text('web.tasks.scheduler.column.succeeded') }}</th>
+      <th scope="col">{{ t.text('web.tasks.scheduler.column.failure') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for scheduler in schedulers %}
+    <tr>
+      <td class="code" dir="ltr">{{ scheduler.host }}</td>
+      <td class="num code">{{ scheduler.processID }}</td>
+      <td><span dir="ltr">{{ scheduler.seen }}</span> <span class="code">{{ schedulerZone }}</span></td>
+      <td>{% if scheduler.succeeded %}<span dir="ltr">{{ scheduler.succeeded }}</span> <span class="code">{{ schedulerZone }}</span>{% else %}{{ t.text('web.tasks.scheduler.notYet') }}{% endif %}</td>
+      <td>{% if scheduler.failed %}<span dir="ltr">{{ scheduler.failed }}</span> <span class="code">{{ schedulerZone }}</span>: <span dir="ltr">{{ scheduler.failure }}</span>{% else %}{{ t.text('web.tasks.scheduler.noFailure') }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}

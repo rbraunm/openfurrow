@@ -5,13 +5,15 @@ from __future__ import annotations
 
 import datetime
 import re
+import sqlite3
 from pathlib import Path
 
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, LargeBinary, Text, case, column, event, inspect, select
 from sqlalchemy.engine import Engine
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 21
+storeVersion = 22
 
 
 class StoreError(RuntimeError):
@@ -288,15 +290,17 @@ class TaskRunRow(Base):
   processID: Mapped[int | None]
 
 
-class SchedulerHeartbeatRow(Base):
-  """When a scheduler last checked in, and which; exactly one row once any scheduler has run."""
+class SchedulerRow(Base):
+  """A scheduler that checks in, one row for each by its host and process."""
 
-  __tablename__ = "schedulerHeartbeat"
+  __tablename__ = "scheduler"
 
-  heartbeatID: Mapped[int] = mapped_column(primary_key=True)
-  host: Mapped[str]
-  processID: Mapped[int]
+  host: Mapped[str] = mapped_column(primary_key=True)
+  processID: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
   lastSeenAt: Mapped[datetime.datetime]
+  lastSucceededAt: Mapped[datetime.datetime | None]
+  lastFailedAt: Mapped[datetime.datetime | None]
+  lastFailure: Mapped[str | None] = mapped_column(Text)
 
 
 class AuditEventRow(Base):
@@ -322,6 +326,7 @@ class TrialRow(Base):
   trialCode: Mapped[str] = mapped_column(primary_key=True)
   placeID: Mapped[int | None] = mapped_column(ForeignKey("place.placeID"))
   closedOn: Mapped[datetime.date | None]
+  documentBytes: Mapped[int] = mapped_column(BigInteger, default=0)
   title: Mapped[str]
   crop: Mapped[str]
   season: Mapped[str]
@@ -842,6 +847,33 @@ def createDatabase(location: str, create: bool = True) -> Engine:
       f"into a new database."
     )
   return engine
+
+
+serializationFailure = "40001"
+_retriedStates = frozenset({"57P01", "57P02", "57P03", serializationFailure, "40P01"})
+_lockedWords = ("database is locked", "database table is locked")
+_unreachableWords = ("network error", "connection is closed", "Can't create a connection", "communication error")
+
+
+def sqlState(error: DBAPIError) -> str | None:
+  """The SQLSTATE a PostgreSQL error carries; None for an error that has none, as every SQLite error."""
+  told = error.orig.args[0] if error.orig is not None and error.orig.args else None
+  return told.get("C") if isinstance(told, dict) else None
+
+
+def transientFault(error: Exception) -> str | None:
+  """What a known transient database error is, in a line."""
+  if not isinstance(error, DBAPIError) or error.orig is None:
+    return None
+  said = " ".join(str(error.orig).split())
+  if isinstance(error.orig, sqlite3.OperationalError):
+    return said if any(words in said for words in _lockedWords) else None
+  state = sqlState(error)
+  if state is not None:
+    return f"{state}: {error.orig.args[0].get('M', '')}" if state.startswith("08") or state in _retriedStates else None
+  if error.connection_invalidated or any(words in said for words in _unreachableWords):
+    return said
+  return None
 
 
 def _enableSqliteForeignKeys(dbapiConnection, connectionRecord) -> None:

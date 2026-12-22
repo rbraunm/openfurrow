@@ -2,6 +2,7 @@
 """Who acts, and what they may do."""
 
 from openfurrow.identity.model import (
+  APIToken,
   Account,
   Actor,
   ActorKind,
@@ -16,6 +17,7 @@ from openfurrow.identity.model import (
 from openfurrow.identity.passwords import hashPassword, passwordMatches
 
 __all__ = [
+  "APIToken",
   "Account",
   "Actor",
   "ActorKind",

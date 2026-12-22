@@ -7,7 +7,7 @@ import json
 from contextlib import contextmanager
 from typing import Iterator
 
-from sqlalchemy import select
+from sqlalchemy import event, inspect, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -47,8 +47,9 @@ from openfurrow.schema.assessment import (
   Rating,
   Transform,
 )
+from openfurrow.schema.document import TrialDocument, canonicalBytes
 from openfurrow.schema.factor import Factor, FactorLevel
-from openfurrow.schema.layout import CheckPlot, PlotAssignment
+from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.site import PlotDimensions, Setting, SiteDetails
@@ -656,6 +657,56 @@ def deleteTrial(session: Session, trialCode: str) -> None:
   session.execute(RoleAssignmentRow.__table__.delete().where(RoleAssignmentRow.scope == f"trial:{trialCode}"))
   session.delete(trial)
   session.flush()
+
+
+def storedDocument(session: Session, trialCode: str) -> TrialDocument:
+  """A stored trial as its document, to weigh and to hash."""
+  package = loadPackage(session, trialCode)
+  layout = TrialLayout.forPackage(package, loadLayout(session, trialCode), loadCheckPlots(session, trialCode))
+  return TrialDocument.model_construct(package=package, layout=layout.plots, checkPlots=layout.checkPlots,
+                                       observations=loadObservations(session, trialCode))
+
+
+def weighedBytes(session: Session, trialCode: str) -> int:
+  """The bytes of a stored trial's canonical document, weighed afresh."""
+  return len(canonicalBytes(storedDocument(session, trialCode)))
+
+
+documentRows: tuple[type, ...] = (TrialRow, *sorted(
+  {relationship.mapper.class_ for relationship in inspect(TrialRow).relationships}, key=lambda row: row.__name__))
+_toWeigh = "trialsToWeigh"
+
+
+def _changedOnlyInSize(row) -> bool:
+  return isinstance(row, TrialRow) and {
+    attribute.key for attribute in inspect(row).attrs if attribute.history.has_changes()} == {"documentBytes"}
+
+
+@event.listens_for(Session, "before_flush")
+def _noteChangedTrials(session: Session, flushContext, instances) -> None:
+  changed = session.info.setdefault(_toWeigh, set())
+  for row in (*session.new, *session.deleted):
+    if isinstance(row, documentRows):
+      changed.add(row.trialCode)
+  for row in session.dirty:
+    if isinstance(row, documentRows) and session.is_modified(row) and not _changedOnlyInSize(row):
+      changed.add(row.trialCode)
+
+
+@event.listens_for(Session, "before_commit")
+def _weighChangedTrials(session: Session) -> None:
+  session.flush()
+  changed = session.info.pop(_toWeigh, set())
+  with session.no_autoflush:
+    for trialCode in sorted(changed):
+      trial = session.get(TrialRow, trialCode)
+      if trial is not None:
+        trial.documentBytes = weighedBytes(session, trialCode)
+
+
+@event.listens_for(Session, "after_soft_rollback")
+def _forgetChangedTrials(session: Session, previousTransaction) -> None:
+  session.info.pop(_toWeigh, None)
 
 
 def _valueAndUnit(quantity: Quantity | None) -> tuple[float | None, str | None]:

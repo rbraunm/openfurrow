@@ -74,9 +74,21 @@
 {% endif %}
 {% endmacro %}
 
-{% macro assignmentForm(formAction, roleChoices, scopeChoices, typed, holders) %}
+{% macro assignmentForm(formAction, roleChoices, scopeChoices, typed, holders, namedByHand=false) %}
 <form class="import-form administration-form" method="post" action="{{ formAction }}">
   <input type="hidden" name="action" value="give">
+  {% if namedByHand %}
+  <div class="field-row">
+    <label class="field-label" for="giveHolderKind">{{ t.text('web.administration.assignments.holder') }}</label>
+    <select id="giveHolderKind" name="holderKind">
+      {% for kind in ('user', 'group', 'rule') %}<option value="{{ kind }}"{% if typed.holderKind == kind %} selected{% endif %}>{{ t.text('web.administration.holder.' ~ kind) }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field-row">
+    <label class="field-label" for="giveHolderName">{{ t.text('web.administration.assignments.holderName') }}</label>
+    <input type="text" id="giveHolderName" name="holderName" dir="auto" autocomplete="off" value="{{ typed.holderName }}">
+  </div>
+  {% endif %}
   {% if holders %}
   <div class="field-row">
     <label class="field-label" for="giveHolder">{{ t.text('web.administration.assignments.holder') }}</label>
@@ -105,6 +117,37 @@
   </div>
   <div class="form-actions"><button class="button" type="submit">{{ t.text('web.administration.assignments.give') }}</button></div>
 </form>
+{% endmacro %}
+
+{% macro tokenTable(tokens, formAction) %}
+<div class="table-scroll">
+  <table class="trials tokens">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.text('web.administration.tokens.name') }}</th>
+        <th scope="col">{{ t.text('web.administration.tokens.created') }}</th>
+        <th scope="col">{{ t.text('web.administration.tokens.expires') }}</th>
+        <th scope="col"><span class="visually-hidden">{{ t.text('web.administration.column.change') }}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for token in tokens %}
+      <tr>
+        <td dir="auto">{{ token.name }}</td>
+        <td><span dir="ltr">{{ token.created }}</span> <span class="code">UTC</span></td>
+        <td>{% if token.expires %}<span dir="ltr">{{ token.expires }}</span> <span class="code">UTC</span>{% if token.expired %} ({{ t.text('web.administration.tokens.expired') }}){% endif %}{% else %}{{ t.text('web.administration.tokens.never') }}{% endif %}</td>
+        <td class="row-action">
+          <form method="post" action="{{ formAction }}">
+            <input type="hidden" name="action" value="revokeToken">
+            <input type="hidden" name="tokenName" value="{{ token.name }}">
+            <button class="button button-quiet" type="submit" aria-label="{{ t.text('web.administration.tokens.revokeNamed', name=token.name) }}">{{ t.text('web.administration.tokens.revoke') }}</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
 {% endmacro %}
 
 {% macro detail(value) %}

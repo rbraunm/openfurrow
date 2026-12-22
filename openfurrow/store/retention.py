@@ -28,13 +28,14 @@ from openfurrow.retention import (
   settingActions,
   settingKey,
 )
-from openfurrow.schema.document import TrialDocument, canonicalBytes, contentHash
-from openfurrow.schema.layout import TrialLayout
+from openfurrow.schema.document import contentHash
+from openfurrow.settings import definitions
 from openfurrow.store.database import (
   AuditEventRow,
   AuthTokenRow,
   NotFoundError,
   PendingSignInRow,
+  PlaceRow,
   ProviderSessionRow,
   ReceivedFileRow,
   ReplayClaimRow,
@@ -44,9 +45,8 @@ from openfurrow.store.database import (
   TaskRunRow,
   TrialRow,
 )
-from openfurrow.store.hierarchy import pathOf, writtenScope
-from openfurrow.store.repository import deleteTrial, loadCheckPlots, loadLayout, loadObservations, loadPackage
-from openfurrow.store.settingValues import effectiveSettings
+from openfurrow.store.hierarchy import ScopeError, writtenScope
+from openfurrow.store.repository import deleteTrial, storedDocument
 from openfurrow.store.tasks import aware, serverSetting, stored
 
 deleteChunk = 500
@@ -98,16 +98,7 @@ def _total(session: Session, query) -> tuple[int, int]:
   return count, int(size)
 
 
-def storedDocument(session: Session, trialCode: str) -> TrialDocument:
-  """A stored trial as its document, to weigh and to hash."""
-  package = loadPackage(session, trialCode)
-  layout = TrialLayout.forPackage(package, loadLayout(session, trialCode), loadCheckPlots(session, trialCode))
-  return TrialDocument.model_construct(package=package, layout=layout.plots, checkPlots=layout.checkPlots,
-                                       observations=loadObservations(session, trialCode))
-
-
 def _measures(session: Session) -> dict[StorageArea, tuple[int, int]]:
-  trialCodes = session.execute(select(TrialRow.trialCode)).scalars().all()
   tokens = _tokensWithSessions.subquery()
   held = [
     _total(session, select(func.count(), func.coalesce(func.sum(tokens.c.size), 0)).select_from(tokens)),
@@ -115,8 +106,8 @@ def _measures(session: Session) -> dict[StorageArea, tuple[int, int]]:
     _total(session, select(func.count(), func.coalesce(func.sum(_claimBytes), 0)).select_from(ReplayClaimRow)),
   ]
   return {
-    StorageArea.trialRecords: (
-      len(trialCodes), sum(len(canonicalBytes(storedDocument(session, trialCode))) for trialCode in trialCodes)),
+    StorageArea.trialRecords: _total(
+      session, select(func.count(), func.coalesce(func.sum(TrialRow.documentBytes), 0)).select_from(TrialRow)),
     StorageArea.receivedFiles: _total(
       session, select(func.count(), func.coalesce(func.sum(ReceivedFileRow.sizeBytes), 0)).select_from(ReceivedFileRow)),
     StorageArea.auditLog: _total(
@@ -127,11 +118,67 @@ def _measures(session: Session) -> dict[StorageArea, tuple[int, int]]:
   }
 
 
-def _rules(session: Session, scope: str) -> dict[StorageArea, tuple[RetentionRule, str]]:
-  """Each area's rule at a scope, and where it was set."""
-  settings = {setting.key: setting for setting in effectiveSettings(session, scope)}
-  return {area: (RetentionRule.read(settings[settingKey(area)].value), settings[settingKey(area)].source)
-          for area in StorageArea}
+class _Rules:
+  """Each area's retention rule at any scope and where it was set."""
+
+  def __init__(self, session: Session) -> None:
+    self._set = {
+      (scope, key): definitions[key].adapter.validate_python(json.loads(valueJSON))
+      for scope, key, valueJSON in session.execute(
+        select(SettingValueRow.scope, SettingValueRow.key, SettingValueRow.valueJSON)
+        .where(SettingValueRow.key.in_([settingKey(area) for area in StorageArea]))).all()
+    }
+    places = {placeID: (parentID, code) for placeID, parentID, code in session.execute(
+      select(PlaceRow.placeID, PlaceRow.parentID, PlaceRow.code)).all()}
+    self._parentOf = {placeID: parentID for placeID, (parentID, _) in places.items()}
+    self._pathOf: dict[int, str] = {}
+    for placeID in places:
+      codes, current = [], placeID
+      while current is not None:
+        codes.append(places[current][1])
+        current = places[current][0]
+      self._pathOf[placeID] = "/".join(reversed(codes))
+    self._placeAt = {path: placeID for placeID, path in self._pathOf.items()}
+    self._placeOfTrial = dict(session.execute(select(TrialRow.trialCode, TrialRow.placeID)).all())
+    self._resolved: dict[str, dict[StorageArea, tuple[RetentionRule, str]] | None] = {}
+
+  def pathOf(self, placeID: int) -> str:
+    return self._pathOf[placeID]
+
+  def _chain(self, scope: str) -> list[tuple[str, str]] | None:
+    """The stored scopes that hold for a written scope, nearest first, each with its written form."""
+    kind, _, name = scope.partition(":")
+    chain = []
+    if scope == "server":
+      placeID = None
+    elif kind == "place" and name:
+      if name not in self._placeAt:
+        return None
+      placeID = self._placeAt[name]
+    elif kind == "trial" and name:
+      if name not in self._placeOfTrial:
+        return None
+      chain.append((scope, scope))
+      placeID = self._placeOfTrial[name]
+    else:
+      raise ScopeError(f"'{scope}' is not a scope: 'server', 'place:<path>' or 'trial:<code>'")
+    while placeID is not None:
+      chain.append((f"place:{placeID}", f"place:{self._pathOf[placeID]}"))
+      placeID = self._parentOf[placeID]
+    return chain + [("server", "server")]
+
+  def at(self, scope: str) -> dict[StorageArea, tuple[RetentionRule, str]] | None:
+    """Each area's rule at a written scope, and where it was set; None for a place or a trial that is gone."""
+    if scope not in self._resolved:
+      chain = self._chain(scope)
+      self._resolved[scope] = None if chain is None else {area: self._ruleOf(settingKey(area), chain) for area in StorageArea}
+    return self._resolved[scope]
+
+  def _ruleOf(self, key: str, chain: list[tuple[str, str]]) -> tuple[RetentionRule, str]:
+    for kept, asWritten in chain:
+      if (kept, key) in self._set:
+        return RetentionRule.read(self._set[(kept, key)]), asWritten
+    return RetentionRule.read(definitions[key].default), "default"
 
 
 def status(session: Session) -> RetentionStatus:
@@ -142,7 +189,7 @@ def status(session: Session) -> RetentionStatus:
                                                            SettingValueRow.scope != "server")).scalars().all():
     below.setdefault(row.key, []).append(RuleAt(scope=writtenScope(session, row.scope), rule=json.loads(row.valueJSON)))
   areas = []
-  for area, (rule, source) in _rules(session, "server").items():
+  for area, (rule, source) in _Rules(session).at("server").items():
     count, size = measures[area]
     areas.append(AreaStatus(area=area, count=count, sizeBytes=size, rule=rule.text, source=source,
                             setBelow=sorted(below.get(settingKey(area), []), key=lambda entry: entry.scope)))
@@ -234,8 +281,8 @@ def _line(area: StorageArea, scope: str, count: int, size: int, ruled: tuple[Ret
                    detail=detail)
 
 
-def _selectTrialsAndFiles(session: Session, chosen: Selection, now: datetime.datetime, day: datetime.date,
-                          held: set[str]) -> None:
+def _selectTrialsAndFiles(session: Session, chosen: Selection, rules: _Rules, now: datetime.datetime,
+                          day: datetime.date, held: set[str]) -> None:
   files: dict[str, list] = {}
   for row in session.execute(
     select(ReceivedFileRow.fileID, ReceivedFileRow.trialCode, ReceivedFileRow.kind, ReceivedFileRow.fileName,
@@ -244,20 +291,21 @@ def _selectTrialsAndFiles(session: Session, chosen: Selection, now: datetime.dat
   ).all():
     files.setdefault(row.trialCode, []).append(row)
   fileLines = []
-  for trial in session.execute(select(TrialRow).order_by(TrialRow.trialCode)).scalars().all():
+  for trial in session.execute(select(TrialRow.trialCode, TrialRow.title, TrialRow.closedOn, TrialRow.placeID,
+                                      TrialRow.documentBytes).order_by(TrialRow.trialCode)).all():
     if trial.trialCode in held:
       continue
     scope = f"trial:{trial.trialCode}"
-    ruled = _rules(session, scope)
+    ruled = rules.at(scope)
     ofRecord, ofFiles = ruled[StorageArea.trialRecords], ruled[StorageArea.receivedFiles]
     recordGoes = trial.closedOn is not None and ofRecord[0].letsGo(trial.closedOn, day)
     received = files.get(trial.trialCode, [])
     if recordGoes:
-      document = storedDocument(session, trial.trialCode)
       chosen.trialCodes.append(trial.trialCode)
-      chosen.lines.append(_line(StorageArea.trialRecords, scope, 1, len(canonicalBytes(document)), ofRecord, {
-        "title": trial.title, "contentHash": contentHash(document), "closedOn": trial.closedOn.isoformat(),
-        "place": None if trial.placeID is None else pathOf(session, trial.placeID),
+      chosen.lines.append(_line(StorageArea.trialRecords, scope, 1, trial.documentBytes, ofRecord, {
+        "title": trial.title, "contentHash": contentHash(storedDocument(session, trial.trialCode)),
+        "closedOn": trial.closedOn.isoformat(),
+        "place": None if trial.placeID is None else rules.pathOf(trial.placeID),
       }))
       leaving, under, detail = received, ofRecord, {"withTheTrialRecord": True}
     elif ofFiles[0].policy is RetentionPolicy.keepUntilClosed:
@@ -275,42 +323,49 @@ def _selectTrialsAndFiles(session: Session, chosen: Selection, now: datetime.dat
   chosen.lines += fileLines
 
 
-def _selectEvents(session: Session, chosen: Selection, now: datetime.datetime, day: datetime.date, held: set[str]) -> None:
+def _selectEvents(session: Session, chosen: Selection, rules: _Rules, now: datetime.datetime, day: datetime.date,
+                  held: set[str]) -> None:
   closed = dict(session.execute(select(TrialRow.trialCode, TrialRow.closedOn)).all())
-  ofServer = _rules(session, "server")[StorageArea.auditLog]
   events = select(
-    AuditEventRow.eventID, AuditEventRow.at, AuditEventRow.action, _eventBytes.label("size"),
+    AuditEventRow.eventID, AuditEventRow.at, AuditEventRow.action, AuditEventRow.scope, _eventBytes.label("size"),
     case((AuditEventRow.action.in_(settingActions), AuditEventRow.detailJSON)).label("settingDetail"),
   ).order_by(AuditEventRow.eventID)
-  for scope in sorted(session.execute(select(AuditEventRow.scope).distinct()).scalars().all()):
+  ruledAt: dict[str, tuple[RetentionRule, str]] = {}
+  leaving: dict[str, list] = {}
+  byAge: dict[datetime.datetime, set[str]] = {}
+  for scope in session.execute(select(AuditEventRow.scope).distinct()).scalars().all():
     trialCode = scope.partition(":")[2] if scope.startswith("trial:") else None
     if trialCode in held:
       continue
-    try:
-      ruled = _rules(session, scope)[StorageArea.auditLog]
-    except NotFoundError:
-      ruled = ofServer
+    ruled = (rules.at(scope) or rules.at("server"))[StorageArea.auditLog]
     rule = ruled[0]
     if rule.policy is RetentionPolicy.keep:
       continue
-    ofScope = events.where(AuditEventRow.scope == scope)
+    ruledAt[scope] = ruled
     if rule.policy is RetentionPolicy.keepUntilClosed and trialCode in closed:
-      if closed[trialCode] is None or not rule.letsGo(closed[trialCode], day):
-        continue
-      rows = [row for row in session.execute(ofScope).all() if rule.letsGo(row.at, now) or not isRetentionRecord(
-        row.action, json.loads(row.settingDetail) if row.settingDetail is not None else {})]
+      if closed[trialCode] is not None and rule.letsGo(closed[trialCode], day):
+        leaving[scope] = [
+          row for row in session.execute(events.where(AuditEventRow.scope == scope)).all()
+          if rule.letsGo(row.at, now) or not isRetentionRecord(
+            row.action, json.loads(row.settingDetail) if row.settingDetail is not None else {})]
     else:
-      rows = session.execute(ofScope.where(AuditEventRow.at <= rule.period.before(now))).all()
+      byAge.setdefault(rule.period.before(now), set()).add(scope)
+  for cutoff, scopes in byAge.items():
+    for row in session.execute(events.where(AuditEventRow.at <= cutoff)).all():
+      if row.scope in scopes:
+        leaving.setdefault(row.scope, []).append(row)
+  for scope in sorted(leaving):
+    rows = leaving[scope]
     if rows:
       chosen.eventIDs += [row.eventID for row in rows]
-      chosen.lines.append(_line(StorageArea.auditLog, scope, len(rows), sum(row.size for row in rows), ruled, {
+      chosen.lines.append(_line(StorageArea.auditLog, scope, len(rows), sum(row.size for row in rows), ruledAt[scope], {
         "oldest": written(min(row.at for row in rows)), "newest": written(max(row.at for row in rows)),
         "firstEventID": rows[0].eventID, "lastEventID": rows[-1].eventID,
       }))
 
 
-def _selectSessionsAndTokens(session: Session, chosen: Selection, now: datetime.datetime) -> None:
-  ruled = _rules(session, "server")[StorageArea.sessionsAndTokens]
+def _selectSessionsAndTokens(session: Session, chosen: Selection, rules: _Rules, now: datetime.datetime) -> None:
+  ruled = rules.at("server")[StorageArea.sessionsAndTokens]
   if ruled[0].policy is RetentionPolicy.keep:
     return
   cutoff = ruled[0].period.before(now)
@@ -333,8 +388,8 @@ def _selectSessionsAndTokens(session: Session, chosen: Selection, now: datetime.
     }))
 
 
-def _selectRuns(session: Session, chosen: Selection, now: datetime.datetime) -> None:
-  ruled = _rules(session, "server")[StorageArea.taskRuns]
+def _selectRuns(session: Session, chosen: Selection, rules: _Rules, now: datetime.datetime) -> None:
+  ruled = rules.at("server")[StorageArea.taskRuns]
   if ruled[0].policy is RetentionPolicy.keep:
     return
   rows = session.execute(select(TaskRunRow.runID, TaskRunRow.taskName, TaskRunRow.finishedAt, _runBytes.label("size"))
@@ -354,12 +409,13 @@ def _selectRuns(session: Session, chosen: Selection, now: datetime.datetime) -> 
 def selection(session: Session, at: datetime.datetime) -> Selection:
   """What the retention rules let go at `at`."""
   chosen = Selection()
+  rules = _Rules(session)
   now, day = stored(at), today(session, at)
   held = set(session.execute(select(RetentionHoldRow.trialCode)).scalars().all())
-  _selectTrialsAndFiles(session, chosen, now, day, held)
-  _selectEvents(session, chosen, now, day, held)
-  _selectSessionsAndTokens(session, chosen, now)
-  _selectRuns(session, chosen, now)
+  _selectTrialsAndFiles(session, chosen, rules, now, day, held)
+  _selectEvents(session, chosen, rules, now, day, held)
+  _selectSessionsAndTokens(session, chosen, rules, now)
+  _selectRuns(session, chosen, rules, now)
   return chosen
 
 

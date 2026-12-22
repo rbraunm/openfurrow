@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from openfurrow.retention import retentionTaskName
-from openfurrow.store.database import NotFoundError, ScheduledTaskRow, SchedulerHeartbeatRow, TaskRunRow
+from openfurrow.store.database import NotFoundError, ScheduledTaskRow, SchedulerRow, TaskRunRow
 from openfurrow.store.settingValues import effectiveSettings
 from openfurrow.tasks.kinds import kindNamed
 from openfurrow.tasks.retentionPrune import retentionPrune
@@ -90,6 +90,21 @@ def deleteTask(session: Session, name: str) -> None:
     raise TaskError(f"task '{name}' has a run requested or running; delete it once that run has ended")
   session.delete(row)
   session.flush()
+
+
+def tasksKeptFor(session: Session, providerName: str) -> list[str]:
+  """The tasks kept for an identity provider, by name."""
+  return list(session.execute(select(ScheduledTaskRow.name).where(ScheduledTaskRow.ownerProvider == providerName)
+                              .order_by(ScheduledTaskRow.name)).scalars().all())
+
+
+def deleteTasksKeptFor(session: Session, providerName: str) -> None:
+  """Delete the tasks kept for an identity provider that no longer needs them, with their runs."""
+  for row in session.execute(select(ScheduledTaskRow).where(ScheduledTaskRow.ownerProvider == providerName)).scalars().all():
+    session.delete(row)
+  session.flush()
+
+
 def createFeatureTasks(session: Session, at: datetime.datetime) -> None:
   """The tasks a store's own features need, made with the store: retention's daily pruning."""
   createTask(session, retentionTaskName, retentionPrune.name, {}, at, ownerFeature="retention")
@@ -175,8 +190,10 @@ def runs(session: Session, name: str, limit: int) -> list[TaskRun]:
   return [_run(row) for row in rows]
 
 
-def heartbeat(session: Session) -> SchedulerHeartbeat | None:
-  row = session.get(SchedulerHeartbeatRow, 1)
-  if row is None:
-    return None
-  return SchedulerHeartbeat(host=row.host, processID=row.processID, lastSeenAt=aware(row.lastSeenAt))
+def schedulers(session: Session) -> list[SchedulerHeartbeat]:
+  """Every scheduler that checks in, the one seen last first."""
+  rows = session.execute(select(SchedulerRow).order_by(SchedulerRow.lastSeenAt.desc(), SchedulerRow.host,
+                                                       SchedulerRow.processID)).scalars().all()
+  return [SchedulerHeartbeat(host=row.host, processID=row.processID, lastSeenAt=aware(row.lastSeenAt),
+                             lastSucceededAt=aware(row.lastSucceededAt), lastFailedAt=aware(row.lastFailedAt),
+                             lastFailure=row.lastFailure) for row in rows]

@@ -18,7 +18,7 @@ def testAnOperatorSetsUpAccountsRolesAndSignInAndTheAuditSaysSo(newStore, capsys
   assert run(capsys, monkeypatch, ["init", database])[0] == 0
   assert run(capsys, monkeypatch, ["account", "add", database, "Ana", "Ana A."], "correct horse battery\n")[0] == 0
   code, _, error = run(capsys, monkeypatch, ["setting", "set", database, "server", "identity.signInMode", "accounts"])
-  assert code == 1 and "needs an active account that is administrator at the server first" in error
+  assert code == 1 and "needs an active account that holds manageAccess at the server first" in error
   assert run(capsys, monkeypatch, ["role", "assign", database, "administrator", "server", "--user", "ana"])[0] == 0
   assert run(capsys, monkeypatch, ["setting", "set", database, "server", "identity.signInMode", "accounts"])[0] == 0
   assert run(capsys, monkeypatch, ["role", "assignments", database])[1] == "administrator\tserver\tuser ana\n"

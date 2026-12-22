@@ -1405,6 +1405,10 @@
       "text": "بلا تفضيل",
       "status": "machineDraft"
     },
+    "web.account.noTokens": {
+      "text": "ليست لديك رموز واجهة برمجية.",
+      "status": "machineDraft"
+    },
     "web.account.passwordChanged": {
       "text": "تم تغيير كلمة المرور.",
       "status": "machineDraft"
@@ -1431,6 +1435,10 @@
     },
     "web.account.tokenNeedsName": {
       "text": "اذكر الغرض من الرمز.",
+      "status": "machineDraft"
+    },
+    "web.account.tokenRevoked": {
+      "text": "أُلغي الرمز.",
       "status": "machineDraft"
     },
     "web.account.tokenShownOnce": {
@@ -1533,6 +1541,14 @@
       "text": "الحساب المعطّل لا يستطيع تسجيل الدخول، وتنتهي جلساته ورموز الواجهة البرمجية الخاصة به فورًا. يبقى سجلّه في سجل التدقيق.",
       "status": "machineDraft"
     },
+    "web.administration.account.detailsHeading": {
+      "text": "الاسم والبريد الإلكتروني",
+      "status": "machineDraft"
+    },
+    "web.administration.account.detailsIntro": {
+      "text": "مزوّد الهوية الذي يُنشئ هذا الحساب ويحدّثه يكتب اسمه وبريده فوق هذين.",
+      "status": "machineDraft"
+    },
     "web.administration.account.heading": {
       "text": "حساب",
       "status": "machineDraft"
@@ -1563,6 +1579,10 @@
     },
     "web.administration.account.noIdentities": {
       "text": "لا توجد هوية مزوّد مرتبطة.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.noTokens": {
+      "text": "ليس لهذا الحساب رموز واجهة برمجية.",
       "status": "machineDraft"
     },
     "web.administration.account.passwordHeading": {
@@ -1599,6 +1619,22 @@
     },
     "web.administration.account.subjectHelp": {
       "text": "المعرّف الثابت الخاص بالمزوّد: قيمة sub في OpenID Connect، أو NameID الدائم في SAML، أو اسم المستخدم في الدليل.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.tokensHeading": {
+      "text": "رموز الواجهة البرمجية",
+      "status": "machineDraft"
+    },
+    "web.administration.account.tokensIntro": {
+      "text": "الرموز التي يستخدمها هذا الحساب من البرامج النصية، بأسمائها. الرمز نفسه يُعرض مرة واحدة لمن أنشأه، ولا يُعرض بعدها أبدًا.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.unlink": {
+      "text": "إلغاء الربط",
+      "status": "machineDraft"
+    },
+    "web.administration.account.unlinkNamed": {
+      "text": "إلغاء ربط {subject} لدى {provider}",
       "status": "machineDraft"
     },
     "web.administration.accounts.active": {
@@ -1677,6 +1713,14 @@
       "text": "إلى",
       "status": "machineDraft"
     },
+    "web.administration.assignments.holderName": {
+      "text": "اسم المستخدم أو المجموعة أو القاعدة",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.managed": {
+      "text": "حيث تدير الوصول",
+      "status": "machineDraft"
+    },
     "web.administration.assignments.none": {
       "text": "لا يوجد دور ممنوح هنا.",
       "status": "machineDraft"
@@ -1689,12 +1733,24 @@
       "text": "أين يسري (هناك وما دونه)",
       "status": "machineDraft"
     },
+    "web.administration.assignments.show": {
+      "text": "عرض",
+      "status": "machineDraft"
+    },
     "web.administration.assignments.takeBack": {
       "text": "سحب",
       "status": "machineDraft"
     },
     "web.administration.assignments.takeBackNamed": {
       "text": "سحب {role} في: {scope}",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.within": {
+      "text": "الأدوار الممنوحة في {scope} وداخله",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.withinIntro": {
+      "text": "أنت تدير الوصول في الأماكن والتجارب المعروضة هنا، لا في الخادم: ترى الأدوار الممنوحة فيها وداخلها وتمنحها وتستردّها.",
       "status": "machineDraft"
     },
     "web.administration.audit.action": {
@@ -1817,6 +1873,10 @@
       "text": "الحالة",
       "status": "machineDraft"
     },
+    "web.administration.confirm.alsoLost": {
+      "text": "ما يزول معه",
+      "status": "machineDraft"
+    },
     "web.administration.confirm.back": {
       "text": "رجوع",
       "status": "machineDraft"
@@ -1831,6 +1891,18 @@
     },
     "web.administration.confirm.group.warning": {
       "text": "سيؤدي هذا إلى حذف المجموعة. يبقى أعضاؤها، لكنهم يفقدون كل دور منحته لهم المجموعة. لا يمكن التراجع.",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.button": {
+      "text": "إزالة المزوّد",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.heading": {
+      "text": "إزالة هذا المزوّد؟",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.warning": {
+      "text": "لا يمكن التراجع عن هذا. كل ما يرد أدناه يزول مع المزوّد؛ وتبقى الحسابات.",
       "status": "machineDraft"
     },
     "web.administration.confirm.rolesLost": {
@@ -1957,6 +2029,10 @@
       "text": "تمت الإزالة.",
       "status": "machineDraft"
     },
+    "web.administration.done.revoked": {
+      "text": "أُلغي.",
+      "status": "machineDraft"
+    },
     "web.administration.done.saved": {
       "text": "تم الحفظ.",
       "status": "machineDraft"
@@ -1967,6 +2043,10 @@
     },
     "web.administration.done.takenBack": {
       "text": "تم سحب الدور.",
+      "status": "machineDraft"
+    },
+    "web.administration.done.unlinked": {
+      "text": "أُلغي الربط.",
       "status": "machineDraft"
     },
     "web.administration.enabled": {
@@ -2173,8 +2253,52 @@
       "text": "ينشئ المزوّد الحسابات والمجموعات هنا ويحدّثها ويعطّلها؛ لا أحد يسجّل الدخول عبره.",
       "status": "machineDraft"
     },
+    "web.administration.provider.changeIntro": {
+      "text": "يُتحقَّق من كل إعداد كما عند إضافة المزوّد؛ ويبقى اسمه ونوعه. ما دامت هويات مرتبطة به، لا يتغيّر الإعداد الذي يحدّد لمن هذه الهويات، ولا سياسة المجموعات ما دامت مجموعات قائمة عليها.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.changeSettings": {
+      "text": "تغيير الإعدادات",
+      "status": "machineDraft"
+    },
     "web.administration.provider.enabledHeading": {
       "text": "مفعّل أم معطّل",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.discoveredInstitutions": {
+      "text": "المؤسسات في قائمة الاكتشاف الخاصة به: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.linkedIdentities": {
+      "text": "الهويات المرتبطة بحسابات: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.mirroredGroup": {
+      "text": "المجموعة المنعكسة {name}، مع أعضائها ({count}) والأدوار الممنوحة لها",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.nothing": {
+      "text": "لا يحتفظ بشيء هنا سوى إعداداته.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.pendingSignIns": {
+      "text": "عمليات تسجيل الدخول المنتظِرة ردّه: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.provisionedGroups": {
+      "text": "سجلات المجموعات المُنشأة: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.provisionedUsers": {
+      "text": "سجلات المستخدمين المُنشَئين، وتبقى حساباتهم: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.sessions": {
+      "text": "الجلسات التي بدأت من خلاله، وتنتهي: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.task": {
+      "text": "المهمة {name} مع تشغيلاتها",
       "status": "machineDraft"
     },
     "web.administration.provider.heading": {
@@ -2419,6 +2543,22 @@
     },
     "web.administration.provider.registerIntro": {
       "text": "ما يُعطى لمدير المزوّد نفسه. يجب أن تؤدي العناوين إلى هذا الخادم.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.remove": {
+      "text": "إزالة هذا المزوّد",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.removeHeading": {
+      "text": "إزالة المزوّد",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.removeIntro": {
+      "text": "إزالة المزوّد تأخذ معها روابطه ومجموعاته المنعكسة وسجلاته المُنشأة وجلساته ومهامه. الصفحة التالية تبيّن ما سيزول.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.saveSettings": {
+      "text": "حفظ الإعدادات",
       "status": "machineDraft"
     },
     "web.administration.provider.settingsHeading": {
@@ -2807,6 +2947,34 @@
     },
     "web.administration.tasks.parameters": {
       "text": "المعاملات",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.created": {
+      "text": "أُنشئ",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.expired": {
+      "text": "منتهي الصلاحية",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.expires": {
+      "text": "تنتهي صلاحيته",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.name": {
+      "text": "الاسم",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.never": {
+      "text": "أبدًا",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.revoke": {
+      "text": "إلغاء",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.revokeNamed": {
+      "text": "إلغاء الرمز {name}",
       "status": "machineDraft"
     },
     "web.administration.unknown.account": {
@@ -4185,12 +4353,48 @@
       "text": "لا توجد مهام بعد. تُنشأ المهمة مع الميزة التي تحتاجها، مثل مزوّد اتحاد يُقرأ من مجمّع اكتشاف.",
       "status": "machineDraft"
     },
+    "web.tasks.scheduler.column.failure": {
+      "text": "آخر خطأ في قاعدة البيانات",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.host": {
+      "text": "المضيف",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.process": {
+      "text": "العملية",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.seen": {
+      "text": "آخر تسجيل حضور",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.succeeded": {
+      "text": "آخر استطلاع مكتمل",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.failing": {
+      "text": "المُجدوِل على {host} ينتظر زوال خطأ في قاعدة البيانات ويعيد استطلاعه: {reason}",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.heading": {
+      "text": "المُجدوِلات",
+      "status": "machineDraft"
+    },
     "web.tasks.scheduler.late": {
       "text": "سجّل المُجدوِل حضوره آخر مرة قبل {seconds} ثانية. ربما توقف؛ ولا يُنفَّذ شيء مجدول ما دام متوقفًا.",
       "status": "machineDraft"
     },
     "web.tasks.scheduler.never": {
       "text": "لم يُسجّل أي مُجدوِل حضوره، فلا يُنفَّذ شيء مجدول. شغّل واحدًا بجانب خادم الويب بالأمر: openfurrow scheduler",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.noFailure": {
+      "text": "لا يوجد",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.notYet": {
+      "text": "ليس بعد",
       "status": "machineDraft"
     },
     "web.tasks.scheduler.seen": {

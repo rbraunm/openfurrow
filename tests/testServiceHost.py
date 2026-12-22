@@ -253,7 +253,7 @@ def testAStoppedSchedulerLetsItsRunFinish(location):
   assert exitCodes == [0]
   assert statuses == [startPending, running, ServiceStatus(stateStopPending, checkPoint=1, waitHint=45000), stoppedClean]
   assert [(run.state, run.summary) for run in operator.taskRuns("nap")] == [(RunState.succeeded, "slept 1.0 seconds")]
-  assert operator.schedulerHeartbeat().host == socket.gethostname()
+  assert [one.host for one in operator.schedulers()] == [socket.gethostname()]
 
 
 def testASchedulerShutDownWithTheMachineStopsItsRunAndRecordsItStopped(location):
@@ -343,9 +343,9 @@ def testTheSchedulerProcessTakesItsStoreFromTheEnvironmentFileAndStopsOnASignal(
 
   def checkedIn():
     assert process.poll() is None, f"the process ended with exit code {process.returncode} before it checked in"
-    return operator.schedulerHeartbeat()
+    return operator.schedulers()
 
-  heartbeat = until(checkedIn, what="the scheduler's check-in")
+  [heartbeat] = until(checkedIn, what="the scheduler's check-in")
   assert heartbeat.lastSeenAt > before
   interrupt(process)
   assert process.wait(60) == 0

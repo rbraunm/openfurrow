@@ -2273,6 +2273,42 @@
       "text": "The scheduler checked in {seconds} seconds ago.",
       "status": "humanApproved"
     },
+    "web.tasks.scheduler.heading": {
+      "text": "Schedulers",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.column.host": {
+      "text": "Host",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.column.process": {
+      "text": "Process",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.column.seen": {
+      "text": "Last checked in",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.column.succeeded": {
+      "text": "Last complete poll",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.column.failure": {
+      "text": "Last database error",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.notYet": {
+      "text": "not yet",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.noFailure": {
+      "text": "none",
+      "status": "humanApproved"
+    },
+    "web.tasks.scheduler.failing": {
+      "text": "The scheduler on {host} is waiting out a database error and trying its poll again: {reason}",
+      "status": "humanApproved"
+    },
     "web.tasks.column.name": {
       "text": "Task",
       "status": "humanApproved"
@@ -2771,6 +2807,174 @@
     },
     "web.administration.assignments.takeBackNamed": {
       "text": "Take back {role} at: {scope}",
+      "status": "humanApproved"
+    },
+    "web.administration.done.unlinked": {
+      "text": "Unlinked.",
+      "status": "humanApproved"
+    },
+    "web.administration.done.revoked": {
+      "text": "Revoked.",
+      "status": "humanApproved"
+    },
+    "web.administration.account.detailsHeading": {
+      "text": "Name and e-mail",
+      "status": "humanApproved"
+    },
+    "web.administration.account.detailsIntro": {
+      "text": "An identity provider that provisions this account writes its own name and e-mail over these.",
+      "status": "humanApproved"
+    },
+    "web.administration.account.unlink": {
+      "text": "Unlink",
+      "status": "humanApproved"
+    },
+    "web.administration.account.unlinkNamed": {
+      "text": "Unlink {subject} at {provider}",
+      "status": "humanApproved"
+    },
+    "web.administration.account.tokensHeading": {
+      "text": "API tokens",
+      "status": "humanApproved"
+    },
+    "web.administration.account.tokensIntro": {
+      "text": "The tokens this account uses from scripts, by name. A token itself is shown once, to the person who makes it, and never again.",
+      "status": "humanApproved"
+    },
+    "web.administration.account.noTokens": {
+      "text": "This account has no API tokens.",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.name": {
+      "text": "Name",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.created": {
+      "text": "Made",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.expires": {
+      "text": "Expires",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.never": {
+      "text": "never",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.expired": {
+      "text": "expired",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.revoke": {
+      "text": "Revoke",
+      "status": "humanApproved"
+    },
+    "web.administration.tokens.revokeNamed": {
+      "text": "Revoke the token {name}",
+      "status": "humanApproved"
+    },
+    "web.account.noTokens": {
+      "text": "You have no API tokens.",
+      "status": "humanApproved"
+    },
+    "web.account.tokenRevoked": {
+      "text": "The token is revoked.",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.changeSettings": {
+      "text": "Change the settings",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.changeIntro": {
+      "text": "Every setting is checked as when the provider was added; its name and kind stay. While identities are linked to it, the setting that says whose identities they are does not change, nor does the group policy while groups stand on it.",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.saveSettings": {
+      "text": "Save the settings",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.removeHeading": {
+      "text": "Remove the provider",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.removeIntro": {
+      "text": "Removing a provider takes its links, its mirrored groups, its provisioned records, its sessions and its tasks with it. The next page says what would go.",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.remove": {
+      "text": "Remove this provider",
+      "status": "humanApproved"
+    },
+    "web.administration.confirm.provider.heading": {
+      "text": "Remove this provider?",
+      "status": "humanApproved"
+    },
+    "web.administration.confirm.provider.warning": {
+      "text": "This cannot be undone. Everything listed below goes with the provider; the accounts stay.",
+      "status": "humanApproved"
+    },
+    "web.administration.confirm.provider.button": {
+      "text": "Remove the provider",
+      "status": "humanApproved"
+    },
+    "web.administration.confirm.alsoLost": {
+      "text": "What goes with it",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.linkedIdentities": {
+      "text": "Identities linked to accounts: {count}",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.sessions": {
+      "text": "Sessions started through it, which end: {count}",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.pendingSignIns": {
+      "text": "Sign-ins waiting for its answer: {count}",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.provisionedUsers": {
+      "text": "Records of provisioned users, whose accounts stay: {count}",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.provisionedGroups": {
+      "text": "Records of provisioned groups: {count}",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.discoveredInstitutions": {
+      "text": "Institutions in its discovery list: {count}",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.mirroredGroup": {
+      "text": "The mirrored group {name}, with its members ({count}) and the roles given to it",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.task": {
+      "text": "The task {name}, with its runs",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.goes.nothing": {
+      "text": "It keeps nothing here beside its settings.",
+      "status": "humanApproved"
+    },
+    "web.administration.assignments.holderName": {
+      "text": "User name, group name or rule name",
+      "status": "humanApproved"
+    },
+    "web.administration.assignments.withinIntro": {
+      "text": "You manage access at the places and trials offered here, not at the server: you see, give and take back the roles given there and inside them.",
+      "status": "humanApproved"
+    },
+    "web.administration.assignments.managed": {
+      "text": "Where you manage access",
+      "status": "humanApproved"
+    },
+    "web.administration.assignments.show": {
+      "text": "Show",
+      "status": "humanApproved"
+    },
+    "web.administration.assignments.within": {
+      "text": "Roles given at {scope} and inside it",
       "status": "humanApproved"
     },
     "web.administration.assignments.giveHeading": {

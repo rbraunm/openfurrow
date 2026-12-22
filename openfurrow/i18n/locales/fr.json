@@ -1405,6 +1405,10 @@
       "text": "Aucune préférence",
       "status": "machineDraft"
     },
+    "web.account.noTokens": {
+      "text": "Vous n'avez aucun jeton d'API.",
+      "status": "machineDraft"
+    },
     "web.account.passwordChanged": {
       "text": "Votre mot de passe est changé.",
       "status": "machineDraft"
@@ -1431,6 +1435,10 @@
     },
     "web.account.tokenNeedsName": {
       "text": "Indiquez à quoi sert le jeton.",
+      "status": "machineDraft"
+    },
+    "web.account.tokenRevoked": {
+      "text": "Le jeton est révoqué.",
       "status": "machineDraft"
     },
     "web.account.tokenShownOnce": {
@@ -1533,6 +1541,14 @@
       "text": "Un compte désactivé ne peut pas se connecter, et ses sessions et jetons d'API prennent fin aussitôt. Son historique dans le journal d'audit est conservé.",
       "status": "machineDraft"
     },
+    "web.administration.account.detailsHeading": {
+      "text": "Nom et adresse électronique",
+      "status": "machineDraft"
+    },
+    "web.administration.account.detailsIntro": {
+      "text": "Un fournisseur d'identité qui provisionne ce compte remplace ce nom et cette adresse par les siens.",
+      "status": "machineDraft"
+    },
     "web.administration.account.heading": {
       "text": "Compte",
       "status": "machineDraft"
@@ -1563,6 +1579,10 @@
     },
     "web.administration.account.noIdentities": {
       "text": "Aucune identité de fournisseur n'est liée.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.noTokens": {
+      "text": "Ce compte n'a aucun jeton d'API.",
       "status": "machineDraft"
     },
     "web.administration.account.passwordHeading": {
@@ -1599,6 +1619,22 @@
     },
     "web.administration.account.subjectHelp": {
       "text": "L'identifiant stable propre au fournisseur : le sub d'OpenID Connect, le NameID persistant de SAML ou le nom d'utilisateur de l'annuaire.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.tokensHeading": {
+      "text": "Jetons d'API",
+      "status": "machineDraft"
+    },
+    "web.administration.account.tokensIntro": {
+      "text": "Les jetons que ce compte utilise depuis des scripts, par nom. Le jeton lui-même est montré une fois, à la personne qui le crée, et plus jamais.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.unlink": {
+      "text": "Retirer le lien",
+      "status": "machineDraft"
+    },
+    "web.administration.account.unlinkNamed": {
+      "text": "Retirer le lien avec {subject} chez {provider}",
       "status": "machineDraft"
     },
     "web.administration.accounts.active": {
@@ -1677,6 +1713,14 @@
       "text": "À",
       "status": "machineDraft"
     },
+    "web.administration.assignments.holderName": {
+      "text": "Nom d'utilisateur, de groupe ou de règle",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.managed": {
+      "text": "Où vous gérez l'accès",
+      "status": "machineDraft"
+    },
     "web.administration.assignments.none": {
       "text": "Aucun rôle n'est donné ici.",
       "status": "machineDraft"
@@ -1689,12 +1733,24 @@
       "text": "Où il vaut (là et en dessous)",
       "status": "machineDraft"
     },
+    "web.administration.assignments.show": {
+      "text": "Afficher",
+      "status": "machineDraft"
+    },
     "web.administration.assignments.takeBack": {
       "text": "Reprendre",
       "status": "machineDraft"
     },
     "web.administration.assignments.takeBackNamed": {
       "text": "Reprendre {role} sur : {scope}",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.within": {
+      "text": "Rôles donnés à {scope} et à l'intérieur",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.withinIntro": {
+      "text": "Vous gérez l'accès aux lieux et aux essais proposés ici, et non au serveur : vous voyez, donnez et reprenez les rôles donnés à ces endroits et à l'intérieur.",
       "status": "machineDraft"
     },
     "web.administration.audit.action": {
@@ -1817,6 +1873,10 @@
       "text": "État",
       "status": "machineDraft"
     },
+    "web.administration.confirm.alsoLost": {
+      "text": "Ce qui part avec",
+      "status": "machineDraft"
+    },
     "web.administration.confirm.back": {
       "text": "Retour",
       "status": "machineDraft"
@@ -1831,6 +1891,18 @@
     },
     "web.administration.confirm.group.warning": {
       "text": "Ceci supprime le groupe. Ses membres restent, mais ils perdent tous les rôles que le groupe leur donnait. Irréversible.",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.button": {
+      "text": "Retirer le fournisseur",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.heading": {
+      "text": "Retirer ce fournisseur ?",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.warning": {
+      "text": "Cette action est irréversible. Tout ce qui est listé ci-dessous part avec le fournisseur ; les comptes restent.",
       "status": "machineDraft"
     },
     "web.administration.confirm.rolesLost": {
@@ -1957,6 +2029,10 @@
       "text": "Retiré.",
       "status": "machineDraft"
     },
+    "web.administration.done.revoked": {
+      "text": "Révoqué.",
+      "status": "machineDraft"
+    },
     "web.administration.done.saved": {
       "text": "Enregistré.",
       "status": "machineDraft"
@@ -1967,6 +2043,10 @@
     },
     "web.administration.done.takenBack": {
       "text": "Le rôle est repris.",
+      "status": "machineDraft"
+    },
+    "web.administration.done.unlinked": {
+      "text": "Lien retiré.",
       "status": "machineDraft"
     },
     "web.administration.enabled": {
@@ -2173,8 +2253,52 @@
       "text": "Le fournisseur crée, met à jour et désactive ici des comptes et des groupes ; personne ne se connecte par lui.",
       "status": "machineDraft"
     },
+    "web.administration.provider.changeIntro": {
+      "text": "Chaque paramètre est vérifié comme à l'ajout du fournisseur ; son nom et son type restent. Tant que des identités y sont liées, le paramètre qui dit à qui elles appartiennent ne change pas, ni la politique de groupes tant que des groupes en dépendent.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.changeSettings": {
+      "text": "Modifier les paramètres",
+      "status": "machineDraft"
+    },
     "web.administration.provider.enabledHeading": {
       "text": "Activé ou désactivé",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.discoveredInstitutions": {
+      "text": "Établissements de sa liste de découverte : {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.linkedIdentities": {
+      "text": "Identités liées à des comptes : {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.mirroredGroup": {
+      "text": "Le groupe reflété {name}, avec ses membres ({count}) et les rôles qui lui sont donnés",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.nothing": {
+      "text": "Il ne conserve rien ici en dehors de ses paramètres.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.pendingSignIns": {
+      "text": "Connexions en attente de sa réponse : {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.provisionedGroups": {
+      "text": "Enregistrements de groupes provisionnés : {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.provisionedUsers": {
+      "text": "Enregistrements d'utilisateurs provisionnés, dont les comptes restent : {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.sessions": {
+      "text": "Sessions ouvertes par son intermédiaire, qui prennent fin : {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.task": {
+      "text": "La tâche {name}, avec ses exécutions",
       "status": "machineDraft"
     },
     "web.administration.provider.heading": {
@@ -2419,6 +2543,22 @@
     },
     "web.administration.provider.registerIntro": {
       "text": "Ce qui est remis à l'administrateur du fournisseur. Les adresses doivent mener à ce serveur.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.remove": {
+      "text": "Retirer ce fournisseur",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.removeHeading": {
+      "text": "Retirer le fournisseur",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.removeIntro": {
+      "text": "Retirer un fournisseur emporte ses liens, ses groupes reflétés, ses enregistrements provisionnés, ses sessions et ses tâches. La page suivante dit ce qui partirait.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.saveSettings": {
+      "text": "Enregistrer les paramètres",
       "status": "machineDraft"
     },
     "web.administration.provider.settingsHeading": {
@@ -2807,6 +2947,34 @@
     },
     "web.administration.tasks.parameters": {
       "text": "Paramètres",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.created": {
+      "text": "Créé",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.expired": {
+      "text": "expiré",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.expires": {
+      "text": "Expire",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.name": {
+      "text": "Nom",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.never": {
+      "text": "jamais",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.revoke": {
+      "text": "Révoquer",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.revokeNamed": {
+      "text": "Révoquer le jeton {name}",
       "status": "machineDraft"
     },
     "web.administration.unknown.account": {
@@ -4185,12 +4353,48 @@
       "text": "Pas encore de tâches. Une tâche est créée avec la fonction qui en a besoin, comme un fournisseur de fédération lu depuis un agrégat de découverte.",
       "status": "machineDraft"
     },
+    "web.tasks.scheduler.column.failure": {
+      "text": "Dernière erreur de la base de données",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.host": {
+      "text": "Hôte",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.process": {
+      "text": "Processus",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.seen": {
+      "text": "Dernier signalement",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.succeeded": {
+      "text": "Dernière interrogation complète",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.failing": {
+      "text": "Le planificateur de {host} attend la fin d'une erreur de la base de données et relance son interrogation : {reason}",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.heading": {
+      "text": "Planificateurs",
+      "status": "machineDraft"
+    },
     "web.tasks.scheduler.late": {
       "text": "Le planificateur s'est signalé pour la dernière fois il y a {seconds} secondes. Il est peut-être arrêté ; rien de planifié ne s'exécute tant qu'il l'est.",
       "status": "machineDraft"
     },
     "web.tasks.scheduler.never": {
       "text": "Aucun planificateur ne s'est signalé : rien de planifié ne s'exécute. Lancez-en un à côté du serveur web avec : openfurrow scheduler",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.noFailure": {
+      "text": "aucune",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.notYet": {
+      "text": "pas encore",
       "status": "machineDraft"
     },
     "web.tasks.scheduler.seen": {

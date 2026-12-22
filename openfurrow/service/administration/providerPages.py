@@ -5,9 +5,9 @@ from __future__ import annotations
 
 from flask import Blueprint, Response, request, url_for
 
-from openfurrow.identity.model import Permission
+from openfurrow.identity.model import Permission, RoleAssignment
 from openfurrow.identity.providers import Provider, ProviderKind, settingsModels
-from openfurrow.service.administration.modelForm import formItems, postedForm, startingText, valuesFrom
+from openfurrow.service.administration.modelForm import filledForm, formItems, postedForm, startingText, valuesFrom
 from openfurrow.service.administration.pages import Pages, refusals
 from openfurrow.workspace import IdentityError, Workspace
 
@@ -95,3 +95,59 @@ def registerProviderPages(blueprint: Blueprint, workspace: Workspace, pages: Pag
     if newToken is not None:
       response.headers["Cache-Control"] = "no-store"
     return response
+
+  @blueprint.route("/administration/providers/<name>/settings", methods=["GET", "POST"])
+  def administrationProviderSettings(name: str) -> Response:
+    """Change a provider's settings: the form of its kind, holding what it has."""
+    translator = pages.translator()
+    provider = providerNamed(name, translator)
+    model = settingsModels[provider.kind]
+    items, typed = filledForm(model, provider.settings.model_dump(mode="json"), translator.decimalSeparator,
+                              longTextSettings)
+    problems: list[str] = []
+    if request.method == "POST":
+      items, typed = postedForm(model, request.form, longTextSettings)
+      if "more" not in request.form:
+        values, unreadable = valuesFrom(items, typed, translator.decimalSeparator)
+        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name) for problem in unreadable]
+        if not problems:
+          try:
+            workspace.setProviderSettings(name, values)
+            return pages.back("web.administrationProvider", translator, name=name, done="saved")
+          except refusals as error:
+            problems = pages.reasons(error)
+    context = {"provider": provider, "items": items, "typed": typed,
+               "helpOf": lambda setting: translator.text(f"web.administration.provider.help.{setting}")}
+    return pages.render("administrationProviderSettings.html", translator, problems, **context)
+
+  def whatGoes(holdings, translator) -> list[str]:
+    """A line for each kind of thing a provider keeps here, in the reader's words."""
+    counted = [(fact, getattr(holdings, fact)) for fact in ("linkedIdentities", "sessions", "pendingSignIns",
+                                                           "provisionedUsers", "provisionedGroups",
+                                                           "discoveredInstitutions")]
+    lines = [translator.text(f"web.administration.provider.goes.{fact}", count=translator.integer(count))
+             for fact, count in counted if count]
+    lines += [translator.text("web.administration.provider.goes.mirroredGroup", name=group.name,
+                              count=translator.integer(group.members)) for group in holdings.mirroredGroups]
+    lines += [translator.text("web.administration.provider.goes.task", name=task) for task in holdings.tasks]
+    return lines or [translator.text("web.administration.provider.goes.nothing")]
+
+  @blueprint.route("/administration/providers/<name>/remove", methods=["GET", "POST"])
+  def administrationProviderRemove(name: str) -> Response:
+    """Removing a provider takes what it keeps here with it, so it is asked twice."""
+    translator = pages.translator()
+    provider = providerNamed(name, translator)
+    problems: list[str] = []
+    if request.method == "POST":
+      try:
+        workspace.removeProvider(name)
+        return pages.back("web.administrationProviders", translator, done="removed")
+      except refusals as error:
+        problems = pages.reasons(error)
+    holdings = workspace.providerHoldings(name)
+    given = [RoleAssignment(roleCode=role["roleCode"], scope=role["scope"], groupName=group.name)
+             for group in holdings.mirroredGroups for role in group.roles]
+    return pages.confirm(translator, problems, "provider", "providers", provider.name,
+                         pages.addressOf("web.administrationProviderRemove", translator, name=name),
+                         pages.addressOf("web.administrationProvider", translator, name=name),
+                         pages.assignmentRows(given, translator), lost=whatGoes(holdings, translator), showHolder=True)

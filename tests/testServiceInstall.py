@@ -168,7 +168,7 @@ def testBothServicesInstallRunComeBackAfterAFailureAndLeaveNothing(throwaway, ca
   assert states(suffix) == both(ServiceState.running)
   assert until(lambda: health(port), 30, "the web service's answer") == (200, "ok")
   operator = Workspace.open(str(throwaway.store))
-  first = until(operator.schedulerHeartbeat, 60, "the scheduler's check-in")
+  first = until(operator.schedulers, 60, "the scheduler's check-in")[0]
   assert first.host == socket.gethostname() and processIsAlive(first.processID)
 
   capsys.readouterr()
@@ -178,7 +178,7 @@ def testBothServicesInstallRunComeBackAfterAFailureAndLeaveNothing(throwaway, ca
   assert re.fullmatch(rf"Scheduler: last checked in \S+ from {re.escape(first.host)} \(process {first.processID}\)", report[2])
 
   kill(first.processID)
-  again = until(lambda: [beat for beat in [operator.schedulerHeartbeat()] if beat.processID != first.processID], 120,
+  again = until(lambda: [beat for beat in operator.schedulers() if beat.processID != first.processID], 120,
                 "the scheduler's check-in after it was killed")[0]
   assert processIsAlive(again.processID)
   until(lambda: states(suffix)[Role.scheduler] is ServiceState.running, 60, "the restarted scheduler's running state")

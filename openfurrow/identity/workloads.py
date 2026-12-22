@@ -110,6 +110,12 @@ class WorkloadRule(BaseModel):
     return self
 
 
+def couldAcceptOneToken(one: WorkloadRule, other: WorkloadRule) -> bool:
+  """Whether some token could pass both rules."""
+  return one.issuer == other.issuer and not any(
+    name in other.claims and other.claims[name] != value for name, value in one.claims.items())
+
+
 def claimsGiven(pairs: list[str]) -> dict[str, str]:
   """The claims a rule requires, from the way a person writes them: each once, as CLAIM=VALUE."""
   claims: dict[str, str] = {}

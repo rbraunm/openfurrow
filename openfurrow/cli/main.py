@@ -7,7 +7,9 @@ import argparse
 import datetime
 import io
 import json
+import logging
 import sys
+import time
 from pathlib import Path
 
 from openfurrow.config import defaultConfig, loadConfig
@@ -16,12 +18,14 @@ from openfurrow.schema.hierarchy import HierarchyLevel
 from openfurrow.settings import SettingError
 from openfurrow.store.hierarchy import ScopeError
 from openfurrow.identity import Actor, IdentityError, Permission, RoleAssignment, RoleDefinition
+from openfurrow.identity.model import foldedUserName
 from openfurrow.identity.providers import Provider, ProviderKind
 from openfurrow.identity.workloads import claimsGiven, namedIssuers
 from openfurrow.osService.deployment import DeploymentError, Role, ServiceState, serviceName
 from openfurrow.retention import RetentionError, summaryOf
 from openfurrow.workspace import (
   AnalysisError,
+  EventFilter,
   ExchangeError,
   MessageError,
   NotPermitted,
@@ -247,7 +251,7 @@ def _buildParser() -> argparse.ArgumentParser:
   deleteParser.add_argument("trialCode")
   deleteParser.set_defaults(handler=_commandDelete)
 
-  accountParser = sub.add_parser("account", help="add, list, activate or deactivate accounts")
+  accountParser = sub.add_parser("account", help="add, list, show, change, activate or deactivate accounts")
   accountSub = accountParser.add_subparsers(dest="accountCommand", required=True)
   accountAdd = accountSub.add_parser("add", help="add an account; its password is read from standard input")
   accountAdd.add_argument("database")
@@ -269,8 +273,37 @@ def _buildParser() -> argparse.ArgumentParser:
     toggle.add_argument("database")
     toggle.add_argument("userName")
     toggle.set_defaults(handler=_commandAccountActive, active=active)
+  accountShow = accountSub.add_parser("show", help="one account in full: its identities, groups, roles and API tokens")
+  accountShow.add_argument("database")
+  accountShow.add_argument("userName")
+  accountShow.set_defaults(handler=_commandAccountShow)
+  accountSet = accountSub.add_parser("set", help="change an account's display name, its e-mail, or both")
+  accountSet.add_argument("database")
+  accountSet.add_argument("userName")
+  accountSet.add_argument("--display-name", dest="displayName")
+  accountEmail = accountSet.add_mutually_exclusive_group()
+  accountEmail.add_argument("--email")
+  accountEmail.add_argument("--no-email", dest="noEmail", action="store_true", help="the account has no e-mail")
+  accountSet.set_defaults(handler=_commandAccountSet)
+  accountLanguage = accountSub.add_parser("language", help="set the language of an account's pages, or clear it")
+  accountLanguage.add_argument("database")
+  accountLanguage.add_argument("userName")
+  accountLanguage.add_argument("locale", nargs="?", help="a locale such as fr; left out, the account has no preference")
+  accountLanguage.set_defaults(handler=_commandAccountLanguage)
 
-  groupParser = sub.add_parser("group", help="add groups and their members")
+  tokenParser = sub.add_parser("token", help="an account's API tokens: list them, revoke one")
+  tokenSub = tokenParser.add_subparsers(dest="tokenCommand", required=True)
+  tokenList = tokenSub.add_parser("list", help="an account's API tokens by name, made and expiring when; never a token")
+  tokenList.add_argument("database")
+  tokenList.add_argument("userName")
+  tokenList.set_defaults(handler=_commandTokenList)
+  tokenRevoke = tokenSub.add_parser("revoke", help="end one of an account's API tokens, by its name")
+  tokenRevoke.add_argument("database")
+  tokenRevoke.add_argument("userName")
+  tokenRevoke.add_argument("name")
+  tokenRevoke.set_defaults(handler=_commandTokenRevoke)
+
+  groupParser = sub.add_parser("group", help="add and delete groups, and change their members")
   groupSub = groupParser.add_subparsers(dest="groupCommand", required=True)
   groupAdd = groupSub.add_parser("add", help="add a group")
   groupAdd.add_argument("database")
@@ -285,6 +318,10 @@ def _buildParser() -> argparse.ArgumentParser:
   groupList = groupSub.add_parser("list", help="list the groups and their members")
   groupList.add_argument("database")
   groupList.set_defaults(handler=_commandGroupList)
+  groupDelete = groupSub.add_parser("delete", help="delete a group, its memberships and the roles given to it")
+  groupDelete.add_argument("database")
+  groupDelete.add_argument("name")
+  groupDelete.set_defaults(handler=_commandGroupDelete)
 
   providerParser = sub.add_parser("provider", help="identity providers: sign-in and provisioning")
   providerSub = providerParser.add_subparsers(dest="providerCommand", required=True)
@@ -312,6 +349,34 @@ def _buildParser() -> argparse.ArgumentParser:
   providerLink.add_argument("subject")
   providerLink.add_argument("userName")
   providerLink.set_defaults(handler=_commandProviderLink)
+  providerUnlink = providerSub.add_parser("unlink", help="take away the link from a provider's identity to its account")
+  providerUnlink.add_argument("database")
+  providerUnlink.add_argument("name")
+  providerUnlink.add_argument("subject")
+  providerUnlink.set_defaults(handler=_commandProviderUnlink)
+  providerShow = providerSub.add_parser("show", help="one provider, and what it keeps here")
+  providerShow.add_argument("database")
+  providerShow.add_argument("name")
+  providerShow.set_defaults(handler=_commandProviderShow)
+  providerSettings = providerSub.add_parser("settings", help="a provider's settings as JSON, as 'set' takes them")
+  providerSettings.add_argument("database")
+  providerSettings.add_argument("name")
+  providerSettings.set_defaults(handler=_commandProviderSettings)
+  providerSet = providerSub.add_parser("set", help="replace a provider's settings from a JSON file, checked as at 'add'")
+  providerSet.add_argument("database")
+  providerSet.add_argument("name")
+  providerSet.add_argument("settingsFile")
+  providerSet.set_defaults(handler=_commandProviderSet)
+  providerRemove = providerSub.add_parser(
+    "remove", help="remove a provider with its links, mirrored groups, provisioned records, sessions and tasks")
+  providerRemove.add_argument("database")
+  providerRemove.add_argument("name")
+  providerRemove.set_defaults(handler=_commandProviderRemove)
+  providerMetadata = providerSub.add_parser(
+    "metadata", help="what a SAML identity provider or a federation registers for this service")
+  providerMetadata.add_argument("database")
+  providerMetadata.add_argument("name")
+  providerMetadata.set_defaults(handler=_commandProviderMetadata)
 
   workloadParser = sub.add_parser(
     "workload", help="trusted workloads: CI and cloud jobs that prove what they are with their platform's token "
@@ -369,12 +434,23 @@ def _buildParser() -> argparse.ArgumentParser:
     assign.set_defaults(handler=_commandRoleAssign, given=given)
   roleAssignments = roleSub.add_parser("assignments", help="every role given, to whom and where")
   roleAssignments.add_argument("database")
+  roleAssignments.add_argument("--scope", default="server",
+                               help="only the roles given at 'place:<path>' or 'trial:<code>' and inside it")
   roleAssignments.set_defaults(handler=_commandRoleAssignments)
+  roleDelete = roleSub.add_parser("delete", help="delete a custom role nobody holds")
+  roleDelete.add_argument("database")
+  roleDelete.add_argument("roleCode")
+  roleDelete.set_defaults(handler=_commandRoleDelete)
 
   auditParser = sub.add_parser("audit", help="the latest changes, who made them and from where")
   auditParser.add_argument("database")
   auditParser.add_argument("--scope", default="server", help="'server' (everything), 'place:<path>' or 'trial:<code>'")
   auditParser.add_argument("--limit", type=int, default=50)
+  auditParser.add_argument("--actor", help="only what this account, task or workload rule did; or 'operator', 'everyone'")
+  auditParser.add_argument("--action", help="only this action, or the actions that begin so, such as 'role.'")
+  auditParser.add_argument("--since", help="only from this day on, YYYY-MM-DD (UTC)")
+  auditParser.add_argument("--until", help="only up to and with this day, YYYY-MM-DD (UTC)")
+  auditParser.add_argument("--before", type=int, metavar="EVENT", help="only the events older than this event number")
   auditParser.set_defaults(handler=_commandAudit)
 
   schedulerParser = sub.add_parser("scheduler", help="run the scheduler beside the web server")
@@ -383,7 +459,8 @@ def _buildParser() -> argparse.ArgumentParser:
                                help="how often it looks for due tasks and requested runs (default 2)")
   schedulerParser.set_defaults(handler=_commandScheduler)
 
-  taskParser = sub.add_parser("task", help="scheduled tasks: list, show, change, enable, disable, run, runs")
+  taskParser = sub.add_parser("task", help="scheduled tasks: kinds, add, list, show, change, enable, disable, run, "
+                                           "runs, delete")
   taskSub = taskParser.add_subparsers(dest="taskCommand", required=True)
   taskList = taskSub.add_parser("list", help="every task, its schedule, next run and last outcome")
   taskList.add_argument("database")
@@ -413,6 +490,21 @@ def _buildParser() -> argparse.ArgumentParser:
   taskRuns.add_argument("--limit", type=int, default=20)
   taskRuns.add_argument("--output", action="store_true", help="print each run's output too")
   taskRuns.set_defaults(handler=_commandTaskRuns)
+  taskKinds = taskSub.add_parser("kinds", help="the kinds a task can be of, with the parameters each takes")
+  taskKinds.add_argument("database")
+  taskKinds.set_defaults(handler=_commandTaskKinds)
+  taskAdd = taskSub.add_parser("add", help="add a task of a kind, with the kind's schedule and time limit")
+  taskAdd.add_argument("database")
+  taskAdd.add_argument("name")
+  taskAdd.add_argument("kind")
+  taskAdd.add_argument("parameters", nargs="*", metavar="PARAMETER=VALUE",
+                       help="a parameter of the kind; the value is read as JSON when it parses, otherwise as text")
+  taskAdd.set_defaults(handler=_commandTaskAdd)
+  taskDelete = taskSub.add_parser("delete", help="delete a task and its runs, unless a feature keeps it or a run is "
+                                                 "under way")
+  taskDelete.add_argument("database")
+  taskDelete.add_argument("name")
+  taskDelete.set_defaults(handler=_commandTaskDelete)
 
   serveParser = sub.add_parser("serve", help="run the HTTP service over a trial database")
   serveParser.add_argument("database")
@@ -661,7 +753,7 @@ def _commandRoleAssign(args) -> int:
 
 
 def _commandRoleAssignments(args) -> int:
-  for assignment in _operator(args.database).assignments():
+  for assignment in _operator(args.database).assignmentsWithin(args.scope):
     holders = (("user", assignment.userName), ("group", assignment.groupName), ("workload", assignment.ruleName))
     who = next(f"{kind} {name}" for kind, name in holders if name is not None)
     print(f"{assignment.roleCode}\t{assignment.scope}\t{who}")
@@ -717,8 +809,20 @@ def _commandWorkloadRemove(args) -> int:
   return 0
 
 
+def _day(text: str | None, option: str) -> datetime.datetime | None:
+  if text is None:
+    return None
+  try:
+    return datetime.datetime.combine(datetime.date.fromisoformat(text), datetime.time(), datetime.UTC)
+  except ValueError:
+    raise IdentityError(f"{option} '{text}' is not a day; write it YYYY-MM-DD") from None
+
+
 def _commandAudit(args) -> int:
-  for event in _operator(args.database).auditEvents(args.scope, args.limit):
+  until = _day(args.until, "--until")
+  chosen = EventFilter(actor=args.actor, action=args.action, since=_day(args.since, "--since"),
+                       until=None if until is None else until + datetime.timedelta(days=1), before=args.before)
+  for event in _operator(args.database).auditEvents(args.scope, args.limit, chosen):
     who = event.actorName or event.actorKind
     print(f"{event.at}\t{who}\t{event.surface}\t{event.action}\t{event.scope}\t{json.dumps(event.detail, sort_keys=True)}")
   return 0
@@ -726,6 +830,11 @@ def _commandAudit(args) -> int:
 
 def _commandScheduler(args) -> int:
   from openfurrow.tasks.scheduler import Scheduler
+  formatter = logging.Formatter("%(asctime)s %(levelname)s %(name)s %(message)s", "%Y-%m-%dT%H:%M:%SZ")
+  formatter.converter = time.gmtime
+  handler = logging.StreamHandler()
+  handler.setFormatter(formatter)
+  logging.basicConfig(level=logging.INFO, handlers=[handler])
   scheduler = Scheduler(args.database, pollSeconds=args.pollSeconds)
   print(f"Scheduler running on {scheduler.host} (process {scheduler.processID}); Ctrl+C to stop", flush=True)
   scheduler.run()
@@ -765,7 +874,7 @@ def _commandTaskList(args) -> int:
 def _commandTaskShow(args) -> int:
   workspace = _operator(args.database)
   task = workspace.task(args.name)
-  heartbeat = workspace.schedulerHeartbeat()
+  schedulers = workspace.schedulers()
   print(f"Task: {task.name}")
   print(f"Kind: {task.kind}  parameters {json.dumps(task.parameters, sort_keys=True)}")
   print(f"Schedule: {task.schedule} ({task.timeZone}), {'enabled' if task.enabled else 'disabled'}")
@@ -778,14 +887,23 @@ def _commandTaskShow(args) -> int:
   if task.lastRun is not None:
     print(f"Last run: {task.lastRun.runID} {task.lastRun.state.value} {_when(task.lastRun.finishedAt)} "
           f"{task.lastRun.summary or ''}".rstrip())
-  print(_heartbeatLine(heartbeat))
+  for line in _schedulerLines(schedulers):
+    print(line)
   return 0
 
 
-def _heartbeatLine(heartbeat) -> str:
-  if heartbeat is None:
-    return "Scheduler: never checked in"
-  return f"Scheduler: last checked in {_when(heartbeat.lastSeenAt)} from {heartbeat.host} (process {heartbeat.processID})"
+def _schedulerLines(schedulers) -> list[str]:
+  """A line for each scheduler that checks in."""
+  if not schedulers:
+    return ["Scheduler: never checked in"]
+  lines = []
+  for scheduler in schedulers:
+    line = (f"Scheduler: last checked in {_when(scheduler.lastSeenAt)} from {scheduler.host} (process "
+            f"{scheduler.processID}); last complete poll {_when(scheduler.lastSucceededAt)}")
+    if scheduler.lastFailedAt is not None:
+      line += f"; last database error {_when(scheduler.lastFailedAt)}: {scheduler.lastFailure}"
+    lines.append(line)
+  return lines
 
 
 def _commandTaskSet(args) -> int:
@@ -817,6 +935,171 @@ def _commandTaskRuns(args) -> int:
           f"started {_when(run.startedAt)}\tfinished {_when(run.finishedAt)}\t{run.summary or ''}")
     if args.output and run.output:
       print(run.output.rstrip("\n"))
+  return 0
+
+
+def _accountNamed(workspace: Workspace, userName: str):
+  found = [account for account in workspace.accounts() if account.userName == foldedUserName(userName)]
+  if not found:
+    raise IdentityError(f"no account '{userName}'")
+  return found[0]
+
+
+def _commandAccountShow(args) -> int:
+  workspace = _operator(args.database)
+  account = _accountNamed(workspace, args.userName)
+  print(f"Account: {account.userName} ({account.displayName}), {'active' if account.active else 'inactive'}")
+  print(f"E-mail: {account.email or '-'}")
+  print(f"Language: {account.locale or '-'}")
+  for identity in workspace.linkedIdentities(account.userName):
+    print(f"Identity: {identity.providerName} {identity.subject}")
+  memberOf = [group.name for group in workspace.groups() if account.userName in group.members]
+  for name in memberOf:
+    print(f"Group: {name}")
+  for assignment in workspace.assignments():
+    if assignment.userName == account.userName:
+      print(f"Role: {assignment.roleCode} at {assignment.scope}")
+    elif assignment.groupName in memberOf:
+      print(f"Role: {assignment.roleCode} at {assignment.scope} through group {assignment.groupName}")
+  for token in workspace.apiTokens(account.userName):
+    print(_tokenLine(token))
+  return 0
+
+
+def _commandAccountSet(args) -> int:
+  if args.displayName is None and args.email is None and not args.noEmail:
+    raise IdentityError("name what to change: --display-name, --email or --no-email")
+  workspace = _operator(args.database)
+  current = _accountNamed(workspace, args.userName)
+  displayName = current.displayName if args.displayName is None else args.displayName
+  email = None if args.noEmail else current.email if args.email is None else args.email
+  account = workspace.setAccountDetails(args.userName, displayName, email)
+  print(f"Account '{account.userName}': {account.displayName}, e-mail {account.email or '-'}")
+  return 0
+
+
+def _commandAccountLanguage(args) -> int:
+  _operator(args.database).setPreferredLocale(args.userName, args.locale)
+  print(f"The pages of '{args.userName}' are in {args.locale}" if args.locale is not None
+        else f"'{args.userName}' has no preferred language")
+  return 0
+
+
+def _tokenLine(token) -> str:
+  return f"API token: {token.name}\tmade {_when(token.createdAt)}\texpires {_when(token.expiresAt)}"
+
+
+def _commandTokenList(args) -> int:
+  tokens = _operator(args.database).apiTokens(args.userName)
+  if not tokens:
+    print("(no API tokens)")
+  for token in tokens:
+    print(_tokenLine(token))
+  return 0
+
+
+def _commandTokenRevoke(args) -> int:
+  _operator(args.database).revokeAPIToken(args.userName, args.name)
+  print(f"Revoked the API token '{args.name}' of '{args.userName}'")
+  return 0
+
+
+def _commandGroupDelete(args) -> int:
+  _operator(args.database).deleteGroup(args.name)
+  print(f"Deleted group '{args.name}' and the roles given to it")
+  return 0
+
+
+def _commandRoleDelete(args) -> int:
+  _operator(args.database).deleteRole(args.roleCode)
+  print(f"Deleted role '{args.roleCode}'")
+  return 0
+
+
+def _providerNamed(workspace: Workspace, name: str):
+  found = [provider for provider in workspace.providers() if provider.name == name]
+  if not found:
+    raise IdentityError(f"no identity provider '{name}'")
+  return found[0]
+
+
+def _holdingLines(holdings) -> list[str]:
+  """What a provider keeps here, a line for each kind of thing and for each group it mirrors."""
+  lines = [f"Linked identities: {holdings.linkedIdentities}",
+           f"Provisioned: {holdings.provisionedUsers} users, {holdings.provisionedGroups} groups",
+           f"Sessions: {holdings.sessions}", f"Sign-ins waiting: {holdings.pendingSignIns}",
+           f"Institutions in its discovery list: {holdings.discoveredInstitutions}"]
+  for group in holdings.mirroredGroups:
+    roles = ", ".join(f"{role['roleCode']} at {role['scope']}" for role in group.roles) or "no roles"
+    lines.append(f"Mirrored group: {group.name}\t{group.members} members\t{roles}")
+  lines += [f"Task: {name}" for name in holdings.tasks]
+  return lines
+
+
+def _commandProviderShow(args) -> int:
+  workspace = _operator(args.database)
+  provider = _providerNamed(workspace, args.name)
+  print(f"Provider: {provider.name} ({provider.kind.value}), {'enabled' if provider.enabled else 'disabled'}")
+  for line in _holdingLines(workspace.providerHoldings(provider.name)):
+    print(line)
+  return 0
+
+
+def _commandProviderSettings(args) -> int:
+  provider = _providerNamed(_operator(args.database), args.name)
+  print(json.dumps(provider.settings.model_dump(mode="json"), indent=2, sort_keys=True, ensure_ascii=False))
+  return 0
+
+
+def _commandProviderSet(args) -> int:
+  settings = json.loads(Path(args.settingsFile).read_text(encoding="utf-8"))
+  provider = _operator(args.database).setProviderSettings(args.name, settings)
+  print(f"Changed the settings of {provider.kind.value} provider '{provider.name}'")
+  return 0
+
+
+def _commandProviderRemove(args) -> int:
+  gone = _operator(args.database).removeProvider(args.name)
+  print(f"Removed provider '{args.name}'; with it went:")
+  for line in _holdingLines(gone):
+    print(line)
+  return 0
+
+
+def _commandProviderUnlink(args) -> int:
+  _operator(args.database).unlinkIdentity(args.name, args.subject)
+  print(f"Unlinked {args.name} identity '{args.subject}'")
+  return 0
+
+
+def _commandProviderMetadata(args) -> int:
+  print(_operator(args.database).samlMetadata(args.name).decode("utf-8"))
+  return 0
+
+
+def _commandTaskKinds(args) -> int:
+  for kind in _operator(args.database).taskKinds():
+    parameters = " ".join(name if field.is_required() else f"[{name}]" for name, field in kind.parameters.model_fields.items())
+    print(f"{kind.name}\t{kind.defaultSchedule}\t{kind.defaultTimeLimitSeconds} seconds\t{parameters or '-'}")
+  return 0
+
+
+def _commandTaskAdd(args) -> int:
+  parameters = {}
+  for pair in args.parameters:
+    name, separator, value = pair.partition("=")
+    if not separator or not name or name in parameters:
+      raise TaskError(f"'{pair}' is not a parameter: write each once, as PARAMETER=VALUE")
+    parameters[name] = _settingValue(value)
+  task = _operator(args.database).createTask(args.name, args.kind, parameters)
+  print(f"Added task '{task.name}' of kind {task.kind}: {task.schedule} ({task.timeZone}), time limit "
+        f"{task.timeLimitSeconds} seconds, next run {_when(task.nextRunAt)}")
+  return 0
+
+
+def _commandTaskDelete(args) -> int:
+  _operator(args.database).deleteTask(args.name)
+  print(f"Deleted task '{args.name}' and its runs")
   return 0
 
 
@@ -1193,7 +1476,8 @@ def _commandServiceStatus(args) -> int:
     else:
       print(f"{name}\tinstalled\t{state.value}")
   if status.states[Role.scheduler] is not ServiceState.notInstalled:
-    print(_heartbeatLine(_operator(status.deployment.storeLocation()).schedulerHeartbeat()))
+    for line in _schedulerLines(_operator(status.deployment.storeLocation()).schedulers()):
+      print(line)
   return 0
 
 

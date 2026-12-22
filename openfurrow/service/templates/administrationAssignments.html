@@ -3,19 +3,36 @@
 {% block content %}
 {% import "administrationParts.html" as parts with context %}
 {% set localeArgument = locale if locale != 'en-US' else none %}
-{% set here = url_for('web.administrationAssignments', locale=localeArgument) %}
+{% set here = url_for('web.administrationAssignments', within=within, locale=localeArgument) %}
 {{ parts.nav('assignments') }}
 <div class="page-head">
   <h1>{{ t.text('web.administration.section.assignments') }}</h1>
   <p class="count">{{ t.integer(assignments | length) }}</p>
 </div>
+{% if within %}
+<p class="intro">{{ t.text('web.administration.assignments.withinIntro') }}</p>
+{% if managed | length > 1 %}
+<form class="import-form administration-form administration-inline" method="get" action="{{ url_for('web.administrationAssignments') }}">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ localeArgument }}">{% endif %}
+  <div>
+    <label class="field-label" for="within">{{ t.text('web.administration.assignments.managed') }}</label>
+    <select id="within" name="within">
+      {% for scope, name in managed %}<option value="{{ scope }}"{% if scope == within %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.administration.assignments.show') }}</button></div>
+</form>
+{% endif %}
+<h2 dir="auto">{{ t.text('web.administration.assignments.within', scope=withinName) }}</h2>
+{% else %}
 <p class="intro">{{ t.text('web.administration.about.assignments') }}</p>
+{% endif %}
 {{ parts.messages() }}
 
 {{ parts.assignmentTable(assignments, here, true, none) }}
 
 <section aria-labelledby="giveRoleHeading">
   <h2 id="giveRoleHeading">{{ t.text('web.administration.assignments.giveHeading') }}</h2>
-  {{ parts.assignmentForm(here, roleChoices, scopeChoices, typed, holders) }}
+  {{ parts.assignmentForm(here, roleChoices, scopeChoices, typed, holders, within is not none) }}
 </section>
 {% endblock %}

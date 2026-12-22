@@ -21,6 +21,23 @@
   </dl>
 </section>
 
+<section aria-labelledby="accountDetails">
+  <h2 id="accountDetails">{{ t.text('web.administration.account.detailsHeading') }}</h2>
+  <p class="intro">{{ t.text('web.administration.account.detailsIntro') }}</p>
+  <form class="import-form administration-form" method="post" action="{{ here }}">
+    <input type="hidden" name="action" value="details">
+    <div class="field-row">
+      <label class="field-label" for="displayName">{{ t.text('web.administration.accounts.displayName') }}</label>
+      <input type="text" id="displayName" name="displayName" dir="auto" autocomplete="off" value="{{ typed.displayName }}">
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="email">{{ t.text('web.administration.accounts.email') }}</label>
+      <input type="text" id="email" name="email" dir="ltr" inputmode="email" autocomplete="off" value="{{ typed.email }}">
+    </div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.account.save') }}</button></div>
+  </form>
+</section>
+
 <section aria-labelledby="accountPassword">
   <h2 id="accountPassword">{{ t.text('web.administration.account.passwordHeading') }}</h2>
   <form class="import-form administration-form" method="post" action="{{ here }}">
@@ -59,6 +76,7 @@
         <tr>
           <th scope="col">{{ t.text('web.administration.account.provider') }}</th>
           <th scope="col">{{ t.text('web.administration.account.subject') }}</th>
+          <th scope="col"><span class="visually-hidden">{{ t.text('web.administration.column.change') }}</span></th>
         </tr>
       </thead>
       <tbody>
@@ -66,6 +84,14 @@
         <tr>
           <td class="code"><a href="{{ url_for('web.administrationProvider', name=identity.providerName, locale=localeArgument) }}">{{ identity.providerName }}</a></td>
           <td class="code" dir="auto">{{ identity.subject }}</td>
+          <td class="row-action">
+            <form method="post" action="{{ here }}">
+              <input type="hidden" name="action" value="unlink">
+              <input type="hidden" name="provider" value="{{ identity.providerName }}">
+              <input type="hidden" name="subject" value="{{ identity.subject }}">
+              <button class="button button-quiet" type="submit" aria-label="{{ t.text('web.administration.account.unlinkNamed', subject=identity.subject, provider=identity.providerName) }}">{{ t.text('web.administration.account.unlink') }}</button>
+            </form>
+          </td>
         </tr>
         {% endfor %}
       </tbody>
@@ -90,6 +116,16 @@
     </div>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.administration.account.link') }}</button></div>
   </form>
+  {% endif %}
+</section>
+
+<section aria-labelledby="accountTokens">
+  <h2 id="accountTokens">{{ t.text('web.administration.account.tokensHeading') }}</h2>
+  <p class="intro">{{ t.text('web.administration.account.tokensIntro') }}</p>
+  {% if tokens %}
+  {{ parts.tokenTable(tokens, here) }}
+  {% else %}
+  <p class="notice">{{ t.text('web.administration.account.noTokens') }}</p>
   {% endif %}
 </section>
 

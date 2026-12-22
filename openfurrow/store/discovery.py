@@ -61,6 +61,12 @@ def replaceDiscovery(session: Session, providerName: str, discovery: Discovery, 
   session.flush()
 
 
+def forgetDiscovery(session: Session, providerName: str) -> None:
+  """Drop a provider's stored discovery list, read from an aggregate its settings no longer name."""
+  session.execute(delete(DiscoveryListRow).where(DiscoveryListRow.providerName == providerName))
+  session.flush()
+
+
 def discoveryList(session: Session, providerName: str) -> DiscoveryList | None:
   row = session.get(DiscoveryListRow, providerName)
   if row is None:

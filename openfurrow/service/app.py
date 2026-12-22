@@ -211,6 +211,21 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     _, content = workspace.receivedFile(trialCode, fileID)
     return Response(content, status=200, mimetype="application/octet-stream")
 
+  @application.get("/api/retention")
+  def retentionStatus() -> Response:
+    """Every storage area's count and size, its rule and where that was set, and the holds."""
+    return _json(workspace.retentionStatus())
+
+  @application.get("/api/retention/preview")
+  def previewPruning() -> Response:
+    """Exactly what a pruning now would remove; nothing is changed."""
+    return _json(workspace.previewPruning())
+
+  @application.post("/api/retention/prune")
+  def prune() -> Response:
+    """Remove what the retention rules let go; the answer is what went, as the audit log also records it."""
+    return _json(workspace.prune())
+
   @application.get("/api/trials/<trialCode>/analysis/<assessmentCode>")
   def analyze(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.analyze(trialCode, assessmentCode))

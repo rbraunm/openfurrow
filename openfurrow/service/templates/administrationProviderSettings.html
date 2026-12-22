@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.administration.provider.changeSettings') }} - {{ provider.name }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% import "administrationParts.html" as parts with context %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{{ parts.nav('providers') }}
+{{ parts.back(url_for('web.administrationProvider', name=provider.name, locale=localeArgument), t.text('web.administration.provider.heading')) }}
+<div class="page-head">
+  <h1>{{ t.text('web.administration.provider.changeSettings') }}</h1>
+  <p class="code trial-code">{{ provider.name }}</p>
+</div>
+<p class="intro">{{ t.text('web.administration.provider.kind.' ~ provider.kind.value) }}. {{ t.text('web.administration.provider.changeIntro') }}</p>
+{{ parts.messages() }}
+
+<form class="import-form administration-form" method="post" action="{{ url_for('web.administrationProviderSettings', name=provider.name, locale=localeArgument) }}">
+  <button class="visually-hidden" type="submit" tabindex="-1" aria-hidden="true"></button>
+  {{ parts.modelFields(items, typed, helpOf) }}
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.administration.provider.saveSettings') }}</button></div>
+</form>
+{% endblock %}

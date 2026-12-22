@@ -15,9 +15,15 @@
 <p><a class="cancel" href="{{ cancelAddress }}">{{ t.text('web.administration.confirm.back') }}</a></p>
 {% else %}
 <div class="error" role="alert">{{ warning }}</div>
+{% if lost %}
+<h2>{{ t.text('web.administration.confirm.alsoLost') }}</h2>
+<ul class="detail-list">
+  {% for line in lost %}<li dir="auto">{{ line }}</li>{% endfor %}
+</ul>
+{% endif %}
 {% if assignments is not none %}
 <h2>{{ t.text('web.administration.confirm.rolesLost') }}</h2>
-{{ parts.assignmentTable(assignments, none, false, none) }}
+{{ parts.assignmentTable(assignments, none, showHolder, none) }}
 {% endif %}
 <form class="delete-form" method="post" action="{{ formAction }}">
   <button class="button button-danger" type="submit">{{ confirmLabel }}</button>

@@ -2,6 +2,7 @@
 """Scheduled tasks: configuration, the scheduler's claims and runs as real subprocesses, time limits."""
 
 import datetime
+import logging
 import os
 import signal
 import socket
@@ -12,17 +13,20 @@ import time
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event, text, update
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 import taskKindsForTests  # noqa: F401
+from databaseOutage import Outage
 from openfurrow import Workspace
 from openfurrow.cli.main import main
 from openfurrow.identity import RoleAssignment
 from openfurrow.retention import retentionTaskName
 from openfurrow.service import createApp
-from openfurrow.store.database import TaskRunRow, createDatabase
-from openfurrow.tasks.model import RunState, TaskError, outputLimitBytes
-from openfurrow.tasks.scheduler import Scheduler, processIsAlive
+from openfurrow.store.database import SchedulerRow, TaskRunRow, createDatabase, transientFault
+from openfurrow.tasks.model import RunState, TaskError, activeStates, outputLimitBytes
+from openfurrow.tasks.scheduler import Scheduler, longestRetrySeconds, processIsAlive, schedulerLostSeconds
 from openfurrow.workspace import NotPermitted
 
 testsFolder = Path(__file__).parent
@@ -52,9 +56,10 @@ def location(newStore):
 def schedulers(location):
   made = []
 
-  def make(clock=None, **options):
-    scheduler = Scheduler(location, pollSeconds=0.1, clock=clock or Clock(), runCommand=runner,
-                          stopGraceSeconds=options.pop("stopGraceSeconds", 0), killGraceSeconds=1, **options)
+  def make(clock=None, at=None, **options):
+    scheduler = Scheduler(at or location, pollSeconds=options.pop("pollSeconds", 0.1), clock=clock or Clock(),
+                          runCommand=runner, stopGraceSeconds=options.pop("stopGraceSeconds", 0), killGraceSeconds=1,
+                          **options)
     made.append(scheduler)
     return scheduler
 
@@ -161,7 +166,7 @@ def testOfTwoSchedulersOnlyOneClaimsARun(location, schedulers):
   operator = Workspace.open(location)
   operator.createTask("echo", "testEcho", {"message": "hello"})
   runID = operator.runTaskNow("echo")
-  first, second = schedulers(), schedulers()
+  first, second = schedulers(host="alpha"), schedulers(host="beta")
   barrier, claims = threading.Barrier(2), []
 
   def claim(scheduler):
@@ -343,14 +348,219 @@ def testTheSchedulerCommandChecksInAndStopsOnASignal(location, started):
   assert announced.startswith(f"Scheduler running on {socket.gethostname()} (process ")
   operator = Workspace.open(location)
   deadline = time.monotonic() + 30
-  while operator.schedulerHeartbeat() is None and time.monotonic() < deadline:
+  while not operator.schedulers() and time.monotonic() < deadline:
     time.sleep(0.1)
-  heartbeat = operator.schedulerHeartbeat()
+  [heartbeat] = operator.schedulers()
   assert heartbeat.host == socket.gethostname() and f"(process {heartbeat.processID})" in announced
   assert (datetime.datetime.now(datetime.UTC) - heartbeat.lastSeenAt).total_seconds() < 30
   interrupt(process)
   output, _ = process.communicate(timeout=60)
   assert process.returncode == 0 and output.strip().endswith(b"Scheduler stopped")
+
+
+def endActiveRuns(location):
+  with Session(createDatabase(location, create=False)) as session:
+    session.execute(update(TaskRunRow).where(TaskRunRow.state.in_(activeStates))
+                    .values(state=RunState.stopped.value, finishedAt=datetime.datetime(2026, 1, 1)))
+    session.commit()
+
+
+def testTwoSchedulersClaimingAtOneMomentStayWithinTheLimitOnRunsAtOnce(location, schedulers):
+  operator = Workspace.open(location)
+  operator.setSetting("server", "tasks.maximumConcurrentRuns", 1)
+  for name in ("one", "two"):
+    operator.createTask(name, "testEcho", {"message": name})
+  first, second = schedulers(host="alpha"), schedulers(host="beta")
+  for _ in range(15):
+    runIDs = [operator.runTaskNow(name) for name in ("one", "two")]
+    barrier, claims = threading.Barrier(2), {}
+
+    def claim(scheduler, runID):
+      barrier.wait()
+      claims[runID] = scheduler.claim(runID)
+
+    threads = [threading.Thread(target=claim, args=pair) for pair in zip((first, second), runIDs)]
+    for thread in threads:
+      thread.start()
+    for thread in threads:
+      thread.join()
+    assert sorted(claims.values()) == [False, True]
+    assert sorted(operator.taskRuns(name)[0].state.value for name in ("one", "two")) == ["requested", "running"]
+    left = next(runID for runID, claimed in claims.items() if not claimed)
+    assert first.claim(left) is False and second.claim(left) is False
+    endActiveRuns(location)
+
+  operator.setSetting("server", "tasks.maximumConcurrentRuns", 2)
+  runIDs = [operator.runTaskNow(name) for name in ("one", "two")]
+  assert [first.claim(runIDs[0]), second.claim(runIDs[1])] == [True, True]
+  endActiveRuns(location)
+
+
+def testARunWhoseHostsSchedulersStoppedCheckingInIsRecordedFailedByAnotherHosts(location, schedulers, tmp_path):
+  operator = Workspace.open(location)
+  sleeping = tmp_path / "sleeping"
+  operator.createTask("sleeper", "testSleepOnceStarted", {"seconds": 300, "startedFile": str(sleeping)})
+  operator.setTaskEnabled("sleeper", False)
+  operator.runTaskNow("sleeper")
+  begun = datetime.datetime.now(datetime.UTC)
+  alphaClock, betaClock = Clock(begun), Clock(begun)
+  alpha, beta = schedulers(alphaClock, host="alpha"), schedulers(betaClock, host="beta")
+  deadline = time.monotonic() + 180
+  while not sleeping.exists():
+    assert time.monotonic() < deadline, f"the run did not start: {operator.taskRuns('sleeper')}"
+    alpha.tick()
+    time.sleep(0.1)
+  [child] = alpha.children.values()
+  assert [(one.host, one.lastSucceededAt) for one in operator.schedulers()] == [("alpha", begun)]
+
+  betaClock.moment = begun + datetime.timedelta(seconds=schedulerLostSeconds - 1)
+  beta.tick()
+  assert operator.taskRuns("sleeper")[0].state is RunState.running
+  assert [one.host for one in operator.schedulers()] == ["beta", "alpha"]
+
+  betaClock.moment = begun + datetime.timedelta(seconds=schedulerLostSeconds)
+  beta.tick()
+  run = operator.taskRuns("sleeper")[0]
+  assert (run.state, run.summary) == (
+    RunState.failed, "failed: no scheduler on alpha, where it was started, has checked in for 90 seconds")
+  assert run.finishedAt == betaClock.moment
+  assert [one.host for one in operator.schedulers()] == ["beta"]
+  assert child.process.poll() is None
+
+  alphaClock.moment = betaClock.moment
+  deadline = time.monotonic() + 60
+  while alpha.children:
+    assert time.monotonic() < deadline, "the scheduler that came back did not stop the process of the run it lost"
+    alpha.tick()
+    time.sleep(0.1)
+  assert child.process.poll() is not None
+  run = operator.taskRuns("sleeper")[0]
+  assert run.state is RunState.failed and "sleeping 300.0 seconds" in run.output
+  assert sorted(one.host for one in operator.schedulers()) == ["alpha", "beta"]
+
+
+def testARunLeftUnderTheSchedulersOwnProcessNumberByAnEarlierOneIsRecordedFailed(location, schedulers):
+  operator = Workspace.open(location)
+  operator.createTask("echo", "testEcho", {"message": "hello"})
+  runID = operator.runTaskNow("echo")
+  with Session(createDatabase(location, create=False)) as session:
+    session.execute(update(TaskRunRow).where(TaskRunRow.runID == runID).values(
+      state=RunState.running.value, startedAt=datetime.datetime(2026, 1, 1), host=socket.gethostname(),
+      schedulerProcessID=os.getpid(), processID=None))
+    session.commit()
+  scheduler = schedulers()
+  scheduler.tick()
+  run = operator.taskRuns("echo")[0]
+  assert (run.state, run.summary) == (
+    RunState.failed, "failed: the scheduler that started it stopped, and its process is gone")
+  assert not scheduler.children
+
+
+@pytest.fixture
+def outage(location, storeKind):
+  made = Outage(location, storeKind)
+  yield made
+  made.close()
+
+
+def testATransientDatabaseErrorIsWaitedOutLongerEachTimeAndTheSchedulerGoesOn(location, schedulers, outage, caplog):
+  operator = Workspace.open(location)
+  operator.createTask("echo", "testEcho", {"message": "hello"})
+  scheduler = schedulers(at=outage.location, pollSeconds=20)
+  assert scheduler.poll() == 20
+  [before] = operator.schedulers()
+  assert before.lastSucceededAt is not None and (before.lastFailedAt, before.lastFailure) == (None, None)
+
+  outage.begin()
+  with caplog.at_level(logging.WARNING, logger="openfurrow.scheduler"):
+    waits = [scheduler.poll(), scheduler.poll()]
+  assert waits == [40, longestRetrySeconds] and scheduler.failedPolls == 2
+  logged = [record.getMessage() for record in caplog.records if record.name == "openfurrow.scheduler"]
+  assert len(logged) == 2 and all(outage.fault in line for line in logged)
+  assert "poll cut short by a transient database error, 2 in a row" in logged[1] and "trying again in 60 seconds" in logged[1]
+
+  outage.end()
+  operator.runTaskNow("echo")
+  assert scheduler.poll() == 20 and scheduler.failedPolls == 0
+  [after] = operator.schedulers()
+  assert before.lastSucceededAt < after.lastFailedAt < after.lastSucceededAt and outage.fault in after.lastFailure
+  runs = untilSettled(scheduler, operator, "echo")
+  assert [(run.state, run.summary) for run in runs] == [(RunState.succeeded, "said hello")]
+
+  page = createApp(location).test_client().get("/tasks").get_data(as_text=True)
+  assert "The scheduler checked in" in page and "is waiting out a database error" not in page
+  shown = page[page.index('<table class="trials schedulers"'):]
+  assert outage.fault.replace("'", "&#39;") in shown[:shown.index("</table>")]
+
+
+def testTheTasksPageSaysWhenASchedulerIsWaitingOutADatabaseError(location):
+  at = datetime.datetime(2026, 5, 1, 12, 0, 0)
+  minute = datetime.timedelta(minutes=1)
+  with Session(createDatabase(location, create=False)) as session:
+    session.add(SchedulerRow(host="alpha", processID=7, lastSeenAt=at + 2 * minute, lastSucceededAt=at,
+                             lastFailedAt=at + minute, lastFailure="database is locked"))
+    session.add(SchedulerRow(host="beta", processID=8, lastSeenAt=at + minute, lastSucceededAt=at + minute,
+                             lastFailedAt=at, lastFailure="08006: the connection was lost"))
+    session.add(SchedulerRow(host="gamma", processID=9, lastSeenAt=at, lastSucceededAt=None, lastFailedAt=None,
+                             lastFailure=None))
+    session.commit()
+  page = createApp(location).test_client().get("/tasks").get_data(as_text=True)
+  assert "The scheduler on alpha is waiting out a database error and trying its poll again: database is locked" in page
+  assert "The scheduler on beta" not in page and "The scheduler on gamma" not in page
+  rows = page[page.index('<table class="trials schedulers"'):]
+  rows = rows[rows.index("<tbody>"):rows.index("</tbody>")].split("</tr>")[:3]
+  assert [row.split("</td>")[0].split(">")[-1] for row in rows] == ["alpha", "beta", "gamma"]
+  assert "08006: the connection was lost" in rows[1] and "<td>not yet</td>" in rows[2] and "<td>none</td>" in rows[2]
+
+
+def testAnyOtherDatabaseErrorStillEndsTheScheduler(location, schedulers):
+  scheduler = schedulers()
+  scheduler.tick()
+  engine = createDatabase(location, create=False)
+  with engine.begin() as connection:
+    connection.execute(text("ALTER TABLE scheduler RENAME TO schedulergone"))
+  try:
+    with pytest.raises(DBAPIError) as raised:
+      scheduler.poll()
+    assert transientFault(raised.value) is None and scheduler.failedPolls == 0
+    with pytest.raises(DBAPIError):
+      scheduler.loop()
+  finally:
+    with engine.begin() as connection:
+      connection.execute(text("ALTER TABLE schedulergone RENAME TO scheduler"))
+
+
+def testAClaimWhoseAnswerWasLostIsStartedAtTheNextPoll(location, schedulers):
+  operator = Workspace.open(location)
+  operator.createTask("echo", "testEcho", {"message": "hello"})
+  runID = operator.runTaskNow("echo")
+  scheduler = schedulers()
+  claiming = []
+
+  def noteClaim(connection, cursor, statement, parameters, context, executemany):
+    if statement.startswith("UPDATE") and "schedulerProcessID" in statement and "count(" in statement:
+      claiming.append(statement)
+
+  def loseTheAnswer(session):
+    if claiming:
+      claiming.clear()
+      event.remove(Session, "after_commit", loseTheAnswer)
+      raise DBAPIError("COMMIT", None, ConnectionError("the answer was lost"), connection_invalidated=True)
+
+  event.listen(scheduler.engine, "before_cursor_execute", noteClaim)
+  event.listen(Session, "after_commit", loseTheAnswer)
+  try:
+    assert scheduler.poll() == 0.2 and scheduler.failedPolls == 1
+  finally:
+    if event.contains(Session, "after_commit", loseTheAnswer):
+      event.remove(Session, "after_commit", loseTheAnswer)
+  run = operator.taskRuns("echo")[0]
+  assert run.state is RunState.running and processOf(location, runID) is None and not scheduler.children
+
+  runs = untilSettled(scheduler, operator, "echo")
+  assert [(run.runID, run.state, run.summary) for run in runs] == [(runID, RunState.succeeded, "said hello")]
+  [checkedIn] = operator.schedulers()
+  assert checkedIn.lastFailure == "the answer was lost"
 
 
 @pytest.fixture
@@ -374,7 +584,7 @@ def testOnlyHoldersOfManageTasksSeeOrChangeTasks(accounts):
   viewer = actingAs(accounts, "viewer")
   for attempt in (viewer.tasks, lambda: viewer.task("echo"), lambda: viewer.setTask("echo", schedule="0 * * * *"),
                   lambda: viewer.setTaskEnabled("echo", False), lambda: viewer.runTaskNow("echo"),
-                  lambda: viewer.taskRuns("echo"), viewer.schedulerHeartbeat):
+                  lambda: viewer.taskRuns("echo"), viewer.schedulers):
     with pytest.raises(NotPermitted, match="viewer may not manageTasks at server"):
       attempt()
   admin = actingAs(accounts, "admin")
@@ -437,6 +647,12 @@ def testTheTasksPageShowsTasksAndTheScheduler(accounts, location, schedulers):
   schedulers().tick()
   page = client.get("/tasks").get_data(as_text=True)
   assert "No scheduler has checked in" not in page and "The scheduler checked in" in page
+  [checkedIn] = accounts.schedulers()
+  row = page[page.index('<table class="trials schedulers"'):]
+  row = row[row.index("<tbody>"):row.index("</tbody>")]
+  assert f'<td class="code" dir="ltr">{socket.gethostname()}</td>' in row and f'<td class="num code">{os.getpid()}</td>' in row
+  assert checkedIn.lastSucceededAt is not None and checkedIn.lastFailedAt is None
+  assert "not yet" not in row and "<td>none</td>" in row
   arabic = client.get("/tasks?locale=ar").get_data(as_text=True)
   assert 'dir="rtl"' in arabic and "\u0627\u0644\u0645\u0647\u0627\u0645 \u0627\u0644\u0645\u062c\u062f\u0648\u0644\u0629" in arabic
 

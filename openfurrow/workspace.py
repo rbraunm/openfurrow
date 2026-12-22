@@ -81,6 +81,7 @@ from openfurrow.schema import (
 )
 from openfurrow.schema.document import checkObservationValues as _checkObservationValues
 from openfurrow.identity.model import (
+  APIToken,
   Account,
   Actor,
   ActorKind,
@@ -98,6 +99,7 @@ from openfurrow.schema.hierarchy import HierarchyLevel, Place
 from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor
 from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
 from openfurrow.store.identity import (
+  accountsHolding as _accountsHolding,
   actorForToken as _actorForToken,
   assignRole as _assignRole,
   assignmentsOfRule as _assignmentsOfRule,
@@ -107,15 +109,18 @@ from openfurrow.store.identity import (
   deleteGroup as _deleteGroup,
   deleteRole as _deleteRole,
   issueToken as _issueToken,
+  listAPITokens as _listAPITokens,
   listAccounts as _listAccounts,
   listAssignments as _listAssignments,
   listGroups as _listGroups,
   permissionsAt as _permissionsAt,
+  revokeAPIToken as _revokeAPIToken,
   revokeToken as _revokeToken,
   roles as _roles,
   scopesGranting as _scopesGranting,
   scopesWithAssignments as _scopesWithAssignments,
   setActive as _setActive,
+  setDetails as _setAccountDetails,
   setLocale as _setLocale,
   setMembership as _setMembership,
   setPassword as _setPassword,
@@ -143,11 +148,14 @@ from openfurrow.identity.providers import (
 )
 from openfurrow.store.providers import (
   LinkedIdentity,
+  ProviderHoldings,
   StoredReplays as _StoredReplays,
   addProvider as _addProvider,
+  changeSettings as _changeProviderSettings,
   claimOnce as _claimOnce,
   completeSignIn as _completeSignIn,
   endProviderSessions as _endProviderSessions,
+  holdingsOf as _providerHoldings,
   identitiesOf as _identitiesOf,
   issueProvisioningToken as _issueProvisioningToken,
   linkIdentity as _linkIdentity,
@@ -156,9 +164,11 @@ from openfurrow.store.providers import (
   providerSessionOf as _providerSessionOf,
   provisioningTokenMatches as _provisioningTokenMatches,
   recordProviderSession as _recordProviderSession,
+  removeProvider as _removeProvider,
   setProviderEnabled as _setProviderEnabled,
   startPending as _startPending,
   takePending as _takePending,
+  unlinkIdentity as _unlinkIdentity,
 )
 from openfurrow.store.provisioning import ProvisioningStore
 from openfurrow.identity.workloads import (
@@ -166,6 +176,7 @@ from openfurrow.identity.workloads import (
   WorkloadTokenRefused,
   acceptingRule as _acceptingRule,
   claimedIssuer as _claimedWorkloadIssuer,
+  couldAcceptOneToken as _couldAcceptOneToken,
   isWorkloadToken as _isWorkloadToken,
   runOf as _runOf,
 )
@@ -179,6 +190,7 @@ from openfurrow.store.workloads import (
 )
 from openfurrow.store.discovery import (
   discoveryList as _discoveryList,
+  forgetDiscovery as _forgetDiscovery,
   isDiscovered as _isDiscovered,
   replaceDiscovery as _replaceDiscovery,
   searchDiscovery as _searchDiscovery,
@@ -203,11 +215,13 @@ from openfurrow.store.retention import (
 from openfurrow.store.tasks import (
   createTask as _createTask,
   deleteTask as _deleteTask,
-  heartbeat as _schedulerHeartbeat,
+  deleteTasksKeptFor as _deleteTasksKeptFor,
+  hasActiveRun as _hasActiveRun,
   listTasks as _listTasks,
   requestRun as _requestRun,
   rescheduleAll as _rescheduleAll,
   runs as _taskRuns,
+  schedulers as _schedulers,
   setEnabled as _setTaskEnabled,
   setSchedule as _setSchedule,
   setTimeLimit as _setTimeLimit,
@@ -389,6 +403,20 @@ class Workspace:
       self._require(session, permission, scope)
       yield session
 
+  @contextmanager
+  def _takingAccessAway(self, scope: str, what: str):
+    """`_acting` with manageAccess, for a change that takes access away."""
+    with self._acting(Permission.manageAccess, scope) as session:
+      yield session
+      if self.actor.kind not in (ActorKind.account, ActorKind.workload) or self._signInModeIn(session) is not SignInMode.accounts:
+        return
+      session.flush()
+      if not _accountsHolding(session, Permission.manageAccess):
+        raise IdentityError(
+          f"{what} is refused: it would leave the server without an active account that holds manageAccess there, "
+          f"and with sign-in by accounts nobody could manage access again. Give a role that carries manageAccess at "
+          f"the server to another active account first")
+
   def _recordAs(self, session, actor: Actor, action: str, scope: str, detail: dict) -> None:
     _record(session, actor, action, scope, detail, self._clock())
 
@@ -568,21 +596,21 @@ class Workspace:
     with self._acting(Permission.view, scope) if scope != "server" else _sessionScope(self._engine) as session:
       return _effectiveSettings(session, scope)
 
+  @staticmethod
+  def _signInModeIn(session) -> SignInMode:
+    return {s.key: s.value for s in _effectiveSettings(session, "server")}["identity.signInMode"]
+
   def signInMode(self) -> SignInMode:
     """How the service knows who acts: everyone (open) or signed-in accounts."""
     with _sessionScope(self._engine) as session:
-      return {s.key: s.value for s in _effectiveSettings(session, "server")}["identity.signInMode"]
+      return self._signInModeIn(session)
 
   def _requireAnAdministrator(self, session) -> None:
-    administrators = [
-      assignment for assignment in _listAssignments(session)
-      if assignment.roleCode == "administrator" and assignment.scope == "server" and assignment.userName is not None
-    ]
-    active = {account.userName for account in _listAccounts(session) if account.active}
-    if not any(assignment.userName in active for assignment in administrators):
+    if not _accountsHolding(session, Permission.manageAccess):
       raise IdentityError(
-        "sign-in by accounts needs an active account that is administrator at the server first; "
-        "otherwise nobody could sign in to manage the store"
+        "sign-in by accounts needs an active account that holds manageAccess at the server first, as the "
+        "administrator role gives it, to the account or to a group it is in; otherwise nobody could sign in to "
+        "manage the store"
       )
 
   def _analysisSettings(self, trialCode: str) -> AnalysisSettings:
@@ -617,17 +645,30 @@ class Workspace:
 
   def setAccountActive(self, userName: str, active: bool) -> None:
     """Deactivating an account ends its sessions and tokens."""
-    with self._acting(Permission.manageAccess, "server") as session:
+    acting = (self._acting(Permission.manageAccess, "server") if active
+              else self._takingAccessAway("server", f"deactivating '{userName}'"))
+    with acting as session:
       _setActive(session, userName, active)
       self._audit(session, "account.active", "server", {"userName": userName, "active": active})
 
+  def setAccountDetails(self, userName: str, displayName: str, email: str | None) -> Account:
+    """Change an account's display name and e-mail; an empty e-mail is none."""
+    with self._acting(Permission.manageAccess, "server") as session:
+      before, after = _setAccountDetails(session, userName, displayName, email)
+      self._audit(session, "account.details", "server", {
+        "userName": after.userName, "before": {"displayName": before.displayName, "email": before.email},
+        "after": {"displayName": after.displayName, "email": after.email}})
+      return after
+
   def setPreferredLocale(self, userName: str, locale: str | None) -> None:
+    """A person sets their own language; an access manager sets anyone's."""
     from openfurrow.i18n import availableLocales
     if locale is not None and locale not in availableLocales():
       raise IdentityError(f"'{locale}' is not one of the locales {availableLocales()}")
     with _sessionScope(self._engine) as session:
       self._selfOrManager(session, userName)
       _setLocale(session, userName, locale)
+      self._audit(session, "account.locale", "server", {"userName": _foldedUserName(userName), "locale": locale})
 
   def createGroup(self, name: str) -> Group:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -636,7 +677,9 @@ class Workspace:
       return group
 
   def setMembership(self, groupName: str, userName: str, member: bool) -> None:
-    with self._acting(Permission.manageAccess, "server") as session:
+    acting = (self._acting(Permission.manageAccess, "server") if member
+              else self._takingAccessAway("server", f"taking '{userName}' out of group '{groupName}'"))
+    with acting as session:
       _setMembership(session, groupName, userName, member)
       self._audit(session, "group.member", "server", {"group": groupName, "userName": userName, "member": member})
 
@@ -646,18 +689,18 @@ class Workspace:
 
   def deleteGroup(self, name: str) -> None:
     """Delete a group and, with it, its memberships and every role given to it."""
-    with self._acting(Permission.manageAccess, "server") as session:
+    with self._takingAccessAway("server", f"deleting group '{name}'") as session:
       given = _deleteGroup(session, name)
       self._audit(session, "group.delete", "server", {
         "group": name, "roles": [{"roleCode": roleCode, "scope": scope} for roleCode, scope in given]})
 
   def defineRole(self, role: RoleDefinition) -> None:
-    with self._acting(Permission.manageAccess, "server") as session:
+    with self._takingAccessAway("server", f"changing role '{role.roleCode}'") as session:
       _defineRole(session, role)
       self._audit(session, "role.define", "server", {"role": role.roleCode, "permissions": sorted(p.value for p in role.permissions)})
 
   def deleteRole(self, roleCode: str) -> None:
-    with self._acting(Permission.manageAccess, "server") as session:
+    with self._takingAccessAway("server", f"deleting role '{roleCode}'") as session:
       _deleteRole(session, roleCode)
       self._audit(session, "role.delete", "server", {"role": roleCode})
 
@@ -672,13 +715,27 @@ class Workspace:
       self._audit(session, "role.assign", assignment.scope, assignment.model_dump(exclude_none=True))
 
   def unassignRole(self, assignment: RoleAssignment) -> None:
-    with self._acting(Permission.manageAccess, assignment.scope) as session:
+    what = f"taking role '{assignment.roleCode}' back at {assignment.scope}"
+    with self._takingAccessAway(assignment.scope, what) as session:
       _assignRole(session, assignment, given=False)
       self._audit(session, "role.unassign", assignment.scope, assignment.model_dump(exclude_none=True))
 
   def assignments(self) -> list[RoleAssignment]:
-    with self._acting(Permission.manageAccess, "server") as session:
-      return _listAssignments(session)
+    """Every role given, to whom and where."""
+    return self.assignmentsWithin("server")
+
+  def assignmentsWithin(self, scope: str) -> list[RoleAssignment]:
+    """The roles given at a scope and inside it, for whoever manages access there: at the server every one."""
+    with self._acting(Permission.manageAccess, scope) as session:
+      every = _listAssignments(session)
+      kind, _, name = scope.partition(":")
+      if scope == "server":
+        return every
+      inside = {scope}
+      if kind == "place":
+        inside |= {f"trial:{code}" for code, _ in _trialsIn(session, name)}
+      return [given for given in every
+              if given.scope in inside or (kind == "place" and given.scope.startswith(f"place:{name}/"))]
 
   def signIn(self, userName: str, password: str, surface: str) -> tuple[Account, str]:
     """Check a user name and password; return the account and a new session token."""
@@ -711,13 +768,26 @@ class Workspace:
     return self.actorForAPIToken(token, surface)
 
   def issueAPIToken(self, name: str, days: int | None) -> str:
-    """A token for this workspace's own account, to use from scripts; shown once."""
+    """A token for this workspace's own account, to use from scripts."""
     if self.actor.kind is not ActorKind.account:
       raise IdentityError("an API token belongs to an account; sign in first")
     with _sessionScope(self._engine) as session:
       token = _issueToken(session, self.actor.userName, "api", None if days is None else datetime.timedelta(days=days), name)
-      self._audit(session, "token.issue", "server", {"name": name, "days": days})
+      self._audit(session, "token.issue", "server", {"name": name.strip(), "days": days})
       return token
+
+  def apiTokens(self, userName: str) -> list[APIToken]:
+    """An account's API tokens by name, with when each was made and when it expires; never a token itself."""
+    with _sessionScope(self._engine) as session:
+      self._selfOrManager(session, userName)
+      return _listAPITokens(session, userName)
+
+  def revokeAPIToken(self, userName: str, name: str) -> None:
+    """End one of an account's API tokens, by its name: the account its own, an access manager anyone's."""
+    with _sessionScope(self._engine) as session:
+      self._selfOrManager(session, userName)
+      _revokeAPIToken(session, userName, name)
+      self._audit(session, "token.revoke", "server", {"userName": _foldedUserName(userName), "name": name})
 
   def signOut(self, token: str, surface: str) -> SignOutOutcome:
     """End a session here; when it came from a provider whose signOutEverywhere is set."""
@@ -728,7 +798,7 @@ class Workspace:
         return SignOutOutcome(provider=None)
       held = _providerSessionOf(session, token)
       provider = _providerNamed(session, held.providerName) if held is not None else None
-      everywhere = provider is not None and provider.settings.signOutEverywhere
+      everywhere = provider is not None and provider.kind in _redirectKinds and provider.settings.signOutEverywhere
       _revokeToken(session, token)
       detail = {"everywhere": everywhere} | ({"provider": provider.name} if provider is not None else {})
       self._recordAs(session, actor, "signOut", "server", detail)
@@ -871,6 +941,13 @@ class Workspace:
                             "the audience every workload token must name, and it has no default")
       rule = WorkloadRule(name=name, issuer=issuer, claims=claims, certificateAuthority=certificateAuthority,
                           createdAt=self._clock().replace(tzinfo=None))
+      for other in _listWorkloadRules(session):
+        if other.name != rule.name and _couldAcceptOneToken(rule, other):
+          raise IdentityError(
+            f"workload rule '{rule.name}' could accept a token that rule '{other.name}' accepts: both are for "
+            f"{rule.issuer}, and no claim is required by both with different values. A token must match exactly "
+            f"one rule, enabled or not, so require in '{rule.name}' a claim that '{other.name}' requires with "
+            f"another value, or remove '{other.name}'")
       _addWorkloadRule(session, rule)
       self._audit(session, "workload.add", "server", {"rule": rule.name, "issuer": rule.issuer, "claims": rule.claims,
                                                       "certificateAuthority": rule.certificateAuthority})
@@ -926,6 +1003,51 @@ class Workspace:
     with self._acting(Permission.manageAccess, "server") as session:
       return _listProviders(session)
 
+  def setProviderSettings(self, name: str, settings: dict) -> Provider:
+    """Replace a provider's settings, checked as a new provider's are."""
+    with self._acting(Permission.manageAccess, "server") as session:
+      current = _providerNamed(session, name)
+      changed = Provider.of(name, current.kind, settings, current.enabled)
+      before = _changeProviderSettings(session, changed)
+      was, now = before.settings.model_dump(mode="json"), changed.settings.model_dump(mode="json")
+      differences = {setting: {"before": was[setting], "after": now[setting]}
+                     for setting in sorted(was) if was[setting] != now[setting]}
+      if not differences:
+        raise IdentityError(f"provider '{name}' has these settings already; nothing is changed")
+      if "discoveryAggregate" in differences:
+        self._followDiscoveryAggregate(session, changed, hadOne=was["discoveryAggregate"] is not None)
+      self._audit(session, "provider.settings", "server", {"provider": name, "changed": differences})
+      return changed
+
+  def _followDiscoveryAggregate(self, session, provider: Provider, hadOne: bool) -> None:
+    taskName, at = federationRefreshTaskName(provider.name), self._clock()
+    _forgetDiscovery(session, provider.name)
+    if provider.settings.discoveryAggregate is None:
+      _deleteTasksKeptFor(session, provider.name)
+      self._audit(session, "task.delete", "server", {"task": taskName, "kind": "federationRefresh",
+                                                     "ownerProvider": provider.name})
+      return
+    if not hadOne:
+      _createTask(session, taskName, "federationRefresh", {"provider": provider.name}, at, ownerProvider=provider.name)
+      self._audit(session, "task.create", "server", {"task": taskName, "kind": "federationRefresh",
+                                                     "ownerProvider": provider.name})
+    if not _hasActiveRun(session, taskName):
+      runID = _requestRun(session, taskName, self.actor.label, at)
+      self._audit(session, "task.run", "server", {"task": taskName, "runID": runID})
+
+  def providerHoldings(self, name: str) -> ProviderHoldings:
+    """What a provider keeps here, which is what removing it takes away."""
+    with self._acting(Permission.manageAccess, "server") as session:
+      return _providerHoldings(session, name)
+
+  def removeProvider(self, name: str) -> ProviderHoldings:
+    """Remove a provider with what it keeps here."""
+    with self._takingAccessAway("server", f"removing provider '{name}'") as session:
+      kind = _providerNamed(session, name).kind
+      gone = _removeProvider(session, name)
+      self._audit(session, "provider.remove", "server", {"provider": name, "kind": kind.value} | dataclasses.asdict(gone))
+      return gone
+
   def setProviderEnabled(self, name: str, enabled: bool) -> None:
     with self._acting(Permission.manageAccess, "server") as session:
       _setProviderEnabled(session, name, enabled)
@@ -942,6 +1064,13 @@ class Workspace:
     with self._acting(Permission.manageAccess, "server") as session:
       _linkIdentity(session, name, subject, userName)
       self._audit(session, "provider.link", "server", {"provider": name, "subject": subject, "userName": userName})
+
+  def unlinkIdentity(self, name: str, subject: str) -> None:
+    """Take away the link from a provider's identity to its account; the sessions that identity started end."""
+    with self._acting(Permission.manageAccess, "server") as session:
+      userName, ended = _unlinkIdentity(session, name, subject)
+      self._audit(session, "provider.unlink", "server", {"provider": name, "subject": subject, "userName": userName,
+                                                         "sessionsEnded": ended})
 
   def linkedIdentities(self, userName: str) -> list[LinkedIdentity]:
     """The providers' identities an account is linked to."""
@@ -1081,8 +1210,7 @@ class Workspace:
       raise
     hours = {s.key: s.value for s in _effectiveSettings(session, "server")}["identity.sessionHours"]
     token = _issueToken(session, account.userName, "session", datetime.timedelta(hours=hours), None)
-    if provider.kind is not ProviderKind.ldap:
-      _recordProviderSession(session, token, provider.name, identity)
+    _recordProviderSession(session, token, provider.name, identity)
     self._recordAs(session, Actor(kind=ActorKind.account, accountID=account.accountID, userName=account.userName,
                            surface=surface), "signIn", "server", {"provider": provider.name})
     return account, token
@@ -1172,10 +1300,10 @@ class Workspace:
     with self._acting(Permission.manageTasks, "server") as session:
       return _taskRuns(session, name, limit)
 
-  def schedulerHeartbeat(self) -> SchedulerHeartbeat | None:
-    """When a scheduler last checked in; None when none ever has."""
+  def schedulers(self) -> list[SchedulerHeartbeat]:
+    """The schedulers that check in, the one seen last first."""
     with self._acting(Permission.manageTasks, "server") as session:
-      return _schedulerHeartbeat(session)
+      return _schedulers(session)
 
   def layoutFor(self, trialCode: str) -> TrialLayout:
     """The trial's recorded layout."""

@@ -1405,6 +1405,10 @@
       "text": "Sin preferencia",
       "status": "machineDraft"
     },
+    "web.account.noTokens": {
+      "text": "No tiene tokens de API.",
+      "status": "machineDraft"
+    },
     "web.account.passwordChanged": {
       "text": "Su contraseña se ha cambiado.",
       "status": "machineDraft"
@@ -1431,6 +1435,10 @@
     },
     "web.account.tokenNeedsName": {
       "text": "Indique para qué es el token.",
+      "status": "machineDraft"
+    },
+    "web.account.tokenRevoked": {
+      "text": "El token está revocado.",
       "status": "machineDraft"
     },
     "web.account.tokenShownOnce": {
@@ -1533,6 +1541,14 @@
       "text": "Una cuenta desactivada no puede iniciar sesión, y sus sesiones y tokens de API terminan de inmediato. Su historial en el registro de auditoría se conserva.",
       "status": "machineDraft"
     },
+    "web.administration.account.detailsHeading": {
+      "text": "Nombre y correo electrónico",
+      "status": "machineDraft"
+    },
+    "web.administration.account.detailsIntro": {
+      "text": "Un proveedor de identidad que aprovisiona esta cuenta escribe su propio nombre y correo sobre estos.",
+      "status": "machineDraft"
+    },
     "web.administration.account.heading": {
       "text": "Cuenta",
       "status": "machineDraft"
@@ -1563,6 +1579,10 @@
     },
     "web.administration.account.noIdentities": {
       "text": "No hay ninguna identidad de proveedor vinculada.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.noTokens": {
+      "text": "Esta cuenta no tiene tokens de API.",
       "status": "machineDraft"
     },
     "web.administration.account.passwordHeading": {
@@ -1599,6 +1619,22 @@
     },
     "web.administration.account.subjectHelp": {
       "text": "El identificador estable propio del proveedor: el sub de OpenID Connect, el NameID persistente de SAML o el nombre de usuario del directorio.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.tokensHeading": {
+      "text": "Tokens de API",
+      "status": "machineDraft"
+    },
+    "web.administration.account.tokensIntro": {
+      "text": "Los tokens que esta cuenta usa desde scripts, por nombre. El token en sí se muestra una vez, a quien lo crea, y nunca más.",
+      "status": "machineDraft"
+    },
+    "web.administration.account.unlink": {
+      "text": "Desvincular",
+      "status": "machineDraft"
+    },
+    "web.administration.account.unlinkNamed": {
+      "text": "Desvincular {subject} en {provider}",
       "status": "machineDraft"
     },
     "web.administration.accounts.active": {
@@ -1677,6 +1713,14 @@
       "text": "A",
       "status": "machineDraft"
     },
+    "web.administration.assignments.holderName": {
+      "text": "Nombre de usuario, de grupo o de regla",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.managed": {
+      "text": "Dónde gestiona el acceso",
+      "status": "machineDraft"
+    },
     "web.administration.assignments.none": {
       "text": "No hay ningún rol dado aquí.",
       "status": "machineDraft"
@@ -1689,12 +1733,24 @@
       "text": "Dónde vale (allí y por debajo)",
       "status": "machineDraft"
     },
+    "web.administration.assignments.show": {
+      "text": "Mostrar",
+      "status": "machineDraft"
+    },
     "web.administration.assignments.takeBack": {
       "text": "Retirar",
       "status": "machineDraft"
     },
     "web.administration.assignments.takeBackNamed": {
       "text": "Retirar {role} en: {scope}",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.within": {
+      "text": "Roles dados en {scope} y dentro de él",
+      "status": "machineDraft"
+    },
+    "web.administration.assignments.withinIntro": {
+      "text": "Usted gestiona el acceso en los lugares y ensayos que se ofrecen aquí, no en el servidor: ve, da y retira los roles dados allí y dentro de ellos.",
       "status": "machineDraft"
     },
     "web.administration.audit.action": {
@@ -1817,6 +1873,10 @@
       "text": "Estado",
       "status": "machineDraft"
     },
+    "web.administration.confirm.alsoLost": {
+      "text": "Lo que se va con él",
+      "status": "machineDraft"
+    },
     "web.administration.confirm.back": {
       "text": "Volver",
       "status": "machineDraft"
@@ -1831,6 +1891,18 @@
     },
     "web.administration.confirm.group.warning": {
       "text": "Esto elimina el grupo. Sus miembros permanecen, pero pierden todos los roles que el grupo les daba. No se puede deshacer.",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.button": {
+      "text": "Quitar el proveedor",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.heading": {
+      "text": "¿Quitar este proveedor?",
+      "status": "machineDraft"
+    },
+    "web.administration.confirm.provider.warning": {
+      "text": "Esto no se puede deshacer. Todo lo que se enumera abajo se va con el proveedor; las cuentas se quedan.",
       "status": "machineDraft"
     },
     "web.administration.confirm.rolesLost": {
@@ -1957,6 +2029,10 @@
       "text": "Quitado.",
       "status": "machineDraft"
     },
+    "web.administration.done.revoked": {
+      "text": "Revocado.",
+      "status": "machineDraft"
+    },
     "web.administration.done.saved": {
       "text": "Guardado.",
       "status": "machineDraft"
@@ -1967,6 +2043,10 @@
     },
     "web.administration.done.takenBack": {
       "text": "El rol está retirado.",
+      "status": "machineDraft"
+    },
+    "web.administration.done.unlinked": {
+      "text": "Desvinculada.",
       "status": "machineDraft"
     },
     "web.administration.enabled": {
@@ -2173,8 +2253,52 @@
       "text": "El proveedor crea, actualiza y desactiva cuentas y grupos aquí; nadie inicia sesión a través de él.",
       "status": "machineDraft"
     },
+    "web.administration.provider.changeIntro": {
+      "text": "Cada ajuste se comprueba como al añadir el proveedor; su nombre y su tipo se mantienen. Mientras haya identidades vinculadas, no cambia el ajuste que dice de quién son esas identidades, ni la política de grupos mientras haya grupos que dependan de ella.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.changeSettings": {
+      "text": "Cambiar la configuración",
+      "status": "machineDraft"
+    },
     "web.administration.provider.enabledHeading": {
       "text": "Activado o desactivado",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.discoveredInstitutions": {
+      "text": "Instituciones en su lista de descubrimiento: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.linkedIdentities": {
+      "text": "Identidades vinculadas a cuentas: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.mirroredGroup": {
+      "text": "El grupo reflejado {name}, con sus miembros ({count}) y los roles que tiene",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.nothing": {
+      "text": "No guarda nada aquí aparte de su configuración.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.pendingSignIns": {
+      "text": "Inicios de sesión a la espera de su respuesta: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.provisionedGroups": {
+      "text": "Registros de grupos aprovisionados: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.provisionedUsers": {
+      "text": "Registros de usuarios aprovisionados, cuyas cuentas se quedan: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.sessions": {
+      "text": "Sesiones iniciadas a través de él, que terminan: {count}",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.goes.task": {
+      "text": "La tarea {name}, con sus ejecuciones",
       "status": "machineDraft"
     },
     "web.administration.provider.heading": {
@@ -2419,6 +2543,22 @@
     },
     "web.administration.provider.registerIntro": {
       "text": "Lo que se entrega al administrador del propio proveedor. Las direcciones deben llevar a este servidor.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.remove": {
+      "text": "Quitar este proveedor",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.removeHeading": {
+      "text": "Quitar el proveedor",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.removeIntro": {
+      "text": "Quitar un proveedor se lleva sus vínculos, sus grupos reflejados, sus registros aprovisionados, sus sesiones y sus tareas. La página siguiente dice qué se iría.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.saveSettings": {
+      "text": "Guardar la configuración",
       "status": "machineDraft"
     },
     "web.administration.provider.settingsHeading": {
@@ -2807,6 +2947,34 @@
     },
     "web.administration.tasks.parameters": {
       "text": "Parámetros",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.created": {
+      "text": "Creado",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.expired": {
+      "text": "caducado",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.expires": {
+      "text": "Caduca",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.name": {
+      "text": "Nombre",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.never": {
+      "text": "nunca",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.revoke": {
+      "text": "Revocar",
+      "status": "machineDraft"
+    },
+    "web.administration.tokens.revokeNamed": {
+      "text": "Revocar el token {name}",
       "status": "machineDraft"
     },
     "web.administration.unknown.account": {
@@ -4185,12 +4353,48 @@
       "text": "Aún no hay tareas. Una tarea se crea con la función que la necesita, como un proveedor de federación leído de un agregado de descubrimiento.",
       "status": "machineDraft"
     },
+    "web.tasks.scheduler.column.failure": {
+      "text": "Último error de la base de datos",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.host": {
+      "text": "Equipo",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.process": {
+      "text": "Proceso",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.seen": {
+      "text": "Último registro",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.column.succeeded": {
+      "text": "Última consulta completa",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.failing": {
+      "text": "El planificador de {host} espera a que pase un error de la base de datos y repite su consulta: {reason}",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.heading": {
+      "text": "Planificadores",
+      "status": "machineDraft"
+    },
     "web.tasks.scheduler.late": {
       "text": "El planificador se registró por última vez hace {seconds} segundos. Puede haberse detenido; nada programado se ejecuta mientras esté detenido.",
       "status": "machineDraft"
     },
     "web.tasks.scheduler.never": {
       "text": "Ningún planificador se ha registrado, así que no se ejecuta nada programado. Inicie uno junto al servidor web con: openfurrow scheduler",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.noFailure": {
+      "text": "ninguno",
+      "status": "machineDraft"
+    },
+    "web.tasks.scheduler.notYet": {
+      "text": "aún no",
       "status": "machineDraft"
     },
     "web.tasks.scheduler.seen": {

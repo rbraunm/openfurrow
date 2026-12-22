@@ -12,6 +12,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import (
+  APIToken,
   Account,
   Actor,
   ActorKind,
@@ -82,6 +83,17 @@ def setActive(session: Session, userName: str, active: bool) -> None:
   if not active:
     session.execute(AuthTokenRow.__table__.delete().where(AuthTokenRow.accountID == row.accountID))
   session.flush()
+
+
+def setDetails(session: Session, userName: str, displayName: str, email: str | None) -> tuple[Account, Account]:
+  """Change an account's display name and e-mail; the account as it was and as it is."""
+  row = accountRow(session, userName)
+  if not displayName.strip():
+    raise IdentityError("an account needs a display name")
+  before = _account(row)
+  row.displayName, row.email = displayName.strip(), (email or "").strip() or None
+  session.flush()
+  return before, _account(row)
 
 
 def setLocale(session: Session, userName: str, locale: str | None) -> None:
@@ -235,6 +247,19 @@ def assignmentsOfRule(session: Session, ruleName: str) -> list[RoleAssignment]:
   return [_assignment(session, row) for row in rows]
 
 
+def accountsHolding(session: Session, permission: Permission) -> list[str]:
+  """The active accounts that hold a permission at the server."""
+  carrying = [code for code, role in roles(session).items() if permission in role.permissions]
+  given = (RoleAssignmentRow.scope == "server", RoleAssignmentRow.roleCode.in_(carrying))
+  themselves = select(RoleAssignmentRow.accountID).where(*given, RoleAssignmentRow.accountID.is_not(None))
+  throughAGroup = (select(GroupMemberRow.accountID)
+                   .join(RoleAssignmentRow, RoleAssignmentRow.groupID == GroupMemberRow.groupID).where(*given))
+  return list(session.execute(
+    select(AccountRow.userName).where(AccountRow.active.is_(True), or_(AccountRow.accountID.in_(themselves),
+                                                                       AccountRow.accountID.in_(throughAGroup)))
+    .order_by(AccountRow.userName)).scalars().all())
+
+
 def _heldBy(session: Session, actor: Actor):
   """The condition that picks an actor's role assignments."""
   if actor.kind is ActorKind.workload:
@@ -293,6 +318,13 @@ def issueToken(session: Session, userName: str, kind: str, lifetime: datetime.ti
   account = accountRow(session, userName)
   if not account.active:
     raise IdentityError(f"account '{userName}' is not active")
+  if kind == "api":
+    if name is None or not name.strip():
+      raise IdentityError("an API token needs a name, which tells it from the account's others")
+    name = name.strip()
+    if _apiToken(session, account.accountID, name) is not None:
+      raise IdentityError(f"account '{account.userName}' has an API token named '{name}' already; revoke that one "
+                          "or choose another name")
   token = secrets.token_urlsafe(32)
   issued = now()
   session.add(AuthTokenRow(tokenHash=_hashed(token), accountID=account.accountID, kind=kind, name=name, createdAt=issued,
@@ -312,6 +344,31 @@ def actorForToken(session: Session, token: str, kind: str, surface: str) -> Acto
   if not account.active:
     raise IdentityError("the token's account is not active")
   return Actor(kind=ActorKind.account, accountID=account.accountID, userName=account.userName, surface=surface)
+
+
+def _apiToken(session: Session, accountID: int, name: str) -> AuthTokenRow | None:
+  return session.execute(select(AuthTokenRow).where(AuthTokenRow.accountID == accountID, AuthTokenRow.kind == "api",
+                                                    AuthTokenRow.name == name)).scalar_one_or_none()
+
+
+def listAPITokens(session: Session, userName: str) -> list[APIToken]:
+  """An account's API tokens by name, expired ones too until retention lets them go."""
+  account = accountRow(session, userName)
+  rows = session.execute(select(AuthTokenRow).where(AuthTokenRow.accountID == account.accountID, AuthTokenRow.kind == "api")
+                         .order_by(AuthTokenRow.name)).scalars().all()
+  return [APIToken(name=row.name, createdAt=row.createdAt.replace(tzinfo=datetime.UTC),
+                   expiresAt=None if row.expiresAt is None else row.expiresAt.replace(tzinfo=datetime.UTC))
+          for row in rows]
+
+
+def revokeAPIToken(session: Session, userName: str, name: str) -> None:
+  """End one of an account's API tokens, named as it was when it was issued."""
+  account = accountRow(session, userName)
+  row = _apiToken(session, account.accountID, name)
+  if row is None:
+    raise IdentityError(f"account '{account.userName}' has no API token named '{name}'")
+  session.delete(row)
+  session.flush()
 
 
 def revokeToken(session: Session, token: str) -> None:

@@ -30,6 +30,7 @@ from openfurrow.version import schemaVersion
 from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
+from openfurrow.service.administration.pages import tokenRows
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.retentionWords import ruleText, sizeText
 from openfurrow.service.signIn import pendingCookie, sessionCookie
@@ -386,11 +387,15 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
           if not name:
             raise IdentityError(translator.text("web.account.tokenNeedsName"))
           context["newToken"] = workspace.issueAPIToken(name, None)
+        elif action == "revokeToken":
+          workspace.revokeAPIToken(me.userName, request.form.get("tokenName", ""))
+          context["notice"] = translator.text("web.account.tokenRevoked")
         else:
           raise IdentityError(f"unknown action '{action}'")
       except IdentityError as error:
         context["problem"] = str(error)
       me = workspace.account()
+    context["tokens"] = tokenRows(workspace.apiTokens(me.userName), _moment, translator)
     status = 400 if context["problem"] else 200
     return Response(render_template("account.html", account=me, **context, **_localeContext(translator)), status=status)
 
@@ -400,12 +405,20 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     local = moment.astimezone(ZoneInfo(zone))
     return f"{translator.date(local.date())} {translator.time(local.time().replace(microsecond=0))}"
 
-  def _heartbeatContext() -> dict:
-    heartbeat = workspace.schedulerHeartbeat()
-    if heartbeat is None:
-      return {"heartbeatAge": None, "schedulerLate": True}
-    age = max(0, int((datetime.datetime.now(datetime.UTC) - heartbeat.lastSeenAt).total_seconds()))
-    return {"heartbeatAge": age, "schedulerLate": age > schedulerLateSeconds}
+  def _heartbeatContext(translator) -> dict:
+    """The schedulers that check in, the one seen last first, and whether that one still does."""
+    found = workspace.schedulers()
+    if not found:
+      return {"schedulers": [], "heartbeatAge": None, "schedulerLate": True}
+    zone = _serverZone()
+    age = max(0, int((datetime.datetime.now(datetime.UTC) - found[0].lastSeenAt).total_seconds()))
+    rows = [{
+      "host": one.host, "processID": one.processID, "seen": _moment(one.lastSeenAt, zone, translator),
+      "succeeded": _moment(one.lastSucceededAt, zone, translator), "failed": _moment(one.lastFailedAt, zone, translator),
+      "failure": one.lastFailure,
+      "failing": one.lastFailedAt is not None and (one.lastSucceededAt is None or one.lastFailedAt > one.lastSucceededAt),
+    } for one in found]
+    return {"schedulers": rows, "schedulerZone": zone, "heartbeatAge": age, "schedulerLate": age > schedulerLateSeconds}
 
   registerRefusalPages(blueprint, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName)
@@ -415,7 +428,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     """Scheduled tasks for holders of manageTasks: schedules, next and last runs, the scheduler."""
     translator = _translator()
     every = workspace.tasks()
-    context = {"tasks": every, "moment": lambda moment, zone: _moment(moment, zone, translator)} | _heartbeatContext()
+    context = {"tasks": every, "moment": lambda moment, zone: _moment(moment, zone, translator)} | _heartbeatContext(translator)
     return Response(render_template("tasks.html", **context, **_localeContext(translator)))
 
   @blueprint.route("/tasks/<name>", methods=["GET", "POST"])
@@ -450,7 +463,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     context = {"task": workspace.task(name), "runs": workspace.taskRuns(name), "typed": typed, "problem": problem,
                "notice": notice, "moment": lambda moment, zone: _moment(moment, zone, translator)}
     status = 400 if problem else 200
-    return Response(render_template("task.html", **context, **_heartbeatContext(), **_localeContext(translator)),
+    return Response(render_template("task.html", **context, **_heartbeatContext(translator), **_localeContext(translator)),
                     status=status)
 
   @blueprint.route("/places", methods=["GET", "POST"])

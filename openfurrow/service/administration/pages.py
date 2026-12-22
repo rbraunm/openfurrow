@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -31,10 +32,19 @@ sectionEndpoints = {
 doneCodes = frozenset({
   "created", "passwordSet", "deactivated", "reactivated", "linked", "joined", "left", "deleted", "defined", "saved",
   "given", "takenBack", "set", "cleared", "added", "enabled", "disabled", "removed", "pruned", "nothingPruned",
+  "unlinked", "revoked",
 })
 refusals = (IdentityError, StoreError, TaskError, SettingError, ScopeError, ValidationError, RetentionError)
 settingPermissions = frozenset(definition.permission for definition in definitions.values())
 holderFields = {"user": "userName", "group": "groupName", "rule": "ruleName"}
+
+
+def tokenRows(tokens, momentOf: Callable, translator) -> list[dict]:
+  """An account's API tokens as a page lists them."""
+  now = datetime.datetime.now(datetime.UTC)
+  return [{"name": token.name, "created": momentOf(token.createdAt, "UTC", translator),
+           "expires": momentOf(token.expiresAt, "UTC", translator),
+           "expired": token.expiresAt is not None and token.expiresAt <= now} for token in tokens]
 
 
 @dataclass(frozen=True)
@@ -63,7 +73,7 @@ class Pages:
       "accounts": Permission.manageAccess in held,
       "groups": Permission.manageAccess in held,
       "roles": Permission.manageAccess in held,
-      "assignments": Permission.manageAccess in held,
+      "assignments": Permission.manageAccess in held or bool(self.workspace.scopesGranting(Permission.manageAccess)),
       "settings": any(self.workspace.scopesGranting(permission) for permission in settingPermissions),
       "signInMode": Permission.changeSettings in held,
       "providers": Permission.manageAccess in held,
@@ -87,11 +97,12 @@ class Pages:
     return redirect(self.addressOf(endpoint, translator, **values))
 
   def confirm(self, translator, problems: list[str], what: str, section: str, subject: str, formAction: str,
-              cancelAddress: str, assignments: list[dict] | None = None, blocked: str | None = None) -> Response:
-    """The page that asks again before a group, a workload rule or a task is removed."""
+              cancelAddress: str, assignments: list[dict] | None = None, blocked: str | None = None,
+              lost: list[str] | None = None, showHolder: bool = False) -> Response:
+    """The page that asks again before a group, a workload rule, a task or a provider is removed."""
     return self.render(
       "administrationConfirm.html", translator, problems, section=section, subject=subject, formAction=formAction,
-      cancelAddress=cancelAddress, assignments=assignments, blocked=blocked,
+      cancelAddress=cancelAddress, assignments=assignments, blocked=blocked, lost=lost, showHolder=showHolder,
       heading=translator.text(f"web.administration.confirm.{what}.heading"),
       warning=translator.text(f"web.administration.confirm.{what}.warning"),
       confirmLabel=translator.text(f"web.administration.confirm.{what}.button"),

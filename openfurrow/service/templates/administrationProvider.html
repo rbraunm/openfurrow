@@ -61,5 +61,12 @@
   <h2 id="providerSettings">{{ t.text('web.administration.provider.settingsHeading') }}</h2>
   <p class="intro">{{ t.text('web.administration.provider.settingsIntro') }}</p>
   {{ parts.detail(settings) }}
+  <p><a class="button button-quiet" href="{{ url_for('web.administrationProviderSettings', name=provider.name, locale=localeArgument) }}">{{ t.text('web.administration.provider.changeSettings') }}</a></p>
+</section>
+
+<section class="manage" aria-labelledby="providerRemove">
+  <h2 id="providerRemove">{{ t.text('web.administration.provider.removeHeading') }}</h2>
+  <p class="intro">{{ t.text('web.administration.provider.removeIntro') }}</p>
+  <p><a class="delete-link" href="{{ url_for('web.administrationProviderRemove', name=provider.name, locale=localeArgument) }}">{{ t.text('web.administration.provider.remove') }}</a></p>
 </section>
 {% endblock %}

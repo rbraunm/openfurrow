@@ -2273,6 +2273,42 @@
       "text": "The scheduler checked in {seconds} seconds ago.",
       "status": "source"
     },
+    "web.tasks.scheduler.heading": {
+      "text": "Schedulers",
+      "status": "source"
+    },
+    "web.tasks.scheduler.column.host": {
+      "text": "Host",
+      "status": "source"
+    },
+    "web.tasks.scheduler.column.process": {
+      "text": "Process",
+      "status": "source"
+    },
+    "web.tasks.scheduler.column.seen": {
+      "text": "Last checked in",
+      "status": "source"
+    },
+    "web.tasks.scheduler.column.succeeded": {
+      "text": "Last complete poll",
+      "status": "source"
+    },
+    "web.tasks.scheduler.column.failure": {
+      "text": "Last database error",
+      "status": "source"
+    },
+    "web.tasks.scheduler.notYet": {
+      "text": "not yet",
+      "status": "source"
+    },
+    "web.tasks.scheduler.noFailure": {
+      "text": "none",
+      "status": "source"
+    },
+    "web.tasks.scheduler.failing": {
+      "text": "The scheduler on {host} is waiting out a database error and trying its poll again: {reason}",
+      "status": "source"
+    },
     "web.tasks.column.name": {
       "text": "Task",
       "status": "source"
@@ -2771,6 +2807,174 @@
     },
     "web.administration.assignments.takeBackNamed": {
       "text": "Take back {role} at: {scope}",
+      "status": "source"
+    },
+    "web.administration.done.unlinked": {
+      "text": "Unlinked.",
+      "status": "source"
+    },
+    "web.administration.done.revoked": {
+      "text": "Revoked.",
+      "status": "source"
+    },
+    "web.administration.account.detailsHeading": {
+      "text": "Name and e-mail",
+      "status": "source"
+    },
+    "web.administration.account.detailsIntro": {
+      "text": "An identity provider that provisions this account writes its own name and e-mail over these.",
+      "status": "source"
+    },
+    "web.administration.account.unlink": {
+      "text": "Unlink",
+      "status": "source"
+    },
+    "web.administration.account.unlinkNamed": {
+      "text": "Unlink {subject} at {provider}",
+      "status": "source"
+    },
+    "web.administration.account.tokensHeading": {
+      "text": "API tokens",
+      "status": "source"
+    },
+    "web.administration.account.tokensIntro": {
+      "text": "The tokens this account uses from scripts, by name. A token itself is shown once, to the person who makes it, and never again.",
+      "status": "source"
+    },
+    "web.administration.account.noTokens": {
+      "text": "This account has no API tokens.",
+      "status": "source"
+    },
+    "web.administration.tokens.name": {
+      "text": "Name",
+      "status": "source"
+    },
+    "web.administration.tokens.created": {
+      "text": "Made",
+      "status": "source"
+    },
+    "web.administration.tokens.expires": {
+      "text": "Expires",
+      "status": "source"
+    },
+    "web.administration.tokens.never": {
+      "text": "never",
+      "status": "source"
+    },
+    "web.administration.tokens.expired": {
+      "text": "expired",
+      "status": "source"
+    },
+    "web.administration.tokens.revoke": {
+      "text": "Revoke",
+      "status": "source"
+    },
+    "web.administration.tokens.revokeNamed": {
+      "text": "Revoke the token {name}",
+      "status": "source"
+    },
+    "web.account.noTokens": {
+      "text": "You have no API tokens.",
+      "status": "source"
+    },
+    "web.account.tokenRevoked": {
+      "text": "The token is revoked.",
+      "status": "source"
+    },
+    "web.administration.provider.changeSettings": {
+      "text": "Change the settings",
+      "status": "source"
+    },
+    "web.administration.provider.changeIntro": {
+      "text": "Every setting is checked as when the provider was added; its name and kind stay. While identities are linked to it, the setting that says whose identities they are does not change, nor does the group policy while groups stand on it.",
+      "status": "source"
+    },
+    "web.administration.provider.saveSettings": {
+      "text": "Save the settings",
+      "status": "source"
+    },
+    "web.administration.provider.removeHeading": {
+      "text": "Remove the provider",
+      "status": "source"
+    },
+    "web.administration.provider.removeIntro": {
+      "text": "Removing a provider takes its links, its mirrored groups, its provisioned records, its sessions and its tasks with it. The next page says what would go.",
+      "status": "source"
+    },
+    "web.administration.provider.remove": {
+      "text": "Remove this provider",
+      "status": "source"
+    },
+    "web.administration.confirm.provider.heading": {
+      "text": "Remove this provider?",
+      "status": "source"
+    },
+    "web.administration.confirm.provider.warning": {
+      "text": "This cannot be undone. Everything listed below goes with the provider; the accounts stay.",
+      "status": "source"
+    },
+    "web.administration.confirm.provider.button": {
+      "text": "Remove the provider",
+      "status": "source"
+    },
+    "web.administration.confirm.alsoLost": {
+      "text": "What goes with it",
+      "status": "source"
+    },
+    "web.administration.provider.goes.linkedIdentities": {
+      "text": "Identities linked to accounts: {count}",
+      "status": "source"
+    },
+    "web.administration.provider.goes.sessions": {
+      "text": "Sessions started through it, which end: {count}",
+      "status": "source"
+    },
+    "web.administration.provider.goes.pendingSignIns": {
+      "text": "Sign-ins waiting for its answer: {count}",
+      "status": "source"
+    },
+    "web.administration.provider.goes.provisionedUsers": {
+      "text": "Records of provisioned users, whose accounts stay: {count}",
+      "status": "source"
+    },
+    "web.administration.provider.goes.provisionedGroups": {
+      "text": "Records of provisioned groups: {count}",
+      "status": "source"
+    },
+    "web.administration.provider.goes.discoveredInstitutions": {
+      "text": "Institutions in its discovery list: {count}",
+      "status": "source"
+    },
+    "web.administration.provider.goes.mirroredGroup": {
+      "text": "The mirrored group {name}, with its members ({count}) and the roles given to it",
+      "status": "source"
+    },
+    "web.administration.provider.goes.task": {
+      "text": "The task {name}, with its runs",
+      "status": "source"
+    },
+    "web.administration.provider.goes.nothing": {
+      "text": "It keeps nothing here beside its settings.",
+      "status": "source"
+    },
+    "web.administration.assignments.holderName": {
+      "text": "User name, group name or rule name",
+      "status": "source"
+    },
+    "web.administration.assignments.withinIntro": {
+      "text": "You manage access at the places and trials offered here, not at the server: you see, give and take back the roles given there and inside them.",
+      "status": "source"
+    },
+    "web.administration.assignments.managed": {
+      "text": "Where you manage access",
+      "status": "source"
+    },
+    "web.administration.assignments.show": {
+      "text": "Show",
+      "status": "source"
+    },
+    "web.administration.assignments.within": {
+      "text": "Roles given at {scope} and inside it",
       "status": "source"
     },
     "web.administration.assignments.giveHeading": {

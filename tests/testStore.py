@@ -5,7 +5,7 @@ import sqlite3
 
 import pytest
 from pydantic import ValidationError
-from sqlalchemy import event, select
+from sqlalchemy import event, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
@@ -310,8 +310,7 @@ def testHalfAQuantityInTheStoreIsRefused(engine):
   with sessionScope(engine) as session:
     savePackage(session, package, generateRcbdLayout(package).plots, [], standardPath)
   with sessionScope(engine) as session:
-    row = session.execute(select(ApplicationRow)).scalar_one()
-    row.pressureValue = 250.0
+    assert session.execute(update(ApplicationRow).values(pressureValue=250.0)).rowcount == 1
   with sessionScope(engine) as session:
     with pytest.raises(ValidationError) as excInfo:
       loadPackage(session, "TRIAL-1")

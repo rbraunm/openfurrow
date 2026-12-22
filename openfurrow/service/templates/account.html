@@ -47,5 +47,11 @@
     </div>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.account.issueToken') }}</button></div>
   </form>
+  {% import "administrationParts.html" as parts with context %}
+  {% if tokens %}
+  {{ parts.tokenTable(tokens, url_for('web.account', locale=localeArgument)) }}
+  {% else %}
+  <p class="notice">{{ t.text('web.account.noTokens') }}</p>
+  {% endif %}
 </section>
 {% endblock %}

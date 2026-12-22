@@ -6,7 +6,7 @@ from __future__ import annotations
 from flask import Blueprint, Response, request
 
 from openfurrow.identity.model import Permission, RoleDefinition
-from openfurrow.service.administration.pages import Pages, refusals
+from openfurrow.service.administration.pages import Pages, refusals, tokenRows
 from openfurrow.workspace import IdentityError, Workspace
 
 
@@ -48,13 +48,23 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
     """One account: its password, whether it is active, its providers' identities, its groups and its roles."""
     translator = pages.translator()
     account = accountNamed(userName, translator)
-    typed = {"provider": "", "subject": "", "roleCode": "", "scope": ""}
+    typed = {"provider": "", "subject": "", "roleCode": "", "scope": "", "displayName": account.displayName,
+             "email": account.email or ""}
     problems: list[str] = []
     if request.method == "POST":
       action = request.form.get("action")
-      typed = {field: request.form.get(field, "").strip() for field in typed}
+      typed = {field: request.form.get(field, text).strip() for field, text in typed.items()}
       try:
-        if action == "password":
+        if action == "details":
+          workspace.setAccountDetails(account.userName, typed["displayName"], typed["email"] or None)
+          done = "saved"
+        elif action == "unlink":
+          workspace.unlinkIdentity(typed["provider"], typed["subject"])
+          done = "unlinked"
+        elif action == "revokeToken":
+          workspace.revokeAPIToken(account.userName, request.form.get("tokenName", ""))
+          done = "revoked"
+        elif action == "password":
           workspace.setPassword(account.userName, request.form.get("newPassword", ""))
           done = "passwordSet"
         elif action == "deactivate":
@@ -84,6 +94,7 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
             if assignment.userName == account.userName or assignment.groupName in {group.name for group in memberOf}]
     context = {
       "account": accountNamed(userName, translator), "identities": workspace.linkedIdentities(account.userName),
+      "tokens": tokenRows(workspace.apiTokens(account.userName), pages.moment, translator),
       "providers": workspace.providers(), "memberOf": memberOf,
       "joinable": [group for group in groups if group.providerName is None and account.userName not in group.members],
       "assignments": pages.assignmentRows(held, translator), "roleChoices": pages.roleChoices(translator),
@@ -209,10 +220,45 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
     return pages.render("administrationRole.html", translator, problems, role=role, permissions=list(Permission), typed=typed,
                         assignments=pages.assignmentRows(held, translator))
 
+  def assignmentsWithin(translator, granted: list[str]) -> Response:
+    """The roles given at a place or a trial and inside it."""
+    within = request.args.get("within") or granted[0]
+    if within not in granted:
+      raise pages.unknown(translator, "scope", within)
+    kind, _, name = within.partition(":")
+    inside = {within} | ({f"trial:{code}" for code, _ in workspace.trialsIn(name)} if kind == "place" else set())
+    choices = [choice for choice in pages.scopeChoices(translator)
+               if choice.scope in inside or (kind == "place" and choice.scope.startswith(f"place:{name}/"))]
+    typed = {"roleCode": "", "scope": "", "holder": "", "holderKind": "", "holderName": ""}
+    problems: list[str] = []
+    if request.method == "POST":
+      action = request.form.get("action")
+      typed = {field: request.form.get(field, "").strip() for field in typed}
+      holderKind, _, holderName = typed["holder"].partition(":")
+      try:
+        if action not in ("give", "takeBack"):
+          raise IdentityError(f"unknown action '{action}'")
+        pages.changeAssignment(request.form, action == "give", holderKind or typed["holderKind"],
+                               holderName or typed["holderName"], translator)
+        return pages.back("web.administrationAssignments", translator, within=within,
+                          done="given" if action == "give" else "takenBack")
+      except refusals as error:
+        problems = pages.reasons(error)
+    context = {
+      "assignments": pages.assignmentRows(workspace.assignmentsWithin(within), translator), "holders": None,
+      "roleChoices": pages.roleChoices(translator), "scopeChoices": choices, "typed": typed, "within": within,
+      "withinName": pages.scopeName(within, translator),
+      "managed": [(scope, pages.scopeName(scope, translator)) for scope in granted],
+    }
+    return pages.render("administrationAssignments.html", translator, problems, **context)
+
   @blueprint.route("/administration/assignments", methods=["GET", "POST"])
   def administrationAssignments() -> Response:
     """Every role given, to whom and where; give one to an account, a group or a workload rule, or take one back."""
     translator = pages.translator()
+    granted = workspace.scopesGranting(Permission.manageAccess)
+    if granted and "server" not in granted:
+      return assignmentsWithin(translator, granted)
     typed = {"roleCode": "", "scope": "", "holder": ""}
     problems: list[str] = []
     if request.method == "POST":
@@ -232,6 +278,6 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
                   "group": [group.name for group in workspace.groups()],
                   "rule": [rule.name for rule in workspace.workloadRules()]},
       "roleChoices": pages.roleChoices(translator),
-      "scopeChoices": pages.scopeChoices(translator), "typed": typed,
+      "scopeChoices": pages.scopeChoices(translator), "typed": typed, "within": None,
     }
     return pages.render("administrationAssignments.html", translator, problems, **context)
