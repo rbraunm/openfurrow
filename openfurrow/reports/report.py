@@ -52,6 +52,7 @@ from openfurrow.schema.trialPackage import CheckArrangement, DesignType, Randomi
 from openfurrow.reports.charts import ChartBar, MeansChart
 from openfurrow.reports.lineCharts import ChartSeries, LineChart, mostSeries
 from openfurrow.settings import jsonValue
+from openfurrow.reports.sections import sections as everySection
 from openfurrow.version import softwareVersion
 
 _chartSink: ContextVar[tuple[str, list[MeansChart | LineChart]] | None] = ContextVar("chartSink", default=None)
@@ -94,6 +95,8 @@ def buildReportWithCharts(
   deviations: Sequence[Deviation] = (),
   attachments: Sequence[Attachment] = (),
   protocolDifferences: list[str] | None = None,
+  sections: Sequence[str] = everySection,
+  letterhead: str | None = None,
 ) -> ReportWithCharts:
   """The report with a chart under each table of means; `marker` must not occur in the trial."""
   if not marker.isalnum():
@@ -103,7 +106,7 @@ def buildReportWithCharts(
   try:
     markdown = buildReport(
       package, layout, observations, significanceLevel, meanComparison, locale, settingsUsed, missingPlots, deviations,
-      attachments, protocolDifferences,
+      attachments, protocolDifferences, sections, letterhead,
     )
   finally:
     _chartSink.reset(token)
@@ -160,45 +163,55 @@ def buildReport(
   deviations: Sequence[Deviation] = (),
   attachments: Sequence[Attachment] = (),
   protocolDifferences: list[str] | None = None,
+  sections: Sequence[str] = everySection,
+  letterhead: str | None = None,
 ) -> str:
-  """Build the full Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
+  """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
     raise AnalysisError(
       f"layout trialCode '{layout.trialCode}' does not match package trial '{package.trial.trialCode}'"
     )
   translator = translatorFor(locale)
-  lines: list[str] = []
-  lines += _metadataSection(package, translator)
-  lines += _protocolSection(package, protocolDifferences, translator)
-  lines += _siteSection(package, translator)
-  lines += _plantingSection(package, translator)
-  lines += _designSection(package, translator)
-  lines += _targetsSection(package, translator)
-  lines += _treatmentsSection(package, translator)
-  lines += _applicationsSection(package, translator)
-  lines += _soilSection(package, translator)
-  lines += _weatherSection(package, translator)
-  lines += _ratingsSection(package, translator)
-  lines += _assessmentsSection(package, translator)
-  lines += _deviationsSection(deviations, translator)
   withMissingPlots: list[AnovaResult] = []
   excludedValues: dict[str, _Exclusions] = {}
-  for assessment in package.assessments:
-    exclusions = _exclusionsOf(assessment.assessmentCode, package, layout, deviations)
-    if package.ratingFor(assessment.assessmentCode).dataType is AssessmentDataType.numeric:
-      excludedValues[assessment.assessmentCode] = exclusions
-    section, result = _assessmentSection(
-      assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-      missingPlots, translator,
-    )
-    lines += section
-    if result is not None and result.missingCells:
-      withMissingPlots.append(result)
-  lines += _attachmentsSection(attachments, translator)
-  lines += _reproducibilitySection(
+
+  def results() -> list[str]:
+    lines: list[str] = []
+    for assessment in package.assessments:
+      exclusions = _exclusionsOf(assessment.assessmentCode, package, layout, deviations)
+      if package.ratingFor(assessment.assessmentCode).dataType is AssessmentDataType.numeric:
+        excludedValues[assessment.assessmentCode] = exclusions
+      section, result = _assessmentSection(
+        assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
+        missingPlots, translator,
+      )
+      lines += section
+      if result is not None and result.missingCells:
+        withMissingPlots.append(result)
+    return lines
+
+  built = {
+    "details": _metadataSection(package, translator),
+    "protocol": _protocolSection(package, protocolDifferences, translator),
+    "site": _siteSection(package, translator),
+    "planting": _plantingSection(package, translator),
+    "design": _designSection(package, translator),
+    "targets": _targetsSection(package, translator),
+    "treatments": _treatmentsSection(package, translator),
+    "applications": _applicationsSection(package, translator),
+    "soil": _soilSection(package, translator),
+    "weather": _weatherSection(package, translator),
+    "ratings": _ratingsSection(package, translator),
+    "assessments": _assessmentsSection(package, translator),
+    "deviations": _deviationsSection(deviations, translator),
+    "results": results(),
+    "attachments": _attachmentsSection(attachments, translator),
+  }
+  built["reproducibility"] = _reproducibilitySection(
     package, layout, observations, deviations, significanceLevel, meanComparison, translator, settingsUsed or [],
     missingPlots, withMissingPlots, excludedValues,
   )
+  lines = _titleLines(package, letterhead, translator) + [line for name in sections for line in built[name]]
   return "\n".join(lines).rstrip() + "\n"
 
 
@@ -359,12 +372,18 @@ def _field(translator: Translator, key: str, value: object, /, **labelPlaceholde
   return f"- {translator.text('report.labelValue', label=label, value=value)}"
 
 
+def _titleLines(package: TrialPackage, letterhead: str | None, translator: Translator) -> list[str]:
+  lines = [f"# {translator.text('report.heading.trialReport', title=package.trial.title)}", ""]
+  if letterhead is not None:
+    lines += [f"**{_cell(letterhead)}**", ""]
+  if not translator.isAuthoritative:
+    lines += [f"_{translator.text('report.draftNotice')}_", ""]
+  return lines
+
+
 def _metadataSection(package: TrialPackage, translator: Translator) -> list[str]:
   trial = package.trial
-  lines = [f"# {translator.text('report.heading.trialReport', title=trial.title)}", ""]
-  if not translator.isAuthoritative:
-    lines.append(f"_{translator.text('report.draftNotice')}_")
-    lines.append("")
+  lines = []
   lines.append(_field(translator, "report.field.trialCode", trial.trialCode))
   lines.append(_field(translator, "report.field.crop", trial.crop))
   lines.append(_field(translator, "report.field.season", trial.season))

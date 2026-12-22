@@ -5065,6 +5065,14 @@
       "text": "Whether changing or removing a recorded value needs a reason",
       "status": "source"
     },
+    "web.administration.setting.report.sections": {
+      "text": "The sections of a report, in their order, separated by commas: details, protocol, site, planting, design, targets, treatments, applications, soil, weather, ratings, assessments, deviations, results, attachments, reproducibility. Leave a name out to leave the section out; deviations, results and reproducibility are always there. For a report that begins with the results: details, results, deviations, design, treatments, reproducibility.",
+      "status": "source"
+    },
+    "web.administration.setting.report.letterhead": {
+      "text": "A line under a report's title: the institution, the department, the sponsor",
+      "status": "source"
+    },
     "web.record.heading": {
       "text": "The trial record",
       "status": "source"

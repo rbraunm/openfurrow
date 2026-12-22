@@ -5689,6 +5689,14 @@
       "text": "هل يحتاج تغيير قيمة مسجَّلة أو حذفها إلى سبب",
       "status": "machineDraft"
     },
+    "web.administration.setting.report.sections": {
+      "text": "أقسام التقرير بترتيبها، مفصولة بفواصل: details, protocol, site, planting, design, targets, treatments, applications, soil, weather, ratings, assessments, deviations, results, attachments, reproducibility. احذف اسمًا لحذف قسمه؛ أما deviations وresults وreproducibility فموجودة دائمًا. ولتقرير يبدأ بالنتائج: details, results, deviations, design, treatments, reproducibility.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.letterhead": {
+      "text": "سطر تحت عنوان التقرير: المؤسسة أو القسم أو الراعي",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "سجل التجربة",
       "status": "machineDraft"

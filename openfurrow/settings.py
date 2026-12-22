@@ -21,6 +21,7 @@ from openfurrow.editing import (
   settingKey as editSettingKey,
 )
 from openfurrow.identity.model import Permission, SignInMode
+from openfurrow.reports.sections import checkedLetterhead, checkedSections, sections
 from openfurrow.schema.valueRecord import ChangeReason
 from openfurrow.retention import RetentionPolicy, StorageArea, checkedRule, defaultRuleOf, policiesOf, settingKey
 
@@ -90,6 +91,8 @@ definitions: dict[str, SettingDefinition] = {
     ),
     SettingDefinition("analysis.meanComparison", TypeAdapter(MeanComparison), MeanComparison.protectedLSD, everyScope),
     SettingDefinition("analysis.missingPlots", TypeAdapter(MissingPlotPolicy), MissingPlotPolicy.refuse, everyScope),
+    SettingDefinition("report.sections", TypeAdapter(Annotated[str, AfterValidator(checkedSections)]), ", ".join(sections), everyScope),
+    SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),
     SettingDefinition("identity.signInMode", TypeAdapter(SignInMode), SignInMode.open, frozenset({SettingScope.server})),
     SettingDefinition(
       "identity.sessionHours", TypeAdapter(Annotated[int, Field(ge=1, le=720)]), 12, frozenset({SettingScope.server}),

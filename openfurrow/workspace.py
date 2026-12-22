@@ -86,6 +86,7 @@ from openfurrow.interop.fieldbook import (
   writeTraitFile as _writeTraitFile,
 )
 from openfurrow.reports import buildReport as _buildReport
+from openfurrow.reports.sections import sectionsIn
 from openfurrow.reports.report import ReportWithCharts, buildReportWithCharts as _buildReportWithCharts
 from openfurrow.schema import (
   Observation,
@@ -387,6 +388,8 @@ class AnalysisSettings:
   significanceLevel: float
   meanComparison: MeanComparison
   missingPlots: MissingPlotPolicy
+  sections: str
+  letterhead: str | None
   effective: list[EffectiveSetting]
 
 
@@ -721,13 +724,14 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with _readSnapshot(self._engine) as session:
       self._require(session, Permission.view, scope)
       package = _loadPackage(session, trialCode)
-      effective = [setting for setting in _effectiveSettings(session, scope) if setting.key.startswith("analysis.")]
-      values = {setting.key: setting.value for setting in effective}
+      every = _effectiveSettings(session, scope)
+      effective = [setting for setting in every if setting.key.startswith("analysis.")]
+      values = {setting.key: setting.value for setting in every}
       return AnalysedTrial(
         package, self._layoutIn(session, package), _loadObservations(session, trialCode), _loadDeviations(session, trialCode),
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
-          missingPlots=values["analysis.missingPlots"], effective=effective,
+          missingPlots=values["analysis.missingPlots"], sections=values["report.sections"], letterhead=values["report.letterhead"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1647,7 +1651,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "deviations": trial.deviations,
-      "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences,
+      "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
+      "letterhead": settings.letterhead,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:

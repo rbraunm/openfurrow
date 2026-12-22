@@ -5689,6 +5689,14 @@
       "text": "Si modifier ou retirer une valeur enregistrée demande une raison",
       "status": "machineDraft"
     },
+    "web.administration.setting.report.sections": {
+      "text": "Les sections d'un rapport, dans leur ordre, séparées par des virgules : details, protocol, site, planting, design, targets, treatments, applications, soil, weather, ratings, assessments, deviations, results, attachments, reproducibility. Omettez un nom pour omettre la section ; deviations, results et reproducibility y sont toujours. Pour un rapport qui commence par les résultats : details, results, deviations, design, treatments, reproducibility.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.letterhead": {
+      "text": "Une ligne sous le titre du rapport : l'établissement, le département, le commanditaire",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "Le dossier de l'essai",
       "status": "machineDraft"
