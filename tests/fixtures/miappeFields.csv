@@ -1,0 +1,95 @@
+section,field,cardinality
+INVESTIGATION,investigationId,0-1
+INVESTIGATION,investigationTitle,1
+INVESTIGATION,investigationDescription,0-1
+INVESTIGATION,submissionDate,0-1
+INVESTIGATION,publicReleaseDate,0-1
+INVESTIGATION,license,0-1
+INVESTIGATION,miappeVersion,1
+INVESTIGATION,associatedPublication,0+
+STUDY,studyId,0-1
+STUDY,studyTitle,1
+STUDY,studyDescription,0-1
+STUDY,studyStartDate,1
+STUDY,studyEndDate,0-1
+STUDY,contactInst,1
+STUDY,locationCountry,1
+STUDY,siteName,1
+STUDY,locationLatitude,0-1 (1 if longitude is provided)
+STUDY,locationLongitude,0-1 (1 if latitude is provided)
+STUDY,locationAltitude,0-1
+STUDY,expeDesignDesc,1
+STUDY,expeDesignType,0-1
+STUDY,obsUnitLevelHierarchy,0-1
+STUDY,obsUnitDesc,1
+STUDY,growthFacilityDesc,1
+STUDY,growthFacilityType,0-1
+STUDY,culturalPractice,0-1
+STUDY,expeDesignMap,0+
+PERSON,personName,1
+PERSON,personEmail,0-1
+PERSON,personId,0-1
+PERSON,personRole,1+
+PERSON,personAffiliation,1+
+DATA FILE,dataFileLink,1
+DATA FILE,dataFileDesc,1
+DATA FILE,dataFileVersion,0-1
+BIOLOGICAL MATERIAL,biologicalMaterialId,1
+BIOLOGICAL MATERIAL,biologicalMaterialExtId,0+
+BIOLOGICAL MATERIAL,organism,1
+BIOLOGICAL MATERIAL,genus,0-1
+BIOLOGICAL MATERIAL,species,0-1
+BIOLOGICAL MATERIAL,infraspecificName,0-1
+BIOLOGICAL MATERIAL,biologicalMaterialLatitude,0-1 (1 if longitude is provided)
+BIOLOGICAL MATERIAL,biologicalMaterialLongitude,0-1 (1 if latitude is provided)
+BIOLOGICAL MATERIAL,biologicalMaterialAltitude,0-1
+BIOLOGICAL MATERIAL,biologicalMaterialCoordUncertainty,0-1
+BIOLOGICAL MATERIAL,biologicalMaterialPreprocessing,0+
+BIOLOGICAL MATERIAL,materialSourceId,0-1
+BIOLOGICAL MATERIAL,materialSourceDoi,0-1
+BIOLOGICAL MATERIAL,materialSourceAccNumber,0-1
+BIOLOGICAL MATERIAL,materialSourceAccName,0-1
+BIOLOGICAL MATERIAL,materialSourceInstCode,0-1
+BIOLOGICAL MATERIAL,materialSourceInstName,0-1
+BIOLOGICAL MATERIAL,materialSourceOtherIds,0-1
+BIOLOGICAL MATERIAL,materialSourceLatitude,0-1 (1 if longitude is provided)
+BIOLOGICAL MATERIAL,materialSourceLongitude,0-1 (1 if latitude is provided)
+BIOLOGICAL MATERIAL,materialSourceAltitude,0-1
+BIOLOGICAL MATERIAL,materialSourceCoordUncertainty,0-1
+BIOLOGICAL MATERIAL,materialSourceDesc,0-1
+ENVIRONMENT,envParam,1+
+ENVIRONMENT,envParamValue,1 per parameter
+EXPERIMENTAL FACTOR,expeFactorType,1
+EXPERIMENTAL FACTOR,expeFactorDesc,0-1
+EXPERIMENTAL FACTOR,expeFactorValues,2+ per factor
+EVENT,eventType,1
+EVENT,eventAccNumber,0-1
+EVENT,eventDesc,0-1
+EVENT,eventDate,1+
+OBSERVATION UNIT,obsUnitId,1
+OBSERVATION UNIT,obsUnitType,1
+OBSERVATION UNIT,externalId,0+
+OBSERVATION UNIT,spatialDistribution,0+
+OBSERVATION UNIT,obsUnitFactorValue,0+
+SAMPLE,sampleId,1
+SAMPLE,developmentStage,0-1
+SAMPLE,anatomicalEntity,1
+SAMPLE,sampleDesc,0-1
+SAMPLE,collectionDate,1
+SAMPLE,externalId,0+
+OBSERVED VARIABLE,variableId,1
+OBSERVED VARIABLE,variableName,0-1
+OBSERVED VARIABLE,variableAccNumber,0-1
+OBSERVED VARIABLE,traitName,1
+OBSERVED VARIABLE,traitEntity,0-1
+OBSERVED VARIABLE,traitEntityAccessionNumber,0-1
+OBSERVED VARIABLE,traitCharacteristic,0-1
+OBSERVED VARIABLE,traitCharacteristicAccessionNumber,0-1
+OBSERVED VARIABLE,traitAccNumber,0-1
+OBSERVED VARIABLE,methodName,1
+OBSERVED VARIABLE,methodAccNumber,0-1
+OBSERVED VARIABLE,methodDesc,0-1
+OBSERVED VARIABLE,methodRef,0-1
+OBSERVED VARIABLE,scaleName,1
+OBSERVED VARIABLE,scaleAccNumber,0-1
+OBSERVED VARIABLE,timeScale,0+

@@ -1441,6 +1441,10 @@
       "text": "Pendiente",
       "status": "machineDraft"
     },
+    "report.site.country": {
+      "text": "País",
+      "status": "machineDraft"
+    },
     "report.soil.fertilizerRegime": {
       "text": "Régimen de fertilización",
       "status": "machineDraft"
@@ -6883,6 +6887,10 @@
     },
     "web.exports.analysisFiles": {
       "text": "Archivos para R, SAS y Excel",
+      "status": "machineDraft"
+    },
+    "web.exports.miappe": {
+      "text": "Libro MIAPPE 1.2",
       "status": "machineDraft"
     },
     "web.attachments.heading": {

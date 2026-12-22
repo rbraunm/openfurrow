@@ -238,6 +238,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
     trial.siteDetails = SiteRow(
       trialCode=trialCode,
       address=site.address,
+      country=site.country,
       latitude=site.latitude,
       longitude=site.longitude,
       elevationValue=None if site.elevation is None else site.elevation.value,
@@ -501,6 +502,7 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
     row = trial.siteDetails
     siteDetails = SiteDetails(
       address=row.address,
+      country=row.country,
       latitude=row.latitude,
       longitude=row.longitude,
       elevation=_quantity(row.elevationValue, row.elevationUnit),

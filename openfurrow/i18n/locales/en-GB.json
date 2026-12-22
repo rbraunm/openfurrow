@@ -585,6 +585,10 @@
       "text": "Slope",
       "status": "humanApproved"
     },
+    "report.site.country": {
+      "text": "Country",
+      "status": "humanApproved"
+    },
     "report.planting.trainingSystem": {
       "text": "Training system",
       "status": "humanApproved"
@@ -6883,6 +6887,10 @@
     },
     "web.exports.analysisFiles": {
       "text": "Files for R, SAS and Excel",
+      "status": "humanApproved"
+    },
+    "web.exports.miappe": {
+      "text": "MIAPPE 1.2 workbook",
       "status": "humanApproved"
     },
     "web.attachments.heading": {

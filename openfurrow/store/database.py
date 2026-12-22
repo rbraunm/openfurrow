@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 35
+storeVersion = 36
 
 
 class StoreError(RuntimeError):
@@ -463,6 +463,7 @@ class SiteRow(Base):
     ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True
   )
   address: Mapped[str | None]
+  country: Mapped[str | None]
   latitude: Mapped[float | None]
   longitude: Mapped[float | None]
   elevationValue: Mapped[float | None]

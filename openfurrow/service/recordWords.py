@@ -43,6 +43,7 @@ _reportNames = {
   ("Application", "actualDoses"): "report.actualDoses.heading",
   ("DesignSpecification", "fieldMap"): "report.design.fieldMap",
   ("SiteDetails", "address"): "report.site.address",
+  ("SiteDetails", "country"): "report.site.country",
   ("SiteDetails", "elevation"): "report.site.elevation",
   ("SiteDetails", "setting"): "report.site.setting",
   ("SiteDetails", "exposure"): "report.site.exposure",

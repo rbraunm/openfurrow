@@ -230,7 +230,12 @@ def _to35(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["runFile"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35}
+def _to36(connection: Connection) -> None:
+  """The country a site is in."""
+  _addColumns(connection, "site", {"country": String})
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36}
 
 
 def versionOf(location: str) -> int:

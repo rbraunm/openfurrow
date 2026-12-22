@@ -17,7 +17,7 @@ from openfurrow.workspace import IdentityError, Workspace
 _read = {"web.trial": "record", "getTrial": "record", "web.report": "report", "report": "report", "getObservations": "values", "web.entry": "values", "web.quality": "values",
          "web.valueHistory": "history", "valueHistory": "history"}
 _exported = {"web.reportInWord": "report", "wordReport": "report", "web.reportMarkdown": "report", "web.trialWorkbook": "workbook", "web.analysisFiles": "analysis files",
-             "analysisFiles": "analysis files", "web.bundle": "bundle", "exportBundle": "bundle", "exportDocument": "document", "web.receivedFile": "received file",
+             "analysisFiles": "analysis files", "web.miappe": "MIAPPE workbook", "miappe": "MIAPPE workbook", "web.bundle": "bundle", "exportBundle": "bundle", "exportDocument": "document", "web.receivedFile": "received file",
              "getReceivedFile": "received file", "web.attachment": "attachment", "getAttachment": "attachment", "web.dataset": "dataset"}
 
 

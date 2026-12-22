@@ -18,7 +18,7 @@ _maximalPackage = {
     "investigator": "Dr. Q", "organization": "Institute Z", "year": 2025, "protocol": {"protocolCode": "P-7", "version": 3},
   },
   "siteDetails": {
-    "address": "North Field, Station Road", "latitude": 52.1234, "longitude": -0.5678,
+    "address": "North Field, Station Road", "country": "GB", "latitude": 52.1234, "longitude": -0.5678,
     "elevation": {"value": 85, "unit": "m"}, "setting": "field", "exposure": "Open, south-facing", "slope": "2 %",
   },
   "planting": {

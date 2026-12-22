@@ -1441,6 +1441,10 @@
       "text": "Pente",
       "status": "machineDraft"
     },
+    "report.site.country": {
+      "text": "Pays",
+      "status": "machineDraft"
+    },
     "report.soil.fertilizerRegime": {
       "text": "Fertilisation",
       "status": "machineDraft"
@@ -6883,6 +6887,10 @@
     },
     "web.exports.analysisFiles": {
       "text": "Fichiers pour R, SAS et Excel",
+      "status": "machineDraft"
+    },
+    "web.exports.miappe": {
+      "text": "Classeur MIAPPE 1.2",
       "status": "machineDraft"
     },
     "web.attachments.heading": {

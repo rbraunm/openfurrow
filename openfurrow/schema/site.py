@@ -30,6 +30,7 @@ class SiteDetails(BaseModel):
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
 
   address: str | None = Field(default=None, min_length=1)
+  country: str | None = Field(default=None, pattern=r"^[A-Z]{2}$", description="The two letters of ISO 3166, e.g. 'US'.")
   latitude: float | None = Field(default=None, ge=-90.0, le=90.0, description="Decimal degrees, north positive.")
   longitude: float | None = Field(default=None, ge=-180.0, le=180.0, description="Decimal degrees, east positive.")
   elevation: Quantity | None = Field(default=None, description="E.g. 85 m above sea level.")

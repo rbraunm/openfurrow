@@ -695,6 +695,11 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     return Response(render_template("dataset.html", trialCode=trialCode, typed=typed, problem=problem, licences=licenceNames, **_localeContext(translator)),
                     400 if problem else 200)
 
+  @blueprint.get("/trials/<trialCode>/miappe")
+  def miappe(trialCode: str) -> Response:
+    """The trial after MIAPPE, as repositories of plant phenotyping data ask for it."""
+    return _attachment(workspace.miappe(trialCode), f"{trialCode}-miappe.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
   @blueprint.get("/trials/<trialCode>/workbook")
   def trialWorkbook(trialCode: str) -> Response:
     return _attachment(workspace.trialWorkbook(trialCode), f"{trialCode}.xlsx",

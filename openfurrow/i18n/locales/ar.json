@@ -1441,6 +1441,10 @@
       "text": "الانحدار",
       "status": "machineDraft"
     },
+    "report.site.country": {
+      "text": "البلد",
+      "status": "machineDraft"
+    },
     "report.soil.fertilizerRegime": {
       "text": "برنامج التسميد",
       "status": "machineDraft"
@@ -6883,6 +6887,10 @@
     },
     "web.exports.analysisFiles": {
       "text": "ملفات لبرامج R وSAS وExcel",
+      "status": "machineDraft"
+    },
+    "web.exports.miappe": {
+      "text": "مصنف ⁦MIAPPE 1.2⁩",
       "status": "machineDraft"
     },
     "web.attachments.heading": {

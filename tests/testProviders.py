@@ -120,7 +120,7 @@ def testAFailedBuildIsNotKept():
 def testAnOpenIDConnectEmailIsKeptOnlyWhenVerified(verified, kept):
   identity = Identity(issuer="https://idp.example.org", subject="s1", userName="ana", email="ana@example.org",
                       emailVerified=verified, displayName="Ana", groups=(), claims={}, idToken="")
-  assert fromOpenIDConnect(identity).email == kept
+  assert fromOpenIDConnect(Provider.of("idp", "openIDConnect", oidcSettings()).settings, identity).email == kept
 
 
 def signInAs(location, provider, identity):

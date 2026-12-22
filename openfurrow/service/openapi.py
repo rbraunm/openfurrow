@@ -116,6 +116,8 @@ operations: dict[str, Operation] = {
   "report": Operation("Analysis", "The report as Markdown.", "text/markdown", query=_locale),
   "wordReport": Operation("Analysis", "The report as a Word file.", wordContentType, query=_locale),
   "analysisFiles": Operation("Analysis", "The data with programs for R and SAS and an Excel workbook, as a zip archive.", "application/zip"),
+  "miappe": Operation("Trials", "The trial after MIAPPE 1.2 as an Excel workbook, naming what the checklist asks for and the trial lacks.",
+                      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
   "listAnalysisRuns": Operation("Analysis", "The analyses that were kept, the latest first.", list[AnalysisRun]),
   "keepAnalysis": Operation("Analysis", "Keep the analysis as it comes out now: inputs, settings, versions, results and report.", AnalysisRun, 201, query={"note": (str, "What it is kept for.")}),
   "getAnalysisRun": Operation("Analysis", "One kept analysis.", AnalysisRun),

@@ -30,6 +30,12 @@ no observations and no number is analysed from it. `testRecordThroughPages.py` s
 same trial up on the pages and requires the same exported document, byte for byte, and the
 same content hash.
 
+## miappeFields.csv
+
+The names and cardinalities of the fields of MIAPPE 1.2, taken from the checklist's table
+of its data model (https://github.com/MIAPPE/MIAPPE, tag v1.2); its definitions and
+examples, which are CC BY-SA 4.0, are not copied. `testMIAPPE.py` requires the columns of the export to be these.
+
 ## stores/version24.sql
 
 A store of version 24 as SQL, with two trials, an account, a hold, a deviation and a changed value, all invented. The

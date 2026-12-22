@@ -26,7 +26,7 @@ hashesAt24 = {
 
 addedSince24 = {
   "trial": ("year", "protocolCode", "protocolVersion", "plotsAcross", "walking", "recordMark", "responsibleID"), "plot": ("fieldRow", "fieldColumn"),
-  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",), "rating": ("scoreMeanings",), "auditEvent": ("address",),
+  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",), "rating": ("scoreMeanings",), "auditEvent": ("address",), "site": ("country",),
 }
 
 

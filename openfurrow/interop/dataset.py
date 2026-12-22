@@ -15,6 +15,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from openfurrow.interop.analysisFiles import PlotTable, analysisMembers, csvBytes, treatmentRows, valueRows
+from openfurrow.interop.miappe import miappeOf, miappeWorkbook
 from openfurrow.schema.document import TrialDocument, canonicalBytes, contentHash
 from openfurrow.version import schemaVersion, softwareVersion
 
@@ -185,7 +186,7 @@ def _readme(document: TrialDocument, original: TrialDocument, facts: DatasetFact
 def _crate(document: TrialDocument, facts: DatasetFacts, files: dict[str, bytes], dictionary: list[list[Any]]) -> dict:
   licence, address = licenceNames[facts.licence]
   media = {"csv": "text/csv", "md": "text/markdown", "json": "application/json", "R": "text/x-r", "sas": "text/x-sas",
-           "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+           "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
   people = [{"@id": f"https://orcid.org/{creator.orcid}" if creator.orcid else f"#creator-{number}", "@type": "Person", "name": creator.name,
              **({"affiliation": creator.affiliation} if creator.affiliation else {})} for number, creator in enumerate(facts.creators, start=1)]
   measured = [{"@type": "PropertyValue", "name": row[2], **({"unitText": row[3]} if row[3] else {}), **({"measurementTechnique": row[10]} if row[10] else {})}
@@ -221,6 +222,7 @@ def datasetArchive(original: TrialDocument, settings: dict[str, Any], facts: Dat
   scripts = analysisMembers(table, settings)
   files |= {f"analysis/{name}": content.replace("plots.csv", "../data/plots.csv").encode("utf-8") for name, content in scripts.items()}
   files |= {"report.md": reportMarkdown.encode("utf-8"), "report.docx": reportInWord, "trial.json": canonicalBytes(document)}
+  files["miappe.xlsx"] = miappeWorkbook(miappeOf(document, facts))
   files["README.md"] = _readme(document, original, facts, tables, settings).encode("utf-8")
   files["ro-crate-metadata.json"] = (json.dumps(_crate(document, facts, files, dictionary), indent=2, ensure_ascii=False) + "\n").encode("utf-8")
   files["SHA256SUMS"] = "".join(f"{hashlib.sha256(content).hexdigest()}  {name}\n" for name, content in sorted(files.items())).encode("utf-8")

@@ -401,6 +401,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def exportBundle(trialCode: str) -> Response:
     return Response(workspace.bundleFor(trialCode), status=200, mimetype="application/zip")
 
+  @application.get("/api/v1/trials/<trialCode>/miappe")
+  def miappe(trialCode: str) -> Response:
+    return Response(workspace.miappe(trialCode), status=200, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
   @application.get("/api/v1/trials/<trialCode>/analysis-files")
   def analysisFiles(trialCode: str) -> Response:
     return Response(workspace.analysisFiles(trialCode), status=200, mimetype="application/zip")

@@ -424,6 +424,7 @@ def _siteSection(package: TrialPackage, translator: Translator) -> list[str]:
 
   facts = {
     "address": site.address,
+    "country": site.country,
     "position": None if site.latitude is None else translator.text(
       "report.site.positionValue", latitude=degrees(site.latitude), longitude=degrees(site.longitude),
     ),

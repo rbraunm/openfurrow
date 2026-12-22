@@ -71,7 +71,8 @@ runs on: `openfurrow validate --with-r`. Each trial's data also leaves with prog
 ## If the project ends, or you leave
 
 - **The data is yours without OpenFurrow.** The store is SQLite or PostgreSQL. Every trial leaves as JSON with a published schema, as CSV with every column
-  explained, as an Excel workbook, as Word and Markdown reports, and with its programs for R and SAS.
+  explained, as an Excel workbook, as Word and Markdown reports, and with its programs for R and SAS,
+  and after MIAPPE 1.2, the checklist repositories of plant phenotyping data ask for.
 - **The program is yours too:** the licence cannot be withdrawn, and a release needs nothing from the project's servers once its files are here.
 - To leave: export each trial (`openfurrow export --bundle --dataset`), keep a last backup, uninstall. Uninstalling takes the program and leaves the store.
 

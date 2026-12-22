@@ -9,6 +9,7 @@ import secrets
 from openfurrow.i18n import sourceLocale, translatorFor
 from openfurrow.interop.analysisFiles import analysisFiles, trialWorkbook
 from openfurrow.interop.dataset import DatasetFacts, datasetArchive, withoutNames
+from openfurrow.interop.miappe import miappeOf, miappeWorkbook
 from openfurrow.settings import jsonValue
 
 
@@ -35,6 +36,10 @@ class AnalysisFileOperations:
     markdown = re.sub(rf"^{built.marker}\d+\n\n?", "", built.markdown, flags=re.M)
     settings = {one.key: jsonValue(one.key, one.value) for one in trial.settings.effective}
     return datasetArchive(document, settings, facts, markdown, reportInWord(built, translatorFor(sourceLocale)))
+
+  def miappe(self, trialCode: str) -> bytes:
+    """The trial after MIAPPE 1.2, as a workbook with the sheets of its template."""
+    return miappeWorkbook(miappeOf(self._documentFor(trialCode), closedOn=self.closedOn(trialCode)))
 
   def trialWorkbook(self, trialCode: str) -> bytes:
     """The trial as an Excel workbook."""

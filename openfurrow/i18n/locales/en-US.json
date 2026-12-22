@@ -585,6 +585,10 @@
       "text": "Slope",
       "status": "source"
     },
+    "report.site.country": {
+      "text": "Country",
+      "status": "source"
+    },
     "report.planting.trainingSystem": {
       "text": "Training system",
       "status": "source"
@@ -6883,6 +6887,10 @@
     },
     "web.exports.analysisFiles": {
       "text": "Files for R, SAS and Excel",
+      "status": "source"
+    },
+    "web.exports.miappe": {
+      "text": "MIAPPE 1.2 workbook",
       "status": "source"
     },
     "web.attachments.heading": {

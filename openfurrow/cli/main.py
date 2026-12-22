@@ -206,6 +206,7 @@ def _buildParser() -> argparse.ArgumentParser:
   exportParser.add_argument("--bundle", dest="bundlePath",
                             help="write the trial document and its files as received to this zip file")
   exportParser.add_argument("--analysis", dest="analysisPath", help="a zip archive for R, SAS and Excel: plots, columns explained, scripts")
+  exportParser.add_argument("--miappe", dest="miappePath", help="a workbook after MIAPPE 1.2, for repositories of plant phenotyping data")
   exportParser.add_argument("--xlsx", dest="workbookPath", help="an Excel workbook of the trial")
   exportParser.add_argument("--dataset", dest="datasetPath", help="a dataset to publish: tables, dictionary, methods, licence, checksums, without people's names")
   exportParser.add_argument("--creator", dest="creators", action="append", metavar="'FAMILY, GIVEN; ORCID; AFFILIATION'", help="with --dataset: whom it is by; may be repeated")
@@ -1345,8 +1346,8 @@ def _commandReport(args) -> int:
 
 
 def _commandExport(args) -> int:
-  if not (args.jsonPath or args.csvPath or args.bundlePath or args.analysisPath or args.workbookPath or args.datasetPath):
-    print("error: specify --json, --csv, --bundle, --analysis, --xlsx and/or --dataset", file=sys.stderr)
+  if not (args.jsonPath or args.csvPath or args.bundlePath or args.analysisPath or args.miappePath or args.workbookPath or args.datasetPath):
+    print("error: specify --json, --csv, --bundle, --analysis, --miappe, --xlsx and/or --dataset", file=sys.stderr)
     return 2
   workspace = Workspace.open(args.database, Actor.operator("cli"))
   if args.jsonPath:
@@ -1370,6 +1371,9 @@ def _commandExport(args) -> int:
                          licence=args.licence, keywords=[trial.crop], publishedOn=datetime.date.today())
     Path(args.datasetPath).write_bytes(workspace.dataset(args.trialCode, facts))
     print(f"Wrote {args.datasetPath}")
+  if args.miappePath:
+    Path(args.miappePath).write_bytes(workspace.miappe(args.trialCode))
+    print(f"Wrote {args.miappePath}")
   if args.workbookPath:
     Path(args.workbookPath).write_bytes(workspace.trialWorkbook(args.trialCode))
     print(f"Wrote {args.workbookPath}")
