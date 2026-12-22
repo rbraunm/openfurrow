@@ -2261,6 +2261,18 @@
       "text": "الخطأ داخل القطع",
       "status": "machineDraft"
     },
+    "report.overTime.source.byTime": {
+      "text": "{source} × الزمن",
+      "status": "machineDraft"
+    },
+    "report.overTime.noteStrata": {
+      "text": "تقييمات القطعة الواحدة متشابهة، ولذلك يُختبر كل عامل على الفروق بين قطعه هو، الكبيرة أو الصغيرة، ويُختبر تفاعله مع الزمن على الفروق داخلها. وقيمة P المعدلة تراعي أن التقييمات ليست كلها متشابهة بالقدر نفسه (غرينهاوس وغايسر، إبسلون: {epsilons})؛ فاعتمد عليها. والتفاعل المعنوي يعني أن المستويات تختلف في تغيّرها مع الزمن.",
+      "status": "machineDraft"
+    },
+    "report.overTime.timeUntested": {
+      "text": "لا اختبار هنا للزمن نفسه، لأن لكل من الأشرطة الطولية والعرضية خطأ خاصًا بها مع الزمن.",
+      "status": "machineDraft"
+    },
     "report.randomBlocks.heading": {
       "text": "بقطاعات عشوائية",
       "status": "machineDraft"

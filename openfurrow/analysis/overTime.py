@@ -17,7 +17,7 @@ from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, MeasurementKind, Transform
 from openfurrow.schema.deviation import Deviation
-from openfurrow.schema.layout import TrialLayout
+from openfurrow.schema.layout import PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
@@ -46,7 +46,8 @@ class TreatmentOverTime(BaseModel):
 
 
 class OverTimeResult(BaseModel):
-  """The split plot in time of one rating: treatments on the plots' error, time and its interaction on the error within plots."""
+  """The split plot in time of one rating: treatments on the plots' error, time and its interaction on the error within plots. A split or strip plot has these for each of its
+  errors, with `epsilons` by the line of the error within plots, and its lines named by the design's two factors."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -56,7 +57,9 @@ class OverTimeResult(BaseModel):
   transformOffset: float
   plotCount: int
   leftOutPlots: list[int]
-  epsilon: float
+  epsilons: dict[str, float]
+  mainPlotFactor: str | None = None
+  subPlotFactor: str | None = None
   table: list[TimeSource]
   treatments: list[TreatmentOverTime]
 
@@ -93,14 +96,70 @@ def _values(taken: list[Assessment], package: TrialPackage, layout: TrialLayout,
   return values
 
 
+def _timeContrasts(times: int) -> numpy.ndarray:
+  """Orthonormal contrasts among the ratings."""
+  level = numpy.ones(times) / numpy.sqrt(times)
+  return numpy.linalg.svd(numpy.eye(times) - numpy.outer(level, level))[0][:, :times - 1]
+
+
+def _strataOverTime(
+  ratingCode: str, package: TrialPackage, layout: TrialLayout, taken: list[Assessment], plots: list[PlotAssignment], short: list[int], codes: list[str], table: numpy.ndarray,
+) -> OverTimeResult:
+  """Split and strip plots: each line of the design's analysis once over the ratings together and once by time, on the error the design has for it. Every plot is needed, since
+  only then do the lines part the sums of squares without a remainder. Time itself is tested on the main plots' error by time; the strips' two errors leave it without a test."""
+  if short:
+    raise AnalysisError(f"a rating over time in a {layout.designType.value} design needs every plot with every rating; plots {short} lack some")
+  design, strips = package.design, layout.designType is DesignType.stripPlot
+  levelsOf = {treatment.treatmentCode: treatment.factorLevels for treatment in package.treatments}
+  levels = {factor.factorCode: [level.levelCode for level in factor.levels] for factor in package.factors}
+  indexOf = lambda factor: (len(levels[factor]), numpy.array([levels[factor].index(levelsOf[plot.treatmentCode][factor]) for plot in plots], dtype=int))
+  block, main, sub = (layout.replications, numpy.array([plot.block - 1 for plot in plots], dtype=int)), indexOf(design.mainPlotFactor), indexOf(design.subPlotFactor)
+  times, errorOfMain = len(taken), "mainPlotError"
+  terms = {"block": [block], "mainPlot": [main], "mainPlotError": [block, main], "subPlot": [sub], **({"subPlotError": [block, sub]} if strips else {}), "interaction": [main, sub]}
+  parts: dict[str, tuple[numpy.ndarray, int]] = {}
+  rest = table - table.mean(axis=0)
+  total, freedom = rest.T @ rest, len(plots) - 1
+  for name, factors in terms.items():
+    columns = codedColumns(factors)
+    held = columns.T @ rest
+    parts[name] = held.T @ numpy.linalg.solve(columns.T @ columns, held), columns.shape[1]
+  last = "interactionError" if strips else "subPlotError"
+  parts[last] = total - sum(squares for squares, _ in parts.values()), freedom - sum(count for _, count in parts.values())
+  errors = {"mainPlot": errorOfMain, "subPlot": "subPlotError", "interaction": last}
+  level, within = numpy.ones(times) / numpy.sqrt(times), _timeContrasts(times)
+  smallest = 1.0e-12 * float(numpy.trace(table.T @ table))
+  spreads = {name: within.T @ parts[name][0] @ within for name in dict.fromkeys(errors.values())}
+  if any(numpy.trace(spread) <= smallest or level @ parts[name][0] @ level <= smallest for name, spread in spreads.items()):
+    raise AnalysisError(f"rating '{ratingCode}' over time has no error to test on")
+  epsilons = {name: float(numpy.trace(spread) ** 2 / ((times - 1) * numpy.trace(spread @ spread))) for name, spread in spreads.items()}
+
+  def line(source: str, squares: float, count: int, error: str | None, byTime: bool) -> TimeSource:
+    if error is None:
+      return TimeSource(source=source, degreesOfFreedom=count, sumOfSquares=squares, meanSquare=squares / count)
+    errorSquares, errorCount = parts[error][0], parts[error][1] * (times - 1 if byTime else 1)
+    errorMean = float(numpy.trace(spreads[error]) if byTime else level @ errorSquares @ level) / errorCount
+    statistic, epsilon = squares / count / errorMean, epsilons[error]
+    return TimeSource(source=source, degreesOfFreedom=count, sumOfSquares=squares, meanSquare=squares / count, fStatistic=statistic, pValue=fDistributionSurvival(statistic, count, errorCount),
+                      adjustedPValue=fDistributionSurvival(statistic, epsilon * count, epsilon * errorCount) if byTime else None)
+
+  lines = [line(name, float(level @ squares @ level), count, errors.get(name), False) for name, (squares, count) in parts.items()]
+  overall = len(plots) * float(((table.mean(axis=0) @ within) ** 2).sum())
+  lines.append(line("time", overall, times - 1, None if strips else errorOfMain, True))
+  lines += [line(f"{name}ByTime", float(numpy.trace(within.T @ squares @ within)), count * (times - 1), errors.get(name), True) for name, (squares, count) in parts.items()]
+  rating = package.ratingFor(taken[0].assessmentCode)
+  means = {code: table[[plot.treatmentCode == code for plot in plots]].mean(axis=0) for code in codes}
+  return OverTimeResult(
+    ratingCode=ratingCode, assessmentCodes=[one.assessmentCode for one in taken], transform=rating.transform, transformOffset=rating.transformOffset, plotCount=len(plots), leftOutPlots=[],
+    epsilons={f"{name}ByTime": value for name, value in epsilons.items()}, mainPlotFactor=design.mainPlotFactor, subPlotFactor=design.subPlotFactor, table=lines,
+    treatments=[TreatmentOverTime(treatmentCode=code, means=[float(value) for value in row]) for code, row in means.items()])
+
+
 def analyzeOverTime(
   ratingCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> OverTimeResult:
   """The analysis of a rating over time, as SAS's PROC GLM gives it for REPEATED: blocks and treatments between plots, their interactions with time within."""
   taken = _series(ratingCode, package, observations)
-  if layout.designType.hasStrata:
-    raise AnalysisError(f"a rating over time is analysed where a trial has one error, not in a {layout.designType.value}")
   plots = {plot.plotNumber: plot for plot in layout.plots}
   recorded = _values(taken, package, layout, observations, deviations)
   short = [number for number, values in sorted(recorded.items()) if None in values]
@@ -113,6 +172,8 @@ def analyzeOverTime(
   for column, assessment in enumerate(taken):
     table[:, column] = onAnalysedScale(assessment.assessmentCode, package.ratingFor(assessment.assessmentCode), [recorded[plot.plotNumber][column] for plot in kept])
 
+  if layout.designType.hasStrata:
+    return _strataOverTime(ratingCode, package, layout, taken, kept, short, codes, table)
   size = layout.replications
   terms = {"treatment": codedColumns([(len(codes), numpy.array([codes.index(plot.treatmentCode) for plot in kept], dtype=int))])}
   if layout.designType is not DesignType.crd:
@@ -137,7 +198,7 @@ def analyzeOverTime(
 
   level = numpy.ones(times) / numpy.sqrt(times)
   # Any orthonormal contrasts among the ratings give the same sums of squares and the same epsilon.
-  within = numpy.linalg.svd(numpy.eye(times) - numpy.outer(level, level))[0][:, :times - 1]
+  within = _timeContrasts(times)
   spread = within.T @ between @ within
   if numpy.trace(spread) <= 1.0e-12 * numpy.trace(table.T @ table) or level @ between @ level <= 1.0e-12 * numpy.trace(table.T @ table):
     raise AnalysisError(f"rating '{ratingCode}' over time has no error to test on")
@@ -169,7 +230,7 @@ def analyzeOverTime(
   rating = package.ratingFor(taken[0].assessmentCode)
   return OverTimeResult(
     ratingCode=ratingCode, assessmentCodes=[one.assessmentCode for one in taken], transform=rating.transform, transformOffset=rating.transformOffset, plotCount=len(kept),
-    leftOutPlots=short, epsilon=epsilon, table=lines, treatments=[TreatmentOverTime(treatmentCode=code, means=[float(value) for value in row]) for code, row in zip(codes, means)])
+    leftOutPlots=short, epsilons={"timeError": epsilon}, table=lines, treatments=[TreatmentOverTime(treatmentCode=code, means=[float(value) for value in row]) for code, row in zip(codes, means)])
 
 
 def areaCode(ratingCode: str) -> str:

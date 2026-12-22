@@ -6453,6 +6453,18 @@
       "text": "Error within plots",
       "status": "humanApproved"
     },
+    "report.overTime.source.byTime": {
+      "text": "{source} x time",
+      "status": "humanApproved"
+    },
+    "report.overTime.noteStrata": {
+      "text": "The ratings of a plot are alike, so each factor is tested on the differences between its own plots, large or small, and its interaction with time on the differences within them. The adjusted P allows for ratings that are not all equally alike (Greenhouse and Geisser, epsilon: {epsilons}); go by it. A significant interaction means that the levels differ in how they change over time.",
+      "status": "humanApproved"
+    },
+    "report.overTime.timeUntested": {
+      "text": "Time itself has no test here, as the strips along and across have each an error of their own by time.",
+      "status": "humanApproved"
+    },
     "report.randomBlocks.heading": {
       "text": "With random blocks",
       "status": "humanApproved"

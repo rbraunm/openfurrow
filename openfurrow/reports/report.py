@@ -1313,12 +1313,21 @@ def _overTimeLines(result, rating, package: TrialPackage, taken, translator: Tra
   header = [translator.text(f"report.anova.column.{column}") for column in ("source", "degreesOfFreedom", "sumOfSquares", "meanSquare", "fStatistic", "probability")]
   lines += [f"| {' | '.join(header)} | {translator.text('report.overTime.adjusted')} |", "|---|---:|---:|---:|---:|---:|---:|"]
   blocks = "row" if package.design.designType is DesignType.latinSquare else "block"
+  strata = {}
+  if result.mainPlotFactor is not None:
+    factors = {factor.factorCode: factor.name for factor in package.factors}
+    strata = _strataNames(factors[result.mainPlotFactor], factors[result.subPlotFactor], package.design.designType is DesignType.stripPlot, translator)
+    strata |= {f"{name}ByTime": translator.text("report.overTime.source.byTime", source=label) for name, label in strata.items()}
   for row in result.table:
     named = {"block": translator.text(f"report.anova.source.{blocks}")} if row.source.startswith("block") else {}
-    source = translator.text(f"report.overTime.source.{row.source}", **named)
+    source = strata[row.source] if row.source in strata else translator.text(f"report.overTime.source.{row.source}", **named)
     lines.append(f"| {source} | {translator.integer(row.degreesOfFreedom)} | {translator.number(row.sumOfSquares, decimals=4)} | {translator.number(row.meanSquare, decimals=4)} "
                  f"| {translator.number(row.fStatistic, decimals=2)} | {_probabilityCell(row.pValue, translator)} | {_probabilityCell(row.adjustedPValue, translator)} |")
-  return lines + ["", translator.text("report.overTime.note", epsilon=translator.number(result.epsilon, decimals=3)), ""]
+  if strata:
+    epsilons = "; ".join(f"{strata[name]} {translator.number(value, decimals=3)}" for name, value in result.epsilons.items())
+    return lines + ["", translator.text("report.overTime.noteStrata", epsilons=epsilons), ""] + (
+      [translator.text("report.overTime.timeUntested"), ""] if package.design.designType is DesignType.stripPlot else [])
+  return lines + ["", translator.text("report.overTime.note", epsilon=translator.number(result.epsilons["timeError"], decimals=3)), ""]
 
 
 def _missingCellText(cell, designType: DesignType, translator: Translator) -> str:
@@ -1485,6 +1494,20 @@ def _efficacySubsection(
   return lines
 
 
+def _strataNames(mainName: str, subName: str, strips: bool, translator: Translator) -> dict[str, str]:
+  """What the lines of a split or strip plot's analysis are called."""
+  return {
+    "block": translator.text("report.anova.source.block"),
+    "mainPlot": mainName,
+    "mainPlotError": translator.text("report.stripPlot.source.alongError" if strips else "report.splitPlot.source.mainPlotError"),
+    "subPlot": subName,
+    "interaction": translator.text("report.splitPlot.source.interaction", main=mainName, sub=subName),
+    "subPlotError": translator.text("report.stripPlot.source.acrossError" if strips else "report.splitPlot.source.subPlotError"),
+    "interactionError": translator.text("report.stripPlot.source.interactionError"),
+    "total": translator.text("report.anova.source.total"),
+  }
+
+
 def _splitPlotSubsections(
   assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
   translator: Translator,
@@ -1499,16 +1522,7 @@ def _splitPlotSubsections(
   unit = f" ({rating.unit})" if rating.unit else ""
   alpha = _alphaText(significanceLevel, translator)
   strips = result.designType is DesignType.stripPlot
-  sourceNames = {
-    "block": translator.text("report.anova.source.block"),
-    "mainPlot": mainName,
-    "mainPlotError": translator.text("report.stripPlot.source.alongError" if strips else "report.splitPlot.source.mainPlotError"),
-    "subPlot": subName,
-    "interaction": translator.text("report.splitPlot.source.interaction", main=mainName, sub=subName),
-    "subPlotError": translator.text("report.stripPlot.source.acrossError" if strips else "report.splitPlot.source.subPlotError"),
-    "interactionError": translator.text("report.stripPlot.source.interactionError"),
-    "total": translator.text("report.anova.source.total"),
-  }
+  sourceNames = _strataNames(mainName, subName, strips, translator)
   lines = [f"### {translator.text('report.heading.anova')}", ""]
   if result.transform is not Transform.none:
     lines += [translator.text("report.anova.transformedScale", scale=_scaleName(result.transform, result.transformOffset, translator)), ""]

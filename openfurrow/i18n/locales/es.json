@@ -2261,6 +2261,18 @@
       "text": "Error dentro de las parcelas",
       "status": "machineDraft"
     },
+    "report.overTime.source.byTime": {
+      "text": "{source} x tiempo",
+      "status": "machineDraft"
+    },
+    "report.overTime.noteStrata": {
+      "text": "Las evaluaciones de una parcela se parecen, así que cada factor se prueba con las diferencias entre sus propias parcelas, grandes o pequeñas, y su interacción con el tiempo con las diferencias dentro de ellas. La P ajustada tiene en cuenta que no todas las evaluaciones se parecen por igual (Greenhouse y Geisser, épsilon: {epsilons}); guíese por ella. Una interacción significativa quiere decir que los niveles cambian de distinta manera con el tiempo.",
+      "status": "machineDraft"
+    },
+    "report.overTime.timeUntested": {
+      "text": "El tiempo en sí no tiene prueba aquí, porque las franjas a lo largo y a lo ancho tienen cada una su propio error por tiempo.",
+      "status": "machineDraft"
+    },
     "report.randomBlocks.heading": {
       "text": "Con bloques aleatorios",
       "status": "machineDraft"

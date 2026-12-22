@@ -7,7 +7,7 @@ import math
 import pytest
 
 from analysisDocuments import documentOf
-from openfurrow.analysis import AnalysisError, OverTimeResult, analyzeOverTime, analyzeRcbd, areaCode, areaUnderCurve, separateMeans, seriesOf
+from openfurrow.analysis import AnalysisError, OverTimeResult, analyzeOverTime, analyzeRcbd, analyzeSplitPlot, areaCode, areaUnderCurve, separateMeans, seriesOf
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.reports.report import buildReport
 from openfurrow.schema import Observation, TrialLayout
@@ -48,7 +48,7 @@ def lines(result):
 
 
 def agrees(result, epsilon, reference):
-  assert result.epsilon == pytest.approx(epsilon, abs=1e-10)
+  assert result.epsilons == {"timeError": pytest.approx(epsilon, abs=1e-10)}
   found = lines(result)
   for source, (squares, freedom, p, adjusted) in reference.items():
     row = found[source]
@@ -122,13 +122,66 @@ def testOnlyRatingsTakenTwiceSoFarAreASeries():
     analyzeOverTime("STAND", *trial())
 
 
-def testInASplitPlotOnlyTheAreaIsAnalysed():
-  document = documentOf({"designType": "splitPlot", "replications": 3, "mainPlotFactor": "N", "subPlotFactor": "V"}, factors={"N": ["N0", "N1"], "V": ["V1", "V2", "V3"]},
+def strataTrial(designType, without=()):
+  """Two main-plot and three subplot levels in five blocks, rated four times."""
+  document = documentOf({"designType": designType, "replications": 5, "mainPlotFactor": "N", "subPlotFactor": "V"}, factors={"N": ["N0", "N1"], "V": ["V1", "V2", "V3"]}, without=range(10 ** 6),
                         ratings=[{"ratingCode": "SEV", "name": "Severity", "dataType": "numeric"}],
-                        assessments=[{"assessmentCode": f"S{index}", "ratingCode": "SEV", "date": f"2026-05-0{index}"} for index in (1, 4)])
-  report = buildReport(document.package, TrialLayout.forPackage(document.package, document.layout, []), document.observations)
+                        assessments=[{"assessmentCode": f"SEV{time}", "ratingCode": "SEV", "date": f"2026-05-0{time}"} for time in (1, 2, 3, 4)])
+  place = {treatment.treatmentCode: index for index, treatment in enumerate(document.package.treatments, start=1)}
+  observations = [Observation(plotNumber=plot.plotNumber, assessmentCode=f"SEV{time}", value=value(plot.block, place[plot.treatmentCode], time))
+                  for plot in document.layout for time in (1, 2, 3, 4) if (plot.block, plot.treatmentCode, time) not in without]
+  return document.package, TrialLayout.forPackage(document.package, document.layout, []), observations
+
+
+# From R 4.6: aov with Error(mp + plot + mp:time), and Greenhouse and Geisser's epsilon by car 3.1 on the plots' values and on the main plots' means.
+splitPlotTable = {
+  "mainPlot": (1193.095203, 1, 355.68848, 4.655e-05, None), "mainPlotError": (13.417305, 4, None, None, None), "subPlot": (353.829712, 2, 12.83318, 0.0004728, None),
+  "interaction": (0.066732, 2, 0.00242, 0.9975830, None), "subPlotError": (220.571757, 16, None, None, None), "time": (583.999350, 3, 148.17534, 9.5631e-10, 3.10150249668e-05),
+  "blockByTime": (5.906058, 12, None, None, None), "mainPlotByTime": (139.551670, 3, 35.40777, 3.0644e-06, 1.16708417492e-03), "mainPlotErrorByTime": (15.765088, 12, None, None, None),
+  "subPlotByTime": (53.970755, 6, 2.54278, 0.0321931, 8.39681927785e-02), "interactionByTime": (1.405575, 6, 0.06622, 0.9987510, 9.73544032166e-01), "subPlotErrorByTime": (169.800603, 48, None, None, None)}
+stripPlotTable = {
+  "subPlotByTime": (53.970755, 6, 4.6079, 0.0030186, 1.33323875798e-02), "subPlotErrorByTime": (46.850587, 24, None, None, None), "interactionByTime": (1.405575, 6, 0.04573, 0.99952, 9.75626976634e-01),
+  "interactionErrorByTime": (122.950017, 24, None, None, None), "mainPlotByTime": (139.551670, 3, 35.40777, 3.0644e-06, 1.16708417492e-03), "time": (583.999350, 3, None, None, None)}
+
+
+@pytest.mark.parametrize("designType, epsilons, reference", [
+  ("splitPlot", {"mainPlotErrorByTime": 0.445154640861, "subPlotErrorByTime": 0.474865875779}, splitPlotTable),
+  ("stripPlot", {"mainPlotErrorByTime": 0.445154640861, "subPlotErrorByTime": 0.630233826674, "interactionErrorByTime": 0.417011911847}, stripPlotTable)])
+def testASplitAndAStripPlotTestEachLineOnItsOwnError(designType, epsilons, reference):
+  result = analyzeOverTime("SEV", *strataTrial(designType))
+  assert result.epsilons == pytest.approx(epsilons, abs=1e-10)
+  found = lines(result)
+  for source, (squares, freedom, statistic, p, adjusted) in reference.items():
+    row = found[source]
+    assert (row.sumOfSquares, row.degreesOfFreedom) == (pytest.approx(squares, abs=2e-6), freedom), source
+    assert (row.fStatistic, row.pValue) == ((None, None) if p is None else (pytest.approx(statistic, abs=2e-5 if statistic > 1 else 6e-6), pytest.approx(p, rel=2e-4))), source
+    assert row.adjustedPValue == (None if adjusted is None else pytest.approx(adjusted, rel=1e-9)), source
+
+
+def testTheStrataOfOneDayAreThoseOfTheRatingsTogether():
+  """The lines between plots are the split plot's own analysis of the sum over the ratings, divided by the root of their number."""
+  package, layout, observations = strataTrial("splitPlot")
+  sums = {}
+  for one in observations:
+    sums[one.plotNumber] = sums.get(one.plotNumber, 0.0) + one.value / 2
+  together = analyzeSplitPlot("SEV1", package, layout, [Observation(plotNumber=number, assessmentCode="SEV1", value=total) for number, total in sums.items()])
+  found = lines(analyzeOverTime("SEV", package, layout, observations))
+  for row in together.table:
+    if row.source != "total":
+      assert (found[row.source].sumOfSquares, found[row.source].pValue) == (pytest.approx(row.sumOfSquares), pytest.approx(row.pValue)), row.source
+
+
+def testAStrataTrialNeedsEveryRatingAndTheReportNamesItsLines():
+  package, layout, observations = strataTrial("stripPlot", without={(2, "N0V1", 3)})
+  gone = next(plot.plotNumber for plot in layout.plots if (plot.block, plot.treatmentCode) == (2, "N0V1"))
+  with pytest.raises(AnalysisError, match=rf"needs every plot with every rating; plots \[{gone}\] lack some"):
+    analyzeOverTime("SEV", package, layout, observations, leastSquares)
+  report = buildReport(*strataTrial("splitPlot"))
   part = report[report.index("## Over time: Severity"):]
-  assert "where a trial has one error, not in a splitPlot" in part and "Severity, area under the curve" in part and "| Main-plot error (a) |" in part
+  assert "| Factor N x time | 3 | 139.5517 |" in part and "| Main-plot error (a) x time | 12 | 15.7651 |" in part and "epsilon: Main-plot error (a) x time 0.445; Subplot error (b) x time 0.475" in part
+  assert "Severity, area under the curve" in part and "Time itself has no test here" not in part
+  strips = buildReport(*strataTrial("stripPlot"), locale="es")
+  assert "El tiempo en sí no tiene prueba aquí" in strips and "report." not in strips
 
 
 def testTheReportTheKeptAnalysisAndTheAPIHaveIt(newStore):
@@ -137,10 +190,10 @@ def testTheReportTheKeptAnalysisAndTheAPIHaveIt(newStore):
   part = report[report.index("## Over time: Severity"):]
   assert "| Treatment | 0 DAT | 7 DAT | 14 DAT | 28 DAT | P" not in part and "| Treatment | 0 DAT | 7 DAT | 14 DAT | 28 DAT |" in part
   result = analyzeOverTime("SEV", package, layout, observations)
-  assert f"| Treatment 1 | {result.treatments[0].means[0] ** 2:.3f} |" in part and "Analysed on the square-root scale" in part
+  assert f"| Treatment 1 | {result.treatments[0].means[0] ** 2:.3f} |" in part and "Analyzed on the square-root scale" in part
   row = lines(result)["treatmentByTime"]
   assert f"| Treatment x time | 12 | {row.sumOfSquares:.4f} | {row.meanSquare:.4f} | {row.fStatistic:.2f} | {row.pValue:.4f} | {row.adjustedPValue:.4f} |" in part
-  assert "## Assessment: Severity, area under the curve (SEV:area)" in part and f"epsilon = {result.epsilon:.3f}" in part
+  assert "## Assessment: Severity, area under the curve (SEV:area)" in part and f"epsilon = {result.epsilons['timeError']:.3f}" in part
   assert "Over time" not in buildReport(package, layout, observations, sections=("results", "deviations", "reproducibility"))
 
   path = newStore("overTime")
@@ -150,6 +203,6 @@ def testTheReportTheKeptAnalysisAndTheAPIHaveIt(newStore):
     workspace.recordValues("KIT-1", f"SEV{time}", [one for one in observations if one.assessmentCode == f"SEV{time}"])
   client = createApp(path).test_client()
   served = client.get("/api/v1/trials/KIT-1/over-time/SEV").get_json()
-  assert OverTimeResult.model_validate(served).table[2].source == "plotError" and served["epsilon"] == pytest.approx(result.epsilon)
+  assert OverTimeResult.model_validate(served).table[2].source == "plotError" and served["epsilons"] == pytest.approx(result.epsilons)
   assert workspace.reproduceAnalysis("KIT-1", workspace.keepAnalysis("KIT-1", "").number).matches
   assert client.get("/trials/KIT-1/report").get_data(as_text=True).count("<svg") >= 3
