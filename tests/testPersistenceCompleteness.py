@@ -136,6 +136,15 @@ def _splitPlot():
   return TrialPackage.model_validate(_splitPlotPackage)
 
 
+def _alphaLattice():
+  given = copy.deepcopy(_splitPlotPackage)
+  given["trial"]["trialCode"] = "ALPHA-1"
+  del given["factors"]
+  given["treatments"] = [{"treatmentCode": f"V{number}", "name": f"Variety {number}"} for number in range(1, 13)]
+  given["design"] = {"designType": "alphaLattice", "replications": 3, "incompleteBlocks": 4, "randomizationMethod": "sha256AlphaLattice1", "randomizationSeed": 5}
+  return TrialPackage.model_validate(given)
+
+
 _cannotDiffer: set[tuple[str, str]] = set()
 
 
@@ -154,6 +163,7 @@ def testMaximalPackagePopulatesEveryField():
   populated: dict[tuple[str, str], bool] = {}
   _recordPopulated(_package(), populated)
   _recordPopulated(_splitPlot(), populated)
+  _recordPopulated(_alphaLattice(), populated)
   assert sorted(key for key, isSet in populated.items() if not isSet) == sorted(_cannotDiffer)
 
 
@@ -170,6 +180,16 @@ def testSplitPlotStoreRoundTripIsExact(tmp_path, newStore):
   assert workspace.loadPackage("SPLIT-1") == _splitPlot()
   plots = workspace.layoutFor("SPLIT-1").plots
   assert sorted({plot.mainPlot for plot in plots}) == [1, 2]
+
+
+def testAlphaLatticeSurvivesStoreAndExchange(tmp_path, newStore):
+  source, destination = Workspace.create(newStore("a")), Workspace.create(newStore("b"))
+  source.addPackage(_alphaLattice(), standardStudy(source))
+  source.exportDocument("ALPHA-1", str(tmp_path / "doc.json"))
+  destination.importDocument(str(tmp_path / "doc.json"), standardStudy(destination))
+  assert destination.loadPackage("ALPHA-1") == _alphaLattice() == source.loadPackage("ALPHA-1")
+  assert destination.layoutFor("ALPHA-1") == source.layoutFor("ALPHA-1") == generateLayout(_alphaLattice())
+  assert {plot.incompleteBlock for plot in destination.layoutFor("ALPHA-1").plots} == {1, 2, 3, 4}
 
 
 def testSplitPlotExchangeRoundTripIsExact(tmp_path, newStore):

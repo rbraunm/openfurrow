@@ -193,6 +193,10 @@
       "text": "Columna",
       "status": "machineDraft"
     },
+    "report.anova.source.incompleteBlock": {
+      "text": "Bloques incompletos dentro de repeticiones",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "Analizado en la escala {scale}; la tabla, la media general y el CV siguientes están en esa escala.",
       "status": "machineDraft"
@@ -223,6 +227,10 @@
     },
     "report.anova.typeIIISquare": {
       "text": "Las sumas de cuadrados son de tipo III: filas, columnas y tratamientos se ajustan cada uno por los otros dos, por lo que las líneas no suman el total.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIIncomplete": {
+      "text": "Análisis dentro de los bloques incompletos. Las sumas de cuadrados son de tipo III: los bloques incompletos se ajustan por los tratamientos y los tratamientos por los bloques incompletos, de modo que las líneas no suman el total. Las medias de abajo están ajustadas por los bloques en que estuvo cada tratamiento.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -399,6 +407,10 @@
     },
     "report.assumptions.residualsNote.stripPlot": {
       "text": "Los residuos de las franjas a lo largo provienen de sus medias tras los efectos de bloque y factor (error a); los de la interacción son lo que queda de cada parcela tras ambas franjas, la combinación y el bloque (error c). Ambos están restringidos, por lo que las pruebas de normalidad son aproximadas.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.alphaLattice": {
+      "text": "Los residuos son del modelo de repeticiones, bloques incompletos y tratamientos y están restringidos (suman cero en cada bloque incompleto y tratamiento), por lo que la prueba de normalidad es aproximada.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -639,6 +651,22 @@
     },
     "report.design.fieldMap.straight": {
       "text": "{across} una junto a otra, todas las filas numeradas en el mismo sentido",
+      "status": "machineDraft"
+    },
+    "report.design.alphaLattice": {
+      "text": "Diseño alfa-látice (bloques incompletos resolubles)",
+      "status": "machineDraft"
+    },
+    "report.design.incompleteBlocks": {
+      "text": "Bloques incompletos en cada repetición",
+      "status": "machineDraft"
+    },
+    "report.design.blockSize": {
+      "text": "Parcelas en un bloque incompleto",
+      "status": "machineDraft"
+    },
+    "report.design.efficiency": {
+      "text": "Factor de eficiencia medio dentro de los bloques incompletos (los bloques completos tienen 1)",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1355,6 +1383,10 @@
     },
     "report.reproducibility.stripPlotMethodValue": {
       "text": "ANOVA de franjas con tres errores; {test} con el error propio de cada factor (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.alphaLatticeMethodValue": {
+      "text": "ANOVA de alfa-látice dentro de los bloques incompletos y modelo mixto con repeticiones y bloques incompletos aleatorios (REML, Satterthwaite); {test} (alfa = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -2195,6 +2227,10 @@
     },
     "report.randomBlocks.noLetters": {
       "text": "La comparación que usa este ensayo no tiene letras aquí, porque cada par tiene su propio error estándar; la LSD protegida y la HSD de Tukey sí las tienen.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.incomplete": {
+      "text": "Este es el análisis que debe comunicarse para un alfa-látice: usa también lo que las diferencias entre bloques incompletos dicen de los tratamientos. Sus comparaciones tienen una eficiencia del {efficiency} % respecto a bloques completos en las mismas parcelas; por encima del 100 % los bloques pequeños valieron la pena.",
       "status": "machineDraft"
     },
     "report.audit.title": {
@@ -4518,7 +4554,7 @@
       "status": "machineDraft"
     },
     "web.form.layoutHelp": {
-      "text": "Un CSV con las columnas plotNumber, block, positionInBlock y treatmentCode, una fila por parcela.",
+      "text": "Un CSV con las columnas plotNumber, block, positionInBlock y treatmentCode, una fila por parcela; para un alfa-látice también incompleteBlock, y row y column si se conoce el lugar de las parcelas.",
       "status": "machineDraft"
     },
     "web.form.layoutUpload": {
@@ -4547,6 +4583,10 @@
     },
     "web.form.problem.plotsAcross": {
       "text": "El número de parcelas una junto a otra es un número entero.",
+      "status": "machineDraft"
+    },
+    "web.form.problem.incompleteBlocks": {
+      "text": "El número de bloques incompletos es un número entero a partir de 2.",
       "status": "machineDraft"
     },
     "web.form.replications": {
@@ -4611,6 +4651,14 @@
     },
     "web.form.plotsAcrossHelp": {
       "text": "Déjelo vacío si aún no lo sabe. Con ello, el mapa muestra cada parcela en su sitio y la evaluación recorre las filas en zigzag.",
+      "status": "machineDraft"
+    },
+    "web.form.incompleteBlocks": {
+      "text": "Bloques incompletos en cada repetición (alfa-látice)",
+      "status": "machineDraft"
+    },
+    "web.form.incompleteBlocksHelp": {
+      "text": "Para muchos tratamientos, como en ensayos de variedades: cada repetición se divide en bloques pequeños. Si se deja vacío, el número se elige de modo que cada uno tenga tantas parcelas como bloques hay, aproximadamente.",
       "status": "machineDraft"
     },
     "web.import.error": {
@@ -5781,6 +5829,10 @@
       "text": "Lo que pertenece al ensayo",
       "status": "machineDraft"
     },
+    "web.trial.incompleteBlockLabel": {
+      "text": "Bloque incompleto {number}",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Código",
       "status": "machineDraft"
@@ -6527,6 +6579,10 @@
     },
     "web.record.choice.RandomizationMethod.imported": {
       "text": "aportada tal como se plantó",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256AlphaLattice1": {
+      "text": "aleatorizada aquí, como alfa-látice",
       "status": "machineDraft"
     },
     "web.record.choice.CheckArrangement.none": {

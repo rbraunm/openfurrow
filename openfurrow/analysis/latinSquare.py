@@ -14,17 +14,12 @@ from openfurrow.analysis.anova import (
   AnovaSource,
   TreatmentMean,
   coefficientOfVariation,
-  exclusionsFor,
-  missingValuesError,
-  numericRating,
-  onAnalysedScale,
   requireError,
   tested,
-  withoutExcluded,
 )
 from openfurrow.analysis.linearModel import ModelFactor, ModelFit, fitModel
-from openfurrow.analysis.missingPlots import MissingCell, MissingHandling, MissingPlotPolicy, SumsOfSquares
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.missingPlots import MissingCell, MissingPlotPolicy, SumsOfSquares
+from openfurrow.analysis.plotsPresent import plotsPresent
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
@@ -52,34 +47,18 @@ def fitLatinSquare(
 ) -> LatinSquareFit:
   if layout.designType is not DesignType.latinSquare:
     raise AnalysisError(f"analyzeLatinSquare requires a Latin square, got {layout.designType.value}")
-  rating = numericRating(assessmentCode, package, "the ANOVA")
-  codes = package.analysedTreatmentCodes(assessmentCode)
-  excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
-  recorded = {plotNumber: float(value) for plotNumber, value in plotValues(
-    assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy)).items() if value is not None}
-  plots = [plot for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber) if plot.treatmentCode in codes]
-  absent = [plot for plot in plots if plot.plotNumber not in recorded]
-  if absent and missingPlots is not MissingPlotPolicy.leastSquares:
-    why = ("the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'" if missingPlots is MissingPlotPolicy.refuse
-           else "the setting analysis.missingPlots is 'estimate', and Yates' estimates are used for tables of blocks and treatments; "
-                "'leastSquares' analyses a Latin square without them")
-    raise missingValuesError(assessmentCode, [(plot.plotNumber, plot.treatmentCode, plot.block) for plot in absent], why, excludedBy)
-  present = [plot for plot in plots if plot.plotNumber in recorded]
-  values = numpy.array(onAnalysedScale(assessmentCode, rating, [recorded[plot.plotNumber] for plot in present]), dtype=float)
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a Latin square")
   size = layout.replications
-  treatmentIndex = numpy.array([codes.index(plot.treatmentCode) for plot in present], dtype=int)
-  rowIndex, columnIndex = numpy.array([(plot.block - 1, plot.positionInBlock - 1) for plot in present], dtype=int).reshape(-1, 2).T
+  rowIndex, columnIndex = numpy.array([(plot.block - 1, plot.positionInBlock - 1) for plot in held.plots], dtype=int).reshape(-1, 2).T
   try:
-    model = fitModel(values, [
+    model = fitModel(held.values, [
       ModelFactor("row", size, rowIndex),
       ModelFactor("column", size, columnIndex),
-      ModelFactor("treatment", len(codes), treatmentIndex),
+      ModelFactor("treatment", len(held.treatmentCodes), held.treatmentIndex),
     ], terms)
   except AnalysisError as error:
     raise AnalysisError(f"assessment '{assessmentCode}' is {error}") from error
-  return LatinSquareFit(model, codes, values, treatmentIndex, rowIndex, columnIndex, [
-    MissingCell(plotNumber=plot.plotNumber, treatmentCode=plot.treatmentCode, block=plot.block, handling=MissingHandling.leftOut,
-                excludedBy=excludedBy.get(plot.plotNumber, [])) for plot in absent])
+  return LatinSquareFit(model, held.treatmentCodes, held.values, held.treatmentIndex, rowIndex, columnIndex, held.missing)
 
 
 def analyzeLatinSquare(

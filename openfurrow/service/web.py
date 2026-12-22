@@ -851,10 +851,10 @@ def _blocks(layout, package) -> list[dict]:
   blocks = []
   for block in sorted(grouped):
     groups: list[dict] = []
-    for plot in sorted(grouped[block], key=lambda plot: plot.positionInBlock):
-      if not groups or groups[-1]["mainPlot"] != plot.mainPlot:
+    for plot in sorted(grouped[block], key=lambda plot: (plot.incompleteBlock or 0, plot.positionInBlock)):
+      if not groups or (groups[-1]["mainPlot"], groups[-1]["incompleteBlock"]) != (plot.mainPlot, plot.incompleteBlock):
         level = layout.mainPlotLevels[plot.treatmentCode] if plot.mainPlot is not None else None
-        groups.append({"mainPlot": plot.mainPlot, "level": levelNames.get(level), "cells": []})
+        groups.append({"mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock, "level": levelNames.get(level), "cells": []})
       groups[-1]["cells"].append({"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode, "isCheck": False})
       for check in sorted(checksAfter.get(plot.plotNumber, []), key=lambda check: check.plotNumber):
         groups[-1]["cells"].append({"plotNumber": check.plotNumber, "treatmentCode": None, "isCheck": True})

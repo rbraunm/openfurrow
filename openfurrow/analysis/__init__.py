@@ -27,6 +27,7 @@ from openfurrow.analysis.factorial import (
 )
 from openfurrow.analysis.acrossTrials import CombinedResult, Environments, TrialInputs, analyzeAcrossTrials
 from openfurrow.analysis.oneFactor import analyzeTreatments
+from openfurrow.analysis.alphaLattice import analyzeAlphaLattice
 from openfurrow.analysis.latinSquare import analyzeLatinSquare
 from openfurrow.analysis.contrasts import ContrastResult, estimateContrasts
 from openfurrow.analysis.crd import analyzeCrd
@@ -104,6 +105,7 @@ __all__ = [
   "TreatmentGroup",
   "TreatmentMean",
   "analyzeCrd",
+  "analyzeAlphaLattice",
   "analyzeLatinSquare",
   "analyzeTreatments",
   "CombinedResult",

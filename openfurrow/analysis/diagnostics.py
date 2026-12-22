@@ -8,6 +8,7 @@ import math
 import numpy
 from pydantic import BaseModel, ConfigDict, Field
 
+from openfurrow.analysis.alphaLattice import blockColumns, fitAlphaLattice
 from openfurrow.analysis.anova import additiveResiduals, collectBlockTreatmentCells
 from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups
 from openfurrow.analysis.homogeneity import Mirrored, leveneOfModel, leveneOfTable
@@ -362,6 +363,12 @@ def assessAssumptions(
     square = [codedColumns([(size, fit.rowIndex)]), codedColumns([(size, fit.columnIndex)])]
     equalVariance = leveneOutcome(lambda: leveneOfModel(
       fit.model.residuals, [*square, codedColumns([(size, fit.treatmentIndex)])], square, fit.treatmentIndex), significanceLevel)
+  elif designType is DesignType.alphaLattice:
+    fit = fitAlphaLattice(assessmentCode, package, layout, observations, missingPlots, deviations)
+    normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
+    blocks = list(blockColumns(fit.held.plots, layout.replications, layout.incompleteBlocks).values())
+    equalVariance = leveneOutcome(lambda: leveneOfModel(
+      fit.model.residuals, [*blocks, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], blocks, fit.held.treatmentIndex), significanceLevel)
   elif designType is DesignType.crd:
     groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
     if groups.missing:

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from openfurrow.design.alphaLattice import generateAlphaLatticeLayout
 from openfurrow.design.plotNumbers import blockStep, checkOffset
 from openfurrow.design.spatialBalance import generateSpatiallyBalancedLayout
 from openfurrow.design.stream import Sha256Stream, shuffled
@@ -40,6 +41,8 @@ def generateLayout(package: TrialPackage) -> TrialLayout:
     return generateLatinSquareLayout(package)
   elif design.designType is DesignType.crd:
     layout = generateCrdLayout(package)
+  elif design.designType is DesignType.alphaLattice:
+    layout = generateAlphaLatticeLayout(package)
   elif design.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
     layout = generateSpatiallyBalancedLayout(package)
   else:

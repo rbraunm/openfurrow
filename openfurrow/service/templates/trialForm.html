@@ -59,9 +59,15 @@
   <fieldset>
     <legend>{{ t.text('web.form.designHeading') }}</legend>
     <div class="layout-source">
-      <label class="choice"><input type="radio" name="designType" value="rcbd" {% if typed.designType not in ('crd', 'latinSquare') %}checked{% endif %}> {{ t.text('report.design.rcbd') }}</label>
+      <label class="choice"><input type="radio" name="designType" value="rcbd" {% if typed.designType not in ('crd', 'latinSquare', 'alphaLattice') %}checked{% endif %}> {{ t.text('report.design.rcbd') }}</label>
       <label class="choice"><input type="radio" name="designType" value="crd" {% if typed.designType == 'crd' %}checked{% endif %}> {{ t.text('report.design.crd') }}</label>
       <label class="choice"><input type="radio" name="designType" value="latinSquare" {% if typed.designType == 'latinSquare' %}checked{% endif %}> {{ t.text('report.design.latinSquare') }}</label>
+      <label class="choice"><input type="radio" name="designType" value="alphaLattice" {% if typed.designType == 'alphaLattice' %}checked{% endif %}> {{ t.text('report.design.alphaLattice') }}</label>
+      <label class="indent">
+        <span class="field-label">{{ t.text('web.form.incompleteBlocks') }}</span>
+        <input type="text" class="number" inputmode="numeric" name="incompleteBlocks" value="{{ typed.incompleteBlocks }}" aria-describedby="incomplete-help">
+        <span id="incomplete-help" class="help">{{ t.text('web.form.incompleteBlocksHelp') }}</span>
+      </label>
     </div>
     <label>
       <span class="field-label">{{ t.text('web.form.replications') }}</span>

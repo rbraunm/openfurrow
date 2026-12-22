@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import re
+import math
 import secrets
 
 from openfurrow.schema.trialPackage import RandomizationMethod
@@ -39,6 +40,7 @@ def emptyForm() -> dict:
     "layoutSource": "generate",
     "seed": "",
     "plotsAcross": "",
+    "incompleteBlocks": "",
   }
 
 
@@ -61,6 +63,7 @@ def formFromRequest(form) -> dict:
     "layoutSource": form.get("layoutSource", "generate"),
     "seed": form.get("seed", ""),
     "plotsAcross": form.get("plotsAcross", ""),
+    "incompleteBlocks": form.get("incompleteBlocks", ""),
   }
 
 
@@ -111,10 +114,17 @@ def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
   except ValueError as error:
     raise FormProblem("web.form.problem.replications") from error
   design: dict = {"designType": typed["designType"], "replications": replications}
+  lattice = typed["designType"] == "alphaLattice"
+  if lattice:
+    written = typed["incompleteBlocks"].strip()
+    if written and not (written.isascii() and written.isdigit()):
+      raise FormProblem("web.form.problem.incompleteBlocks")
+    # A square lattice has as many blocks as plots in each; near it the plots of a block stay close and its comparisons good.
+    design["incompleteBlocks"] = int(written) if written else max(2, round(math.sqrt(len(treatments))))
   if typed["layoutSource"] == "upload":
     design["randomizationMethod"] = RandomizationMethod.imported.value
   else:
-    design["randomizationMethod"] = RandomizationMethod.sha256FisherYates1.value
+    design["randomizationMethod"] = (RandomizationMethod.sha256AlphaLattice1 if lattice else RandomizationMethod.sha256FisherYates1).value
     seed = typed["seed"].strip()
     if seed and not seed.isdigit():
       raise FormProblem("web.form.problem.seed")

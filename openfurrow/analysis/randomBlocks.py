@@ -9,11 +9,12 @@ from enum import Enum
 from itertools import combinations, product
 
 import numpy
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from openfurrow.analysis.anova import AnalysisError, exclusionsFor, missingValuesError, numericRating, onAnalysedScale, withoutExcluded
 from openfurrow.analysis.contrasts import ContrastEstimate, contrastWeights
 from openfurrow.analysis.distributions import fDistributionSurvival, tCriticalValue
+from openfurrow.analysis.leastSquares import fitTreatments
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.meanSeparation import MeanComparison, criticalValue, lettersFor, multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
@@ -32,9 +33,13 @@ class BlockEffects(str, Enum):
   fixed = "fixed"
   random = "random"
 
+  def analysed(self, designType: DesignType) -> bool:
+    """Whether the mixed model is computed: where it is asked for, and for an alpha-lattice always, whose small blocks tell of the treatments too."""
+    return designType is DesignType.alphaLattice or (self is BlockEffects.random and designType.isBlocked)
+
 
 class VarianceComponent(BaseModel):
-  """The variance of a random effect: `block`, `row`, `column`, `mainPlot`, `subPlot` (the strips across) or `error`."""
+  """The variance of a random effect: `block`, `incompleteBlock`, `row`, `column`, `mainPlot`, `subPlot` (the strips across) or `error`."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -92,6 +97,8 @@ class RandomBlocksResult(BaseModel):
   tests: list[FixedEffectTest]
   means: list[MixedMeans]
   contrasts: list[ContrastEstimate]
+  relativeEfficiency: float | None = Field(
+    default=None, description="Alpha-lattice: the mean variance of a difference between two treatments had the replications no smaller blocks, over that of this model.")
 
 
 def _indicators(keys: list) -> numpy.ndarray:
@@ -115,11 +122,17 @@ def _letters(fit: MixedFit, rows: numpy.ndarray, order: list[int], comparison: M
   return lettersFor(len(order), differ)
 
 
+def meanDifferenceVariance(covariance: numpy.ndarray) -> float:
+  """The variance of the difference between two means, over every pair of them alike."""
+  count = len(covariance)
+  return 2.0 * float(numpy.trace(covariance) - covariance.sum() / count) / (count - 1)
+
+
 def analyzeRandomBlocks(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation], missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
   deviations: Sequence[Deviation] = (), significanceLevel: float = 0.05, meanComparison: MeanComparison = MeanComparison.protectedLSD,
 ) -> RandomBlocksResult:
-  """The mixed model of one numeric assessment: treatments or factors fixed; blocks, rows and columns, and the whole plots of a split or strip plot random."""
+  """The mixed model of one numeric assessment: treatments or factors fixed; blocks, rows and columns, the whole plots of a split or strip plot and the incomplete blocks of an alpha-lattice random."""
   design, designType = package.design, layout.designType
   if designType is DesignType.crd:
     raise AnalysisError("a completely randomized trial has no blocks to take as random")
@@ -153,6 +166,8 @@ def analyzeRandomBlocks(
     random = {"row": blocks, "column": [plot.positionInBlock for plot in present]}
   else:
     random = {"block": blocks}
+    if designType is DesignType.alphaLattice:
+      random["incompleteBlock"] = [(plot.block, plot.incompleteBlock) for plot in present]
     if designType.hasStrata:
       random["mainPlot"] = [(plot.block, levelsOf[plot.treatmentCode][design.mainPlotFactor]) for plot in present]
     if designType is DesignType.stripPlot:
@@ -202,10 +217,15 @@ def analyzeRandomBlocks(
     return ContrastEstimate(contrastCode=contrast.contrastCode, estimate=estimate, standardError=standardError, degreesOfFreedom=freedom, tStatistic=estimate / standardError,
                             pValue=fDistributionSurvival((estimate / standardError) ** 2, 1, freedom), lower=estimate - reach, upper=estimate + reach)
 
+  efficiency = None
+  if designType is DesignType.alphaLattice:
+    whole = fitTreatments(values, index[""], len(codes), numpy.array(blocks) - 1, layout.replications)
+    efficiency = (whole.errorSumOfSquares / whole.errorDegreesOfFreedom * meanDifferenceVariance(whole.meanCovariance)
+                  / meanDifferenceVariance(ofTreatment @ fit.covariance @ ofTreatment.T))
   if not math.isfinite(sum(mean.standardError for one in found for mean in one.means)):
     raise AnalysisError(f"assessment '{assessmentCode}': the mixed model could not be estimated")
   return RandomBlocksResult(
     assessmentCode=assessmentCode, designType=designType, transform=rating.transform, transformOffset=rating.transformOffset, plotCount=len(present),
     leftOutPlots=sorted(plot.plotNumber for plot in absent), meanComparison=meanComparison, significanceLevel=significanceLevel,
     components=[VarianceComponent(source=source, variance=float(variance)) for source, variance in zip([*random, "error"], fit.variances)],
-    tests=tests, means=found, contrasts=[contrasted(contrast) for contrast in package.contrasts])
+    tests=tests, means=found, contrasts=[contrasted(contrast) for contrast in package.contrasts], relativeEfficiency=efficiency)

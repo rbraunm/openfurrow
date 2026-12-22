@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import platform
+from collections import Counter
 from collections.abc import Callable, Sequence
 from contextvars import ContextVar
 from dataclasses import dataclass
@@ -45,6 +46,7 @@ from openfurrow.analysis.splitPlot import FactorSeparation, InteractionCompariso
 from openfurrow.analysis.subsamples import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
 from openfurrow.attachments import Attachment
+from openfurrow.design.alphaLattice import averageEfficiency, blocksOf
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
@@ -206,7 +208,7 @@ def buildReport(
     "protocol": _protocolSection(package, protocolDifferences, translator),
     "site": _siteSection(package, translator),
     "planting": _plantingSection(package, translator),
-    "design": _designSection(package, translator),
+    "design": _designSection(package, layout, translator),
     "targets": _targetsSection(package, translator),
     "treatments": _treatmentsSection(package, translator),
     "applications": _applicationsSection(package, translator),
@@ -553,7 +555,7 @@ def _weatherSection(package: TrialPackage, translator: Translator) -> list[str]:
   ]
 
 
-def _designSection(package: TrialPackage, translator: Translator) -> list[str]:
+def _designSection(package: TrialPackage, layout: TrialLayout, translator: Translator) -> list[str]:
   design = package.design
   lines = [
     f"## {translator.text('report.heading.design')}",
@@ -577,6 +579,12 @@ def _designSection(package: TrialPackage, translator: Translator) -> list[str]:
     keys = ("alongFactor", "acrossFactor") if design.designType is DesignType.stripPlot else ("mainPlotFactor", "subPlotFactor")
     lines.append(_field(translator, f"report.design.{keys[0]}", factors[design.mainPlotFactor].name))
     lines.append(_field(translator, f"report.design.{keys[1]}", factors[design.subPlotFactor].name))
+  if design.designType is DesignType.alphaLattice:
+    sizes = Counter((plot.block, plot.incompleteBlock) for plot in layout.plots).values()
+    lines.append(_field(translator, "report.design.incompleteBlocks", translator.integer(design.incompleteBlocks)))
+    lines.append(_field(translator, "report.design.blockSize", translator.integer(max(sizes)) if min(sizes) == max(sizes) else translator.text(
+      "report.value.range", low=translator.integer(min(sizes)), high=translator.integer(max(sizes)))))
+    lines.append(_field(translator, "report.design.efficiency", translator.number(averageEfficiency(blocksOf(layout)), decimals=3)))
   if design.fieldMap is not None:
     lines.append(_field(translator, "report.design.fieldMap", translator.text(
       f"report.design.fieldMap.{design.fieldMap.walking.value}", across=translator.integer(design.fieldMap.plotsAcross))))
@@ -922,7 +930,7 @@ def _assessmentSection(
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
-    blocks is BlockEffects.random and package.design.designType.isBlocked) else []
+    blocks.analysed(package.design.designType)) else []
   rating = package.ratingFor(assessment.assessmentCode)
   lines = [
     f"## {translator.text('report.heading.assessment', name=rating.name, code=assessment.assessmentCode)}",
@@ -987,7 +995,7 @@ def _assessmentSection(
       f"| {_probabilityCell(row.pValue, translator)} |"
     )
   lines.append("")
-  adjusted = bool(result.missingCells)
+  adjusted = result.meansAreAdjusted
   lines += _grandMeanLines(result, unit, translator, adjusted)
   if result.transform is not Transform.none:
     lines.append(_field(
@@ -1031,12 +1039,14 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
   freedom = lambda value: translator.integer(round(value)) if abs(value - round(value)) < 1.0e-6 else translator.number(value, decimals=1)
   named = lambda codes: _interactionName([factors[code].name for code in codes], translator) if codes else translator.text("report.anova.source.treatment")
   lines += [translator.text("report.randomBlocks.note"), ""]
+  if result.relativeEfficiency is not None:
+    lines += [translator.text("report.randomBlocks.incomplete", efficiency=translator.number(100.0 * result.relativeEfficiency, decimals=0)), ""]
   if result.transform is not Transform.none:
     lines += [translator.text("report.randomBlocks.onScale", scale=_scaleName(result.transform, result.transformOffset, translator)), ""]
   if result.leftOutPlots:
     lines += [translator.text("report.randomBlocks.leftOut", plots=", ".join(map(str, result.leftOutPlots))), ""]
   design = package.design
-  sourceNames = {"block": "report.anova.source.block", "row": "report.anova.source.row", "column": "report.anova.source.column", "error": "report.anova.source.error"}
+  sourceNames = {"block": "report.anova.source.block", "incompleteBlock": "report.anova.source.incompleteBlock", "row": "report.anova.source.row", "column": "report.anova.source.column", "error": "report.anova.source.error"}
   strips = {"mainPlot": design.mainPlotFactor, "subPlot": design.subPlotFactor}
   lines += _filledTable([translator.text("report.anova.column.source"), translator.text("report.randomBlocks.variance")], [
     [translator.text("report.randomBlocks.plotsOf", factor=factors[strips[one.source]].name) if one.source in strips else translator.text(sourceNames[one.source]), number(one.variance, 4)]
@@ -1188,7 +1198,7 @@ def _sumsOfSquaresLines(result: AnovaResult, translator: Translator) -> list[str
       ),
       "",
     ]
-  key = {DesignType.crd: "report.anova.typeIIINoBlocks", DesignType.latinSquare: "report.anova.typeIIISquare"}.get(
+  key = {DesignType.crd: "report.anova.typeIIINoBlocks", DesignType.latinSquare: "report.anova.typeIIISquare", DesignType.alphaLattice: "report.anova.typeIIIIncomplete"}.get(
     result.designType, "report.anova.typeIIIBlocks")
   return [translator.text(key), ""]
 
@@ -1629,6 +1639,7 @@ def _reproducibilitySection(
     DesignType.crd: "report.reproducibility.crdMethodValue",
     DesignType.latinSquare: "report.reproducibility.latinSquareMethodValue",
     DesignType.stripPlot: "report.reproducibility.stripPlotMethodValue",
+    DesignType.alphaLattice: "report.reproducibility.alphaLatticeMethodValue",
   }.get(package.design.designType, "report.reproducibility.methodValue")
   method = translator.text(
     methodKey,
@@ -1695,7 +1706,7 @@ def _treatmentMeansLines(
   """The treatment means after an ANOVA: lettered groups, or each against the check by Dunnett."""
   alpha = _alphaText(significanceLevel, translator)
   treatmentRow = next(row for row in result.table if row.source == "treatment")
-  adjusted = bool(result.missingCells)
+  adjusted = result.meansAreAdjusted
   transformed = result.transform is not Transform.none
   meanHeaderKey = {
     (False, False): "report.means.column.mean",

@@ -194,7 +194,7 @@ def location(study: Study, packageOf: Callable[[], TrialPackage]) -> Candidate:
 
 def _levelsOf(package: TrialPackage) -> list[str]:
   design = package.design.designType
-  return [*([] if design is DesignType.crd else ["block"]), *(["sub-block"] if design.hasStrata else []), plotLevel,
+  return [*([] if design is DesignType.crd else ["block"]), *(["sub-block"] if design.hasStrata or design is DesignType.alphaLattice else []), plotLevel,
           *([sampleLevel] if any(one.subsamples is not None for one in package.assessments) else [])]
 
 
@@ -276,12 +276,12 @@ def variables(held: Sequence[tuple[Study, TrialPackage]]) -> list[Candidate]:
 
 def _levelsOfUnits(package: TrialPackage, layout: TrialLayout) -> dict[tuple[int, int | None], list[tuple[str, int, str]]]:
   """The levels each plot and each subsample is in, by name, order and code, its own the last; the plots as someone walks them."""
-  mainPlots = {plot.plotNumber: plot.mainPlot for plot in layout.plots}
+  within = {plot.plotNumber: plot.incompleteBlock if plot.mainPlot is None else plot.mainPlot for plot in layout.plots}
   subsamples = max((one.subsamples.count for one in package.assessments if one.subsamples is not None), default=0)
   used = _levelsOf(package)
   found = {}
   for plot in walkingOrder(layout):
-    codes = {"block": plot["block"], "sub-block": mainPlots.get(plot["plot"]), plotLevel: plot["plot"]}
+    codes = {"block": plot["block"], "sub-block": within.get(plot["plot"]), plotLevel: plot["plot"]}
     above = [(name, _levelOrders[name], str(codes[name])) for name in used if codes.get(name) is not None]
     found[plot["plot"], None] = above
     found |= {(plot["plot"], sample): [*above, (sampleLevel, _levelOrders[sampleLevel], str(sample))] for sample in range(1, subsamples + 1)}

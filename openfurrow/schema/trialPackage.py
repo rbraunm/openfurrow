@@ -29,6 +29,7 @@ class DesignType(str, Enum):
   splitPlot = "splitPlot"
   latinSquare = "latinSquare"
   stripPlot = "stripPlot"
+  alphaLattice = "alphaLattice"
 
   @property
   def hasStrata(self) -> bool:
@@ -83,6 +84,7 @@ class RandomizationMethod(str, Enum):
 
   sha256FisherYates1 = "sha256FisherYates1"
   sha256SpatialBalance1 = "sha256SpatialBalance1"
+  sha256AlphaLattice1 = "sha256AlphaLattice1"
   imported = "imported"
 
 
@@ -113,6 +115,7 @@ class DesignSpecification(BaseModel):
   randomizationSeed: int | None = Field(
     default=None, ge=0, description="The seed of a generated layout; absent for an imported one.",
   )
+  incompleteBlocks: int | None = Field(default=None, ge=2, description="Alpha-lattice: the incomplete blocks each replication is divided into.")
   mainPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on main plots; strip plot: on the strips along the rows.")
   subPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on subplots; strip plot: on the strips across.")
   plotDimensions: PlotDimensions | None = None
@@ -161,6 +164,15 @@ class DesignSpecification(BaseModel):
         raise ValueError("a Latin square's rows and columns are randomized together; none is kept in treatment order")
       if self.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
         raise ValueError("a Latin square is balanced by its rows and columns; spatial balance applies to an RCBD's blocks")
+    if (self.designType is DesignType.alphaLattice) != (self.incompleteBlocks is not None):
+      raise ValueError("an alpha-lattice says how many incompleteBlocks each replication has, and no other design does")
+    if (self.designType is DesignType.alphaLattice and generated) != (self.randomizationMethod is RandomizationMethod.sha256AlphaLattice1):
+      raise ValueError("a generated alpha-lattice is made by the method sha256AlphaLattice1, and no other design is")
+    if self.designType is DesignType.alphaLattice:
+      if self.checkArrangement is not CheckArrangement.none:
+        raise ValueError("untreated checks beside plots apply to an RCBD, not to an alpha-lattice")
+      if self.firstBlockInTreatmentOrder:
+        raise ValueError("an alpha-lattice's first replication is randomized like the others; none is kept in treatment order")
     if self.fieldMap is not None:
       if not generated:
         raise ValueError("an imported layout gives each plot its row and column; fieldMap applies to generated ones")
@@ -226,6 +238,11 @@ class TrialPackage(BaseModel):
         raise ValueError("a Latin square needs three treatments or more; with two no error is left")
       if self.factors:
         raise ValueError("a Latin square of factorial treatments is not analysed by factors yet; declare no factors")
+    if design.designType is DesignType.alphaLattice:
+      if self.factors:
+        raise ValueError("an alpha-lattice of factorial treatments is not analysed by factors yet; declare no factors")
+      if 2 * design.incompleteBlocks > len(self.treatments):
+        raise ValueError(f"{len(self.treatments)} treatments do not fill {design.incompleteBlocks} incomplete blocks with two or more plots each")
     if design.designType.hasStrata:
       if sorted(codes) != sorted([design.mainPlotFactor, design.subPlotFactor]):
         raise ValueError(

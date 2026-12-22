@@ -79,6 +79,7 @@ _reportNames = {
   ("FactorLevel", "levelCode"): _code,
   ("FactorLevel", "name"): _name,
   ("DesignSpecification", "designType"): "report.design.design",
+  ("DesignSpecification", "incompleteBlocks"): "report.design.incompleteBlocks",
   ("DesignSpecification", "replications"): "web.form.replications",
   ("DesignSpecification", "randomizationSeed"): "report.design.seed",
   ("DesignSpecification", "mainPlotFactor"): "report.design.mainPlotFactor",

@@ -9,6 +9,7 @@ from collections.abc import Sequence
 import numpy
 from pydantic import BaseModel, ConfigDict
 
+from openfurrow.analysis.alphaLattice import blockColumns
 from openfurrow.analysis.anova import AnalysisError, exclusionsFor, missingValuesError, onAnalysedScale, withoutExcluded
 from openfurrow.analysis.distributions import fDistributionSurvival
 from openfurrow.analysis.linearModel import codedColumns
@@ -118,6 +119,8 @@ def analyzeOverTime(
     terms = {"block": codedColumns([(size, numpy.array([plot.block - 1 for plot in kept], dtype=int))])} | terms
   if layout.designType is DesignType.latinSquare:
     terms = {"block": terms["block"], "column": codedColumns([(size, numpy.array([plot.positionInBlock - 1 for plot in kept], dtype=int))]), "treatment": terms["treatment"]}
+  if layout.designType is DesignType.alphaLattice:
+    terms = blockColumns(kept, size, layout.incompleteBlocks) | {"treatment": terms["treatment"]}
   design, columns, at = numpy.ones((len(kept), 1)), {"time": slice(0, 1)}, 1
   for name, coded in terms.items():
     design, columns[name], at = numpy.hstack([design, coded]), slice(at, at + coded.shape[1]), at + coded.shape[1]

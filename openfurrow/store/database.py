@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 36
+storeVersion = 37
 
 
 class StoreError(RuntimeError):
@@ -389,6 +389,7 @@ class TrialRow(Base):
   schemaVersion: Mapped[str]
   designType: Mapped[str]
   replications: Mapped[int]
+  incompleteBlocks: Mapped[int | None]
   randomizationMethod: Mapped[str]
   randomizationSeed: Mapped[int | None]
   firstBlockInTreatmentOrder: Mapped[bool]
@@ -783,6 +784,7 @@ class PlotRow(Base):
   block: Mapped[int]
   positionInBlock: Mapped[int]
   mainPlot: Mapped[int | None]
+  incompleteBlock: Mapped[int | None]
   treatmentCode: Mapped[str]
   fieldRow: Mapped[int | None]
   fieldColumn: Mapped[int | None]

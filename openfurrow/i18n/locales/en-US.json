@@ -249,6 +249,22 @@
       "text": "{across} side by side, every row numbered the same way",
       "status": "source"
     },
+    "report.design.alphaLattice": {
+      "text": "Alpha-lattice (resolvable incomplete blocks)",
+      "status": "source"
+    },
+    "report.design.incompleteBlocks": {
+      "text": "Incomplete blocks in each replication",
+      "status": "source"
+    },
+    "report.design.blockSize": {
+      "text": "Plots in an incomplete block",
+      "status": "source"
+    },
+    "report.design.efficiency": {
+      "text": "Average efficiency factor within the incomplete blocks (complete blocks have 1)",
+      "status": "source"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "source"
@@ -1097,6 +1113,10 @@
       "text": "Column",
       "status": "source"
     },
+    "report.anova.source.incompleteBlock": {
+      "text": "Incomplete blocks within replications",
+      "status": "source"
+    },
     "report.anova.grandMean": {
       "text": "Grand mean",
       "status": "source"
@@ -1131,6 +1151,10 @@
     },
     "report.anova.typeIIISquare": {
       "text": "Sums of squares are Type III: rows, columns and treatments are each adjusted for the other two, so the lines do not add up to the total.",
+      "status": "source"
+    },
+    "report.anova.typeIIIIncomplete": {
+      "text": "Analysis within the incomplete blocks. Sums of squares are Type III: incomplete blocks are adjusted for treatments and treatments for incomplete blocks, so the lines do not add up to the total. The treatment means below are adjusted for the blocks each treatment stood in.",
       "status": "source"
     },
     "report.heading.treatmentMeans": {
@@ -1315,6 +1339,10 @@
     },
     "report.assumptions.residualsNote.stripPlot": {
       "text": "Residuals of the strips along come from their means after the block and factor effects (error a); interaction residuals are what is left of each plot after both strips, the combination and the block (error c). Both are constrained, so the normality tests are approximate.",
+      "status": "source"
+    },
+    "report.assumptions.residualsNote.alphaLattice": {
+      "text": "Residuals are from the model of replications, incomplete blocks and treatments and are constrained (they sum to zero within each incomplete block and treatment), so the normality test is approximate.",
       "status": "source"
     },
     "report.assumptions.recommendation": {
@@ -1686,7 +1714,7 @@
       "status": "source"
     },
     "web.form.layoutHelp": {
-      "text": "A CSV with the columns plotNumber, block, positionInBlock and treatmentCode, one row per plot.",
+      "text": "A CSV with the columns plotNumber, block, positionInBlock and treatmentCode, one row per plot; for an alpha-lattice also incompleteBlock, and row and column where the plots' places are known.",
       "status": "source"
     },
     "web.form.assessmentsHeading": {
@@ -1745,12 +1773,24 @@
       "text": "The number of plots side by side is a whole number.",
       "status": "source"
     },
+    "web.form.problem.incompleteBlocks": {
+      "text": "The number of incomplete blocks is a whole number from 2.",
+      "status": "source"
+    },
     "web.form.plotsAcross": {
       "text": "Plots side by side in the field",
       "status": "source"
     },
     "web.form.plotsAcrossHelp": {
       "text": "Leave it empty if you do not know yet. With it the map shows each plot where it stands, and rating runs back and forth along the rows.",
+      "status": "source"
+    },
+    "web.form.incompleteBlocks": {
+      "text": "Incomplete blocks in each replication (alpha-lattice)",
+      "status": "source"
+    },
+    "web.form.incompleteBlocksHelp": {
+      "text": "For many treatments, as in variety trials: each replication is divided into small blocks. Left empty, the number is chosen so that each has about as many plots as there are such blocks.",
       "status": "source"
     },
     "web.add.error": {
@@ -4593,6 +4633,10 @@
       "text": "What belongs to the trial",
       "status": "source"
     },
+    "web.trial.incompleteBlockLabel": {
+      "text": "Incomplete block {number}",
+      "status": "source"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "source"
@@ -5657,6 +5701,10 @@
       "text": "supplied as planted",
       "status": "source"
     },
+    "web.record.choice.RandomizationMethod.sha256AlphaLattice1": {
+      "text": "randomized here, as an alpha-lattice",
+      "status": "source"
+    },
     "web.record.choice.CheckArrangement.none": {
       "text": "none",
       "status": "source"
@@ -5927,6 +5975,10 @@
     },
     "report.reproducibility.stripPlotMethodValue": {
       "text": "Strip-plot ANOVA with three errors; {test} on each factor's own error (alpha = {alpha})",
+      "status": "source"
+    },
+    "report.reproducibility.alphaLatticeMethodValue": {
+      "text": "Alpha-lattice ANOVA within incomplete blocks, and a mixed model with random replications and incomplete blocks (REML, Satterthwaite); {test} (alpha = {alpha})",
       "status": "source"
     },
     "report.difference.lsd": {
@@ -6295,6 +6347,10 @@
     },
     "report.randomBlocks.noLetters": {
       "text": "The comparison this trial uses has no letters here, since every pair has a standard error of its own; the protected LSD and Tukey's HSD have them.",
+      "status": "source"
+    },
+    "report.randomBlocks.incomplete": {
+      "text": "This is the analysis to report for an alpha-lattice: it also uses what the differences between the incomplete blocks tell of the treatments. Its comparisons are {efficiency} % as efficient as those of complete blocks on the same plots; above 100 % the small blocks were worth having.",
       "status": "source"
     },
     "report.audit.title": {

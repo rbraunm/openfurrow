@@ -154,3 +154,12 @@ Webworms counted in 25 unit areas of each plot of a sugar beet field: 13 blocks,
 
 - Source: Beall (1940), Ecology 21:460-474, Table 6; via agridat 1.27 (MIT), `beall.webworms`. The tests hold the
   analysis of the plots' means and sums against R's.
+
+## johnAlphaLattice.csv
+
+Dry matter yield (t/ha) of 24 spring oat varieties in three replications, each of six incomplete blocks of four plots,
+at Craibstone near Aberdeen (`replicate, block, variety, yield`), the plots in field order.
+
+- Source: John & Williams (1995), Cyclic and Computer Generated Designs, page 146; via agridat 1.27 (MIT), `john.alpha`.
+- Known answers: residual variance 0.0852 and block variance 0.0619 with random blocks, the mean variance of a difference
+  0.07010875 (agridat's documentation, from ASReml and lme4); the analysis within blocks is held against R's.

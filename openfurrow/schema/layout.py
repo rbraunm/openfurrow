@@ -17,6 +17,7 @@ class PlotAssignment(BaseModel):
   block: int = Field(ge=1, description="Block (replication) number, 1-based.")
   positionInBlock: int = Field(ge=1, description="Plot position within the block, 1-based.")
   mainPlot: int | None = Field(default=None, ge=1, description="Split plot: the main plot within the block; strip plot: the strip along; 1-based.")
+  incompleteBlock: int | None = Field(default=None, ge=1, description="Alpha-lattice: the incomplete block within the block, which is a replication; 1-based.")
   treatmentCode: str = Field(min_length=1, description="Treatment placed in this plot.")
   row: int | None = Field(default=None, ge=1, description="The plot's row in the field, 1-based.")
   column: int | None = Field(default=None, ge=1, description="Its place in that row, 1-based.")
@@ -155,6 +156,29 @@ def checkMainPlots(mainPlotLevels: dict[str, str], plots: list[PlotAssignment]) 
       raise ValueError(f"block {block} holds a main-plot level in more than one main plot")
 
 
+def checkIncompleteBlocks(count: int, plots: list[PlotAssignment]) -> None:
+  """Raise unless every replication is divided into so many incomplete blocks of two plots or more, and all treatments can be compared through them."""
+  members: dict[tuple[int, int], set[str]] = {}
+  for plot in plots:
+    if plot.incompleteBlock is None:
+      raise ValueError(f"plot {plot.plotNumber}: an alpha-lattice plot names its incompleteBlock")
+    members.setdefault((plot.block, plot.incompleteBlock), set()).add(plot.treatmentCode)
+  for block in {plot.block for plot in plots}:
+    held = {number: len(own) for (of, number), own in members.items() if of == block}
+    if set(held) != set(range(1, count + 1)) or min(held.values()) < 2:
+      raise ValueError(f"replication {block} has incomplete blocks {sorted(held)} with {[held[number] for number in sorted(held)]} plots; it needs 1..{count}, each with two or more")
+  sets = [set(own) for own in members.values()]
+  joined, grown = sets.pop(0), True
+  while grown:
+    grown = False
+    for one in [one for one in sets if one & joined]:
+      joined |= one
+      sets.remove(one)
+      grown = True
+  if sets:
+    raise ValueError(f"treatments {sorted(joined)[:5]} and {sorted(sets[0])[:5]} are never compared, through no chain of incomplete blocks")
+
+
 def checkCompletelyRandomized(treatmentCodes: list[str], replications: int, plots: list[PlotAssignment]) -> None:
   """Raise unless the plots are one field holding each treatment `replications` times, each plot distinct."""
   if len(plots) != len(treatmentCodes) * replications:
@@ -193,6 +217,7 @@ class TrialLayout(BaseModel):
   mainPlotLevels: dict[str, str] | None = Field(
     default=None, description="Split plot: each treatment's main-plot level.",
   )
+  incompleteBlocks: int | None = Field(default=None, description="Alpha-lattice: the incomplete blocks of each replication.")
   checkArrangement: CheckArrangement
   checkPlots: list[CheckPlot]
 
@@ -210,6 +235,12 @@ class TrialLayout(BaseModel):
       raise ValueError(f"a {self.designType.value} layout has no main plots")
     if self.designType is DesignType.latinSquare:
       checkLatinSquare(self.treatmentCodes, self.plots)
+    if self.designType is DesignType.alphaLattice:
+      if self.incompleteBlocks is None:
+        raise ValueError("an alpha-lattice layout says how many incomplete blocks a replication has")
+      checkIncompleteBlocks(self.incompleteBlocks, self.plots)
+    elif any(plot.incompleteBlock is not None for plot in self.plots) or self.incompleteBlocks is not None:
+      raise ValueError(f"a {self.designType.value} layout has no incomplete blocks")
     checkCheckPlots(self.checkArrangement, self.plots, self.checkPlots)
     checkFieldPlaces(self.plots, self.checkPlots)
     return self
@@ -231,6 +262,7 @@ class TrialLayout(BaseModel):
       plots=plots,
       checkArrangement=package.design.checkArrangement,
       checkPlots=checkPlots,
+      incompleteBlocks=package.design.incompleteBlocks,
       mainPlotLevels=(
         {treatment.treatmentCode: package.mainPlotLevelOf(treatment.treatmentCode) for treatment in package.treatments}
         if package.design.designType.hasStrata else None

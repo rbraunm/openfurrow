@@ -115,7 +115,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   comparison = MeanComparison(settings["analysis.meanComparison"])
   missing = MissingPlotPolicy(settings["analysis.missingPlots"])
   # A run kept before blocks could be random does not have the setting.
-  randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)) is BlockEffects.random and package.design.designType.isBlocked
+  randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
   held = (package, layout, document.observations)
   arrangement = package.design.checkArrangement
   factors = [factor.factorCode for factor in package.factors]

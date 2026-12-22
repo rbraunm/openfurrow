@@ -193,6 +193,10 @@
       "text": "العمود",
       "status": "machineDraft"
     },
+    "report.anova.source.incompleteBlock": {
+      "text": "القطاعات غير الكاملة داخل المكررات",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "حُلل على مقياس {scale}؛ الجدول والمتوسط العام ومعامل الاختلاف أدناه على ذلك المقياس.",
       "status": "machineDraft"
@@ -223,6 +227,10 @@
     },
     "report.anova.typeIIISquare": {
       "text": "مجاميع المربعات من النوع الثالث: يُعدَّل كل من الصفوف والأعمدة والمعاملات بحسب الاثنين الآخرين، لذا لا تُجمع السطور إلى المجموع الكلي.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIIncomplete": {
+      "text": "تحليل داخل القطاعات غير الكاملة. مجاميع المربعات من النوع الثالث: تُعدَّل القطاعات غير الكاملة للمعاملات والمعاملات للقطاعات غير الكاملة، فلا يساوي مجموع الأسطر المجموع الكلي. المتوسطات أدناه معدلة للقطاعات التي وُجدت فيها كل معاملة.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -399,6 +407,10 @@
     },
     "report.assumptions.residualsNote.stripPlot": {
       "text": "بواقي الشرائح الطولية من متوسطاتها بعد تأثيري القطاع والعامل (الخطأ أ)؛ وبواقي التفاعل هي ما يتبقى من كل قطعة بعد الشريحتين والتوليفة والقطاع (الخطأ ج). كلاهما مقيد، لذا فاختبارات الطبيعية تقريبية.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.alphaLattice": {
+      "text": "البواقي من نموذج المكررات والقطاعات غير الكاملة والمعاملات، وهي مقيدة (مجموعها صفر في كل قطاع غير كامل وكل معاملة)، فاختبار التوزيع الطبيعي تقريبي.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -639,6 +651,22 @@
     },
     "report.design.fieldMap.straight": {
       "text": "{across} جنبًا إلى جنب، وكل صف مرقم في الاتجاه نفسه",
+      "status": "machineDraft"
+    },
+    "report.design.alphaLattice": {
+      "text": "تصميم ألفا الشبكي (قطاعات غير كاملة قابلة للحل)",
+      "status": "machineDraft"
+    },
+    "report.design.incompleteBlocks": {
+      "text": "القطاعات غير الكاملة في كل مكرر",
+      "status": "machineDraft"
+    },
+    "report.design.blockSize": {
+      "text": "القطع في القطاع غير الكامل",
+      "status": "machineDraft"
+    },
+    "report.design.efficiency": {
+      "text": "متوسط معامل الكفاءة داخل القطاعات غير الكاملة (قيمته 1 في القطاعات الكاملة)",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1355,6 +1383,10 @@
     },
     "report.reproducibility.stripPlotMethodValue": {
       "text": "تحليل تباين الشرائح بثلاثة أخطاء؛ {test} على خطأ كل عامل (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.alphaLatticeMethodValue": {
+      "text": "تحليل التباين لتصميم ألفا الشبكي داخل القطاعات غير الكاملة، ونموذج مختلط بمكررات وقطاعات غير كاملة عشوائية (⁦REML⁩، ⁦Satterthwaite⁩)؛ {test} (ألفا = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -2195,6 +2227,10 @@
     },
     "report.randomBlocks.noLetters": {
       "text": "المقارنة التي تستخدمها هذه التجربة لا أحرف لها هنا لأن لكل زوج خطأه المعياري الخاص؛ أما LSD المحمي وHSD لتوكي فلهما أحرف.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.incomplete": {
+      "text": "هذا هو التحليل الذي يُعرض لتصميم ألفا الشبكي: فهو يستعمل أيضا ما تدل عليه الفروق بين القطاعات غير الكاملة بشأن المعاملات. كفاءة مقارناته {efficiency} % من كفاءة القطاعات الكاملة على القطع نفسها؛ وما زاد على 100 % يعني أن القطاعات الصغيرة أفادت.",
       "status": "machineDraft"
     },
     "report.audit.title": {
@@ -4518,7 +4554,7 @@
       "status": "machineDraft"
     },
     "web.form.layoutHelp": {
-      "text": "ملف CSV بالأعمدة plotNumber و block و positionInBlock و treatmentCode، صف لكل قطعة.",
+      "text": "ملف ⁦CSV⁩ بالأعمدة ⁦plotNumber⁩ و⁦block⁩ و⁦positionInBlock⁩ و⁦treatmentCode⁩، سطر لكل قطعة؛ ولتصميم ألفا الشبكي أيضا ⁦incompleteBlock⁩، و⁦row⁩ و⁦column⁩ إن عُرف مكان القطع.",
       "status": "machineDraft"
     },
     "web.form.layoutUpload": {
@@ -4547,6 +4583,10 @@
     },
     "web.form.problem.plotsAcross": {
       "text": "عدد القطع المتجاورة رقم صحيح.",
+      "status": "machineDraft"
+    },
+    "web.form.problem.incompleteBlocks": {
+      "text": "عدد القطاعات غير الكاملة عدد صحيح ابتداء من 2.",
       "status": "machineDraft"
     },
     "web.form.replications": {
@@ -4611,6 +4651,14 @@
     },
     "web.form.plotsAcrossHelp": {
       "text": "اتركه فارغًا إن لم تعرفه بعد. به تُظهر الخريطة كل قطعة في مكانها، ويسير التقييم ذهابًا وإيابًا على امتداد الصفوف.",
+      "status": "machineDraft"
+    },
+    "web.form.incompleteBlocks": {
+      "text": "القطاعات غير الكاملة في كل مكرر (تصميم ألفا الشبكي)",
+      "status": "machineDraft"
+    },
+    "web.form.incompleteBlocksHelp": {
+      "text": "للمعاملات الكثيرة كما في تجارب الأصناف: يقسم كل مكرر إلى قطاعات صغيرة. إذا تُرك فارغا اختير العدد بحيث يكون في كل قطاع نحو ما هنالك من هذه القطاعات.",
       "status": "machineDraft"
     },
     "web.import.error": {
@@ -5781,6 +5829,10 @@
       "text": "ما يخص التجربة",
       "status": "machineDraft"
     },
+    "web.trial.incompleteBlockLabel": {
+      "text": "القطاع غير الكامل {number}",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "الرمز",
       "status": "machineDraft"
@@ -6527,6 +6579,10 @@
     },
     "web.record.choice.RandomizationMethod.imported": {
       "text": "مقدَّم كما زُرع",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256AlphaLattice1": {
+      "text": "موزَّع عشوائيًا هنا، بتصميم ألفا الشبكي",
       "status": "machineDraft"
     },
     "web.record.choice.CheckArrangement.none": {

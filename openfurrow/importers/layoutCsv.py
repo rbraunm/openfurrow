@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from openfurrow.schema.layout import PlotAssignment
 
 layoutColumns = ("plotNumber", "block", "positionInBlock", "treatmentCode")
-optionalColumns = ("mainPlot", "row", "column")
+optionalColumns = ("mainPlot", "incompleteBlock", "row", "column")
 
 
 class LayoutFileError(ValueError):
@@ -41,7 +41,7 @@ def readLayoutCsv(data: bytes) -> LayoutFile:
     raise LayoutFileError(f"the layout file lacks the column(s) {missing}; it needs {list(layoutColumns)}")
   # A row without its column says nothing about where a plot stands.
   placed = {"row", "column"} <= set(header)
-  read = [*layoutColumns, *(column for column in optionalColumns if column in header and (placed or column == "mainPlot"))]
+  read = [*layoutColumns, *(column for column in optionalColumns if column in header and (placed or column not in ("row", "column")))]
   plots = []
   for rowNumber, row in enumerate(reader, start=2):
     try:

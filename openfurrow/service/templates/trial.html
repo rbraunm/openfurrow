@@ -94,9 +94,10 @@
       <div class="block-label code">{% if package.design.designType.value == 'crd' %}{{ t.text('web.trial.allPlots') }}{% else %}{{ t.text('web.trial.blockLabel', block=t.integer(block.block)) }}{% endif %}</div>
       <ol class="plots">
         {% for group in block.groups %}
-        {% if group.mainPlot is not none %}
+        {% set grouped = group.mainPlot is not none or group.incompleteBlock is not none %}
+        {% if grouped %}
         <li class="main-plot">
-          <span class="main-plot-label">{{ t.text('web.trial.mainPlotLabel', number=t.integer(group.mainPlot), level=group.level) }}</span>
+          <span class="main-plot-label">{% if group.incompleteBlock is not none %}{{ t.text('web.trial.incompleteBlockLabel', number=t.integer(group.incompleteBlock)) }}{% else %}{{ t.text('web.trial.mainPlotLabel', number=t.integer(group.mainPlot), level=group.level) }}{% endif %}</span>
           <ol class="plots">
         {% endif %}
         {% for cell in group.cells %}
@@ -116,7 +117,7 @@
         </li>
         {% endif %}
         {% endfor %}
-        {% if group.mainPlot is not none %}
+        {% if grouped %}
           </ol>
         </li>
         {% endif %}

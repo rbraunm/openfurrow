@@ -76,6 +76,11 @@ class AnovaResult(BaseModel):
   missingCells: list[MissingCell]
   estimation: MissingPlotEstimation | None = None
 
+  @property
+  def meansAreAdjusted(self) -> bool:
+    """Whether the means are those of the model and not simply of the plots."""
+    return bool(self.missingCells) or self.designType is DesignType.alphaLattice
+
 
 def meanStandardError(result: AnovaResult, index: int) -> float:
   """The standard error of the treatment mean at `index` of the result's means."""
