@@ -54,7 +54,9 @@ def testEachDesignsResidualsAreStatsmodels(kind, formula):
   found = {one.plotNumber: one.studentizedResidual for one in unusualValues(code, document.package, layout, observations, probability=1.0)}
   expected = {plot.plotNumber: residual for plot, residual in zip(plots, studentized)}
   assert odd in found and all(found[number] == pytest.approx(expected[number], rel=1e-7) for number in found)
-  assert max(expected, key=lambda number: abs(numpy.nan_to_num(expected[number]))) == next(iter(found))
+  # With two subplots in a main plot, neither can be told from the other: both are as far off.
+  furthest = max(abs(one) for one in numpy.nan_to_num(list(expected.values())))
+  assert abs(found[odd]) == pytest.approx(furthest, rel=1e-7) and abs(next(iter(found.values()))) == pytest.approx(furthest, rel=1e-7)
 
 
 def testTooFewValuesAccuseNone():
