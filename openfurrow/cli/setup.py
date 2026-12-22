@@ -44,6 +44,14 @@ def _commandDesktop(args) -> int:
   return 0
 
 
+def secretFromInput(prompt: str) -> str:
+  """A secret typed unseen, or one line of standard input."""
+  secret = getpass.getpass(prompt) if sys.stdin is not None and sys.stdin.isatty() else sys.stdin.readline().rstrip("\r\n")
+  if not secret:
+    raise IdentityError("nothing was given")
+  return secret
+
+
 def passwordFromInput() -> str:
   if sys.stdin is not None and sys.stdin.isatty():
     password = getpass.getpass("Password: ")

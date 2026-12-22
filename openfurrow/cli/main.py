@@ -14,6 +14,7 @@ from pathlib import Path
 
 from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
+from openfurrow.cli.exchange import addExchangeCommands
 from openfurrow.cli.keeping import addKeepingCommands
 from openfurrow.cli.registry import addRegistryCommands
 from openfurrow.cli.setup import addDesktopCommand, addSetupCommand, passwordFromInput
@@ -92,6 +93,7 @@ def _buildParser() -> argparse.ArgumentParser:
   initParser.set_defaults(handler=_commandInit)
 
   addSetupCommand(sub)
+  addExchangeCommands(sub)
   addDesktopCommand(sub)
 
   addParser = sub.add_parser(

@@ -235,6 +235,12 @@ Windows, outside home directories on Linux. The install refuses, saying why, whe
 are not. The store's folder is closed to everyone but administrators and the services, so run
 `openfurrow` commands on a served store from an elevated shell.
 
+### From your own computer to the department's server
+
+`openfurrow send trials.db MY-TRIAL https://trials.example.edu --place station/fungicides/wheat` sends a trial with its files, history and kept
+analyses, and `openfurrow fetch` brings one back. The content hash proves that it arrived as it left. A trial that the other side has
+already, but different, is refused: nothing is merged and nothing is written over.
+
 ### Calling the API from a GitHub Actions job
 
 With sign-in by accounts (the setting `identity.signInMode`), a script calls the API with
