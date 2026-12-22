@@ -99,6 +99,16 @@ openfurrow status trials.db                      # exit code 0, 1 (a warning) or
 A scheduled task of the kind `backup` does the first every night and keeps the newest fourteen. A PostgreSQL store is
 backed up with PostgreSQL's own `pg_dump`. A monitor can ask the web server for `/health` (it runs) and `/ready` (it can serve).
 
+### Taking the data to R, SAS or Excel
+
+```bash
+openfurrow export trials.db MY-TRIAL --analysis trial-files.zip   # plots.csv, its columns explained, analysis.R, analysis.sas
+openfurrow export trials.db MY-TRIAL --xlsx trial.xlsx
+```
+
+The R script computes the same analysis of variance from `plots.csv`; the tests run it in R for every design and compare each
+row. The SAS program is written the same way but has not been run by the project.
+
 ### Analyses that are kept
 
 A report is computed anew from the record each time. An analysis that somebody will cite is kept: the trial's record, the

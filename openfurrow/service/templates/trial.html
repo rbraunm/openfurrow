@@ -112,6 +112,15 @@
 </section>
 {% endif %}
 
+<section aria-labelledby="exports">
+  <h2 id="exports">{{ t.text('web.exports.heading') }}</h2>
+  <p class="intro">{{ t.text('web.exports.intro') }}</p>
+  <p class="manage-actions">
+    <a class="button button-quiet" href="{{ url_for('web.trialWorkbook', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.workbook') }}</a>
+    <a class="button button-quiet" href="{{ url_for('web.analysisFiles', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.analysisFiles') }}</a>
+  </p>
+</section>
+
 <section class="layout" aria-label="{{ t.text('web.trial.layoutHeading') }}">
   <h2>{{ t.text('web.trial.layoutHeading') }}</h2>
   {% if package.design.randomizationSeed is none %}

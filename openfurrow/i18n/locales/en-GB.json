@@ -5945,6 +5945,22 @@
       "text": "Kept with OpenFurrow {kept}; shown here as OpenFurrow {version} computes it from what was kept.",
       "status": "humanApproved"
     },
+    "web.exports.heading": {
+      "text": "Take the data elsewhere",
+      "status": "humanApproved"
+    },
+    "web.exports.intro": {
+      "text": "The plots with their values and factors, every column explained, and scripts that compute the same analysis of variance in R and SAS.",
+      "status": "humanApproved"
+    },
+    "web.exports.workbook": {
+      "text": "Excel workbook",
+      "status": "humanApproved"
+    },
+    "web.exports.analysisFiles": {
+      "text": "Files for R, SAS and Excel",
+      "status": "humanApproved"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "humanApproved"

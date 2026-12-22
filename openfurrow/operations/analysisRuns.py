@@ -42,8 +42,7 @@ class AnalysisRunOperations:
     """Keep the trial's analysis as it comes out now, under the next number: inputs, settings, software, results and report."""
     scope = f"trial:{trialCode}"
     trial = self._analysed(trialCode)
-    document = TrialDocument(package=trial.package, layout=trial.layout.plots, checkPlots=trial.layout.checkPlots,
-                             observations=trial.observations, deviations=trial.deviations)
+    document = self._documentOf(trial)
     settings = [{"key": one.key, "value": jsonValue(one.key, one.value), "source": one.source} for one in trial.settings.effective]
     resultsJSON = written(computeResults(document, {one["key"]: one["value"] for one in settings}))
     if resultsJSON == "{}":

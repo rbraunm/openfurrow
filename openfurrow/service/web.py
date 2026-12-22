@@ -553,6 +553,16 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     """The trial's document and its files as received, in one archive."""
     return _attachment(workspace.bundleFor(trialCode), f"{trialCode}.openfurrow.zip", "application/zip")
 
+  @blueprint.get("/trials/<trialCode>/analysis-files")
+  def analysisFiles(trialCode: str) -> Response:
+    """The trial's data and scripts for R, SAS and Excel."""
+    return _attachment(workspace.analysisFiles(trialCode), f"{trialCode}-analysis-files.zip", "application/zip")
+
+  @blueprint.get("/trials/<trialCode>/workbook")
+  def trialWorkbook(trialCode: str) -> Response:
+    return _attachment(workspace.trialWorkbook(trialCode), f"{trialCode}.xlsx",
+                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
   @blueprint.get("/trials/<trialCode>/delete")
   def confirmDelete(trialCode: str) -> Response:
     return _deletePage(trialCode, _translator())

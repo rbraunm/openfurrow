@@ -5945,6 +5945,22 @@
       "text": "Conservée avec OpenFurrow {kept} ; affichée ici telle que OpenFurrow {version} la calcule à partir de ce qui a été conservé.",
       "status": "machineDraft"
     },
+    "web.exports.heading": {
+      "text": "Emporter les données",
+      "status": "machineDraft"
+    },
+    "web.exports.intro": {
+      "text": "Les parcelles avec leurs valeurs et facteurs, chaque colonne expliquée, et des scripts qui calculent la même analyse de variance dans R et SAS.",
+      "status": "machineDraft"
+    },
+    "web.exports.workbook": {
+      "text": "Classeur Excel",
+      "status": "machineDraft"
+    },
+    "web.exports.analysisFiles": {
+      "text": "Fichiers pour R, SAS et Excel",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

@@ -358,6 +358,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def exportBundle(trialCode: str) -> Response:
     return Response(workspace.bundleFor(trialCode), status=200, mimetype="application/zip")
 
+  @application.get("/api/trials/<trialCode>/analysis-files")
+  def analysisFiles(trialCode: str) -> Response:
+    return Response(workspace.analysisFiles(trialCode), status=200, mimetype="application/zip")
+
   @application.post("/api/bundles")
   def importBundle() -> Response:
     trialCode = workspace.addBundle(request.get_data(), request.args.get("place"))

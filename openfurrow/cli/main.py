@@ -174,6 +174,8 @@ def _buildParser() -> argparse.ArgumentParser:
   exportParser.add_argument("--csv", dest="csvPath", help="write observations to this CSV file")
   exportParser.add_argument("--bundle", dest="bundlePath",
                             help="write the trial document and its files as received to this zip file")
+  exportParser.add_argument("--analysis", dest="analysisPath", help="a zip archive for R, SAS and Excel: plots, columns explained, scripts")
+  exportParser.add_argument("--xlsx", dest="workbookPath", help="an Excel workbook of the trial")
   exportParser.set_defaults(handler=_commandExport)
 
   weatherParser = sub.add_parser("import-weather", help="replace a trial's weather log from a CSV file")
@@ -1272,8 +1274,8 @@ def _commandReport(args) -> int:
 
 
 def _commandExport(args) -> int:
-  if not args.jsonPath and not args.csvPath and not args.bundlePath:
-    print("error: specify --json, --csv and/or --bundle", file=sys.stderr)
+  if not (args.jsonPath or args.csvPath or args.bundlePath or args.analysisPath or args.workbookPath):
+    print("error: specify --json, --csv, --bundle, --analysis and/or --xlsx", file=sys.stderr)
     return 2
   workspace = Workspace.open(args.database, Actor.operator("cli"))
   if args.jsonPath:
@@ -1285,6 +1287,12 @@ def _commandExport(args) -> int:
   if args.bundlePath:
     workspace.exportBundle(args.trialCode, args.bundlePath)
     print(f"Wrote {args.bundlePath}")
+  if args.analysisPath:
+    Path(args.analysisPath).write_bytes(workspace.analysisFiles(args.trialCode))
+    print(f"Wrote {args.analysisPath}")
+  if args.workbookPath:
+    Path(args.workbookPath).write_bytes(workspace.trialWorkbook(args.trialCode))
+    print(f"Wrote {args.workbookPath}")
   return 0
 
 

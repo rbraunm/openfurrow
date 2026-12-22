@@ -1,0 +1,381 @@
+# SPDX-License-Identifier: Apache-2.0
+"""A trial's data ready for another statistics program: one row a plot, a dictionary of the columns, and scripts for R and SAS."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import re
+import zipfile
+from dataclasses import dataclass
+from typing import Any
+
+from openfurrow.analysis import AnalysisError, MeanComparison, checkPairs
+from openfurrow.analysis.anova import exclusionsFor, withoutExcluded
+from openfurrow.analysis.checks import plotEfficacies
+from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.subsamples import plotValues
+from openfurrow.interop.workbook import Sheet, workbookBytes
+from openfurrow.schema.assessment import Assessment, AssessmentDataType, Rating, Transform, UntreatedCheck
+from openfurrow.schema.document import TrialDocument, contentHash
+from openfurrow.schema.layout import TrialLayout
+from openfurrow.schema.treatment import TreatmentRole
+from openfurrow.schema.trialPackage import CheckArrangement, DesignType
+from openfurrow.version import softwareVersion
+
+longestName = 28
+_reserved = {"if", "else", "repeat", "while", "function", "for", "in", "next", "break", "TRUE", "FALSE", "NULL", "Inf", "NaN", "NA", "y"}
+
+
+@dataclass(frozen=True)
+class Column:
+  """One column of the plot table and what it holds."""
+
+  name: str
+  label: str
+  unit: str = ""
+  assessment: Assessment | None = None
+  rating: Rating | None = None
+  holds: str = "design"
+
+
+def safeName(code: str, taken: set[str]) -> str:
+  """A name both R and SAS take for a code: letters, digits and underscores, no two the same whatever their case."""
+  base = re.sub(r"[^A-Za-z0-9]+", "_", code).strip("_") or "x"
+  if not base[0].isalpha():
+    base = "x" + base
+  base = base[:longestName]
+  name, count = base + ("_" if base in _reserved else ""), 1
+  while name.lower() in taken:
+    count += 1
+    name = f"{base[:longestName - len(str(count)) - 1]}_{count}"
+  taken.add(name.lower())
+  return name
+
+
+class PlotTable:
+  """The trial's plots as rows, each value a column, with what the deviations exclude left out."""
+
+  def __init__(self, document: TrialDocument) -> None:
+    self.document = document
+    package = self.package = document.package
+    self.layout = TrialLayout.forPackage(package, document.layout, document.checkPlots)
+    self.splitPlot = package.design.designType is DesignType.splitPlot
+    taken = {"plot", "block", "position", "treatment", "mainplot"}
+    self.columns = [Column("plot", "Plot number"), Column("block", "Block (replication)"), Column("position", "Position in the block")]
+    if self.splitPlot:
+      self.columns.append(Column("mainplot", "Main plot within the block"))
+    self.columns.append(Column("treatment", "Treatment code"))
+    self.factorNames = {factor.factorCode: safeName(factor.factorCode, taken) for factor in package.factors}
+    self.columns += [Column(self.factorNames[factor.factorCode], f"Factor {factor.name}: level code") for factor in package.factors]
+    self.valueNames: dict[str, str] = {}
+    self.controlNames: dict[str, str] = {}
+    levelsOf = {treatment.treatmentCode: treatment.factorLevels for treatment in package.treatments}
+    self.rows: list[list[Any]] = []
+    for plot in sorted(self.layout.plots, key=lambda plot: plot.plotNumber):
+      self.rows.append([plot.plotNumber, plot.block, plot.positionInBlock] + ([plot.mainPlot] if self.splitPlot else [])
+                       + [plot.treatmentCode] + [levelsOf[plot.treatmentCode][code] for code in self.factorNames])
+    for assessment in package.assessments:
+      self._addValues(assessment, taken)
+
+  def _addValues(self, assessment: Assessment, taken: set[str]) -> None:
+    code, package = assessment.assessmentCode, self.package
+    rating = package.ratingFor(code)
+    name = self.valueNames[code] = safeName(code, taken)
+    excludedBy = exclusionsFor(code, package, self.layout, self.document.deviations)
+    values = plotValues(code, package, withoutExcluded(code, self.document.observations, excludedBy))
+    self._add(Column(name, _labelOf(assessment, rating), rating.unit or "", assessment, rating, "value"), values)
+    if rating.dataType is not AssessmentDataType.numeric or package.design.checkArrangement is CheckArrangement.none:
+      return
+    held = (code, package, self.layout, self.document.observations, MissingPlotPolicy.leastSquares, self.document.deviations)
+    try:
+      checks = {pair.plotNumber: pair.check for pair in checkPairs(*held)}
+    except AnalysisError:
+      return
+    self._add(Column(safeName(f"{name}_check", taken), f"{_labelOf(assessment, rating)}: the plot's untreated check", rating.unit or "",
+                     assessment, rating, "check"), checks)
+    if assessment.efficacy is None:
+      return
+    try:
+      controls = {plot.plotNumber: plot.efficacy for plot in plotEfficacies(*held)}
+    except AnalysisError:
+      return
+    self.controlNames[code] = safeName(f"{name}_control", taken)
+    self._add(Column(self.controlNames[code], f"{_labelOf(assessment, rating)}: percent control by {assessment.efficacy.method.value}", "%",
+                     assessment, rating, "percentControl"), controls)
+
+  def _add(self, column: Column, values: dict[int, Any]) -> None:
+    self.columns.append(column)
+    for row in self.rows:
+      row.append(values.get(row[0]))
+
+  def table(self) -> list[list[Any]]:
+    return [[column.name for column in self.columns], *self.rows]
+
+  def dictionary(self) -> list[list[Any]]:
+    """What each column of the plot table holds."""
+    rows: list[list[Any]] = [["column", "holds", "assessmentCode", "label", "unit", "timing", "date", "cropStage", "dataType", "minimum",
+                              "maximum", "allowedValues", "transform", "transformOffset", "subsamples"]]
+    for column in self.columns:
+      assessment, rating = column.assessment, column.rating
+      row = [column.name, column.holds, "" if assessment is None else assessment.assessmentCode, column.label, column.unit]
+      if assessment is not None and rating is not None:
+        subsamples = assessment.subsamples
+        row += [assessment.timing, assessment.date, assessment.cropStage, rating.dataType.value, rating.minValue, rating.maxValue,
+                "; ".join(rating.allowedValues or []), rating.transform.value, rating.transformOffset,
+                f"{subsamples.rule.value} of {subsamples.count}" if subsamples is not None else ""]
+      rows.append(row)
+    return rows
+
+
+def _labelOf(assessment: Assessment, rating: Rating) -> str:
+  return rating.name + (f", {assessment.timing}" if assessment.timing else "")
+
+
+def csvBytes(rows: list[list[Any]]) -> bytes:
+  out = io.StringIO()
+  writer = csv.writer(out)
+  writer.writerows([["" if value is None else value for value in row] for row in rows])
+  return out.getvalue().encode("utf-8")
+
+
+def _treatmentRows(document: TrialDocument) -> list[list[Any]]:
+  package = document.package
+  rows: list[list[Any]] = [["treatment", "name", "role", *[factor.factorCode for factor in package.factors], "product", "productKind", "formulation",
+                            "activeSubstances", "rate", "rateUnit", "rateBasis", "applications"]]
+  for treatment in package.treatments:
+    own = [treatment.treatmentCode, treatment.name, treatment.role.value if treatment.role else "",
+           *[treatment.factorLevels[factor.factorCode] for factor in package.factors]]
+    for line in treatment.lines or [None]:
+      rows.append(own + ([] if line is None else [
+        line.product, line.kind.value if line.kind else "", line.formulationType,
+        "; ".join(substance.name + (f" {substance.concentration.value:g} {substance.concentration.unit}" if substance.concentration else "")
+                  for substance in line.activeSubstances),
+        line.rate.value, line.rate.unit, line.rateBasis.value, " ".join(line.applicationCodes)]))
+  return rows
+
+
+def _valueRows(document: TrialDocument, table: PlotTable) -> list[list[Any]]:
+  """Every recorded value, the excluded ones and each subsample among them."""
+  excludedBy = {code: exclusionsFor(code, table.package, table.layout, document.deviations) for code in table.valueNames}
+  rows: list[list[Any]] = [["plot", "assessmentCode", "column", "subsample", "value", "excludedByDeviations"]]
+  for one in sorted(document.observations, key=lambda one: (one.plotNumber, one.assessmentCode, one.subsample or 0)):
+    excluding = excludedBy[one.assessmentCode].get(one.plotNumber, [])
+    rows.append([one.plotNumber, one.assessmentCode, table.valueNames[one.assessmentCode], one.subsample, one.value,
+                 " ".join(str(deviation.number) for deviation in excluding)])
+  return rows
+
+
+def _deviationRows(document: TrialDocument) -> list[list[Any]]:
+  rows: list[list[Any]] = [["number", "kind", "noticedOn", "noticedBy", "description", "extent", "blocks", "plots", "consequence", "withdrawn"]]
+  rows += [[one.number, one.kind.value, one.noticedOn, one.noticedBy, one.description, one.extent.value, " ".join(map(str, one.blocks)),
+            " ".join(map(str, one.plotNumbers)), one.consequence.value, "yes" if one.withdrawal else ""] for one in document.deviations]
+  return rows
+
+
+def _trialRows(document: TrialDocument) -> list[list[Any]]:
+  package = document.package
+  facts = package.trial.model_dump() | {
+    "designType": package.design.designType.value, "replications": package.design.replications,
+    "randomizationMethod": package.design.randomizationMethod.value, "randomizationSeed": package.design.randomizationSeed,
+    "contentHash": contentHash(document), "schemaVersion": package.schemaVersion, "openFurrow": softwareVersion}
+  return [["fact", "value"], *[[name, value] for name, value in facts.items() if value is not None]]
+
+
+def trialWorkbook(document: TrialDocument) -> bytes:
+  """The trial as an Excel workbook: its facts, treatments, plots with their values, every value recorded, and the columns explained."""
+  table = PlotTable(document)
+  sheets = [Sheet("Trial", _trialRows(document)), Sheet("Treatments", _treatmentRows(document)), Sheet("Plots", table.table()),
+            Sheet("Values", _valueRows(document, table)), Sheet("Columns", table.dictionary())]
+  if document.deviations:
+    sheets.append(Sheet("Deviations", _deviationRows(document)))
+  return workbookBytes(sheets)
+
+
+def _r(text: str) -> str:
+  return json.dumps(text, ensure_ascii=False)
+
+
+def _sas(text: str) -> str:
+  return "'" + text.replace("'", "''") + "'"
+
+
+def _comment(text: str) -> str:
+  return re.sub(r"\s+", " ", text).replace("*/", "* /").replace(";", ",")
+
+
+def _transformed(name: str, rating: Rating, sas: bool) -> str:
+  """The expression that takes a column to the scale it is analysed on."""
+  shifted = f"{name} + {rating.transformOffset:g}" if rating.transformOffset else name
+  return {
+    Transform.none: name, Transform.sqrt: f"sqrt({shifted})", Transform.log: f"log({shifted})", Transform.log10: f"log10({shifted})",
+    Transform.arcsinSqrt: f"{'arsin' if sas else 'asin'}(sqrt({name}))", Transform.logit: f"log({name} / (1 - {name}))",
+  }[rating.transform]
+
+
+class _Scripts:
+  """What the R and the SAS script share: the numeric columns to analyse, the terms of the model, the comparison of means."""
+
+  def __init__(self, table: PlotTable, settings: dict[str, Any]) -> None:
+    package = table.package
+    self.table, self.package = table, package
+    self.alpha = float(settings["analysis.significanceLevel"])
+    self.comparison = MeanComparison(settings["analysis.meanComparison"])
+    self.untreated = next((one.treatmentCode for one in package.treatments if one.role is TreatmentRole.untreatedControl), None)
+    self.factors = list(table.factorNames.values())
+    self.blocked = package.design.designType is not DesignType.crd
+    self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
+                     if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
+
+  def heading(self, column: Column) -> str:
+    return _comment(f"{column.name}: {column.label}" + (f" ({column.unit})" if column.unit else ""))
+
+  def leavesOutUntreated(self, column: Column) -> bool:
+    return column.assessment.untreatedCheck is UntreatedCheck.excluded and self.untreated is not None
+
+  def about(self) -> list[str]:
+    trial = self.package.trial
+    return [_comment(f"{trial.trialCode}: {trial.title}"), f"Written by OpenFurrow {softwareVersion}, content hash {contentHash(self.table.document)}"]
+
+
+def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
+  """An R script (base R) that reads plots.csv and computes the analysis of variance, means and comparisons of every numeric assessment."""
+  shared = _Scripts(table, settings)
+  text = [column.name for column in table.columns if column.name in ("treatment", *shared.factors)]
+  lines = [f"# {line}" for line in shared.about()] + [
+    "# Run it in the folder it is in: Rscript analysis.R", "",
+    'options(contrasts = c("contr.sum", "contr.poly"))', f"alpha <- {shared.alpha:g}",
+    'plots <- read.csv("plots.csv", na.strings = "", fileEncoding = "UTF-8", colClasses = c('
+    + ", ".join(f'{name} = "character"' for name in text) + "))",
+    "plots$block <- factor(plots$block)",
+    f"plots$treatment <- factor(plots$treatment, levels = c({', '.join(_r(one.treatmentCode) for one in shared.package.treatments)}))",
+  ]
+  for factor in shared.package.factors:
+    name = table.factorNames[factor.factorCode]
+    lines.append(f"plots${name} <- factor(plots${name}, levels = c({', '.join(_r(level.levelCode) for level in factor.levels)}))")
+  lines += ["", "results <- NULL", "record <- function(column, model, source, df, ss, f, p)",
+            "  results <<- rbind(results, data.frame(column, model, source, df, sumOfSquares = ss, f, p))",
+            "", "# Least-squares means: predictions for every combination of the model's terms, averaged over the others.",
+            "leastSquaresMeans <- function(fit, by) {",
+            "  grid <- expand.grid(fit$xlevels, stringsAsFactors = TRUE)",
+            "  tapply(predict(fit, grid), grid[by], mean)", "}", "",
+            "# The table of a linear model, each term adjusted for all the others (Type III), and its means.",
+            "analyse <- function(column, model, d, formula, by) {",
+            "  fit <- lm(formula, data = d)",
+            '  adjusted <- drop1(fit, . ~ ., test = "F")[-1, ]',
+            '  record(column, model, trimws(rownames(adjusted)), adjusted$Df, adjusted[["Sum of Sq"]], adjusted[["F value"]], adjusted[["Pr(>F)"]])',
+            '  record(column, model, "error", df.residual(fit), deviance(fit), NA, NA)',
+            "  for (term in by) {", "    means <- leastSquaresMeans(fit, term)", "    print(means)",
+            "    count <- table(d[[term]][!is.na(d$y)])",
+            "    if (length(unique(count)) == 1)",
+            '      cat("LSD", term, qt(1 - alpha / 2, df.residual(fit)) * sqrt(2 * deviance(fit) / df.residual(fit) / count[[1]]), "\\n")',
+            '    if (requireNamespace("emmeans", quietly = TRUE))', f"      print({_pairsInR(shared)})", "  }", "  invisible(fit)", "}"]
+  for column, rating, control in shared.analysed:
+    lines += ["", f"# {shared.heading(column)}",
+              f"d <- subset(plots, treatment != {_r(shared.untreated)})" if shared.leavesOutUntreated(column) else "d <- plots",
+              "d <- droplevels(d)", f"d$y <- with(d, {_transformed(column.name, rating, False)})"]
+    if table.splitPlot:
+      main, sub = shared.factors
+      lines += [f"fit <- aov(y ~ {main} * {sub} + Error(block / {main}), data = d)", "print(summary(fit))",
+                "for (stratum in names(summary(fit))) {", "  found <- summary(fit)[[stratum]][[1]]",
+                f'  record("{column.name}", stratum, trimws(rownames(found)), found$Df, found[["Sum Sq"]], found[["F value"]], found[["Pr(>F)"]])',
+                "}", f"print(with(d, tapply(y, list({main}, {sub}), mean)))"]
+      continue
+    block = "block + " if shared.blocked else ""
+    lines.append(f'analyse("{column.name}", "treatments", d, y ~ {block}treatment, "treatment")')
+    if shared.factors and not shared.leavesOutUntreated(column):
+      by = ", ".join(_r(name) for name in shared.factors)
+      lines.append(f'analyse("{column.name}", "factorial", d, y ~ {block}{" * ".join(shared.factors)}, c({by}))')
+    if control is not None:
+      lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
+  return "\n".join(lines + ["", 'write.csv(results, "r-results.csv", row.names = FALSE)', ""])
+
+
+def _pairsInR(shared: _Scripts) -> str:
+  means = "emmeans::emmeans(fit, term)"
+  if shared.comparison is MeanComparison.dunnett and shared.untreated is not None:
+    return f'emmeans::contrast({means}, "trt.vs.ctrl", ref = if ({_r(shared.untreated)} %in% levels(d[[term]])) {_r(shared.untreated)} else 1)'
+  return f'pairs({means}, adjust = "{"tukey" if shared.comparison is MeanComparison.tukeyHSD else "none"}")'
+
+
+def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
+  """A SAS program that reads plots.csv and does the same with PROC GLM, and PROC MIXED for a split plot."""
+  shared = _Scripts(table, settings)
+  test = {MeanComparison.tukeyHSD: "tukey", MeanComparison.dunnett: f"dunnett({_sas(shared.untreated)})" if shared.untreated else "lsd"}.get(
+    shared.comparison, "lsd")
+  texts = {column.name for column in table.columns if column.holds == "design" and column.name in ("treatment", *shared.factors)}
+  texts |= {column.name for column in table.columns if column.holds == "value" and column.rating.dataType is not AssessmentDataType.numeric}
+  longest = {name: max(1, *(len(str(row[index] or "").encode("utf-8")) for row in table.rows))
+             for index, name in enumerate(column.name for column in table.columns) if name in texts}
+  lines = [f"/* {line} */" for line in shared.about()] + [
+    "/* Set the folder the files are in. */", "%let folder = .;", "",
+    "data plots;", '  infile "&folder/plots.csv" dsd firstobs=2 truncover lrecl=32767 termstr=crlf encoding="utf-8";',
+    "  length " + " ".join(f"{name} ${size}" for name, size in longest.items()) + ";",
+    "  input " + " ".join(column.name + (" $" if column.name in texts else "") for column in table.columns) + ";"]
+  transformed = {}
+  for column, rating, _ in shared.analysed:
+    if rating.transform is not Transform.none:
+      transformed[column.name] = f"{column.name}_t"
+      lines.append(f"  {column.name}_t = {_transformed(column.name, rating, True)};")
+  lines += ["  label"] + [f"    {column.name} = {_sas(column.label + (f' ({column.unit})' if column.unit else ''))}" for column in table.columns] + ["  ;", "run;"]
+  block = "block " if shared.blocked else ""
+  for column, rating, control in shared.analysed:
+    where = [f"  where treatment ne {_sas(shared.untreated)};"] if shared.leavesOutUntreated(column) else []
+    value = transformed.get(column.name, column.name)
+    lines += ["", f"title {_sas(shared.heading(column))};"]
+    if table.splitPlot:
+      main, sub = shared.factors
+      lines += ["proc glm data=plots order=data;", *where, f"  class block {main} {sub};",
+                f"  model {value} = block {main} block*{main} {sub} {main}*{sub} / ss3;", f"  test h={main} e=block*{main};",
+                f"  means {main} / lsd lines alpha={shared.alpha:g} e=block*{main};", f"  means {sub} / lsd lines alpha={shared.alpha:g};", "run; quit;",
+                "proc mixed data=plots order=data;", *where, f"  class block {main} {sub};", f"  model {value} = {main}|{sub} / ddfm=satterthwaite;",
+                f"  random block block*{main};", f"  lsmeans {main}|{sub} / diff alpha={shared.alpha:g};", "run;"]
+      continue
+    for name, terms, by in [(value, "treatment", ["treatment"])] + (
+      [(value, "|".join(shared.factors), shared.factors)] if shared.factors and not shared.leavesOutUntreated(column) else []) + (
+      [(control, "treatment", ["treatment"])] if control else []):
+      lines += ["proc glm data=plots order=data;", *where, f"  class {block}{' '.join(by)};", f"  model {name} = {block}{terms} / ss3;",
+                *[f"  means {one} / {test if one == 'treatment' or not test.startswith('dunnett') else 'lsd'}"
+                  f"{'' if test.startswith('dunnett') and one == 'treatment' else ' lines'} alpha={shared.alpha:g};" for one in by],
+                f"  lsmeans {' '.join(by)} / stderr;", "run; quit;"]
+  return "\n".join(lines + ["", "title;", ""])
+
+
+_contents = """{title}
+
+plots.csv      one row a plot: where it is, its treatment, and the value each assessment analyses.
+               Subsamples are combined as the trial says; a value a deviation excludes is left blank.
+values.csv     every value as it was recorded, each subsample and each excluded value among them.
+columns.csv    what each column of plots.csv holds: assessment, unit, timing, limits, transformation.
+treatments.csv what each treatment is made of.
+trial.xlsx     the same tables as an Excel workbook.
+analysis.R     the analysis of variance, means and comparisons in R; it writes r-results.csv.
+analysis.sas   the same for SAS. OpenFurrow's tests cannot run SAS: check its results against the report.
+
+Written by OpenFurrow {version} from the trial with content hash {hash}.
+Settings: {settings}.
+"""
+
+
+def analysisFiles(document: TrialDocument, settings: dict[str, Any]) -> bytes:
+  """A zip archive with the trial's data and scripts for other statistics programs."""
+  table = PlotTable(document)
+  trial = document.package.trial
+  about = _contents.format(title=f"{trial.trialCode}: {trial.title}", version=softwareVersion, hash=contentHash(document),
+                           settings=", ".join(f"{key} = {value}" for key, value in settings.items()))
+  members = {
+    "README.txt": about.encode("utf-8"), "plots.csv": csvBytes(table.table()), "values.csv": csvBytes(_valueRows(document, table)),
+    "columns.csv": csvBytes(table.dictionary()), "treatments.csv": csvBytes(_treatmentRows(document)),
+    "trial.xlsx": trialWorkbook(document), "analysis.R": rScript(table, settings).encode("utf-8"),
+    "analysis.sas": sasProgram(table, settings).encode("utf-8"),
+  }
+  out = io.BytesIO()
+  with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+    for name, content in members.items():
+      info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+      info.compress_type = zipfile.ZIP_DEFLATED
+      info.create_system = 3
+      info.external_attr = 0o644 << 16
+      archive.writestr(info, content)
+  return out.getvalue()

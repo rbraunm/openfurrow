@@ -58,6 +58,29 @@ jobs:
       - name: Smoke-test the installed wheel
         run: python scripts/productSmoke.py
 
+  # The scripts written for R are run in R, and its results compared with OpenFurrow's.
+  r:
+    name: R
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            constraints.txt
+            pyproject.toml
+      - name: Install R
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends r-base-core
+      - name: Install the project with its test and service extras
+        run: python -m pip install --constraint constraints.txt --editable ".[test,service]"
+      - name: Run the tests that use R
+        env:
+          OPENFURROW_RSCRIPT: Rscript
+        run: python -m pytest tests/testAnalysisFiles.py
+
   # The suite on the oldest versions pyproject.toml allows, on the oldest supported Python, so its lower bounds
   # (set as SPEC 0 has them: two years of core dependencies, three of Python) are bounds the suite has passed on.
   oldest:
@@ -230,7 +253,7 @@ jobs:
   validated:
     name: validated
     if: always()
-    needs: [test, oldest, postgresql, providers, service]
+    needs: [test, oldest, postgresql, providers, service, r]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -241,4 +264,5 @@ jobs:
           providersResult: ${{ needs.providers.result }}
           serviceResult: ${{ needs.service.result }}
           oldestResult: ${{ needs.oldest.result }}
-        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success"
+          rResult: ${{ needs.r.result }}
+        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success"

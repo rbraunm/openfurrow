@@ -250,6 +250,7 @@ from openfurrow.store.retention import (
   status as _retentionStatus,
   written as _written,
 )
+from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
 from openfurrow.operations.health import HealthOperations
 from openfurrow.store.stagedUploads import discard as _discardUpload, stage as _stage, staged as _staged
@@ -433,7 +434,7 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AnalysisRunOperations, HealthOperations):
+class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
@@ -2084,7 +2085,10 @@ class Workspace(AnalysisRunOperations, HealthOperations):
     return TrialLayout.forPackage(package, _loadLayout(session, trialCode), _loadCheckPlots(session, trialCode))
 
   def _documentFor(self, trialCode: str) -> TrialDocument:
-    trial = self._analysed(trialCode)
+    return self._documentOf(self._analysed(trialCode))
+
+  @staticmethod
+  def _documentOf(trial: AnalysedTrial) -> TrialDocument:
     return TrialDocument(
       package=trial.package, layout=trial.layout.plots, checkPlots=trial.layout.checkPlots,
       observations=trial.observations, deviations=trial.deviations,

@@ -5945,6 +5945,22 @@
       "text": "حُفظ باستخدام OpenFurrow {kept}؛ ويُعرض هنا كما يحسبه OpenFurrow {version} مما حُفظ.",
       "status": "machineDraft"
     },
+    "web.exports.heading": {
+      "text": "نقل البيانات إلى برنامج آخر",
+      "status": "machineDraft"
+    },
+    "web.exports.intro": {
+      "text": "القطع مع قيمها وعواملها، وشرح كل عمود، وبرامج نصية تحسب تحليل التباين نفسه في R وSAS.",
+      "status": "machineDraft"
+    },
+    "web.exports.workbook": {
+      "text": "مصنف Excel",
+      "status": "machineDraft"
+    },
+    "web.exports.analysisFiles": {
+      "text": "ملفات لبرامج R وSAS وExcel",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

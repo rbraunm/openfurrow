@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Trials of every design with invented values, for tests that hand them to other programs."""
+
+import itertools
+import os
+import random
+import shutil
+from pathlib import Path
+
+from openfurrow.design import generateLayout
+from openfurrow.schema import Observation, TrialDocument, TrialPackage
+from openfurrow.version import schemaVersion
+
+
+def rscript():
+  """R's Rscript, where OPENFURROW_RSCRIPT, the PATH or a Windows install has it; None without R."""
+  installed = sorted(Path(os.environ.get("ProgramFiles", "/none"), "R").glob("R-*/bin/Rscript.exe"))
+  return os.environ.get("OPENFURROW_RSCRIPT") or shutil.which("Rscript") or (str(installed[-1]) if installed else None)
+
+
+def documentOf(design, factors=None, treatments=None, ratings=None, assessments=None, without=(), seed=5, deviations=()):
+  """A trial of a design, a value for every plot and numeric assessment but those of the plots at the positions in `without`."""
+  if factors:
+    treatments = [{"treatmentCode": "".join(levels), "name": " ".join(levels), "factorLevels": dict(zip(factors, levels))}
+                  for levels in itertools.product(*factors.values())]
+  package = TrialPackage.model_validate({
+    "schemaVersion": schemaVersion,
+    "trial": {"trialCode": "KIT-1", "title": "Seed treatments; \"early\" & late */", "crop": "Wheat", "season": "2026", "site": "North",
+              "objective": "Compare"},
+    "factors": [{"factorCode": code, "name": f"Factor {code}", "levels": [{"levelCode": level, "name": level} for level in levels]}
+                for code, levels in (factors or {}).items()],
+    "treatments": treatments, "design": {"randomizationMethod": "sha256FisherYates1", "randomizationSeed": seed} | design,
+    "ratings": ratings or [{"ratingCode": "YIELD", "name": "Grain yield", "dataType": "numeric", "unit": "t/ha"}],
+    "assessments": assessments or [{"assessmentCode": "YIELD", "ratingCode": "YIELD", "timing": "Harvest"}],
+  })
+  layout = generateLayout(package)
+  chance = random.Random(seed)
+  effect = {treatment.treatmentCode: chance.uniform(0, 4) for treatment in package.treatments}
+  observations = []
+  for assessment in package.assessments:
+    rating = package.ratingFor(assessment.assessmentCode)
+    for position, plot in enumerate(layout.plots):
+      if position not in without:
+        value = round(10 + effect[plot.treatmentCode] + 0.7 * plot.block + chance.gauss(0, 0.8), 2)
+        observations.append(Observation(
+          plotNumber=plot.plotNumber, assessmentCode=assessment.assessmentCode,
+          value=value if rating.dataType.value == "numeric" else rating.allowedValues[position % len(rating.allowedValues)]))
+  return TrialDocument(package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=observations, deviations=list(deviations))
+
+
+codes = [{"treatmentCode": code, "name": f"Treatment {code}"} for code in ("UTC", "a-1", "a_1", "B\"2")]
+codes[0]["role"] = "untreatedControl"
+kinds = {
+  "blocks": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes),
+  "blocks with missing plots": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes, without=(2, 9)),
+  "transformed, the untreated left out": lambda: documentOf(
+    {"designType": "rcbd", "replications": 4}, treatments=codes,
+    ratings=[{"ratingCode": "SEV", "name": "Severity", "dataType": "numeric", "transform": "log10", "transformOffset": 0.5},
+             {"ratingCode": "VIG", "name": "Vigour", "dataType": "ordinal", "allowedValues": ["poor", "good"]}],
+    assessments=[{"assessmentCode": "SEV 14", "ratingCode": "SEV", "untreatedCheck": "excluded"}, {"assessmentCode": "SEV-14", "ratingCode": "SEV"},
+                 {"assessmentCode": "function", "ratingCode": "VIG"}]),
+  "completely randomized": lambda: documentOf({"designType": "crd", "replications": 5}, treatments=codes, without=(3,)),
+  "two factors": lambda: documentOf({"designType": "rcbd", "replications": 3}, {"N": ["0", "60", "120"], "V": ["early", "late"]}),
+  "two factors with missing plots": lambda: documentOf(
+    {"designType": "rcbd", "replications": 3}, {"N": ["0", "60", "120"], "V": ["early", "late"]}, without=(1, 11)),
+  "three factors": lambda: documentOf({"designType": "crd", "replications": 2}, {"N": ["0", "60"], "V": ["x", "y"], "D": ["1", "2", "3"]}),
+  "split plot": lambda: documentOf({"designType": "splitPlot", "replications": 4, "mainPlotFactor": "N", "subPlotFactor": "V"},
+                                   {"N": ["0", "60", "120"], "V": ["early", "late"]}),
+}
