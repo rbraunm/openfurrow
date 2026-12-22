@@ -41,6 +41,22 @@ from openfurrow.analysis import (
   separateMeans as _separateMeans,
 )
 from openfurrow.config import ImportProfile, defaultMaxUploadBytes
+from openfurrow.editing import (
+  AreaEditing,
+  ConfirmationNeeded,
+  EditArea,
+  Editing,
+  EditOutcome,
+  EditRefused,
+  TrialState as _TrialState,
+  areasChanged as _areasChanged,
+  changesBetween as _changesBetween,
+  lockOn as _lockOn,
+  permissionOf as _editPermissionOf,
+  planEdit as _planEdit,
+  settingKey as _editSettingKey,
+  touchedAssessments as _touchedAssessments,
+)
 from openfurrow.importers.layoutCsv import LayoutFileError, layoutColumns as _layoutColumns, readLayoutCsv as _readLayoutCsv
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
@@ -255,6 +271,8 @@ from openfurrow.store import (
   listTrials as _listTrials,
   loadCheckPlots as _loadCheckPlots,
   replaceAssessmentObservations as _replaceAssessmentObservations,
+  replaceLayout as _replaceLayout,
+  replacePackage as _replacePackage,
   replaceWeather as _replaceWeather,
   loadLayout as _loadLayout,
   loadObservations as _loadObservations,
@@ -266,6 +284,8 @@ from openfurrow.store import (
 
 __all__ = [
   "AnalysisError",
+  "ConfirmationNeeded",
+  "EditRefused",
   "EventFilter",
   "ExchangeError",
   "MessageError",
@@ -1305,6 +1325,68 @@ class Workspace:
     with self._acting(Permission.manageTasks, "server") as session:
       return _schedulers(session)
 
+  def _editRules(self, session, trialCode: str) -> dict[EditArea, EffectiveSetting]:
+    effective = {setting.key: setting for setting in _effectiveSettings(session, f"trial:{trialCode}")}
+    return {area: effective[_editSettingKey(area)] for area in EditArea}
+
+  def _requireEditable(self, session, trialCode: str, area: EditArea) -> None:
+    """Refuse unless the area's edit rule lets the area be edited now."""
+    rule = self._editRules(session, trialCode)[area]
+    state = _TrialState.of(_closedOn(session, trialCode), _loadObservations(session, trialCode))
+    lock = _lockOn(area, rule.value, rule.source, state)
+    if lock is not None:
+      raise EditRefused(lock)
+
+  def editing(self, trialCode: str) -> Editing:
+    """Each area of the trial's record."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.view, scope) as session:
+      held = _permissionsAt(session, self.actor, scope)
+      rules = self._editRules(session, trialCode)
+      state = _TrialState.of(_closedOn(session, trialCode), _loadObservations(session, trialCode))
+      return Editing({
+        area: AreaEditing(rules[area].value, rules[area].source, _editPermissionOf[area] in held,
+                          _lockOn(area, rules[area].value, rules[area].source, state))
+        for area in EditArea
+      }, state)
+
+  def editPackage(self, trialCode: str, package: TrialPackage, confirmed: frozenset[str] = frozenset()) -> EditOutcome:
+    """Replace a stored trial's package with another of the same trial, as importing the changed document would."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.view, scope) as session:
+      before = _loadPackage(session, trialCode)
+      layout = self._layoutIn(session, before)
+      observations = _loadObservations(session, trialCode)
+      documentBefore = TrialDocument(package=before, layout=layout.plots, checkPlots=layout.checkPlots,
+                                     observations=observations)
+      hashBefore = _contentHash(documentBefore)
+      areas = _areasChanged(before, package)
+      if not areas:
+        return EditOutcome([], hashBefore, hashBefore, False)
+      for area in areas:
+        self._require(session, _editPermissionOf[area], scope)
+      plan = _planEdit(before, package, layout.plots, layout.checkPlots, observations)
+      rules = self._editRules(session, trialCode)
+      state = _TrialState.of(_closedOn(session, trialCode), observations)
+      touched = _touchedAssessments(before, package)
+      for area in areas:
+        lock = _lockOn(area, rules[area].value, rules[area].source, state, touched)
+        if lock is not None:
+          raise EditRefused(lock)
+      document = TrialDocument(package=package, layout=plan.plots, checkPlots=plan.checkPlots, observations=observations)
+      if any(consequence.token not in confirmed for consequence in plan.consequences):
+        raise ConfirmationNeeded(plan.consequences)
+      _replacePackage(session, package)
+      if plan.redrawn:
+        _replaceLayout(session, trialCode, plan.plots, plan.checkPlots)
+      hashAfter = _contentHash(document)
+      self._audit(session, "record.edit", scope, {
+        "areas": [area.value for area in areas], "changes": _changesBetween(before, package),
+        "layoutRedrawn": plan.redrawn, "confirmed": [consequence.token for consequence in plan.consequences],
+        "contentHash": {"before": hashBefore, "after": hashAfter},
+      })
+      return EditOutcome(areas, hashBefore, hashAfter, plan.redrawn)
+
   def layoutFor(self, trialCode: str) -> TrialLayout:
     """The trial's recorded layout."""
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
@@ -1354,6 +1436,7 @@ class Workspace:
     self._checkSize(fileName, len(data))
     table = self.readObservationTable(fileName if fileName is not None else unnamedCSV, data, sheetName)
     with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
+      self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
       result = _importTable(table, package, layout, importProfile)
@@ -1543,6 +1626,7 @@ class Workspace:
   def recordValues(self, trialCode: str, assessmentCode: str, observations: list[Observation]) -> None:
     """Replace one assessment's values with those entered, after checking every one."""
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+      self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
       package.assessmentFor(assessmentCode)
@@ -1577,6 +1661,7 @@ class Workspace:
     self._checkSize(fileName, len(data))
     weather = _readWeatherCsv(data)
     with self._acting(Permission.editRecord, f"trial:{trialCode}") as session:
+      self._requireEditable(session, trialCode, EditArea.siteAndConditions)
       package = _loadPackage(session, trialCode)
       changed = package.model_dump(mode="json")
       changed["weather"] = [record.model_dump(mode="json") for record in weather.records]

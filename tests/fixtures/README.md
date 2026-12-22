@@ -128,3 +128,15 @@ with four replications (`treatment, replicate, yield`).
 - Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Table
   2.1; the ANOVA it is checked against is Table 2.2. Transcribed from the book and checked
   against its printed treatment totals and grand total.
+
+## factorialEfficacyTrial.json
+
+A trial file (a trial package) written for the suite, not taken from a source: a two-factor
+randomized complete block trial (fungicide by nitrogen, four combinations, three blocks,
+imbricated untreated checks, block 1 in treatment order) with every part of the record the
+trial form does not hold -- site details and plot dimensions, a target, planting, soil, two
+days of weather, two applications, product lines with active substances, ratings with a
+transform, and assessments with subsamples and Henderson-Tilton percent control. It holds
+no observations and no number is analysed from it. `testRecordThroughPages.py` sets the
+same trial up on the pages and requires the same exported document, byte for byte, and the
+same content hash.

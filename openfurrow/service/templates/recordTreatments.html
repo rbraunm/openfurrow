@@ -1,0 +1,44 @@
+{% extends "recordPart.html" %}
+{% import "recordFields.html" as record with context %}
+{% block formFields %}
+<fieldset class="record-group record-rows">
+  <legend>{{ labelOf(treatments) }}</legend>
+  {{ record.problemList(treatments.name) }}
+  <input type="hidden" name="{{ treatments.name }}.rows" value="{{ treatments.rows | length }}">
+  <div class="table-scroll">
+    <table class="form-table record-table">
+      <thead>
+        <tr>
+          {% for column in treatments.rows[0] %}<th scope="col">{{ labelOf(column) }}</th>{% endfor %}
+          {% for factor in factors.rows %}
+          <th scope="col">{{ t.text('web.record.levelOf', factor=typed[factor[0].name] or t.integer(loop.index)) }}</th>
+          {% endfor %}
+          <th scope="col">{{ t.text('web.record.remove') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in treatments.rows %}
+        {% set number = loop.index0 %}
+        {% set shown = t.integer(loop.index) %}
+        <tr>
+          {% for column in row %}
+          <td>{{ record.control(column, labelOf(column), true) }}{{ record.problemList(column.name) }}</td>
+          {% endfor %}
+          {% for factor in factors.rows %}
+          {% set level = 'treatments.' ~ number ~ '.level.' ~ loop.index0 %}
+          <td><input type="text" dir="auto" class="short" name="{{ level }}" value="{{ typed[level] }}" aria-label="{{ t.text('web.record.levelOfFor', factor=typed[factor[0].name] or t.integer(loop.index), number=shown) }}"{% if readOnly %} disabled{% endif %}></td>
+          {% endfor %}
+          <td>
+            <input type="hidden" name="treatments.{{ number }}.was" value="{{ typed['treatments.' ~ number ~ '.was'] }}">
+            {{ record.removal(treatments, number, t.text('web.record.removeRow', number=shown)) }}
+            {{ record.problemList(treatments.name ~ '.' ~ number) }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ record.more(treatments) }}
+</fieldset>
+{{ record.rows(factors) }}
+{% endblock %}

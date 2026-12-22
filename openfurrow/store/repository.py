@@ -105,26 +105,56 @@ def savePackage(
     raise TrialExistsError(f"trial '{trialCode}' already exists; delete it first to replace it")
   from openfurrow.store.hierarchy import trialPlaceID
 
-  trial = TrialRow(
-    trialCode=trialCode,
-    placeID=trialPlaceID(session, placePath),
-    title=package.trial.title,
-    crop=package.trial.crop,
-    season=package.trial.season,
-    site=package.trial.site,
-    objective=package.trial.objective,
-    investigator=package.trial.investigator,
-    organization=package.trial.organization,
-    schemaVersion=package.schemaVersion,
-    designType=package.design.designType.value,
-    replications=package.design.replications,
-    randomizationMethod=package.design.randomizationMethod.value,
-    randomizationSeed=package.design.randomizationSeed,
-    firstBlockInTreatmentOrder=package.design.firstBlockInTreatmentOrder,
-    checkArrangement=package.design.checkArrangement.value,
-    mainPlotFactor=package.design.mainPlotFactor,
-    subPlotFactor=package.design.subPlotFactor,
-  )
+  trial = TrialRow(trialCode=trialCode, placeID=trialPlaceID(session, placePath), **_trialColumns(package))
+  _fillPackage(trial, package)
+  _fillLayout(trial, layout, checkPlots)
+  session.add(trial)
+  session.flush()
+
+
+def _trialColumns(package: TrialPackage) -> dict:
+  """What the trial's own row holds of a package: its metadata and its design."""
+  return {
+    "title": package.trial.title,
+    "crop": package.trial.crop,
+    "season": package.trial.season,
+    "site": package.trial.site,
+    "objective": package.trial.objective,
+    "investigator": package.trial.investigator,
+    "organization": package.trial.organization,
+    "schemaVersion": package.schemaVersion,
+    "designType": package.design.designType.value,
+    "replications": package.design.replications,
+    "randomizationMethod": package.design.randomizationMethod.value,
+    "randomizationSeed": package.design.randomizationSeed,
+    "firstBlockInTreatmentOrder": package.design.firstBlockInTreatmentOrder,
+    "checkArrangement": package.design.checkArrangement.value,
+    "mainPlotFactor": package.design.mainPlotFactor,
+    "subPlotFactor": package.design.subPlotFactor,
+  }
+
+
+def _fillLayout(trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
+  trialCode = trial.trialCode
+  for check in checkPlots:
+    trial.checkPlots.append(CheckPlotRow(
+      trialCode=trialCode, plotNumber=check.plotNumber, block=check.block,
+      pairedPlots=json.dumps(check.pairedPlots),
+    ))
+  for plot in layout:
+    trial.plots.append(PlotRow(
+      trialCode=trialCode,
+      plotNumber=plot.plotNumber,
+      block=plot.block,
+      positionInBlock=plot.positionInBlock,
+      mainPlot=plot.mainPlot,
+      treatmentCode=plot.treatmentCode,
+    ))
+
+
+def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
+  """The rows a package's parts are kept in, beside the trial's own row."""
+  trialCode = trial.trialCode
   for ordinal, treatment in enumerate(package.treatments):
     trial.treatments.append(TreatmentRow(
       trialCode=trialCode,
@@ -311,21 +341,38 @@ def savePackage(
       subsampleCount=None if assessment.subsamples is None else assessment.subsamples.count,
       subsampleRule=None if assessment.subsamples is None else assessment.subsamples.rule.value,
     ))
-  for check in checkPlots:
-    trial.checkPlots.append(CheckPlotRow(
-      trialCode=trialCode, plotNumber=check.plotNumber, block=check.block,
-      pairedPlots=json.dumps(check.pairedPlots),
-    ))
-  for plot in layout:
-    trial.plots.append(PlotRow(
-      trialCode=trialCode,
-      plotNumber=plot.plotNumber,
-      block=plot.block,
-      positionInBlock=plot.positionInBlock,
-      mainPlot=plot.mainPlot,
-      treatmentCode=plot.treatmentCode,
-    ))
-  session.add(trial)
+
+
+_packageLists = ("treatments", "treatmentLines", "applications", "weather", "factors", "factorLevels", "targets",
+                 "ratings", "assessments")
+_packageBlocks = ("siteDetails", "plotDimensions", "planting", "soil")
+
+
+def replacePackage(session: Session, package: TrialPackage) -> None:
+  """Replace a stored trial's package with another of the same trial; its plots, values, place and files stay."""
+  trial = session.get(TrialRow, package.trial.trialCode)
+  if trial is None:
+    raise TrialNotFoundError(f"trial '{package.trial.trialCode}' not found")
+  for name in _packageLists:
+    getattr(trial, name).clear()
+  for name in _packageBlocks:
+    setattr(trial, name, None)
+  session.flush()
+  for column, value in _trialColumns(package).items():
+    setattr(trial, column, value)
+  _fillPackage(trial, package)
+  session.flush()
+
+
+def replaceLayout(session: Session, trialCode: str, layout: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
+  """Replace a stored trial's plots and check plots."""
+  trial = session.get(TrialRow, trialCode)
+  if trial is None:
+    raise TrialNotFoundError(f"trial '{trialCode}' not found")
+  trial.plots.clear()
+  trial.checkPlots.clear()
+  session.flush()
+  _fillLayout(trial, layout, checkPlots)
   session.flush()
 
 

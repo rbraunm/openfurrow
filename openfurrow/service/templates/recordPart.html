@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% import "recordFields.html" as record with context %}
+{% block title %}{{ t.text('web.record.part.' ~ part.name ~ '.title') }} - {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}#record">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+
+<div class="page-head">
+  <h1>{{ t.text('web.record.part.' ~ part.name ~ '.title') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.record.part.' ~ part.name ~ '.intro') }}</p>
+
+{% if outcome %}
+<div class="notice" role="status">
+  {% if outcome.changed %}
+  {{ t.text('web.record.saved') }}{% if outcome.layoutRedrawn %} {{ t.text('web.record.layoutRedrawn') }}{% endif %}
+  <p class="verify-hash"><span class="hash-label">{{ t.text('web.record.hashBefore') }}</span> <span class="code" dir="ltr">{{ outcome.hashBefore }}</span></p>
+  <p class="verify-hash"><span class="hash-label">{{ t.text('web.record.hashAfter') }}</span> <span class="code" dir="ltr">{{ outcome.hashAfter }}</span></p>
+  {% else %}
+  {{ t.text('web.record.unchanged') }}
+  <p class="verify-hash"><span class="hash-label">{{ t.text('web.trial.contentHash') }}</span> <span class="code" dir="ltr">{{ outcome.hashAfter }}</span></p>
+  {% endif %}
+</div>
+{% endif %}
+{% if refusal %}<div class="error" role="alert">{{ refusal }}</div>{% endif %}
+{% if general or problemsOf %}
+<div class="error" role="alert">
+  <p>{{ t.text('web.record.notSaved') }}</p>
+  {% if general %}
+  <ul>
+    {% for where, problem in general %}<li>{% if where %}<span class="code" dir="ltr">{{ where }}</span> {% endif %}{{ problem }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</div>
+{% endif %}
+
+<section class="record-rules" aria-labelledby="record-rules-heading">
+  <h2 id="record-rules-heading">{{ t.text('web.record.rulesHeading') }}</h2>
+  {% for line in ruleLines %}<p class="help">{{ line }}</p>{% endfor %}
+  {% for lock in locks %}<div class="warning" role="note">{{ lock }}</div>{% endfor %}
+  {% if holdingValues %}
+  <p class="help">{{ t.text('web.record.valuesHeld', assessments=holdingValues | map('first') | join(', ')) }}</p>
+  {% endif %}
+  {% if not permitted %}
+  <p class="notice">{{ t.text('web.record.needsPermission', permission=permissions | join(', ')) }}</p>
+  {% endif %}
+  {% if mayChangeRules %}
+  <p><a href="{{ url_for('web.administrationSettings', scope='trial:' ~ package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.record.changeRules') }}</a></p>
+  {% endif %}
+</section>
+
+<form class="trial-form record-form" method="post"
+      action="{{ url_for('web.recordPart', trialCode=package.trial.trialCode, part=part.name, locale=localeArgument) }}">
+  {% if not readOnly %}
+  <button class="visually-hidden" type="submit" name="save" value="yes" tabindex="-1" aria-hidden="true"></button>
+  {% endif %}
+  {% if consequences %}
+  <div class="warning" role="alert">
+    <p>{{ t.text('web.record.confirmHeading') }}</p>
+    {% for token, said in consequences %}
+    <label class="choice" for="confirm-{{ loop.index }}"><input type="checkbox" id="confirm-{{ loop.index }}" name="confirm" value="{{ token }}"{% if token in confirmed %} checked{% endif %}> <span>{{ said }}</span></label>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% block formFields %}{{ record.fields(items) }}{% endblock %}
+  {% if not readOnly %}
+  <div class="form-actions"><button class="button" type="submit" name="save" value="yes">{{ t.text('web.entry.save') }}</button></div>
+  {% endif %}
+</form>
+{% endblock %}

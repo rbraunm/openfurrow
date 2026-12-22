@@ -3274,7 +3274,7 @@
       "status": "machineDraft"
     },
     "web.form.intro": {
-      "text": "Renseignez l'essai, ses traitements et ses évaluations. Les essais avec produits, applications, facteurs ou témoins s'écrivent comme fichier d'essai.",
+      "text": "Renseignez l'essai, ses traitements et ses évaluations. Les produits, les applications, les facteurs, les témoins et le reste du dossier se renseignent ensuite sur les pages de l'essai.",
       "status": "machineDraft"
     },
     "web.form.layoutGenerate": {
@@ -4002,7 +4002,7 @@
       "status": "machineDraft"
     },
     "web.retention.trial.closingIntro": {
-      "text": "La date de clôture est le point de départ de la conservation lorsqu'une règle conserve quelque chose jusqu'à la clôture de l'essai. Clore ne change rien d'autre.",
+      "text": "La date de clôture est le point de départ de la conservation lorsqu'une règle conserve quelque chose jusqu'à la clôture de l'essai, et ce par quoi les paramètres de modification verrouillent le dossier de l'essai.",
       "status": "machineDraft"
     },
     "web.retention.trial.heading": {
@@ -4555,6 +4555,618 @@
     },
     "web.weather.result": {
       "text": "Le relevé météo compte maintenant {count} jours.",
+      "status": "machineDraft"
+    },
+    "editing.area.design": {
+      "text": "le dispositif",
+      "status": "machineDraft"
+    },
+    "editing.area.treatments": {
+      "text": "les traitements et produits",
+      "status": "machineDraft"
+    },
+    "editing.area.applications": {
+      "text": "les applications",
+      "status": "machineDraft"
+    },
+    "editing.area.assessments": {
+      "text": "les définitions des évaluations",
+      "status": "machineDraft"
+    },
+    "editing.area.siteAndConditions": {
+      "text": "le site et les conditions",
+      "status": "machineDraft"
+    },
+    "editing.area.values": {
+      "text": "les valeurs",
+      "status": "machineDraft"
+    },
+    "editing.rule.always": {
+      "text": "toujours",
+      "status": "machineDraft"
+    },
+    "editing.rule.untilClosed": {
+      "text": "jusqu'à la clôture de l'essai",
+      "status": "machineDraft"
+    },
+    "editing.rule.untilFirstValue": {
+      "text": "jusqu'à la saisie de la première valeur",
+      "status": "machineDraft"
+    },
+    "editing.rule.never": {
+      "text": "jamais après la création de l'essai",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.values": {
+      "text": "Cette modification est retenue par le paramètre {setting} ({source}) : {area} peut être modifié {rule}, et l'essai contient des valeurs.",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.assessmentValues": {
+      "text": "Cette modification est retenue par le paramètre {setting} ({source}) : {area} peut être modifié {rule}, et ces évaluations contiennent des valeurs : {assessments}.",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.closed": {
+      "text": "Cette modification est retenue par le paramètre {setting} ({source}) : {area} peut être modifié {rule}, et l'essai a été clôturé le {closedOn}.",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.never": {
+      "text": "Cette modification est retenue par le paramètre {setting} ({source}) : {area} peut être modifié {rule}.",
+      "status": "machineDraft"
+    },
+    "editing.refused.trialCode": {
+      "text": "Le code d'un essai n'est jamais modifié : tout ce qui est conservé avec l'essai {before} l'est sous ce code, et il deviendrait {after}.",
+      "status": "machineDraft"
+    },
+    "editing.refused.assessmentHoldsValues": {
+      "text": "L'évaluation {assessment} contient {count} valeurs et n'est pas supprimée, quels que soient les paramètres de modification. Supprimez d'abord ses valeurs sur la page de saisie.",
+      "status": "machineDraft"
+    },
+    "editing.refused.dataTypeUnderValues": {
+      "text": "L'évaluation {assessment} contient {count} valeurs de type {before} ; elles ne peuvent pas devenir {after}, quels que soient les paramètres de modification.",
+      "status": "machineDraft"
+    },
+    "editing.refused.layoutOrigin": {
+      "text": "Un plan fourni tel que planté n'est pas remplacé par un plan tiré ici, ni un plan tiré par un plan tel que planté, quels que soient les paramètres de modification. Il faut pour cela un nouvel essai.",
+      "status": "machineDraft"
+    },
+    "editing.refused.asPlantedTreatment": {
+      "text": "Le traitement {treatment} occupe les parcelles {plots} du plan tel que planté, qui est conservé exactement ; il n'est pas supprimé, quels que soient les paramètres de modification.",
+      "status": "machineDraft"
+    },
+    "editing.refused.asPlanted": {
+      "text": "Le plan a été fourni tel que planté et est conservé exactement, quels que soient les paramètres de modification ; cette modification ne lui correspond pas : {reason}",
+      "status": "machineDraft"
+    },
+    "editing.refused.layoutNotDrawn": {
+      "text": "Le plan ne peut pas être tiré pour cette modification : {reason}",
+      "status": "machineDraft"
+    },
+    "editing.refused.plotsHoldValues": {
+      "text": "Cette modification retire le plan, et les parcelles {plots} contiennent des valeurs. Les valeurs sont conservées par parcelle ; le plan sous elles n'est donc pas retiré, quels que soient les paramètres de modification.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.layoutRedrawn": {
+      "text": "Le plan est tiré à nouveau : {changed} parcelles changent, s'ajoutent ou disparaissent, et l'essai en compte alors {plots}. Le plan enregistré jusqu'ici est remplacé.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.valuesRead": {
+      "text": "L'évaluation {assessment} contient {count} valeurs, et ceci modifie ce par quoi elles sont lues : {fields}.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.roles": {
+      "text": "L'essai contient des valeurs, et le rôle change pour : {treatments}. Les analyses qui mettent à part le témoin non traité lisent les rôles.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.factors": {
+      "text": "L'essai contient des valeurs, et ses facteurs ou les niveaux des traitements changent. Toutes les analyses les lisent.",
+      "status": "machineDraft"
+    },
+    "editing.confirmationNeeded": {
+      "text": "Rien n'a encore été enregistré : cette modification doit être confirmée. {consequences} Confirmez en nommant : {tokens}.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.design": {
+      "text": "Jusqu'à quand le dispositif d'un essai peut être modifié (le type de dispositif, les blocs, la randomisation, les témoins, les facteurs et la liste des traitements) : always, untilClosed (jusqu'à ce que l'essai ait une date de clôture), untilFirstValue (jusqu'à la saisie d'une valeur ou la clôture de l'essai) ou never (seulement tel que l'essai a été créé).",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.treatments": {
+      "text": "Jusqu'à quand les noms, les rôles et les lignes de produit des traitements peuvent être modifiés : always, untilClosed, untilFirstValue ou never.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.applications": {
+      "text": "Jusqu'à quand les applications peuvent être modifiées : always, untilClosed, untilFirstValue ou never.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.assessments": {
+      "text": "Jusqu'à quand les variables et les évaluations peuvent être modifiées : always, untilClosed, untilFirstValue (une évaluation et sa variable se verrouillent dès que cette évaluation contient une valeur) ou never.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.siteAndConditions": {
+      "text": "Jusqu'à quand les informations de l'essai, le site, les dimensions des parcelles, les cibles, l'implantation, le sol et le relevé météo peuvent être modifiés : always, untilClosed, untilFirstValue ou never.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.values": {
+      "text": "Jusqu'à quand des valeurs peuvent être saisies, modifiées et importées : always, untilClosed ou never.",
+      "status": "machineDraft"
+    },
+    "web.record.heading": {
+      "text": "Le dossier de l'essai",
+      "status": "machineDraft"
+    },
+    "web.record.intro": {
+      "text": "Tout ce qui est consigné sur l'essai, partie par partie. Ouvrez une partie pour la lire ou la modifier ; chaque modification est vérifiée par rapport à l'ensemble du dossier et conservée dans le journal d'audit avec ce qu'il y avait avant.",
+      "status": "machineDraft"
+    },
+    "web.record.column.part": {
+      "text": "Partie",
+      "status": "machineDraft"
+    },
+    "web.record.column.recorded": {
+      "text": "Consigné",
+      "status": "machineDraft"
+    },
+    "web.record.column.editable": {
+      "text": "Modifiable",
+      "status": "machineDraft"
+    },
+    "web.record.rulesHeading": {
+      "text": "Ce qui peut être modifié, et jusqu'à quand",
+      "status": "machineDraft"
+    },
+    "web.record.editRule": {
+      "text": "{setting} : {area} peut être modifié {rule} ({source}).",
+      "status": "machineDraft"
+    },
+    "web.record.changeRules": {
+      "text": "Modifier ces paramètres",
+      "status": "machineDraft"
+    },
+    "web.record.needsPermission": {
+      "text": "Vous pouvez lire cette partie. La modifier demande cette autorisation sur l'essai : {permission}.",
+      "status": "machineDraft"
+    },
+    "web.record.valuesHeld": {
+      "text": "Ces évaluations contiennent des valeurs ; elles et les variables qu'elles prennent ne peuvent donc plus être modifiées : {assessments}.",
+      "status": "machineDraft"
+    },
+    "web.record.saved": {
+      "text": "Enregistré.",
+      "status": "machineDraft"
+    },
+    "web.record.unchanged": {
+      "text": "Rien n'a été modifié : le dossier dit déjà cela.",
+      "status": "machineDraft"
+    },
+    "web.record.hashBefore": {
+      "text": "Empreinte du contenu avant",
+      "status": "machineDraft"
+    },
+    "web.record.hashAfter": {
+      "text": "Empreinte du contenu après",
+      "status": "machineDraft"
+    },
+    "web.record.layoutRedrawn": {
+      "text": "Le plan a été tiré à nouveau.",
+      "status": "machineDraft"
+    },
+    "web.record.notSaved": {
+      "text": "Rien n'a été enregistré. Voyez ce qui est signalé ci-dessous.",
+      "status": "machineDraft"
+    },
+    "web.record.confirmHeading": {
+      "text": "Rien n'a encore été enregistré. Cochez chacun de ces points pour le confirmer, puis enregistrez à nouveau :",
+      "status": "machineDraft"
+    },
+    "web.record.outOfDate": {
+      "text": "Rien n'a été enregistré : le dossier a été modifié après l'ouverture de cette page. Ouvrez la page à nouveau.",
+      "status": "machineDraft"
+    },
+    "web.record.noSuchPart": {
+      "text": "Le dossier de l'essai n'a pas de partie « {part} ».",
+      "status": "machineDraft"
+    },
+    "web.record.refusedHeading": {
+      "text": "Ceci ne peut pas être modifié maintenant",
+      "status": "machineDraft"
+    },
+    "web.record.remove": {
+      "text": "Retirer",
+      "status": "machineDraft"
+    },
+    "web.record.removeRow": {
+      "text": "Retirer la ligne {number} à l'enregistrement",
+      "status": "machineDraft"
+    },
+    "web.record.removeThis": {
+      "text": "Retirer celui-ci à l'enregistrement",
+      "status": "machineDraft"
+    },
+    "web.record.levelOf": {
+      "text": "Niveau de {factor}",
+      "status": "machineDraft"
+    },
+    "web.record.levelOfFor": {
+      "text": "Niveau de {factor}, ligne de traitement {number}",
+      "status": "machineDraft"
+    },
+    "web.record.weather.log": {
+      "text": "Le relevé contient {count} jours",
+      "status": "machineDraft"
+    },
+    "web.record.weather.again": {
+      "text": "Redonner",
+      "status": "machineDraft"
+    },
+    "web.record.weather.againDay": {
+      "text": "Redonner le {date}",
+      "status": "machineDraft"
+    },
+    "web.record.weather.removeDay": {
+      "text": "Retirer le {date} à l'enregistrement",
+      "status": "machineDraft"
+    },
+    "web.record.row.Application": {
+      "text": "Application {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.Rating": {
+      "text": "Variable {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.Assessment": {
+      "text": "Évaluation {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.TreatmentLine": {
+      "text": "Ligne de produit {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.Factor": {
+      "text": "Facteur {number}",
+      "status": "machineDraft"
+    },
+    "web.record.part.details.title": {
+      "text": "Informations de l'essai",
+      "status": "machineDraft"
+    },
+    "web.record.part.details.intro": {
+      "text": "Le titre, la culture, la campagne, le site, l'objectif et les personnes de l'essai. Le code de l'essai est sa clé et n'est pas modifié.",
+      "status": "machineDraft"
+    },
+    "web.record.part.site.title": {
+      "text": "Site et dimensions des parcelles",
+      "status": "machineDraft"
+    },
+    "web.record.part.site.intro": {
+      "text": "Où se trouve l'essai et quelle est la taille de ses parcelles. Laissez un bloc vide pour ne rien y consigner.",
+      "status": "machineDraft"
+    },
+    "web.record.part.targets.title": {
+      "text": "Organismes cibles",
+      "status": "machineDraft"
+    },
+    "web.record.part.targets.intro": {
+      "text": "Les ravageurs, adventices et maladies sur lesquels porte l'essai. Une variable nomme par son code la cible qu'elle note.",
+      "status": "machineDraft"
+    },
+    "web.record.part.planting.title": {
+      "text": "Implantation",
+      "status": "machineDraft"
+    },
+    "web.record.part.planting.intro": {
+      "text": "Comment et quand la culture a été implantée. Laissez tout vide pour ne consigner aucune implantation.",
+      "status": "machineDraft"
+    },
+    "web.record.part.soil.title": {
+      "text": "Sol",
+      "status": "machineDraft"
+    },
+    "web.record.part.soil.intro": {
+      "text": "Le sol du site et sa fertilisation. Laissez tout vide pour ne consigner aucun sol.",
+      "status": "machineDraft"
+    },
+    "web.record.part.weather.title": {
+      "text": "Relevé météo",
+      "status": "machineDraft"
+    },
+    "web.record.part.weather.intro": {
+      "text": "Une ligne par jour. Ajoutez des jours ici, ou redonnez un jour pour le corriger ; les jours sont conservés par ordre de date. Un relevé entier peut aussi être importé depuis un fichier sur la page de l'essai.",
+      "status": "machineDraft"
+    },
+    "web.record.part.design.title": {
+      "text": "Dispositif",
+      "status": "machineDraft"
+    },
+    "web.record.part.design.intro": {
+      "text": "Comment les traitements sont répartis dans les parcelles. Un plan tiré ici est tiré à nouveau quand le dispositif change, ce qui doit être confirmé ; un plan fourni tel que planté est conservé exactement.",
+      "status": "machineDraft"
+    },
+    "web.record.part.treatments.title": {
+      "text": "Traitements et facteurs",
+      "status": "machineDraft"
+    },
+    "web.record.part.treatments.intro": {
+      "text": "Les traitements comparés, le rôle de chacun et, pour un essai à deux facteurs, les facteurs avec le niveau de chaque traitement. Ajouter, retirer ou recoder un traitement modifie le dispositif.",
+      "status": "machineDraft"
+    },
+    "web.record.part.products.title": {
+      "text": "Lignes de produit",
+      "status": "machineDraft"
+    },
+    "web.record.part.products.intro": {
+      "text": "De quoi chaque traitement est composé : une ligne par produit à une dose, avec les applications auxquelles il est apporté.",
+      "status": "machineDraft"
+    },
+    "web.record.part.applications.title": {
+      "text": "Applications",
+      "status": "machineDraft"
+    },
+    "web.record.part.applications.intro": {
+      "text": "Chaque passage sur le champ : ce qui était prévu, et ce qui a été fait et constaté lors de sa réalisation.",
+      "status": "machineDraft"
+    },
+    "web.record.part.ratings.title": {
+      "text": "Variables notées",
+      "status": "machineDraft"
+    },
+    "web.record.part.ratings.intro": {
+      "text": "Ce qui est noté et les règles que ses valeurs respectent. Une évaluation prend une variable.",
+      "status": "machineDraft"
+    },
+    "web.record.part.assessments.title": {
+      "text": "Évaluations",
+      "status": "machineDraft"
+    },
+    "web.record.part.assessments.intro": {
+      "text": "Chaque occasion où une variable est notée, avec le pourcentage d'efficacité, le témoin non traité et les sous-échantillons le cas échéant.",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.trial": {
+      "text": "L'essai",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.siteDetails": {
+      "text": "Site",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.targets": {
+      "text": "Organismes cibles",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.factors": {
+      "text": "Facteurs",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.planting": {
+      "text": "Implantation",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.soil": {
+      "text": "Sol",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.weather": {
+      "text": "Jours à ajouter ou à redonner",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.treatments": {
+      "text": "Traitements",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.applications": {
+      "text": "Applications",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.design": {
+      "text": "Dispositif",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.ratings": {
+      "text": "Variables notées",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.assessments": {
+      "text": "Évaluations",
+      "status": "machineDraft"
+    },
+    "web.record.label.SiteDetails.latitude": {
+      "text": "Latitude (degrés décimaux, nord positif)",
+      "status": "machineDraft"
+    },
+    "web.record.label.SiteDetails.longitude": {
+      "text": "Longitude (degrés décimaux, est positif)",
+      "status": "machineDraft"
+    },
+    "web.record.label.DesignSpecification.randomizationMethod": {
+      "text": "Le plan est",
+      "status": "machineDraft"
+    },
+    "web.record.label.DesignSpecification.firstBlockInTreatmentOrder": {
+      "text": "Laisser le bloc 1 dans l'ordre des traitements",
+      "status": "machineDraft"
+    },
+    "web.record.label.DesignSpecification.plotDimensions": {
+      "text": "Dimensions des parcelles",
+      "status": "machineDraft"
+    },
+    "web.record.label.Treatment.lines": {
+      "text": "Lignes de produit",
+      "status": "machineDraft"
+    },
+    "web.record.label.TreatmentLine.rateBasis": {
+      "text": "La dose est de",
+      "status": "machineDraft"
+    },
+    "web.record.label.ActiveSubstance.concentration": {
+      "text": "Concentration",
+      "status": "machineDraft"
+    },
+    "web.record.label.Factor.levels": {
+      "text": "Niveaux",
+      "status": "machineDraft"
+    },
+    "web.record.label.Rating.measurementKind": {
+      "text": "Elle mesure",
+      "status": "machineDraft"
+    },
+    "web.record.label.Rating.transformOffset": {
+      "text": "Ajouté avant la transformation",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.timedFromApplicationCode": {
+      "text": "Jours comptés depuis l'application",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.untreatedCheck": {
+      "text": "Le témoin non traité est",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.subsamples": {
+      "text": "Sous-échantillons",
+      "status": "machineDraft"
+    },
+    "web.record.label.Efficacy.baselineAssessmentCode": {
+      "text": "Évaluation avant l'application (Henderson-Tilton)",
+      "status": "machineDraft"
+    },
+    "web.record.label.Subsamples.count": {
+      "text": "Sous-échantillons par parcelle",
+      "status": "machineDraft"
+    },
+    "web.record.label.Subsamples.rule": {
+      "text": "La valeur d'une parcelle est",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RateBasis.formulatedProduct": {
+      "text": "le produit formulé",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RateBasis.activeSubstance": {
+      "text": "la substance active",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.unspecified": {
+      "text": "non précisé",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.count": {
+      "text": "un comptage",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.proportion": {
+      "text": "une proportion",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.continuous": {
+      "text": "une mesure continue",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Transform.none": {
+      "text": "les valeurs telles qu'enregistrées",
+      "status": "machineDraft"
+    },
+    "web.record.choice.UntreatedCheck.included": {
+      "text": "pris dans l'analyse",
+      "status": "machineDraft"
+    },
+    "web.record.choice.UntreatedCheck.excluded": {
+      "text": "laissé de côté, sa moyenne indiquée à part",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256FisherYates1": {
+      "text": "randomisé ici",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256SpatialBalance1": {
+      "text": "randomisé ici, avec équilibre spatial",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.imported": {
+      "text": "fourni tel que planté",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.none": {
+      "text": "aucun",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.imbricated": {
+      "text": "bandes non traitées entre les parcelles (imbriqués)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.adjacent": {
+      "text": "une moitié de chaque parcelle non traitée (adjacents)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.paired": {
+      "text": "une parcelle témoin associée à chaque parcelle (appariés)",
+      "status": "machineDraft"
+    },
+    "web.record.help.Rating.allowedValues": {
+      "text": "Une par ligne.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Target.eppoCode": {
+      "text": "Cinq ou six lettres majuscules et chiffres, par exemple SEPTTR.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Planting.cropEPPOCode": {
+      "text": "Cinq ou six lettres majuscules et chiffres, par exemple TRZAW.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.needsValue": {
+      "text": "Ceci est nécessaire.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notNumber": {
+      "text": "Ceci n'est pas un nombre.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notWhole": {
+      "text": "Ceci n'est pas un nombre entier.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.above": {
+      "text": "Ceci doit être supérieur à {limit}.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.atLeast": {
+      "text": "Ceci doit être au moins {limit}.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.below": {
+      "text": "Ceci doit être inférieur à {limit}.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.atMost": {
+      "text": "Ceci doit être au plus {limit}.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notChoice": {
+      "text": "Choisissez dans la liste.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.tooFew": {
+      "text": "Il en faut au moins {minimum}.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.pattern": {
+      "text": "Ceci n'est pas écrit comme il le faut ({pattern}).",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notDate": {
+      "text": "Écrivez la date sous la forme AAAA-MM-JJ.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notTime": {
+      "text": "Écrivez l'heure sous la forme HH:MM.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.rule": {
+      "text": "Le dossier n'accepte pas ceci : {reason}",
+      "status": "machineDraft"
+    },
+    "web.record.problem.levelWithoutFactor": {
+      "text": "Un niveau est donné pour un facteur qui n'a pas de code.",
       "status": "machineDraft"
     }
   }

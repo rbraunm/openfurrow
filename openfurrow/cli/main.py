@@ -25,6 +25,7 @@ from openfurrow.osService.deployment import DeploymentError, Role, ServiceState,
 from openfurrow.retention import RetentionError, summaryOf
 from openfurrow.workspace import (
   AnalysisError,
+  EditRefused,
   EventFilter,
   ExchangeError,
   MessageError,
@@ -53,7 +54,7 @@ def main(argv: list[str] | None = None) -> int:
   except (
     StoreError, ExchangeError, ObservationImportError, AnalysisError, MessageError,
     ValidationError, OSError, json.JSONDecodeError, WeatherFileError, SettingError, ScopeError, IdentityError,
-    NotPermitted, TaskError, DeploymentError, RetentionError,
+    NotPermitted, TaskError, DeploymentError, RetentionError, EditRefused,
   ) as error:
     print(f"error: {error}", file=sys.stderr)
     return 1

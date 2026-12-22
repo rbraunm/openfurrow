@@ -14,7 +14,7 @@ from sqlalchemy import event, func, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
-from openfurrow import Observation, TrialPackage, Workspace, defaultConfig
+from openfurrow import EditRefused, Observation, TrialPackage, Workspace, defaultConfig
 from openfurrow.cli.main import main
 from openfurrow.i18n import translatorFor
 from openfurrow.identity import Actor, ActorKind, IdentityError, Permission, RoleAssignment, RoleDefinition
@@ -665,7 +665,7 @@ def testAHoldHasAReasonStandsOncePerTrialAndRefusesDeletion(store, clock):
   assert [code for code, _ in store.listTrials()] == ["TRIAL-B"]
 
 
-def testClosingIsADaySetAndClearedAndChangesNothingElse(store, clock):
+def testClosingIsADaySetAndClearedAndLeavesTheRecordAsItIs(store, clock):
   before = store.contentHashFor("TRIAL-A")
   assert store.closedOn("TRIAL-A") is None
   with pytest.raises(RetentionError, match="trial 'TRIAL-A' cannot be closed on 2026-01-11, a day that has not come; "
@@ -676,11 +676,13 @@ def testClosingIsADaySetAndClearedAndChangesNothingElse(store, clock):
   store.closeTrial("TRIAL-A", datetime.date(2025, 12, 31))
   assert (store.closedOn("TRIAL-A"), store.closedOn("TRIAL-B")) == (datetime.date(2025, 12, 31), None)
   assert store.contentHashFor("TRIAL-A") == before
-  imported(store, "TRIAL-A")
-  assert len(store.loadObservations("TRIAL-A")) == 12
+  with pytest.raises(EditRefused, match=r"editing\.values \(default\): the values may be edited until the trial is closed"):
+    imported(store, "TRIAL-A")
   store.closeTrial("TRIAL-A", datetime.date(2026, 1, 10))
   store.reopenTrial("TRIAL-A")
   assert store.closedOn("TRIAL-A") is None
+  imported(store, "TRIAL-A")
+  assert len(store.loadObservations("TRIAL-A")) == 12
   with pytest.raises(RetentionError, match="trial 'TRIAL-A' is not closed"):
     store.reopenTrial("TRIAL-A")
   assert [(event.action, event.detail) for event in eventsAt(store, "trial:TRIAL-A")
@@ -1142,7 +1144,8 @@ def testRetentionOnTheWebTakesItsPermissions(people, location):
   index = pageOf(manager.get("/administration"))
   assert 'href="/administration/settings"' in index and f'href="{retentionPage}"' not in index
   page = pageOf(manager.get("/trials/TRIAL-A"))
-  assert 'name="closedOn"' in page and 'name="reason"' not in page and trialRules not in page
+  assert 'name="closedOn"' in page and 'name="reason"' not in page
+  assert trialRules in page and english.text("web.retention.changeRules") not in page
   assert manager.post("/trials/TRIAL-A/retention", data={"action": "hold", "reason": "Mine"},
                       headers=origin).status_code == 403
   assert manager.post("/trials/TRIAL-A/retention", data={"action": "close", "closedOn": "2026-01-05"},

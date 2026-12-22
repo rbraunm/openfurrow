@@ -13,6 +13,13 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, 
 
 from openfurrow.analysis.meanSeparation import MeanComparison
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.editing import (
+  EditArea,
+  EditRule,
+  checkedRule as checkedEditRule,
+  defaultRuleOf as defaultEditRuleOf,
+  settingKey as editSettingKey,
+)
 from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.retention import RetentionPolicy, StorageArea, checkedRule, defaultRuleOf, policiesOf, settingKey
 
@@ -67,6 +74,14 @@ def _retention(area: StorageArea) -> SettingDefinition:
   )
 
 
+def _editing(area: EditArea) -> SettingDefinition:
+  """Until when an area of a trial's record may be edited."""
+  return SettingDefinition(
+    editSettingKey(area), TypeAdapter(Annotated[EditRule, AfterValidator(partial(checkedEditRule, area))]),
+    defaultEditRuleOf[area], everyScope,
+  )
+
+
 definitions: dict[str, SettingDefinition] = {
   definition.key: definition for definition in (
     SettingDefinition(
@@ -86,6 +101,7 @@ definitions: dict[str, SettingDefinition] = {
       "tasks.maximumConcurrentRuns", TypeAdapter(Annotated[int, Field(ge=1, le=64)]), 2, serverOnly,
     ),
     *(_retention(area) for area in StorageArea),
+    *(_editing(area) for area in EditArea),
   )
 }
 

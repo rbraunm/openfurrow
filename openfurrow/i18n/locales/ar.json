@@ -3274,7 +3274,7 @@
       "status": "machineDraft"
     },
     "web.form.intro": {
-      "text": "املأ بيانات التجربة ومعاملاتها وتقييماتها. التجارب التي تتضمن منتجات أو تطبيقات أو عوامل أو شواهد تُكتب كملف تجربة.",
+      "text": "املأ بيانات التجربة ومعاملاتها وتقييماتها. المنتجات والتطبيقات والعوامل والشواهد وبقية السجل تُملأ بعد ذلك في صفحات التجربة نفسها.",
       "status": "machineDraft"
     },
     "web.form.layoutGenerate": {
@@ -4002,7 +4002,7 @@
       "status": "machineDraft"
     },
     "web.retention.trial.closingIntro": {
-      "text": "تاريخ الإغلاق هو ما يبدأ منه حساب الاحتفاظ حين تُبقي قاعدةٌ شيئًا إلى أن تُغلق التجربة. الإغلاق لا يغيّر شيئًا آخر.",
+      "text": "تاريخ الإغلاق هو ما يبدأ منه حساب الاحتفاظ حين تُبقي قاعدةٌ شيئًا إلى أن تُغلق التجربة، وهو ما تُقفل به إعدادات التعديل سجل التجربة.",
       "status": "machineDraft"
     },
     "web.retention.trial.heading": {
@@ -4555,6 +4555,618 @@
     },
     "web.weather.result": {
       "text": "يحتوي سجل الطقس الآن على {count} يومًا.",
+      "status": "machineDraft"
+    },
+    "editing.area.design": {
+      "text": "التصميم",
+      "status": "machineDraft"
+    },
+    "editing.area.treatments": {
+      "text": "المعاملات والمنتجات",
+      "status": "machineDraft"
+    },
+    "editing.area.applications": {
+      "text": "التطبيقات",
+      "status": "machineDraft"
+    },
+    "editing.area.assessments": {
+      "text": "تعريفات التقييم",
+      "status": "machineDraft"
+    },
+    "editing.area.siteAndConditions": {
+      "text": "الموقع والظروف",
+      "status": "machineDraft"
+    },
+    "editing.area.values": {
+      "text": "القيم",
+      "status": "machineDraft"
+    },
+    "editing.rule.always": {
+      "text": "دائمًا",
+      "status": "machineDraft"
+    },
+    "editing.rule.untilClosed": {
+      "text": "حتى إغلاق التجربة",
+      "status": "machineDraft"
+    },
+    "editing.rule.untilFirstValue": {
+      "text": "حتى إدخال أول قيمة",
+      "status": "machineDraft"
+    },
+    "editing.rule.never": {
+      "text": "أبدًا بعد إنشاء التجربة",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.values": {
+      "text": "هذا التعديل يمنعه الإعداد ⁦{setting}⁩ ({source}): يمكن تعديل {area} {rule}، والتجربة تحتوي على قيم.",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.assessmentValues": {
+      "text": "هذا التعديل يمنعه الإعداد ⁦{setting}⁩ ({source}): يمكن تعديل {area} {rule}، وهذه التقييمات تحتوي على قيم: ⁦{assessments}⁩.",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.closed": {
+      "text": "هذا التعديل يمنعه الإعداد ⁦{setting}⁩ ({source}): يمكن تعديل {area} {rule}، وقد أُغلقت التجربة في ⁦{closedOn}⁩.",
+      "status": "machineDraft"
+    },
+    "editing.refused.locked.never": {
+      "text": "هذا التعديل يمنعه الإعداد ⁦{setting}⁩ ({source}): يمكن تعديل {area} {rule}.",
+      "status": "machineDraft"
+    },
+    "editing.refused.trialCode": {
+      "text": "رمز التجربة لا يُغيَّر أبدًا: كل ما يُحفظ مع التجربة ⁦{before}⁩ يُحفظ تحت هذا الرمز، وكان سيصبح ⁦{after}⁩.",
+      "status": "machineDraft"
+    },
+    "editing.refused.assessmentHoldsValues": {
+      "text": "التقييم ⁦{assessment}⁩ يحتوي على {count} قيمة ولا يُحذف، مهما كانت إعدادات التعديل. احذف قيمه أولًا من صفحة الإدخال.",
+      "status": "machineDraft"
+    },
+    "editing.refused.dataTypeUnderValues": {
+      "text": "التقييم ⁦{assessment}⁩ يحتوي على {count} قيمة من النوع ⁦{before}⁩؛ لا يمكن أن تصبح ⁦{after}⁩، مهما كانت إعدادات التعديل.",
+      "status": "machineDraft"
+    },
+    "editing.refused.layoutOrigin": {
+      "text": "التخطيط المقدَّم كما زُرع لا يُستبدل بتخطيط يُسحب هنا، ولا التخطيط المسحوب بتخطيط كما زُرع، مهما كانت إعدادات التعديل. يتطلب ذلك تجربة جديدة.",
+      "status": "machineDraft"
+    },
+    "editing.refused.asPlantedTreatment": {
+      "text": "المعاملة ⁦{treatment}⁩ موجودة في القطع ⁦{plots}⁩ من التخطيط كما زُرع، وهو يُحفظ تمامًا؛ لا تُحذف مهما كانت إعدادات التعديل.",
+      "status": "machineDraft"
+    },
+    "editing.refused.asPlanted": {
+      "text": "قُدِّم التخطيط كما زُرع ويُحفظ تمامًا، مهما كانت إعدادات التعديل؛ هذا التغيير لا يوافقه: ⁦{reason}⁩",
+      "status": "machineDraft"
+    },
+    "editing.refused.layoutNotDrawn": {
+      "text": "لا يمكن سحب التخطيط لهذا التغيير: ⁦{reason}⁩",
+      "status": "machineDraft"
+    },
+    "editing.refused.plotsHoldValues": {
+      "text": "هذا التغيير يعيد سحب التخطيط، والقطع ⁦{plots}⁩ تحتوي على قيم. القيم تُحفظ بحسب القطعة، فلا يُعاد سحب التخطيط تحتها، مهما كانت إعدادات التعديل.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.layoutRedrawn": {
+      "text": "يُعاد سحب التخطيط: {changed} قطعة تتغير أو تُضاف أو تُزال، ويصبح للتجربة {plots} قطعة. يُستبدل التخطيط المسجَّل حتى الآن.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.valuesRead": {
+      "text": "التقييم ⁦{assessment}⁩ يحتوي على {count} قيمة، وهذا يغيّر ما تُقرأ به: ⁦{fields}⁩.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.roles": {
+      "text": "التجربة تحتوي على قيم، ويتغير الدور لـ: ⁦{treatments}⁩. التحليلات التي تفرد الشاهد غير المعامل تقرأ الأدوار.",
+      "status": "machineDraft"
+    },
+    "editing.consequence.factors": {
+      "text": "التجربة تحتوي على قيم، وتتغير عواملها أو مستويات المعاملات. كل تحليل يقرؤها.",
+      "status": "machineDraft"
+    },
+    "editing.confirmationNeeded": {
+      "text": "لم يُحفظ شيء بعد: يجب تأكيد هذا التعديل. {consequences} أكِّد بتسمية: ⁦{tokens}⁩.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.design": {
+      "text": "حتى متى يمكن تعديل تصميم التجربة (نوع التصميم، القطاعات، التوزيع العشوائي، الشواهد، العوامل، وما هي المعاملات): ⁦always⁩، ⁦untilClosed⁩ (حتى يكون للتجربة تاريخ إغلاق)، ⁦untilFirstValue⁩ (حتى إدخال قيمة أو إغلاق التجربة)، أو ⁦never⁩ (فقط كما أُنشئت التجربة).",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.treatments": {
+      "text": "حتى متى يمكن تعديل أسماء المعاملات وأدوارها وبنود منتجاتها: ⁦always⁩، ⁦untilClosed⁩، ⁦untilFirstValue⁩ أو ⁦never⁩.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.applications": {
+      "text": "حتى متى يمكن تعديل التطبيقات: ⁦always⁩، ⁦untilClosed⁩، ⁦untilFirstValue⁩ أو ⁦never⁩.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.assessments": {
+      "text": "حتى متى يمكن تعديل المتغيرات والتقييمات: ⁦always⁩، ⁦untilClosed⁩، ⁦untilFirstValue⁩ (يُقفل التقييم ومتغيره عندما يحتوي ذلك التقييم على قيمة) أو ⁦never⁩.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.siteAndConditions": {
+      "text": "حتى متى يمكن تعديل بيانات التجربة والموقع وأبعاد القطع والأهداف والزراعة والتربة وسجل الطقس: ⁦always⁩، ⁦untilClosed⁩، ⁦untilFirstValue⁩ أو ⁦never⁩.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.values": {
+      "text": "حتى متى يمكن إدخال القيم وتغييرها واستيرادها: ⁦always⁩، ⁦untilClosed⁩ أو ⁦never⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.heading": {
+      "text": "سجل التجربة",
+      "status": "machineDraft"
+    },
+    "web.record.intro": {
+      "text": "كل ما سُجِّل عن التجربة، جزءًا جزءًا. افتح جزءًا لقراءته أو لتغييره؛ كل تغيير يُتحقق منه مقابل السجل كله ويُحفظ في سجل التدقيق مع ما كان قبله.",
+      "status": "machineDraft"
+    },
+    "web.record.column.part": {
+      "text": "الجزء",
+      "status": "machineDraft"
+    },
+    "web.record.column.recorded": {
+      "text": "مسجَّل",
+      "status": "machineDraft"
+    },
+    "web.record.column.editable": {
+      "text": "يمكن تعديله",
+      "status": "machineDraft"
+    },
+    "web.record.rulesHeading": {
+      "text": "ما يمكن تعديله، وحتى متى",
+      "status": "machineDraft"
+    },
+    "web.record.editRule": {
+      "text": "⁦{setting}⁩: يمكن تعديل {area} {rule} ({source}).",
+      "status": "machineDraft"
+    },
+    "web.record.changeRules": {
+      "text": "تغيير هذه الإعدادات",
+      "status": "machineDraft"
+    },
+    "web.record.needsPermission": {
+      "text": "يمكنك قراءة هذا الجزء. تغييره يتطلب هذا الإذن على التجربة: {permission}.",
+      "status": "machineDraft"
+    },
+    "web.record.valuesHeld": {
+      "text": "هذه التقييمات تحتوي على قيم، فلم يعد ممكنًا تغييرها ولا تغيير المتغيرات التي تأخذها: ⁦{assessments}⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.saved": {
+      "text": "تم الحفظ.",
+      "status": "machineDraft"
+    },
+    "web.record.unchanged": {
+      "text": "لم يتغير شيء: السجل يقول هذا من قبل.",
+      "status": "machineDraft"
+    },
+    "web.record.hashBefore": {
+      "text": "بصمة المحتوى قبل",
+      "status": "machineDraft"
+    },
+    "web.record.hashAfter": {
+      "text": "بصمة المحتوى بعد",
+      "status": "machineDraft"
+    },
+    "web.record.layoutRedrawn": {
+      "text": "أُعيد سحب التخطيط.",
+      "status": "machineDraft"
+    },
+    "web.record.notSaved": {
+      "text": "لم يُحفظ شيء. انظر ما هو مُعلَّم أدناه.",
+      "status": "machineDraft"
+    },
+    "web.record.confirmHeading": {
+      "text": "لم يُحفظ شيء بعد. علِّم كل واحد من هذه لتأكيده، ثم احفظ مرة أخرى:",
+      "status": "machineDraft"
+    },
+    "web.record.outOfDate": {
+      "text": "لم يُحفظ شيء: تغيّر السجل بعد فتح هذه الصفحة. افتح الصفحة من جديد.",
+      "status": "machineDraft"
+    },
+    "web.record.noSuchPart": {
+      "text": "سجل التجربة ليس فيه جزء ⁦{part}⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.refusedHeading": {
+      "text": "لا يمكن تغيير هذا الآن",
+      "status": "machineDraft"
+    },
+    "web.record.remove": {
+      "text": "إزالة",
+      "status": "machineDraft"
+    },
+    "web.record.removeRow": {
+      "text": "إزالة الصف {number} عند الحفظ",
+      "status": "machineDraft"
+    },
+    "web.record.removeThis": {
+      "text": "إزالة هذا عند الحفظ",
+      "status": "machineDraft"
+    },
+    "web.record.levelOf": {
+      "text": "مستوى {factor}",
+      "status": "machineDraft"
+    },
+    "web.record.levelOfFor": {
+      "text": "مستوى {factor}، صف المعاملة {number}",
+      "status": "machineDraft"
+    },
+    "web.record.weather.log": {
+      "text": "السجل يحتوي على {count} يومًا",
+      "status": "machineDraft"
+    },
+    "web.record.weather.again": {
+      "text": "أعطِه من جديد",
+      "status": "machineDraft"
+    },
+    "web.record.weather.againDay": {
+      "text": "أعطِ ⁦{date}⁩ من جديد",
+      "status": "machineDraft"
+    },
+    "web.record.weather.removeDay": {
+      "text": "إزالة ⁦{date}⁩ عند الحفظ",
+      "status": "machineDraft"
+    },
+    "web.record.row.Application": {
+      "text": "التطبيق {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.Rating": {
+      "text": "المتغير {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.Assessment": {
+      "text": "التقييم {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.TreatmentLine": {
+      "text": "بند المنتج {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.Factor": {
+      "text": "العامل {number}",
+      "status": "machineDraft"
+    },
+    "web.record.part.details.title": {
+      "text": "بيانات التجربة",
+      "status": "machineDraft"
+    },
+    "web.record.part.details.intro": {
+      "text": "عنوان التجربة ومحصولها وموسمها وموقعها وهدفها وأشخاصها. رمز التجربة هو مفتاحها ولا يُغيَّر.",
+      "status": "machineDraft"
+    },
+    "web.record.part.site.title": {
+      "text": "الموقع وأبعاد القطع",
+      "status": "machineDraft"
+    },
+    "web.record.part.site.intro": {
+      "text": "أين تقع التجربة وما حجم قطعها. اترك قسمًا فارغًا كي لا يُسجَّل له شيء.",
+      "status": "machineDraft"
+    },
+    "web.record.part.targets.title": {
+      "text": "الأهداف",
+      "status": "machineDraft"
+    },
+    "web.record.part.targets.intro": {
+      "text": "الآفات والأعشاب والأمراض التي تتناولها التجربة. يسمّي المتغير الهدف الذي يقيّمه برمزه.",
+      "status": "machineDraft"
+    },
+    "web.record.part.planting.title": {
+      "text": "الزراعة",
+      "status": "machineDraft"
+    },
+    "web.record.part.planting.intro": {
+      "text": "كيف ومتى أُنشئ المحصول. اترك كل شيء فارغًا كي لا تُسجَّل الزراعة.",
+      "status": "machineDraft"
+    },
+    "web.record.part.soil.title": {
+      "text": "التربة",
+      "status": "machineDraft"
+    },
+    "web.record.part.soil.intro": {
+      "text": "تربة الموقع وكيف سُمِّدت. اترك كل شيء فارغًا كي لا تُسجَّل التربة.",
+      "status": "machineDraft"
+    },
+    "web.record.part.weather.title": {
+      "text": "سجل الطقس",
+      "status": "machineDraft"
+    },
+    "web.record.part.weather.intro": {
+      "text": "صف لكل يوم. أضف أيامًا هنا، أو أعطِ يومًا من جديد لتصحيحه؛ تُحفظ الأيام بترتيب التاريخ. يمكن أيضًا استيراد سجل كامل من ملف في صفحة التجربة.",
+      "status": "machineDraft"
+    },
+    "web.record.part.design.title": {
+      "text": "التصميم",
+      "status": "machineDraft"
+    },
+    "web.record.part.design.intro": {
+      "text": "كيف تُوزَّع المعاملات على القطع. التخطيط المسحوب هنا يُعاد سحبه عندما يتغير التصميم، ويجب تأكيد ذلك؛ والتخطيط المقدَّم كما زُرع يُحفظ تمامًا.",
+      "status": "machineDraft"
+    },
+    "web.record.part.treatments.title": {
+      "text": "المعاملات والعوامل",
+      "status": "machineDraft"
+    },
+    "web.record.part.treatments.intro": {
+      "text": "المعاملات المقارَنة، ودور كل منها، وفي تجربة ذات عاملين العوامل مع مستوى كل معاملة فيها. إضافة معاملة أو إزالتها أو تغيير رمزها يغيّر التصميم.",
+      "status": "machineDraft"
+    },
+    "web.record.part.products.title": {
+      "text": "بنود المنتجات",
+      "status": "machineDraft"
+    },
+    "web.record.part.products.intro": {
+      "text": "ممَّ تتكون كل معاملة: بند لكل منتج بمعدل واحد، مع التطبيقات التي يُضاف فيها.",
+      "status": "machineDraft"
+    },
+    "web.record.part.applications.title": {
+      "text": "التطبيقات",
+      "status": "machineDraft"
+    },
+    "web.record.part.applications.intro": {
+      "text": "كل مرور على الحقل: ما خُطِّط له، وما أُنجز وما وُجد عند تنفيذه.",
+      "status": "machineDraft"
+    },
+    "web.record.part.ratings.title": {
+      "text": "المتغيرات المقيمة",
+      "status": "machineDraft"
+    },
+    "web.record.part.ratings.intro": {
+      "text": "ما يُقيَّم والقواعد التي تخضع لها قيمه. يأخذ التقييم متغيرًا واحدًا.",
+      "status": "machineDraft"
+    },
+    "web.record.part.assessments.title": {
+      "text": "التقييمات",
+      "status": "machineDraft"
+    },
+    "web.record.part.assessments.intro": {
+      "text": "كل مناسبة يُؤخذ فيها متغير، مع نسبة المكافحة والشاهد بدون معاملة والعينات الفرعية حيث تنطبق.",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.trial": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.siteDetails": {
+      "text": "الموقع",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.targets": {
+      "text": "الأهداف",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.factors": {
+      "text": "العوامل",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.planting": {
+      "text": "الزراعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.soil": {
+      "text": "التربة",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.weather": {
+      "text": "أيام للإضافة أو للإعطاء من جديد",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.treatments": {
+      "text": "المعاملات",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.applications": {
+      "text": "التطبيقات",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.design": {
+      "text": "التصميم",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.ratings": {
+      "text": "المتغيرات المقيمة",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.assessments": {
+      "text": "التقييمات",
+      "status": "machineDraft"
+    },
+    "web.record.label.SiteDetails.latitude": {
+      "text": "خط العرض (درجات عشرية، الشمال موجب)",
+      "status": "machineDraft"
+    },
+    "web.record.label.SiteDetails.longitude": {
+      "text": "خط الطول (درجات عشرية، الشرق موجب)",
+      "status": "machineDraft"
+    },
+    "web.record.label.DesignSpecification.randomizationMethod": {
+      "text": "التخطيط",
+      "status": "machineDraft"
+    },
+    "web.record.label.DesignSpecification.firstBlockInTreatmentOrder": {
+      "text": "ترك القطاع 1 بترتيب المعاملات",
+      "status": "machineDraft"
+    },
+    "web.record.label.DesignSpecification.plotDimensions": {
+      "text": "أبعاد القطع",
+      "status": "machineDraft"
+    },
+    "web.record.label.Treatment.lines": {
+      "text": "بنود المنتجات",
+      "status": "machineDraft"
+    },
+    "web.record.label.TreatmentLine.rateBasis": {
+      "text": "المعدل هو لـ",
+      "status": "machineDraft"
+    },
+    "web.record.label.ActiveSubstance.concentration": {
+      "text": "التركيز",
+      "status": "machineDraft"
+    },
+    "web.record.label.Factor.levels": {
+      "text": "المستويات",
+      "status": "machineDraft"
+    },
+    "web.record.label.Rating.measurementKind": {
+      "text": "يقيس",
+      "status": "machineDraft"
+    },
+    "web.record.label.Rating.transformOffset": {
+      "text": "يُضاف قبل التحويل",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.timedFromApplicationCode": {
+      "text": "الأيام تُحسب من التطبيق",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.untreatedCheck": {
+      "text": "الشاهد بدون معاملة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.subsamples": {
+      "text": "العينات الفرعية",
+      "status": "machineDraft"
+    },
+    "web.record.label.Efficacy.baselineAssessmentCode": {
+      "text": "التقييم قبل التطبيق (⁦Henderson-Tilton⁩)",
+      "status": "machineDraft"
+    },
+    "web.record.label.Subsamples.count": {
+      "text": "العينات الفرعية في كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Subsamples.rule": {
+      "text": "قيمة القطعة هي",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RateBasis.formulatedProduct": {
+      "text": "المنتج المجهَّز",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RateBasis.activeSubstance": {
+      "text": "المادة الفعالة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.unspecified": {
+      "text": "غير محدد",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.count": {
+      "text": "عدّ",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.proportion": {
+      "text": "نسبة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MeasurementKind.continuous": {
+      "text": "قياس متصل",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Transform.none": {
+      "text": "القيم كما سُجِّلت",
+      "status": "machineDraft"
+    },
+    "web.record.choice.UntreatedCheck.included": {
+      "text": "يدخل في التحليل",
+      "status": "machineDraft"
+    },
+    "web.record.choice.UntreatedCheck.excluded": {
+      "text": "يُستبعد، ويُذكر متوسطه جانبًا",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256FisherYates1": {
+      "text": "موزَّع عشوائيًا هنا",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256SpatialBalance1": {
+      "text": "موزَّع عشوائيًا هنا، بتوازن مكاني",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.imported": {
+      "text": "مقدَّم كما زُرع",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.none": {
+      "text": "لا يوجد",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.imbricated": {
+      "text": "شرائط غير معاملة بين القطع (متداخلة)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.adjacent": {
+      "text": "نصف كل قطعة يُترك بدون معاملة (متجاورة)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.CheckArrangement.paired": {
+      "text": "قطعة مرافقة غير معاملة لكل قطعة (مزدوجة)",
+      "status": "machineDraft"
+    },
+    "web.record.help.Rating.allowedValues": {
+      "text": "واحدة في كل سطر.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Target.eppoCode": {
+      "text": "خمسة أو ستة أحرف كبيرة وأرقام، مثل ⁦SEPTTR⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Planting.cropEPPOCode": {
+      "text": "خمسة أو ستة أحرف كبيرة وأرقام، مثل ⁦TRZAW⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.needsValue": {
+      "text": "هذا مطلوب.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notNumber": {
+      "text": "هذا ليس رقمًا.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notWhole": {
+      "text": "هذا ليس عددًا صحيحًا.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.above": {
+      "text": "يجب أن يكون أكبر من ⁦{limit}⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.atLeast": {
+      "text": "يجب ألا يقل عن ⁦{limit}⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.below": {
+      "text": "يجب أن يكون أقل من ⁦{limit}⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.atMost": {
+      "text": "يجب ألا يزيد على ⁦{limit}⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notChoice": {
+      "text": "اختر واحدًا من القائمة.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.tooFew": {
+      "text": "يلزم {minimum} على الأقل.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.pattern": {
+      "text": "هذا غير مكتوب كما يجب (⁦{pattern}⁩).",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notDate": {
+      "text": "اكتب التاريخ بالشكل ⁦YYYY-MM-DD⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.notTime": {
+      "text": "اكتب الوقت بالشكل ⁦HH:MM⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.problem.rule": {
+      "text": "السجل لا يقبل هذا: ⁦{reason}⁩",
+      "status": "machineDraft"
+    },
+    "web.record.problem.levelWithoutFactor": {
+      "text": "أُعطي مستوى لعامل ليس له رمز.",
       "status": "machineDraft"
     }
   }

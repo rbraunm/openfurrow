@@ -7,8 +7,8 @@ from flask import Blueprint, Response, request, url_for
 
 from openfurrow.identity.model import Permission, RoleAssignment
 from openfurrow.identity.providers import Provider, ProviderKind, settingsModels
-from openfurrow.service.administration.modelForm import filledForm, formItems, postedForm, startingText, valuesFrom
 from openfurrow.service.administration.pages import Pages, refusals
+from openfurrow.service.modelForm import formItems, postedForm, rowsHeld, startingText, storedText, valuesFrom
 from openfurrow.workspace import IdentityError, Workspace
 
 longTextSettings = frozenset({"signingCertificate"})
@@ -59,11 +59,12 @@ def registerProviderPages(blueprint: Blueprint, workspace: Workspace, pages: Pag
       name = request.form.get("name", "").strip()
       items, typed = postedForm(model, request.form, longTextSettings)
       if "more" not in request.form:
-        values, unreadable = valuesFrom(items, typed, translator.decimalSeparator)
-        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name) for problem in unreadable]
+        reading = valuesFrom(items, typed, translator.decimalSeparator)
+        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name)
+                    for problem in reading.problems]
         if not problems:
           try:
-            workspace.addProvider(Provider.of(name, kind, values))
+            workspace.addProvider(Provider.of(name, kind, reading.values))
             return pages.back("web.administrationProvider", translator, name=name, done="added")
           except refusals as error:
             problems = pages.reasons(error)
@@ -102,17 +103,19 @@ def registerProviderPages(blueprint: Blueprint, workspace: Workspace, pages: Pag
     translator = pages.translator()
     provider = providerNamed(name, translator)
     model = settingsModels[provider.kind]
-    items, typed = filledForm(model, provider.settings.model_dump(mode="json"), translator.decimalSeparator,
-                              longTextSettings)
+    held = provider.settings.model_dump(mode="json")
+    items = formItems(model, longTextSettings, lambda setting: max(1, rowsHeld(held, setting)))
+    typed = storedText(items, held, translator.decimalSeparator)
     problems: list[str] = []
     if request.method == "POST":
       items, typed = postedForm(model, request.form, longTextSettings)
       if "more" not in request.form:
-        values, unreadable = valuesFrom(items, typed, translator.decimalSeparator)
-        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name) for problem in unreadable]
+        reading = valuesFrom(items, typed, translator.decimalSeparator)
+        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name)
+                    for problem in reading.problems]
         if not problems:
           try:
-            workspace.setProviderSettings(name, values)
+            workspace.setProviderSettings(name, reading.values)
             return pages.back("web.administrationProvider", translator, name=name, done="saved")
           except refusals as error:
             problems = pages.reasons(error)

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "0.14.0",
+  "trial": {
+    "trialCode": "PAGES-1",
+    "title": "Fungicide by nitrogen on winter wheat",
+    "crop": "Winter wheat",
+    "season": "2025",
+    "site": "North Field",
+    "objective": "Septoria control at two nitrogen levels",
+    "investigator": "A. Researcher",
+    "organization": "Research Station"
+  },
+  "siteDetails": {
+    "address": "Station Road",
+    "latitude": 52.1234,
+    "longitude": -0.5678,
+    "elevation": {"value": 85, "unit": "m"},
+    "setting": "field",
+    "exposure": "Open",
+    "slope": "2 %"
+  },
+  "targets": [
+    {"targetCode": "SEPT", "name": "Septoria leaf blotch", "kind": "disease",
+     "scientificName": "Zymoseptoria tritici", "eppoCode": "SEPTTR"}
+  ],
+  "factors": [
+    {"factorCode": "F", "name": "Fungicide", "levels": [
+      {"levelCode": "F0", "name": "None"}, {"levelCode": "F1", "name": "Program"}]},
+    {"factorCode": "N", "name": "Nitrogen", "levels": [
+      {"levelCode": "N1", "name": "120 kg N/ha"}, {"levelCode": "N2", "name": "180 kg N/ha"}]}
+  ],
+  "planting": {
+    "cultivar": "Skyfall",
+    "cropEPPOCode": "TRZAW",
+    "sowingDate": "2024-10-02",
+    "seedingRate": {"value": 350, "unit": "seeds/m2"},
+    "rowSpacing": {"value": 12.5, "unit": "cm"},
+    "emergenceDate": "2024-10-14",
+    "precedingCrop": "Oilseed rape",
+    "tillage": "Plough"
+  },
+  "soil": {
+    "soilType": "Luvisol",
+    "texture": "silty clay loam",
+    "pH": 6.8,
+    "pHMethod": "water 1:2.5",
+    "organicMatter": 2.4
+  },
+  "weather": [
+    {"date": "2025-05-19", "rainfall": {"value": 0, "unit": "mm"},
+     "minimumTemperature": {"value": 6.5, "unit": "C"}, "maximumTemperature": {"value": 18, "unit": "C"}},
+    {"date": "2025-05-20", "rainfall": {"value": 4.2, "unit": "mm"}, "notes": "Showers after noon"}
+  ],
+  "treatments": [
+    {"treatmentCode": "F0N1", "name": "No fungicide, 120 N", "role": "otherControl",
+     "factorLevels": {"F": "F0", "N": "N1"}},
+    {"treatmentCode": "F0N2", "name": "No fungicide, 180 N", "role": "otherControl",
+     "factorLevels": {"F": "F0", "N": "N2"}},
+    {"treatmentCode": "F1N1", "name": "Program, 120 N", "role": "test",
+     "factorLevels": {"F": "F1", "N": "N1"}, "lines": [
+       {"product": "Fungicide X", "kind": "fungicide", "formulationType": "SC",
+        "activeSubstances": [
+          {"name": "azoxystrobin", "concentration": {"value": 200, "unit": "g/L"}},
+          {"name": "difenoconazole", "concentration": {"value": 125, "unit": "g/L"}}
+        ],
+        "rate": {"value": 1, "unit": "L/ha"}, "rateBasis": "formulatedProduct", "applicationCodes": ["A", "B"]},
+       {"product": "Adjuvant A", "kind": "adjuvant",
+        "rate": {"value": 0.5, "unit": "L/ha"}, "rateBasis": "formulatedProduct", "applicationCodes": ["A"]}
+     ]},
+    {"treatmentCode": "F1N2", "name": "Program, 180 N", "role": "test",
+     "factorLevels": {"F": "F1", "N": "N2"}, "lines": [
+       {"product": "Fungicide X", "kind": "fungicide",
+        "rate": {"value": 0.2, "unit": "kg/ha"}, "rateBasis": "activeSubstance", "applicationCodes": ["B"]}
+     ]}
+  ],
+  "applications": [
+    {"applicationCode": "A", "timing": "BBCH 31", "date": "2025-04-28", "time": "09:30",
+     "method": "Broadcast spray", "placement": "Foliar", "equipment": "Plot sprayer", "nozzle": "XR 11002",
+     "pressure": {"value": 250, "unit": "kPa"}, "sprayQuality": "medium",
+     "travelSpeed": {"value": 6, "unit": "km/h"}, "sprayVolume": {"value": 200, "unit": "L/ha"},
+     "cropStage": "BBCH 31", "targetStage": "First lesions",
+     "airTemperature": {"value": 14.5, "unit": "C"}, "relativeHumidity": 64.5,
+     "windSpeed": {"value": 2.1, "unit": "m/s"}, "cloudCover": 30, "soilMoisture": "moist",
+     "notes": "Dew on the crop"},
+    {"applicationCode": "B", "timing": "BBCH 39"}
+  ],
+  "design": {
+    "designType": "rcbd",
+    "replications": 3,
+    "randomizationMethod": "sha256FisherYates1",
+    "randomizationSeed": 77,
+    "checkArrangement": "imbricated",
+    "firstBlockInTreatmentOrder": true,
+    "plotDimensions": {
+      "grossLength": {"value": 10, "unit": "m"}, "grossWidth": {"value": 2, "unit": "m"},
+      "netLength": {"value": 8, "unit": "m"}, "netWidth": {"value": 1.5, "unit": "m"},
+      "alleyWidth": {"value": 0.5, "unit": "m"}
+    }
+  },
+  "ratings": [
+    {"ratingCode": "SEV", "name": "Septoria severity", "ratingType": "disease severity", "partRated": "flag leaf",
+     "method": "Visual estimate", "targetCode": "SEPT", "dataType": "numeric", "unit": "%",
+     "minValue": 0, "maxValue": 100, "measurementKind": "proportion", "transform": "sqrt", "transformOffset": 0.5},
+    {"ratingCode": "YIELD", "name": "Grain yield", "dataType": "numeric", "unit": "kg/ha", "minValue": 0},
+    {"ratingCode": "LODGE", "name": "Lodging", "dataType": "ordinal", "allowedValues": ["none", "slight", "severe"]}
+  ],
+  "assessments": [
+    {"assessmentCode": "SEV0", "ratingCode": "SEV", "timing": "Before A", "date": "2025-04-27",
+     "subsamples": {"count": 3, "rule": "mean"}},
+    {"assessmentCode": "YIELD", "ratingCode": "YIELD", "timing": "Harvest"},
+    {"assessmentCode": "LODGE", "ratingCode": "LODGE"},
+    {"assessmentCode": "SEV14", "ratingCode": "SEV", "timing": "14 DA-A", "date": "2025-05-12",
+     "cropStage": "BBCH 37", "targetStage": "Pycnidia", "timedFromApplicationCode": "A",
+     "assessedBy": "Field team", "sampleSize": {"value": 10, "unit": "leaves"}, "notes": "Windy",
+     "efficacy": {"method": "hendersonTilton", "baselineAssessmentCode": "SEV0"}}
+  ]
+}

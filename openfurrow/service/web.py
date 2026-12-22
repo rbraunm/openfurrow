@@ -31,6 +31,7 @@ from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
+from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.retentionWords import ruleText, sizeText
 from openfurrow.service.signIn import pendingCookie, sessionCookie
@@ -422,6 +423,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   registerRefusalPages(blueprint, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName)
+  registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
   @blueprint.get("/tasks")
   def tasks() -> Response:

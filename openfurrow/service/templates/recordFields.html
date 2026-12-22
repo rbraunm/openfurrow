@@ -1,0 +1,140 @@
+{% macro problemList(name) %}
+{%- if name in problemsOf -%}
+<div class="field-problems" id="problems-{{ name }}">
+  {% for problem in problemsOf[name] %}<p class="field-problem">{{ problem }}</p>{% endfor %}
+</div>
+{%- endif -%}
+{% endmacro %}
+
+{% macro control(item, label, bare) %}
+{%- set fieldID = 'field-' ~ item.name -%}
+{%- set kind = item.kind.value -%}
+{%- set described = [] -%}
+{%- if helpOf(item) %}{% set _ = described.append('help-' ~ item.name) %}{% endif -%}
+{%- if item.name in problemsOf %}{% set _ = described.append('problems-' ~ item.name) %}{% endif -%}
+{%- set state -%}
+{% if bare %} aria-label="{{ label }}"{% endif %}{% if item.name in problemsOf %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described | join(' ') }}"{% endif %}{% if readOnly %} disabled{% endif %}
+{%- endset -%}
+{%- if kind == 'flag' -%}
+<input type="checkbox" id="{{ fieldID }}" name="{{ item.name }}" value="yes"{% if typed[item.name] == 'yes' %} checked{% endif %}{{ state }}>
+{%- elif kind == 'choice' or (kind == 'text' and item.choices) -%}
+<select id="{{ fieldID }}" name="{{ item.name }}"{{ state }}>
+  {% if item.optional %}<option value="">{{ t.text('web.form.roleNone') }}</option>{% elif not item.default %}<option value="">{{ t.text('web.administration.choose') }}</option>{% endif %}
+  {% for choice in item.choices %}<option value="{{ choice }}"{% if typed[item.name] == choice %} selected{% endif %}>{{ choiceLabel(item, choice) }}</option>{% endfor %}
+  {% if typed[item.name] and typed[item.name] not in item.choices %}<option value="{{ typed[item.name] }}" selected>{{ typed[item.name] }}</option>{% endif %}
+</select>
+{%- elif kind == 'lines' and item.choices -%}
+<span class="record-picks" id="{{ fieldID }}" role="group" aria-label="{{ label }}">
+  {% for choice, taken in picks(item) %}<label class="choice" for="{{ fieldID }}-{{ loop.index }}"><input type="checkbox" id="{{ fieldID }}-{{ loop.index }}" name="{{ item.name }}" value="{{ choice }}"{% if taken %} checked{% endif %}{% if readOnly %} disabled{% endif %}> <span class="code" dir="auto">{{ choice }}</span></label>{% endfor %}
+</span>
+{%- elif kind in ('lines', 'longText') -%}
+<textarea id="{{ fieldID }}" name="{{ item.name }}" rows="4" dir="auto"{{ state }}>{{ typed[item.name] }}</textarea>
+{%- else -%}
+<input type="{{ kind if kind in ('date', 'time') else 'text' }}" id="{{ fieldID }}" name="{{ item.name }}" value="{{ typed[item.name] }}" dir="{{ 'auto' if kind == 'text' else 'ltr' }}"{% if kind == 'integer' %} inputmode="numeric"{% elif kind == 'number' %} inputmode="decimal"{% endif %}{{ state }}>
+{%- endif -%}
+{% endmacro %}
+
+{% macro help(item) %}
+{%- if helpOf(item) %}<p class="help" id="help-{{ item.name }}">{{ helpOf(item) }}</p>{% endif -%}
+{% endmacro %}
+
+{% macro quantity(group) %}
+{%- set label = labelOf(group) -%}
+{%- set amount = group.rows[0][0] -%}
+{%- set unit = group.rows[0][1] -%}
+<span class="record-quantity">
+  {{ control(amount, label ~ ': ' ~ labelOf(amount), true) }}
+  {{ control(unit, label ~ ': ' ~ labelOf(unit), true) }}
+</span>
+{{ problemList(group.name) }}{{ problemList(amount.name) }}{{ problemList(unit.name) }}
+{% endmacro %}
+
+{% macro field(item) %}
+{%- set label = labelOf(item) -%}
+<div class="field-row">
+  {% if item.kind.value == 'flag' %}
+  <label class="choice" for="field-{{ item.name }}">{{ control(item, label, false) }} <span>{{ label }}</span></label>
+  {% elif item.kind.value == 'lines' and item.choices %}
+  <span class="field-label">{{ label }}</span>
+  {{ control(item, label, false) }}
+  {% else %}
+  <label class="field-label" for="field-{{ item.name }}">{{ label }}</label>
+  {{ control(item, label, false) }}
+  {% endif %}
+  {{ help(item) }}
+  {{ problemList(item.name) }}
+</div>
+{% endmacro %}
+
+{% macro removal(group, row, label) %}
+<input type="checkbox" name="{{ group.name }}.{{ row }}.remove" value="yes" aria-label="{{ label }}"{% if typed.get(group.name ~ '.' ~ row ~ '.remove') == 'yes' %} checked{% endif %}{% if readOnly %} disabled{% endif %}>
+{% endmacro %}
+
+{% macro more(group) %}
+{% if not readOnly %}<button class="button button-quiet" type="submit" name="more" value="{{ group.name }}">{{ t.text('web.form.moreRows') }}</button>{% endif %}
+{% endmacro %}
+
+{% macro rows(group) %}
+<fieldset class="record-group record-rows">
+  <legend>{{ labelOf(group) }}</legend>
+  {{ problemList(group.name) }}
+  <input type="hidden" name="{{ group.name }}.rows" value="{{ group.rows | length }}">
+  {% if shapeOf(group.name) in part.tables %}
+  <div class="table-scroll">
+    <table class="form-table record-table">
+      <thead>
+        <tr>
+          {% for column in group.rows[0] %}<th scope="col">{{ labelOf(column) }}</th>{% endfor %}
+          <th scope="col">{{ t.text('web.record.remove') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in group.rows %}
+        {% set number = loop.index0 %}
+        <tr>
+          {% for column in row %}
+          <td>{% if isGroup(column) %}{{ quantity(column) }}{% else %}{{ control(column, labelOf(column), true) }}{{ help(column) }}{{ problemList(column.name) }}{% endif %}</td>
+          {% endfor %}
+          <td>{{ removal(group, number, t.text('web.record.removeRow', number=t.integer(loop.index))) }}{{ problemList(group.name ~ '.' ~ number) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  {% for row in group.rows %}
+  {% set number = loop.index0 %}
+  <fieldset class="record-card">
+    <legend>{{ t.text('web.record.row.' ~ group.rowModel, number=t.integer(loop.index)) }}</legend>
+    {{ problemList(group.name ~ '.' ~ number) }}
+    <div class="form-grid">{{ fields(row) }}</div>
+    <label class="choice record-remove">{{ removal(group, number, t.text('web.record.removeRow', number=t.integer(loop.index))) }} <span>{{ t.text('web.record.removeThis') }}</span></label>
+  </fieldset>
+  {% endfor %}
+  {% endif %}
+  {{ more(group) }}
+</fieldset>
+{% endmacro %}
+
+{% macro fields(items) %}
+{% for item in items %}
+{% if isGroup(item) %}
+{% if item.rowModel == 'Quantity' %}
+<div class="field-row" role="group" aria-labelledby="label-{{ item.name }}">
+  <span class="field-label" id="label-{{ item.name }}">{{ labelOf(item) }}</span>
+  {{ quantity(item) }}
+</div>
+{% elif item.repeated %}
+{{ rows(item) }}
+{% else %}
+<fieldset class="record-group">
+  <legend>{{ labelOf(item) }}</legend>
+  {{ problemList(item.name) }}
+  <div class="form-grid">{{ fields(item.rows[0]) }}</div>
+</fieldset>
+{% endif %}
+{% else %}
+{{ field(item) }}
+{% endif %}
+{% endfor %}
+{% endmacro %}

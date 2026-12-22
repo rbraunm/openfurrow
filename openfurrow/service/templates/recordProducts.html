@@ -1,0 +1,12 @@
+{% extends "recordPart.html" %}
+{% import "recordFields.html" as record with context %}
+{% block formFields %}
+<input type="hidden" name="treatments.rows" value="{{ treatmentRows | length }}">
+{% for treatment, row in treatmentRows %}
+<fieldset class="record-group">
+  <legend><span class="code" dir="auto">{{ treatment.treatmentCode }}</span> <span dir="auto">{{ treatment.name }}</span></legend>
+  <input type="hidden" name="treatments.{{ loop.index0 }}.was" value="{{ typed['treatments.' ~ loop.index0 ~ '.was'] }}">
+  {{ record.fields(row) }}
+</fieldset>
+{% endfor %}
+{% endblock %}

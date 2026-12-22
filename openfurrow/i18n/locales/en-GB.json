@@ -1358,7 +1358,7 @@
       "status": "humanApproved"
     },
     "web.form.intro": {
-      "text": "Fill in the trial, its treatments and its assessments. Trials with product lines, applications, factors or untreated checks are written as a trial file.",
+      "text": "Fill in the trial, its treatments and its assessments. Product lines, applications, factors, untreated checks and the rest of the record are filled in on the trial's own pages afterwards.",
       "status": "humanApproved"
     },
     "web.form.fileInstead": {
@@ -4258,7 +4258,7 @@
       "status": "humanApproved"
     },
     "web.retention.trial.closingIntro": {
-      "text": "The closed date is what retention counts from where a rule keeps something until the trial is closed. Closing changes nothing else.",
+      "text": "The closed date is what retention counts from where a rule keeps something until the trial is closed, and what the edit settings lock the trial's record by.",
       "status": "humanApproved"
     },
     "web.retention.trial.closedOnLabel": {
@@ -4555,6 +4555,618 @@
     },
     "web.retention.pruning.audit": {
       "text": "What prunings removed, in the audit log",
+      "status": "humanApproved"
+    },
+    "editing.area.design": {
+      "text": "the design",
+      "status": "humanApproved"
+    },
+    "editing.area.treatments": {
+      "text": "the treatments and products",
+      "status": "humanApproved"
+    },
+    "editing.area.applications": {
+      "text": "the applications",
+      "status": "humanApproved"
+    },
+    "editing.area.assessments": {
+      "text": "the assessment definitions",
+      "status": "humanApproved"
+    },
+    "editing.area.siteAndConditions": {
+      "text": "the site and conditions",
+      "status": "humanApproved"
+    },
+    "editing.area.values": {
+      "text": "the values",
+      "status": "humanApproved"
+    },
+    "editing.rule.always": {
+      "text": "always",
+      "status": "humanApproved"
+    },
+    "editing.rule.untilClosed": {
+      "text": "until the trial is closed",
+      "status": "humanApproved"
+    },
+    "editing.rule.untilFirstValue": {
+      "text": "until the first value is entered",
+      "status": "humanApproved"
+    },
+    "editing.rule.never": {
+      "text": "never after the trial is created",
+      "status": "humanApproved"
+    },
+    "editing.refused.locked.values": {
+      "text": "This edit is held by the setting {setting} ({source}): {area} may be edited {rule}, and the trial holds values.",
+      "status": "humanApproved"
+    },
+    "editing.refused.locked.assessmentValues": {
+      "text": "This edit is held by the setting {setting} ({source}): {area} may be edited {rule}, and these assessments hold values: {assessments}.",
+      "status": "humanApproved"
+    },
+    "editing.refused.locked.closed": {
+      "text": "This edit is held by the setting {setting} ({source}): {area} may be edited {rule}, and the trial was closed on {closedOn}.",
+      "status": "humanApproved"
+    },
+    "editing.refused.locked.never": {
+      "text": "This edit is held by the setting {setting} ({source}): {area} may be edited {rule}.",
+      "status": "humanApproved"
+    },
+    "editing.refused.trialCode": {
+      "text": "A trial's code is never changed: everything kept with trial {before} is kept under that code, and it would become {after}.",
+      "status": "humanApproved"
+    },
+    "editing.refused.assessmentHoldsValues": {
+      "text": "Assessment {assessment} holds {count} values and is not removed, whatever the edit settings say. Remove its values on the entry page first.",
+      "status": "humanApproved"
+    },
+    "editing.refused.dataTypeUnderValues": {
+      "text": "Assessment {assessment} holds {count} values that are {before}; they cannot become {after}, whatever the edit settings say.",
+      "status": "humanApproved"
+    },
+    "editing.refused.layoutOrigin": {
+      "text": "A layout supplied as planted is not replaced by one drawn here, nor a drawn one by a layout as planted, whatever the edit settings say. That takes a new trial.",
+      "status": "humanApproved"
+    },
+    "editing.refused.asPlantedTreatment": {
+      "text": "Treatment {treatment} stands on plots {plots} of the layout as planted, which is kept exactly; it is not removed, whatever the edit settings say.",
+      "status": "humanApproved"
+    },
+    "editing.refused.asPlanted": {
+      "text": "The layout was supplied as planted and is kept exactly, whatever the edit settings say; this change does not fit it: {reason}",
+      "status": "humanApproved"
+    },
+    "editing.refused.layoutNotDrawn": {
+      "text": "The layout cannot be drawn for this change: {reason}",
+      "status": "humanApproved"
+    },
+    "editing.refused.plotsHoldValues": {
+      "text": "This change draws the layout again, and plots {plots} hold values. Values are kept by plot, so the layout under them is not redrawn, whatever the edit settings say.",
+      "status": "humanApproved"
+    },
+    "editing.consequence.layoutRedrawn": {
+      "text": "The layout is drawn again: {changed} plots change, are added or are removed, and the trial then has {plots}. The layout recorded until now is replaced.",
+      "status": "humanApproved"
+    },
+    "editing.consequence.valuesRead": {
+      "text": "Assessment {assessment} holds {count} values, and this changes what they are read by: {fields}.",
+      "status": "humanApproved"
+    },
+    "editing.consequence.roles": {
+      "text": "The trial holds values, and the role changes for: {treatments}. The analyses that set the untreated control apart read the roles.",
+      "status": "humanApproved"
+    },
+    "editing.consequence.factors": {
+      "text": "The trial holds values, and its factors or the treatments' levels change. Every analysis reads them.",
+      "status": "humanApproved"
+    },
+    "editing.confirmationNeeded": {
+      "text": "Nothing was saved yet: this edit must be confirmed. {consequences} Confirm by naming: {tokens}.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.design": {
+      "text": "Until when a trial's design may be edited (the design type, blocks, randomisation, checks, factors, and which treatments there are): always, untilClosed (until the trial has a closed date), untilFirstValue (until a value is entered or the trial is closed), or never (only as the trial was created).",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.treatments": {
+      "text": "Until when the treatments' names, roles and product lines may be edited: always, untilClosed, untilFirstValue or never.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.applications": {
+      "text": "Until when the applications may be edited: always, untilClosed, untilFirstValue or never.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.assessments": {
+      "text": "Until when ratings and assessments may be edited: always, untilClosed, untilFirstValue (an assessment and its rating lock once that assessment holds a value) or never.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.siteAndConditions": {
+      "text": "Until when the trial's details, site, plot dimensions, targets, planting, soil and weather log may be edited: always, untilClosed, untilFirstValue or never.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.values": {
+      "text": "Until when values may be entered, changed and imported: always, untilClosed or never.",
+      "status": "humanApproved"
+    },
+    "web.record.heading": {
+      "text": "The trial record",
+      "status": "humanApproved"
+    },
+    "web.record.intro": {
+      "text": "Everything recorded about the trial, part by part. Open a part to read it or to change it; every change is checked against the whole record and kept in the audit log with what it was before.",
+      "status": "humanApproved"
+    },
+    "web.record.column.part": {
+      "text": "Part",
+      "status": "humanApproved"
+    },
+    "web.record.column.recorded": {
+      "text": "Recorded",
+      "status": "humanApproved"
+    },
+    "web.record.column.editable": {
+      "text": "May be edited",
+      "status": "humanApproved"
+    },
+    "web.record.rulesHeading": {
+      "text": "What may be edited, and until when",
+      "status": "humanApproved"
+    },
+    "web.record.editRule": {
+      "text": "{setting}: {area} may be edited {rule} ({source}).",
+      "status": "humanApproved"
+    },
+    "web.record.changeRules": {
+      "text": "Change these settings",
+      "status": "humanApproved"
+    },
+    "web.record.needsPermission": {
+      "text": "You can read this part. Changing it takes this permission on the trial: {permission}.",
+      "status": "humanApproved"
+    },
+    "web.record.valuesHeld": {
+      "text": "These assessments hold values, so they and the ratings they take can no longer be changed: {assessments}.",
+      "status": "humanApproved"
+    },
+    "web.record.saved": {
+      "text": "Saved.",
+      "status": "humanApproved"
+    },
+    "web.record.unchanged": {
+      "text": "Nothing was changed: the record already says this.",
+      "status": "humanApproved"
+    },
+    "web.record.hashBefore": {
+      "text": "Content hash before",
+      "status": "humanApproved"
+    },
+    "web.record.hashAfter": {
+      "text": "Content hash after",
+      "status": "humanApproved"
+    },
+    "web.record.layoutRedrawn": {
+      "text": "The layout was drawn again.",
+      "status": "humanApproved"
+    },
+    "web.record.notSaved": {
+      "text": "Nothing was saved. See what is marked below.",
+      "status": "humanApproved"
+    },
+    "web.record.confirmHeading": {
+      "text": "Nothing was saved yet. Tick each of these to confirm it, then save again:",
+      "status": "humanApproved"
+    },
+    "web.record.outOfDate": {
+      "text": "Nothing was saved: the record was changed after this page was opened. Open the page again.",
+      "status": "humanApproved"
+    },
+    "web.record.noSuchPart": {
+      "text": "The trial record has no part '{part}'.",
+      "status": "humanApproved"
+    },
+    "web.record.refusedHeading": {
+      "text": "This cannot be changed now",
+      "status": "humanApproved"
+    },
+    "web.record.remove": {
+      "text": "Remove",
+      "status": "humanApproved"
+    },
+    "web.record.removeRow": {
+      "text": "Remove row {number} when saving",
+      "status": "humanApproved"
+    },
+    "web.record.removeThis": {
+      "text": "Remove this one when saving",
+      "status": "humanApproved"
+    },
+    "web.record.levelOf": {
+      "text": "Level of {factor}",
+      "status": "humanApproved"
+    },
+    "web.record.levelOfFor": {
+      "text": "Level of {factor}, treatment row {number}",
+      "status": "humanApproved"
+    },
+    "web.record.weather.log": {
+      "text": "The log holds {count} days",
+      "status": "humanApproved"
+    },
+    "web.record.weather.again": {
+      "text": "Give again",
+      "status": "humanApproved"
+    },
+    "web.record.weather.againDay": {
+      "text": "Give {date} again",
+      "status": "humanApproved"
+    },
+    "web.record.weather.removeDay": {
+      "text": "Remove {date} when saving",
+      "status": "humanApproved"
+    },
+    "web.record.row.Application": {
+      "text": "Application {number}",
+      "status": "humanApproved"
+    },
+    "web.record.row.Rating": {
+      "text": "Rating {number}",
+      "status": "humanApproved"
+    },
+    "web.record.row.Assessment": {
+      "text": "Assessment {number}",
+      "status": "humanApproved"
+    },
+    "web.record.row.TreatmentLine": {
+      "text": "Product line {number}",
+      "status": "humanApproved"
+    },
+    "web.record.row.Factor": {
+      "text": "Factor {number}",
+      "status": "humanApproved"
+    },
+    "web.record.part.details.title": {
+      "text": "Trial details",
+      "status": "humanApproved"
+    },
+    "web.record.part.details.intro": {
+      "text": "The trial's title, crop, season, site, objective and people. The trial's code is its key and is not changed.",
+      "status": "humanApproved"
+    },
+    "web.record.part.site.title": {
+      "text": "Site and plot dimensions",
+      "status": "humanApproved"
+    },
+    "web.record.part.site.intro": {
+      "text": "Where the trial stands and how large its plots are. Leave a block empty to record nothing for it.",
+      "status": "humanApproved"
+    },
+    "web.record.part.targets.title": {
+      "text": "Targets",
+      "status": "humanApproved"
+    },
+    "web.record.part.targets.intro": {
+      "text": "The pests, weeds and diseases the trial is about. A rating names the target it rates by its code.",
+      "status": "humanApproved"
+    },
+    "web.record.part.planting.title": {
+      "text": "Planting",
+      "status": "humanApproved"
+    },
+    "web.record.part.planting.intro": {
+      "text": "How and when the crop was established. Leave everything empty to record no planting.",
+      "status": "humanApproved"
+    },
+    "web.record.part.soil.title": {
+      "text": "Soil",
+      "status": "humanApproved"
+    },
+    "web.record.part.soil.intro": {
+      "text": "The soil of the site and how it was fed. Leave everything empty to record no soil.",
+      "status": "humanApproved"
+    },
+    "web.record.part.weather.title": {
+      "text": "Weather log",
+      "status": "humanApproved"
+    },
+    "web.record.part.weather.intro": {
+      "text": "One row for each day. Add days here, or give a day again to correct it; the days are kept in date order. A whole log can also be imported from a file on the trial's page.",
+      "status": "humanApproved"
+    },
+    "web.record.part.design.title": {
+      "text": "Design",
+      "status": "humanApproved"
+    },
+    "web.record.part.design.intro": {
+      "text": "How the treatments are laid out into plots. A layout drawn here is drawn again when the design changes, which must be confirmed; a layout supplied as planted is kept exactly.",
+      "status": "humanApproved"
+    },
+    "web.record.part.treatments.title": {
+      "text": "Treatments and factors",
+      "status": "humanApproved"
+    },
+    "web.record.part.treatments.intro": {
+      "text": "The treatments compared, the role of each, and for a two-factor trial the factors with each treatment's level of them. Adding, removing or recoding a treatment changes the design.",
+      "status": "humanApproved"
+    },
+    "web.record.part.products.title": {
+      "text": "Product lines",
+      "status": "humanApproved"
+    },
+    "web.record.part.products.intro": {
+      "text": "What each treatment is made of: one line for each product at one rate, with the applications it goes on at.",
+      "status": "humanApproved"
+    },
+    "web.record.part.applications.title": {
+      "text": "Applications",
+      "status": "humanApproved"
+    },
+    "web.record.part.applications.intro": {
+      "text": "Each pass over the field: what was planned, and what was done and found when it was made.",
+      "status": "humanApproved"
+    },
+    "web.record.part.ratings.title": {
+      "text": "Ratings",
+      "status": "humanApproved"
+    },
+    "web.record.part.ratings.intro": {
+      "text": "What is rated and the rules its values obey. An assessment takes one rating.",
+      "status": "humanApproved"
+    },
+    "web.record.part.assessments.title": {
+      "text": "Assessments",
+      "status": "humanApproved"
+    },
+    "web.record.part.assessments.intro": {
+      "text": "Each occasion a rating is taken, with percent control, the untreated control and subsamples where they apply.",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.trial": {
+      "text": "The trial",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.siteDetails": {
+      "text": "Site",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.targets": {
+      "text": "Targets",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.factors": {
+      "text": "Factors",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.planting": {
+      "text": "Planting",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.soil": {
+      "text": "Soil",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.weather": {
+      "text": "Days to add or give again",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.treatments": {
+      "text": "Treatments",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.applications": {
+      "text": "Applications",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.design": {
+      "text": "Design",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.ratings": {
+      "text": "Ratings",
+      "status": "humanApproved"
+    },
+    "web.record.label.TrialPackage.assessments": {
+      "text": "Assessments",
+      "status": "humanApproved"
+    },
+    "web.record.label.SiteDetails.latitude": {
+      "text": "Latitude (decimal degrees, north positive)",
+      "status": "humanApproved"
+    },
+    "web.record.label.SiteDetails.longitude": {
+      "text": "Longitude (decimal degrees, east positive)",
+      "status": "humanApproved"
+    },
+    "web.record.label.DesignSpecification.randomizationMethod": {
+      "text": "The layout is",
+      "status": "humanApproved"
+    },
+    "web.record.label.DesignSpecification.firstBlockInTreatmentOrder": {
+      "text": "Leave block 1 in treatment order",
+      "status": "humanApproved"
+    },
+    "web.record.label.DesignSpecification.plotDimensions": {
+      "text": "Plot dimensions",
+      "status": "humanApproved"
+    },
+    "web.record.label.Treatment.lines": {
+      "text": "Product lines",
+      "status": "humanApproved"
+    },
+    "web.record.label.TreatmentLine.rateBasis": {
+      "text": "The rate is of",
+      "status": "humanApproved"
+    },
+    "web.record.label.ActiveSubstance.concentration": {
+      "text": "Concentration",
+      "status": "humanApproved"
+    },
+    "web.record.label.Factor.levels": {
+      "text": "Levels",
+      "status": "humanApproved"
+    },
+    "web.record.label.Rating.measurementKind": {
+      "text": "It measures",
+      "status": "humanApproved"
+    },
+    "web.record.label.Rating.transformOffset": {
+      "text": "Added before the transform",
+      "status": "humanApproved"
+    },
+    "web.record.label.Assessment.timedFromApplicationCode": {
+      "text": "Days counted from application",
+      "status": "humanApproved"
+    },
+    "web.record.label.Assessment.untreatedCheck": {
+      "text": "The untreated control is",
+      "status": "humanApproved"
+    },
+    "web.record.label.Assessment.subsamples": {
+      "text": "Subsamples",
+      "status": "humanApproved"
+    },
+    "web.record.label.Efficacy.baselineAssessmentCode": {
+      "text": "Assessment before application (Henderson-Tilton)",
+      "status": "humanApproved"
+    },
+    "web.record.label.Subsamples.count": {
+      "text": "Subsamples in each plot",
+      "status": "humanApproved"
+    },
+    "web.record.label.Subsamples.rule": {
+      "text": "A plot's value is",
+      "status": "humanApproved"
+    },
+    "web.record.choice.RateBasis.formulatedProduct": {
+      "text": "the formulated product",
+      "status": "humanApproved"
+    },
+    "web.record.choice.RateBasis.activeSubstance": {
+      "text": "the active substance",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MeasurementKind.unspecified": {
+      "text": "not stated",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MeasurementKind.count": {
+      "text": "a count",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MeasurementKind.proportion": {
+      "text": "a proportion",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MeasurementKind.continuous": {
+      "text": "a continuous measure",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Transform.none": {
+      "text": "the values as recorded",
+      "status": "humanApproved"
+    },
+    "web.record.choice.UntreatedCheck.included": {
+      "text": "taken into the analysis",
+      "status": "humanApproved"
+    },
+    "web.record.choice.UntreatedCheck.excluded": {
+      "text": "left out, its mean reported beside",
+      "status": "humanApproved"
+    },
+    "web.record.choice.RandomizationMethod.sha256FisherYates1": {
+      "text": "randomised here",
+      "status": "humanApproved"
+    },
+    "web.record.choice.RandomizationMethod.sha256SpatialBalance1": {
+      "text": "randomised here, spatially balanced",
+      "status": "humanApproved"
+    },
+    "web.record.choice.RandomizationMethod.imported": {
+      "text": "supplied as planted",
+      "status": "humanApproved"
+    },
+    "web.record.choice.CheckArrangement.none": {
+      "text": "none",
+      "status": "humanApproved"
+    },
+    "web.record.choice.CheckArrangement.imbricated": {
+      "text": "untreated strips between the plots (imbricated)",
+      "status": "humanApproved"
+    },
+    "web.record.choice.CheckArrangement.adjacent": {
+      "text": "half of each plot left untreated (adjacent)",
+      "status": "humanApproved"
+    },
+    "web.record.choice.CheckArrangement.paired": {
+      "text": "an untreated partner for each plot (paired)",
+      "status": "humanApproved"
+    },
+    "web.record.help.Rating.allowedValues": {
+      "text": "One on each line.",
+      "status": "humanApproved"
+    },
+    "web.record.help.Target.eppoCode": {
+      "text": "Five or six capital letters and digits, such as SEPTTR.",
+      "status": "humanApproved"
+    },
+    "web.record.help.Planting.cropEPPOCode": {
+      "text": "Five or six capital letters and digits, such as TRZAW.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.needsValue": {
+      "text": "This is needed.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.notNumber": {
+      "text": "This is not a number.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.notWhole": {
+      "text": "This is not a whole number.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.above": {
+      "text": "This must be more than {limit}.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.atLeast": {
+      "text": "This must be at least {limit}.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.below": {
+      "text": "This must be less than {limit}.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.atMost": {
+      "text": "This must be at most {limit}.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.notChoice": {
+      "text": "Choose one from the list.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.tooFew": {
+      "text": "At least {minimum} are needed.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.pattern": {
+      "text": "This is not written as it must be ({pattern}).",
+      "status": "humanApproved"
+    },
+    "web.record.problem.notDate": {
+      "text": "Write the date as YYYY-MM-DD.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.notTime": {
+      "text": "Write the time as HH:MM.",
+      "status": "humanApproved"
+    },
+    "web.record.problem.rule": {
+      "text": "The record does not take this: {reason}",
+      "status": "humanApproved"
+    },
+    "web.record.problem.levelWithoutFactor": {
+      "text": "A level is given for a factor that has no code.",
       "status": "humanApproved"
     }
   }

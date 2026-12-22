@@ -27,6 +27,7 @@ from openfurrow.workspace import (
   IdentityError,
   NotPermitted,
   AnalysisError,
+  EditRefused,
   ExchangeError,
   ObservationImportError,
   StoreError,
@@ -92,6 +93,10 @@ def _registerErrorHandlers(application: Flask) -> None:
   @application.errorhandler(RetentionError)
   def retentionFailure(error: RetentionError) -> Response:
     return _error(str(error), 400)
+
+  @application.errorhandler(EditRefused)
+  def editFailure(error: EditRefused) -> Response:
+    return _error(str(error), 409)
 
   @application.errorhandler(ScopeError)
   def scopeFailure(error: ScopeError) -> Response:

@@ -1,0 +1,41 @@
+{% extends "recordPart.html" %}
+{% import "recordFields.html" as record with context %}
+{% block formFields %}
+{% if log %}
+<fieldset class="record-group">
+  <legend>{{ t.text('web.record.weather.log', count=t.integer(log | length)) }}</legend>
+  <div class="table-scroll">
+    <table class="form-table record-table weather-log">
+      <thead>
+        <tr>
+          <th scope="col">{{ t.text('report.weather.column.date') }}</th>
+          <th scope="col">{{ t.text('report.weather.column.rainfall') }}</th>
+          <th scope="col">{{ t.text('report.weather.column.irrigation') }}</th>
+          <th scope="col">{{ t.text('report.weather.column.minimumTemperature') }}</th>
+          <th scope="col">{{ t.text('report.weather.column.maximumTemperature') }}</th>
+          <th scope="col">{{ t.text('report.weather.column.notes') }}</th>
+          <th scope="col">{{ t.text('web.record.weather.again') }}</th>
+          <th scope="col">{{ t.text('web.record.remove') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for day in log %}
+        {% set written = day.date.isoformat() %}
+        <tr>
+          <th scope="row"><span dir="ltr">{{ t.date(day.date) }}</span></th>
+          <td><span dir="ltr">{{ quantity(day.rainfall) }}</span></td>
+          <td><span dir="ltr">{{ quantity(day.irrigation) }}</span></td>
+          <td><span dir="ltr">{{ quantity(day.minimumTemperature) }}</span></td>
+          <td><span dir="ltr">{{ quantity(day.maximumTemperature) }}</span></td>
+          <td dir="auto">{{ day.notes or '' }}</td>
+          <td><a href="{{ url_for('web.recordPart', trialCode=package.trial.trialCode, part='weather', day=written, locale=locale if locale != 'en-US' else none) }}#days" aria-label="{{ t.text('web.record.weather.againDay', date=t.date(day.date)) }}">{{ t.text('web.record.weather.again') }}</a></td>
+          <td><input type="checkbox" name="removeDay" value="{{ written }}" aria-label="{{ t.text('web.record.weather.removeDay', date=t.date(day.date)) }}"{% if written in removed %} checked{% endif %}{% if readOnly %} disabled{% endif %}></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</fieldset>
+{% endif %}
+<div id="days">{{ record.fields(items) }}</div>
+{% endblock %}

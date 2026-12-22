@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from flask import Blueprint, Response, request
 
-from openfurrow.service.administration.modelForm import formItems, postedForm, startingText, valuesFrom
 from openfurrow.service.administration.pages import Pages, refusals
+from openfurrow.service.modelForm import formItems, postedForm, startingText, valuesFrom
 from openfurrow.workspace import Workspace
 
 
@@ -33,11 +33,12 @@ def registerTaskPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) 
       name = request.form.get("name", "").strip()
       items, typed = postedForm(model, request.form)
       if "more" not in request.form:
-        values, unreadable = valuesFrom(items, typed, translator.decimalSeparator)
-        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name) for problem in unreadable]
+        reading = valuesFrom(items, typed, translator.decimalSeparator)
+        problems = [translator.text(f"web.administration.form.{problem.reason}", field=problem.name)
+                    for problem in reading.problems]
         if not problems:
           try:
-            task = workspace.createTask(name, kind, values)
+            task = workspace.createTask(name, kind, reading.values)
             return pages.back("web.task", translator, name=task.name)
           except refusals as error:
             problems = pages.reasons(error)

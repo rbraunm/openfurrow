@@ -161,6 +161,8 @@
   </div>
 </section>
 
+{% include "trialRecord.html" %}
+
 <section class="manage" id="retention" aria-label="{{ t.text('web.retention.trial.heading') }}">
   <h2>{{ t.text('web.retention.trial.heading') }}</h2>
   {% if retentionProblem %}<div class="error" role="alert">{{ retentionProblem }}</div>{% endif %}

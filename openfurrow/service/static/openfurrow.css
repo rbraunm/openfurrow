@@ -373,6 +373,31 @@ table.trials td form { margin: 0; }
 .summary dd { overflow-wrap: anywhere; }
 table.audit td { vertical-align: top; font-size: 0.9rem; }
 
+.record-form input[type="date"], .record-form input[type="time"], .record-form select, .record-form textarea {
+  font: inherit; max-width: 100%;
+}
+.record-form textarea { font-family: var(--sans); font-size: 0.95rem; }
+.record-form .form-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+.record-form .form-grid > fieldset { grid-column: 1 / -1; }
+.record-form .field-row { display: flex; flex-direction: column; gap: 0.2rem; margin-block: 0; min-width: 0; }
+.record-form fieldset { min-width: 0; }
+.record-form label.choice { display: inline-flex; flex-direction: row; align-items: baseline; gap: 0.4rem; }
+.record-card { border-style: dashed; }
+.record-card > legend { font-weight: 400; font-size: 0.9rem; color: var(--furrow); }
+.record-quantity { display: flex; gap: 0.3rem; }
+.record-quantity input:first-child { flex: 1 1 5rem; min-width: 3.5rem; }
+.record-quantity input:last-child { flex: 0 1 6rem; min-width: 3rem; width: 6rem; }
+.record-picks { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; }
+.record-table td { vertical-align: top; }
+.record-table input[type="text"], .record-table select { min-width: 6rem; }
+.record-table .record-quantity { min-width: 10rem; }
+.record-form [aria-invalid="true"] { border: 2px solid var(--error); }
+.field-problem { color: var(--error); font-size: 0.85rem; font-weight: 600; margin: 0.15rem 0 0; }
+.record-remove { margin-block-start: 0.6rem; font-size: 0.9rem; color: var(--furrow); }
+.record-rules .help { margin: 0.2rem 0; max-width: var(--measure); }
+.record-rules h2 { font-size: 1.05rem; margin-block-start: 1.2rem; }
+.record-parts th[scope="row"] { font-weight: 400; }
+
 .run-output { max-height: 24rem; overflow: auto; white-space: pre-wrap; font-size: 0.8rem; }
 
 @media print {

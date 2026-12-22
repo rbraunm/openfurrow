@@ -33,6 +33,7 @@ from openfurrow.config import (
   defaultConfigRelativePath,
   loadConfig,
 )
+from openfurrow.editing import ConfirmationNeeded, EditOutcome, EditRefused
 from openfurrow.importers import ImportResult, ImportWarning
 from openfurrow.received import ReceivedFile
 from openfurrow.retention import Hold, PruneLine, PruneReport, RetentionError, RetentionStatus
@@ -94,6 +95,8 @@ __all__ = [
   "Workspace",
   "RoundTripCheck",
   "AnalysisError",
+  "ConfirmationNeeded",
+  "EditRefused",
   "ExchangeError",
   "ObservationImportError",
   "RetentionError",
@@ -145,6 +148,7 @@ __all__ = [
   "Assumptions",
   "DiagnosticOutcome",
   "FactorialResult",
+  "EditOutcome",
   "FactorSeparation",
   "Hold",
   "ImportResult",

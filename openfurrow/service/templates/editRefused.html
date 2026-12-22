@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.record.refusedHeading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% if trialCode %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=trialCode, locale=locale if locale != 'en-US' else none) }}#record">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+{% endif %}
+<div class="page-head">
+  <h1>{{ t.text('web.record.refusedHeading') }}</h1>
+</div>
+<div class="error" role="alert">{{ refusal }}</div>
+{% endblock %}
