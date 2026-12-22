@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 26
+storeVersion = 27
 
 
 class StoreError(RuntimeError):
@@ -910,6 +910,35 @@ class AttachmentRow(Base):
   addedByKind: Mapped[str]
   addedByName: Mapped[str | None]
   addedAt: Mapped[datetime.datetime]
+
+
+class ProtocolRow(Base):
+  """One version of a protocol; never updated."""
+
+  __tablename__ = "protocol"
+
+  protocolCode: Mapped[str] = mapped_column(primary_key=True)
+  version: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+  title: Mapped[str]
+  crop: Mapped[str]
+  protocolJSON: Mapped[str] = mapped_column(Text)
+  note: Mapped[str] = mapped_column(Text)
+  addedByKind: Mapped[str]
+  addedByName: Mapped[str | None]
+  addedAt: Mapped[datetime.datetime]
+
+
+class ProductRow(Base):
+  """A product of the catalog, found by its name whatever its case."""
+
+  __tablename__ = "product"
+
+  nameKey: Mapped[str] = mapped_column(primary_key=True)
+  name: Mapped[str]
+  productJSON: Mapped[str] = mapped_column(Text)
+  changedByKind: Mapped[str]
+  changedByName: Mapped[str | None]
+  changedAt: Mapped[datetime.datetime]
 
 
 postgresqlScheme = "postgresql+pg8000://"

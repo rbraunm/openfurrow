@@ -112,6 +112,15 @@
 </section>
 {% endif %}
 
+<section aria-labelledby="belongings">
+  <h2 id="belongings">{{ t.text('web.trial.belongings') }}</h2>
+  <p><a href="{{ url_for('web.attachments', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.attachments.heading') }}</a> ({{ t.integer(attachmentCount) }})</p>
+  <p><a href="{{ url_for('web.trialProtocol', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('report.field.protocol') }}</a>{% if package.trial.protocol %}: {{ t.text('report.field.protocolVersion', code=package.trial.protocol.protocolCode, version=t.integer(package.trial.protocol.version)) }}{% if protocolDifferences %}; {{ t.text('web.protocols.differenceCount', count=t.integer(protocolDifferences | length)) }}{% endif %}{% endif %}</p>
+  {% if labelFindings %}
+  <div class="warning" role="note"><p>{{ t.text('web.products.findings') }}</p><ul dir="ltr">{% for finding in labelFindings %}<li>{{ finding }}</li>{% endfor %}</ul></div>
+  {% endif %}
+</section>
+
 <section aria-labelledby="exports">
   <h2 id="exports">{{ t.text('web.exports.heading') }}</h2>
   <p class="intro">{{ t.text('web.exports.intro') }}</p>

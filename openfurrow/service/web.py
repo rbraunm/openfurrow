@@ -32,6 +32,7 @@ from openfurrow.service.deviationPages import deviationContext, registerDeviatio
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.recordPages import registerRecordPages
+from openfurrow.service.registryPages import registerRegistryPages
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.retentionWords import ruleText, sizeText
 from openfurrow.service.signIn import pendingCookie, sessionCookie
@@ -132,6 +133,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "mayManageRetention": Permission.manageRetention in held,
       "retentionRules": [(area, rules[settingKey(area)]) for area in trialBoundAreas],
       "retentionProblem": None,
+      "attachmentCount": len(workspace.attachments(trialCode)),
+      "protocolDifferences": workspace.protocolDifferences(trialCode),
+      "labelFindings": workspace.labelFindings(trialCode),
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator) | deviationContext(workspace, trialCode)
 
@@ -141,13 +145,16 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.get("/")
   def index() -> Response:
+    """The trials, those chosen by what is looked for, the year, the crop and the protocol."""
     translator = _translator()
-    trials = [
-      {"trialCode": trialCode, "title": title, "package": workspace.loadPackage(trialCode),
-       "place": workspace.placeOf(trialCode)}
-      for trialCode, title in workspace.listTrials()
-    ]
-    return Response(render_template("trials.html", trials=trials, **_localeContext(translator)))
+    chosen = {name: request.args.get(name, "").strip() for name in ("find", "year", "crop", "protocol")}
+    listed = workspace.trialList()
+    trials = [one for one in listed if one.holds(**chosen)]
+    choices = {
+      "year": sorted({str(one.year) for one in listed if one.year is not None}, reverse=True),
+      "crop": sorted({one.crop for one in listed}), "protocol": sorted({one.protocolCode for one in listed if one.protocolCode}),
+    }
+    return Response(render_template("trials.html", trials=trials, total=len(listed), chosen=chosen, choices=choices, **_localeContext(translator)))
 
   @blueprint.get("/trials/new")
   def newTrial() -> Response:
@@ -437,6 +444,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)
+  registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, reportHTML)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 

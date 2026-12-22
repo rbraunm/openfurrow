@@ -12,6 +12,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from openfurrow.attachments import AttachmentRecord
 from openfurrow.analysisRuns import AnalysisRun, hashOf, written
 from openfurrow.received import ReceivedFileRecord, sha256Of
 from openfurrow.retention import HoldRecord
@@ -25,6 +26,7 @@ documentMember = "trial.json"
 manifestMember = "manifest.json"
 contextMember = "context.json"
 receivedFolder = "received/"
+attachmentFolder = "attachments/"
 
 
 class ExchangeError(ValueError):
@@ -68,6 +70,7 @@ class BundleManifest(BaseModel):
   contentHash: str
   contextSHA256: str
   receivedFiles: list[ReceivedFileRecord]
+  attachments: list[AttachmentRecord]
 
 
 class CarriedSetting(BaseModel):
@@ -117,22 +120,25 @@ def _member(name: str) -> zipfile.ZipInfo:
   return info
 
 
-def bundleBytes(document: TrialDocument, files: list[tuple[ReceivedFileRecord, bytes]], context: BundleContext) -> bytes:
+def bundleBytes(document: TrialDocument, files: list[tuple[ReceivedFileRecord, bytes]], context: BundleContext,
+                attachments: list[tuple[AttachmentRecord, bytes]]) -> bytes:
   """A trial bundle: the document, a manifest, what the store knows beside them, and the received files' bytes."""
   told = _json(context.model_dump(mode="json"))
   manifest = BundleManifest(bundleVersion=bundleVersion, trialCode=document.package.trial.trialCode,
-                            contentHash=contentHash(document), contextSHA256=sha256Of(told), receivedFiles=[record for record, _ in files])
-  for record, content in files:
+                            contentHash=contentHash(document), contextSHA256=sha256Of(told), receivedFiles=[record for record, _ in files],
+                            attachments=[record for record, _ in attachments])
+  for record, content in [*files, *attachments]:
     if len(content) != record.sizeBytes or sha256Of(content) != record.sha256:
-      raise ExchangeError(f"received file '{record.fileName}' is not the bytes its record names")
-  contents = {record.sha256: content for record, content in files}
+      raise ExchangeError(f"file '{record.fileName}' is not the bytes its record names")
+  contents = {receivedFolder + record.sha256: content for record, content in files}
+  contents |= {attachmentFolder + record.sha256: content for record, content in attachments}
   archive = io.BytesIO()
   with zipfile.ZipFile(archive, "w") as bundle:
     bundle.writestr(_member(documentMember), documentBytes(document))
     bundle.writestr(_member(manifestMember), _json(manifest.model_dump(mode="json")))
     bundle.writestr(_member(contextMember), told)
-    for digest in sorted(contents):
-      bundle.writestr(_member(receivedFolder + digest), contents[digest])
+    for name in sorted(contents):
+      bundle.writestr(_member(name), contents[name])
   return archive.getvalue()
 
 
@@ -162,8 +168,10 @@ def _contextIn(content: bytes, manifest: BundleManifest, document: TrialDocument
   return context
 
 
-def readBundle(data: bytes, maximumMemberBytes: int) -> tuple[TrialDocument, list[tuple[ReceivedFileRecord, bytes]], BundleContext]:
-  """The document, received files and context of a trial bundle, each checked against the manifest."""
+def readBundle(data: bytes, maximumMemberBytes: int) -> tuple[
+  TrialDocument, list[tuple[ReceivedFileRecord, bytes]], BundleContext, list[tuple[AttachmentRecord, bytes]],
+]:
+  """The document, received files, context and attachments of a trial bundle, each checked against the manifest."""
   try:
     archive = zipfile.ZipFile(io.BytesIO(data))
   except zipfile.BadZipFile as error:
@@ -200,21 +208,28 @@ def readBundle(data: bytes, maximumMemberBytes: int) -> tuple[TrialDocument, lis
         f"{contentHash(document)}; its manifest names '{manifest.trialCode}' with {manifest.contentHash}"
       )
     named = {receivedFolder + record.sha256 for record in manifest.receivedFiles}
+    named |= {attachmentFolder + record.sha256 for record in manifest.attachments}
     stray = sorted(set(sizes) - named - {documentMember, manifestMember, contextMember})
     if stray:
       raise ExchangeError(f"the bundle holds members its manifest does not name: {stray}")
-    files = []
-    for record in manifest.receivedFiles:
-      member = receivedFolder + record.sha256
-      if member not in sizes:
-        raise ExchangeError(f"the bundle lacks '{member}', the bytes of received file '{record.fileName}'")
-      content = read(member)
-      if len(content) != record.sizeBytes or sha256Of(content) != record.sha256:
-        raise ExchangeError(f"bundle member '{member}' is not the {record.sizeBytes} bytes with that SHA-256 the "
-                            f"manifest names for received file '{record.fileName}'")
-      files.append((record, content))
+
+    def filesOf(folder: str, records: list, what: str) -> list[tuple]:
+      files = []
+      for record in records:
+        member = folder + record.sha256
+        if member not in sizes:
+          raise ExchangeError(f"the bundle lacks '{member}', the bytes of {what} '{record.fileName}'")
+        content = read(member)
+        if len(content) != record.sizeBytes or sha256Of(content) != record.sha256:
+          raise ExchangeError(f"bundle member '{member}' is not the {record.sizeBytes} bytes with that SHA-256 the "
+                              f"manifest names for {what} '{record.fileName}'")
+        files.append((record, content))
+      return files
+
+    files = filesOf(receivedFolder, manifest.receivedFiles, "received file")
+    attachments = filesOf(attachmentFolder, manifest.attachments, "attachment")
     context = _contextIn(read(contextMember), manifest, document)
-  return document, files, context
+  return document, files, context, attachments
 
 
 def exportObservationsCsv(document: TrialDocument, path: str) -> None:

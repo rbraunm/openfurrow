@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.attachments.heading') }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% from "actor.html" import actor with context %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% set here = url_for('web.attachments', trialCode=trialCode, locale=localeArgument) %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.attachments.heading') }}</h1>
+  <p class="code trial-code">{{ trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.attachments.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+
+{% if attachments %}
+<ul class="attachments">
+  {% for row in attachments %}
+  {% set file = row.file %}
+  {% set address = url_for('web.attachment', trialCode=trialCode, attachmentID=file.attachmentID) %}
+  <li>
+    {% if file.isPicture %}<a href="{{ address }}"><img src="{{ address }}" alt="{{ file.caption or file.fileName }}" loading="lazy"></a>{% endif %}
+    <div>
+      <p dir="auto">{{ file.caption or file.fileName }}</p>
+      <p class="help">
+        {% if file.takenOn %}{{ t.date(file.takenOn) }}{% endif %}
+        {% if file.plotNumber is not none %}{{ t.text('web.entry.column.plot') }} <span class="code">{{ file.plotNumber }}</span>{% endif %}
+        {% if file.assessmentCode %}<span class="code">{{ file.assessmentCode }}</span>{% endif %}
+      </p>
+      <p class="help"><a href="{{ url_for('web.attachment', trialCode=trialCode, attachmentID=file.attachmentID, save='yes') }}" dir="auto">{{ file.fileName }}</a> ({{ size(file.sizeBytes) }}); {{ actor(file.addedBy.kind.value, file.addedBy.name) }}, <span dir="ltr">{{ row.added }}</span> <span class="code">{{ zone }}</span></p>
+      <p class="verify-hash"><span class="hash-label">SHA-256</span> <span class="code" dir="ltr">{{ file.sha256 }}</span></p>
+      {% if mayRemove %}
+      <details>
+        <summary>{{ t.text('web.attachments.remove') }}</summary>
+        <form method="post" action="{{ here }}" class="import-form">
+          <input type="hidden" name="remove" value="{{ file.attachmentID }}">
+          <div class="field-row">
+            <label class="field-label" for="reason{{ file.attachmentID }}">{{ t.text('web.attachments.reason') }}</label>
+            <input type="text" id="reason{{ file.attachmentID }}" name="reason" dir="auto" required>
+          </div>
+          <div class="form-actions"><button class="button button-danger" type="submit">{{ t.text('web.attachments.remove') }}</button></div>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="notice">{{ t.text('web.attachments.none') }}</p>
+{% endif %}
+
+{% if mayAdd %}
+<section aria-labelledby="add">
+  <h2 id="add">{{ t.text('web.attachments.add') }}</h2>
+  <form class="import-form" method="post" enctype="multipart/form-data" action="{{ here }}">
+    <div class="field-row">
+      <label class="field-label" for="files">{{ t.text('web.attachments.files') }}</label>
+      <input type="file" id="files" name="files" multiple required>
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="caption">{{ t.text('web.attachments.caption') }}</label>
+      <input type="text" id="caption" name="caption" dir="auto" size="48" maxlength="1000" value="{{ typed.caption }}">
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="takenOn">{{ t.text('web.attachments.takenOn') }}</label>
+      <input type="date" id="takenOn" name="takenOn" dir="ltr" value="{{ typed.takenOn }}">
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="plotNumber">{{ t.text('web.entry.column.plot') }}</label>
+      <input type="text" id="plotNumber" name="plotNumber" inputmode="numeric" list="plots" value="{{ typed.plotNumber }}">
+      <datalist id="plots">{% for plot in plots %}<option value="{{ plot }}"></option>{% endfor %}</datalist>
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="assessmentCode">{{ t.text('report.attachments.column.assessment') }}</label>
+      <select id="assessmentCode" name="assessmentCode">
+        <option value="">{{ t.text('web.form.roleNone') }}</option>
+        {% for assessment in package.assessments %}<option{% if typed.assessmentCode == assessment.assessmentCode %} selected{% endif %}>{{ assessment.assessmentCode }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.attachments.add') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

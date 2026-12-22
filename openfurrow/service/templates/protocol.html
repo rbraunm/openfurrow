@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ protocolCode }} - {{ t.text('web.protocols.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% from "actor.html" import actor with context %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.protocols', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.protocols.heading') }}</a></p>
+<div class="page-head">
+  <h1 dir="auto">{{ shown.protocol.title }}</h1>
+  <p class="code trial-code">{{ t.text('report.field.protocolVersion', code=protocolCode, version=t.integer(shown.version)) }}</p>
+  <a class="download" href="{{ url_for('web.protocolFile', protocolCode=protocolCode, version=shown.version) }}">{{ t.text('web.protocols.save') }}</a>
+</div>
+<p class="intro" dir="auto">{{ shown.protocol.crop }}. {{ shown.protocol.objective }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+
+<section aria-labelledby="versions">
+  <h2 id="versions">{{ t.text('web.protocols.versions') }}</h2>
+  <p class="intro">{{ t.text('web.protocols.versionsIntro') }}</p>
+  <ul>
+    {% for one in versions %}
+    <li>
+      <a href="{{ url_for('web.protocol', protocolCode=protocolCode, version=one.held.version, locale=localeArgument) }}"{% if one.held.version == shown.version %} aria-current="true"{% endif %}>{{ t.text('web.protocols.versionNumber', number=t.integer(one.held.version)) }}</a>:
+      <span dir="ltr">{{ one.added }}</span> <span class="code">{{ zone }}</span>, {{ actor(one.held.addedByKind, one.held.addedByName) }}{% if one.held.note %}; <span dir="auto">{{ one.held.note }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if trials %}
+<section aria-labelledby="made">
+  <h2 id="made">{{ t.text('web.protocols.trials') }}</h2>
+  <ul>
+    {% for code, version in trials %}
+    <li><a class="code" href="{{ url_for('web.trial', trialCode=code, locale=localeArgument) }}">{{ code }}</a> ({{ t.text('web.protocols.versionNumber', number=t.integer(version)) }})</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if mayAddTrials %}
+<section aria-labelledby="new">
+  <h2 id="new">{{ t.text('web.protocols.newTrial') }}</h2>
+  <form class="trial-form" method="post" action="{{ url_for('web.protocol', protocolCode=protocolCode, version=shown.version, locale=localeArgument) }}">
+    <input type="hidden" name="version" value="{{ shown.version }}">
+    {% include "placePicker.html" %}
+    <div class="form-grid">
+      {% for field in facts %}
+      <label><span class="field-label">{{ t.text('web.form.trial.' ~ field) }}</span><input type="text" dir="auto" name="{{ field }}" value="{{ typed[field] }}"></label>
+      {% endfor %}
+      <label><span class="field-label">{{ t.text('report.design.seed') }}</span><input type="text" class="number" inputmode="numeric" name="seed" value="{{ typed.seed }}" aria-describedby="seed-help"><span id="seed-help" class="help">{{ t.text('web.form.seedHelp') }}</span></label>
+    </div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.add.submit') }}</button></div>
+  </form>
+</section>
+{% endif %}
+
+<article class="report">{{ plan }}</article>
+{% endblock %}

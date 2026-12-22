@@ -119,10 +119,12 @@ from openfurrow.identity.model import (
   SignInMode,
   foldedUserName as _foldedUserName,
 )
+from openfurrow.attachments import Attachment
 from openfurrow.received import ReceivedFile, ReceivedFileKind
 from openfurrow.retention import Hold, PruneReport, RetainedTrial, RetentionError, RetentionStatus, StorageArea
 from openfurrow.schema.hierarchy import HierarchyLevel, Place
 from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor, jsonValue as _jsonValue
+from openfurrow.store.attachments import addAttachment as _addAttachment, attachmentContent as _attachmentContent, listAttachments as _listAttachments
 from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
 from openfurrow.store.database import readSnapshot as _readSnapshot
 from openfurrow.store.identity import (
@@ -250,7 +252,9 @@ from openfurrow.store.retention import (
 )
 from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
+from openfurrow.operations.attachments import AttachmentOperations
 from openfurrow.operations.health import HealthOperations
+from openfurrow.operations.registry import RegistryOperations
 from openfurrow.store.stagedUploads import discard as _discardUpload, stage as _stage, staged as _staged
 from openfurrow.importers.reconciliation import ReconciledRow, reconcile as _reconcile, sameColumns as _sameColumns
 from openfurrow.schema.valueRecord import (
@@ -262,6 +266,7 @@ from openfurrow.schema.valueRecord import (
   ValueRevision,
   ValueSource,
 )
+from openfurrow.store.trialList import TrialEntry, trialEntries as _trialEntries
 from openfurrow.store.valueHistory import ValueKey as _ValueKey, restoreRevisions as _restoreRevisions, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
   createTask as _createTask,
@@ -392,6 +397,8 @@ class AnalysedTrial:
   observations: list[Observation]
   deviations: list[Deviation]
   settings: AnalysisSettings
+  attachments: list[Attachment]
+  protocolDifferences: list[str] | None
 
 
 @dataclasses.dataclass(frozen=True)
@@ -432,7 +439,7 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations):
+class Workspace(AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, HealthOperations, RegistryOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
@@ -558,6 +565,11 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
         (code, title) for code, title in _listTrials(session)
         if Permission.view in _permissionsAt(session, self.actor, f"trial:{code}")
       ]
+
+  def trialList(self) -> list[TrialEntry]:
+    """The trials the actor may view, by what their own records say of them."""
+    with _sessionScope(self._engine) as session:
+      return [entry for entry in _trialEntries(session) if Permission.view in _permissionsAt(session, self.actor, f"trial:{entry.trialCode}")]
 
   def loadPackage(self, trialCode: str) -> TrialPackage:
     """The trial package for `trialCode`; raises if the trial is unknown."""
@@ -714,7 +726,7 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], effective=effective,
-        ))
+        ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -1633,6 +1645,7 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "deviations": trial.deviations,
+      "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:
@@ -1681,12 +1694,14 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
     scope = f"trial:{trialCode}"
     with self._acting(Permission.readReceivedFiles, scope) as session:
       kept = [_fileContent(session, trialCode, file.fileID) for file in _listFiles(session, trialCode)]
+      attached = [_attachmentContent(session, trialCode, one.attachmentID) for one in _listAttachments(session, trialCode)]
       context = _BundleContext(
         closedOn=_closedOn(session, trialCode), holds=[hold.record() for hold in _holdsOn(session, trialCode)],
         settings=[_CarriedSetting(key=one.key, value=_jsonValue(one.key, one.value), source=one.source)
                   for one in _effectiveSettings(session, scope) if one.key.startswith(("analysis.", "editing."))],
         valueHistory=_valueRevisions(session, trialCode), analysisRuns=self._carriedRuns(session, trialCode))
-    return _bundleBytes(document, [(file.record(), content) for file, content in kept], context)
+    return _bundleBytes(document, [(file.record(), content) for file, content in kept], context,
+                        [(attachment.record(), content) for attachment, content in attached])
 
   def exportBundle(self, trialCode: str, bundlePath: str) -> None:
     """Write the trial's bundle to a file."""
@@ -1701,7 +1716,7 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
 
     Where the analysis settings in force at `place` differ from those it was analysed by, the trial keeps its own.
     """
-    document, files, context = _readBundle(data, self.maximumFileBytes)
+    document, files, context, attachments = _readBundle(data, self.maximumFileBytes)
     trialCode = document.package.trial.trialCode
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
@@ -1711,6 +1726,8 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
       _saveDeviations(session, trialCode, document.deviations)
       for record, content in files:
         _restoreFile(session, trialCode, record, content)
+      for record, content in attachments:
+        _addAttachment(session, trialCode, record, content)
       inForce = {one.key: _jsonValue(one.key, one.value) for one in _effectiveSettings(session, scope)}
       own = {one.key: one.value for one in context.settings if one.key.startswith("analysis.") and one.value != inForce.get(one.key)}
       for key, value in own.items():
@@ -1723,7 +1740,7 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
       self._audit(session, "trial.add", scope, {
         "place": place, "values": len(document.observations), "deviations": len(document.deviations),
         "receivedFiles": len(files), "revisions": len(context.valueHistory), "settings": own, "holds": len(context.holds),
-        "analysisRuns": len(context.analysisRuns), "closedOn": None if context.closedOn is None else context.closedOn.isoformat()})
+        "analysisRuns": len(context.analysisRuns), "attachments": len(attachments), "closedOn": None if context.closedOn is None else context.closedOn.isoformat()})
     return trialCode
 
   def verifyRoundTrip(self, trialCode: str) -> RoundTripCheck:

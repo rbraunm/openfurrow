@@ -889,6 +889,10 @@
       "text": "Météo",
       "status": "machineDraft"
     },
+    "report.heading.attachments": {
+      "text": "Photographies et documents",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -1805,6 +1809,38 @@
       "text": "Notes",
       "status": "machineDraft"
     },
+    "report.protocol.followed": {
+      "text": "L'essai prévoit ce que dit son protocole.",
+      "status": "machineDraft"
+    },
+    "report.protocol.differs": {
+      "text": "Le plan de l'essai diffère de son protocole (protocole -> essai) :",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.caption": {
+      "text": "Ce qu'elle montre",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.takenOn": {
+      "text": "Pris le",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.plot": {
+      "text": "Parcelle",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.assessment": {
+      "text": "Notation",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.file": {
+      "text": "Fichier",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.sha256": {
+      "text": "SHA-256",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -2675,6 +2711,10 @@
     },
     "web.administration.permission.keepAnalyses": {
       "text": "Conserver des analyses",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.manageRegistry": {
+      "text": "Gérer les protocoles et les produits",
       "status": "machineDraft"
     },
     "web.administration.provider.about.cas": {
@@ -5237,6 +5277,10 @@
       "text": "Rang",
       "status": "machineDraft"
     },
+    "web.trial.belongings": {
+      "text": "Ce qui appartient à l'essai",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Code",
       "status": "machineDraft"
@@ -5271,6 +5315,22 @@
     },
     "web.trials.open": {
       "text": "Ouvrir",
+      "status": "machineDraft"
+    },
+    "web.trials.find": {
+      "text": "Chercher",
+      "status": "machineDraft"
+    },
+    "web.trials.show": {
+      "text": "Afficher",
+      "status": "machineDraft"
+    },
+    "web.trials.all": {
+      "text": "Tous",
+      "status": "machineDraft"
+    },
+    "web.trials.noneFound": {
+      "text": "Aucun essai ne correspond à la recherche.",
       "status": "machineDraft"
     },
     "web.verify.action": {
@@ -5597,6 +5657,10 @@
       "text": "Dose appliquée {number}",
       "status": "machineDraft"
     },
+    "web.record.row.LabelRate": {
+      "text": "Dose d'étiquette {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "Informations de l'essai",
       "status": "machineDraft"
@@ -5815,6 +5879,38 @@
     },
     "web.record.label.FieldMap.walking": {
       "text": "Numérotation",
+      "status": "machineDraft"
+    },
+    "web.record.label.Product.registrationNumber": {
+      "text": "Numéro d'homologation",
+      "status": "machineDraft"
+    },
+    "web.record.label.Product.registrant": {
+      "text": "Titulaire",
+      "status": "machineDraft"
+    },
+    "web.record.label.Product.labelRates": {
+      "text": "Doses permises par l'étiquette",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.lowest": {
+      "text": "Dose minimale",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.highest": {
+      "text": "Dose maximale",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.perSeason": {
+      "text": "Maximum par saison",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.preHarvestDays": {
+      "text": "Jours avant récolte",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.reEntryHours": {
+      "text": "Heures avant rentrée",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -6219,6 +6315,162 @@
     },
     "web.exports.analysisFiles": {
       "text": "Fichiers pour R, SAS et Excel",
+      "status": "machineDraft"
+    },
+    "web.attachments.heading": {
+      "text": "Photographies et documents",
+      "status": "machineDraft"
+    },
+    "web.attachments.intro": {
+      "text": "Fichiers de l'essai, conservés octet pour octet à côté de son dossier : photographies, plans, étiquettes, rapports de laboratoire. Le rapport les énumère avec leur SHA-256.",
+      "status": "machineDraft"
+    },
+    "web.attachments.none": {
+      "text": "Rien n'est encore conservé avec cet essai.",
+      "status": "machineDraft"
+    },
+    "web.attachments.add": {
+      "text": "Ajouter des fichiers",
+      "status": "machineDraft"
+    },
+    "web.attachments.files": {
+      "text": "Fichiers",
+      "status": "machineDraft"
+    },
+    "web.attachments.chooseFile": {
+      "text": "Choisissez d'abord un fichier.",
+      "status": "machineDraft"
+    },
+    "web.attachments.caption": {
+      "text": "Ce qu'ils montrent",
+      "status": "machineDraft"
+    },
+    "web.attachments.takenOn": {
+      "text": "Pris le",
+      "status": "machineDraft"
+    },
+    "web.attachments.remove": {
+      "text": "Retirer",
+      "status": "machineDraft"
+    },
+    "web.attachments.reason": {
+      "text": "Pourquoi il est retiré",
+      "status": "machineDraft"
+    },
+    "web.protocols.heading": {
+      "text": "Protocoles",
+      "status": "machineDraft"
+    },
+    "web.protocols.intro": {
+      "text": "Un protocole contient ce que des essais à comparer ont en commun : traitements, dispositif, applications et notations. Un essai qui en est tiré garde sa version et dit en quoi il diffère.",
+      "status": "machineDraft"
+    },
+    "web.protocols.none": {
+      "text": "Il n'y a pas encore de protocole. Conservez-en un depuis la page d'un essai, ou ajoutez-en un depuis un fichier.",
+      "status": "machineDraft"
+    },
+    "web.protocols.column.version": {
+      "text": "Version",
+      "status": "machineDraft"
+    },
+    "web.protocols.fromFile": {
+      "text": "Ajouter un protocole depuis un fichier",
+      "status": "machineDraft"
+    },
+    "web.protocols.file": {
+      "text": "Fichier du protocole (JSON)",
+      "status": "machineDraft"
+    },
+    "web.protocols.note": {
+      "text": "À quoi sert cette version",
+      "status": "machineDraft"
+    },
+    "web.protocols.save": {
+      "text": "Enregistrer dans un fichier",
+      "status": "machineDraft"
+    },
+    "web.protocols.versions": {
+      "text": "Versions",
+      "status": "machineDraft"
+    },
+    "web.protocols.versionsIntro": {
+      "text": "Une version ne change jamais. Un protocole modifié est la version suivante.",
+      "status": "machineDraft"
+    },
+    "web.protocols.versionNumber": {
+      "text": "version {number}",
+      "status": "machineDraft"
+    },
+    "web.protocols.trials": {
+      "text": "Essais qui en sont tirés",
+      "status": "machineDraft"
+    },
+    "web.protocols.newTrial": {
+      "text": "Un nouvel essai à partir de cette version",
+      "status": "machineDraft"
+    },
+    "web.protocols.notHere": {
+      "text": "Cette base n'a pas ce protocole ; l'essai n'y est donc pas comparé.",
+      "status": "machineDraft"
+    },
+    "web.protocols.noneNamed": {
+      "text": "L'essai n'est pas tiré d'un protocole.",
+      "status": "machineDraft"
+    },
+    "web.protocols.keep": {
+      "text": "Conserver le plan de cet essai comme protocole",
+      "status": "machineDraft"
+    },
+    "web.protocols.keepIntro": {
+      "text": "Il reprend les traitements, facteurs, dispositif, applications et notations, pas le site, les dates, le plan ni les valeurs. Avec le code d'un protocole existant, il en devient la version suivante.",
+      "status": "machineDraft"
+    },
+    "web.protocols.code": {
+      "text": "Code du protocole",
+      "status": "machineDraft"
+    },
+    "web.protocols.differenceCount": {
+      "text": "diffère en {count}",
+      "status": "machineDraft"
+    },
+    "web.products.heading": {
+      "text": "Produits",
+      "status": "machineDraft"
+    },
+    "web.products.intro": {
+      "text": "Ce dont sont faits les traitements : formulation, substances actives, homologation et doses permises par l'étiquette. Chaque essai garde sa propre copie ; un changement ici ne modifie aucun essai enregistré.",
+      "status": "machineDraft"
+    },
+    "web.products.save": {
+      "text": "Enregistrer le catalogue dans un fichier",
+      "status": "machineDraft"
+    },
+    "web.products.none": {
+      "text": "Aucun produit n'est trouvé.",
+      "status": "machineDraft"
+    },
+    "web.products.add": {
+      "text": "Ajouter un produit",
+      "status": "machineDraft"
+    },
+    "web.products.delete": {
+      "text": "Supprimer du catalogue",
+      "status": "machineDraft"
+    },
+    "web.products.formIntro": {
+      "text": "Écrivez le nom du produit comme les traitements l'écrivent. La dose de l'étiquette est comparée aux doses prévues par les essais.",
+      "status": "machineDraft"
+    },
+    "web.products.fill": {
+      "text": "Compléter depuis le catalogue",
+      "status": "machineDraft"
+    },
+    "web.products.fillHelp": {
+      "text": "Complète la nature, la formulation et les substances actives des lignes enregistrées là où elles sont vides et où le catalogue connaît le produit.",
+      "status": "machineDraft"
+    },
+    "web.products.findings": {
+      "text": "Comparé aux étiquettes du catalogue :",
       "status": "machineDraft"
     },
     "health.store.ok": {

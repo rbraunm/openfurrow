@@ -26,7 +26,8 @@ from openfurrow import (
 from openfurrow.editing import EditArea, EditRule
 from openfurrow.i18n import loadCatalog, sourceLocale
 from openfurrow.service import createApp
-from openfurrow.service.modelForm import FieldGroup, FieldKind, enumerationOf, fields, formItems, shapeOf, under
+from openfurrow.schema.product import Product
+from openfurrow.service.modelForm import FieldGroup, FieldKind, enumerationOf, fields, formItems, modelsIn, shapeOf, under
 from openfurrow.service.recordPages import parts, recordModels
 from openfurrow.service.recordWords import choiceKey, helpKey, labelKey
 from recordHelpers import RecordPages, recordForm, text
@@ -485,11 +486,12 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
       if helpKey(item.model, item.setting) is not None:
         helps.add(helpKey(item.model, item.setting))
       if item.kind is FieldKind.choice:
-        enumeration = enumerationOf(recordModels[item.model], item.setting)
+        enumeration = enumerationOf((recordModels | modelsIn(Product))[item.model], item.setting)
         choices.update(choiceKey(enumeration, value) for value in item.choices)
 
   for part in parts.values():
     walk(formItems(TrialPackage, chosen=under(*part.paths, without=part.without)), part.tables)
+  walk(formItems(Product), frozenset({"activeSubstances"}))
   everyField = {shapeOf(field.name) for field in fields(formItems(TrialPackage))}
   assert everyField - shown == {
     "schemaVersion", "trial.trialCode", "treatments.factorLevels", "trial.protocol.protocolCode", "trial.protocol.version"}

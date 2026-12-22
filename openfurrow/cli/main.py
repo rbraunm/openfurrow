@@ -15,6 +15,7 @@ from pathlib import Path
 from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.keeping import addKeepingCommands
+from openfurrow.cli.registry import addRegistryCommands
 from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.schema import AssessmentDataType, TrialPackage
 from openfurrow.schema.hierarchy import HierarchyLevel
@@ -251,6 +252,7 @@ def _buildParser() -> argparse.ArgumentParser:
 
   addDeviationCommands(sub)
   addKeepingCommands(sub)
+  addRegistryCommands(sub)
 
   verifyParser = sub.add_parser("verify", help="check a trial round-trips to the same content hash")
   verifyParser.add_argument("database")

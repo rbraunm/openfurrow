@@ -36,6 +36,7 @@ from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPoli
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.subsamples import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
+from openfurrow.attachments import Attachment
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
@@ -89,6 +90,8 @@ def buildReportWithCharts(
   settingsUsed: list | None = None,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
   deviations: Sequence[Deviation] = (),
+  attachments: Sequence[Attachment] = (),
+  protocolDifferences: list[str] | None = None,
 ) -> ReportWithCharts:
   """The report with a chart under each table of means; `marker` must not occur in the trial."""
   if not marker.isalnum():
@@ -98,6 +101,7 @@ def buildReportWithCharts(
   try:
     markdown = buildReport(
       package, layout, observations, significanceLevel, meanComparison, locale, settingsUsed, missingPlots, deviations,
+      attachments, protocolDifferences,
     )
   finally:
     _chartSink.reset(token)
@@ -152,8 +156,10 @@ def buildReport(
   settingsUsed: list | None = None,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
   deviations: Sequence[Deviation] = (),
+  attachments: Sequence[Attachment] = (),
+  protocolDifferences: list[str] | None = None,
 ) -> str:
-  """Build the full Markdown trial report, rendered in `locale`."""
+  """Build the full Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
     raise AnalysisError(
       f"layout trialCode '{layout.trialCode}' does not match package trial '{package.trial.trialCode}'"
@@ -161,6 +167,7 @@ def buildReport(
   translator = translatorFor(locale)
   lines: list[str] = []
   lines += _metadataSection(package, translator)
+  lines += _protocolSection(package, protocolDifferences, translator)
   lines += _siteSection(package, translator)
   lines += _plantingSection(package, translator)
   lines += _designSection(package, translator)
@@ -185,11 +192,37 @@ def buildReport(
     lines += section
     if result is not None and result.missingCells:
       withMissingPlots.append(result)
+  lines += _attachmentsSection(attachments, translator)
   lines += _reproducibilitySection(
     package, layout, observations, deviations, significanceLevel, meanComparison, translator, settingsUsed or [],
     missingPlots, withMissingPlots, excludedValues,
   )
   return "\n".join(lines).rstrip() + "\n"
+
+
+def planMarkdown(package: TrialPackage, locale: str = sourceLocale) -> str:
+  """What a package plans, as the report words it: design, targets, treatments, applications, ratings and assessments."""
+  translator = translatorFor(locale)
+  sections = (_designSection, _targetsSection, _treatmentsSection, _applicationsSection, _ratingsSection, _assessmentsSection)
+  return "\n".join(line for section in sections for line in section(package, translator)).rstrip() + "\n"
+
+
+def _protocolSection(package: TrialPackage, differences: list[str] | None, translator: Translator) -> list[str]:
+  """Whether the trial still does what its protocol says."""
+  if package.trial.protocol is None or differences is None:
+    return []
+  if not differences:
+    return [translator.text("report.protocol.followed"), ""]
+  return [translator.text("report.protocol.differs"), "", *(f"- {_cell(difference)}" for difference in differences), ""]
+
+
+def _attachmentsSection(attachments: Sequence[Attachment], translator: Translator) -> list[str]:
+  if not attachments:
+    return []
+  header = [translator.text(f"report.attachments.column.{name}") for name in ("caption", "takenOn", "plot", "assessment", "file", "sha256")]
+  rows = [[one.caption or None, None if one.takenOn is None else translator.date(one.takenOn), None if one.plotNumber is None else str(one.plotNumber),
+           one.assessmentCode, one.fileName, one.sha256] for one in attachments]
+  return [f"## {translator.text('report.heading.attachments')}", "", *_filledTable(header, rows, translator), ""]
 
 
 def inputHash(

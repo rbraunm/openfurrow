@@ -20,6 +20,7 @@ from openfurrow.schema.observation import Observation
 from openfurrow.schema.valueRecord import Circumstance, HeldValue
 from openfurrow.identity.model import Actor, SignInMode
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
+from openfurrow.service.registryRoutes import registerRegistryRoutes
 from openfurrow.service.providerRoutes import installProvisioning
 from openfurrow.service.runner import ServiceError, serviceUrl
 from openfurrow.service.signIn import RequestWorkspace, installSignIn
@@ -361,6 +362,8 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   @application.get("/api/trials/<trialCode>/analysis-files")
   def analysisFiles(trialCode: str) -> Response:
     return Response(workspace.analysisFiles(trialCode), status=200, mimetype="application/zip")
+
+  registerRegistryRoutes(application, workspace, _json)
 
   @application.post("/api/bundles")
   def importBundle() -> Response:

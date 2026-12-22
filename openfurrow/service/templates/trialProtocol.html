@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('report.field.protocol') }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('report.field.protocol') }}</h1>
+  <p class="code trial-code">{{ trialCode }}</p>
+</div>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if package.trial.protocol %}
+<p>{{ t.text('report.field.protocol') }}: <a class="code" href="{{ url_for('web.protocol', protocolCode=package.trial.protocol.protocolCode, version=package.trial.protocol.version, locale=localeArgument) }}">{{ t.text('report.field.protocolVersion', code=package.trial.protocol.protocolCode, version=t.integer(package.trial.protocol.version)) }}</a></p>
+{% if differences is none %}<p class="notice">{{ t.text('web.protocols.notHere') }}</p>
+{% elif differences %}<p>{{ t.text('report.protocol.differs') }}</p><ul dir="ltr">{% for difference in differences %}<li>{{ difference }}</li>{% endfor %}</ul>
+{% else %}<p class="notice">{{ t.text('report.protocol.followed') }}</p>{% endif %}
+{% else %}
+<p class="notice">{{ t.text('web.protocols.noneNamed') }}</p>
+{% endif %}
+{% if mayManage %}
+<section aria-labelledby="keep">
+  <h2 id="keep">{{ t.text('web.protocols.keep') }}</h2>
+  <p class="intro">{{ t.text('web.protocols.keepIntro') }}</p>
+  <form class="import-form" method="post" action="{{ url_for('web.trialProtocol', trialCode=trialCode, locale=localeArgument) }}">
+    <div class="field-row"><label class="field-label" for="protocolCode">{{ t.text('web.protocols.code') }}</label><input type="text" id="protocolCode" name="protocolCode" dir="ltr" value="{{ typed.protocolCode }}" required></div>
+    <div class="field-row"><label class="field-label" for="note">{{ t.text('web.protocols.note') }}</label><input type="text" id="note" name="note" dir="auto" size="48" value="{{ typed.note }}"></div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.protocols.keep') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

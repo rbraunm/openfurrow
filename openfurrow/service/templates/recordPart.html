@@ -63,9 +63,18 @@
     {% endfor %}
   </div>
   {% endif %}
+  {% for shape, names in (suggestions or {}).items() %}
+  <datalist id="suggested-{{ shape | replace('.', '-') }}">{% for name in names %}<option value="{{ name }}"></option>{% endfor %}</datalist>
+  {% endfor %}
   {% block formFields %}{{ record.fields(items) }}{% endblock %}
   {% if not readOnly %}
   <div class="form-actions"><button class="button" type="submit" name="save" value="yes">{{ t.text('web.entry.save') }}</button></div>
   {% endif %}
 </form>
+{% if part.name == 'products' and suggestions['treatments.lines.product'] and not readOnly %}
+<form class="import-form" method="post" action="{{ url_for('web.fillFromCatalog', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+  <p class="help">{{ t.text('web.products.fillHelp') }} <a href="{{ url_for('web.products', locale=localeArgument) }}">{{ t.text('web.products.heading') }}</a></p>
+  <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.products.fill') }}</button></div>
+</form>
+{% endif %}
 {% endblock %}

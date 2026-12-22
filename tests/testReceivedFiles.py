@@ -351,7 +351,7 @@ def testATrialSurvivesExportThenImportWithItsFilesAndItsHash(bundled, location, 
   assert copy.bundleFor(trialCode) == bundle
   [added] = [event for event in copy.auditEvents() if event.action == "trial.add"]
   assert added.detail == {"place": standardPath, "values": 12, "deviations": 0, "receivedFiles": 3, "revisions": 12,
-                          "settings": {}, "holds": 0, "analysisRuns": 0, "closedOn": None}
+                          "settings": {}, "holds": 0, "analysisRuns": 0, "attachments": 0, "closedOn": None}
   assert main(["import-bundle", target, str(bundlePath), "--place", standardPath]) == 1
   assert f"trial '{trialCode}' already exists" in capsys.readouterr().err
 

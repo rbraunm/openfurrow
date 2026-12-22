@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.protocols.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="page-head">
+  <h1>{{ t.text('web.protocols.heading') }}</h1>
+</div>
+<p class="intro">{{ t.text('web.protocols.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if protocols %}
+<div class="table-scroll">
+  <table class="trials">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.text('report.field.protocol') }}</th>
+        <th scope="col">{{ t.text('web.trials.column.title') }}</th>
+        <th scope="col">{{ t.text('web.trials.column.crop') }}</th>
+        <th scope="col" class="num">{{ t.text('web.protocols.column.version') }}</th>
+        <th scope="col" class="num">{{ t.text('web.places.column.trials') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for one in protocols %}
+      <tr>
+        <th scope="row" class="code"><a href="{{ url_for('web.protocol', protocolCode=one.protocolCode, locale=localeArgument) }}">{{ one.protocolCode }}</a></th>
+        <td dir="auto">{{ one.title }}</td>
+        <td dir="auto">{{ one.crop }}</td>
+        <td class="num">{{ t.integer(one.latestVersion) }}</td>
+        <td class="num">{{ t.integer(one.trialCount) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="notice">{{ t.text('web.protocols.none') }}</p>
+{% endif %}
+<details>
+  <summary>{{ t.text('web.protocols.fromFile') }}</summary>
+  <form class="import-form" method="post" enctype="multipart/form-data" action="{{ url_for('web.addProtocol', locale=localeArgument) }}">
+    <div class="field-row"><label class="field-label" for="file">{{ t.text('web.protocols.file') }}</label><input type="file" id="file" name="file" accept=".json,application/json" required></div>
+    <div class="field-row"><label class="field-label" for="note">{{ t.text('web.protocols.note') }}</label><input type="text" id="note" name="note" dir="auto" size="48"></div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.protocols.fromFile') }}</button></div>
+  </form>
+</details>
+{% endblock %}

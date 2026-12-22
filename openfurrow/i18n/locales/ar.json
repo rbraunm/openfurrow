@@ -889,6 +889,10 @@
       "text": "الطقس",
       "status": "machineDraft"
     },
+    "report.heading.attachments": {
+      "text": "الصور والوثائق",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -1805,6 +1809,38 @@
       "text": "ملاحظات",
       "status": "machineDraft"
     },
+    "report.protocol.followed": {
+      "text": "تخطط التجربة لما يقوله بروتوكولها.",
+      "status": "machineDraft"
+    },
+    "report.protocol.differs": {
+      "text": "تختلف خطة التجربة عن بروتوكولها (البروتوكول -> التجربة):",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.caption": {
+      "text": "ما يُظهره",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.takenOn": {
+      "text": "التاريخ",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.assessment": {
+      "text": "التقييم",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.file": {
+      "text": "الملف",
+      "status": "machineDraft"
+    },
+    "report.attachments.column.sha256": {
+      "text": "SHA-256",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -2675,6 +2711,10 @@
     },
     "web.administration.permission.keepAnalyses": {
       "text": "حفظ التحليلات",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.manageRegistry": {
+      "text": "إدارة البروتوكولات والمنتجات",
       "status": "machineDraft"
     },
     "web.administration.provider.about.cas": {
@@ -5237,6 +5277,10 @@
       "text": "الصف",
       "status": "machineDraft"
     },
+    "web.trial.belongings": {
+      "text": "ما يخص التجربة",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "الرمز",
       "status": "machineDraft"
@@ -5271,6 +5315,22 @@
     },
     "web.trials.open": {
       "text": "فتح",
+      "status": "machineDraft"
+    },
+    "web.trials.find": {
+      "text": "ابحث عن",
+      "status": "machineDraft"
+    },
+    "web.trials.show": {
+      "text": "عرض",
+      "status": "machineDraft"
+    },
+    "web.trials.all": {
+      "text": "الكل",
+      "status": "machineDraft"
+    },
+    "web.trials.noneFound": {
+      "text": "لا توجد تجربة تطابق البحث.",
       "status": "machineDraft"
     },
     "web.verify.action": {
@@ -5597,6 +5657,10 @@
       "text": "الجرعة المطبقة {number}",
       "status": "machineDraft"
     },
+    "web.record.row.LabelRate": {
+      "text": "جرعة الملصق {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "بيانات التجربة",
       "status": "machineDraft"
@@ -5815,6 +5879,38 @@
     },
     "web.record.label.FieldMap.walking": {
       "text": "الترقيم",
+      "status": "machineDraft"
+    },
+    "web.record.label.Product.registrationNumber": {
+      "text": "رقم التسجيل",
+      "status": "machineDraft"
+    },
+    "web.record.label.Product.registrant": {
+      "text": "صاحب التسجيل",
+      "status": "machineDraft"
+    },
+    "web.record.label.Product.labelRates": {
+      "text": "الجرعات التي يسمح بها الملصق",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.lowest": {
+      "text": "أدنى جرعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.highest": {
+      "text": "أعلى جرعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.perSeason": {
+      "text": "الحد الأقصى في الموسم",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.preHarvestDays": {
+      "text": "الأيام قبل الحصاد",
+      "status": "machineDraft"
+    },
+    "web.record.label.LabelRate.reEntryHours": {
+      "text": "الساعات قبل إعادة الدخول",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -6219,6 +6315,162 @@
     },
     "web.exports.analysisFiles": {
       "text": "ملفات لبرامج R وSAS وExcel",
+      "status": "machineDraft"
+    },
+    "web.attachments.heading": {
+      "text": "الصور والوثائق",
+      "status": "machineDraft"
+    },
+    "web.attachments.intro": {
+      "text": "ملفات تخص التجربة محفوظة كما هي بجانب سجلها: صور وخرائط وملصقات وتقارير مختبر. ويسردها التقرير مع بصمة SHA-256.",
+      "status": "machineDraft"
+    },
+    "web.attachments.none": {
+      "text": "لا شيء محفوظ مع هذه التجربة بعد.",
+      "status": "machineDraft"
+    },
+    "web.attachments.add": {
+      "text": "إضافة ملفات",
+      "status": "machineDraft"
+    },
+    "web.attachments.files": {
+      "text": "الملفات",
+      "status": "machineDraft"
+    },
+    "web.attachments.chooseFile": {
+      "text": "اختر ملفًا أولاً.",
+      "status": "machineDraft"
+    },
+    "web.attachments.caption": {
+      "text": "ما تُظهره",
+      "status": "machineDraft"
+    },
+    "web.attachments.takenOn": {
+      "text": "التاريخ",
+      "status": "machineDraft"
+    },
+    "web.attachments.remove": {
+      "text": "إزالة",
+      "status": "machineDraft"
+    },
+    "web.attachments.reason": {
+      "text": "سبب الإزالة",
+      "status": "machineDraft"
+    },
+    "web.protocols.heading": {
+      "text": "البروتوكولات",
+      "status": "machineDraft"
+    },
+    "web.protocols.intro": {
+      "text": "يحوي البروتوكول ما تشترك فيه التجارب المراد مقارنتها: المعاملات والتصميم والتطبيقات والتقييمات. وتحتفظ التجربة المنشأة منه بإصداره وتبيّن مواضع اختلافها.",
+      "status": "machineDraft"
+    },
+    "web.protocols.none": {
+      "text": "لا يوجد بروتوكول بعد. احفظ واحدًا من صفحة تجربة أو أضفه من ملف.",
+      "status": "machineDraft"
+    },
+    "web.protocols.column.version": {
+      "text": "الإصدار",
+      "status": "machineDraft"
+    },
+    "web.protocols.fromFile": {
+      "text": "إضافة بروتوكول من ملف",
+      "status": "machineDraft"
+    },
+    "web.protocols.file": {
+      "text": "ملف البروتوكول (JSON)",
+      "status": "machineDraft"
+    },
+    "web.protocols.note": {
+      "text": "غرض هذا الإصدار",
+      "status": "machineDraft"
+    },
+    "web.protocols.save": {
+      "text": "حفظ كملف",
+      "status": "machineDraft"
+    },
+    "web.protocols.versions": {
+      "text": "الإصدارات",
+      "status": "machineDraft"
+    },
+    "web.protocols.versionsIntro": {
+      "text": "الإصدار لا يتغير أبدًا. والبروتوكول المعدّل هو الإصدار التالي.",
+      "status": "machineDraft"
+    },
+    "web.protocols.versionNumber": {
+      "text": "الإصدار {number}",
+      "status": "machineDraft"
+    },
+    "web.protocols.trials": {
+      "text": "التجارب المنشأة منه",
+      "status": "machineDraft"
+    },
+    "web.protocols.newTrial": {
+      "text": "تجربة جديدة من هذا الإصدار",
+      "status": "machineDraft"
+    },
+    "web.protocols.notHere": {
+      "text": "لا يحوي هذا المخزن ذلك البروتوكول، لذا لا تُقارن التجربة به.",
+      "status": "machineDraft"
+    },
+    "web.protocols.noneNamed": {
+      "text": "لم تُنشأ التجربة من بروتوكول.",
+      "status": "machineDraft"
+    },
+    "web.protocols.keep": {
+      "text": "احفظ خطة هذه التجربة كبروتوكول",
+      "status": "machineDraft"
+    },
+    "web.protocols.keepIntro": {
+      "text": "يأخذ المعاملات والعوامل والتصميم والتطبيقات والتقييمات دون الموقع والتواريخ والمخطط والقيم. وباستخدام رمز بروتوكول موجود يصبح إصداره التالي.",
+      "status": "machineDraft"
+    },
+    "web.protocols.code": {
+      "text": "رمز البروتوكول",
+      "status": "machineDraft"
+    },
+    "web.protocols.differenceCount": {
+      "text": "مواضع الاختلاف: {count}",
+      "status": "machineDraft"
+    },
+    "web.products.heading": {
+      "text": "المنتجات",
+      "status": "machineDraft"
+    },
+    "web.products.intro": {
+      "text": "مما تتكون المعاملات: التركيبة والمواد الفعالة والتسجيل والجرعات التي يسمح بها الملصق. وتحتفظ كل تجربة بنسختها، فلا يغيّر أي تعديل هنا تجربة مسجلة.",
+      "status": "machineDraft"
+    },
+    "web.products.save": {
+      "text": "حفظ الكتالوج كملف",
+      "status": "machineDraft"
+    },
+    "web.products.none": {
+      "text": "لم يُعثر على منتج.",
+      "status": "machineDraft"
+    },
+    "web.products.add": {
+      "text": "إضافة منتج",
+      "status": "machineDraft"
+    },
+    "web.products.delete": {
+      "text": "حذف من الكتالوج",
+      "status": "machineDraft"
+    },
+    "web.products.formIntro": {
+      "text": "اكتب اسم المنتج كما تكتبه المعاملات. وتُقارن جرعة الملصق بالجرعات التي تخطط لها التجارب.",
+      "status": "machineDraft"
+    },
+    "web.products.fill": {
+      "text": "املأ من الكتالوج",
+      "status": "machineDraft"
+    },
+    "web.products.fillHelp": {
+      "text": "يملأ النوع والتركيبة والمواد الفعالة في الأسطر المحفوظة حيث تكون فارغة ويعرف الكتالوج المنتج.",
+      "status": "machineDraft"
+    },
+    "web.products.findings": {
+      "text": "بالمقارنة مع الملصقات في الكتالوج:",
       "status": "machineDraft"
     },
     "health.store.ok": {

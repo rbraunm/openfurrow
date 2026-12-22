@@ -1881,6 +1881,22 @@
       "text": "Place",
       "status": "humanApproved"
     },
+    "web.trials.find": {
+      "text": "Look for",
+      "status": "humanApproved"
+    },
+    "web.trials.show": {
+      "text": "Show",
+      "status": "humanApproved"
+    },
+    "web.trials.all": {
+      "text": "All",
+      "status": "humanApproved"
+    },
+    "web.trials.noneFound": {
+      "text": "No trial fits what is looked for.",
+      "status": "humanApproved"
+    },
     "web.place.label": {
       "text": "{level} the trial belongs to",
       "status": "humanApproved"
@@ -3309,6 +3325,10 @@
       "text": "Keep analyses",
       "status": "humanApproved"
     },
+    "web.administration.permission.manageRegistry": {
+      "text": "Manage protocols and products",
+      "status": "humanApproved"
+    },
     "web.administration.role.viewer": {
       "text": "Viewer",
       "status": "humanApproved"
@@ -4441,6 +4461,10 @@
       "text": "Row",
       "status": "humanApproved"
     },
+    "web.trial.belongings": {
+      "text": "What belongs to the trial",
+      "status": "humanApproved"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "humanApproved"
@@ -5129,6 +5153,10 @@
       "text": "Rate applied {number}",
       "status": "humanApproved"
     },
+    "web.record.row.LabelRate": {
+      "text": "Label rate {number}",
+      "status": "humanApproved"
+    },
     "web.record.part.details.title": {
       "text": "Trial details",
       "status": "humanApproved"
@@ -5349,6 +5377,38 @@
       "text": "Numbering",
       "status": "humanApproved"
     },
+    "web.record.label.Product.registrationNumber": {
+      "text": "Registration number",
+      "status": "humanApproved"
+    },
+    "web.record.label.Product.registrant": {
+      "text": "Registrant",
+      "status": "humanApproved"
+    },
+    "web.record.label.Product.labelRates": {
+      "text": "Rates the label allows",
+      "status": "humanApproved"
+    },
+    "web.record.label.LabelRate.lowest": {
+      "text": "Lowest rate",
+      "status": "humanApproved"
+    },
+    "web.record.label.LabelRate.highest": {
+      "text": "Highest rate",
+      "status": "humanApproved"
+    },
+    "web.record.label.LabelRate.perSeason": {
+      "text": "Most in a season",
+      "status": "humanApproved"
+    },
+    "web.record.label.LabelRate.preHarvestDays": {
+      "text": "Days before harvest",
+      "status": "humanApproved"
+    },
+    "web.record.label.LabelRate.reEntryHours": {
+      "text": "Hours before re-entry",
+      "status": "humanApproved"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "humanApproved"
@@ -5491,6 +5551,10 @@
     },
     "report.heading.deviations": {
       "text": "Deviations",
+      "status": "humanApproved"
+    },
+    "report.heading.attachments": {
+      "text": "Photographs and documents",
       "status": "humanApproved"
     },
     "report.deviations.none": {
@@ -5707,6 +5771,38 @@
     },
     "report.actualDoses.column.notes": {
       "text": "Notes",
+      "status": "humanApproved"
+    },
+    "report.protocol.followed": {
+      "text": "The trial plans what its protocol says.",
+      "status": "humanApproved"
+    },
+    "report.protocol.differs": {
+      "text": "The trial's plan differs from its protocol (protocol -> trial):",
+      "status": "humanApproved"
+    },
+    "report.attachments.column.caption": {
+      "text": "What it shows",
+      "status": "humanApproved"
+    },
+    "report.attachments.column.takenOn": {
+      "text": "Taken on",
+      "status": "humanApproved"
+    },
+    "report.attachments.column.plot": {
+      "text": "Plot",
+      "status": "humanApproved"
+    },
+    "report.attachments.column.assessment": {
+      "text": "Assessment",
+      "status": "humanApproved"
+    },
+    "report.attachments.column.file": {
+      "text": "File",
+      "status": "humanApproved"
+    },
+    "report.attachments.column.sha256": {
+      "text": "SHA-256",
       "status": "humanApproved"
     },
     "web.deviations.heading": {
@@ -6219,6 +6315,162 @@
     },
     "web.exports.analysisFiles": {
       "text": "Files for R, SAS and Excel",
+      "status": "humanApproved"
+    },
+    "web.attachments.heading": {
+      "text": "Photographs and documents",
+      "status": "humanApproved"
+    },
+    "web.attachments.intro": {
+      "text": "Files that belong to the trial, kept byte for byte beside its record: photographs, maps, labels, laboratory reports. The report lists them with their SHA-256.",
+      "status": "humanApproved"
+    },
+    "web.attachments.none": {
+      "text": "Nothing is kept with this trial yet.",
+      "status": "humanApproved"
+    },
+    "web.attachments.add": {
+      "text": "Add files",
+      "status": "humanApproved"
+    },
+    "web.attachments.files": {
+      "text": "Files",
+      "status": "humanApproved"
+    },
+    "web.attachments.chooseFile": {
+      "text": "Choose a file first.",
+      "status": "humanApproved"
+    },
+    "web.attachments.caption": {
+      "text": "What they show",
+      "status": "humanApproved"
+    },
+    "web.attachments.takenOn": {
+      "text": "Taken on",
+      "status": "humanApproved"
+    },
+    "web.attachments.remove": {
+      "text": "Remove",
+      "status": "humanApproved"
+    },
+    "web.attachments.reason": {
+      "text": "Why it is removed",
+      "status": "humanApproved"
+    },
+    "web.protocols.heading": {
+      "text": "Protocols",
+      "status": "humanApproved"
+    },
+    "web.protocols.intro": {
+      "text": "A protocol holds what trials that are to be compared have in common: treatments, design, applications and assessments. A trial made from one keeps its version, and says where it differs.",
+      "status": "humanApproved"
+    },
+    "web.protocols.none": {
+      "text": "There is no protocol yet. Keep one from a trial's page, or add one from a file.",
+      "status": "humanApproved"
+    },
+    "web.protocols.column.version": {
+      "text": "Version",
+      "status": "humanApproved"
+    },
+    "web.protocols.fromFile": {
+      "text": "Add a protocol from a file",
+      "status": "humanApproved"
+    },
+    "web.protocols.file": {
+      "text": "Protocol file (JSON)",
+      "status": "humanApproved"
+    },
+    "web.protocols.note": {
+      "text": "What this version is for",
+      "status": "humanApproved"
+    },
+    "web.protocols.save": {
+      "text": "Save as a file",
+      "status": "humanApproved"
+    },
+    "web.protocols.versions": {
+      "text": "Versions",
+      "status": "humanApproved"
+    },
+    "web.protocols.versionsIntro": {
+      "text": "A version never changes. A changed protocol is the next version.",
+      "status": "humanApproved"
+    },
+    "web.protocols.versionNumber": {
+      "text": "version {number}",
+      "status": "humanApproved"
+    },
+    "web.protocols.trials": {
+      "text": "Trials made from it",
+      "status": "humanApproved"
+    },
+    "web.protocols.newTrial": {
+      "text": "A new trial from this version",
+      "status": "humanApproved"
+    },
+    "web.protocols.notHere": {
+      "text": "This store does not hold that protocol, so the trial is not compared with it.",
+      "status": "humanApproved"
+    },
+    "web.protocols.noneNamed": {
+      "text": "The trial was not made from a protocol.",
+      "status": "humanApproved"
+    },
+    "web.protocols.keep": {
+      "text": "Keep this trial's plan as a protocol",
+      "status": "humanApproved"
+    },
+    "web.protocols.keepIntro": {
+      "text": "It takes the treatments, factors, design, applications and assessments, not the site, the dates, the layout or the values. With the code of an existing protocol it becomes that protocol's next version.",
+      "status": "humanApproved"
+    },
+    "web.protocols.code": {
+      "text": "Protocol code",
+      "status": "humanApproved"
+    },
+    "web.protocols.differenceCount": {
+      "text": "differs in {count}",
+      "status": "humanApproved"
+    },
+    "web.products.heading": {
+      "text": "Products",
+      "status": "humanApproved"
+    },
+    "web.products.intro": {
+      "text": "What treatments are made of: formulation, active substances, registration and the rates the label allows. A trial keeps its own copy, so a change here changes no recorded trial.",
+      "status": "humanApproved"
+    },
+    "web.products.save": {
+      "text": "Save the catalog as a file",
+      "status": "humanApproved"
+    },
+    "web.products.none": {
+      "text": "No product is found.",
+      "status": "humanApproved"
+    },
+    "web.products.add": {
+      "text": "Add a product",
+      "status": "humanApproved"
+    },
+    "web.products.delete": {
+      "text": "Delete from the catalog",
+      "status": "humanApproved"
+    },
+    "web.products.formIntro": {
+      "text": "Write the product's name as treatments write it. A label rate is held against the rates trials plan.",
+      "status": "humanApproved"
+    },
+    "web.products.fill": {
+      "text": "Fill in from the catalog",
+      "status": "humanApproved"
+    },
+    "web.products.fillHelp": {
+      "text": "Fills in kind, formulation and active substances of saved lines wherever they are empty and the catalog knows the product.",
+      "status": "humanApproved"
+    },
+    "web.products.findings": {
+      "text": "Held against the labels in the catalog:",
       "status": "humanApproved"
     },
     "health.store.ok": {

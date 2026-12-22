@@ -418,6 +418,7 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
         if item.kind is FieldKind.choice else choice),
       "picks": lambda item: _picks(item, typed[item.name]),
       "helpOf": lambda item: translator.text(helpKey(item.model, item.setting)) if helpKey(item.model, item.setting) else None,
+      "suggestions": {"treatments.lines.product": [product.name for product in workspace.products()]} if part == "products" else {},
       "shapeOf": shapeOf, "isGroup": lambda item: isinstance(item, FieldGroup),
     } | form.context(items, typed, translator)
     return Response(render_template(form.template, **context, **contextOf(translator)), status=status)

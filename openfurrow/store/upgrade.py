@@ -98,7 +98,34 @@ def _addColumns(connection: Connection, table: str, columns: dict[str, type]) ->
     connection.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {kind().compile(dialect=connection.dialect)}'))
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26}
+def _to27(connection: Connection) -> None:
+  """Protocols and the product catalog."""
+  tables = MetaData()
+  Table(
+    "protocol", tables,
+    Column("protocolCode", String, primary_key=True),
+    Column("version", Integer, primary_key=True, autoincrement=False),
+    Column("title", String, nullable=False),
+    Column("crop", String, nullable=False),
+    Column("protocolJSON", Text, nullable=False),
+    Column("note", Text, nullable=False),
+    Column("addedByKind", String, nullable=False),
+    Column("addedByName", String),
+    Column("addedAt", DateTime, nullable=False),
+  )
+  Table(
+    "product", tables,
+    Column("nameKey", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("productJSON", Text, nullable=False),
+    Column("changedByKind", String, nullable=False),
+    Column("changedByName", String),
+    Column("changedAt", DateTime, nullable=False),
+  )
+  tables.create_all(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27}
 
 
 def versionOf(location: str) -> int:

@@ -30,7 +30,7 @@
 {%- elif kind in ('lines', 'longText') -%}
 <textarea id="{{ fieldID }}" name="{{ item.name }}" rows="4" dir="auto"{{ state }}>{{ typed[item.name] }}</textarea>
 {%- else -%}
-<input type="{{ kind if kind in ('date', 'time') else 'text' }}" id="{{ fieldID }}" name="{{ item.name }}" value="{{ typed[item.name] }}" dir="{{ 'auto' if kind == 'text' else 'ltr' }}"{% if kind == 'integer' %} inputmode="numeric"{% elif kind == 'number' %} inputmode="decimal"{% endif %}{{ state }}>
+<input type="{{ kind if kind in ('date', 'time') else 'text' }}" id="{{ fieldID }}" name="{{ item.name }}" value="{{ typed[item.name] }}" dir="{{ 'auto' if kind == 'text' else 'ltr' }}"{% if suggestions and suggestions.get(shapeOf(item.name)) %} list="suggested-{{ shapeOf(item.name) | replace('.', '-') }}"{% endif %}{% if kind == 'integer' %} inputmode="numeric"{% elif kind == 'number' %} inputmode="decimal"{% endif %}{{ state }}>
 {%- endif -%}
 {% endmacro %}
 

@@ -5,12 +5,25 @@
   {% if trials %}<p class="count">{{ t.text('web.trials.count', count=t.integer(trials | length)) }}</p>{% endif %}
 </div>
 
-{% if not trials %}
+{% if not total %}
 <div class="empty">
   <p>{{ t.text('web.trials.empty') }}</p>
   <a class="button" href="{{ url_for('web.trialForm', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.nav.addTrial') }}</a>
 </div>
 {% else %}
+<form class="trial-filter" method="get" action="{{ url_for('web.index') }}" role="search">
+  {% if locale != 'en-US' %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  <label><span class="field-label">{{ t.text('web.trials.find') }}</span><input type="search" name="find" dir="auto" value="{{ chosen.find }}"></label>
+  {% for name, label in (('year', 'report.field.year'), ('crop', 'report.field.crop'), ('protocol', 'report.field.protocol')) %}
+  {% if choices[name] %}
+  <label><span class="field-label">{{ t.text(label) }}</span>
+    <select name="{{ name }}"><option value="">{{ t.text('web.trials.all') }}</option>{% for choice in choices[name] %}<option{% if choice == chosen[name] %} selected{% endif %}>{{ choice }}</option>{% endfor %}</select></label>
+  {% endif %}
+  {% endfor %}
+  <button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button>
+</form>
+{% if not trials %}<p class="notice">{{ t.text('web.trials.noneFound') }}</p>{% else %}
+<div class="table-scroll">
 <table class="trials">
   <thead>
     <tr>
@@ -18,6 +31,8 @@
       <th scope="col">{{ t.text('web.trials.column.title') }}</th>
       <th scope="col">{{ t.text('web.trials.column.place') }}</th>
       <th scope="col">{{ t.text('web.trials.column.crop') }}</th>
+      <th scope="col">{{ t.text('report.field.season') }}</th>
+      <th scope="col">{{ t.text('report.field.site') }}</th>
       <th scope="col" class="num">{{ t.text('web.trials.column.plots') }}</th>
       <th scope="col"></th>
     </tr>
@@ -28,12 +43,16 @@
       <td class="code">{{ row.trialCode }}</td>
       <td>{{ row.title }}</td>
       <td class="code">{{ row.place or '' }}</td>
-      <td>{{ row.package.trial.crop }}</td>
-      <td class="num code">{{ t.integer(row.package.plotCount) }}</td>
+      <td>{{ row.crop }}</td>
+      <td>{{ row.season }}{% if row.year and (row.year | string) not in row.season %} ({{ row.year }}){% endif %}</td>
+      <td>{{ row.site }}</td>
+      <td class="num code">{{ t.integer(row.plotCount) }}</td>
       <td class="row-action"><a href="{{ url_for('web.trial', trialCode=row.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trials.open') }}</a></td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+</div>
+{% endif %}
 {% endif %}
 {% endblock %}

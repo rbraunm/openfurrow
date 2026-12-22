@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.products.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="page-head">
+  <h1>{{ t.text('web.products.heading') }}</h1>
+  <a class="download" href="{{ url_for('web.productsFile') }}">{{ t.text('web.products.save') }}</a>
+</div>
+<p class="intro">{{ t.text('web.products.intro') }}</p>
+<form class="import-form" method="get" action="{{ url_for('web.products') }}" role="search">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  <div class="field-row"><label class="field-label" for="find">{{ t.text('web.trials.find') }}</label><input type="search" id="find" name="find" dir="auto" value="{{ find }}"> <button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button></div>
+</form>
+{% if products %}
+<div class="table-scroll">
+  <table class="trials">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.text('report.treatments.column.product') }}</th>
+        <th scope="col">{{ t.text('report.treatments.column.kind') }}</th>
+        <th scope="col">{{ t.text('report.treatments.column.formulation') }}</th>
+        <th scope="col">{{ t.text('report.treatments.column.activeSubstances') }}</th>
+        <th scope="col">{{ t.text('web.record.label.Product.registrationNumber') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr>
+        <th scope="row" dir="auto"><a href="{{ url_for('web.productForm', name=product.name, locale=localeArgument) }}">{{ product.name }}</a></th>
+        <td>{% if product.kind %}{{ t.text('report.treatments.kind.' ~ product.kind.value) }}{% endif %}</td>
+        <td>{{ product.formulationType or '' }}</td>
+        <td dir="auto">{{ product.activeSubstances | map(attribute='name') | join(', ') }}</td>
+        <td class="code" dir="ltr">{{ product.registrationNumber or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="notice">{{ t.text('web.products.none') }}</p>
+{% endif %}
+{% if mayManage %}<p><a class="button" href="{{ url_for('web.productForm', locale=localeArgument) }}">{{ t.text('web.products.add') }}</a></p>{% endif %}
+{% endblock %}
