@@ -234,6 +234,7 @@ def testReportTabulatesWhatIsRecordedOfEachApplication():
     "| Method | Broadcast spray | - |\n"
     "| Placement | Foliar | - |\n"
     "| Equipment | Plot sprayer | - |\n"
+    "| Made with | SPRAYER-1 | - |\n"
     "| Nozzle | XR 11002 | - |\n"
     "| Pressure | 250 kPa | - |\n"
     "| Spray quality | medium | - |\n"
