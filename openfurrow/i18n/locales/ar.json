@@ -329,6 +329,10 @@
       "text": "سرعة الرياح",
       "status": "machineDraft"
     },
+    "report.applications.row.instrumentCode": {
+      "text": "نُفِّذ بـ",
+      "status": "machineDraft"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "جافة",
       "status": "machineDraft"
@@ -6901,6 +6905,10 @@
       "text": "عدد من أصل",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.instrumentCode": {
+      "text": "قيس بـ",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "التقييم قبل التطبيق (⁦Henderson-Tilton⁩)",
       "status": "machineDraft"
@@ -6989,6 +6997,86 @@
       "text": "أو ما يعدّه هذا التقييم",
       "status": "machineDraft"
     },
+    "web.record.label.Instrument.instrumentCode": {
+      "text": "الرمز",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.name": {
+      "text": "الاسم",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.kind": {
+      "text": "وظيفته",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.manufacturer": {
+      "text": "الصانع",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.model": {
+      "text": "الطراز",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.serialNumber": {
+      "text": "الرقم التسلسلي",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.place": {
+      "text": "المكان",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.responsible": {
+      "text": "المسؤول عنه",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.procedure": {
+      "text": "الإجراء المكتوب الذي يتبعه",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.notes": {
+      "text": "ملاحظات",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.retiredOn": {
+      "text": "تاريخ الإحالة",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.kind": {
+      "text": "ما جرى",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.servicedOn": {
+      "text": "اليوم",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.servicedBy": {
+      "text": "بواسطة",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.routine": {
+      "text": "اتبع الإجراء المكتوب",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.found": {
+      "text": "ما وُجد",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.done": {
+      "text": "ما فُعل بشأنه",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.dueAgainOn": {
+      "text": "الموعد التالي",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.recordID": {
+      "text": "الرقم",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.instrumentCode": {
+      "text": "الجهاز",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "المنتج المجهَّز",
       "status": "machineDraft"
@@ -7063,6 +7151,50 @@
     },
     "web.record.choice.Walking.straight": {
       "text": "كل الصفوف في الاتجاه نفسه",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.scale": {
+      "text": "يزن",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.moistureMeter": {
+      "text": "يقيس الرطوبة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.sprayer": {
+      "text": "يرش",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.seeder": {
+      "text": "يزرع",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.harvester": {
+      "text": "يحصد",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.sensor": {
+      "text": "يستشعر",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.other": {
+      "text": "شيء آخر",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.calibration": {
+      "text": "معايرة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.maintenance": {
+      "text": "صيانة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.inspection": {
+      "text": "فحص",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.repair": {
+      "text": "إصلاح",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -8767,6 +8899,66 @@
     },
     "web.tour.hidden": {
       "text": "غير معروض",
+      "status": "machineDraft"
+    },
+    "web.instruments.heading": {
+      "text": "الأجهزة",
+      "status": "machineDraft"
+    },
+    "web.instruments.intro": {
+      "text": "الموازين وأجهزة القياس والمرشات التي تُقاس بها التجربة، ومعايراتها وصيانتها وفحوصها وإصلاحاتها التي تبيّن أنها كانت صالحة للقياس. وتقييمات التجربة وتطبيقاتها تسمي الجهاز الذي استُعمل.",
+      "status": "machineDraft"
+    },
+    "web.instruments.none": {
+      "text": "لا جهاز مسجّل بعد.",
+      "status": "machineDraft"
+    },
+    "web.instruments.add": {
+      "text": "إضافة جهاز",
+      "status": "machineDraft"
+    },
+    "web.instruments.delete": {
+      "text": "حذف هذا الجهاز",
+      "status": "machineDraft"
+    },
+    "web.instruments.formIntro": {
+      "text": "ما هو ومن المسؤول عنه. والجهاز الذي له سجلات خدمة لا يُحذف أبدًا، بل يُحال إلى التقاعد.",
+      "status": "machineDraft"
+    },
+    "web.instruments.lastCalibrated": {
+      "text": "آخر معايرة",
+      "status": "machineDraft"
+    },
+    "web.instruments.dueAgain": {
+      "text": "الموعد التالي",
+      "status": "machineDraft"
+    },
+    "web.instruments.never": {
+      "text": "أبدًا",
+      "status": "machineDraft"
+    },
+    "web.instruments.records": {
+      "text": "سجلات الخدمة",
+      "status": "machineDraft"
+    },
+    "web.instruments.noRecords": {
+      "text": "لم يُسجَّل شيء لهذا الجهاز بعد.",
+      "status": "machineDraft"
+    },
+    "web.instruments.addRecord": {
+      "text": "تسجيل معايرة أو إصلاح",
+      "status": "machineDraft"
+    },
+    "web.instruments.addRecordIntro": {
+      "text": "لا يُغيّر السجل بعد كتابته، بل يُضاف سجل آخر.",
+      "status": "machineDraft"
+    },
+    "web.instruments.retired": {
+      "text": "أُحيل في {date}",
+      "status": "machineDraft"
+    },
+    "web.instruments.change": {
+      "text": "تعديل هذا الجهاز",
       "status": "machineDraft"
     },
     "health.store.ok": {

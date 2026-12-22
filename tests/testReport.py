@@ -156,7 +156,7 @@ def recordedPackage(change=None):
     ],
     "applications": [
       {"applicationCode": "A", "timing": "BBCH 31", "date": "2025-05-02", "time": "09:30",
-       "method": "Broadcast spray", "placement": "Foliar", "equipment": "Plot sprayer", "nozzle": "XR 11002",
+       "method": "Broadcast spray", "placement": "Foliar", "equipment": "Plot sprayer", "instrumentCode": "SPRAYER-1", "nozzle": "XR 11002",
        "pressure": {"value": 250, "unit": "kPa"}, "sprayQuality": "medium",
        "travelSpeed": {"value": 6, "unit": "km/h"}, "sprayVolume": {"value": 200, "unit": "L/ha"},
        "cropStage": "BBCH 30", "targetStage": "First pustules",

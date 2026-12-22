@@ -279,7 +279,37 @@ def _to41(connection: Connection) -> None:
   _addColumns(connection, "attachment", {"score": Integer})
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41}
+def _to42(connection: Connection) -> None:
+  """Instruments, the records that say they were fit to measure with, and what was measured with them."""
+  _addColumns(connection, "assessment", {"instrumentCode": String})
+  _addColumns(connection, "application", {"instrumentCode": String})
+  tables = MetaData()
+  Table(
+    "instrument", tables,
+    Column("instrumentCode", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("place", String),
+    Column("instrumentJSON", Text, nullable=False),
+    Column("changedByKind", String, nullable=False),
+    Column("changedByName", String),
+    Column("changedAt", DateTime, nullable=False),
+  )
+  Table(
+    "serviceRecord", tables,
+    Column("recordID", Integer, primary_key=True, autoincrement=True),
+    Column("instrumentCode", ForeignKey("instrument.instrumentCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("kind", String, nullable=False),
+    Column("servicedOn", Date, nullable=False),
+    Column("servicedBy", String, nullable=False),
+    Column("routine", Boolean, nullable=False),
+    Column("found", Text, nullable=False),
+    Column("done", Text, nullable=False),
+    Column("dueAgainOn", Date),
+  )
+  tables.create_all(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42}
 
 
 def versionOf(location: str) -> int:

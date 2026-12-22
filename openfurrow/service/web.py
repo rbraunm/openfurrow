@@ -47,6 +47,7 @@ from openfurrow.service.signPages import registerSignPages
 from openfurrow.service.phonePages import registerPhonePages
 from openfurrow.service.qualityPages import registerQualityPages
 from openfurrow.service.recordPages import registerRecordPages
+from openfurrow.service.instrumentPages import registerInstrumentPages
 from openfurrow.service.registryPages import registerRegistryPages
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.responsibilityPages import registerResponsibilityPages
@@ -525,6 +526,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerCalendarPages(blueprint, workspace, _translator, _localeContext, _serverZone)
   registerSignPages(blueprint, workspace, _translator, _localeContext)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
+  registerInstrumentPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerFieldBookPages(blueprint, workspace, _translator, _localeContext)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)

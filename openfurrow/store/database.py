@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 41
+storeVersion = 42
 
 
 class StoreError(RuntimeError):
@@ -710,6 +710,7 @@ class ApplicationRow(Base):
   cloudCover: Mapped[float | None]
   soilMoisture: Mapped[str | None]
   actualDoses: Mapped[str | None] = mapped_column(Text)
+  instrumentCode: Mapped[str | None]
   notes: Mapped[str | None]
 
   trial: Mapped[TrialRow] = relationship(back_populates="applications")
@@ -768,6 +769,7 @@ class AssessmentRow(Base):
   untreatedCheck: Mapped[str]
   subsampleCount: Mapped[int | None]
   subsampleRule: Mapped[str | None]
+  instrumentCode: Mapped[str | None]
   calculation: Mapped[str | None]
   outOfNumber: Mapped[int | None]
   outOfAssessmentCode: Mapped[str | None]
@@ -1026,6 +1028,36 @@ class ProductRow(Base):
   changedByKind: Mapped[str]
   changedByName: Mapped[str | None]
   changedAt: Mapped[datetime.datetime]
+
+
+class InstrumentRow(Base):
+  """An instrument that generates or measures what a trial records."""
+
+  __tablename__ = "instrument"
+
+  instrumentCode: Mapped[str] = mapped_column(primary_key=True)
+  name: Mapped[str]
+  place: Mapped[str | None]
+  instrumentJSON: Mapped[str] = mapped_column(Text)
+  changedByKind: Mapped[str]
+  changedByName: Mapped[str | None]
+  changedAt: Mapped[datetime.datetime]
+
+
+class ServiceRecordRow(Base):
+  """What was done to an instrument on a day: a calibration, maintenance, an inspection or a repair."""
+
+  __tablename__ = "serviceRecord"
+
+  recordID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  instrumentCode: Mapped[str] = mapped_column(ForeignKey("instrument.instrumentCode", ondelete="CASCADE"), index=True)
+  kind: Mapped[str]
+  servicedOn: Mapped[datetime.date]
+  servicedBy: Mapped[str]
+  routine: Mapped[bool]
+  found: Mapped[str] = mapped_column(Text)
+  done: Mapped[str] = mapped_column(Text)
+  dueAgainOn: Mapped[datetime.date | None]
 
 
 class InvitationRow(Base):

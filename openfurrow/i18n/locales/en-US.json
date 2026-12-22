@@ -565,6 +565,10 @@
       "text": "Notes",
       "status": "source"
     },
+    "report.applications.row.instrumentCode": {
+      "text": "Made with",
+      "status": "source"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "Dry",
       "status": "source"
@@ -5717,6 +5721,10 @@
       "text": "A count out of",
       "status": "source"
     },
+    "web.record.label.Assessment.instrumentCode": {
+      "text": "Measured with",
+      "status": "source"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Assessment before application (Henderson-Tilton)",
       "status": "source"
@@ -5805,6 +5813,86 @@
       "text": "or what this assessment counts",
       "status": "source"
     },
+    "web.record.label.Instrument.instrumentCode": {
+      "text": "Code",
+      "status": "source"
+    },
+    "web.record.label.Instrument.name": {
+      "text": "Name",
+      "status": "source"
+    },
+    "web.record.label.Instrument.kind": {
+      "text": "What it does",
+      "status": "source"
+    },
+    "web.record.label.Instrument.manufacturer": {
+      "text": "Manufacturer",
+      "status": "source"
+    },
+    "web.record.label.Instrument.model": {
+      "text": "Model",
+      "status": "source"
+    },
+    "web.record.label.Instrument.serialNumber": {
+      "text": "Serial number",
+      "status": "source"
+    },
+    "web.record.label.Instrument.place": {
+      "text": "Place",
+      "status": "source"
+    },
+    "web.record.label.Instrument.responsible": {
+      "text": "Who answers for it",
+      "status": "source"
+    },
+    "web.record.label.Instrument.procedure": {
+      "text": "The written procedure it follows",
+      "status": "source"
+    },
+    "web.record.label.Instrument.notes": {
+      "text": "Notes",
+      "status": "source"
+    },
+    "web.record.label.Instrument.retiredOn": {
+      "text": "Retired on",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.kind": {
+      "text": "What was done",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.servicedOn": {
+      "text": "Day",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.servicedBy": {
+      "text": "By whom",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.routine": {
+      "text": "It followed the written procedure",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.found": {
+      "text": "What was found",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.done": {
+      "text": "What was done about it",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.dueAgainOn": {
+      "text": "Due again on",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.recordID": {
+      "text": "Number",
+      "status": "source"
+    },
+    "web.record.label.ServiceRecord.instrumentCode": {
+      "text": "Instrument",
+      "status": "source"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "source"
@@ -5879,6 +5967,50 @@
     },
     "web.record.choice.Walking.straight": {
       "text": "every row the same way",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.scale": {
+      "text": "weighs",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.moistureMeter": {
+      "text": "measures moisture",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.sprayer": {
+      "text": "sprays",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.seeder": {
+      "text": "sows",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.harvester": {
+      "text": "harvests",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.sensor": {
+      "text": "senses",
+      "status": "source"
+    },
+    "web.record.choice.InstrumentKind.other": {
+      "text": "something else",
+      "status": "source"
+    },
+    "web.record.choice.ServiceKind.calibration": {
+      "text": "calibration",
+      "status": "source"
+    },
+    "web.record.choice.ServiceKind.maintenance": {
+      "text": "maintenance",
+      "status": "source"
+    },
+    "web.record.choice.ServiceKind.inspection": {
+      "text": "inspection",
+      "status": "source"
+    },
+    "web.record.choice.ServiceKind.repair": {
+      "text": "repair",
       "status": "source"
     },
     "web.record.help.Rating.allowedValues": {
@@ -8767,6 +8899,66 @@
     },
     "web.tour.hidden": {
       "text": "not shown",
+      "status": "source"
+    },
+    "web.instruments.heading": {
+      "text": "Instruments",
+      "status": "source"
+    },
+    "web.instruments.intro": {
+      "text": "The scales, meters and sprayers a trial is measured with, and the calibrations, maintenance, inspections and repairs that say they were fit to measure with. A trial's assessments and applications name the instrument they were done with.",
+      "status": "source"
+    },
+    "web.instruments.none": {
+      "text": "No instrument is recorded yet.",
+      "status": "source"
+    },
+    "web.instruments.add": {
+      "text": "Add an instrument",
+      "status": "source"
+    },
+    "web.instruments.delete": {
+      "text": "Delete this instrument",
+      "status": "source"
+    },
+    "web.instruments.formIntro": {
+      "text": "What it is and who answers for it. An instrument with service records is never deleted; retire it instead.",
+      "status": "source"
+    },
+    "web.instruments.lastCalibrated": {
+      "text": "Last calibrated",
+      "status": "source"
+    },
+    "web.instruments.dueAgain": {
+      "text": "Due again",
+      "status": "source"
+    },
+    "web.instruments.never": {
+      "text": "never",
+      "status": "source"
+    },
+    "web.instruments.records": {
+      "text": "Service records",
+      "status": "source"
+    },
+    "web.instruments.noRecords": {
+      "text": "Nothing is recorded for this instrument yet.",
+      "status": "source"
+    },
+    "web.instruments.addRecord": {
+      "text": "Record a calibration or a repair",
+      "status": "source"
+    },
+    "web.instruments.addRecordIntro": {
+      "text": "A record is never changed afterwards; another one is added instead.",
+      "status": "source"
+    },
+    "web.instruments.retired": {
+      "text": "retired {date}",
+      "status": "source"
+    },
+    "web.instruments.change": {
+      "text": "Change this instrument",
       "status": "source"
     },
     "health.store.ok": {

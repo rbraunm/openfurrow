@@ -63,6 +63,7 @@ class Application(BaseModel):
   cloudCover: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
   soilMoisture: SoilMoisture | None = None
   actualDoses: list[ActualDose] = Field(default_factory=list, description="The rates applied, where they were determined.")
+  instrumentCode: str | None = Field(default=None, min_length=1, description="The sprayer or seeder it was made with, by its code in the store.")
   notes: str | None = Field(default=None, min_length=1)
 
   @field_validator("pressure", "travelSpeed", "sprayVolume")

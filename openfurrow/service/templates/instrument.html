@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "recordFields.html" as record with context %}
+{% block title %}{{ instrument.instrumentCode }} - {{ t.text('web.instruments.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.instruments', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.instruments.heading') }}</a></p>
+<div class="page-head">
+  <h1 dir="auto">{{ instrument.name }}</h1>
+  <p class="code trial-code">{{ instrument.instrumentCode }}</p>
+  {% if not readOnly %}<a class="button button-quiet" href="{{ url_for('web.instrumentForm', instrument=instrument.instrumentCode, locale=localeArgument) }}">{{ t.text('web.instruments.change') }}</a>{% endif %}
+</div>
+<dl class="facts">
+  <div><dt>{{ t.text('web.record.label.Instrument.kind') }}</dt><dd>{{ t.text('web.record.choice.InstrumentKind.' ~ instrument.kind.value) }}</dd></div>
+  {% for label, value in (('web.record.label.Instrument.manufacturer', instrument.manufacturer), ('web.record.label.Instrument.model', instrument.model),
+                          ('web.record.label.Instrument.serialNumber', instrument.serialNumber), ('web.record.label.Instrument.place', instrument.place),
+                          ('web.record.label.Instrument.responsible', instrument.responsible), ('web.record.label.Instrument.procedure', instrument.procedure)) %}
+  {% if value %}<div><dt>{{ t.text(label) }}</dt><dd dir="auto">{{ value }}</dd></div>{% endif %}
+  {% endfor %}
+  {% if due %}<div><dt>{{ t.text('web.instruments.dueAgain') }}</dt><dd>{{ t.date(due) }}</dd></div>{% endif %}
+  {% if instrument.retiredOn %}<div><dt>{{ t.text('web.record.label.Instrument.retiredOn') }}</dt><dd>{{ t.date(instrument.retiredOn) }}</dd></div>{% endif %}
+</dl>
+{% if instrument.notes %}<p dir="auto">{{ instrument.notes }}</p>{% endif %}
+
+<h2>{{ t.text('web.instruments.records') }}</h2>
+{% if not records %}<p class="notice">{{ t.text('web.instruments.noRecords') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.record.label.ServiceRecord.servicedOn') }}</th><th scope="col">{{ t.text('web.record.label.ServiceRecord.kind') }}</th>
+    <th scope="col">{{ t.text('web.record.label.ServiceRecord.servicedBy') }}</th><th scope="col">{{ t.text('web.record.label.ServiceRecord.routine') }}</th>
+    <th scope="col">{{ t.text('web.record.label.ServiceRecord.found') }}</th><th scope="col">{{ t.text('web.record.label.ServiceRecord.done') }}</th>
+    <th scope="col">{{ t.text('web.record.label.ServiceRecord.dueAgainOn') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in records %}
+    <tr>
+      <th scope="row">{{ t.date(one.servicedOn) }}</th>
+      <td>{{ t.text('web.record.choice.ServiceKind.' ~ one.kind.value) }}</td>
+      <td dir="auto">{{ one.servicedBy }}</td>
+      <td>{{ t.text('report.value.yes' if one.routine else 'report.value.no') }}</td>
+      <td dir="auto">{{ one.found or "" }}</td><td dir="auto">{{ one.done or "" }}</td>
+      <td>{% if one.dueAgainOn %}{{ t.date(one.dueAgainOn) }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% if not readOnly %}
+<section aria-labelledby="add-record">
+  <h2 id="add-record">{{ t.text('web.instruments.addRecord') }}</h2>
+  <p class="intro">{{ t.text('web.instruments.addRecordIntro') }}</p>
+  {% if problemsOf %}<div class="error" role="alert"><p>{{ t.text('web.record.notSaved') }}</p>{% for problem in problemsOf.get('', []) %}<p>{{ problem }}</p>{% endfor %}</div>{% endif %}
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.instrument', instrumentCode=instrument.instrumentCode, locale=localeArgument) }}">
+    {{ record.fields(items) }}
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.entry.save') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

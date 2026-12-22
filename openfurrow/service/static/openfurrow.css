@@ -625,3 +625,4 @@ details.record-group > summary { cursor: pointer; font-weight: 600; padding-bloc
 .collect-scores button:has(.score-picture) { grid-template-columns: 3.4rem 2.2rem 1fr; column-gap: 0.6rem; }
 .collect-scores .score-picture { width: 3.4rem; height: 3.4rem; object-fit: cover; border-radius: var(--radius); align-self: center; }
 @media (min-width: 30rem) { .collect-scores button:has(.score-picture) { grid-template-columns: 4.6rem 2.6rem 1fr; } .collect-scores .score-picture { width: 4.6rem; height: 4.6rem; } }
+.level { white-space: nowrap; }

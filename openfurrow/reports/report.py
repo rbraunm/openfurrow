@@ -828,7 +828,7 @@ def _assessmentsSection(package: TrialPackage, translator: Translator) -> list[s
       "code", "rating", "timing", "date", "cropStage", "targetStage", "daysAfterApplication",
       "assessedBy", "sampleSize", "notes",
     )
-  ]
+  ] + [translator.text("web.record.label.Assessment.instrumentCode")]
   rows = []
   for assessment in package.assessments:
     days = package.daysAfterApplication(assessment.assessmentCode)
@@ -847,6 +847,7 @@ def _assessmentsSection(package: TrialPackage, translator: Translator) -> list[s
       assessment.assessedBy,
       None if assessment.sampleSize is None else _quantityText(assessment.sampleSize, translator),
       assessment.notes,
+      assessment.instrumentCode,
     ])
   return [
     f"## {translator.text('report.heading.assessments')}",
@@ -912,6 +913,7 @@ def _applicationFacts(application: Application, translator: Translator) -> dict[
     "method": application.method,
     "placement": application.placement,
     "equipment": application.equipment,
+    "instrumentCode": application.instrumentCode,
     "nozzle": application.nozzle,
     "pressure": amount(application.pressure),
     "sprayQuality": application.sprayQuality,

@@ -30,6 +30,7 @@
         <a href="{{ url_for('web.places', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.nav.places') }}</a>
         <a href="{{ url_for('web.protocols', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.protocols.heading') }}</a>
         <a href="{{ url_for('web.products', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.products.heading') }}</a>
+        <a href="{{ url_for('web.instruments', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.instruments.heading') }}</a>
         {% if mayManageTasks %}
         <a href="{{ url_for('web.tasks', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.nav.tasks') }}</a>
         {% endif %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "recordFields.html" as record with context %}
+{% block title %}{{ was or t.text('web.instruments.add') }} - {{ t.text('web.instruments.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.instruments', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.instruments.heading') }}</a></p>
+<div class="page-head"><h1 dir="auto">{{ was or t.text('web.instruments.add') }}</h1></div>
+<p class="intro">{{ t.text('web.instruments.formIntro') }}</p>
+{% if problemsOf %}
+<div class="error" role="alert"><p>{{ t.text('web.record.notSaved') }}</p>{% for problem in problemsOf.get('', []) %}<p>{{ problem }}</p>{% endfor %}</div>
+{% endif %}
+<form class="trial-form record-form" method="post" action="{{ url_for('web.instrumentForm', instrument=was, locale=localeArgument) }}">
+  {% if not readOnly %}<button class="visually-hidden" type="submit" name="save" value="yes" tabindex="-1" aria-hidden="true"></button>{% endif %}
+  {{ record.fields(items) }}
+  {% if not readOnly %}
+  <div class="form-actions">
+    <button class="button" type="submit" name="save" value="yes">{{ t.text('web.entry.save') }}</button>
+    {% if was %}<button class="button button-danger" type="submit" name="delete" value="yes">{{ t.text('web.instruments.delete') }}</button>{% endif %}
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

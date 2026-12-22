@@ -77,7 +77,7 @@ _maximalPackage = {
      "cropStage": "BBCH 37", "targetStage": "First pustules",
      "airTemperature": {"value": 14.5, "unit": "C"}, "relativeHumidity": 64.5,
      "windSpeed": {"value": 2.1, "unit": "m/s"}, "cloudCover": 30, "soilMoisture": "moist",
-     "notes": "Dew on the crop", "actualDoses": [
+     "instrumentCode": "SPRAYER-1", "notes": "Dew on the crop", "actualDoses": [
        {"treatmentCode": "T2", "product": "Adjuvant A", "rate": {"value": 0.46, "unit": "L/ha"}, "notes": "1.6 L of 20 L left over"}]},
     {"applicationCode": "A", "timing": "BBCH 31"},
   ],
@@ -105,7 +105,7 @@ _maximalPackage = {
     {"assessmentCode": "CT0", "ratingCode": "CT", "timing": "Before B", "untreatedCheck": "excluded",
      "subsamples": {"count": 4, "rule": "sum"}},
     {"assessmentCode": "HALF", "ratingCode": "CT", "calculation": {"formula": "[CT14] / 2"}},
-    {"assessmentCode": "SICK", "ratingCode": "CT", "outOf": {"number": 20}}, {"assessmentCode": "DEAD", "ratingCode": "CT", "outOf": {"assessmentCode": "CT0"}},
+    {"assessmentCode": "SICK", "ratingCode": "CT", "outOf": {"number": 20}, "instrumentCode": "SCALE-1"}, {"assessmentCode": "DEAD", "ratingCode": "CT", "outOf": {"assessmentCode": "CT0"}},
     {"assessmentCode": "WEIGHT", "ratingCode": "WEIGHT"}, {"assessmentCode": "WET", "ratingCode": "WET"},
     {"assessmentCode": "GRAIN", "ratingCode": "GRAIN", "calculation": {"yieldFromPlot": {
       "weightAssessmentCode": "WEIGHT", "harvestedArea": {"value": 12, "unit": "m2"}, "moistureAssessmentCode": "WET", "standardMoisture": 13.5,

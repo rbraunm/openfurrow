@@ -107,6 +107,7 @@ _reportNames = {
   ("Assessment", "assessedBy"): "report.assessments.column.assessedBy",
   ("Assessment", "sampleSize"): "report.assessments.column.sampleSize",
   ("Assessment", "notes"): "report.assessments.column.notes",
+  ("Assessment", "instrumentCode"): "web.record.label.Assessment.instrumentCode",
   ("Assessment", "efficacy"): "report.checks.column.efficacy",
   ("Contrast", "contrastCode"): _code,
   ("Contrast", "name"): "report.contrasts.column.question",

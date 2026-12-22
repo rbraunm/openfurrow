@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.instruments.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t.text('web.instruments.heading') }}</h1>
+  {% if mayManage %}<a class="button button-quiet" href="{{ url_for('web.instrumentForm', locale=localeArgument) }}">{{ t.text('web.instruments.add') }}</a>{% endif %}
+</div>
+<p class="intro">{{ t.text('web.instruments.intro') }}</p>
+{% if not shown %}<p class="notice">{{ t.text('web.instruments.none') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.record.label.Instrument.instrumentCode') }}</th><th scope="col">{{ t.text('report.ratings.column.name') }}</th>
+    <th scope="col">{{ t.text('web.record.label.Instrument.kind') }}</th><th scope="col">{{ t.text('web.instruments.lastCalibrated') }}</th>
+    <th scope="col">{{ t.text('web.instruments.dueAgain') }}</th><th scope="col" class="num">{{ t.text('web.instruments.records') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in shown %}
+    <tr>
+      <th scope="row"><a class="code" href="{{ url_for('web.instrument', instrumentCode=one.instrument.instrumentCode, locale=localeArgument) }}">{{ one.instrument.instrumentCode }}</a></th>
+      <td dir="auto">{{ one.instrument.name }}{% if one.instrument.retiredOn %} <span class="level">{{ t.text('web.instruments.retired', date=t.date(one.instrument.retiredOn)) }}</span>{% endif %}</td>
+      <td>{{ t.text('web.record.choice.InstrumentKind.' ~ one.instrument.kind.value) }}</td>
+      <td>{% if one.calibrated %}{{ t.date(one.calibrated.servicedOn) }}{% else %}<strong>{{ t.text('web.instruments.never') }}</strong>{% endif %}</td>
+      <td>{% if one.due %}{{ t.date(one.due) }}{% if one.overdue %} <strong class="level level-failed">{{ t.text('web.calendar.when.overdue') }}</strong>{% endif %}{% else %}{{ t.text('report.value.absent') }}{% endif %}</td>
+      <td class="num">{{ t.integer(one.records) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

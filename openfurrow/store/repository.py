@@ -235,6 +235,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       cloudCover=application.cloudCover,
       soilMoisture=application.soilMoisture.value if application.soilMoisture is not None else None,
       actualDoses=_listText(application.actualDoses),
+      instrumentCode=application.instrumentCode,
       notes=application.notes,
     ))
   if package.siteDetails is not None:
@@ -372,6 +373,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       untreatedCheck=assessment.untreatedCheck.value,
       subsampleCount=None if assessment.subsamples is None else assessment.subsamples.count,
       subsampleRule=None if assessment.subsamples is None else assessment.subsamples.rule.value,
+      instrumentCode=assessment.instrumentCode,
       calculation=None if assessment.calculation is None else assessment.calculation.model_dump_json(exclude_none=True),
       outOfNumber=None if assessment.outOf is None else assessment.outOf.number,
       outOfAssessmentCode=None if assessment.outOf is None else assessment.outOf.assessmentCode,
@@ -503,6 +505,7 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
       ),
       calculation=None if row.calculation is None else Calculation.model_validate_json(row.calculation),
       outOf=None if row.outOfNumber is None and row.outOfAssessmentCode is None else Whole(number=row.outOfNumber, assessmentCode=row.outOfAssessmentCode),
+      instrumentCode=row.instrumentCode,
     )
     for row in sorted(trial.assessments, key=lambda row: row.ordinal)
   ]
@@ -930,6 +933,7 @@ def _applicationFrom(row: ApplicationRow) -> Application:
     cloudCover=row.cloudCover,
     soilMoisture=SoilMoisture(row.soilMoisture) if row.soilMoisture is not None else None,
     actualDoses=json.loads(row.actualDoses) if row.actualDoses is not None else [],
+    instrumentCode=row.instrumentCode,
     notes=row.notes,
   )
 

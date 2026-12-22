@@ -565,6 +565,10 @@
       "text": "Notes",
       "status": "humanApproved"
     },
+    "report.applications.row.instrumentCode": {
+      "text": "Made with",
+      "status": "humanApproved"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "Dry",
       "status": "humanApproved"
@@ -5717,6 +5721,10 @@
       "text": "A count out of",
       "status": "humanApproved"
     },
+    "web.record.label.Assessment.instrumentCode": {
+      "text": "Measured with",
+      "status": "humanApproved"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Assessment before application (Henderson-Tilton)",
       "status": "humanApproved"
@@ -5805,6 +5813,86 @@
       "text": "or what this assessment counts",
       "status": "humanApproved"
     },
+    "web.record.label.Instrument.instrumentCode": {
+      "text": "Code",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.name": {
+      "text": "Name",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.kind": {
+      "text": "What it does",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.manufacturer": {
+      "text": "Manufacturer",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.model": {
+      "text": "Model",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.serialNumber": {
+      "text": "Serial number",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.place": {
+      "text": "Place",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.responsible": {
+      "text": "Who answers for it",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.procedure": {
+      "text": "The written procedure it follows",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.notes": {
+      "text": "Notes",
+      "status": "humanApproved"
+    },
+    "web.record.label.Instrument.retiredOn": {
+      "text": "Retired on",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.kind": {
+      "text": "What was done",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.servicedOn": {
+      "text": "Day",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.servicedBy": {
+      "text": "By whom",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.routine": {
+      "text": "It followed the written procedure",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.found": {
+      "text": "What was found",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.done": {
+      "text": "What was done about it",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.dueAgainOn": {
+      "text": "Due again on",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.recordID": {
+      "text": "Number",
+      "status": "humanApproved"
+    },
+    "web.record.label.ServiceRecord.instrumentCode": {
+      "text": "Instrument",
+      "status": "humanApproved"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "humanApproved"
@@ -5879,6 +5967,50 @@
     },
     "web.record.choice.Walking.straight": {
       "text": "every row the same way",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.scale": {
+      "text": "weighs",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.moistureMeter": {
+      "text": "measures moisture",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.sprayer": {
+      "text": "sprays",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.seeder": {
+      "text": "sows",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.harvester": {
+      "text": "harvests",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.sensor": {
+      "text": "senses",
+      "status": "humanApproved"
+    },
+    "web.record.choice.InstrumentKind.other": {
+      "text": "something else",
+      "status": "humanApproved"
+    },
+    "web.record.choice.ServiceKind.calibration": {
+      "text": "calibration",
+      "status": "humanApproved"
+    },
+    "web.record.choice.ServiceKind.maintenance": {
+      "text": "maintenance",
+      "status": "humanApproved"
+    },
+    "web.record.choice.ServiceKind.inspection": {
+      "text": "inspection",
+      "status": "humanApproved"
+    },
+    "web.record.choice.ServiceKind.repair": {
+      "text": "repair",
       "status": "humanApproved"
     },
     "web.record.help.Rating.allowedValues": {
@@ -8767,6 +8899,66 @@
     },
     "web.tour.hidden": {
       "text": "not shown",
+      "status": "humanApproved"
+    },
+    "web.instruments.heading": {
+      "text": "Instruments",
+      "status": "humanApproved"
+    },
+    "web.instruments.intro": {
+      "text": "The scales, meters and sprayers a trial is measured with, and the calibrations, maintenance, inspections and repairs that say they were fit to measure with. A trial's assessments and applications name the instrument they were done with.",
+      "status": "humanApproved"
+    },
+    "web.instruments.none": {
+      "text": "No instrument is recorded yet.",
+      "status": "humanApproved"
+    },
+    "web.instruments.add": {
+      "text": "Add an instrument",
+      "status": "humanApproved"
+    },
+    "web.instruments.delete": {
+      "text": "Delete this instrument",
+      "status": "humanApproved"
+    },
+    "web.instruments.formIntro": {
+      "text": "What it is and who answers for it. An instrument with service records is never deleted; retire it instead.",
+      "status": "humanApproved"
+    },
+    "web.instruments.lastCalibrated": {
+      "text": "Last calibrated",
+      "status": "humanApproved"
+    },
+    "web.instruments.dueAgain": {
+      "text": "Due again",
+      "status": "humanApproved"
+    },
+    "web.instruments.never": {
+      "text": "never",
+      "status": "humanApproved"
+    },
+    "web.instruments.records": {
+      "text": "Service records",
+      "status": "humanApproved"
+    },
+    "web.instruments.noRecords": {
+      "text": "Nothing is recorded for this instrument yet.",
+      "status": "humanApproved"
+    },
+    "web.instruments.addRecord": {
+      "text": "Record a calibration or a repair",
+      "status": "humanApproved"
+    },
+    "web.instruments.addRecordIntro": {
+      "text": "A record is never changed afterwards; another one is added instead.",
+      "status": "humanApproved"
+    },
+    "web.instruments.retired": {
+      "text": "retired {date}",
+      "status": "humanApproved"
+    },
+    "web.instruments.change": {
+      "text": "Change this instrument",
       "status": "humanApproved"
     },
     "health.store.ok": {

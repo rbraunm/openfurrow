@@ -329,6 +329,10 @@
       "text": "Velocidad del viento",
       "status": "machineDraft"
     },
+    "report.applications.row.instrumentCode": {
+      "text": "Hecha con",
+      "status": "machineDraft"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "Seco",
       "status": "machineDraft"
@@ -6901,6 +6905,10 @@
       "text": "Un conteo sobre",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.instrumentCode": {
+      "text": "Medida con",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Evaluación antes de la aplicación (Henderson-Tilton)",
       "status": "machineDraft"
@@ -6989,6 +6997,86 @@
       "text": "o lo que cuenta esta evaluación",
       "status": "machineDraft"
     },
+    "web.record.label.Instrument.instrumentCode": {
+      "text": "Código",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.name": {
+      "text": "Nombre",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.kind": {
+      "text": "Qué hace",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.manufacturer": {
+      "text": "Fabricante",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.model": {
+      "text": "Modelo",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.serialNumber": {
+      "text": "Número de serie",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.place": {
+      "text": "Lugar",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.responsible": {
+      "text": "Quién responde por él",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.procedure": {
+      "text": "El procedimiento escrito que sigue",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.notes": {
+      "text": "Notas",
+      "status": "machineDraft"
+    },
+    "web.record.label.Instrument.retiredOn": {
+      "text": "Retirado el",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.kind": {
+      "text": "Qué se hizo",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.servicedOn": {
+      "text": "Fecha",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.servicedBy": {
+      "text": "Por quién",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.routine": {
+      "text": "Siguió el procedimiento escrito",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.found": {
+      "text": "Qué se encontró",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.done": {
+      "text": "Qué se hizo al respecto",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.dueAgainOn": {
+      "text": "Próxima vez el",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.recordID": {
+      "text": "Número",
+      "status": "machineDraft"
+    },
+    "web.record.label.ServiceRecord.instrumentCode": {
+      "text": "Instrumento",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "el producto formulado",
       "status": "machineDraft"
@@ -7063,6 +7151,50 @@
     },
     "web.record.choice.Walking.straight": {
       "text": "todas las filas en el mismo sentido",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.scale": {
+      "text": "pesa",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.moistureMeter": {
+      "text": "mide la humedad",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.sprayer": {
+      "text": "pulveriza",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.seeder": {
+      "text": "siembra",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.harvester": {
+      "text": "cosecha",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.sensor": {
+      "text": "mide",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InstrumentKind.other": {
+      "text": "otra cosa",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.calibration": {
+      "text": "calibración",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.maintenance": {
+      "text": "mantenimiento",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.inspection": {
+      "text": "inspección",
+      "status": "machineDraft"
+    },
+    "web.record.choice.ServiceKind.repair": {
+      "text": "reparación",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -8767,6 +8899,66 @@
     },
     "web.tour.hidden": {
       "text": "no se muestra",
+      "status": "machineDraft"
+    },
+    "web.instruments.heading": {
+      "text": "Instrumentos",
+      "status": "machineDraft"
+    },
+    "web.instruments.intro": {
+      "text": "Las balanzas, los medidores y los pulverizadores con que se mide un ensayo, y las calibraciones, el mantenimiento, las inspecciones y las reparaciones que dicen que servían para medir. Las evaluaciones y aplicaciones de un ensayo nombran el instrumento con que se hicieron.",
+      "status": "machineDraft"
+    },
+    "web.instruments.none": {
+      "text": "Aún no hay ningún instrumento registrado.",
+      "status": "machineDraft"
+    },
+    "web.instruments.add": {
+      "text": "Añadir un instrumento",
+      "status": "machineDraft"
+    },
+    "web.instruments.delete": {
+      "text": "Eliminar este instrumento",
+      "status": "machineDraft"
+    },
+    "web.instruments.formIntro": {
+      "text": "Qué es y quién responde por él. Un instrumento con registros de servicio no se elimina nunca; retírelo en su lugar.",
+      "status": "machineDraft"
+    },
+    "web.instruments.lastCalibrated": {
+      "text": "Última calibración",
+      "status": "machineDraft"
+    },
+    "web.instruments.dueAgain": {
+      "text": "Próxima fecha",
+      "status": "machineDraft"
+    },
+    "web.instruments.never": {
+      "text": "nunca",
+      "status": "machineDraft"
+    },
+    "web.instruments.records": {
+      "text": "Registros de servicio",
+      "status": "machineDraft"
+    },
+    "web.instruments.noRecords": {
+      "text": "Aún no hay nada registrado para este instrumento.",
+      "status": "machineDraft"
+    },
+    "web.instruments.addRecord": {
+      "text": "Registrar una calibración o una reparación",
+      "status": "machineDraft"
+    },
+    "web.instruments.addRecordIntro": {
+      "text": "Un registro no se cambia después; en su lugar se añade otro.",
+      "status": "machineDraft"
+    },
+    "web.instruments.retired": {
+      "text": "retirado el {date}",
+      "status": "machineDraft"
+    },
+    "web.instruments.change": {
+      "text": "Cambiar este instrumento",
       "status": "machineDraft"
     },
     "health.store.ok": {

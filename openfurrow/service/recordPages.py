@@ -99,7 +99,7 @@ def problemText(found: dict, translator) -> str:
   return translator.text("web.record.problem.rule", reason=str(context["error"]) if "error" in context else found["msg"])
 
 
-def references(package: TrialPackage) -> dict[str, tuple[str, ...]]:
+def references(package: TrialPackage, instruments: tuple[str, ...] = ()) -> dict[str, tuple[str, ...]]:
   """The codes a field that names another part may take, by the field's path."""
   applications = tuple(application.applicationCode for application in package.applications)
   factors = tuple(factor.factorCode for factor in package.factors)
@@ -110,6 +110,7 @@ def references(package: TrialPackage) -> dict[str, tuple[str, ...]]:
     **{f"assessments.{path}": tuple(assessment.assessmentCode for assessment in package.assessments) for path in (
       "efficacy.baselineAssessmentCode", "calculation.yieldFromPlot.weightAssessmentCode", "calculation.yieldFromPlot.moistureAssessmentCode",
       "outOf.assessmentCode")},
+    **{f"{part}.instrumentCode": instruments for part in ("assessments", "applications")},
     "treatments.lines.applicationCodes": applications,
     "applications.actualDoses.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments if treatment.lines),
     "applications.actualDoses.product": tuple(dict.fromkeys(line.product for treatment in package.treatments for line in treatment.lines)),
@@ -133,13 +134,13 @@ class PartForm:
 
   template = "recordPart.html"
 
-  def __init__(self, part: RecordPart, package: TrialPackage, translator) -> None:
+  def __init__(self, part: RecordPart, package: TrialPackage, translator, instruments: tuple[str, ...] = ()) -> None:
     self.part = part
     self.package = package
     self.data = package.model_dump(mode="json")
     self.separator = translator.decimalSeparator
     self.chosen = under(*part.paths, without=part.without)
-    self.choices = references(package)
+    self.choices = references(package, instruments)
 
   def _choicesOf(self, shape: str) -> tuple[str, ...]:
     return self.choices.get(shape, ())
@@ -362,7 +363,8 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
     package = workspace.loadPackage(trialCode)
     if part not in parts:
       raise NotFoundError(translator.text("web.record.noSuchPart", part=part))
-    form = _formOf.get(part, PartForm)(parts[part], package, translator)
+    instruments = tuple(one.instrumentCode for one in workspace.instruments())
+    form = _formOf.get(part, PartForm)(parts[part], package, translator, instruments)
     problemsOf: dict[str, list[str]] = {}
     general: list[tuple[str, str]] = []
     consequences: list[tuple[str, str]] = []
@@ -400,7 +402,7 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
         status = 400
       if outcome is not None:
         package = workspace.loadPackage(trialCode)
-        form = type(form)(parts[part], package, translator)
+        form = type(form)(parts[part], package, translator, instruments)
         items, typed = form.stored({})
 
     editing = workspace.editing(trialCode)
