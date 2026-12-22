@@ -23,6 +23,7 @@ from openfurrow.service.entryPages import limitsText
 from openfurrow.workspace import NotFoundError, ObservationImportError, ReasonNeeded, StoreError, ValueConflict, Workspace
 
 mostAtOnce = 200
+mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
           "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo")
@@ -196,10 +197,14 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     site = current_app.extensions["openfurrowSite"]
     names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
     plots = walkingOrder(workspace.layoutFor(trialCode))
+    blocks = sorted({plot["block"] for plot in plots})
+    shownBlock = request.args.get("block", blocks[0] if len(plots) > mostLabelsAtOnce and "block" not in request.args else None, type=int)
+    if shownBlock is not None:
+      plots = [plot for plot in plots if plot["block"] == shownBlock]
     for plot in plots:
       address = site.origin(request) + url_for("web.collect", trialCode=trialCode, plot=plot["plot"])
       plot["code"] = qrSVG(address, translator.text("web.labels.opens", plot=str(plot["plot"])))
       plot["treatmentName"] = names.get(plot["treatment"], "")
-    return Response(render_template("labels.html", package=package, plots=plots, shown=request.args.get("treatments") == "shown",
+    return Response(render_template("labels.html", package=package, plots=plots, blocks=blocks, shownBlock=shownBlock, shown=request.args.get("treatments") == "shown",
                                     reachable=site.reachable, **contextOf(translator)))
 

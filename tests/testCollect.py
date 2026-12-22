@@ -171,3 +171,6 @@ def testEachLabelLeadsToItsPlot(client):
   assert qrSVG("http://localhost/trials/KIT-1/collect?plot=101", "Opens plot 101") in page and page.count('class="qr-code"') == 8
   assert "a phone cannot open these codes" in page and "Treatment UTC" not in page
   assert "Treatment UTC" in client.get("/trials/KIT-1/labels?treatments=shown").get_data(as_text=True)
+  second = client.get("/trials/KIT-1/labels?block=2").get_data(as_text=True)
+  assert re.findall(r'label-plot code">(\d+)<', second) == ["201", "202", "203", "204"] and "<strong>Block 2</strong>" in second and 'labels?block=all"' in second
+  assert client.get("/trials/KIT-1/labels?block=all").get_data(as_text=True).count('class="qr-code"') == 8

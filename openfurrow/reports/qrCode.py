@@ -3,6 +3,11 @@
 
 from __future__ import annotations
 
+import functools
+import html
+
+import numpy
+
 quietZone = 4
 # By version: error correction codewords of a block, and the blocks as (how many, data codewords of each).
 _blocks = {
@@ -10,12 +15,6 @@ _blocks = {
   7: (18, ((4, 31),)), 8: (22, ((2, 38), (2, 39))), 9: (22, ((3, 36), (2, 37))), 10: (26, ((4, 43), (1, 44))),
 }
 _alignment = {1: (), 2: (6, 18), 3: (6, 22), 4: (6, 26), 5: (6, 30), 6: (6, 34), 7: (6, 22, 38), 8: (6, 24, 42), 9: (6, 26, 46), 10: (6, 28, 50)}
-_masks = (
-  lambda r, c: (r + c) % 2 == 0, lambda r, c: r % 2 == 0, lambda r, c: c % 3 == 0, lambda r, c: (r + c) % 3 == 0,
-  lambda r, c: (r // 2 + c // 3) % 2 == 0, lambda r, c: r * c % 2 + r * c % 3 == 0, lambda r, c: (r * c % 2 + r * c % 3) % 2 == 0,
-  lambda r, c: ((r + c) % 2 + r * c % 3) % 2 == 0,
-)
-
 _powers = [1]
 for _ in range(254):
   _powers.append(_powers[-1] * 2 ^ (0x11D if _powers[-1] >= 128 else 0))
@@ -26,17 +25,25 @@ def _times(a: int, b: int) -> int:
   return 0 if a == 0 or b == 0 else _powers[(_logs[a] + _logs[b]) % 255]
 
 
-def _errorCorrection(data: list[int], count: int) -> list[int]:
-  """The Reed-Solomon remainder of a block."""
+@functools.cache
+def _generator(count: int) -> list[int]:
+  """The powers of the generator polynomial's coefficients after the first."""
   generator = [1]
   for power in range(count):
     generator = [a ^ _times(b, _powers[power]) for a, b in zip([*generator, 0], [0, *generator])]
-  rest = [*data, *[0] * count]
-  for index in range(len(data)):
-    factor = rest[index]
-    for offset, coefficient in enumerate(generator):
-      rest[index + offset] ^= _times(factor, coefficient)
-  return rest[len(data):]
+  return [_logs[coefficient] for coefficient in generator[1:]]
+
+
+def _errorCorrection(data: list[int], count: int) -> list[int]:
+  """The Reed-Solomon remainder of a block."""
+  generator, rest = _generator(count), [0] * count
+  for word in data:
+    factor = word ^ rest[0]
+    rest = [*rest[1:], 0]
+    if factor:
+      power = _logs[factor]
+      rest = [value ^ _powers[(power + own) % 255] for value, own in zip(rest, generator)]
+  return rest
 
 
 def _codewords(content: bytes, version: int) -> list[int]:
@@ -67,16 +74,20 @@ def _remainder(value: int, generator: int, bits: int) -> int:
   return rest
 
 
-class _Matrix:
+class _Frame:
+  """What every code of a version has: its patterns, and the order its bits are placed in."""
+
   def __init__(self, version: int) -> None:
     self.version, self.size = version, 17 + 4 * version
-    self.dark = [[False] * self.size for _ in range(self.size)]
-    self.fixed = [[False] * self.size for _ in range(self.size)]
+    self.dark = numpy.zeros((self.size, self.size), dtype=bool)
+    self.fixed = numpy.zeros((self.size, self.size), dtype=bool)
     self._patterns()
+    self.order = tuple(numpy.array(self._places()).T)
+    self.masks = numpy.stack([self._withFormat(mask) for mask in range(8)])
 
   def set(self, row: int, column: int, dark: bool) -> None:
-    self.dark[row][column] = dark
-    self.fixed[row][column] = True
+    self.dark[row, column] = dark
+    self.fixed[row, column] = True
 
   def _patterns(self) -> None:
     last = self.size - 1
@@ -116,49 +127,64 @@ class _Matrix:
         self.set(row, column, bool(code >> (14 - bit) & 1))
     self.set(last - 7, 8, True)
 
-  def fill(self, words: list[int]) -> None:
-    """Place the bits in the two-wide columns from the right, up and down in turn."""
-    bits = [word >> shift & 1 for word in words for shift in range(7, -1, -1)]
-    at, up = 0, True
-    column = self.size - 1
+  def _places(self) -> list[tuple[int, int]]:
+    """The free squares in the two-wide columns from the right, up and down in turn."""
+    places, up, column = [], True, self.size - 1
     while column > 0:
       if column == 6:
         column -= 1
       for row in (range(self.size - 1, -1, -1) if up else range(self.size)):
-        for own in (column, column - 1):
-          if not self.fixed[row][own]:
-            self.dark[row][own] = at < len(bits) and bool(bits[at])
-            at += 1
+        places += [(row, own) for own in (column, column - 1) if not self.fixed[row, own]]
       up = not up
       column -= 2
+    return places
 
-  def masked(self, mask: int) -> list[list[bool]]:
+  def _withFormat(self, mask: int) -> numpy.ndarray:
+    """The patterns with a mask's own format, and what the mask turns."""
     self.writeFormat(mask)
-    turns = _masks[mask]
-    return [[dark != (not self.fixed[row][column] and turns(row, column)) for column, dark in enumerate(line)] for row, line in enumerate(self.dark)]
+    return self.dark ^ (_masksOf(self.version)[mask] & ~self.fixed)
+
+  def codes(self, words: list[int]) -> numpy.ndarray:
+    """The words placed, under each of the eight masks."""
+    bits = numpy.unpackbits(numpy.array(words, dtype=numpy.uint8)).astype(bool)
+    data = numpy.zeros((self.size, self.size), dtype=bool)
+    rows, columns = self.order
+    data[rows[:len(bits)], columns[:len(bits)]] = bits
+    return self.masks ^ data
 
 
-def _penalty(matrix: list[list[bool]]) -> int:
-  size, total = len(matrix), 0
-  finder = [True, False, True, True, True, False, True]
-  for lines in (matrix, [list(column) for column in zip(*matrix)]):
-    for line in lines:
-      run = 1
-      for at in range(1, size + 1):
-        if at < size and line[at] == line[at - 1]:
-          run += 1
-          continue
-        total += run - 2 if run >= 5 else 0
-        run = 1
-      for at in range(size - 10):
-        if line[at:at + 11] in ([*finder, False, False, False, False], [False, False, False, False, *finder]):
-          total += 40
-  for row in range(size - 1):
-    for column in range(size - 1):
-      if matrix[row][column] == matrix[row][column + 1] == matrix[row + 1][column] == matrix[row + 1][column + 1]:
-        total += 3
-  darkShare = 100 * sum(map(sum, matrix)) / size ** 2
-  return total + 10 * int(abs(darkShare - 50) // 5)
+_frame = functools.cache(_Frame)
+
+
+@functools.cache
+def _masksOf(version: int) -> numpy.ndarray:
+  size = 17 + 4 * version
+  r, c = numpy.indices((size, size))
+  return numpy.stack([
+    (r + c) % 2 == 0, r % 2 == 0, c % 3 == 0, (r + c) % 3 == 0, (r // 2 + c // 3) % 2 == 0, r * c % 2 + r * c % 3 == 0,
+    (r * c % 2 + r * c % 3) % 2 == 0, ((r + c) % 2 + r * c % 3) % 2 == 0])
+
+
+_finder = numpy.array([1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], dtype=bool)
+
+
+def _penalties(codes: numpy.ndarray) -> numpy.ndarray:
+  """The standard's penalty of each code: long runs, squares of four, what looks like a finder pattern, and too much dark or light."""
+  count, size, _ = codes.shape
+  total = numpy.zeros(count, dtype=int)
+  for lines in (codes, codes.transpose(0, 2, 1)):
+    same = lines[:, :, 1:] == lines[:, :, :-1]
+    five = same[:, :, :-3] & same[:, :, 1:-2] & same[:, :, 2:-1] & same[:, :, 3:]
+    begins = five.copy()
+    begins[:, :, 1:] &= ~same[:, :, :-4]
+    total += five.sum(axis=(1, 2)) + 2 * begins.sum(axis=(1, 2))
+    windows = numpy.lib.stride_tricks.sliding_window_view(lines, 11, axis=2)
+    for pattern in (_finder, _finder[::-1]):
+      total += 40 * (windows == pattern).all(axis=3).sum(axis=(1, 2))
+  corner = codes[:, :-1, :-1]
+  total += 3 * ((corner == codes[:, :-1, 1:]) & (corner == codes[:, 1:, :-1]) & (corner == codes[:, 1:, 1:])).sum(axis=(1, 2))
+  darkShare = 100 * codes.sum(axis=(1, 2)) / size ** 2
+  return total + 10 * (numpy.abs(darkShare - 50) // 5).astype(int)
 
 
 def qrMatrix(text: str) -> list[list[bool]]:
@@ -168,17 +194,17 @@ def qrMatrix(text: str) -> list[list[bool]]:
                   if len(content) * 8 + 4 + (8 if version < 10 else 16) <= 8 * sum(count * size for count, size in groups)), None)
   if version is None:
     raise ValueError(f"{len(content)} bytes are more than a label's code holds (213)")
-  matrix = _Matrix(version)
-  matrix.fill(_codewords(content, version))
-  return min((matrix.masked(mask) for mask in range(8)), key=_penalty)
+  codes = _frame(version).codes(_codewords(content, version))
+  return codes[int(numpy.argmin(_penalties(codes)))].tolist()
 
 
 def qrSVG(text: str, label: str) -> str:
   """The code as an inline SVG element that scales to the box it is put in."""
-  import html
-
   matrix = qrMatrix(text)
   size = len(matrix) + 2 * quietZone
-  path = "".join(f"M{column + quietZone} {row + quietZone}h1v1h-1z" for row, line in enumerate(matrix) for column, dark in enumerate(line) if dark)
+  runs = []
+  for row, line in enumerate(matrix):
+    edges = [column for column, (before, now) in enumerate(zip([False, *line], [*line, False])) if before != now]
+    runs += [f"M{start + quietZone} {row + quietZone}h{end - start}v1h{start - end}z" for start, end in zip(edges[::2], edges[1::2])]
   return (f'<svg class="qr-code" role="img" aria-label="{html.escape(label)}" viewBox="0 0 {size} {size}" xmlns="http://www.w3.org/2000/svg" '
-          f'shape-rendering="crispEdges"><path fill="#fff" d="M0 0h{size}v{size}H0z"/><path fill="#000" d="{path}"/></svg>')
+          f'shape-rendering="crispEdges"><path fill="#fff" d="M0 0h{size}v{size}H0z"/><path fill="#000" d="{"".join(runs)}"/></svg>')

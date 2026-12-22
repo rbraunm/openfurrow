@@ -161,7 +161,7 @@
         {% if cell is none %}<td></td>
         {% else %}
         {% set mark = plotDeviations.get(cell.plotNumber) %}
-        <td class="plot{% if cell.isCheck %} plot-check{% endif %}{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %} block-{{ 'odd' if cell.block is odd else 'even' }}"{% if not cell.isCheck %} style="--treatment: {{ (legend | selectattr('code', 'equalto', cell.treatmentCode) | first).color }}"{% endif %}>
+        <td class="plot{% if cell.isCheck %} plot-check{% endif %}{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %} block-{{ 'odd' if cell.block is odd else 'even' }}"{% if not cell.isCheck %} style="--treatment: {{ colorOf[cell.treatmentCode] }}"{% endif %}>
           <span class="plot-number code">{{ cell.plotNumber }}</span>
           <span class="plot-treatment{% if not cell.isCheck %} code{% endif %}">{{ t.text('web.trial.untreated') if cell.isCheck else cell.treatmentCode }}</span>
           {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
@@ -194,7 +194,7 @@
           {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
         </li>
         {% else %}
-        {% set color = (legend | selectattr('code', 'equalto', cell.treatmentCode) | first).color %}
+        {% set color = colorOf[cell.treatmentCode] %}
         <li class="plot{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %}" style="--treatment: {{ color }}">
           <span class="plot-number code">{{ cell.plotNumber }}</span>
           <span class="plot-treatment code">{{ cell.treatmentCode }}</span>

@@ -535,6 +535,7 @@ fieldset { min-width: 0; }
 
 .labels { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.4rem; }
 .labels li { display: grid; grid-template-columns: 6.4rem 1fr; gap: 0.6rem; border: 1px dashed var(--furrow); padding: 0.5rem; break-inside: avoid; }
+.label-blocks > * { display: inline-block; padding: 0.4rem 0.6rem 0.4rem 0; }
 .labels p { margin: 0; font-size: 0.85rem; }
 .labels .label-plot { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
 .qr-code { width: 6.4rem; height: 6.4rem; }

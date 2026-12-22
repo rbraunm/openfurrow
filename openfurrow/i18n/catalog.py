@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 from enum import Enum
 from pathlib import Path
@@ -48,7 +49,7 @@ class Catalog:
       raise MessageError(f"locale '{self.locale}' has no message for key '{key}'")
     return self._messages[key][1]
 
-  @property
+  @functools.cached_property
   def isAuthoritative(self) -> bool:
     """True only when every string is source or human-approved."""
     return all(
@@ -75,6 +76,12 @@ def loadCatalog(locale: str) -> Catalog:
     raise MessageError(
       f"no catalog for locale '{locale}'; available: {', '.join(availableLocales())}"
     )
+  return _readCatalog(path, path.stat().st_mtime_ns)
+
+
+@functools.lru_cache(maxsize=32)
+def _readCatalog(path: Path, changedAt: int) -> Catalog:
+  locale = path.stem
   document = json.loads(path.read_text(encoding="utf-8"))
   if document.get("locale") != locale:
     raise MessageError(

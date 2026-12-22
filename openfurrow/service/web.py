@@ -159,6 +159,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "blocks": _blocks(layout, package),
       "fieldRows": _fieldRows(layout),
       "legend": _legend(package),
+      "colorOf": {item["code"]: item["color"] for item in _legend(package)},
       "weatherResult": None,
       "weatherError": None,
       "verifyResult": None,
