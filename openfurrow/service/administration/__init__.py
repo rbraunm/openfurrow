@@ -13,13 +13,14 @@ from openfurrow.service.administration.pages import Pages
 from openfurrow.service.administration.providerPages import registerProviderPages
 from openfurrow.service.administration.retentionPages import registerRetentionPages
 from openfurrow.service.administration.settingPages import registerSettingPages
+from openfurrow.service.administration.statusPages import registerStatusPages
 from openfurrow.service.administration.taskPages import registerTaskPages
 from openfurrow.service.administration.workloadPages import registerWorkloadPages
 from openfurrow.workspace import NotFoundError, Workspace
 
 
 def registerAdministration(blueprint: Blueprint, workspace: Workspace, translatorOf: Callable, contextOf: Callable,
-                           localized: Callable, momentOf: Callable, levelNameOf: Callable) -> None:
+                           localized: Callable, momentOf: Callable, levelNameOf: Callable, certificateFile: str | None) -> None:
   """Add the administration pages to the web interface's blueprint."""
   pages = Pages(workspace, translatorOf, contextOf, localized, momentOf, levelNameOf)
 
@@ -41,5 +42,6 @@ def registerAdministration(blueprint: Blueprint, workspace: Workspace, translato
   registerProviderPages(blueprint, workspace, pages)
   registerWorkloadPages(blueprint, workspace, pages)
   registerTaskPages(blueprint, workspace, pages)
+  registerStatusPages(blueprint, workspace, pages, certificateFile)
   registerRetentionPages(blueprint, workspace, pages)
   registerAuditPages(blueprint, workspace, pages)

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.administration.section.status') }} - {{ t.text('web.administration.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% import "administrationParts.html" as parts with context %}
+{{ parts.nav('status') }}
+<div class="page-head">
+  <h1>{{ t.text('web.administration.section.status') }}</h1>
+</div>
+<p class="intro">{{ t.text('web.administration.about.status') }}</p>
+<div class="table-scroll">
+  <table class="trials">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.text('web.status.column.part') }}</th>
+        <th scope="col">{{ t.text('web.status.column.level') }}</th>
+        <th scope="col">{{ t.text('web.status.column.found') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for check in checks %}
+      <tr>
+        <th scope="row">{{ t.text('web.status.part.' ~ check.name) }}</th>
+        <td><span class="level level-{{ check.level }}">{{ t.text('web.status.level.' ~ check.level) }}</span></td>
+        <td>{{ check.text }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="help">{{ t.text('web.status.help') }}</p>
+{% endblock %}

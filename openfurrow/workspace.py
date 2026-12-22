@@ -61,6 +61,8 @@ from openfurrow.importers.layoutCsv import LayoutFileError, layoutColumns as _la
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
 from openfurrow.exchange import (
+  BundleContext as _BundleContext,
+  CarriedSetting as _CarriedSetting,
   ExchangeError,
   bundleBytes as _bundleBytes,
   exportJson as _exportJson,
@@ -120,9 +122,9 @@ from openfurrow.identity.model import (
   foldedUserName as _foldedUserName,
 )
 from openfurrow.received import ReceivedFile, ReceivedFileKind
-from openfurrow.retention import Hold, PruneReport, RetentionError, RetentionStatus, StorageArea
+from openfurrow.retention import Hold, PruneReport, RetainedTrial, RetentionError, RetentionStatus, StorageArea
 from openfurrow.schema.hierarchy import HierarchyLevel, Place
-from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor
+from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor, jsonValue as _jsonValue
 from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
 from openfurrow.store.database import readSnapshot as _readSnapshot
 from openfurrow.store.identity import (
@@ -237,7 +239,9 @@ from openfurrow.store.receivedFiles import (
 )
 from openfurrow.store.retention import (
   closedOn as _closedOn,
-  holdOn as _holdOn,
+  holdsOn as _holdsOn,
+  restoreHold as _restoreHold,
+  retained as _retained,
   prune as _prune,
   releaseHold as _releaseHold,
   selection as _selection,
@@ -246,6 +250,8 @@ from openfurrow.store.retention import (
   status as _retentionStatus,
   written as _written,
 )
+from openfurrow.operations.analysisRuns import AnalysisRunOperations
+from openfurrow.operations.health import HealthOperations
 from openfurrow.store.stagedUploads import discard as _discardUpload, stage as _stage, staged as _staged
 from openfurrow.importers.reconciliation import ReconciledRow, reconcile as _reconcile, sameColumns as _sameColumns
 from openfurrow.schema.valueRecord import (
@@ -257,7 +263,7 @@ from openfurrow.schema.valueRecord import (
   ValueRevision,
   ValueSource,
 )
-from openfurrow.store.valueHistory import ValueKey as _ValueKey, revisions as _valueRevisions, writeRevisions as _writeRevisions
+from openfurrow.store.valueHistory import ValueKey as _ValueKey, restoreRevisions as _restoreRevisions, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
   createTask as _createTask,
   deleteTask as _deleteTask,
@@ -338,10 +344,9 @@ __all__ = [
 
 
 def _jsonSetting(setting: EffectiveSetting | None) -> dict | None:
-  from openfurrow.settings import jsonValue
   if setting is None:
     return None
-  return {"value": jsonValue(setting.key, setting.value), "source": setting.source}
+  return {"value": _jsonValue(setting.key, setting.value), "source": setting.source}
 
 
 class NotPermitted(PermissionError):
@@ -428,7 +433,7 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace:
+class Workspace(AnalysisRunOperations, HealthOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
@@ -565,16 +570,31 @@ class Workspace:
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
       return _loadObservations(session, trialCode)
 
-  def deleteTrial(self, trialCode: str) -> None:
-    """Delete a trial with its observations and its received files; refused while the trial is under a hold."""
-    with self._acting(Permission.manageTrials, f"trial:{trialCode}") as session:
+  def retainedUntil(self, trialCode: str) -> RetainedTrial | None:
+    """The rule that keeps the trial's record still, or None where a trial manager may delete it."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return _retained(session, trialCode, self._clock())
+
+  def deleteTrial(self, trialCode: str, despiteRule: str | None = None) -> None:
+    """Delete a trial with its observations and its files; refused under a hold, and while a retention rule keeps its record unless
+    a holder of manageRetention says why it goes sooner."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.manageTrials, scope) as session:
       place = _trialPlace(session, trialCode)
-      hold = _holdOn(session, trialCode)
-      if hold is not None:
-        raise RetentionError(f"trial '{trialCode}' is under a hold and is not deleted: {hold.reason}")
+      standing = _holdsOn(session, trialCode)
+      if standing:
+        raise RetentionError(f"trial '{trialCode}' is under a hold and is not deleted: {'; '.join(hold.reason for hold in standing)}")
+      retained = _retained(session, trialCode, self._clock())
+      reason = (despiteRule or "").strip()
+      if retained is not None:
+        if not reason:
+          raise RetentionError(f"trial '{trialCode}' is kept by the rule {retained.rule} set at {retained.source}: {retained.words}. A holder of "
+                               f"manageRetention may delete it sooner by saying why")
+        self._require(session, Permission.manageRetention, scope)
       receivedFiles = len(_listFiles(session, trialCode))
       _deleteTrial(session, trialCode)
-      self._audit(session, "trial.delete", f"trial:{trialCode}", {"place": place, "receivedFiles": receivedFiles})
+      self._audit(session, "trial.delete", scope, {"place": place, "receivedFiles": receivedFiles} | (
+        {} if retained is None else {"rule": retained.rule, "ruleSource": retained.source, "despiteRule": reason}))
 
   def hierarchyLevels(self) -> list[HierarchyLevel]:
     """The hierarchy's levels, top first; the trial is always below the last."""
@@ -1657,11 +1677,18 @@ class Workspace:
     return trialCode
 
   def bundleFor(self, trialCode: str) -> bytes:
-    """The trial as a bundle: its document, exactly as `exportDocument` writes it."""
+    """The trial as a bundle: its document exactly as `exportDocument` writes it, its received files, and what the store knows
+    beside them."""
     document = self._documentFor(trialCode)
-    with self._acting(Permission.readReceivedFiles, f"trial:{trialCode}") as session:
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.readReceivedFiles, scope) as session:
       kept = [_fileContent(session, trialCode, file.fileID) for file in _listFiles(session, trialCode)]
-    return _bundleBytes(document, [(file.record(), content) for file, content in kept])
+      context = _BundleContext(
+        closedOn=_closedOn(session, trialCode), holds=[hold.record() for hold in _holdsOn(session, trialCode)],
+        settings=[_CarriedSetting(key=one.key, value=_jsonValue(one.key, one.value), source=one.source)
+                  for one in _effectiveSettings(session, scope) if one.key.startswith(("analysis.", "editing."))],
+        valueHistory=_valueRevisions(session, trialCode), analysisRuns=self._carriedRuns(session, trialCode))
+    return _bundleBytes(document, [(file.record(), content) for file, content in kept], context)
 
   def exportBundle(self, trialCode: str, bundlePath: str) -> None:
     """Write the trial's bundle to a file."""
@@ -1672,19 +1699,33 @@ class Workspace:
     return self.addBundle(Path(bundlePath).read_bytes(), place)
 
   def addBundle(self, data: bytes, place: str | None) -> str:
-    """Store a bundle's trial in `place` and restore its received files, each as it was recorded."""
-    document, files = _readBundle(data, self.maximumFileBytes)
+    """Store a bundle's trial in `place` with its files, value history, holds, closed date and kept analyses as they were recorded.
+
+    Where the analysis settings in force at `place` differ from those it was analysed by, the trial keeps its own.
+    """
+    document, files, context = _readBundle(data, self.maximumFileBytes)
     trialCode = document.package.trial.trialCode
+    scope = f"trial:{trialCode}"
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
       _savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
-      self._writeRevisions(session, trialCode, document.observations, ValueSource.document)
+      _restoreRevisions(session, trialCode, context.valueHistory)
       _saveDeviations(session, trialCode, document.deviations)
       for record, content in files:
         _restoreFile(session, trialCode, record, content)
-      self._audit(session, "trial.add", f"trial:{trialCode}", {
+      inForce = {one.key: _jsonValue(one.key, one.value) for one in _effectiveSettings(session, scope)}
+      own = {one.key: one.value for one in context.settings if one.key.startswith("analysis.") and one.value != inForce.get(one.key)}
+      for key, value in own.items():
+        _setValue(session, scope, key, value)
+      if context.closedOn is not None:
+        _setClosedOn(session, trialCode, context.closedOn, self._clock())
+      for hold in context.holds:
+        _restoreHold(session, trialCode, hold)
+      self._restoreRuns(session, trialCode, context.analysisRuns)
+      self._audit(session, "trial.add", scope, {
         "place": place, "values": len(document.observations), "deviations": len(document.deviations),
-        "receivedFiles": len(files)})
+        "receivedFiles": len(files), "revisions": len(context.valueHistory), "settings": own, "holds": len(context.holds),
+        "analysisRuns": len(context.analysisRuns), "closedOn": None if context.closedOn is None else context.closedOn.isoformat()})
     return trialCode
 
   def verifyRoundTrip(self, trialCode: str) -> RoundTripCheck:
@@ -1984,10 +2025,10 @@ class Workspace:
       _setClosedOn(session, trialCode, None, self._clock())
       self._audit(session, "trial.reopen", scope, {"before": before.isoformat()})
 
-  def holdOn(self, trialCode: str) -> Hold | None:
-    """The hold the trial is under, if any."""
+  def holdsOn(self, trialCode: str) -> list[Hold]:
+    """The holds the trial is under, the oldest first."""
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
-      return _holdOn(session, trialCode)
+      return _holdsOn(session, trialCode)
 
   def holdTrial(self, trialCode: str, reason: str) -> Hold:
     """Put the trial under a hold: until it is released nothing of the trial is pruned."""
@@ -1997,13 +2038,13 @@ class Workspace:
       self._audit(session, "retention.hold", scope, {"reason": hold.reason})
       return hold
 
-  def releaseHold(self, trialCode: str, reason: str) -> None:
-    """Release the trial's hold, saying why."""
+  def releaseHold(self, trialCode: str, reason: str, holdID: int | None = None) -> None:
+    """Release one of the trial's holds, or its only one, saying why."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageRetention, scope) as session:
       if not reason.strip():
         raise RetentionError("releasing a hold needs its reason")
-      released = _releaseHold(session, trialCode)
+      released = _releaseHold(session, trialCode, holdID)
       self._audit(session, "retention.release", scope, {"reason": reason.strip(), "hold": {
         "reason": released.reason, "heldByKind": released.heldByKind, "heldByName": released.heldByName,
         "heldAt": _written(_stored(released.heldAt))}})

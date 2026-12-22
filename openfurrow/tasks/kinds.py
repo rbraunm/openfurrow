@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from openfurrow.tasks.backupTask import backup
 from openfurrow.tasks.federationRefresh import federationRefresh
 from openfurrow.tasks.model import TaskError, TaskKind, checkedTimeLimit
 from openfurrow.tasks.retentionPrune import retentionPrune
@@ -30,5 +31,6 @@ def registeredKinds() -> list[TaskKind]:
   return [_kinds[name] for name in sorted(_kinds)]
 
 
+register(backup)
 register(federationRefresh)
 register(retentionPrune)

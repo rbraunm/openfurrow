@@ -1749,6 +1749,10 @@
       "text": "قواعد تتيح لمهمة CI أو سحابية استدعاء الواجهة البرمجية برمز منصّتها القصير الأجل بدلًا من رمز مخزَّن.",
       "status": "machineDraft"
     },
+    "web.administration.about.status": {
+      "text": "هل التثبيت بحالة جيدة: المخزن والمجدول والمهام والنسخ الاحتياطية والقرص والشهادة.",
+      "status": "machineDraft"
+    },
     "web.administration.account.activeHeading": {
       "text": "نشط أم معطّل",
       "status": "machineDraft"
@@ -2457,6 +2461,10 @@
       "text": "تنزيل الملفات كما وردت والحِزم",
       "status": "machineDraft"
     },
+    "web.administration.permission.keepAnalyses": {
+      "text": "حفظ التحليلات",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "تسجيل الدخول عبر خادم Apereo CAS.",
       "status": "machineDraft"
@@ -3001,6 +3009,10 @@
       "text": "أحمال العمل الموثوقة",
       "status": "machineDraft"
     },
+    "web.administration.section.status": {
+      "text": "الحالة",
+      "status": "machineDraft"
+    },
     "web.administration.setting.analysis.meanComparison": {
       "text": "الاختبار الذي يفصل متوسطات المعاملات: protectedLSD (اختبار LSD لفيشر بعد اختبار F معنوي فقط)، أو lsd، أو tukeyHSD، أو dunnett (كل معاملة مقابل الشاهد).",
       "status": "machineDraft"
@@ -3347,6 +3359,26 @@
     },
     "web.delete.confirmIntro": {
       "text": "سيؤدي هذا إلى إزالة التجربة وجميع مشاهداتها نهائيًا. لا يمكن التراجع.",
+      "status": "machineDraft"
+    },
+    "web.delete.retained": {
+      "text": "قاعدة احتفاظ تُبقي سجل هذه التجربة: {rule} (محددة في {source}).",
+      "status": "machineDraft"
+    },
+    "web.delete.retained.until": {
+      "text": "يُحتفظ به حتى {day}.",
+      "status": "machineDraft"
+    },
+    "web.delete.retained.noDay": {
+      "text": "لم يُحدد يوم يجوز فيه حذفه.",
+      "status": "machineDraft"
+    },
+    "web.delete.retained.notYours": {
+      "text": "لا يجوز حذفه قبل ذلك إلا لمن يدير الاحتفاظ.",
+      "status": "machineDraft"
+    },
+    "web.delete.reason": {
+      "text": "سبب حذفه مع أن القاعدة تُبقيه",
       "status": "machineDraft"
     },
     "web.deviations.action.open": {
@@ -5775,6 +5807,210 @@
     },
     "web.reconciliation.outcome.notInFile": {
       "text": "لا يوجد في الملف صف لهذه القطعة",
+      "status": "machineDraft"
+    },
+    "web.status.column.part": {
+      "text": "الجزء",
+      "status": "machineDraft"
+    },
+    "web.status.column.level": {
+      "text": "الحالة",
+      "status": "machineDraft"
+    },
+    "web.status.column.found": {
+      "text": "ما وُجد",
+      "status": "machineDraft"
+    },
+    "web.status.part.store": {
+      "text": "المخزن",
+      "status": "machineDraft"
+    },
+    "web.status.part.scheduler": {
+      "text": "المجدول",
+      "status": "machineDraft"
+    },
+    "web.status.part.tasks": {
+      "text": "المهام",
+      "status": "machineDraft"
+    },
+    "web.status.part.backup": {
+      "text": "النسخة الاحتياطية",
+      "status": "machineDraft"
+    },
+    "web.status.part.disk": {
+      "text": "القرص",
+      "status": "machineDraft"
+    },
+    "web.status.part.certificate": {
+      "text": "الشهادة",
+      "status": "machineDraft"
+    },
+    "web.status.level.ok": {
+      "text": "جيد",
+      "status": "machineDraft"
+    },
+    "web.status.level.warning": {
+      "text": "يحتاج إلى انتباه",
+      "status": "machineDraft"
+    },
+    "web.status.level.failed": {
+      "text": "فشل",
+      "status": "machineDraft"
+    },
+    "web.status.help": {
+      "text": "يمكن لنظام المراقبة أن يطلب ‎/ready‎ دون تسجيل الدخول، أو أن يشغّل ‎'openfurrow status'‎ الذي يكون رمز خروجه 0 أو 1 أو 2.",
+      "status": "machineDraft"
+    },
+    "web.analyses.heading": {
+      "text": "التحليلات المحفوظة",
+      "status": "machineDraft"
+    },
+    "web.analyses.intro": {
+      "text": "يُحسب التقرير من جديد كلما فُتح. أما التحليل المحفوظ فيبقى كما كان: سجل التجربة والإعدادات والبرنامج وكل رقم.",
+      "status": "machineDraft"
+    },
+    "web.analyses.none": {
+      "text": "لا يوجد تحليل محفوظ لهذه التجربة.",
+      "status": "machineDraft"
+    },
+    "web.analyses.keep": {
+      "text": "احفظ التحليل كما هو الآن",
+      "status": "machineDraft"
+    },
+    "web.analyses.note": {
+      "text": "سبب الحفظ",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.number": {
+      "text": "الرقم",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.kept": {
+      "text": "وقت الحفظ",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.by": {
+      "text": "بواسطة",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.software": {
+      "text": "البرنامج",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.published": {
+      "text": "منشور",
+      "status": "machineDraft"
+    },
+    "web.analyses.isPublished": {
+      "text": "هذا هو التحليل المنشور",
+      "status": "machineDraft"
+    },
+    "web.analyses.one": {
+      "text": "التحليل المحفوظ {number}",
+      "status": "machineDraft"
+    },
+    "web.analyses.download": {
+      "text": "نزّل التقرير كما حُفظ",
+      "status": "machineDraft"
+    },
+    "web.analyses.input": {
+      "text": "بصمة محتوى التجربة",
+      "status": "machineDraft"
+    },
+    "web.analyses.identity": {
+      "text": "بصمة التحليل",
+      "status": "machineDraft"
+    },
+    "web.analyses.reproduce": {
+      "text": "احسبه من جديد وقارن",
+      "status": "machineDraft"
+    },
+    "web.analyses.publish": {
+      "text": "ضع علامة أنه المنشور",
+      "status": "machineDraft"
+    },
+    "web.analyses.unpublish": {
+      "text": "أزل علامة النشر",
+      "status": "machineDraft"
+    },
+    "web.analyses.same": {
+      "text": "يحسب OpenFurrow {version} كل رقم على النحو نفسه.",
+      "status": "machineDraft"
+    },
+    "web.analyses.differs": {
+      "text": "يحسب OpenFurrow {version} أرقامًا على نحو مختلف، وعددها {count}:",
+      "status": "machineDraft"
+    },
+    "web.analyses.shownBy": {
+      "text": "حُفظ باستخدام OpenFurrow {kept}؛ ويُعرض هنا كما يحسبه OpenFurrow {version} مما حُفظ.",
+      "status": "machineDraft"
+    },
+    "health.store.ok": {
+      "text": "المخزن يستجيب وهو من الإصدار {version}.",
+      "status": "machineDraft"
+    },
+    "health.scheduler.ok": {
+      "text": "أبلغ المجدول على {host} قبل {seconds} ثانية.",
+      "status": "machineDraft"
+    },
+    "health.scheduler.late": {
+      "text": "آخر إبلاغ من المجدول على {host} كان قبل {seconds} ثانية؛ المهام المجدولة لا تعمل.",
+      "status": "machineDraft"
+    },
+    "health.scheduler.never": {
+      "text": "لم يبلّغ أي مجدول قط؛ المهام المجدولة لا تعمل.",
+      "status": "machineDraft"
+    },
+    "health.tasks.ok": {
+      "text": "لم يفشل آخر تشغيل لأي مهمة؛ عدد المهام: {count}.",
+      "status": "machineDraft"
+    },
+    "health.tasks.failing": {
+      "text": "فشل آخر تشغيل لـ: {names}.",
+      "status": "machineDraft"
+    },
+    "health.backup.ok": {
+      "text": "أُنشئت آخر نسخة احتياطية في {at}.",
+      "status": "machineDraft"
+    },
+    "health.backup.failing": {
+      "text": "فشلت آخر نسخة احتياطية؛ وآخر نسخة سليمة أُنشئت في {at}.",
+      "status": "machineDraft"
+    },
+    "health.backup.never": {
+      "text": "توجد مهمة نسخ احتياطي ولم تُنشأ أي نسخة بعد.",
+      "status": "machineDraft"
+    },
+    "health.backup.noTask": {
+      "text": "لا توجد مهمة تنسخ المخزن احتياطيًا؛ أضف مهمة من النوع ‎'backup'‎.",
+      "status": "machineDraft"
+    },
+    "health.disk.ok": {
+      "text": "المساحة الحرة حيث يوجد المخزن: {free}.",
+      "status": "machineDraft"
+    },
+    "health.disk.low": {
+      "text": "المساحة الحرة حيث يوجد المخزن هي {free} فقط.",
+      "status": "machineDraft"
+    },
+    "health.disk.elsewhere": {
+      "text": "المخزن على خادم قواعد بيانات يتولى أمر قرصه.",
+      "status": "machineDraft"
+    },
+    "health.certificate.none": {
+      "text": "يعمل OpenFurrow دون شهادة خاصة به.",
+      "status": "machineDraft"
+    },
+    "health.certificate.ends": {
+      "text": "الشهادة صالحة حتى {on}، أي {days} يومًا أخرى.",
+      "status": "machineDraft"
+    },
+    "health.certificate.expired": {
+      "text": "انتهت صلاحية الشهادة في {on}.",
+      "status": "machineDraft"
+    },
+    "health.certificate.unreadable": {
+      "text": "تتعذر قراءة ملف الشهادة.",
       "status": "machineDraft"
     }
   }

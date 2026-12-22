@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.analyses.heading') }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% from "actor.html" import actor with context %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.report', trialCode=trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.report.heading') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.analyses.heading') }}</h1>
+</div>
+<p class="intro">{{ t.text('web.analyses.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if mayKeep %}
+<form class="import-form" method="post" action="{{ url_for('web.analysisRuns', trialCode=trialCode, locale=localeArgument) }}">
+  <div class="field-row">
+    <label class="field-label" for="note">{{ t.text('web.analyses.note') }}</label>
+    <input type="text" id="note" name="note" dir="auto" size="48" maxlength="500" value="{{ note }}">
+  </div>
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.analyses.keep') }}</button></div>
+</form>
+{% endif %}
+{% if runs %}
+<div class="table-scroll">
+  <table class="trials">
+    <thead>
+      <tr>
+        <th scope="col" class="num">{{ t.text('web.analyses.column.number') }}</th>
+        <th scope="col">{{ t.text('web.analyses.column.kept') }}</th>
+        <th scope="col">{{ t.text('web.analyses.column.by') }}</th>
+        <th scope="col">{{ t.text('web.analyses.note') }}</th>
+        <th scope="col">{{ t.text('web.analyses.column.software') }}</th>
+        <th scope="col">{{ t.text('web.analyses.column.published') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in runs %}
+      <tr>
+        <th scope="row" class="num"><a href="{{ url_for('web.analysisRun', trialCode=trialCode, number=row.run.number, locale=localeArgument) }}">{{ t.integer(row.run.number) }}</a></th>
+        <td><span dir="ltr">{{ row.kept }}</span> <span class="code">{{ zone }}</span></td>
+        <td>{{ actor(row.run.actorKind, row.run.actorName) }}</td>
+        <td dir="auto">{{ row.run.note }}</td>
+        <td class="code">{{ row.run.softwareVersion }}</td>
+        <td>{% if row.run.published %}{{ t.text('web.analyses.isPublished') }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p>{{ t.text('web.analyses.none') }}</p>
+{% endif %}
+{% endblock %}

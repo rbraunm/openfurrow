@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 24
+storeVersion = 25
 
 
 class StoreError(RuntimeError):
@@ -845,16 +845,60 @@ class ReceivedFileRow(Base):
   importedAt: Mapped[datetime.datetime]
 
 
-class RetentionHoldRow(Base):
-  """A hold on a trial: while it stands nothing of the trial is pruned, and the trial is not deleted."""
+class TrialHoldRow(Base):
+  """A hold on a trial: while one stands nothing of the trial is pruned, and the trial is not deleted."""
 
-  __tablename__ = "retentionHold"
+  __tablename__ = "trialHold"
 
-  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode"), primary_key=True)
+  holdID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode"), index=True)
   reason: Mapped[str] = mapped_column(Text)
   heldByKind: Mapped[str]
   heldByName: Mapped[str | None]
   heldAt: Mapped[datetime.datetime]
+
+
+class AnalysisRunRow(Base):
+  """An analysis kept as it was: what it was computed from, by which software, and what came out; never updated but for `published`."""
+
+  __tablename__ = "analysisRun"
+
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True)
+  number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+  keptAt: Mapped[datetime.datetime]
+  actorKind: Mapped[str]
+  actorName: Mapped[str | None]
+  note: Mapped[str] = mapped_column(Text)
+  published: Mapped[bool]
+  contentHash: Mapped[str]
+  runHash: Mapped[str]
+  softwareVersion: Mapped[str]
+  environmentJSON: Mapped[str] = mapped_column(Text)
+  settingsJSON: Mapped[str] = mapped_column(Text)
+  documentJSON: Mapped[str] = mapped_column(Text)
+  resultsJSON: Mapped[str] = mapped_column(Text)
+  reportMarkdown: Mapped[str] = mapped_column(Text)
+
+
+class AttachmentRow(Base):
+  """A photograph or document of a trial, beside its record and outside its content hash."""
+
+  __tablename__ = "attachment"
+
+  attachmentID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  caption: Mapped[str] = mapped_column(Text)
+  takenOn: Mapped[datetime.date | None]
+  plotNumber: Mapped[int | None]
+  assessmentCode: Mapped[str | None]
+  fileName: Mapped[str]
+  mediaType: Mapped[str]
+  sha256: Mapped[str]
+  sizeBytes: Mapped[int] = mapped_column(BigInteger)
+  content: Mapped[bytes] = mapped_column(LargeBinary)
+  addedByKind: Mapped[str]
+  addedByName: Mapped[str | None]
+  addedAt: Mapped[datetime.datetime]
 
 
 postgresqlScheme = "postgresql+pg8000://"
@@ -891,7 +935,11 @@ def createDatabase(location: str, create: bool = True) -> Engine:
   if not create and not isDatabaseURL(location) and not Path(location).exists():
     raise StoreError(f"database '{location}' does not exist; create it first")
   engine = openEngine(location)
-  existingTables = set(inspect(engine).get_table_names())
+  try:
+    existingTables = set(inspect(engine).get_table_names())
+  except DBAPIError as error:
+    engine.dispose()
+    raise StoreError(f"the database '{displayLocation(location)}' cannot be read: {error.orig}") from error
   if not existingTables:
     if not create:
       raise StoreError(f"database '{displayLocation(location)}' holds no OpenFurrow store; create it first")
@@ -922,10 +970,12 @@ def createDatabase(location: str, create: bool = True) -> Engine:
   with Session(engine) as session:
     versions = session.execute(select(StoreVersionRow.version)).scalars().all()
   if versions != [storeVersion]:
+    engine.dispose()
+    held = versions[0] if versions else 0
     raise StoreError(
-      f"database '{displayLocation(location)}' holds store version {versions}, and this build reads version "
-      f"{storeVersion}. Export its trials with the build that wrote it and import them "
-      f"into a new database."
+      f"database '{displayLocation(location)}' holds store version {held}, and this build reads version {storeVersion}. "
+      + ("Bring it up to date with: openfurrow upgrade <store>" if held < storeVersion
+         else "A later OpenFurrow wrote it; open it with that one")
     )
   return engine
 

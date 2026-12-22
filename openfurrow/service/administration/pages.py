@@ -26,6 +26,7 @@ sectionEndpoints = {
   "providers": "web.administrationProviders",
   "workloads": "web.administrationWorkloads",
   "tasks": "web.tasks",
+  "status": "web.administrationStatus",
   "retention": "web.administrationRetention",
   "audit": "web.administrationAudit",
 }
@@ -79,6 +80,7 @@ class Pages:
       "providers": Permission.manageAccess in held,
       "workloads": Permission.manageAccess in held,
       "tasks": Permission.manageTasks in held,
+      "status": Permission.manageTasks in held,
       "retention": Permission.manageRetention in held,
       "audit": bool(self.workspace.scopesGranting(Permission.viewAudit)),
     }

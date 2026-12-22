@@ -11,6 +11,7 @@ from flask import Flask, Response, request
 from pydantic import BaseModel, ConfigDict, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
+from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
 from openfurrow.retention import RetentionError
@@ -150,6 +151,10 @@ def _registerErrorHandlers(application: Flask) -> None:
   def importFailure(error: ObservationImportError) -> Response:
     return _error(str(error), 400)
 
+  @application.errorhandler(RunError)
+  def runFailure(error: RunError) -> Response:
+    return _error(str(error), 400)
+
   @application.errorhandler(AnalysisError)
   def analysisFailure(error: AnalysisError) -> Response:
     return _error(str(error), 400)
@@ -175,6 +180,37 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   @application.get("/health")
   def health() -> Response:
     return _json({"status": "ok", "locales": availableLocales()})
+
+  @application.get("/ready")
+  def ready() -> Response:
+    """Whether this process can serve now, for a load balancer or a monitor; names what fails and nothing else."""
+    failing = workspace.notReady()
+    return _json({"ready": not failing, "failing": failing}, 503 if failing else 200)
+
+  @application.get("/api/health")
+  def installationHealth() -> Response:
+    tls = config.service.tls
+    return _json(workspace.health(tls.certificateFile if tls.enabled else None))
+
+  @application.get("/api/trials/<trialCode>/analyses")
+  def listAnalysisRuns(trialCode: str) -> Response:
+    return _json(workspace.analysisRuns(trialCode))
+
+  @application.post("/api/trials/<trialCode>/analyses")
+  def keepAnalysis(trialCode: str) -> Response:
+    return _json(workspace.keepAnalysis(trialCode, request.args.get("note", "")), 201)
+
+  @application.get("/api/trials/<trialCode>/analyses/<int:number>")
+  def getAnalysisRun(trialCode: str, number: int) -> Response:
+    return _json(workspace.analysisRun(trialCode, number))
+
+  @application.get("/api/trials/<trialCode>/analyses/<int:number>/report")
+  def getKeptReport(trialCode: str, number: int) -> Response:
+    return Response(workspace.keptReport(trialCode, number), status=200, mimetype="text/markdown; charset=utf-8")
+
+  @application.get("/api/trials/<trialCode>/analyses/<int:number>/reproduction")
+  def reproduceAnalysis(trialCode: str, number: int) -> Response:
+    return _json(workspace.reproduceAnalysis(trialCode, number))
 
   @application.get("/api/trials")
   def listTrials() -> Response:
@@ -202,7 +238,7 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
 
   @application.delete("/api/trials/<trialCode>")
   def deleteTrial(trialCode: str) -> Response:
-    workspace.deleteTrial(trialCode)
+    workspace.deleteTrial(trialCode, request.args.get("despiteRule"))
     return _json({"trialCode": trialCode, "deleted": True})
 
   @application.get("/api/trials/<trialCode>/layout")

@@ -204,23 +204,34 @@
   {% endif %}
   {% endif %}
 
-  {% if hold %}
+  {% for hold in holds %}
   <div class="warning" role="note">
     {{ t.text('web.retention.trial.held') }}
     <p class="verify-hash"><span dir="auto">{{ hold.reason }}</span></p>
     <p class="verify-hash">{{ actor(hold.heldByKind, hold.heldByName) }}, <span dir="ltr">{{ moment(hold.heldAt) }}</span> <span class="code">{{ zone }}</span></p>
+    {% if mayManageRetention %}
+    <form class="import-form" method="post" action="{{ retentionAction }}">
+      <input type="hidden" name="action" value="release">
+      <input type="hidden" name="holdID" value="{{ hold.holdID }}">
+      <div class="field-row">
+        <label class="field-label" for="releaseReason{{ hold.holdID }}">{{ t.text('web.retention.trial.releaseReason') }}</label>
+        <input type="text" id="releaseReason{{ hold.holdID }}" name="reason" dir="auto" size="48">
+      </div>
+      <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.retention.trial.release') }}</button></div>
+    </form>
+    {% endif %}
   </div>
   {% else %}
   <p>{{ t.text('web.retention.trial.notHeld') }}</p>
-  {% endif %}
+  {% endfor %}
   {% if mayManageRetention %}
   <form class="import-form" method="post" action="{{ retentionAction }}">
-    <input type="hidden" name="action" value="{{ 'release' if hold else 'hold' }}">
+    <input type="hidden" name="action" value="hold">
     <div class="field-row">
-      <label class="field-label" for="holdReason">{{ t.text('web.retention.trial.releaseReason') if hold else t.text('web.retention.trial.holdReason') }}</label>
+      <label class="field-label" for="holdReason">{{ t.text('web.retention.trial.holdReason') }}</label>
       <input type="text" id="holdReason" name="reason" dir="auto" size="48">
     </div>
-    <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.retention.trial.release') if hold else t.text('web.retention.trial.hold') }}</button></div>
+    <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.retention.trial.hold') }}</button></div>
   </form>
   {% endif %}
 

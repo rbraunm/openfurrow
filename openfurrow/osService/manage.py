@@ -11,6 +11,7 @@ from pathlib import Path
 from openfurrow.osService.deployment import (
   Deployment, DeploymentError, Role, ServiceState, checkedSuffix, logsFolderName, readEnvironmentFile, serviceName,
 )
+from openfurrow.store.backup import backupFolderName
 from openfurrow.store.database import isDatabaseURL
 from openfurrow.tasks.run import storeVariable
 
@@ -129,7 +130,7 @@ def _requireServable(location: str, host: str, port: int, configFile: str | None
 
 def _requireOwnFolder(deployment: Deployment) -> None:
   folder = deployment.storeFile.parent
-  expected = {*deployment.storeFiles(), deployment.logsFolder, deployment.environmentFile, deployment.configFile}
+  expected = {*deployment.storeFiles(), deployment.logsFolder, deployment.environmentFile, deployment.configFile, folder / backupFolderName}
   others = sorted(entry.name for entry in folder.iterdir() if entry not in expected)
   if others:
     raise DeploymentError(f"the services' accounts are given the store's whole folder, and {folder} holds more than "

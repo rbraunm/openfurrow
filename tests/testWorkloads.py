@@ -118,7 +118,8 @@ def testAnAcceptedTokenActsWithItsRulesRolesAtTheirScopesAndNowhereElse(location
   assert hidden.status_code == 404 and errorOf(hidden) == "trial 'ESV-2025-02' not found"
   workload = operator.actingAs(operator.actorForWorkloadToken(token, "api"))
   assert workload.permissionsAt("trial:ESV-2025-01") == frozenset({
-    Permission.view, Permission.enterValues, Permission.importValues, Permission.readReceivedFiles})
+    Permission.view, Permission.enterValues, Permission.importValues, Permission.readReceivedFiles,
+    Permission.keepAnalyses})
   assert workload.permissionsAt(f"place:{otherPath}") == frozenset() and workload.permissionsAt("server") == frozenset()
   assert [place.path for place in workload.places()] == ["station", "station/trials", standardPath]
   with pytest.raises(NotPermitted, match="^nightly may not manageAccess at server$"):

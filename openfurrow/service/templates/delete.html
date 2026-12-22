@@ -8,10 +8,24 @@
 </div>
 <p class="intro">{{ title }}</p>
 
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
 <div class="error" role="alert">{{ t.text('web.delete.confirmIntro') }}</div>
+{% if retained %}
+<div class="warning" role="note">
+  <p>{{ t.text('web.delete.retained', rule=ruleText(retained.rule), source=sourceText(retained.source)) }}</p>
+  <p>{{ t.text('web.delete.retained.until', day=t.date(retained.until)) if retained.until else t.text('web.delete.retained.noDay') }}</p>
+  {% if not mayDespite %}<p>{{ t.text('web.delete.retained.notYours') }}</p>{% endif %}
+</div>
+{% endif %}
 
 <form class="delete-form" method="post"
       action="{{ url_for('web.deleteTrial', trialCode=trialCode, locale=locale if locale != 'en-US' else none) }}">
+  {% if retained and mayDespite %}
+  <div class="field-row">
+    <label class="field-label" for="reason">{{ t.text('web.delete.reason') }}</label>
+    <input type="text" id="reason" name="reason" dir="auto" size="48" required>
+  </div>
+  {% endif %}
   <button class="button button-danger" type="submit">{{ t.text('web.delete.confirm') }}</button>
   <a class="cancel" href="{{ url_for('web.trial', trialCode=trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.delete.cancel') }}</a>
 </form>

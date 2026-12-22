@@ -1749,6 +1749,10 @@
       "text": "Reglas que permiten a un trabajo de CI o de nube llamar a la API con el token de corta duración de su plataforma en lugar de uno guardado.",
       "status": "machineDraft"
     },
+    "web.administration.about.status": {
+      "text": "Si la instalación funciona bien: su almacén, programador, tareas, copias de seguridad, disco y certificado.",
+      "status": "machineDraft"
+    },
     "web.administration.account.activeHeading": {
       "text": "Activa o desactivada",
       "status": "machineDraft"
@@ -2457,6 +2461,10 @@
       "text": "Descargar los archivos tal como se recibieron, y los paquetes",
       "status": "machineDraft"
     },
+    "web.administration.permission.keepAnalyses": {
+      "text": "Conservar análisis",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "Inicio de sesión mediante un servidor Apereo CAS.",
       "status": "machineDraft"
@@ -3001,6 +3009,10 @@
       "text": "Cargas de trabajo de confianza",
       "status": "machineDraft"
     },
+    "web.administration.section.status": {
+      "text": "Estado",
+      "status": "machineDraft"
+    },
     "web.administration.setting.analysis.meanComparison": {
       "text": "La prueba que separa las medias de los tratamientos: protectedLSD (la LSD de Fisher solo tras una prueba F significativa), lsd, tukeyHSD o dunnett (cada tratamiento frente al testigo).",
       "status": "machineDraft"
@@ -3347,6 +3359,26 @@
     },
     "web.delete.confirmIntro": {
       "text": "Esto elimina permanentemente el ensayo y todas sus observaciones. No se puede deshacer.",
+      "status": "machineDraft"
+    },
+    "web.delete.retained": {
+      "text": "Una regla de retención conserva el registro de este ensayo: {rule} (fijada en {source}).",
+      "status": "machineDraft"
+    },
+    "web.delete.retained.until": {
+      "text": "Se conserva hasta el {day}.",
+      "status": "machineDraft"
+    },
+    "web.delete.retained.noDay": {
+      "text": "No hay fecha fijada en la que pueda eliminarse.",
+      "status": "machineDraft"
+    },
+    "web.delete.retained.notYours": {
+      "text": "Solo quien gestiona la retención puede eliminarlo antes.",
+      "status": "machineDraft"
+    },
+    "web.delete.reason": {
+      "text": "Por qué se elimina aunque la regla lo conserva",
       "status": "machineDraft"
     },
     "web.deviations.action.open": {
@@ -5775,6 +5807,210 @@
     },
     "web.reconciliation.outcome.notInFile": {
       "text": "el archivo no tiene fila para esta parcela",
+      "status": "machineDraft"
+    },
+    "web.status.column.part": {
+      "text": "Parte",
+      "status": "machineDraft"
+    },
+    "web.status.column.level": {
+      "text": "Estado",
+      "status": "machineDraft"
+    },
+    "web.status.column.found": {
+      "text": "Resultado",
+      "status": "machineDraft"
+    },
+    "web.status.part.store": {
+      "text": "Almacén",
+      "status": "machineDraft"
+    },
+    "web.status.part.scheduler": {
+      "text": "Programador",
+      "status": "machineDraft"
+    },
+    "web.status.part.tasks": {
+      "text": "Tareas",
+      "status": "machineDraft"
+    },
+    "web.status.part.backup": {
+      "text": "Copia de seguridad",
+      "status": "machineDraft"
+    },
+    "web.status.part.disk": {
+      "text": "Disco",
+      "status": "machineDraft"
+    },
+    "web.status.part.certificate": {
+      "text": "Certificado",
+      "status": "machineDraft"
+    },
+    "web.status.level.ok": {
+      "text": "Bien",
+      "status": "machineDraft"
+    },
+    "web.status.level.warning": {
+      "text": "Requiere atención",
+      "status": "machineDraft"
+    },
+    "web.status.level.failed": {
+      "text": "Con fallo",
+      "status": "machineDraft"
+    },
+    "web.status.help": {
+      "text": "Un sistema de supervisión puede consultar /ready sin iniciar sesión, o ejecutar 'openfurrow status', cuyo código de salida es 0, 1 o 2.",
+      "status": "machineDraft"
+    },
+    "web.analyses.heading": {
+      "text": "Análisis conservados",
+      "status": "machineDraft"
+    },
+    "web.analyses.intro": {
+      "text": "Un informe se calcula de nuevo cada vez que se abre. Un análisis conservado queda como estaba: el registro del ensayo, los ajustes, el programa y cada cifra.",
+      "status": "machineDraft"
+    },
+    "web.analyses.none": {
+      "text": "No se conserva ningún análisis de este ensayo.",
+      "status": "machineDraft"
+    },
+    "web.analyses.keep": {
+      "text": "Conservar el análisis tal como está",
+      "status": "machineDraft"
+    },
+    "web.analyses.note": {
+      "text": "Motivo",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.number": {
+      "text": "Número",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.kept": {
+      "text": "Conservado",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.by": {
+      "text": "Por",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.software": {
+      "text": "Programa",
+      "status": "machineDraft"
+    },
+    "web.analyses.column.published": {
+      "text": "Publicado",
+      "status": "machineDraft"
+    },
+    "web.analyses.isPublished": {
+      "text": "Este es el análisis publicado",
+      "status": "machineDraft"
+    },
+    "web.analyses.one": {
+      "text": "Análisis conservado {number}",
+      "status": "machineDraft"
+    },
+    "web.analyses.download": {
+      "text": "Descargar el informe tal como se conservó",
+      "status": "machineDraft"
+    },
+    "web.analyses.input": {
+      "text": "Hash del contenido del ensayo",
+      "status": "machineDraft"
+    },
+    "web.analyses.identity": {
+      "text": "Hash del análisis",
+      "status": "machineDraft"
+    },
+    "web.analyses.reproduce": {
+      "text": "Calcularlo de nuevo y comparar",
+      "status": "machineDraft"
+    },
+    "web.analyses.publish": {
+      "text": "Marcar como el publicado",
+      "status": "machineDraft"
+    },
+    "web.analyses.unpublish": {
+      "text": "Quitar la marca de publicado",
+      "status": "machineDraft"
+    },
+    "web.analyses.same": {
+      "text": "OpenFurrow {version} calcula igual todas las cifras.",
+      "status": "machineDraft"
+    },
+    "web.analyses.differs": {
+      "text": "OpenFurrow {version} calcula {count} cifras de otro modo:",
+      "status": "machineDraft"
+    },
+    "web.analyses.shownBy": {
+      "text": "Conservado con OpenFurrow {kept}; se muestra como OpenFurrow {version} lo calcula a partir de lo conservado.",
+      "status": "machineDraft"
+    },
+    "health.store.ok": {
+      "text": "El almacén responde y es de la versión {version}.",
+      "status": "machineDraft"
+    },
+    "health.scheduler.ok": {
+      "text": "El programador en {host} dio señales hace {seconds} segundos.",
+      "status": "machineDraft"
+    },
+    "health.scheduler.late": {
+      "text": "El programador en {host} dio señales por última vez hace {seconds} segundos; las tareas programadas no se ejecutan.",
+      "status": "machineDraft"
+    },
+    "health.scheduler.never": {
+      "text": "Ningún programador ha dado señales nunca; las tareas programadas no se ejecutan.",
+      "status": "machineDraft"
+    },
+    "health.tasks.ok": {
+      "text": "La última ejecución de ninguna tarea falló; tareas: {count}.",
+      "status": "machineDraft"
+    },
+    "health.tasks.failing": {
+      "text": "Falló la última ejecución de: {names}.",
+      "status": "machineDraft"
+    },
+    "health.backup.ok": {
+      "text": "La última copia de seguridad se hizo el {at}.",
+      "status": "machineDraft"
+    },
+    "health.backup.failing": {
+      "text": "La última copia de seguridad falló; la última correcta se hizo el {at}.",
+      "status": "machineDraft"
+    },
+    "health.backup.never": {
+      "text": "Hay una tarea de copia de seguridad y aún no se ha hecho ninguna copia.",
+      "status": "machineDraft"
+    },
+    "health.backup.noTask": {
+      "text": "Ninguna tarea hace copias del almacén; añada una del tipo 'backup'.",
+      "status": "machineDraft"
+    },
+    "health.disk.ok": {
+      "text": "Hay {free} libres donde está el almacén.",
+      "status": "machineDraft"
+    },
+    "health.disk.low": {
+      "text": "Solo hay {free} libres donde está el almacén.",
+      "status": "machineDraft"
+    },
+    "health.disk.elsewhere": {
+      "text": "El almacén está en un servidor de bases de datos, que se ocupa de su propio disco.",
+      "status": "machineDraft"
+    },
+    "health.certificate.none": {
+      "text": "OpenFurrow sirve sin certificado propio.",
+      "status": "machineDraft"
+    },
+    "health.certificate.ends": {
+      "text": "El certificado es válido hasta el {on}, {days} días más.",
+      "status": "machineDraft"
+    },
+    "health.certificate.expired": {
+      "text": "El certificado venció el {on}.",
+      "status": "machineDraft"
+    },
+    "health.certificate.unreadable": {
+      "text": "No se puede leer el archivo del certificado.",
       "status": "machineDraft"
     }
   }

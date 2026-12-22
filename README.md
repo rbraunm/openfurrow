@@ -8,7 +8,7 @@ Every result carries its provenance: a trial is described by a package plus its 
 
 Before its first release, and looking for a first university pilot. What works today, from the command line, an HTTP API and a local web interface:
 
-- **Designs:** randomized complete blocks, completely randomized, split plot, two-factor factorial, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
+- **Designs:** randomized complete blocks, completely randomized, split plot, factorials of two to four factors, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
 - **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Dunnett against the check; transformations, percent control, subsamples, missing plots, assumption checks. Computed natively and checked against published tables and statsmodels.
 - **The trial record:** treatments and product lines, applications, targets, planting, soil, weather, ratings and assessments, after EPPO PP 1/181.
 - **Data entry:** typed on a page or imported from CSV and Excel with a preview; files kept as received; Field Book files both ways.
@@ -59,7 +59,7 @@ conventional alpha 0.05 and protected LSD.
 Every file an import reads is kept with the trial exactly as it came, with the columns as
 they were mapped, outside the trial's content hash. It can be read back
 byte for byte, and travels with the trial in a bundle: the JSON document unchanged, the
-files and a manifest beside it, in one zip archive.
+files, the value history, holds, closed date, kept analyses and analysis settings beside it, in one zip archive.
 
 ```bash
 openfurrow received list trials.db MY-TRIAL                  # each file, its SHA-256, mapping and counts
@@ -86,6 +86,29 @@ openfurrow retention prune trials.db
 Pruning also runs every day as a scheduled task, when the scheduler (below) is running, and
 records what went in the audit log. The web interface has the same in its administration
 area (Retention, with the rules under Settings) and on each trial's page.
+
+### Backups, upgrades and state
+
+```bash
+openfurrow backup trials.db                      # a checked copy while the store is in use, with its SHA-256
+openfurrow restore backups/openfurrow-20261201T021500Z.db restored.db
+openfurrow upgrade trials.db                     # after installing a new OpenFurrow: backs up, then brings the store along
+openfurrow status trials.db                      # exit code 0, 1 (a warning) or 2 (something failed)
+```
+
+A scheduled task of the kind `backup` does the first every night and keeps the newest fourteen. A PostgreSQL store is
+backed up with PostgreSQL's own `pg_dump`. A monitor can ask the web server for `/health` (it runs) and `/ready` (it can serve).
+
+### Analyses that are kept
+
+A report is computed anew from the record each time. An analysis that somebody will cite is kept: the trial's record, the
+settings, the software and every figure, under a number and a hash of its own, whatever happens to the trial afterwards.
+
+```bash
+openfurrow analysis keep trials.db MY-TRIAL --note "Annual report 2026"
+openfurrow analysis reproduce trials.db MY-TRIAL 1    # computes it again from what was kept, and compares every figure
+openfurrow analysis publish trials.db MY-TRIAL 1
+```
 
 ## The web interface
 

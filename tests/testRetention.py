@@ -634,7 +634,7 @@ def testAHoldStopsEveryPruningThatConcernsItsTrial(store, clock):
   assert store.listTrials() == []
 
 
-def testAHoldHasAReasonStandsOncePerTrialAndRefusesDeletion(store, clock):
+def testAHoldHasAReasonAndRefusesDeletion(store, clock):
   with pytest.raises(RetentionError, match="a hold needs its reason"):
     store.holdTrial("TRIAL-A", "   ")
   with pytest.raises(NotFoundError, match="trial 'NOPE' not found"):
@@ -642,10 +642,8 @@ def testAHoldHasAReasonStandsOncePerTrialAndRefusesDeletion(store, clock):
   hold = store.holdTrial("TRIAL-A", " Dispute over plot 7 ")
   assert (hold.trialCode, hold.reason, hold.heldByKind, hold.heldByName, hold.heldAt) == (
     "TRIAL-A", "Dispute over plot 7", "operator", None, start)
-  assert store.holdOn("TRIAL-A") == hold and store.holdOn("TRIAL-B") is None
+  assert store.holdsOn("TRIAL-A") == [hold] and store.holdsOn("TRIAL-B") == []
   assert store.retentionStatus().holds == [hold]
-  with pytest.raises(RetentionError, match="trial 'TRIAL-A' is under a hold already: Dispute over plot 7"):
-    store.holdTrial("TRIAL-A", "Another matter")
   with pytest.raises(RetentionError, match="trial 'TRIAL-A' is under a hold and is not deleted: Dispute over plot 7"):
     store.deleteTrial("TRIAL-A")
   assert [code for code, _ in store.listTrials()] == ["TRIAL-A", "TRIAL-B"]
@@ -655,7 +653,7 @@ def testAHoldHasAReasonStandsOncePerTrialAndRefusesDeletion(store, clock):
     store.releaseHold("TRIAL-B", "Settled")
   clock.moment = start + days(5)
   store.releaseHold("TRIAL-A", "Settled")
-  assert store.holdOn("TRIAL-A") is None and store.retentionStatus().holds == []
+  assert store.holdsOn("TRIAL-A") == [] and store.retentionStatus().holds == []
   assert [(event.action, event.at, event.detail) for event in eventsAt(store, "trial:TRIAL-A")][:2] == [
     ("retention.release", "2026-01-15T12:00:00Z", {"reason": "Settled", "hold": {
       "reason": "Dispute over plot 7", "heldByKind": "operator", "heldByName": None,
@@ -664,6 +662,55 @@ def testAHoldHasAReasonStandsOncePerTrialAndRefusesDeletion(store, clock):
   ]
   store.deleteTrial("TRIAL-A")
   assert [code for code, _ in store.listTrials()] == ["TRIAL-B"]
+
+
+def testEachOfSeveralHoldsIsReleasedOnItsOwn(store, clock):
+  audit = store.holdTrial("TRIAL-A", "Grant audit")
+  clock.moment = start + days(1)
+  dispute = store.holdTrial("TRIAL-A", "Dispute over plot 7")
+  assert store.holdsOn("TRIAL-A") == [audit, dispute]
+  with pytest.raises(RetentionError, match="trial 'TRIAL-A' is under 2 holds; say which"):
+    store.releaseHold("TRIAL-A", "Settled")
+  with pytest.raises(RetentionError, match="trial 'TRIAL-B' is under no hold"):
+    store.releaseHold("TRIAL-B", "Settled", audit.holdID)
+  store.releaseHold("TRIAL-A", "Audit closed", audit.holdID)
+  assert store.holdsOn("TRIAL-A") == [dispute]
+  with pytest.raises(RetentionError, match="is under a hold and is not deleted: Dispute over plot 7"):
+    store.deleteTrial("TRIAL-A")
+  store.releaseHold("TRIAL-A", "Settled", dispute.holdID)
+  store.deleteTrial("TRIAL-A")
+  assert [code for code, _ in store.listTrials()] == ["TRIAL-B"]
+
+
+@pytest.mark.parametrize("closedOn, period, until", [
+  ("2026-01-01", "P5Y", "2031-01-01"), ("2024-02-29", "P3Y", "2027-03-01"), ("2026-01-01", "P90D", "2026-04-01"),
+])
+def testATrialARuleKeepsIsDeletedSoonerOnlyByAHolderOfManageRetentionWithAReason(store, clock, closedOn, period, until):
+  assert store.retainedUntil("TRIAL-A") is None
+  store.setSetting("server", "retention.trialRecords", f"keepUntilClosed:{period}")
+  assert store.retainedUntil("TRIAL-A").until is None
+  with pytest.raises(RetentionError, match=f"kept by the rule keepUntilClosed:{period} set at server: its record is kept for {period} from "
+                                           f"the day the trial is closed, and it is open"):
+    store.deleteTrial("TRIAL-A")
+  store.closeTrial("TRIAL-A", datetime.date.fromisoformat(closedOn))
+  assert store.retainedUntil("TRIAL-A").until.isoformat() == until
+  with pytest.raises(RetentionError, match=f"its record is kept until {until}"):
+    store.deleteTrial("TRIAL-A", "  ")
+  manager = store.actingAs(Actor.operator("test"))
+  manager.deleteTrial("TRIAL-A", "Entered twice")
+  gone = eventsAt(store, "trial:TRIAL-A")[0]
+  assert gone.action == "trial.delete"
+  assert {key: gone.detail[key] for key in ("rule", "ruleSource", "despiteRule")} == {
+    "rule": f"keepUntilClosed:{period}", "ruleSource": "server", "despiteRule": "Entered twice"}
+
+  store.closeTrial("TRIAL-B", datetime.date.fromisoformat(closedOn))
+  clock.moment = datetime.datetime.combine(datetime.date.fromisoformat(until), datetime.time(12), datetime.UTC)
+  assert store.retainedUntil("TRIAL-B") is None
+  clock.moment -= days(1)
+  assert store.retainedUntil("TRIAL-B").until.isoformat() == until
+  clock.moment += days(1)
+  store.deleteTrial("TRIAL-B")
+  assert store.listTrials() == []
 
 
 def testClosingIsADaySetAndClearedAndLeavesTheRecordAsItIs(store, clock):
@@ -770,7 +817,7 @@ def testATrialsSizeIsKeptWithItAndIsItsWeightAfterEveryKindOfChange(location, va
 
 
 def testEveryTableOfATrialIsWeighedWithItOrNamedAsStandingBesideItsDocument():
-  besideTheDocument = {"receivedFile", "retentionHold", "observationRevision", "stagedUpload"}
+  besideTheDocument = {"receivedFile", "trialHold", "observationRevision", "stagedUpload", "analysisRun", "attachment"}
   ofATrial = {table.name for table in Base.metadata.tables.values()
               if any(key.column.table.name == "trial" for key in table.foreign_keys)}
   assert ofATrial == {row.__tablename__ for row in documentRows if row is not TrialRow} | besideTheDocument
@@ -903,7 +950,7 @@ def testRetentionRulesHoldsAndPruningTakeManageRetention(people):
     with pytest.raises(NotPermitted, match=f"{name} may not manageTrials at trial:TRIAL-A"):
       someone.closeTrial("TRIAL-A", datetime.date(2026, 1, 1))
   tia.closeTrial("TRIAL-A", datetime.date(2026, 1, 1))
-  assert vic.closedOn("TRIAL-A") == datetime.date(2026, 1, 1) and vic.holdOn("TRIAL-A") is None
+  assert vic.closedOn("TRIAL-A") == datetime.date(2026, 1, 1) and vic.holdsOn("TRIAL-A") == []
   with pytest.raises(NotPermitted, match="vic may not manageTrials at trial:TRIAL-A"):
     vic.reopenTrial("TRIAL-A")
 
@@ -967,9 +1014,9 @@ def testTheCommandLineShowsHoldsPreviewsAndPrunes(location, validPackageDict, ca
                          "receivedFiles\tset at place:station\tkeepFor:P30D"]
   assert status[-1] == "(no holds)"
 
-  assert said("retention hold", "TRIAL-A", "Dispute over plot 7") == "Trial 'TRIAL-A' is under a hold: Dispute over plot 7"
+  assert said("retention hold", "TRIAL-A", "Dispute over plot 7") == "Trial 'TRIAL-A' is under hold 1: Dispute over plot 7"
   held = said("retention status").splitlines()[-1].split("\t")
-  assert (held[0], held[1], held[2], held[4]) == ("hold", "TRIAL-A", "operator", "Dispute over plot 7")
+  assert (held[0], held[1], held[2], held[4]) == ("hold 1", "TRIAL-A", "operator", "Dispute over plot 7")
   assert said("retention preview") == "(nothing to prune)"
   assert "is under a hold and is not deleted" in said("delete", "TRIAL-A", code=1)
   assert "releasing a hold needs its reason" in said("retention release", "TRIAL-A", "", code=1)
@@ -1084,7 +1131,7 @@ def testTheTrialPageClosesReopensHoldsAndReleases(aged, location):
   assert "This trial is under a hold" in page and "Dispute over plot 7" in page and "everyone (no sign-in)" in page
   assert client.post("/trials/TRIAL-A/delete").status_code == 400
   assert [code for code, _ in operator.listTrials()] == ["TRIAL-A", "TRIAL-B"]
-  assert post(action="release", reason="Settled").status_code == 302 and operator.holdOn("TRIAL-A") is None
+  assert post(action="release", reason="Settled").status_code == 302 and operator.holdsOn("TRIAL-A") == []
   assert post(action="reopen").status_code == 302 and operator.closedOn("TRIAL-A") is None
   assert post(action="reopen").status_code == 400
   assert post(action="shred").status_code == 400

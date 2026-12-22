@@ -12,7 +12,9 @@ import sys
 import time
 from pathlib import Path
 
+from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
+from openfurrow.cli.keeping import addKeepingCommands
 from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.schema import AssessmentDataType, TrialPackage
 from openfurrow.schema.hierarchy import HierarchyLevel
@@ -56,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
   except (
     StoreError, ExchangeError, ObservationImportError, AnalysisError, MessageError,
     ValidationError, OSError, json.JSONDecodeError, WeatherFileError, SettingError, ScopeError, IdentityError,
-    NotPermitted, TaskError, DeploymentError, RetentionError, EditRefused, DeviationError,
+    NotPermitted, TaskError, RunError, DeploymentError, RetentionError, EditRefused, DeviationError,
   ) as error:
     print(f"error: {error}", file=sys.stderr)
     return 1
@@ -238,13 +240,15 @@ def _buildParser() -> argparse.ArgumentParser:
   retentionHold.add_argument("trialCode")
   retentionHold.add_argument("reason")
   retentionHold.set_defaults(handler=_commandRetentionHold)
-  retentionRelease = retentionSub.add_parser("release", help="release a trial's hold")
+  retentionRelease = retentionSub.add_parser("release", help="release one of a trial's holds")
   retentionRelease.add_argument("database")
   retentionRelease.add_argument("trialCode")
   retentionRelease.add_argument("reason")
+  retentionRelease.add_argument("--hold", type=int, help="which hold, by the number 'retention status' shows, when the trial is under several")
   retentionRelease.set_defaults(handler=_commandRetentionRelease)
 
   addDeviationCommands(sub)
+  addKeepingCommands(sub)
 
   verifyParser = sub.add_parser("verify", help="check a trial round-trips to the same content hash")
   verifyParser.add_argument("database")
@@ -254,6 +258,8 @@ def _buildParser() -> argparse.ArgumentParser:
   deleteParser = sub.add_parser("delete", help="delete a trial and all its data")
   deleteParser.add_argument("database")
   deleteParser.add_argument("trialCode")
+  deleteParser.add_argument("--despite-rule", dest="despiteRule", metavar="REASON",
+                            help="why the trial goes although a retention rule still keeps it")
   deleteParser.set_defaults(handler=_commandDelete)
 
   accountParser = sub.add_parser("account", help="add, list, show, change, activate or deactivate accounts")
@@ -1353,7 +1359,7 @@ def _commandRetentionStatus(args) -> int:
   if not status.holds:
     print("(no holds)")
   for hold in status.holds:
-    print(f"hold\t{hold.trialCode}\t{_who(hold.heldByKind, hold.heldByName)}\t{_when(hold.heldAt)}\t{hold.reason}")
+    print(f"hold {hold.holdID}\t{hold.trialCode}\t{_who(hold.heldByKind, hold.heldByName)}\t{_when(hold.heldAt)}\t{hold.reason}")
   return 0
 
 
@@ -1381,12 +1387,12 @@ def _commandRetentionPrune(args) -> int:
 
 def _commandRetentionHold(args) -> int:
   hold = _operator(args.database).holdTrial(args.trialCode, args.reason)
-  print(f"Trial '{hold.trialCode}' is under a hold: {hold.reason}")
+  print(f"Trial '{hold.trialCode}' is under hold {hold.holdID}: {hold.reason}")
   return 0
 
 
 def _commandRetentionRelease(args) -> int:
-  _operator(args.database).releaseHold(args.trialCode, args.reason)
+  _operator(args.database).releaseHold(args.trialCode, args.reason, args.hold)
   print(f"Released the hold on trial '{args.trialCode}'")
   return 0
 
@@ -1405,7 +1411,7 @@ def _commandVerify(args) -> int:
 
 
 def _commandDelete(args) -> int:
-  Workspace.open(args.database, Actor.operator("cli")).deleteTrial(args.trialCode)
+  Workspace.open(args.database, Actor.operator("cli")).deleteTrial(args.trialCode, args.despiteRule)
   print(f"Deleted trial '{args.trialCode}'")
   return 0
 

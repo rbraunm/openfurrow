@@ -13,7 +13,7 @@ from openfurrow.workspace import IdentityError, Workspace
 
 sessionCookie = "openfurrowSession"
 pendingCookie = "openfurrowPending"
-_open = {"health", "web.static", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
+_open = {"web.static", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
          "web.providerSignOut", "web.backChannelLogout"}
 # A provider's messages arrive from the provider's site (SAML by POST) or its server (back-channel and CAS logout); the
 # signature, or for CAS the ticket only its server and this one know, is their proof, not their origin.
@@ -42,15 +42,17 @@ def installSignIn(application: Flask, base: Workspace, site: Site) -> None:
 
   @application.before_request
   def actAsTheRequester():
+    if request.endpoint in ("health", "ready"):
+      g.workspace, g.signedIn, g.signInMode = base, None, None
+      return None
     surface = "api" if request.path.startswith("/api/") else "web"
     g.signInMode = base.signInMode()
     g.signedIn = None
     openMode = g.signInMode is SignInMode.open
-    if request.endpoint != "health":
-      if openMode and site.reachable and not site.settings.openToNetwork:
-        return Response(_openWarning, 503, mimetype="text/plain")
-      if not site.isOwnHost(request, openMode):
-        return Response(f"refused: '{request.host}' is not this site's name (service.publicAddress)", 421, mimetype="text/plain")
+    if openMode and site.reachable and not site.settings.openToNetwork:
+      return Response(_openWarning, 503, mimetype="text/plain")
+    if not site.isOwnHost(request, openMode):
+      return Response(f"refused: '{request.host}' is not this site's name (service.publicAddress)", 421, mimetype="text/plain")
     changes = request.method not in ("GET", "HEAD", "OPTIONS")
     own = site.isOwnOrigin(request)
     if changes and own is False and request.endpoint not in _crossSite and request.endpoint != "provisioning":

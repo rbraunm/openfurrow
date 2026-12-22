@@ -313,14 +313,14 @@ def testTheBundleIsTheDocumentAManifestAndTheFiles(bundled, location, tmp_path, 
   bundlePath, jsonPath = tmp_path / "trial.zip", tmp_path / "trial.json"
   assert main(["export", location, trialCode, "--bundle", str(bundlePath), "--json", str(jsonPath)]) == 0
   with zipfile.ZipFile(bundlePath) as bundle:
-    assert bundle.namelist() == ["trial.json", "manifest.json"] + sorted(
+    assert bundle.namelist() == ["trial.json", "manifest.json", "context.json"] + sorted(
       f"received/{digest}" for digest in (sha256(observations), sha256(weatherFile)))
     assert bundle.read("trial.json") == jsonPath.read_bytes()
     assert bundle.read(f"received/{sha256(observations)}") == observations
     assert bundle.read(f"received/{sha256(weatherFile)}") == weatherFile
     manifest = json.loads(bundle.read("manifest.json"))
   assert (manifest["bundleVersion"], manifest["trialCode"], manifest["contentHash"]) == (
-    1, trialCode, source.contentHashFor(trialCode))
+    2, trialCode, source.contentHashFor(trialCode))
   assert [(file["kind"], file["fileName"], file["sha256"], file["sizeBytes"], file["importedAt"], file["importedBy"])
           for file in manifest["receivedFiles"]] == [
     ("observations", "yield.csv", sha256(observations), len(observations), "2026-03-01T09:30:15.250000Z",
@@ -350,7 +350,8 @@ def testATrialSurvivesExportThenImportWithItsFilesAndItsHash(bundled, location, 
     yieldFile(location), weatherFile, weatherFile]
   assert copy.bundleFor(trialCode) == bundle
   [added] = [event for event in copy.auditEvents() if event.action == "trial.add"]
-  assert added.detail == {"place": standardPath, "values": 12, "deviations": 0, "receivedFiles": 3}
+  assert added.detail == {"place": standardPath, "values": 12, "deviations": 0, "receivedFiles": 3, "revisions": 12,
+                          "settings": {}, "holds": 0, "analysisRuns": 0, "closedOn": None}
   assert main(["import-bundle", target, str(bundlePath), "--place", standardPath]) == 1
   assert f"trial '{trialCode}' already exists" in capsys.readouterr().err
 
@@ -394,6 +395,11 @@ def changedRecord(members, **changes):
   members["manifest.json"] = json.dumps(manifest).encode()
 
 
+def changedContext(members, **changes):
+  members["context.json"] = json.dumps(json.loads(members["context.json"]) | changes).encode()
+  changedManifest(members, contextSHA256=sha256(members["context.json"]))
+
+
 def changedFile(members):
   members[f"received/{sha256(weatherFile)}"] = weatherFile.replace(b"3", b"4")
 
@@ -403,7 +409,7 @@ def changedFile(members):
   (lambda members: members.pop(f"received/{sha256(weatherFile)}"), "the bundle lacks 'received/"),
   (lambda members: members.update({"received/extra": b"x"}), r"members its manifest does not name: \['received/extra'\]"),
   (changedDocument, "its manifest names 'ESV-2025-01' with"),
-  (lambda members: changedManifest(members, bundleVersion=2), "is of version 2, and this build reads version 1"),
+  (lambda members: changedManifest(members, bundleVersion=1), "is of version 1, and this build reads version 2"),
   (lambda members: changedManifest(members, receivedFiles="none"), "manifest.json is not a manifest"),
   (lambda members: changedRecord(members, produced={"values": "many"}), "a received file of kind observations says how many values it produced"),
   (lambda members: changedRecord(members, importedBy={"kind": "robot"}), "manifest.json is not a manifest"),
@@ -412,6 +418,10 @@ def changedFile(members):
   (lambda members: changedRecord(members, fileName="yield\n.csv"), "is not a file name to keep"),
   (lambda members: members.pop("manifest.json"), "not a trial bundle: it has no manifest.json"),
   (lambda members: members.pop("trial.json"), "not a trial bundle: it has no trial.json"),
+  (lambda members: members.pop("context.json"), "not a trial bundle: it has no context.json"),
+  (lambda members: members.update({"context.json": b"{}"}), "context.json is not the one its manifest names"),
+  (lambda members: changedContext(members, valueHistory=[]), "value history does not end in the values of its document"),
+  (lambda members: changedContext(members, holds=[{"reason": "x"}]), "context.json is not a trial's context"),
 ])
 def testABundleThatDoesNotAgreeWithItsManifestIsRefusedWhole(bundled, newStore, change, refusal):
   _, bundle = bundled

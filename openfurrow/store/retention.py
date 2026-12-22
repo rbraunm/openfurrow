@@ -17,7 +17,9 @@ from openfurrow.identity.model import Actor
 from openfurrow.retention import (
   AreaStatus,
   Hold,
+  HoldRecord,
   PruneLine,
+  RetainedTrial,
   RetentionError,
   RetentionPolicy,
   RetentionRule,
@@ -39,7 +41,7 @@ from openfurrow.store.database import (
   ProviderSessionRow,
   ReceivedFileRow,
   ReplayClaimRow,
-  RetentionHoldRow,
+  TrialHoldRow,
   SettingValueRow,
   StoreError,
   TaskRunRow,
@@ -207,6 +209,16 @@ def closedOn(session: Session, trialCode: str) -> datetime.date | None:
   return _trial(session, trialCode).closedOn
 
 
+def retained(session: Session, trialCode: str, at: datetime.datetime) -> RetainedTrial | None:
+  """The rule that keeps a trial's record at `at`; None where nobody set one, or it lets the record go."""
+  closed = closedOn(session, trialCode)
+  rule, source = _Rules(session).at(f"trial:{trialCode}")[StorageArea.trialRecords]
+  if source == "default" or (closed is not None and rule.letsGo(closed, today(session, at))):
+    return None
+  return RetainedTrial(rule=rule.text, source=source,
+                       until=None if closed is None or rule.period is None else rule.period.after(closed))
+
+
 def today(session: Session, at: datetime.datetime) -> datetime.date:
   """The day it is at the server, in the time zone its schedules are read in."""
   return at.astimezone(ZoneInfo(serverSetting(session, "tasks.timeZone"))).date()
@@ -221,43 +233,54 @@ def setClosedOn(session: Session, trialCode: str, day: datetime.date | None, at:
   session.flush()
 
 
-def _hold(row: RetentionHoldRow) -> Hold:
-  return Hold(trialCode=row.trialCode, reason=row.reason, heldByKind=row.heldByKind, heldByName=row.heldByName,
+def _hold(row: TrialHoldRow) -> Hold:
+  return Hold(holdID=row.holdID, trialCode=row.trialCode, reason=row.reason, heldByKind=row.heldByKind, heldByName=row.heldByName,
               heldAt=aware(row.heldAt))
 
 
-def holdOn(session: Session, trialCode: str) -> Hold | None:
+def holdsOn(session: Session, trialCode: str) -> list[Hold]:
+  """The holds a trial is under, the oldest first."""
   _trial(session, trialCode)
-  row = session.get(RetentionHoldRow, trialCode)
-  return None if row is None else _hold(row)
+  return [_hold(row) for row in session.execute(
+    select(TrialHoldRow).where(TrialHoldRow.trialCode == trialCode).order_by(TrialHoldRow.holdID)).scalars().all()]
 
 
 def holds(session: Session) -> list[Hold]:
-  rows = session.execute(select(RetentionHoldRow).order_by(RetentionHoldRow.trialCode)).scalars().all()
+  rows = session.execute(select(TrialHoldRow).order_by(TrialHoldRow.trialCode, TrialHoldRow.holdID)).scalars().all()
   return [_hold(row) for row in rows]
 
 
 def setHold(session: Session, trialCode: str, reason: str, actor: Actor, at: datetime.datetime) -> Hold:
-  existing = holdOn(session, trialCode)
-  if existing is not None:
-    raise RetentionError(f"trial '{trialCode}' is under a hold already: {existing.reason}")
+  """Put a trial under a hold of its own reason; it is held while any stands."""
+  _trial(session, trialCode)
   if not reason.strip():
     raise RetentionError("a hold needs its reason")
-  row = RetentionHoldRow(trialCode=trialCode, reason=reason.strip(), heldByKind=actor.kind.value, heldByName=actor.name,
-                         heldAt=stored(at))
+  row = TrialHoldRow(trialCode=trialCode, reason=reason.strip(), heldByKind=actor.kind.value, heldByName=actor.name,
+                     heldAt=stored(at))
   session.add(row)
   session.flush()
   return _hold(row)
 
 
-def releaseHold(session: Session, trialCode: str) -> Hold:
-  """Take a trial's hold away; the hold that stood is handed back for the record of its release."""
-  _trial(session, trialCode)
-  row = session.get(RetentionHoldRow, trialCode)
-  if row is None:
-    raise RetentionError(f"trial '{trialCode}' is under no hold")
-  released = _hold(row)
-  session.delete(row)
+def restoreHold(session: Session, trialCode: str, hold: HoldRecord) -> None:
+  """A hold a bundle carries, under the name and the time it was set with."""
+  session.add(TrialHoldRow(trialCode=trialCode, reason=hold.reason, heldByKind=hold.heldByKind, heldByName=hold.heldByName,
+                           heldAt=stored(hold.heldAt)))
+  session.flush()
+
+
+def releaseHold(session: Session, trialCode: str, holdID: int | None) -> Hold:
+  """Take one of a trial's holds away, or its only one; it is handed back for the record of its release."""
+  standing = holdsOn(session, trialCode)
+  if holdID is None:
+    if len(standing) != 1:
+      raise RetentionError(f"trial '{trialCode}' is under {len(standing) or 'no'} hold{'s; say which' if standing else ''}")
+    [released] = standing
+  else:
+    released = next((hold for hold in standing if hold.holdID == holdID), None)
+    if released is None:
+      raise RetentionError(f"trial '{trialCode}' is under no hold {holdID}")
+  session.delete(session.get(TrialHoldRow, released.holdID))
   session.flush()
   return released
 
@@ -411,7 +434,7 @@ def selection(session: Session, at: datetime.datetime) -> Selection:
   chosen = Selection()
   rules = _Rules(session)
   now, day = stored(at), today(session, at)
-  held = set(session.execute(select(RetentionHoldRow.trialCode)).scalars().all())
+  held = set(session.execute(select(TrialHoldRow.trialCode)).scalars().all())
   _selectTrialsAndFiles(session, chosen, rules, now, day, held)
   _selectEvents(session, chosen, rules, now, day, held)
   _selectSessionsAndTokens(session, chosen, rules, now)

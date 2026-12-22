@@ -49,6 +49,20 @@ def writeRevisions(
   session.flush()
 
 
+def restoreRevisions(session: Session, trialCode: str, held: list[ValueRevision]) -> None:
+  """The revisions a bundle carries, each as it was recorded."""
+  for one in held:
+    numericValue, textValue = _split(one.value)
+    session.add(ObservationRevisionRow(
+      trialCode=trialCode, plotNumber=one.plotNumber, assessmentCode=one.assessmentCode, subsample=one.subsample or 0,
+      revision=one.revision, numericValue=numericValue, textValue=textValue, removed=one.removed,
+      outOfRangeConfirmed=one.outOfRangeConfirmed, recordedAt=stored(datetime.datetime.fromisoformat(one.recordedAt)),
+      actorKind=one.actorKind, actorName=one.actorName, surface=one.surface, source=one.source.value, reason=one.reason,
+      observedAt=one.observedAt, observedBy=one.observedBy, observedWhere=one.observedWhere,
+    ))
+  session.flush()
+
+
 def revisions(
   session: Session, trialCode: str, assessmentCode: str | None = None, plotNumber: int | None = None,
 ) -> list[ValueRevision]:

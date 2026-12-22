@@ -2153,6 +2153,26 @@
       "text": "Cancel",
       "status": "humanApproved"
     },
+    "web.delete.retained": {
+      "text": "A retention rule keeps this trial's record: {rule} (set at {source}).",
+      "status": "humanApproved"
+    },
+    "web.delete.retained.until": {
+      "text": "It is kept until {day}.",
+      "status": "humanApproved"
+    },
+    "web.delete.retained.noDay": {
+      "text": "No day on which it may go has been fixed.",
+      "status": "humanApproved"
+    },
+    "web.delete.retained.notYours": {
+      "text": "Only someone who manages retention may delete it sooner.",
+      "status": "humanApproved"
+    },
+    "web.delete.reason": {
+      "text": "Why it goes although the rule keeps it",
+      "status": "humanApproved"
+    },
     "diagnostic.equalVariance.name": {
       "text": "Equal variance across treatments (Brown-Forsythe)",
       "status": "humanApproved"
@@ -3111,6 +3131,10 @@
     },
     "web.administration.permission.readReceivedFiles": {
       "text": "Download files as received, and bundles",
+      "status": "humanApproved"
+    },
+    "web.administration.permission.keepAnalyses": {
+      "text": "Keep analyses",
       "status": "humanApproved"
     },
     "web.administration.role.viewer": {
@@ -4581,8 +4605,16 @@
       "text": "Retention",
       "status": "humanApproved"
     },
+    "web.administration.section.status": {
+      "text": "Status",
+      "status": "humanApproved"
+    },
     "web.administration.about.retention": {
       "text": "What the store holds in each storage area and the rule each is kept by, the holds, and pruning. Trial records, files as received and the audit log are kept until someone decides otherwise; expired sessions and tokens leave after 30 days and finished task runs after 90 unless their rules are changed.",
+      "status": "humanApproved"
+    },
+    "web.administration.about.status": {
+      "text": "Whether the installation is well: its store, scheduler, tasks, backups, disk and certificate.",
       "status": "humanApproved"
     },
     "web.administration.setting.retention.trialRecords": {
@@ -5775,6 +5807,210 @@
     },
     "web.reconciliation.outcome.notInFile": {
       "text": "the file has no row for this plot",
+      "status": "humanApproved"
+    },
+    "web.status.column.part": {
+      "text": "Part",
+      "status": "humanApproved"
+    },
+    "web.status.column.level": {
+      "text": "State",
+      "status": "humanApproved"
+    },
+    "web.status.column.found": {
+      "text": "Found",
+      "status": "humanApproved"
+    },
+    "web.status.part.store": {
+      "text": "Store",
+      "status": "humanApproved"
+    },
+    "web.status.part.scheduler": {
+      "text": "Scheduler",
+      "status": "humanApproved"
+    },
+    "web.status.part.tasks": {
+      "text": "Tasks",
+      "status": "humanApproved"
+    },
+    "web.status.part.backup": {
+      "text": "Backup",
+      "status": "humanApproved"
+    },
+    "web.status.part.disk": {
+      "text": "Disk",
+      "status": "humanApproved"
+    },
+    "web.status.part.certificate": {
+      "text": "Certificate",
+      "status": "humanApproved"
+    },
+    "web.status.level.ok": {
+      "text": "Well",
+      "status": "humanApproved"
+    },
+    "web.status.level.warning": {
+      "text": "Needs attention",
+      "status": "humanApproved"
+    },
+    "web.status.level.failed": {
+      "text": "Failed",
+      "status": "humanApproved"
+    },
+    "web.status.help": {
+      "text": "A monitoring system can ask /ready without signing in, or run 'openfurrow status', whose exit code is 0, 1 or 2.",
+      "status": "humanApproved"
+    },
+    "web.analyses.heading": {
+      "text": "Kept analyses",
+      "status": "humanApproved"
+    },
+    "web.analyses.intro": {
+      "text": "A report is computed anew each time it is opened. An analysis that is kept stays as it was: the trial's record, the settings, the software and every figure.",
+      "status": "humanApproved"
+    },
+    "web.analyses.none": {
+      "text": "No analysis of this trial is kept.",
+      "status": "humanApproved"
+    },
+    "web.analyses.keep": {
+      "text": "Keep the analysis as it is now",
+      "status": "humanApproved"
+    },
+    "web.analyses.note": {
+      "text": "Kept for",
+      "status": "humanApproved"
+    },
+    "web.analyses.column.number": {
+      "text": "Number",
+      "status": "humanApproved"
+    },
+    "web.analyses.column.kept": {
+      "text": "Kept",
+      "status": "humanApproved"
+    },
+    "web.analyses.column.by": {
+      "text": "By",
+      "status": "humanApproved"
+    },
+    "web.analyses.column.software": {
+      "text": "Software",
+      "status": "humanApproved"
+    },
+    "web.analyses.column.published": {
+      "text": "Published",
+      "status": "humanApproved"
+    },
+    "web.analyses.isPublished": {
+      "text": "This is the published analysis",
+      "status": "humanApproved"
+    },
+    "web.analyses.one": {
+      "text": "Kept analysis {number}",
+      "status": "humanApproved"
+    },
+    "web.analyses.download": {
+      "text": "Download the report as it was kept",
+      "status": "humanApproved"
+    },
+    "web.analyses.input": {
+      "text": "Content hash of the trial",
+      "status": "humanApproved"
+    },
+    "web.analyses.identity": {
+      "text": "Hash of the analysis",
+      "status": "humanApproved"
+    },
+    "web.analyses.reproduce": {
+      "text": "Compute it again and compare",
+      "status": "humanApproved"
+    },
+    "web.analyses.publish": {
+      "text": "Mark as the published one",
+      "status": "humanApproved"
+    },
+    "web.analyses.unpublish": {
+      "text": "Take the published mark away",
+      "status": "humanApproved"
+    },
+    "web.analyses.same": {
+      "text": "OpenFurrow {version} computes every figure the same.",
+      "status": "humanApproved"
+    },
+    "web.analyses.differs": {
+      "text": "OpenFurrow {version} computes {count} figures differently:",
+      "status": "humanApproved"
+    },
+    "web.analyses.shownBy": {
+      "text": "Kept with OpenFurrow {kept}; shown here as OpenFurrow {version} computes it from what was kept.",
+      "status": "humanApproved"
+    },
+    "health.store.ok": {
+      "text": "The store answers and is of version {version}.",
+      "status": "humanApproved"
+    },
+    "health.scheduler.ok": {
+      "text": "The scheduler on {host} checked in {seconds} seconds ago.",
+      "status": "humanApproved"
+    },
+    "health.scheduler.late": {
+      "text": "The scheduler on {host} last checked in {seconds} seconds ago; scheduled tasks do not run.",
+      "status": "humanApproved"
+    },
+    "health.scheduler.never": {
+      "text": "No scheduler has ever checked in; scheduled tasks do not run.",
+      "status": "humanApproved"
+    },
+    "health.tasks.ok": {
+      "text": "No task's last run failed; tasks: {count}.",
+      "status": "humanApproved"
+    },
+    "health.tasks.failing": {
+      "text": "The last run failed of: {names}.",
+      "status": "humanApproved"
+    },
+    "health.backup.ok": {
+      "text": "The last backup was made on {at}.",
+      "status": "humanApproved"
+    },
+    "health.backup.failing": {
+      "text": "The last backup failed; the last good one was made on {at}.",
+      "status": "humanApproved"
+    },
+    "health.backup.never": {
+      "text": "A backup task is there, and no backup has been made yet.",
+      "status": "humanApproved"
+    },
+    "health.backup.noTask": {
+      "text": "No task backs the store up; add one of the kind 'backup'.",
+      "status": "humanApproved"
+    },
+    "health.disk.ok": {
+      "text": "{free} are free where the store is.",
+      "status": "humanApproved"
+    },
+    "health.disk.low": {
+      "text": "Only {free} are free where the store is.",
+      "status": "humanApproved"
+    },
+    "health.disk.elsewhere": {
+      "text": "The store is on a database server, which looks after its own disk.",
+      "status": "humanApproved"
+    },
+    "health.certificate.none": {
+      "text": "OpenFurrow serves without a certificate of its own.",
+      "status": "humanApproved"
+    },
+    "health.certificate.ends": {
+      "text": "The certificate is good until {on}, {days} more days.",
+      "status": "humanApproved"
+    },
+    "health.certificate.expired": {
+      "text": "The certificate ended on {on}.",
+      "status": "humanApproved"
+    },
+    "health.certificate.unreadable": {
+      "text": "The certificate file cannot be read.",
       "status": "humanApproved"
     }
   }

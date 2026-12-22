@@ -114,6 +114,8 @@ def checkPairs(
       plotNumber=plot.plotNumber, checkPlotNumber=check.plotNumber, treatmentCode=plot.treatmentCode,
       block=plot.block, treated=float(values[plot.plotNumber]), check=float(values[check.plotNumber]),
     ))
+  if not pairs:
+    raise AnalysisError(f"assessment '{assessmentCode}': no plot has both its own value and one from its check")
   return pairs
 
 

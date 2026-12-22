@@ -2153,6 +2153,26 @@
       "text": "Cancel",
       "status": "source"
     },
+    "web.delete.retained": {
+      "text": "A retention rule keeps this trial's record: {rule} (set at {source}).",
+      "status": "source"
+    },
+    "web.delete.retained.until": {
+      "text": "It is kept until {day}.",
+      "status": "source"
+    },
+    "web.delete.retained.noDay": {
+      "text": "No day on which it may go has been fixed.",
+      "status": "source"
+    },
+    "web.delete.retained.notYours": {
+      "text": "Only someone who manages retention may delete it sooner.",
+      "status": "source"
+    },
+    "web.delete.reason": {
+      "text": "Why it goes although the rule keeps it",
+      "status": "source"
+    },
     "diagnostic.equalVariance.name": {
       "text": "Equal variance across treatments (Brown-Forsythe)",
       "status": "source"
@@ -3111,6 +3131,10 @@
     },
     "web.administration.permission.readReceivedFiles": {
       "text": "Download files as received, and bundles",
+      "status": "source"
+    },
+    "web.administration.permission.keepAnalyses": {
+      "text": "Keep analyses",
       "status": "source"
     },
     "web.administration.role.viewer": {
@@ -4581,8 +4605,16 @@
       "text": "Retention",
       "status": "source"
     },
+    "web.administration.section.status": {
+      "text": "Status",
+      "status": "source"
+    },
     "web.administration.about.retention": {
       "text": "What the store holds in each storage area and the rule each is kept by, the holds, and pruning. Trial records, files as received and the audit log are kept until someone decides otherwise; expired sessions and tokens leave after 30 days and finished task runs after 90 unless their rules are changed.",
+      "status": "source"
+    },
+    "web.administration.about.status": {
+      "text": "Whether the installation is well: its store, scheduler, tasks, backups, disk and certificate.",
       "status": "source"
     },
     "web.administration.setting.retention.trialRecords": {
@@ -5775,6 +5807,210 @@
     },
     "web.reconciliation.outcome.notInFile": {
       "text": "the file has no row for this plot",
+      "status": "source"
+    },
+    "web.status.column.part": {
+      "text": "Part",
+      "status": "source"
+    },
+    "web.status.column.level": {
+      "text": "State",
+      "status": "source"
+    },
+    "web.status.column.found": {
+      "text": "Found",
+      "status": "source"
+    },
+    "web.status.part.store": {
+      "text": "Store",
+      "status": "source"
+    },
+    "web.status.part.scheduler": {
+      "text": "Scheduler",
+      "status": "source"
+    },
+    "web.status.part.tasks": {
+      "text": "Tasks",
+      "status": "source"
+    },
+    "web.status.part.backup": {
+      "text": "Backup",
+      "status": "source"
+    },
+    "web.status.part.disk": {
+      "text": "Disk",
+      "status": "source"
+    },
+    "web.status.part.certificate": {
+      "text": "Certificate",
+      "status": "source"
+    },
+    "web.status.level.ok": {
+      "text": "Well",
+      "status": "source"
+    },
+    "web.status.level.warning": {
+      "text": "Needs attention",
+      "status": "source"
+    },
+    "web.status.level.failed": {
+      "text": "Failed",
+      "status": "source"
+    },
+    "web.status.help": {
+      "text": "A monitoring system can ask /ready without signing in, or run 'openfurrow status', whose exit code is 0, 1 or 2.",
+      "status": "source"
+    },
+    "web.analyses.heading": {
+      "text": "Kept analyses",
+      "status": "source"
+    },
+    "web.analyses.intro": {
+      "text": "A report is computed anew each time it is opened. An analysis that is kept stays as it was: the trial's record, the settings, the software and every figure.",
+      "status": "source"
+    },
+    "web.analyses.none": {
+      "text": "No analysis of this trial is kept.",
+      "status": "source"
+    },
+    "web.analyses.keep": {
+      "text": "Keep the analysis as it is now",
+      "status": "source"
+    },
+    "web.analyses.note": {
+      "text": "Kept for",
+      "status": "source"
+    },
+    "web.analyses.column.number": {
+      "text": "Number",
+      "status": "source"
+    },
+    "web.analyses.column.kept": {
+      "text": "Kept",
+      "status": "source"
+    },
+    "web.analyses.column.by": {
+      "text": "By",
+      "status": "source"
+    },
+    "web.analyses.column.software": {
+      "text": "Software",
+      "status": "source"
+    },
+    "web.analyses.column.published": {
+      "text": "Published",
+      "status": "source"
+    },
+    "web.analyses.isPublished": {
+      "text": "This is the published analysis",
+      "status": "source"
+    },
+    "web.analyses.one": {
+      "text": "Kept analysis {number}",
+      "status": "source"
+    },
+    "web.analyses.download": {
+      "text": "Download the report as it was kept",
+      "status": "source"
+    },
+    "web.analyses.input": {
+      "text": "Content hash of the trial",
+      "status": "source"
+    },
+    "web.analyses.identity": {
+      "text": "Hash of the analysis",
+      "status": "source"
+    },
+    "web.analyses.reproduce": {
+      "text": "Compute it again and compare",
+      "status": "source"
+    },
+    "web.analyses.publish": {
+      "text": "Mark as the published one",
+      "status": "source"
+    },
+    "web.analyses.unpublish": {
+      "text": "Take the published mark away",
+      "status": "source"
+    },
+    "web.analyses.same": {
+      "text": "OpenFurrow {version} computes every figure the same.",
+      "status": "source"
+    },
+    "web.analyses.differs": {
+      "text": "OpenFurrow {version} computes {count} figures differently:",
+      "status": "source"
+    },
+    "web.analyses.shownBy": {
+      "text": "Kept with OpenFurrow {kept}; shown here as OpenFurrow {version} computes it from what was kept.",
+      "status": "source"
+    },
+    "health.store.ok": {
+      "text": "The store answers and is of version {version}.",
+      "status": "source"
+    },
+    "health.scheduler.ok": {
+      "text": "The scheduler on {host} checked in {seconds} seconds ago.",
+      "status": "source"
+    },
+    "health.scheduler.late": {
+      "text": "The scheduler on {host} last checked in {seconds} seconds ago; scheduled tasks do not run.",
+      "status": "source"
+    },
+    "health.scheduler.never": {
+      "text": "No scheduler has ever checked in; scheduled tasks do not run.",
+      "status": "source"
+    },
+    "health.tasks.ok": {
+      "text": "No task's last run failed; tasks: {count}.",
+      "status": "source"
+    },
+    "health.tasks.failing": {
+      "text": "The last run failed of: {names}.",
+      "status": "source"
+    },
+    "health.backup.ok": {
+      "text": "The last backup was made on {at}.",
+      "status": "source"
+    },
+    "health.backup.failing": {
+      "text": "The last backup failed; the last good one was made on {at}.",
+      "status": "source"
+    },
+    "health.backup.never": {
+      "text": "A backup task is there, and no backup has been made yet.",
+      "status": "source"
+    },
+    "health.backup.noTask": {
+      "text": "No task backs the store up; add one of the kind 'backup'.",
+      "status": "source"
+    },
+    "health.disk.ok": {
+      "text": "{free} are free where the store is.",
+      "status": "source"
+    },
+    "health.disk.low": {
+      "text": "Only {free} are free where the store is.",
+      "status": "source"
+    },
+    "health.disk.elsewhere": {
+      "text": "The store is on a database server, which looks after its own disk.",
+      "status": "source"
+    },
+    "health.certificate.none": {
+      "text": "OpenFurrow serves without a certificate of its own.",
+      "status": "source"
+    },
+    "health.certificate.ends": {
+      "text": "The certificate is good until {on}, {days} more days.",
+      "status": "source"
+    },
+    "health.certificate.expired": {
+      "text": "The certificate ended on {on}.",
+      "status": "source"
+    },
+    "health.certificate.unreadable": {
+      "text": "The certificate file cannot be read.",
       "status": "source"
     }
   }

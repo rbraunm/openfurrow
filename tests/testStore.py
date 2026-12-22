@@ -368,5 +368,5 @@ def testStoreOfAnotherVersionIsRefused(tmp_path):
   connection.execute("UPDATE storeVersion SET version = ?", (storeVersion + 1,))
   connection.commit()
   connection.close()
-  with pytest.raises(StoreError, match=rf"holds store version \[{storeVersion + 1}\], and this build reads version {storeVersion}"):
+  with pytest.raises(StoreError, match=rf"holds store version {storeVersion + 1}, and this build reads version {storeVersion}. A later OpenFurrow"):
     createDatabase(str(path))

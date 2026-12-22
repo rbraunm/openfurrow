@@ -127,9 +127,13 @@ def _byPlotNumber(plots: list[PlotAssignment] | list[CheckPlot]) -> dict[int, Pl
   return {plot.plotNumber: plot for plot in plots}
 
 
+def canonicalText(content: dict) -> str:
+  return json.dumps(content, sort_keys=True, separators=(",", ":"))
+
+
 def canonicalBytes(document: TrialDocument) -> bytes:
   """The canonical UTF-8 JSON bytes of a document (sorted keys, compact)."""
-  return json.dumps(document.canonicalDict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+  return canonicalText(document.canonicalDict()).encode("utf-8")
 
 
 def contentHash(document: TrialDocument) -> str:

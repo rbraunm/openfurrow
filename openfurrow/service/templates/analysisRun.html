@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.analyses.one', number=t.integer(run.number)) }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% from "actor.html" import actor with context %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% set here = url_for('web.analysisRun', trialCode=trialCode, number=run.number, locale=localeArgument) %}
+<p class="back"><a href="{{ url_for('web.analysisRuns', trialCode=trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.analyses.heading') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.analyses.one', number=t.integer(run.number)) }}</h1>
+  <a class="download" href="{{ url_for('web.analysisRunReport', trialCode=trialCode, number=run.number) }}">{{ t.text('web.analyses.download') }}</a>
+  <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
+</div>
+{% if run.published %}<p class="notice">{{ t.text('web.analyses.isPublished') }}</p>{% endif %}
+<dl class="detail">
+  <dt>{{ t.text('web.analyses.column.kept') }}</dt>
+  <dd><span dir="ltr">{{ kept }}</span> <span class="code">{{ zone }}</span>, {{ actor(run.actorKind, run.actorName) }}</dd>
+  {% if run.note %}<dt>{{ t.text('web.analyses.note') }}</dt><dd dir="auto">{{ run.note }}</dd>{% endif %}
+  <dt>{{ t.text('web.analyses.column.software') }}</dt>
+  <dd class="code" dir="ltr">OpenFurrow {{ run.softwareVersion }}{% for name, version in run.environment.items() %}, {{ name }} {{ version }}{% endfor %}</dd>
+  <dt>{{ t.text('web.analyses.input') }}</dt><dd class="code" dir="ltr">{{ run.contentHash }}</dd>
+  <dt>{{ t.text('web.analyses.identity') }}</dt><dd class="code" dir="ltr">{{ run.runHash }}</dd>
+</dl>
+
+<form class="import-form" method="post" action="{{ here }}">
+  <div class="form-actions">
+    <button class="button button-quiet" type="submit" name="action" value="reproduce">{{ t.text('web.analyses.reproduce') }}</button>
+    {% if mayPublish %}<button class="button button-quiet" type="submit" name="action" value="{{ 'withdraw' if run.published else 'publish' }}">{{ t.text('web.analyses.unpublish') if run.published else t.text('web.analyses.publish') }}</button>{% endif %}
+  </div>
+</form>
+{% if check %}
+{% if check.matches %}
+<p class="notice" role="status">{{ t.text('web.analyses.same', version=check.computedWith) }}</p>
+{% else %}
+<div class="error" role="alert">
+  <p>{{ t.text('web.analyses.differs', count=t.integer(check.differences | length), version=check.computedWith) }}</p>
+  <ul class="code" dir="ltr">{% for difference in check.differences[:shownDifferences] %}<li>{{ difference }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endif %}
+
+{% if shownBy %}<p class="help">{{ t.text('web.analyses.shownBy', kept=run.softwareVersion, version=shownBy) }}</p>{% endif %}
+<article class="report">
+  {{ reportHtml }}
+</article>
+{% endblock %}

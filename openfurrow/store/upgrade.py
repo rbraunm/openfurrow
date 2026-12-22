@@ -1,0 +1,121 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Bringing a store of an earlier version to this build's, one version at a time, all of it or none."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from sqlalchemy import (
+  BigInteger,
+  Boolean,
+  Column,
+  Connection,
+  Date,
+  DateTime,
+  ForeignKey,
+  Integer,
+  LargeBinary,
+  MetaData,
+  String,
+  Table,
+  Text,
+  inspect,
+  text,
+)
+
+from openfurrow.store.database import StoreError, displayLocation, openEngine, storeVersion
+
+oldestVersion = 24
+
+
+def _to25(connection: Connection) -> None:
+  """Several holds on a trial, analysis runs that are kept, attachments."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "trialHold", tables,
+    Column("holdID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode"), nullable=False, index=True),
+    Column("reason", Text, nullable=False),
+    Column("heldByKind", String, nullable=False),
+    Column("heldByName", String),
+    Column("heldAt", DateTime, nullable=False),
+  )
+  Table(
+    "analysisRun", tables,
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True),
+    Column("number", Integer, primary_key=True, autoincrement=False),
+    Column("keptAt", DateTime, nullable=False),
+    Column("actorKind", String, nullable=False),
+    Column("actorName", String),
+    Column("note", Text, nullable=False),
+    Column("published", Boolean, nullable=False),
+    Column("contentHash", String, nullable=False),
+    Column("runHash", String, nullable=False),
+    Column("softwareVersion", String, nullable=False),
+    Column("environmentJSON", Text, nullable=False),
+    Column("settingsJSON", Text, nullable=False),
+    Column("documentJSON", Text, nullable=False),
+    Column("resultsJSON", Text, nullable=False),
+    Column("reportMarkdown", Text, nullable=False),
+  )
+  Table(
+    "attachment", tables,
+    Column("attachmentID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("caption", Text, nullable=False),
+    Column("takenOn", Date),
+    Column("plotNumber", Integer),
+    Column("assessmentCode", String),
+    Column("fileName", String, nullable=False),
+    Column("mediaType", String, nullable=False),
+    Column("sha256", String, nullable=False),
+    Column("sizeBytes", BigInteger, nullable=False),
+    Column("content", LargeBinary, nullable=False),
+    Column("addedByKind", String, nullable=False),
+    Column("addedByName", String),
+    Column("addedAt", DateTime, nullable=False),
+  )
+  tables.create_all(connection, tables=[table for name, table in tables.tables.items() if name != "trial"])
+  connection.execute(text(
+    'INSERT INTO "trialHold" ("trialCode", "reason", "heldByKind", "heldByName", "heldAt") '
+    'SELECT "trialCode", "reason", "heldByKind", "heldByName", "heldAt" FROM "retentionHold"'))
+  connection.execute(text('DROP TABLE "retentionHold"'))
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25}
+
+
+def versionOf(location: str) -> int:
+  """The version of the store at `location`."""
+  engine = openEngine(location)
+  try:
+    if "storeVersion" not in inspect(engine).get_table_names():
+      raise StoreError(f"'{displayLocation(location)}' holds no OpenFurrow store with a version")
+    with engine.connect() as connection:
+      return connection.execute(text('SELECT version FROM "storeVersion"')).scalar_one()
+  finally:
+    engine.dispose()
+
+
+def upgradeStore(location: str) -> tuple[int, int]:
+  """Take the store at `location` to this build's version in one transaction; the versions before and after."""
+  before = versionOf(location)
+  if before > storeVersion:
+    raise StoreError(f"'{displayLocation(location)}' is of store version {before}, written by a later OpenFurrow than this one, "
+                     f"which reads version {storeVersion}")
+  if before < oldestVersion:
+    raise StoreError(f"'{displayLocation(location)}' is of store version {before}, from before the first store that can be "
+                     f"upgraded ({oldestVersion}); export its trials with the build that wrote it and import them")
+  engine = openEngine(location)
+  try:
+    with engine.connect() as connection:
+      if engine.dialect.name == "sqlite":
+        connection.exec_driver_sql("BEGIN IMMEDIATE")
+      for version in range(before, storeVersion):
+        steps[version](connection)
+        connection.execute(text('UPDATE "storeVersion" SET version = :to'), {"to": version + 1})
+      connection.commit()
+  finally:
+    engine.dispose()
+  return before, storeVersion

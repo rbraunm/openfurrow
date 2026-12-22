@@ -71,6 +71,17 @@ class Period:
     year, month = divmod(moment.year * 12 + moment.month - 1 - months, 12)
     return moment.replace(year=year, month=month + 1, day=min(moment.day, calendar.monthrange(year, month + 1)[1]))
 
+  def after(self, day: datetime.date) -> datetime.date:
+    """The first day on which `day` is this period ago."""
+    if self.unit is PeriodUnit.days:
+      return day + datetime.timedelta(days=self.count)
+    months = self.count * (12 if self.unit is PeriodUnit.years else 1)
+    year, month = divmod(day.year * 12 + day.month - 1 + months, 12)
+    found = day.replace(year=year, month=month + 1, day=min(day.day, calendar.monthrange(year, month + 1)[1]))
+    while self.before(found) < day:
+      found += datetime.timedelta(days=1)
+    return found
+
 
 @dataclass(frozen=True)
 class RetentionRule:
@@ -145,14 +156,41 @@ def isRetentionRecord(action: str, detail: dict[str, Any]) -> bool:
   return action in _retentionActions
 
 
-class Hold(BaseModel):
+class HoldRecord(BaseModel):
+  """Why a trial is held, since when and by whom; the form it travels in, in a bundle."""
+
   model_config = ConfigDict(extra="forbid")
 
-  trialCode: str
   reason: str
   heldByKind: str
   heldByName: str | None
   heldAt: datetime.datetime
+
+
+class Hold(HoldRecord):
+  holdID: int
+  trialCode: str
+
+  def record(self) -> HoldRecord:
+    return HoldRecord(**self.model_dump(exclude={"holdID", "trialCode"}))
+
+
+class RetainedTrial(BaseModel):
+  """A trial whose record a rule somebody set still keeps; `until` is None while no date can be given."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  rule: str
+  source: str
+  until: datetime.date | None
+
+  @property
+  def words(self) -> str:
+    if self.until is not None:
+      return f"its record is kept until {self.until.isoformat()}"
+    if self.rule == RetentionPolicy.keep.value:
+      return "its record is kept for good"
+    return f"its record is kept for {self.rule.partition(':')[2]} from the day the trial is closed, and it is open"
 
 
 class RuleAt(BaseModel):

@@ -16,6 +16,7 @@ from flask import Blueprint, Response, current_app, g, redirect, render_template
 from markupsafe import Markup
 
 from openfurrow.config import OpenFurrowConfig, defaultConfig
+from openfurrow.health import schedulerLateSeconds
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
 from openfurrow.reports.charts import meansFigure
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
@@ -26,6 +27,7 @@ from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
+from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
@@ -42,8 +44,6 @@ from openfurrow.workspace import (
   Workspace,
 )
 from pydantic import ValidationError
-
-schedulerLateSeconds = 60
 
 _treatmentPalette = [
   "#E69F00", "#56B4E9", "#009E73", "#F0E442",
@@ -126,7 +126,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "receivedFiles": workspace.receivedFiles(trialCode) if Permission.importValues in held else None,
       "mappingText": lambda file: json.dumps(file.mapping, indent=2, sort_keys=True, ensure_ascii=False),
       "closedOn": workspace.closedOn(trialCode),
-      "hold": workspace.holdOn(trialCode),
+      "holds": workspace.holdsOn(trialCode),
       "mayClose": Permission.manageTrials in held,
       "mayManageRetention": Permission.manageRetention in held,
       "retentionRules": [(area, rules[settingKey(area)]) for area in trialBoundAreas],
@@ -434,7 +434,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerDeviationPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
-  registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName)
+  registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
+                         settings.service.tls.certificateFile if settings.service.tls.enabled else None)
+  registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, reportHTML)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
   @blueprint.get("/tasks")
@@ -532,7 +534,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       elif action == "hold":
         workspace.holdTrial(trialCode, request.form.get("reason", ""))
       elif action == "release":
-        workspace.releaseHold(trialCode, request.form.get("reason", ""))
+        workspace.releaseHold(trialCode, request.form.get("reason", ""), request.form.get("holdID", type=int))
       else:
         raise RetentionError(f"unknown action '{action}'")
     except RetentionError as error:
@@ -553,17 +555,24 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.get("/trials/<trialCode>/delete")
   def confirmDelete(trialCode: str) -> Response:
-    translator = _translator()
-    package = workspace.loadPackage(trialCode)
-    return Response(render_template(
-      "delete.html", trialCode=trialCode, title=package.trial.title, **_localeContext(translator),
-    ))
+    return _deletePage(trialCode, _translator())
 
   @blueprint.post("/trials/<trialCode>/delete")
   def deleteTrial(trialCode: str) -> Response:
     translator = _translator()
-    workspace.deleteTrial(trialCode)
+    try:
+      workspace.deleteTrial(trialCode, request.form.get("reason"))
+    except RetentionError as error:
+      return _deletePage(trialCode, translator, str(error))
     return redirect(_localized(url_for("web.index"), translator))
+
+  def _deletePage(trialCode: str, translator, problem: str | None = None) -> Response:
+    retained = workspace.retainedUntil(trialCode)
+    return Response(render_template(
+      "delete.html", trialCode=trialCode, title=workspace.loadPackage(trialCode).trial.title, problem=problem, retained=retained,
+      mayDespite=Permission.manageRetention in workspace.permissionsAt(f"trial:{trialCode}"),
+      ruleText=lambda rule: ruleText(rule, translator), sourceText=lambda source: _sourceText(source, translator),
+      **_localeContext(translator)), status=400 if problem else 200)
 
   @blueprint.post("/trials/<trialCode>/weather")
   def importWeather(trialCode: str) -> Response:
@@ -584,19 +593,24 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   def report(trialCode: str) -> Response:
     translator = _translator()
     built = workspace.buildReportWithCharts(trialCode, secrets.token_hex(12), locale=translator.locale)
-    reportHtml = str(_renderMarkdown(built.markdown))
-    for index, chart in enumerate(built.charts):
-      paragraph = f"<p>{built.markerFor(index)}</p>"
-      if reportHtml.count(paragraph) != 1:
-        raise RuntimeError(f"chart {index} has {reportHtml.count(paragraph)} places in the rendered report")
-      reportHtml = reportHtml.replace(paragraph, meansFigure(chart, translator))
     context = {
       "trialCode": trialCode,
-      "reportHtml": Markup(reportHtml),
+      "reportHtml": reportHTML(built, translator),
     }
     return Response(render_template("report.html", **context, **_localeContext(translator)))
 
   return blueprint
+
+
+def reportHTML(built, translator) -> Markup:
+  """A report as HTML, each chart of means in its place."""
+  body = str(_renderMarkdown(built.markdown))
+  for index, chart in enumerate(built.charts):
+    paragraph = f"<p>{built.markerFor(index)}</p>"
+    if body.count(paragraph) != 1:
+      raise RuntimeError(f"chart {index} has {body.count(paragraph)} places in the rendered report")
+    body = body.replace(paragraph, meansFigure(chart, translator))
+  return Markup(body)
 
 
 def _renderMarkdown(text: str) -> Markup:
