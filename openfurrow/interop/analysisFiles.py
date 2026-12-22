@@ -433,6 +433,23 @@ def _pairsInR(shared: _Scripts) -> str:
   return f'pairs({means}, adjust = "{"tukey" if shared.comparison is MeanComparison.tukeyHSD else "none"}")'
 
 
+def _contrastsInSAS(shared: _Scripts, column: Column) -> list[str]:
+  """The trial's planned contrasts as estimate statements: the coefficients stand in the order the class levels are read, which is the trial's own."""
+  if not shared.package.contrasts:
+    return []
+  codes = [one.treatmentCode for one in shared.package.treatments if not (shared.leavesOutUntreated(column) and one.treatmentCode == shared.untreated)]
+  lines = []
+  for contrast in shared.package.contrasts:
+    weights = {term.treatmentCode: term.coefficient for term in contrast.terms}
+    if set(weights) - set(codes):
+      lines.append(f"  /* {contrast.contrastCode}: it names a treatment this assessment leaves out. */")
+      continue
+    divisor = sum(value for value in weights.values() if value > 0)
+    numbers = " ".join(f"{weights.get(code, 0.0):g}" for code in codes)
+    lines.append(f"  estimate {_sas(contrast.name)} treatment {numbers} / divisor={divisor:g};")
+  return lines
+
+
 def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
   """A SAS program that reads plots.csv and does the same with PROC GLM, and PROC MIXED for a split plot."""
   shared = _Scripts(table, settings)
@@ -476,7 +493,7 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
       lines += ["proc glm data=plots order=data;", *where, f"  class {classes}{' '.join(by)};", f"  model {name} = {block}{terms} / ss3;",
                 *[f"  means {one} / {test if one == 'treatment' or not test.startswith('dunnett') else 'lsd'}"
                   f"{'' if test.startswith('dunnett') and one == 'treatment' else ' lines'} alpha={shared.alpha:g};" for one in by],
-                f"  lsmeans {' '.join(by)} / stderr;", "run; quit;"]
+                f"  lsmeans {' '.join(by)} / stderr;", *(_contrastsInSAS(shared, column) if by == ["treatment"] else []), "run; quit;"]
     if shared.randomBlocks:
       fixed = "treatment" if shared.leavesOutUntreated(column) or not shared.factors else "|".join(shared.factors)
       lines += ["proc mixed data=plots order=data;", *where, f"  class {classes}{fixed.replace('|', ' ')};", f"  model {value} = {fixed} / ddfm=satterthwaite;",

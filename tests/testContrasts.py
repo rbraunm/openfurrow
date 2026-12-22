@@ -15,7 +15,7 @@ from statsmodels.formula.api import ols
 from openfurrow import TrialPackage
 from openfurrow.analysis import AnalysisError, analyzeSplitPlot, analyzeTreatments, estimateContrasts
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
-from openfurrow.interop.analysisFiles import analysisFiles
+from openfurrow.interop.analysisFiles import PlotTable, analysisFiles, sasProgram
 from openfurrow.reports.report import buildReport, planMarkdown
 from openfurrow.schema import Contrast, TrialLayout
 from openfurrow.service import createApp
@@ -206,3 +206,29 @@ def testAnAnalysisThatFailsLeavesNoContrast(seeds):
   layout = TrialLayout.forPackage(seeds.package, seeds.layout, [])
   with pytest.raises(AnalysisError, match="missing"):
     analyzeTreatments(seeds.package.assessments[0].assessmentCode, seeds.package, layout, without(seeds, ("25", 1)).observations)
+
+
+def testTheSASProgramEstimatesThem(seeds):
+  """Every coefficient stands in the order the class levels are read, which is the trial's own, and the divisor makes the sides averages."""
+  program = sasProgram(PlotTable(seeds), {"analysis.meanComparison": "protectedLSD", "analysis.significanceLevel": 0.05, "analysis.missingPlots": "refuse"})
+  codes = [one.treatmentCode for one in seeds.package.treatments]
+  for contrast in seeds.package.contrasts:
+    weights = {term.treatmentCode: term.coefficient for term in contrast.terms}
+    numbers = " ".join(f"{weights.get(code, 0.0):g}" for code in codes)
+    divisor = sum(value for value in weights.values() if value > 0)
+    assert f"  estimate '{contrast.name}' treatment {numbers} / divisor={divisor:g};" in program
+  assert program.count("estimate ") == len(seeds.package.contrasts), "the contrasts go with the treatment means, not with the factors"
+
+
+def testAContrastOfATreatmentLeftOutOfTheAnalysisIsSaidSo():
+  document = planning(_blocks("Rates", "gomezSeedRate.csv", lambda row: row["rate"], lambda row: int(row["rep"][1:]), "yield", "kg/ha")(), {"pair": {"150": 1, "25": -1}})
+  package = document.package.model_dump(mode="json")
+  package["treatments"][0]["role"] = "untreatedControl"
+  package["assessments"][0]["untreatedCheck"] = "excluded"
+  left = document.model_copy(update={"package": TrialPackage.model_validate(package)})
+  program = sasProgram(PlotTable(left), {"analysis.meanComparison": "protectedLSD", "analysis.significanceLevel": 0.05, "analysis.missingPlots": "refuse"})
+  untreated = package["treatments"][0]["treatmentCode"]
+  if untreated in ("150", "25"):
+    assert "it names a treatment this assessment leaves out" in program
+  else:
+    assert "estimate 'Question pair' treatment" in program and f" {untreated} " not in program
