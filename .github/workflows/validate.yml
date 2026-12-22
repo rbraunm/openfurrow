@@ -1,9 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 name: validate
 
+# Only a merge to main spends the runners' minutes; work on claude is tested locally (scripts/localCI.py).
 on:
-  push:
-    branches: [claude]
   pull_request:
     branches: [main]
   workflow_dispatch:
