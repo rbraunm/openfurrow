@@ -15,7 +15,7 @@ and no contract to sign.
 | On a server of the institution | A service on Windows, Linux or macOS, or containers; SQLite or PostgreSQL |
 | In somebody else's data centre | Only if the institution puts it there |
 | What people need | A browser: Chrome 83, Firefox, Safari 13.1, Edge, or newer |
-| What a server needs | The web server takes about 130 MB of memory, the scheduler less; the container image is 330 MB. How many people one server bears has not been measured |
+| What a server needs | The web server takes about 130 MB of memory, the scheduler less; the container image is 330 MB. On two cores, 30 people rating at once, a value every ten seconds each, and 5 reading reports: a value is saved in 0.1 s on SQLite and 0.3 s on PostgreSQL, 95 of 100 within 0.4 s and 0.9 s (`scripts/loadTest.py`). At 7 values a second PostgreSQL falls behind; phones then keep their values and send them together |
 
 ## The data
 

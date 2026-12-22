@@ -321,6 +321,7 @@ from openfurrow.store import (
   replaceWeather as _replaceWeather,
   loadLayout as _loadLayout,
   loadObservations as _loadObservations,
+  valueCounts as _valueCounts,
   loadPackage as _loadPackage,
   savePackage as _savePackage,
   saveObservations as _saveObservations,
@@ -1446,7 +1447,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   def _requireEditable(self, session, trialCode: str, area: EditArea) -> None:
     """Refuse unless the area's edit rule lets the area be edited now."""
     rule = self._editRules(session, trialCode)[area]
-    state = _TrialState.of(_closedOn(session, trialCode), _loadObservations(session, trialCode))
+    state = _TrialState(_closedOn(session, trialCode), _valueCounts(session, trialCode))
     lock = _lockOn(area, rule.value, rule.source, state)
     if lock is not None:
       raise EditRefused(lock)
@@ -1457,7 +1458,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.view, scope) as session:
       held = _permissionsAt(session, self.actor, scope)
       rules = self._editRules(session, trialCode)
-      state = _TrialState.of(_closedOn(session, trialCode), _loadObservations(session, trialCode))
+      state = _TrialState(_closedOn(session, trialCode), _valueCounts(session, trialCode))
       return Editing({
         area: AreaEditing(rules[area].value, rules[area].source, _editPermissionOf[area] in held,
                           _lockOn(area, rules[area].value, rules[area].source, state))
@@ -1803,7 +1804,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       if stray:
         raise ObservationImportError(f"plots {stray} are not in trial '{trialCode}'")
       stored = {
-        (o.plotNumber, o.subsample): o for o in _loadObservations(session, trialCode) if o.assessmentCode == assessmentCode
+        (o.plotNumber, o.subsample): o for o in _loadObservations(session, trialCode, assessmentCode, {o.plotNumber for o in observations})
       }
       given = {(o.plotNumber, o.subsample): o for o in observations}
       if len(given) != len(observations):
@@ -1816,9 +1817,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       self._requireAsOpened(session, trialCode, assessmentCode, changed, stored, opened or {})
       written = [one for one in changed.values() if one.value is not None]
       removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None]
-      kept = [o for key, o in stored.items() if key not in changed]
       try:
-        _checkObservationValues(package, kept + written)
+        _checkObservationValues(package, written)
       except ValueError as error:
         raise ObservationImportError(str(error)) from error
       replacing = any(state(stored.get(key))[0] is not None for key in changed)

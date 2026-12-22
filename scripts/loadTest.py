@@ -87,7 +87,7 @@ def main() -> None:
       held[(plot, subsample)] = value
     return Person(given.address, given.pause, until, work)
 
-  raters = [rater(places[number::given.raters]) for number in range(given.raters)]
+  raters = [rater(places[number::given.raters] or places) for number in range(given.raters)]
   readers = [Person(given.address, 15.0, until, lambda person: person.ask("GET", f"/trials/{given.report}/report")) for _ in range(given.readers)]
   for person in (*raters, *readers):
     person.start()

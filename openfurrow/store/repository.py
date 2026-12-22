@@ -7,7 +7,7 @@ import json
 from contextlib import contextmanager
 from typing import Iterator
 
-from sqlalchemy import event, inspect, select
+from sqlalchemy import event, func, inspect, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -48,7 +48,7 @@ from openfurrow.schema.assessment import (
   Rating,
   Transform,
 )
-from openfurrow.schema.document import TrialDocument, canonicalBytes
+from openfurrow.schema.document import TrialDocument, canonicalBytes, canonicalText
 from openfurrow.schema.factor import Factor, FactorLevel
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
@@ -640,15 +640,25 @@ def saveObservations(session: Session, trialCode: str, observations: list[Observ
   session.flush()
 
 
-def loadObservations(session: Session, trialCode: str) -> list[Observation]:
-  """Load observations for a trial, ordered by plot then assessment."""
+def valueCounts(session: Session, trialCode: str) -> dict[str, int]:
+  """How many values each assessment of a trial holds; one without any is not in it."""
+  counted = select(ObservationRow.assessmentCode, func.count()).where(ObservationRow.trialCode == trialCode).group_by(ObservationRow.assessmentCode)
+  return {code: count for code, count in session.execute(counted.order_by(ObservationRow.assessmentCode))}
+
+
+def loadObservations(session: Session, trialCode: str, assessmentCode: str | None = None, plotNumbers: set[int] | None = None) -> list[Observation]:
+  """Load observations for a trial, or for one assessment of it, or for some plots of that, ordered by plot then assessment."""
   if session.get(TrialRow, trialCode) is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
-  rows = session.execute(
-    select(ObservationRow)
-    .where(ObservationRow.trialCode == trialCode)
-    .order_by(ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample)
-  ).scalars().all()
+  chosen = select(
+    ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample, ObservationRow.numericValue, ObservationRow.textValue,
+    ObservationRow.outOfRangeConfirmed,
+  ).where(ObservationRow.trialCode == trialCode)
+  if assessmentCode is not None:
+    chosen = chosen.where(ObservationRow.assessmentCode == assessmentCode)
+  if plotNumbers is not None:
+    chosen = chosen.where(ObservationRow.plotNumber.in_(plotNumbers))
+  rows = session.execute(chosen.order_by(ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample)).all()
   return [
     Observation(
       plotNumber=row.plotNumber,
@@ -665,14 +675,32 @@ def changeObservations(
   session: Session, trialCode: str, observations: list[Observation], removed: list[tuple[int, str, int | None]],
 ) -> None:
   """Write each value given over the one its plot has, and take out each one removed."""
-  for plotNumber, assessmentCode, subsample in (
-    *((o.plotNumber, o.assessmentCode, o.subsample) for o in observations), *removed,
-  ):
-    row = session.get(ObservationRow, (trialCode, plotNumber, assessmentCode, subsample or 0))
-    if row is not None:
-      session.delete(row)
-  session.flush()
-  saveObservations(session, trialCode, observations)
+  # What a trial weighs changes by the values that change: weighing the whole trial for each value of a rater would hold everyone up.
+  held = session.scalar(select(func.count()).select_from(ObservationRow).where(ObservationRow.trialCode == trialCode))
+  gone, change = 0, 0
+  session.info[_byItsValues] = trialCode
+  try:
+    for plotNumber, assessmentCode, subsample in (
+      *((o.plotNumber, o.assessmentCode, o.subsample) for o in observations), *removed,
+    ):
+      row = session.get(ObservationRow, (trialCode, plotNumber, assessmentCode, subsample or 0))
+      if row is not None:
+        gone += 1
+        change -= _bytesOf(Observation(plotNumber=row.plotNumber, assessmentCode=row.assessmentCode, value=_joinValue(row.numericValue, row.textValue),
+                                       subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed))
+        session.delete(row)
+    session.flush()
+    saveObservations(session, trialCode, observations)
+  finally:
+    session.info.pop(_byItsValues, None)
+  after = held - gone + len(observations)
+  change += sum(_bytesOf(one) for one in observations) + max(after - 1, 0) - max(held - 1, 0)
+  changes = session.info.setdefault(_sizeChanges, {})
+  changes[trialCode] = changes.get(trialCode, 0) + change
+
+
+def _bytesOf(observation: Observation) -> int:
+  return len(canonicalText(observation.model_dump(mode="json")))
 
 
 def _weatherRows(trialCode: str, weather: list[WeatherRecord]) -> list[WeatherRow]:
@@ -741,6 +769,8 @@ def weighedBytes(session: Session, trialCode: str) -> int:
 documentRows: tuple[type, ...] = (TrialRow, *sorted(
   {relationship.mapper.class_ for relationship in inspect(TrialRow).relationships}, key=lambda row: row.__name__))
 _toWeigh = "trialsToWeigh"
+_byItsValues = "trialWhoseValuesChange"
+_sizeChanges = "changesInSize"
 
 
 def _changedOnlyInSize(row) -> bool:
@@ -751,8 +781,9 @@ def _changedOnlyInSize(row) -> bool:
 @event.listens_for(Session, "before_flush")
 def _noteChangedTrials(session: Session, flushContext, instances) -> None:
   changed = session.info.setdefault(_toWeigh, set())
+  byItsValues = session.info.get(_byItsValues)
   for row in (*session.new, *session.deleted):
-    if isinstance(row, documentRows):
+    if isinstance(row, documentRows) and not (isinstance(row, ObservationRow) and row.trialCode == byItsValues):
       changed.add(row.trialCode)
   for row in session.dirty:
     if isinstance(row, documentRows) and session.is_modified(row) and not _changedOnlyInSize(row):
@@ -762,8 +793,12 @@ def _noteChangedTrials(session: Session, flushContext, instances) -> None:
 @event.listens_for(Session, "before_commit")
 def _weighChangedTrials(session: Session) -> None:
   session.flush()
-  changed = session.info.pop(_toWeigh, set())
+  changed, changes = session.info.pop(_toWeigh, set()), session.info.pop(_sizeChanges, {})
   with session.no_autoflush:
+    for trialCode, change in changes.items():
+      trial = session.get(TrialRow, trialCode)
+      if trialCode not in changed and trial is not None:
+        trial.documentBytes = TrialRow.documentBytes + change
     for trialCode in sorted(changed):
       trial = session.get(TrialRow, trialCode)
       if trial is not None:
@@ -773,6 +808,7 @@ def _weighChangedTrials(session: Session) -> None:
 @event.listens_for(Session, "after_soft_rollback")
 def _forgetChangedTrials(session: Session, previousTransaction) -> None:
   session.info.pop(_toWeigh, None)
+  session.info.pop(_sizeChanges, None)
 
 
 def _valueAndUnit(quantity: Quantity | None) -> tuple[float | None, str | None]:

@@ -1009,7 +1009,8 @@ def openEngine(location: str) -> Engine:
   from sqlalchemy import create_engine
 
   if not isDatabaseURL(location):
-    engine = create_engine(f"sqlite:///{location}")
+    # One writes at a time; the others wait their turn rather than fail.
+    engine = create_engine(f"sqlite:///{location}", connect_args={"timeout": 60})
     event.listen(engine, "connect", _enableSqliteForeignKeys)
     return engine
   return create_engine(location, pool_pre_ping=True)

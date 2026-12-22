@@ -177,7 +177,28 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         return {"status": "refused", "message": str(error)}
       return {"status": "saved"}
 
-    return Response(json.dumps({"results": [recorded(one) for one in given]}), mimetype="application/json")
+    def together() -> bool:
+      """Whether all of them could be recorded in one go, which is what nearly always happens."""
+      if len(given) < 2 or not {one.assessment for one in given} <= known or len({(one.assessment, one.plot, one.subsample) for one in given}) != len(given):
+        return False
+      grouped: dict[tuple[str, str | None], list[CollectedValue]] = {}
+      for one in given:
+        grouped.setdefault((one.assessment, one.reason), []).append(one)
+      try:
+        for (code, reason), values in grouped.items():
+          rating = package.ratingFor(code)
+          workspace.recordValues(
+            trialCode, code, [Observation(plotNumber=one.plot, assessmentCode=code, value=one.value, subsample=one.subsample, outOfRangeConfirmed=(
+              isinstance(one.value, float) and isOutOfRange(rating, one.value) and one.confirmed)) for one in values], reason,
+            {(one.plot, one.subsample): HeldValue(value=one.opened) for one in values},
+            {(one.plot, one.subsample): Circumstance(observedAt=None if one.observedAt is None else one.observedAt.isoformat(timespec="seconds"), observedBy=one.observedBy)
+             for one in values})
+      except (ValueConflict, ReasonNeeded, EditRefused, ObservationImportError, ValidationError):
+        return False
+      return True
+
+    results = [{"status": "saved"}] * len(given) if together() else [recorded(one) for one in given]
+    return Response(json.dumps({"results": results}), mimetype="application/json")
 
   @blueprint.post("/trials/<trialCode>/collect/photo")
   def collectPhoto(trialCode: str) -> Response:
