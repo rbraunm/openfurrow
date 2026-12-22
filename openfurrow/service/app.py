@@ -341,6 +341,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def separateMeans(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.separateMeans(trialCode, assessmentCode))
 
+  @application.get("/api/v1/trials/<trialCode>/contrasts/<assessmentCode>")
+  def estimateContrasts(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.estimateContrasts(trialCode, assessmentCode))
+
   @application.get("/api/v1/trials/<trialCode>/assumptions/<assessmentCode>")
   def assessAssumptions(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.assessAssumptions(trialCode, assessmentCode))

@@ -106,6 +106,11 @@ _reportNames = {
   ("Assessment", "sampleSize"): "report.assessments.column.sampleSize",
   ("Assessment", "notes"): "report.assessments.column.notes",
   ("Assessment", "efficacy"): "report.checks.column.efficacy",
+  ("Contrast", "contrastCode"): _code,
+  ("Contrast", "name"): "report.contrasts.column.question",
+  ("Contrast", "terms"): "report.contrasts.column.terms",
+  ("ContrastTerm", "treatmentCode"): "report.means.column.treatment",
+  ("ContrastTerm", "coefficient"): "report.contrasts.column.coefficient",
   ("Efficacy", "method"): "report.ratings.column.method",
 }
 _reportChoices: dict[type[Enum], str] = {

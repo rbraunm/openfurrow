@@ -45,6 +45,10 @@ _maximalPackage = {
      "notes": "Ground frost"},
     {"date": "2025-05-20", "rainfall": {"value": 4.2, "unit": "mm"}},
   ],
+  "contrasts": [
+    {"contrastCode": "C2", "name": "Second first", "terms": [{"treatmentCode": "T2", "coefficient": -2.5}, {"treatmentCode": "UTC", "coefficient": 2.5}]},
+    {"contrastCode": "C1", "name": "Then the first", "terms": [{"treatmentCode": "UTC", "coefficient": 1}, {"treatmentCode": "T2", "coefficient": -1}]},
+  ],
   "targets": [
     {"targetCode": "APHID", "name": "Bird cherry-oat aphid", "kind": "insect",
      "scientificName": "Rhopalosiphum padi", "eppoCode": "RHOPPA"},

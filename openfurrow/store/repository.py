@@ -28,6 +28,7 @@ from openfurrow.store.database import (
   SoilRow,
   TrialNotFoundError,
   StoreError,
+  ContrastRow,
   TargetRow,
   TreatmentLineRow,
   TreatmentRow,
@@ -48,6 +49,7 @@ from openfurrow.schema.assessment import (
   Rating,
   Transform,
 )
+from openfurrow.schema.contrast import Contrast
 from openfurrow.schema.document import TrialDocument, canonicalBytes, canonicalText
 from openfurrow.schema.factor import Factor, FactorLevel
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
@@ -314,6 +316,11 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       scientificName=target.scientificName,
       eppoCode=target.eppoCode,
     ))
+  for ordinal, contrast in enumerate(package.contrasts):
+    trial.contrasts.append(ContrastRow(
+      trialCode=trialCode, contrastCode=contrast.contrastCode, ordinal=ordinal, name=contrast.name,
+      terms=json.dumps([term.model_dump(mode="json") for term in contrast.terms]),
+    ))
   for ordinal, rating in enumerate(package.ratings):
     trial.ratings.append(RatingRow(
       trialCode=trialCode,
@@ -359,7 +366,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
 
 
 _packageLists = ("treatments", "treatmentLines", "applications", "weather", "factors", "factorLevels", "targets",
-                 "ratings", "assessments")
+                 "ratings", "assessments", "contrasts")
 _packageBlocks = ("siteDetails", "plotDimensions", "planting", "soil")
 
 
@@ -545,6 +552,8 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
     )
     for row in sorted(trial.ratings, key=lambda row: row.ordinal)
   ]
+  contrasts = [Contrast(contrastCode=row.contrastCode, name=row.name, terms=json.loads(row.terms))
+               for row in sorted(trial.contrasts, key=lambda row: row.ordinal)]
   return TrialPackage(
     schemaVersion=trial.schemaVersion,
     trial=TrialMetadata(
@@ -561,6 +570,7 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
     ),
     siteDetails=siteDetails,
     targets=targets,
+    contrasts=contrasts,
     factors=factors,
     planting=planting,
     soil=soil,

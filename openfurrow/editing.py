@@ -22,6 +22,7 @@ class EditArea(str, Enum):
   treatments = "treatments"
   applications = "applications"
   assessments = "assessments"
+  contrasts = "contrasts"
   siteAndConditions = "siteAndConditions"
   values = "values"
 
@@ -42,6 +43,7 @@ defaultRuleOf: dict[EditArea, EditRule] = {
   EditArea.treatments: EditRule.untilClosed,
   EditArea.applications: EditRule.untilClosed,
   EditArea.assessments: EditRule.untilFirstValue,
+  EditArea.contrasts: EditRule.untilFirstValue,
   EditArea.siteAndConditions: EditRule.untilClosed,
   EditArea.values: EditRule.untilClosed,
 }
@@ -50,6 +52,7 @@ permissionOf: dict[EditArea, Permission] = {
   EditArea.treatments: Permission.editRecord,
   EditArea.applications: Permission.editRecord,
   EditArea.assessments: Permission.editRecord,
+  EditArea.contrasts: Permission.editRecord,
   EditArea.siteAndConditions: Permission.editRecord,
   EditArea.values: Permission.enterValues,
 }
@@ -161,7 +164,7 @@ def lockOn(area: EditArea, rule: EditRule, source: str, state: TrialState,
 
 _keyedLists = {
   "targets": "targetCode", "factors": "factorCode", "treatments": "treatmentCode", "applications": "applicationCode",
-  "ratings": "ratingCode", "assessments": "assessmentCode", "weather": "date",
+  "ratings": "ratingCode", "assessments": "assessmentCode", "weather": "date", "contrasts": "contrastCode",
 }
 _blocks = ("trial", "siteDetails", "planting", "soil")
 _ratingRules = ("unit", "minValue", "maxValue", "scoreMeanings", "allowedValues", "measurementKind", "transform", "transformOffset")
@@ -193,6 +196,7 @@ def areasChanged(before: TrialPackage, after: TrialPackage) -> list[EditArea]:
     EditArea.treatments: _products(before) != _products(after),
     EditArea.applications: was["applications"] != now["applications"],
     EditArea.assessments: (was["ratings"], was["assessments"]) != (now["ratings"], now["assessments"]),
+    EditArea.contrasts: was["contrasts"] != now["contrasts"],
     EditArea.siteAndConditions: any(
       was[part] != now[part] for part in ("trial", "siteDetails", "plotDimensions", "targets", "planting", "soil", "weather")
     ),

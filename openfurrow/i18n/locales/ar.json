@@ -921,6 +921,10 @@
       "text": "الصور والوثائق",
       "status": "machineDraft"
     },
+    "report.heading.contrasts": {
+      "text": "المقارنات المخطط لها",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2023,6 +2027,54 @@
     },
     "report.ranges.kramer": {
       "text": "لاختلاف عدد القطع يُقارَن كل زوج بخطئه المعياري الخاص (توسعة كرامر).",
+      "status": "machineDraft"
+    },
+    "report.contrasts.heading": {
+      "text": "المقارنات المخطط لها",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.code": {
+      "text": "الرمز",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.question": {
+      "text": "المقارنة",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.terms": {
+      "text": "المعاملات العددية",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.coefficient": {
+      "text": "المعامل العددي",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.difference": {
+      "text": "الفرق{unit}",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.standardError": {
+      "text": "الخطأ المعياري",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.interval": {
+      "text": "فترة الثقة {level} %",
+      "status": "machineDraft"
+    },
+    "report.contrasts.between": {
+      "text": "{lower} إلى {upper}",
+      "status": "machineDraft"
+    },
+    "report.contrasts.note": {
+      "text": "كل منها هو متوسط المعاملات ذات المعاملات العددية الموجبة مطروحًا منه متوسط الأخرى، ويُختبر على حدة (ألفا = {alpha})؛ ولا يُجرى أي تصحيح لعددها.",
+      "status": "machineDraft"
+    },
+    "report.contrasts.onScale": {
+      "text": "الفروق معطاة على مقياس {scale} الذي حُللت عليه القيم.",
+      "status": "machineDraft"
+    },
+    "report.contrasts.notComputed": {
+      "text": "{contrast}: لم يُحسب: {reason}",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -5597,6 +5649,10 @@
       "text": "القيم",
       "status": "machineDraft"
     },
+    "editing.area.contrasts": {
+      "text": "المقارنات المخطط لها",
+      "status": "machineDraft"
+    },
     "editing.rule.always": {
       "text": "دائمًا",
       "status": "machineDraft"
@@ -5715,6 +5771,10 @@
     },
     "web.administration.setting.editing.changeReason": {
       "text": "هل يحتاج تغيير قيمة مسجَّلة أو حذفها إلى سبب",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.contrasts": {
+      "text": "حتى متى يمكن تعديل المقارنات المخطط لها: ⁦always⁩، ⁦untilClosed⁩، ⁦untilFirstValue⁩ (المقارنة المختارة بعد معرفة القيم ليست مخططًا لها) أو ⁦never⁩.",
       "status": "machineDraft"
     },
     "web.administration.setting.report.sections": {
@@ -5873,6 +5933,10 @@
       "text": "جرعة الملصق {number}",
       "status": "machineDraft"
     },
+    "web.record.row.Contrast": {
+      "text": "المقارنة {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "بيانات التجربة",
       "status": "machineDraft"
@@ -5969,6 +6033,14 @@
       "text": "كل مناسبة يُؤخذ فيها متغير، مع نسبة المكافحة والشاهد بدون معاملة والعينات الفرعية حيث تنطبق.",
       "status": "machineDraft"
     },
+    "web.record.part.contrasts.title": {
+      "text": "المقارنات المخطط لها",
+      "status": "machineDraft"
+    },
+    "web.record.part.contrasts.intro": {
+      "text": "أسئلة لمتوسطات المعاملات تُقرَّر قبل أن تكون للتجربة أي قيمة، مثل ثلاثة منتجات مقابل الشاهد. أعطِ كل معاملة معاملًا عدديًا: موجبًا في جهة وسالبًا في الأخرى ومجموعها 0 (1 و1 و1 و-3).",
+      "status": "machineDraft"
+    },
     "web.record.label.TrialPackage.trial": {
       "text": "التجربة",
       "status": "machineDraft"
@@ -6015,6 +6087,10 @@
     },
     "web.record.label.TrialPackage.assessments": {
       "text": "التقييمات",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.contrasts": {
+      "text": "المقارنات المخطط لها",
       "status": "machineDraft"
     },
     "web.record.label.SiteDetails.latitude": {

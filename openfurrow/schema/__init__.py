@@ -14,6 +14,7 @@ from openfurrow.schema.assessment import (
   Subsamples,
   UntreatedCheck,
 )
+from openfurrow.schema.contrast import Contrast, ContrastTerm
 from openfurrow.schema.deviation import (
   AnalysisConsequence,
   Deviation,
@@ -68,6 +69,8 @@ __all__ = [
   "EfficacyMethod",
   "DesignSpecification",
   "DesignType",
+  "Contrast",
+  "ContrastTerm",
   "Deviation",
   "DeviationError",
   "DeviationExtent",

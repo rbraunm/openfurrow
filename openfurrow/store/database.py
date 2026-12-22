@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 30
+storeVersion = 31
 
 
 class StoreError(RuntimeError):
@@ -409,6 +409,9 @@ class TrialRow(Base):
   assessments: Mapped[list[AssessmentRow]] = relationship(
     back_populates="trial", cascade="all, delete-orphan"
   )
+  contrasts: Mapped[list[ContrastRow]] = relationship(
+    back_populates="trial", cascade="all, delete-orphan"
+  )
   checkPlots: Mapped[list[CheckPlotRow]] = relationship(
     back_populates="trial", cascade="all, delete-orphan"
   )
@@ -570,6 +573,20 @@ class FactorLevelRow(Base):
   name: Mapped[str]
 
   trial: Mapped[TrialRow] = relationship(back_populates="factorLevels")
+
+
+class ContrastRow(Base):
+  """A planned contrast; its terms are kept as JSON, in order."""
+
+  __tablename__ = "contrast"
+
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True)
+  contrastCode: Mapped[str] = mapped_column(primary_key=True)
+  ordinal: Mapped[int]
+  name: Mapped[str]
+  terms: Mapped[str] = mapped_column(Text)
+
+  trial: Mapped[TrialRow] = relationship(back_populates="contrasts")
 
 
 class TargetRow(Base):

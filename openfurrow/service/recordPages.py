@@ -67,6 +67,7 @@ parts: dict[str, RecordPart] = {
     RecordPart("applications", (EditArea.applications,), ("applications",)),
     RecordPart("ratings", (EditArea.assessments,), ("ratings",)),
     RecordPart("assessments", (EditArea.assessments,), ("assessments",)),
+    RecordPart("contrasts", (EditArea.contrasts,), ("contrasts",), tables=frozenset({"contrasts.terms"}), blankRows={"contrasts.terms": 2}),
   )
 }
 
@@ -109,6 +110,7 @@ def references(package: TrialPackage) -> dict[str, tuple[str, ...]]:
     "treatments.lines.applicationCodes": applications,
     "applications.actualDoses.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments if treatment.lines),
     "applications.actualDoses.product": tuple(dict.fromkeys(line.product for treatment in package.treatments for line in treatment.lines)),
+    "contrasts.terms.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments),
     "design.mainPlotFactor": factors,
     "design.subPlotFactor": factors,
   }
@@ -316,6 +318,7 @@ def _recorded(package: TrialPackage) -> dict[str, int | bool]:
     "applications": len(package.applications),
     "ratings": len(package.ratings),
     "assessments": len(package.assessments),
+    "contrasts": len(package.contrasts),
   }
 
 

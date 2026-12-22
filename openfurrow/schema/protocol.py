@@ -28,7 +28,7 @@ class Protocol(BaseModel):
   title: str = Field(min_length=1)
   crop: str = Field(min_length=1)
   objective: str = Field(min_length=1)
-  plan: dict[str, Any] = Field(description="Treatments, factors, targets, applications, design, ratings and assessments.")
+  plan: dict[str, Any] = Field(description="Treatments, factors, targets, applications, design, ratings, assessments and contrasts.")
 
   @classmethod
   def fromPackage(cls, protocolCode: str, package: TrialPackage) -> Protocol:
@@ -69,7 +69,7 @@ def differencesFrom(protocol: Protocol, package: TrialPackage) -> list[str]:
   return _differences(held, own, "")
 
 
-_codeNames = ("treatmentCode", "factorCode", "levelCode", "targetCode", "applicationCode", "ratingCode", "assessmentCode", "product")
+_codeNames = ("treatmentCode", "factorCode", "levelCode", "targetCode", "applicationCode", "ratingCode", "assessmentCode", "contrastCode", "product")
 
 
 def _keyed(entries: list) -> dict[str, Any] | None:

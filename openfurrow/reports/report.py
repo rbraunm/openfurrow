@@ -27,6 +27,7 @@ from openfurrow.analysis import (
   compareWithControl,
   separateFactorMeans,
   assessAssumptions,
+  estimateContrasts,
   methodKeyFor,
   separateMeans,
 )
@@ -204,6 +205,7 @@ def buildReport(
     "weather": _weatherSection(package, translator),
     "ratings": _ratingsSection(package, translator),
     "assessments": _assessmentsSection(package, translator),
+    "contrasts": _contrastsSection(package, translator),
     "deviations": _deviationsSection(deviations, translator),
     "results": results(),
     "attachments": _attachmentsSection(attachments, translator),
@@ -217,9 +219,9 @@ def buildReport(
 
 
 def planMarkdown(package: TrialPackage, locale: str = sourceLocale) -> str:
-  """What a package plans, as the report words it: design, targets, treatments, applications, ratings and assessments."""
+  """What a package plans, as the report words it."""
   translator = translatorFor(locale)
-  sections = (_designSection, _targetsSection, _treatmentsSection, _applicationsSection, _ratingsSection, _assessmentsSection)
+  sections = (_designSection, _targetsSection, _treatmentsSection, _applicationsSection, _ratingsSection, _assessmentsSection, _contrastsSection)
   return "\n".join(line for section in sections for line in section(package, translator)).rstrip() + "\n"
 
 
@@ -681,6 +683,46 @@ def _actualDoses(package: TrialPackage, translator: Translator) -> list[str]:
           *_filledTable([translator.text(f"report.actualDoses.column.{name}") for name in names], rows, translator), ""]
 
 
+def _contrastsSection(package: TrialPackage, translator: Translator) -> list[str]:
+  """The comparisons planned in advance; left out when there are none."""
+  if not package.contrasts:
+    return []
+  header = [translator.text(f"report.contrasts.column.{column}") for column in ("code", "question", "terms")]
+  weight = lambda term: f"{term.treatmentCode} {translator.number(term.coefficient, decimals=_authoredDecimals(term.coefficient))}"
+  rows = [[contrast.contrastCode, contrast.name, "; ".join(weight(term) for term in contrast.terms)] for contrast in package.contrasts]
+  return [f"## {translator.text('report.heading.contrasts')}", "", *_filledTable(header, rows, translator), ""]
+
+
+def _contrastLines(result, package: TrialPackage, significanceLevel: float, unit: str, translator: Translator) -> list[str]:
+  """The planned contrasts of one assessment, each with its interval and its test."""
+  if not package.contrasts:
+    return []
+  found = estimateContrasts(result, package, significanceLevel)
+  names = {contrast.contrastCode: contrast.name for contrast in package.contrasts}
+  number = lambda value: translator.number(value, decimals=3)
+  computed = [one for one in found.contrasts if one.notComputed is None]
+  lines = [f"### {translator.text('report.contrasts.heading')}", "", translator.text("report.contrasts.note", alpha=_alphaText(significanceLevel, translator)), ""]
+  if result.transform is not Transform.none:
+    lines += [translator.text("report.contrasts.onScale", scale=_scaleName(result.transform, result.transformOffset, translator)), ""]
+    unit = ""
+  if computed:
+    level = translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
+    header = [translator.text("report.contrasts.column.question"), translator.text("report.contrasts.column.difference", unit=unit),
+              translator.text("report.contrasts.column.standardError"), translator.text("report.contrasts.column.interval", level=level),
+              translator.text("report.anova.column.degreesOfFreedom"), "t", translator.text("report.anova.column.probability")]
+    lines += [f"| {' | '.join(header)} |", "|---|---:|---:|---:|---:|---:|---:|"]
+    for one in computed:
+      freedom = translator.integer(int(one.degreesOfFreedom)) if one.degreesOfFreedom.is_integer() else translator.number(one.degreesOfFreedom, decimals=1)
+      lines.append(f"| {_cell(names[one.contrastCode])} | {number(one.estimate)} | {number(one.standardError)} "
+                   f"| {translator.text('report.contrasts.between', lower=number(one.lower), upper=number(one.upper))} | {freedom} "
+                   f"| {translator.number(one.tStatistic, decimals=2)} | {_probabilityCell(one.pValue, translator)} |")
+    lines.append("")
+  for one in found.contrasts:
+    if one.notComputed is not None:
+      lines += [translator.text("report.contrasts.notComputed", contrast=names[one.contrastCode], reason=one.notComputed), ""]
+  return lines
+
+
 def _targetsSection(package: TrialPackage, translator: Translator) -> list[str]:
   """The organisms the trial is about; left out when it names none."""
   if not package.targets:
@@ -950,6 +992,7 @@ def _assessmentSection(
   lines.append("")
 
   lines += _treatmentMeansLines(result, package, significanceLevel, meanComparison, unit, 3, translator)
+  lines += _contrastLines(result, package, significanceLevel, unit, translator)
 
   if package.factors:
     lines += _factorialSubsections(
@@ -1178,6 +1221,7 @@ def _splitPlotSubsections(
   lines += _combinationMeans(
     result, factors[result.mainPlotFactor], factors[result.subPlotFactor], means,
     splitPlotInteractionComparisons(result, means, significanceLevel, meanComparison), alpha, translator)
+  lines += _contrastLines(result, package, significanceLevel, unit, translator)
   lines += _assumptionsSubsection(
     assessmentCode, package, layout, observations, deviations, significanceLevel, translator, missingPlots,
   )

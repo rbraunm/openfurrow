@@ -37,6 +37,8 @@ from openfurrow.analysis import (
   analyzeSplitPlot as _analyzeSplitPlot,
   separateFactorMeans as _separateFactorMeans,
   assessAssumptions as _assessAssumptions,
+  ContrastResult,
+  estimateContrasts as _estimateContrasts,
   separateMeans as _separateMeans,
 )
 from openfurrow.config import ImportProfile, defaultMaxUploadBytes
@@ -1640,6 +1642,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         f"trial '{trialCode}' is a split plot; its means are separated for each factor (separateFactorMeans)"
       )
     return _separateMeans(result, trial.settings.significanceLevel, trial.settings.meanComparison)
+
+  def estimateContrasts(self, trialCode: str, assessmentCode: str) -> ContrastResult:
+    """The trial's planned contrasts for one assessment, by the trial's settings."""
+    trial = self._analysed(trialCode)
+    return _estimateContrasts(self._analyzeIn(trial, assessmentCode), trial.package, trial.settings.significanceLevel)
 
   def assessAssumptions(self, trialCode: str, assessmentCode: str) -> Assumptions:
     """Compute the report-only ANOVA assumption diagnostics for one assessment."""

@@ -4973,6 +4973,10 @@
       "text": "the values",
       "status": "source"
     },
+    "editing.area.contrasts": {
+      "text": "the planned contrasts",
+      "status": "source"
+    },
     "editing.rule.always": {
       "text": "always",
       "status": "source"
@@ -5091,6 +5095,10 @@
     },
     "web.administration.setting.editing.changeReason": {
       "text": "Whether changing or removing a recorded value needs a reason",
+      "status": "source"
+    },
+    "web.administration.setting.editing.contrasts": {
+      "text": "Until when planned contrasts may be edited: always, untilClosed, untilFirstValue (a comparison chosen after the values are known is not a planned one) or never.",
       "status": "source"
     },
     "web.administration.setting.report.sections": {
@@ -5249,6 +5257,10 @@
       "text": "Label rate {number}",
       "status": "source"
     },
+    "web.record.row.Contrast": {
+      "text": "Comparison {number}",
+      "status": "source"
+    },
     "web.record.part.details.title": {
       "text": "Trial details",
       "status": "source"
@@ -5345,6 +5357,14 @@
       "text": "Each occasion a rating is taken, with percent control, the untreated control and subsamples where they apply.",
       "status": "source"
     },
+    "web.record.part.contrasts.title": {
+      "text": "Planned contrasts",
+      "status": "source"
+    },
+    "web.record.part.contrasts.intro": {
+      "text": "Questions to the treatment means that are decided on before the trial has a value, such as three products against the check. Give each treatment a coefficient: positive on one side, negative on the other, adding up to 0 (1, 1, 1 and -3).",
+      "status": "source"
+    },
     "web.record.label.TrialPackage.trial": {
       "text": "The trial",
       "status": "source"
@@ -5391,6 +5411,10 @@
     },
     "web.record.label.TrialPackage.assessments": {
       "text": "Assessments",
+      "status": "source"
+    },
+    "web.record.label.TrialPackage.contrasts": {
+      "text": "Planned contrasts",
       "status": "source"
     },
     "web.record.label.SiteDetails.latitude": {
@@ -5651,6 +5675,10 @@
     },
     "report.heading.attachments": {
       "text": "Photographs and documents",
+      "status": "source"
+    },
+    "report.heading.contrasts": {
+      "text": "Planned contrasts",
       "status": "source"
     },
     "report.deviations.none": {
@@ -6019,6 +6047,54 @@
     },
     "report.ranges.kramer": {
       "text": "As the plots differ in number, each pair is held to its own standard error (Kramer's extension).",
+      "status": "source"
+    },
+    "report.contrasts.heading": {
+      "text": "Planned contrasts",
+      "status": "source"
+    },
+    "report.contrasts.column.code": {
+      "text": "Code",
+      "status": "source"
+    },
+    "report.contrasts.column.question": {
+      "text": "Comparison",
+      "status": "source"
+    },
+    "report.contrasts.column.terms": {
+      "text": "Coefficients",
+      "status": "source"
+    },
+    "report.contrasts.column.coefficient": {
+      "text": "Coefficient",
+      "status": "source"
+    },
+    "report.contrasts.column.difference": {
+      "text": "Difference{unit}",
+      "status": "source"
+    },
+    "report.contrasts.column.standardError": {
+      "text": "Standard error",
+      "status": "source"
+    },
+    "report.contrasts.column.interval": {
+      "text": "{level} % interval",
+      "status": "source"
+    },
+    "report.contrasts.between": {
+      "text": "{lower} to {upper}",
+      "status": "source"
+    },
+    "report.contrasts.note": {
+      "text": "Each is the average of the treatments with positive coefficients less that of the others, tested on its own (alpha = {alpha}); nothing is adjusted for their number.",
+      "status": "source"
+    },
+    "report.contrasts.onScale": {
+      "text": "Differences are on the {scale} scale, on which the values were analysed.",
+      "status": "source"
+    },
+    "report.contrasts.notComputed": {
+      "text": "{contrast}: not computed: {reason}",
       "status": "source"
     },
     "web.deviations.heading": {

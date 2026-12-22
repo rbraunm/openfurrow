@@ -28,6 +28,7 @@ from openfurrow.analysis.factorial import (
 from openfurrow.analysis.acrossTrials import CombinedResult, Environments, TrialInputs, analyzeAcrossTrials
 from openfurrow.analysis.oneFactor import analyzeTreatments
 from openfurrow.analysis.latinSquare import analyzeLatinSquare
+from openfurrow.analysis.contrasts import ContrastResult, estimateContrasts
 from openfurrow.analysis.crd import analyzeCrd
 from openfurrow.analysis.dunnett import (
   CheckComparison,
@@ -114,6 +115,8 @@ __all__ = [
   "analyzeRcbd",
   "analyzeSplitPlot",
   "assessAssumptions",
+  "ContrastResult",
+  "estimateContrasts",
   "checkPairs",
   "compareWithChecks",
   "compareWithControl",

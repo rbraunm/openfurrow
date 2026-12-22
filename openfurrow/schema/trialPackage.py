@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from openfurrow.schema.application import Application
 from openfurrow.schema.assessment import AssessmentDataType, Assessment, Rating, UntreatedCheck
+from openfurrow.schema.contrast import Contrast
 from openfurrow.schema.factor import Factor
 from openfurrow.schema.site import PlotDimensions, SiteDetails
 from openfurrow.schema.target import Target
@@ -188,6 +189,7 @@ class TrialPackage(BaseModel):
   design: DesignSpecification
   ratings: list[Rating] = Field(min_length=1)
   assessments: list[Assessment] = Field(min_length=1)
+  contrasts: list[Contrast] = Field(default_factory=list, description="Comparisons between treatment means planned in advance.")
 
   @model_validator(mode="before")
   @classmethod
@@ -293,6 +295,18 @@ class TrialPackage(BaseModel):
         raise ValueError(
           f"rating '{rating.ratingCode}': target '{rating.targetCode}' is not declared in the package"
         )
+    return self
+
+  @model_validator(mode="after")
+  def contrastsNameTheTreatments(self) -> TrialPackage:
+    codes = [contrast.contrastCode for contrast in self.contrasts]
+    if len(set(codes)) != len(codes):
+      raise ValueError(f"duplicate contrastCode values: {sorted(_duplicates(codes))}")
+    declared = {treatment.treatmentCode for treatment in self.treatments}
+    for contrast in self.contrasts:
+      unknown = sorted({term.treatmentCode for term in contrast.terms} - declared)
+      if unknown:
+        raise ValueError(f"contrast '{contrast.contrastCode}': treatment(s) {unknown} are not in the trial")
     return self
 
   @field_validator("ratings")

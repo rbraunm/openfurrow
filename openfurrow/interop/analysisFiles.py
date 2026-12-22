@@ -287,6 +287,17 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
             "    if (length(unique(count)) == 1)",
             '      cat("LSD", term, qt(1 - alpha / 2, df.residual(fit)) * sqrt(2 * deviance(fit) / df.residual(fit) / count[[1]]), "\\n")',
             '    if (requireNamespace("emmeans", quietly = TRUE))', f"      print({_pairsInR(shared)})", "  }", "  invisible(fit)", "}"]
+  if shared.package.contrasts and not table.strata:
+    lines += ["", "# A planned contrast: the average of the treatments with positive weights less that of the others.",
+              "contrasts <- NULL", "planned <- function(column, contrast, fit, weights) {",
+              "  if (!all(names(weights) %in% fit$xlevels$treatment)) return(invisible())",
+              "  grid <- expand.grid(fit$xlevels, stringsAsFactors = TRUE)",
+              "  x <- model.matrix(delete.response(terms(fit)), grid, xlev = fit$xlevels, contrasts.arg = fit$contrasts)",
+              "  rows <- sapply(names(weights), function(one) colMeans(x[grid$treatment == one, , drop = FALSE]))",
+              "  along <- drop(rows %*% (weights / sum(weights[weights > 0])))", "  estimate <- sum(along * coef(fit))",
+              "  error <- sqrt(drop(t(along) %*% vcov(fit) %*% along))", "  df <- df.residual(fit)", "  reach <- qt(1 - alpha / 2, df) * error",
+              "  contrasts <<- rbind(contrasts, data.frame(column, contrast, estimate, standardError = error, df, t = estimate / error,",
+              "                                            p = 2 * pt(-abs(estimate / error), df), lower = estimate - reach, upper = estimate + reach))", "}"]
   for column, rating, control in shared.analysed:
     lines += ["", f"# {shared.heading(column)}",
               f"d <- subset(plots, treatment != {_r(shared.untreated)})" if shared.leavesOutUntreated(column) else "d <- plots",
@@ -314,12 +325,18 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
                 "}", f"print(with(d, tapply(y, list({main}, {sub}), mean)))"]
       continue
     block = "block + position + " if table.square else "block + " if shared.blocked else ""
-    lines.append(f'analyse("{column.name}", "treatments", d, y ~ {block}treatment, "treatment")')
+    lines.append(f'fit <- analyse("{column.name}", "treatments", d, y ~ {block}treatment, "treatment")')
+    for contrast in shared.package.contrasts:
+      weights = ", ".join(f"{_r(term.treatmentCode)} = {term.coefficient!r}" for term in contrast.terms)
+      lines.append(f'planned("{column.name}", {_r(contrast.contrastCode)}, fit, c({weights}))')
     if shared.factors and not shared.leavesOutUntreated(column):
       by = ", ".join(_r(name) for name in shared.factors)
       lines.append(f'analyse("{column.name}", "factorial", d, y ~ {block}{" * ".join(shared.factors)}, c({by}))')
     if control is not None:
       lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
+  if shared.package.contrasts:
+    lines += ["", "# Planned contrasts of a split or strip plot compare over several errors; the report has them."] if table.strata else [
+      "", "print(contrasts)", 'write.csv(contrasts, "r-contrasts.csv", row.names = FALSE)']
   return "\n".join(lines + ["", 'write.csv(results, "r-results.csv", row.names = FALSE)', ""])
 
 

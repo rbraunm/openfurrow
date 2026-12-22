@@ -25,6 +25,7 @@ from openfurrow.analysis import (
   checkPairs,
   compareWithChecks,
   compareWithControl,
+  estimateContrasts,
   factorialInteractionComparisons,
   separateFactorialMeans,
   separateFactorMeans,
@@ -150,6 +151,10 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
       if assessment.efficacy is not None:
         own["percent control"] = _attempt(lambda: analyzeEfficacy(code, *held, missing, deviations))
         own["means of percent control"] = _attempt(lambda: means(analyzeEfficacy(code, *held, missing, deviations)))
+    if package.contrasts:
+      own["contrasts"] = _attempt(lambda: estimateContrasts(
+        analyzeSplitPlot(code, *held, deviations, missing) if package.design.designType.hasStrata else analyzeTreatments(code, *held, missing, deviations),
+        package, alpha))
     own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations))
     results[code] = own
   return results

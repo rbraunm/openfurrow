@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, MeanSeparation, SplitPlotResult
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, MeanSeparation, SplitPlotResult
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.attachments import Attachment
@@ -102,6 +102,7 @@ operations: dict[str, Operation] = {
   "getReceivedFile": Operation("Values", "One of those files, byte for byte.", _file),
   "analyze": Operation("Analysis", "The analysis of variance of an assessment, under the trial's settings.", Union[AnovaResult, SplitPlotResult]),
   "separateMeans": Operation("Analysis", "The treatment means with letters, and every pair compared.", MeanSeparation),
+  "estimateContrasts": Operation("Analysis", "The contrasts the trial planned, each with its standard error, interval and test.", ContrastResult),
   "assessAssumptions": Operation("Analysis", "Tests of equal variance, additivity and normality.", Assumptions),
   "analyzeAcrossTrials": Operation("Analysis", "One assessment of several trials analysed together.", CombinedResult, query={
     "trial": (list[str], "A trial; given once for each."), "assessment": (str, "The assessment every one of them has."),

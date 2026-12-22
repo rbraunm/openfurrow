@@ -921,6 +921,10 @@
       "text": "Fotografías y documentos",
       "status": "machineDraft"
     },
+    "report.heading.contrasts": {
+      "text": "Contrastes planificados",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2023,6 +2027,54 @@
     },
     "report.ranges.kramer": {
       "text": "Como el número de parcelas difiere, cada par se compara con su propio error estándar (extensión de Kramer).",
+      "status": "machineDraft"
+    },
+    "report.contrasts.heading": {
+      "text": "Contrastes planificados",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.code": {
+      "text": "Código",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.question": {
+      "text": "Comparación",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.terms": {
+      "text": "Coeficientes",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.coefficient": {
+      "text": "Coeficiente",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.difference": {
+      "text": "Diferencia{unit}",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.standardError": {
+      "text": "Error estándar",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.interval": {
+      "text": "Intervalo del {level} %",
+      "status": "machineDraft"
+    },
+    "report.contrasts.between": {
+      "text": "{lower} a {upper}",
+      "status": "machineDraft"
+    },
+    "report.contrasts.note": {
+      "text": "Cada uno es la media de los tratamientos con coeficientes positivos menos la de los demás, probado por separado (alfa = {alpha}); no se ajusta por su número.",
+      "status": "machineDraft"
+    },
+    "report.contrasts.onScale": {
+      "text": "Las diferencias están en la escala {scale}, en la que se analizaron los valores.",
+      "status": "machineDraft"
+    },
+    "report.contrasts.notComputed": {
+      "text": "{contrast}: no calculado: {reason}",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -5597,6 +5649,10 @@
       "text": "los valores",
       "status": "machineDraft"
     },
+    "editing.area.contrasts": {
+      "text": "los contrastes planificados",
+      "status": "machineDraft"
+    },
     "editing.rule.always": {
       "text": "siempre",
       "status": "machineDraft"
@@ -5715,6 +5771,10 @@
     },
     "web.administration.setting.editing.changeReason": {
       "text": "Si cambiar o quitar un valor registrado exige un motivo",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.contrasts": {
+      "text": "Hasta cuándo se pueden editar los contrastes planificados: always, untilClosed, untilFirstValue (una comparación elegida después de conocer los valores no es planificada) o never.",
       "status": "machineDraft"
     },
     "web.administration.setting.report.sections": {
@@ -5873,6 +5933,10 @@
       "text": "Dosis de etiqueta {number}",
       "status": "machineDraft"
     },
+    "web.record.row.Contrast": {
+      "text": "Comparación {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "Datos del ensayo",
       "status": "machineDraft"
@@ -5969,6 +6033,14 @@
       "text": "Cada ocasión en que se toma una variable, con el porcentaje de control, el testigo sin tratar y las submuestras cuando corresponda.",
       "status": "machineDraft"
     },
+    "web.record.part.contrasts.title": {
+      "text": "Contrastes planificados",
+      "status": "machineDraft"
+    },
+    "web.record.part.contrasts.intro": {
+      "text": "Preguntas a las medias de los tratamientos que se deciden antes de que el ensayo tenga valores, como tres productos frente al testigo. Dé a cada tratamiento un coeficiente: positivo en un lado, negativo en el otro, que sumen 0 (1, 1, 1 y -3).",
+      "status": "machineDraft"
+    },
     "web.record.label.TrialPackage.trial": {
       "text": "El ensayo",
       "status": "machineDraft"
@@ -6015,6 +6087,10 @@
     },
     "web.record.label.TrialPackage.assessments": {
       "text": "Evaluaciones",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.contrasts": {
+      "text": "Contrastes planificados",
       "status": "machineDraft"
     },
     "web.record.label.SiteDetails.latitude": {

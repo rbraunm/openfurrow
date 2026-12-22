@@ -921,6 +921,10 @@
       "text": "Photographies et documents",
       "status": "machineDraft"
     },
+    "report.heading.contrasts": {
+      "text": "Contrastes prévus",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2023,6 +2027,54 @@
     },
     "report.ranges.kramer": {
       "text": "Comme le nombre de parcelles diffère, chaque paire est comparée à sa propre erreur type (extension de Kramer).",
+      "status": "machineDraft"
+    },
+    "report.contrasts.heading": {
+      "text": "Contrastes prévus",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.code": {
+      "text": "Code",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.question": {
+      "text": "Comparaison",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.terms": {
+      "text": "Coefficients",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.coefficient": {
+      "text": "Coefficient",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.difference": {
+      "text": "Différence{unit}",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.standardError": {
+      "text": "Erreur type",
+      "status": "machineDraft"
+    },
+    "report.contrasts.column.interval": {
+      "text": "Intervalle à {level} %",
+      "status": "machineDraft"
+    },
+    "report.contrasts.between": {
+      "text": "{lower} à {upper}",
+      "status": "machineDraft"
+    },
+    "report.contrasts.note": {
+      "text": "Chacun est la moyenne des traitements à coefficients positifs moins celle des autres, testé séparément (alpha = {alpha}) ; rien n'est ajusté pour leur nombre.",
+      "status": "machineDraft"
+    },
+    "report.contrasts.onScale": {
+      "text": "Les différences sont exprimées sur l'échelle {scale}, sur laquelle les valeurs ont été analysées.",
+      "status": "machineDraft"
+    },
+    "report.contrasts.notComputed": {
+      "text": "{contrast} : non calculé : {reason}",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -5597,6 +5649,10 @@
       "text": "les valeurs",
       "status": "machineDraft"
     },
+    "editing.area.contrasts": {
+      "text": "les contrastes prévus",
+      "status": "machineDraft"
+    },
     "editing.rule.always": {
       "text": "toujours",
       "status": "machineDraft"
@@ -5715,6 +5771,10 @@
     },
     "web.administration.setting.editing.changeReason": {
       "text": "Si modifier ou retirer une valeur enregistrée demande une raison",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.contrasts": {
+      "text": "Jusqu'à quand les contrastes prévus peuvent être modifiés : always, untilClosed, untilFirstValue (une comparaison choisie une fois les valeurs connues n'est pas prévue) ou never.",
       "status": "machineDraft"
     },
     "web.administration.setting.report.sections": {
@@ -5873,6 +5933,10 @@
       "text": "Dose d'étiquette {number}",
       "status": "machineDraft"
     },
+    "web.record.row.Contrast": {
+      "text": "Comparaison {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "Informations de l'essai",
       "status": "machineDraft"
@@ -5969,6 +6033,14 @@
       "text": "Chaque occasion où une variable est notée, avec le pourcentage d'efficacité, le témoin non traité et les sous-échantillons le cas échéant.",
       "status": "machineDraft"
     },
+    "web.record.part.contrasts.title": {
+      "text": "Contrastes prévus",
+      "status": "machineDraft"
+    },
+    "web.record.part.contrasts.intro": {
+      "text": "Questions posées aux moyennes des traitements et décidées avant que l'essai n'ait une valeur, comme trois produits contre le témoin. Donnez à chaque traitement un coefficient : positif d'un côté, négatif de l'autre, de somme 0 (1, 1, 1 et -3).",
+      "status": "machineDraft"
+    },
     "web.record.label.TrialPackage.trial": {
       "text": "L'essai",
       "status": "machineDraft"
@@ -6015,6 +6087,10 @@
     },
     "web.record.label.TrialPackage.assessments": {
       "text": "Évaluations",
+      "status": "machineDraft"
+    },
+    "web.record.label.TrialPackage.contrasts": {
+      "text": "Contrastes prévus",
       "status": "machineDraft"
     },
     "web.record.label.SiteDetails.latitude": {
