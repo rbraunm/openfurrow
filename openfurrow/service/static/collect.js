@@ -336,10 +336,11 @@ async function keep(plot, slot, value, confirmed) {
     value, confirmed, opened: waiting.has(key) ? waiting.get(key).opened : plot.values[slot.index], observedAt: new Date().toISOString(),
     observedBy: part("who").value.trim() || null,
   };
-  await stored("values", "readwrite", (store) => store.put(entry));
+  // Before anything is awaited: the answer to the value before this one may come meanwhile.
   waiting.set(key, entry);
   conflicts.delete(key);
   refusals.delete(key);
+  await stored("values", "readwrite", (store) => store.put(entry));
   noteDone(plot);
   showStatus();
   if (navigator.vibrate) navigator.vibrate(15);

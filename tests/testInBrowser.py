@@ -239,6 +239,28 @@ def testAValueChangedWhileItIsOnItsWayIsNoConflictWithItself(site, phone):
   assert held(site, "VIG") == {101: "good"}
 
 
+def testAnAnswerThatComesWhileTheChangeIsBeingKeptIsNoConflictEither(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=VIG")
+  waitUntil(phone, "plot", 101)
+  phone.evaluate("""() => { const own = window.fetch; window.fetch = async (address, options) => {
+    const answer = await own(address, options); if (options && options.method === "POST" && !window.goOn) await new Promise((resolve) => { window.goOn = resolve; }); return answer; }; }""")
+  phone.locator(".collect-choices button", has_text="fair").click()
+  waitUntil(phone, "plot", 102)
+  phone.wait_for_function("() => window.goOn")
+  part(phone, "previous").click()
+  waitUntil(phone, "plot", 101)
+  phone.evaluate("""() => { const own = window.stored; window.stored = async (...given) => {
+    window.stored = own; const kept = await own(...given); await new Promise((resolve) => { window.keptNow = resolve; }); return kept; }; }""")
+  phone.locator(".collect-choices button", has_text="good").click()
+  phone.wait_for_function("() => window.keptNow")
+  phone.evaluate("goOn()")
+  phone.wait_for_function("() => trial.plots[0].values.includes('fair')")
+  phone.evaluate("keptNow()")
+  waitUntil(phone, "plot", 102)
+  waitUntil(phone, "status", "Everything is saved")
+  assert held(site, "VIG") == {101: "good"}
+
+
 def testWhatIsGivenWhileSomethingIsBeingSentGoesOutToo(site, phone):
   phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
   waitUntil(phone, "plot", 101)
