@@ -141,7 +141,7 @@ def testReportIsLocalizedAndDisplayOnly(client, populated):
 
 def testReportOffersMarkdownDownload(client, populated):
   body = client.get("/trials/D2-1/report").get_data(as_text=True)
-  assert 'href="/api/trials/D2-1/report' in body
+  assert 'href="/trials/D2-1/report.md' in body
 
 
 def testReportContainsCanonicalInputHash(client, populated):

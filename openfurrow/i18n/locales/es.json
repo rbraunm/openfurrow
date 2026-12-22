@@ -1085,6 +1085,18 @@
       "text": "Para medias ajustadas en bloques la prueba de Tukey-Kramer mantiene su tasa de error solo de forma aproximada.",
       "status": "machineDraft"
     },
+    "report.pairs.withEveryOther": {
+      "text": "{treatment} con cada uno de los demás tratamientos",
+      "status": "machineDraft"
+    },
+    "report.pairs.allOthers": {
+      "text": "todos los demás pares",
+      "status": "machineDraft"
+    },
+    "report.pairs.different": {
+      "text": "Dos medias difieren cuando las separa al menos la diferencia crítica de su par; las letras de arriba dicen cuáles.",
+      "status": "machineDraft"
+    },
     "report.planting.cropEPPOCode": {
       "text": "Código EPPO del cultivo",
       "status": "machineDraft"
@@ -4687,6 +4699,10 @@
     },
     "web.report.print": {
       "text": "Imprimir",
+      "status": "machineDraft"
+    },
+    "web.report.word": {
+      "text": "Archivo de Word",
       "status": "machineDraft"
     },
     "web.retention.area.auditLog": {

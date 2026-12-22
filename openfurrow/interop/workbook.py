@@ -46,6 +46,11 @@ def columnLetters(index: int) -> str:
   return letters
 
 
+def plainText(value: str) -> str:
+  """The text with a mark in place of each character no XML file can hold."""
+  return _unwritable.sub(chr(0xFFFD), value)
+
+
 def _text(value: str) -> str:
   return escape(_unwritable.sub(lambda found: f"_x{ord(found.group()):04X}_", value))
 

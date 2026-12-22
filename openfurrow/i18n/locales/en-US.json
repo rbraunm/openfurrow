@@ -1225,6 +1225,18 @@
       "text": "Different",
       "status": "source"
     },
+    "report.pairs.withEveryOther": {
+      "text": "{treatment} with every other treatment",
+      "status": "source"
+    },
+    "report.pairs.allOthers": {
+      "text": "all other pairs",
+      "status": "source"
+    },
+    "report.pairs.different": {
+      "text": "Two means differ when they are at least their pair's critical difference apart; the letters above say which do.",
+      "status": "source"
+    },
     "report.chart.treatmentMeans": {
       "text": "Treatment means: {mean}",
       "status": "source"
@@ -2299,6 +2311,10 @@
     },
     "web.report.back": {
       "text": "Back to trial",
+      "status": "source"
+    },
+    "web.report.word": {
+      "text": "Word file",
       "status": "source"
     },
     "web.trial.noObservations": {

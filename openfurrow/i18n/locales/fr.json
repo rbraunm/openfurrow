@@ -1085,6 +1085,18 @@
       "text": "Pour des moyennes ajustées en blocs, le test de Tukey-Kramer ne tient son taux d'erreur qu'approximativement.",
       "status": "machineDraft"
     },
+    "report.pairs.withEveryOther": {
+      "text": "{treatment} avec chacun des autres traitements",
+      "status": "machineDraft"
+    },
+    "report.pairs.allOthers": {
+      "text": "toutes les autres paires",
+      "status": "machineDraft"
+    },
+    "report.pairs.different": {
+      "text": "Deux moyennes diffèrent quand leur écart atteint au moins la différence critique de leur paire ; les lettres ci-dessus disent lesquelles.",
+      "status": "machineDraft"
+    },
     "report.planting.cropEPPOCode": {
       "text": "Code OEPP de la culture",
       "status": "machineDraft"
@@ -4687,6 +4699,10 @@
     },
     "web.report.print": {
       "text": "Imprimer",
+      "status": "machineDraft"
+    },
+    "web.report.word": {
+      "text": "Fichier Word",
       "status": "machineDraft"
     },
     "web.retention.area.auditLog": {

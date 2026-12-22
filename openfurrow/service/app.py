@@ -16,6 +16,7 @@ from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
 from openfurrow.retention import RetentionError
+from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.valueRecord import Circumstance, HeldValue
@@ -347,6 +348,11 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     """The Markdown report."""
     markdown = workspace.buildReport(trialCode, locale=request.args.get("locale", sourceLocale))
     return Response(markdown, status=200, mimetype="text/markdown; charset=utf-8")
+
+  @application.get("/api/trials/<trialCode>/report.docx")
+  def wordReport(trialCode: str) -> Response:
+    """The report as a Word file."""
+    return Response(workspace.wordReport(trialCode, request.args.get("locale", sourceLocale)), status=200, mimetype=wordContentType)
 
   @application.get("/api/trials/<trialCode>/hash")
   def contentHash(trialCode: str) -> Response:

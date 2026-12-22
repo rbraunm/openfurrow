@@ -67,7 +67,7 @@ def axisRange(chart: MeansChart) -> tuple[float, float, float]:
   return math.floor(low / step + 1e-9) * step, math.ceil(high / step - 1e-9) * step, step
 
 
-def _tickDecimals(step: float) -> int:
+def tickDecimals(step: float) -> int:
   decimals = 0
   while abs(step * 10 ** decimals - round(step * 10 ** decimals)) > 1e-9 and decimals < 6:
     decimals += 1
@@ -97,7 +97,7 @@ def meansChartSvg(chart: MeansChart, translator: Translator) -> str:
     f'width="{width:.0f}" height="{height:.0f}" direction="ltr" xmlns="http://www.w3.org/2000/svg">',
     f"<title>{escape(chart.title)}</title>",
   ]
-  tickDecimals = _tickDecimals(step)
+  decimals = tickDecimals(step)
   tickCount = round((top - bottom) / step)
   for index in range(tickCount + 1):
     value = bottom + index * step
@@ -105,7 +105,7 @@ def meansChartSvg(chart: MeansChart, translator: Translator) -> str:
     parts.append(
       f'<line class="chart-grid" x1="{leftMargin:.1f}" x2="{width - rightMargin:.1f}" y1="{position:.1f}" y2="{position:.1f}"/>'
       f'<text class="chart-tick" x="{leftMargin - 8:.1f}" y="{position + 4:.1f}" text-anchor="end">'
-      f"{escape(translator.number(value, decimals=tickDecimals))}</text>"
+      f"{escape(translator.number(value, decimals=decimals))}</text>"
     )
   parts.append(
     f'<text class="chart-axis-title" transform="translate(14 {topMargin + plotHeight / 2:.1f}) rotate(-90)" '

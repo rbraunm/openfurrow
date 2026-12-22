@@ -1085,6 +1085,18 @@
       "text": "للمتوسطات المعدَّلة في القطاعات يحافظ اختبار توكي-كرامر على معدل خطئه على وجه التقريب فقط.",
       "status": "machineDraft"
     },
+    "report.pairs.withEveryOther": {
+      "text": "{treatment} مع كل معاملة أخرى",
+      "status": "machineDraft"
+    },
+    "report.pairs.allOthers": {
+      "text": "جميع الأزواج الأخرى",
+      "status": "machineDraft"
+    },
+    "report.pairs.different": {
+      "text": "يختلف متوسطان عندما يبلغ الفرق بينهما الفرق الحرج لزوجهما على الأقل؛ والحروف أعلاه تبيّن أيها.",
+      "status": "machineDraft"
+    },
     "report.planting.cropEPPOCode": {
       "text": "رمز EPPO للمحصول",
       "status": "machineDraft"
@@ -4687,6 +4699,10 @@
     },
     "web.report.print": {
       "text": "طباعة",
+      "status": "machineDraft"
+    },
+    "web.report.word": {
+      "text": "ملف Word",
       "status": "machineDraft"
     },
     "web.retention.area.auditLog": {

@@ -1269,6 +1269,10 @@ def _commandImport(args) -> int:
 
 def _commandReport(args) -> int:
   workspace = Workspace.open(args.database, Actor.operator("cli"))
+  if args.output and args.output.lower().endswith(".docx"):
+    Path(args.output).write_bytes(workspace.wordReport(args.trialCode, args.locale))
+    print(f"Wrote report to {args.output}")
+    return 0
   report = workspace.buildReport(args.trialCode, locale=args.locale)
   if args.output:
     Path(args.output).write_text(report, encoding="utf-8", newline="\n")

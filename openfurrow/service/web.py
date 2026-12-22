@@ -6,21 +6,20 @@ from __future__ import annotations
 import datetime
 import functools
 import hashlib
-import html
 import io
 import json
 import secrets
 from pathlib import Path, PurePosixPath
 from zoneinfo import ZoneInfo
 
-import markdown as markdownLibrary
 from flask import Blueprint, Response, current_app, g, redirect, render_template, request, send_file, url_for
 from markupsafe import Markup
 
 from openfurrow.config import OpenFurrowConfig, defaultConfig
 from openfurrow.health import schedulerLateSeconds
+from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
-from openfurrow.reports.lineCharts import figureOf
+from openfurrow.reports.rendering import renderMarkdown, reportHTML
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
 from openfurrow.schema import RandomizationMethod, TrialPackage
@@ -487,9 +486,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)
-  registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, reportHTML)
+  registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, _reportHTML)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
-  registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, reportHTML)
+  registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
   @blueprint.get("/tasks")
@@ -658,31 +657,27 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     built = workspace.buildReportWithCharts(trialCode, secrets.token_hex(12), locale=translator.locale)
     context = {
       "trialCode": trialCode,
-      "reportHtml": reportHTML(built, translator),
+      "reportHtml": _reportHTML(built, translator),
     }
     return Response(render_template("report.html", **context, **_localeContext(translator)))
+
+  @blueprint.get("/trials/<trialCode>/report.md")
+  def reportMarkdown(trialCode: str) -> Response:
+    return _attachment(workspace.buildReport(trialCode, _translator().locale).encode("utf-8"), f"{trialCode}.md", "text/markdown; charset=utf-8")
+
+  @blueprint.get("/trials/<trialCode>/report.docx")
+  def reportInWord(trialCode: str) -> Response:
+    return _attachment(workspace.wordReport(trialCode, _translator().locale), f"{trialCode}.docx", wordContentType)
 
   return blueprint
 
 
-def reportHTML(built, translator) -> Markup:
-  """A report as HTML, each chart of means in its place."""
-  body = str(_renderMarkdown(built.markdown))
-  for index, chart in enumerate(built.charts):
-    paragraph = f"<p>{built.markerFor(index)}</p>"
-    if body.count(paragraph) != 1:
-      raise RuntimeError(f"chart {index} has {body.count(paragraph)} places in the rendered report")
-    body = body.replace(paragraph, figureOf(chart, translator))
-  return Markup(body)
+def _reportHTML(built, translator) -> Markup:
+  return Markup(reportHTML(built, translator))
 
 
 def _renderMarkdown(text: str) -> Markup:
-  """The generated Markdown report as HTML; what someone typed in the trial makes no tag, link or image."""
-  renderer = markdownLibrary.Markdown(extensions=["tables"], output_format="html")
-  for pattern in ("reference", "link", "image_link", "image_reference", "short_reference", "short_image_ref", "autolink", "automail", "html"):
-    renderer.inlinePatterns.deregister(pattern)
-  renderer.parser.blockprocessors.deregister("reference")
-  return Markup(renderer.convert(html.escape(text)))
+  return Markup(renderMarkdown(text))
 
 
 def _submittedPackage() -> str:

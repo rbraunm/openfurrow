@@ -68,6 +68,7 @@ class ReportWithCharts:
   def markerFor(self, index: int) -> str:
     return f"{self.marker}{index}"
 
+mostPairsListed = 28
 _probabilityDecimals = 4
 _probabilityThreshold = 10.0 ** -_probabilityDecimals
 
@@ -1537,15 +1538,20 @@ def _treatmentMeansLines(
   def figure(value: float) -> str:
     return translator.number(value, decimals=decimals)
 
-  def meanCells(treatmentCode: str, mean: float, standardError: float) -> str:
-    if not adjusted:
-      return f"| {treatmentCode} | {shown(mean)} "
-    return f"| {treatmentCode} | {shown(mean)} | {translator.integer(plotsOf[treatmentCode])} | {figure(standardError)} "
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  named = any(name != code for code, name in names.items())
 
-  meanHeaders = f"| {translator.text('report.means.column.treatment')} | {meanHeader} " + (
+  def meanCells(treatmentCode: str, mean: float, standardError: float) -> str:
+    treatment = f"{treatmentCode} | {_cell(names[treatmentCode])}" if named else treatmentCode
+    if not adjusted:
+      return f"| {treatment} | {shown(mean)} "
+    return f"| {treatment} | {shown(mean)} | {translator.integer(plotsOf[treatmentCode])} | {figure(standardError)} "
+
+  nameHeader = f"| {translator.text('report.ratings.column.name')} " if named else ""
+  meanHeaders = f"| {translator.text('report.means.column.treatment')} {nameHeader}| {meanHeader} " + (
     f"| {translator.text('report.means.column.plots')} | {errorHeader} " if adjusted else ""
   )
-  meanAlignment = "|---|---:|" + ("---:|---:|" if adjusted else "")
+  meanAlignment = "|---|" + ("---|" if named else "") + "---:|" + ("---:|---:|" if adjusted else "")
 
   def differenceByItem(differences: list[float]) -> str:
     return translator.text("report.value.range", low=figure(min(differences)), high=figure(max(differences)))
@@ -1662,23 +1668,52 @@ def _treatmentMeansLines(
     ]
     if meanComparison is MeanComparison.tukeyHSD and result.designType is not DesignType.crd:
       lines += [translator.text("report.pairs.tukeyKramerInBlocks"), ""]
-    lines += [
-      f"| {translator.text('report.pairs.column.pair')} | {differenceHeader} | {errorHeader} "
-      f"| {translator.text('report.pairs.column.criticalDifference')} | {translator.text('report.pairs.column.different')} |",
-      "|---|---:|---:|---:|:--:|",
-      *(
-        f"| {pair.firstTreatmentCode} - {pair.secondTreatmentCode} | {figure(pair.difference)} "
-        f"| {figure(pair.standardError)} | {figure(pair.criticalDifference)} "
-        f"| {translator.text('report.value.yes' if pair.significant else 'report.value.no')} |"
-        for pair in separation.comparisons
-      ),
-      "",
-    ]
+    if len(separation.comparisons) > mostPairsListed:
+      lines += _pairsByDifference(separation, meanComparison, figure, errorHeader, translator)
+    else:
+      lines += [
+        f"| {translator.text('report.pairs.column.pair')} | {differenceHeader} | {errorHeader} "
+        f"| {translator.text('report.pairs.column.criticalDifference')} | {translator.text('report.pairs.column.different')} |",
+        "|---|---:|---:|---:|:--:|",
+        *(
+          f"| {pair.firstTreatmentCode} - {pair.secondTreatmentCode} | {figure(pair.difference)} "
+          f"| {figure(pair.standardError)} | {figure(pair.criticalDifference)} "
+          f"| {translator.text('report.value.yes' if pair.significant else 'report.value.no')} |"
+          for pair in separation.comparisons
+        ),
+        "",
+      ]
   return lines + _chartLines(_meansChart(
     translator.text("report.chart.treatmentMeans", mean=meanHeader), meanHeader,
     [(group.treatmentCode, group.mean, group.standardError, group.group) for group in separation.groups],
     result.transform, result.transformOffset, decimals, translator.text("report.chart.letters"), translator,
   ))
+
+
+def _pairsByDifference(separation, meanComparison: MeanComparison, figure, errorHeader: str, translator: Translator) -> list[str]:
+  """The critical differences of many pairs: each figure once, with the pairs it holds for."""
+  held: dict[tuple[str, str], list] = {}
+  for pair in separation.comparisons:
+    held.setdefault((figure(pair.criticalDifference), figure(pair.standardError)), []).append(pair)
+  usual = max(held, key=lambda key: len(held[key]))
+  everyone = {group.treatmentCode for group in separation.groups}
+
+  def said(pairs: list) -> str:
+    left, told = [(pair.firstTreatmentCode, pair.secondTreatmentCode) for pair in pairs], []
+    for code in sorted(everyone):
+      if sum(1 for pair in left if code in pair) == len(everyone) - 1:
+        told.append(translator.text("report.pairs.withEveryOther", treatment=code))
+        left = [pair for pair in left if code not in pair]
+    return ", ".join([*told, *(f"{first} - {second}" for first, second in left)])
+
+  rows = [[figures[0], figures[1], translator.text("report.pairs.allOthers") if figures == usual and len(held) > 1 else said(pairs)]
+          for figures, pairs in sorted(held.items(), key=lambda item: (item[0] != usual, item[0]))]
+  separated = separation.treatmentSignificant or meanComparison is not MeanComparison.protectedLSD
+  return [
+    *([translator.text("report.pairs.different"), ""] if separated else []),
+    f"| {translator.text('report.pairs.column.criticalDifference')} | {errorHeader} | {translator.text('report.pairs.column.pair')} |", "|---:|---:|---|",
+    *(f"| {' | '.join(row)} |" for row in rows), "",
+  ]
 
 
 def _subsampleLines(assessment, package, observations, translator: Translator) -> list[str]:

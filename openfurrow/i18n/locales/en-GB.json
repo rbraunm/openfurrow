@@ -1225,6 +1225,18 @@
       "text": "Different",
       "status": "humanApproved"
     },
+    "report.pairs.withEveryOther": {
+      "text": "{treatment} with every other treatment",
+      "status": "humanApproved"
+    },
+    "report.pairs.allOthers": {
+      "text": "all other pairs",
+      "status": "humanApproved"
+    },
+    "report.pairs.different": {
+      "text": "Two means differ when they are at least their pair's critical difference apart; the letters above say which do.",
+      "status": "humanApproved"
+    },
     "report.chart.treatmentMeans": {
       "text": "Treatment means: {mean}",
       "status": "humanApproved"
@@ -2299,6 +2311,10 @@
     },
     "web.report.back": {
       "text": "Back to trial",
+      "status": "humanApproved"
+    },
+    "web.report.word": {
+      "text": "Word file",
       "status": "humanApproved"
     },
     "web.trial.noObservations": {

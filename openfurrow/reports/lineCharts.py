@@ -9,7 +9,7 @@ import math
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.i18n import Translator
-from openfurrow.reports.charts import MeansChart, _tickDecimals, meansFigure, niceStep
+from openfurrow.reports.charts import MeansChart, meansFigure, niceStep, tickDecimals
 
 plotHeight = 240.0
 narrowestBand = 84.0
@@ -80,10 +80,8 @@ def _apart(positions: list[float], gap: float) -> list[float]:
   return result
 
 
-def lineChartSVG(chart: LineChart, translator: Translator) -> str:
-  """The chart as an inline SVG element, styled by the page's chart classes."""
-  if not 1 <= len(chart.series) <= mostSeries or len(chart.places) < 2:
-    raise ValueError(f"an interaction plot takes 1 to {mostSeries} lines over two places or more")
+def lineAxisRange(chart: LineChart) -> tuple[float, float, float]:
+  """The value axis: around the means, on whole steps, with room for the difference where one is drawn."""
   values = [value for one in chart.series for value in one.means]
   low, high = min(values), max(values)
   if chart.difference is not None:
@@ -91,7 +89,14 @@ def lineChartSVG(chart: LineChart, translator: Translator) -> str:
   if high == low:
     high = low + 1.0
   step = niceStep(high - low)
-  bottom, top = math.floor(low / step + 1e-9) * step, math.ceil(high / step - 1e-9) * step
+  return math.floor(low / step + 1e-9) * step, math.ceil(high / step - 1e-9) * step, step
+
+
+def lineChartSVG(chart: LineChart, translator: Translator) -> str:
+  """The chart as an inline SVG element, styled by the page's chart classes."""
+  if not 1 <= len(chart.series) <= mostSeries or len(chart.places) < 2:
+    raise ValueError(f"an interaction plot takes 1 to {mostSeries} lines over two places or more")
+  bottom, top, step = lineAxisRange(chart)
   band = max(narrowestBand, characterWidth * max(len(place) for place in chart.places) + 12.0)
   labelled = len(chart.series) <= directLabels
   rightMargin = 24.0 + (labelGap + characterWidth * max(len(one.label) for one in chart.series) if labelled else 0.0)
@@ -119,12 +124,12 @@ def lineChartSVG(chart: LineChart, translator: Translator) -> str:
     parts.append(f'<g class="series-{index + 1}"><path class="chart-line" d="M{column:.1f} {at:.1f}h22"/>'
                  f'<path class="chart-point" d="{marker(index, column + 11, at)}"/></g>'
                  f'<text class="chart-label" x="{column + 28:.1f}" y="{at + 4:.1f}">{escape(one.label)}</text>')
-  tickDecimals = _tickDecimals(step)
+  decimals = tickDecimals(step)
   for index in range(round((top - bottom) / step) + 1):
     value = bottom + index * step
     parts.append(f'<line class="chart-grid" x1="{leftMargin:.1f}" x2="{width - rightMargin:.1f}" y1="{y(value):.1f}" y2="{y(value):.1f}"/>'
                  f'<text class="chart-tick" x="{leftMargin - 8:.1f}" y="{y(value) + 4:.1f}" text-anchor="end">'
-                 f"{escape(translator.number(value, decimals=tickDecimals))}</text>")
+                 f"{escape(translator.number(value, decimals=decimals))}</text>")
   parts.append(f'<text class="chart-axis-title" transform="translate(14 {above + plotHeight / 2:.1f}) rotate(-90)" '
                f'text-anchor="middle">{escape(chart.axisTitle)}</text>')
   if chart.difference is not None:
