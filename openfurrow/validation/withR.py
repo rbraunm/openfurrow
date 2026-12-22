@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from openfurrow.analysis import AnalysisError, analyzeCrd, analyzeFactorial, analyzeRcbd, analyzeSplitPlot
+from openfurrow.analysis import AnalysisError, analyzeFactorial, analyzeSplitPlot, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.interop.analysisFiles import PlotTable, analysisFiles
 from openfurrow.schema import TrialDocument, TrialLayout
@@ -79,17 +79,19 @@ def compareWithR(document: TrialDocument, settings: dict[str, Any], rscript: str
     code = assessment.assessmentCode
     if package.ratingFor(code).dataType is not AssessmentDataType.numeric:
       continue
-    if package.design.designType is DesignType.splitPlot:
+    if package.design.designType.hasStrata:
       result = analyzeSplitPlot(code, *held, document.deviations)
       rows, main, sub = {row.source: row for row in result.table}, result.mainPlotFactor, result.subPlotFactor
       main, sub = table.factorNames[main], table.factorNames[sub]
+      strips = package.design.designType is DesignType.stripPlot
+      second = f"Error: block:{sub}" if strips else "Error: Within"
       for key, source in ((("Error: block", "Residuals"), "block"), ((f"Error: block:{main}", main), "mainPlot"),
-                          ((f"Error: block:{main}", "Residuals"), "mainPlotError"), (("Error: Within", sub), "subPlot"),
-                          (("Error: Within", f"{main}:{sub}"), "interaction"), (("Error: Within", "Residuals"), "subPlotError")):
+                          ((f"Error: block:{main}", "Residuals"), "mainPlotError"), ((second, sub), "subPlot"),
+                          ((second, "Residuals"), "subPlotError"), (("Error: Within", f"{main}:{sub}"), "interaction"),
+                          (("Error: Within", "Residuals"), "interactionError" if strips else "subPlotError")):
         compare(code, key, rows[source])
       continue
-    analyze = analyzeCrd if package.design.designType is DesignType.crd else analyzeRcbd
-    rows = {row.source: row for row in analyze(code, *held, *policy).table}
+    rows = {row.source: row for row in analyzeTreatments(code, *held, *policy).table}
     compare(code, ("treatments", "treatment"), rows["treatment"])
     compare(code, ("treatments", "error"), rows["error"])
     if package.factors:

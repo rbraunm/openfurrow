@@ -182,7 +182,7 @@ def testOneStripMayServeSeveralPlots(tmp_path, newStore):
   path.write_text(json.dumps(documentWith(importedPackage("imbricated"), importedPlots(), checks)), encoding="utf-8")
   first = Workspace.create(newStore("a"))
   first.importDocument(str(path), standardStudy(first))
-  assert [check.model_dump() for check in first.layoutFor("CHK-1").checkPlots] == checks
+  assert [check.model_dump(exclude_none=True) for check in first.layoutFor("CHK-1").checkPlots] == checks
   exported = str(tmp_path / "out.json")
   first.exportDocument("CHK-1", exported)
   second = Workspace.create(newStore("b"))

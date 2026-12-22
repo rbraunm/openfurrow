@@ -10,7 +10,7 @@ from openfurrow.schema.quantity import Quantity, requirePositive
 
 
 def _requireSomething(model: BaseModel, what: str) -> None:
-  if all(getattr(model, name) is None for name in type(model).model_fields):
+  if all(getattr(model, name) in (None, []) for name in type(model).model_fields):
     raise ValueError(f"{what} holds nothing; leave it out instead")
 
 
@@ -54,6 +54,45 @@ class Planting(BaseModel):
     return self
 
 
+class SoilLayer(BaseModel):
+  """A sampled depth of the soil and what the laboratory found in it."""
+
+  model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+
+  top: Quantity = Field(description="Where the layer begins, e.g. 0 cm.")
+  bottom: Quantity = Field(description="Where it ends, e.g. 30 cm.")
+  sampledOn: CalendarDate | None = None
+  laboratory: str | None = Field(default=None, min_length=1)
+  sand: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
+  silt: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
+  clay: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
+  pH: float | None = Field(default=None, ge=0.0, le=14.0)
+  organicMatter: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
+  electricalConductivity: Quantity | None = Field(default=None, description="Salinity, e.g. 1.8 dS/m of a saturated paste extract.")
+  cationExchangeCapacity: Quantity | None = Field(default=None, description="E.g. 22 cmol(+)/kg.")
+  nitrate: Quantity | None = Field(default=None, description="Nitrate nitrogen, e.g. 14 mg/kg.")
+  phosphorus: Quantity | None = Field(default=None, description="E.g. 11 mg/kg.")
+  potassium: Quantity | None = Field(default=None, description="E.g. 240 mg/kg.")
+  notes: str | None = Field(default=None, min_length=1, description="Extraction methods and other results.")
+
+  @field_validator("electricalConductivity", "cationExchangeCapacity", "nitrate", "phosphorus", "potassium")
+  @classmethod
+  def amountIsNotNegative(cls, quantity: Quantity | None, info) -> Quantity | None:
+    return _requireNotNegative(quantity, info.field_name)
+
+  @model_validator(mode="after")
+  def isConsistent(self) -> SoilLayer:
+    if self.top.unit != self.bottom.unit or not 0.0 <= self.top.value < self.bottom.value:
+      raise ValueError(f"a soil layer runs from a depth to a deeper one in the same unit, not from {self.top.value} {self.top.unit} "
+                       f"to {self.bottom.value} {self.bottom.unit}")
+    fractions = [one for one in (self.sand, self.silt, self.clay) if one is not None]
+    if sum(fractions) > 100.5 or (len(fractions) == 3 and sum(fractions) < 99.5):
+      raise ValueError(f"sand, silt and clay add up to {sum(fractions):g} percent, not to 100")
+    if all(getattr(self, name) is None for name in type(self).model_fields if name not in ("top", "bottom", "sampledOn", "laboratory")):
+      raise ValueError("the soil layer has no result")
+    return self
+
+
 class Soil(BaseModel):
   """The soil of the trial site and how it was fed."""
 
@@ -66,11 +105,13 @@ class Soil(BaseModel):
   organicMatter: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
   seedbedQuality: str | None = Field(default=None, min_length=1)
   fertilizerRegime: str | None = Field(default=None, min_length=1)
+  layers: list[SoilLayer] = Field(default_factory=list, description="Laboratory results by depth, the uppermost first.")
   notes: str | None = Field(default=None, min_length=1)
 
   @model_validator(mode="after")
   def isConsistent(self) -> Soil:
-    _requireSomething(self, "soil")
+    if not self.layers:
+      _requireSomething(self, "soil")
     if self.pHMethod is not None and self.pH is None:
       raise ValueError("pHMethod is given without a pH")
     return self

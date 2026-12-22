@@ -16,7 +16,7 @@ from openfurrow.analysisRuns import AnalysisRun, hashOf, written
 from openfurrow.received import ReceivedFileRecord, sha256Of
 from openfurrow.retention import HoldRecord
 from openfurrow.schema.deviation import DeviationError, excludedPlots
-from openfurrow.schema.document import TrialDocument, canonicalText, contentHash
+from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.valueRecord import ValueRevision
 
@@ -156,7 +156,7 @@ def _contextIn(content: bytes, manifest: BundleManifest, document: TrialDocument
   for carried in context.analysisRuns:
     run = carried.run
     if run.trialCode != document.package.trial.trialCode or (
-      sha256Of(canonicalText(carried.document).encode("utf-8")), hashOf(run.contentHash, run.settings, run.softwareVersion, written(carried.results))
+      contentHash(TrialDocument.model_validate(carried.document)), hashOf(run.contentHash, run.settings, run.softwareVersion, written(carried.results))
     ) != (run.contentHash, run.runHash):
       raise ExchangeError(f"the bundle's analysis run {run.number} is not the one its hash names")
   return context

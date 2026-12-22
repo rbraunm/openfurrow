@@ -16,7 +16,7 @@
     <div><dt>{{ t.text('report.field.season') }}</dt><dd>{{ package.trial.season }}</dd></div>
     <div><dt>{{ t.text('report.field.site') }}</dt><dd>{{ package.trial.site }}</dd></div>
     <div><dt>{{ t.text('report.design.treatments') }}</dt><dd class="code">{{ t.integer(package.treatments | length) }}</dd></div>
-    <div><dt>{{ t.text('report.design.blocks') }}</dt><dd class="code">{{ t.integer(package.design.replications) }}</dd></div>
+    <div><dt>{{ t.text('report.design.rowsAndColumns' if package.design.designType.value == 'latinSquare' else 'report.design.blocks') }}</dt><dd class="code">{{ t.integer(package.design.replications) }}</dd></div>
     <div><dt>{{ t.text('report.design.plots') }}</dt><dd class="code">{{ t.integer(package.plotCount) }}</dd></div>
     <div><dt>{{ t.text('web.trial.observations') }}</dt><dd class="code">{{ t.integer(observationCount) }}</dd></div>
     {% if package.design.randomizationSeed is none %}
@@ -135,6 +135,32 @@
     {% endfor %}
   </ul>
 
+  {% if fieldRows %}
+  <div class="table-scroll">
+  <table class="field-map">
+    <caption class="help">{{ t.text('web.trial.mapCaption') }}</caption>
+    <thead><tr><th scope="col">{{ t.text('web.trial.mapRow') }}</th>{% for cell in fieldRows[0].cells %}<th scope="col">{{ t.integer(loop.index) }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in fieldRows %}
+      <tr>
+        <th scope="row">{{ t.integer(row.row) }}</th>
+        {% for cell in row.cells %}
+        {% if cell is none %}<td></td>
+        {% else %}
+        {% set mark = plotDeviations.get(cell.plotNumber) %}
+        <td class="plot{% if cell.isCheck %} plot-check{% endif %}{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %} block-{{ 'odd' if cell.block is odd else 'even' }}"{% if not cell.isCheck %} style="--treatment: {{ (legend | selectattr('code', 'equalto', cell.treatmentCode) | first).color }}"{% endif %}>
+          <span class="plot-number code">{{ cell.plotNumber }}</span>
+          <span class="plot-treatment{% if not cell.isCheck %} code{% endif %}">{{ t.text('web.trial.untreated') if cell.isCheck else cell.treatmentCode }}</span>
+          {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
+        </td>
+        {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
   <div class="field">
     {% for block in blocks %}
     <div class="block">
@@ -172,6 +198,7 @@
     </div>
     {% endfor %}
   </div>
+  {% endif %}
   {% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
 </section>
 

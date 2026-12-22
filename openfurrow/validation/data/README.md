@@ -111,3 +111,21 @@ with four replications (`treatment, replicate, yield`).
 - Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Table
   2.1; the ANOVA it is checked against is Table 2.2. Transcribed from the book and checked
   against its printed treatment totals and grand total.
+
+## gomezLatinSquare.csv
+
+Grain yield (t/ha) of three promising maize hybrids (A, B, D) and a check (C) in a 4 x 4 Latin
+square (`row, column, treatment, yield`).
+
+- Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Table 2.7; the
+  ANOVA it is checked against is Table 2.8. Transcribed and checked against the printed row,
+  column and grand totals (5.620, 5.350, 5.225, 5.170; 6.350, 4.395, 6.145, 4.475; 21.365).
+
+## gomezStripPlot.csv
+
+A strip-plot trial of six rice varieties (strips along) and three nitrogen rates (strips across)
+in three replications, grain yield in kg/ha (`variety, nitrogen, replication, yield`).
+
+- Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Table 3.11, with
+  the ANOVA of Table 3.15; via agridat 1.27 (MIT), `gomez.stripplot`. agridat notes the data are
+  used with permission of K. A. Gomez.

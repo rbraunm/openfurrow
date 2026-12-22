@@ -161,7 +161,7 @@ def testEveryRecordedCategoryAndApplicationFactHasAName():
     "report.treatments.kind.": {kind.value for kind in ProductKind},
     "report.treatments.rate.": {basis.value for basis in RateBasis},
     "report.applications.soilMoisture.": {moisture.value for moisture in SoilMoisture},
-    "report.applications.row.": set(Application.model_fields) - {"applicationCode"},
+    "report.applications.row.": set(Application.model_fields) - {"applicationCode", "actualDoses"},
     "report.targets.kind.": {kind.value for kind in TargetKind},
     "report.site.setting.": {setting.value for setting in Setting},
   }

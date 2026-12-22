@@ -18,7 +18,7 @@
   <fieldset>
     <legend>{{ t.text('web.form.trialHeading') }}</legend>
     <div class="form-grid">
-      {% for field in ('trialCode', 'title', 'crop', 'season', 'site', 'objective', 'investigator', 'organization') %}
+      {% for field in ('trialCode', 'title', 'crop', 'season', 'year', 'site', 'objective', 'investigator', 'organization') %}
       <label>
         <span class="field-label">{{ t.text('web.form.trial.' ~ field) }}</span>
         <input type="text" dir="auto" name="{{ field }}" value="{{ typed.trial[field] }}">
@@ -59,8 +59,9 @@
   <fieldset>
     <legend>{{ t.text('web.form.designHeading') }}</legend>
     <div class="layout-source">
-      <label class="choice"><input type="radio" name="designType" value="rcbd" {% if typed.designType != 'crd' %}checked{% endif %}> {{ t.text('report.design.rcbd') }}</label>
+      <label class="choice"><input type="radio" name="designType" value="rcbd" {% if typed.designType not in ('crd', 'latinSquare') %}checked{% endif %}> {{ t.text('report.design.rcbd') }}</label>
       <label class="choice"><input type="radio" name="designType" value="crd" {% if typed.designType == 'crd' %}checked{% endif %}> {{ t.text('report.design.crd') }}</label>
+      <label class="choice"><input type="radio" name="designType" value="latinSquare" {% if typed.designType == 'latinSquare' %}checked{% endif %}> {{ t.text('report.design.latinSquare') }}</label>
     </div>
     <label>
       <span class="field-label">{{ t.text('web.form.replications') }}</span>
@@ -72,6 +73,11 @@
         <span class="field-label">{{ t.text('report.design.seed') }}</span>
         <input type="text" class="number" inputmode="numeric" name="seed" value="{{ typed.seed }}" aria-describedby="seed-help">
         <span id="seed-help" class="help">{{ t.text('web.form.seedHelp') }}</span>
+      </label>
+      <label class="indent">
+        <span class="field-label">{{ t.text('web.form.plotsAcross') }}</span>
+        <input type="text" class="number" inputmode="numeric" name="plotsAcross" value="{{ typed.plotsAcross }}" aria-describedby="across-help">
+        <span id="across-help" class="help">{{ t.text('web.form.plotsAcrossHelp') }}</span>
       </label>
       <label class="choice"><input type="radio" name="layoutSource" value="upload" {% if typed.layoutSource == 'upload' %}checked{% endif %}> {{ t.text('web.form.layoutUpload') }}</label>
       <label class="indent">

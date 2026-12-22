@@ -93,6 +93,14 @@
       "text": "Normalité des résidus des sous-parcelles (Shapiro-Wilk)",
       "status": "machineDraft"
     },
+    "diagnostic.stripNormality.name": {
+      "text": "Normalité des résidus des bandes en long (Shapiro-Wilk)",
+      "status": "machineDraft"
+    },
+    "diagnostic.interactionNormality.name": {
+      "text": "Normalité des résidus de l'interaction (Shapiro-Wilk)",
+      "status": "machineDraft"
+    },
     "hierarchy.level.organization": {
       "text": "Organisation",
       "status": "machineDraft"
@@ -165,6 +173,14 @@
       "text": "Traitement",
       "status": "machineDraft"
     },
+    "report.anova.source.row": {
+      "text": "Ligne",
+      "status": "machineDraft"
+    },
+    "report.anova.source.column": {
+      "text": "Colonne",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "Analysé sur l'échelle {scale}; le tableau, la moyenne générale et le CV ci-dessous sont sur cette échelle.",
       "status": "machineDraft"
@@ -191,6 +207,10 @@
     },
     "report.anova.noCoefficientOfVariation": {
       "text": "non défini, car la moyenne générale est nulle",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIISquare": {
+      "text": "Les sommes des carrés sont de type III : lignes, colonnes et traitements sont ajustés chacun aux deux autres, si bien que les lignes ne s'additionnent pas au total.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -359,6 +379,14 @@
     },
     "report.assumptions.residualsNote.splitPlot": {
       "text": "Les résidus des grandes parcelles viennent des moyennes des grandes parcelles après les effets bloc et grande parcelle (erreur a); les résidus des sous-parcelles sont l'écart de chaque parcelle à sa grande parcelle après les effets de la combinaison (erreur b). Les deux sont contraints; les tests de normalité sont donc approximatifs.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.latinSquare": {
+      "text": "Les résidus viennent du modèle additif des lignes, colonnes et traitements et sont contraints (leur somme est nulle par ligne, colonne et traitement) ; le test de normalité est donc approché.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.stripPlot": {
+      "text": "Les résidus des bandes en long viennent de leurs moyennes après les effets de bloc et de facteur (erreur a) ; ceux de l'interaction sont ce qui reste de chaque parcelle après les deux bandes, la combinaison et le bloc (erreur c). Les deux sont contraints ; les tests de normalité sont donc approchés.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote": {
@@ -553,6 +581,38 @@
       "text": "Le bloc 1 n'a pas été randomisé: ses parcelles suivent l'ordre des traitements, si bien qu'un gradient le long du bloc se confond avec les traitements. L'analyse le traite comme les autres; seuls les blocs randomisés protègent d'un tel gradient.",
       "status": "machineDraft"
     },
+    "report.design.latinSquare": {
+      "text": "Carré latin",
+      "status": "machineDraft"
+    },
+    "report.design.stripPlot": {
+      "text": "Dispositif en bandes croisées (strip-plot)",
+      "status": "machineDraft"
+    },
+    "report.design.rowsAndColumns": {
+      "text": "Lignes et colonnes",
+      "status": "machineDraft"
+    },
+    "report.design.alongFactor": {
+      "text": "Facteur des bandes en long",
+      "status": "machineDraft"
+    },
+    "report.design.acrossFactor": {
+      "text": "Facteur des bandes en travers",
+      "status": "machineDraft"
+    },
+    "report.design.fieldMap": {
+      "text": "Parcelles sur le terrain",
+      "status": "machineDraft"
+    },
+    "report.design.fieldMap.serpentine": {
+      "text": "{across} côte à côte, numérotées en va-et-vient",
+      "status": "machineDraft"
+    },
+    "report.design.fieldMap.straight": {
+      "text": "{across} côte à côte, chaque rang numéroté dans le même sens",
+      "status": "machineDraft"
+    },
     "report.deviations.application": {
       "text": "application {code}",
       "status": "machineDraft"
@@ -743,6 +803,18 @@
     },
     "report.field.trialCode": {
       "text": "Code de l'essai",
+      "status": "machineDraft"
+    },
+    "report.field.year": {
+      "text": "Année",
+      "status": "machineDraft"
+    },
+    "report.field.protocol": {
+      "text": "Protocole",
+      "status": "machineDraft"
+    },
+    "report.field.protocolVersion": {
+      "text": "{code}, version {version}",
       "status": "machineDraft"
     },
     "report.heading.anova": {
@@ -963,6 +1035,10 @@
     },
     "report.missing.leastSquares": {
       "text": "Parcelles manquantes: {plots}. Elles sont laissées de côté, et le modèle est ajusté par les moindres carrés aux parcelles qui ont une valeur (politique des parcelles manquantes leastSquares). Les moyennes des traitements ci-dessous sont des moyennes ajustées (des moindres carrés).",
+      "status": "machineDraft"
+    },
+    "report.missing.cellInRow": {
+      "text": "parcelle {plot} (traitement {treatment}, ligne {block})",
       "status": "machineDraft"
     },
     "report.pairs.column.criticalDifference": {
@@ -1205,6 +1281,14 @@
       "text": "{test}; niveaux des facteurs par {factorTest}",
       "status": "machineDraft"
     },
+    "report.reproducibility.latinSquareMethodValue": {
+      "text": "ANOVA du carré latin (lignes, colonnes, traitements) ; {test} (alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.stripPlotMethodValue": {
+      "text": "ANOVA en bandes croisées à trois erreurs ; {test} sur l'erreur propre à chaque facteur (alpha = {alpha})",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "arc sinus-racine carrée",
       "status": "machineDraft"
@@ -1321,6 +1405,78 @@
       "text": "Texture",
       "status": "machineDraft"
     },
+    "report.soil.layers": {
+      "text": "Sol par profondeur",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.range": {
+      "text": "{top} à {bottom}",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.depth": {
+      "text": "Profondeur",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.top": {
+      "text": "De la profondeur",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.bottom": {
+      "text": "À la profondeur",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.sampledOn": {
+      "text": "Prélevé le",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.laboratory": {
+      "text": "Laboratoire",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.sand": {
+      "text": "Sable (%)",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.silt": {
+      "text": "Limon (%)",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.clay": {
+      "text": "Argile (%)",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.pH": {
+      "text": "pH",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.organicMatter": {
+      "text": "Matière organique (%)",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.electricalConductivity": {
+      "text": "Conductivité électrique",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.cationExchangeCapacity": {
+      "text": "Capacité d'échange cationique",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.nitrate": {
+      "text": "Azote nitrique",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.phosphorus": {
+      "text": "Phosphore",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.potassium": {
+      "text": "Potassium",
+      "status": "machineDraft"
+    },
+    "report.soil.layer.notes": {
+      "text": "Notes",
+      "status": "machineDraft"
+    },
     "report.splitPlot.column.level": {
       "text": "Niveau",
       "status": "machineDraft"
@@ -1355,6 +1511,18 @@
     },
     "report.splitPlot.source.subPlotError": {
       "text": "Erreur des sous-parcelles (b)",
+      "status": "machineDraft"
+    },
+    "report.splitPlot.cvAlong": {
+      "text": "Coefficient de variation, bandes en long (a)",
+      "status": "machineDraft"
+    },
+    "report.splitPlot.cvAcross": {
+      "text": "Coefficient de variation, bandes en travers (b)",
+      "status": "machineDraft"
+    },
+    "report.splitPlot.cvInteraction": {
+      "text": "Coefficient de variation, interaction (c)",
       "status": "machineDraft"
     },
     "report.subsamples.mean": {
@@ -1591,6 +1759,50 @@
     },
     "report.difference.hsd": {
       "text": "HSD",
+      "status": "machineDraft"
+    },
+    "report.stripPlot.source.alongError": {
+      "text": "Erreur des bandes en long (a)",
+      "status": "machineDraft"
+    },
+    "report.stripPlot.source.acrossError": {
+      "text": "Erreur des bandes en travers (b)",
+      "status": "machineDraft"
+    },
+    "report.stripPlot.source.interactionError": {
+      "text": "Erreur de l'interaction (c)",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.heading": {
+      "text": "Doses appliquées",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.application": {
+      "text": "Application",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.treatment": {
+      "text": "Traitement",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.product": {
+      "text": "Produit",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.planned": {
+      "text": "Dose prévue",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.applied": {
+      "text": "Dose appliquée",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.apart": {
+      "text": "Écart",
+      "status": "machineDraft"
+    },
+    "report.actualDoses.column.notes": {
+      "text": "Notes",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -3817,6 +4029,10 @@
       "text": "La graine est un nombre entier.",
       "status": "machineDraft"
     },
+    "web.form.problem.plotsAcross": {
+      "text": "Le nombre de parcelles côte à côte est un nombre entier.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "Blocs, ou parcelles de chaque traitement",
       "status": "machineDraft"
@@ -3865,8 +4081,20 @@
       "text": "Code de l'essai",
       "status": "machineDraft"
     },
+    "web.form.trial.year": {
+      "text": "Année",
+      "status": "machineDraft"
+    },
     "web.form.trialHeading": {
       "text": "L'essai",
+      "status": "machineDraft"
+    },
+    "web.form.plotsAcross": {
+      "text": "Parcelles côte à côte sur le terrain",
+      "status": "machineDraft"
+    },
+    "web.form.plotsAcrossHelp": {
+      "text": "Laissez vide si vous ne le savez pas encore. Avec lui, le plan montre chaque parcelle à sa place et la notation suit les rangs en va-et-vient.",
       "status": "machineDraft"
     },
     "web.import.error": {
@@ -5001,6 +5229,14 @@
       "text": "Voir le rapport",
       "status": "machineDraft"
     },
+    "web.trial.mapCaption": {
+      "text": "Les parcelles à leur place sur le terrain ; un bloc sur deux est entouré.",
+      "status": "machineDraft"
+    },
+    "web.trial.mapRow": {
+      "text": "Rang",
+      "status": "machineDraft"
+    },
     "web.trials.column.code": {
       "text": "Code",
       "status": "machineDraft"
@@ -5353,6 +5589,14 @@
       "text": "Facteur {number}",
       "status": "machineDraft"
     },
+    "web.record.row.SoilLayer": {
+      "text": "Couche de sol {number}",
+      "status": "machineDraft"
+    },
+    "web.record.row.ActualDose": {
+      "text": "Dose appliquée {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "Informations de l'essai",
       "status": "machineDraft"
@@ -5565,6 +5809,14 @@
       "text": "La valeur d'une parcelle est",
       "status": "machineDraft"
     },
+    "web.record.label.FieldMap.plotsAcross": {
+      "text": "Parcelles côte à côte",
+      "status": "machineDraft"
+    },
+    "web.record.label.FieldMap.walking": {
+      "text": "Numérotation",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "le produit formulé",
       "status": "machineDraft"
@@ -5627,6 +5879,14 @@
     },
     "web.record.choice.CheckArrangement.paired": {
       "text": "une parcelle témoin associée à chaque parcelle (appariés)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Walking.serpentine": {
+      "text": "en va-et-vient",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Walking.straight": {
+      "text": "chaque rang dans le même sens",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {

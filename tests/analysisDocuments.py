@@ -57,4 +57,11 @@ kinds = {
   "three factors": lambda: documentOf({"designType": "crd", "replications": 2}, {"N": ["0", "60"], "V": ["x", "y"], "D": ["1", "2", "3"]}),
   "split plot": lambda: documentOf({"designType": "splitPlot", "replications": 4, "mainPlotFactor": "N", "subPlotFactor": "V"},
                                    {"N": ["0", "60", "120"], "V": ["early", "late"]}),
+  "split plot, its main-plot factor declared last": lambda: documentOf(
+    {"designType": "splitPlot", "replications": 3, "mainPlotFactor": "V", "subPlotFactor": "N"}, {"N": ["0", "60", "120"], "V": ["early", "late"]}),
+  "strip plot": lambda: documentOf({"designType": "stripPlot", "replications": 4, "mainPlotFactor": "N", "subPlotFactor": "V"},
+                                   {"N": ["0", "60", "120"], "V": ["early", "late", "x"]}),
+  "Latin square": lambda: documentOf({"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}]),
+  "Latin square with missing plots": lambda: documentOf(
+    {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}], without=(0, 13)),
 }

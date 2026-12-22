@@ -9,7 +9,7 @@ from storeHelpers import standardStudyAt
 exampleDirectory = Path(__file__).parent.parent / "examples" / "yatesOats"
 trialPath = str(exampleDirectory / "trial.json")
 observationsPath = str(exampleDirectory / "observations.csv")
-knownInputHash = "03d4906b59b69817bd18e9b215ada628a1fa53daf7197cb41733e894c0dc2fe7"
+knownInputHash = "3cd67173c91d717bec368a70aa54a30e17722c66c4ce6ea34aab4fc02707ffd0"
 
 
 def loadExample(database):

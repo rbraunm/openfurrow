@@ -68,9 +68,12 @@ from openfurrow.schema.trialPackage import (
   CheckArrangement,
   DesignSpecification,
   DesignType,
+  FieldMap,
+  ProtocolReference,
   RandomizationMethod,
   TrialMetadata,
   TrialPackage,
+  Walking,
 )
 
 
@@ -119,6 +122,9 @@ def _trialColumns(package: TrialPackage) -> dict:
     "objective": package.trial.objective,
     "investigator": package.trial.investigator,
     "organization": package.trial.organization,
+    "year": package.trial.year,
+    "protocolCode": None if package.trial.protocol is None else package.trial.protocol.protocolCode,
+    "protocolVersion": None if package.trial.protocol is None else package.trial.protocol.version,
     "schemaVersion": package.schemaVersion,
     "designType": package.design.designType.value,
     "replications": package.design.replications,
@@ -128,7 +134,14 @@ def _trialColumns(package: TrialPackage) -> dict:
     "checkArrangement": package.design.checkArrangement.value,
     "mainPlotFactor": package.design.mainPlotFactor,
     "subPlotFactor": package.design.subPlotFactor,
+    "plotsAcross": None if package.design.fieldMap is None else package.design.fieldMap.plotsAcross,
+    "walking": None if package.design.fieldMap is None else package.design.fieldMap.walking.value,
   }
+
+
+def _listText(held: list) -> str | None:
+  """A list of a record's parts as JSON, or nothing for an empty one."""
+  return json.dumps([one.model_dump(mode="json") for one in held]) if held else None
 
 
 def _fillLayout(trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
@@ -136,7 +149,7 @@ def _fillLayout(trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[
   for check in checkPlots:
     trial.checkPlots.append(CheckPlotRow(
       trialCode=trialCode, plotNumber=check.plotNumber, block=check.block,
-      pairedPlots=json.dumps(check.pairedPlots),
+      pairedPlots=json.dumps(check.pairedPlots), fieldRow=check.row, fieldColumn=check.column,
     ))
   for plot in layout:
     trial.plots.append(PlotRow(
@@ -146,6 +159,8 @@ def _fillLayout(trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[
       positionInBlock=plot.positionInBlock,
       mainPlot=plot.mainPlot,
       treatmentCode=plot.treatmentCode,
+      fieldRow=plot.row,
+      fieldColumn=plot.column,
     ))
 
 
@@ -208,6 +223,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       windSpeedUnit=windSpeedUnit,
       cloudCover=application.cloudCover,
       soilMoisture=application.soilMoisture.value if application.soilMoisture is not None else None,
+      actualDoses=_listText(application.actualDoses),
       notes=application.notes,
     ))
   if package.siteDetails is not None:
@@ -275,6 +291,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       organicMatter=soil.organicMatter,
       seedbedQuality=soil.seedbedQuality,
       fertilizerRegime=soil.fertilizerRegime,
+      layers=_listText(soil.layers),
       notes=soil.notes,
     )
   trial.weather.extend(_weatherRows(trialCode, package.weather))
@@ -476,6 +493,7 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
       organicMatter=row.organicMatter,
       seedbedQuality=row.seedbedQuality,
       fertilizerRegime=row.fertilizerRegime,
+      layers=json.loads(row.layers) if row.layers is not None else [],
       notes=row.notes,
     )
   weather = [
@@ -536,6 +554,8 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
       objective=trial.objective,
       investigator=trial.investigator,
       organization=trial.organization,
+      year=trial.year,
+      protocol=None if trial.protocolCode is None else ProtocolReference(protocolCode=trial.protocolCode, version=trial.protocolVersion),
     ),
     siteDetails=siteDetails,
     targets=targets,
@@ -553,6 +573,7 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
       mainPlotFactor=trial.mainPlotFactor,
       subPlotFactor=trial.subPlotFactor,
       plotDimensions=plotDimensions,
+      fieldMap=None if trial.plotsAcross is None else FieldMap(plotsAcross=trial.plotsAcross, walking=Walking(trial.walking)),
     ),
     treatments=treatments,
     applications=applications,
@@ -575,6 +596,8 @@ def loadLayout(session: Session, trialCode: str) -> list[PlotAssignment]:
       positionInBlock=row.positionInBlock,
       mainPlot=row.mainPlot,
       treatmentCode=row.treatmentCode,
+      row=row.fieldRow,
+      column=row.fieldColumn,
     )
     for row in rows
   ]
@@ -586,7 +609,7 @@ def loadCheckPlots(session: Session, trialCode: str) -> list[CheckPlot]:
   if trial is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
   return [
-    CheckPlot(plotNumber=row.plotNumber, block=row.block, pairedPlots=json.loads(row.pairedPlots))
+    CheckPlot(plotNumber=row.plotNumber, block=row.block, pairedPlots=json.loads(row.pairedPlots), row=row.fieldRow, column=row.fieldColumn)
     for row in sorted(trial.checkPlots, key=lambda row: row.plotNumber)
   ]
 
@@ -796,6 +819,7 @@ def _applicationFrom(row: ApplicationRow) -> Application:
     windSpeed=_quantity(row.windSpeedValue, row.windSpeedUnit),
     cloudCover=row.cloudCover,
     soilMoisture=SoilMoisture(row.soilMoisture) if row.soilMoisture is not None else None,
+    actualDoses=json.loads(row.actualDoses) if row.actualDoses is not None else [],
     notes=row.notes,
   )
 

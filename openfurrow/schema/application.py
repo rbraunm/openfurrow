@@ -20,6 +20,24 @@ class SoilMoisture(str, Enum):
   waterlogged = "waterlogged"
 
 
+class ActualDose(BaseModel):
+  """What was put on of one product of a treatment, as calibration or the spray left over tells."""
+
+  model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+
+  treatmentCode: str = Field(min_length=1)
+  product: str = Field(min_length=1, description="The product, as the treatment's line names it.")
+  rate: Quantity = Field(description="The rate applied, in the unit of the planned rate.")
+  notes: str | None = Field(default=None, min_length=1, description="How it was found, e.g. '1.2 L of 20 L left over'.")
+
+  @field_validator("rate")
+  @classmethod
+  def rateIsNotNegative(cls, rate: Quantity) -> Quantity:
+    if rate.value < 0.0:
+      raise ValueError(f"an actual dose must not be negative, got {rate.value}")
+    return rate
+
+
 class Application(BaseModel):
   """One pass over the field: its plan, and what was done and found when it was made."""
 
@@ -44,12 +62,21 @@ class Application(BaseModel):
   windSpeed: Quantity | None = None
   cloudCover: float | None = Field(default=None, ge=0.0, le=100.0, description="Percent.")
   soilMoisture: SoilMoisture | None = None
+  actualDoses: list[ActualDose] = Field(default_factory=list, description="The rates applied, where they were determined.")
   notes: str | None = Field(default=None, min_length=1)
 
   @field_validator("pressure", "travelSpeed", "sprayVolume")
   @classmethod
   def amountIsPositive(cls, quantity: Quantity | None, info) -> Quantity | None:
     return requirePositive(quantity, info.field_name)
+
+  @field_validator("actualDoses")
+  @classmethod
+  def oneDoseOfAProduct(cls, doses: list[ActualDose]) -> list[ActualDose]:
+    named = [(dose.treatmentCode, dose.product) for dose in doses]
+    if len(set(named)) != len(named):
+      raise ValueError("a treatment's product has more than one actual dose at the application")
+    return doses
 
   @field_validator("windSpeed")
   @classmethod

@@ -53,7 +53,7 @@ class RecordPart:
 _conditions = (EditArea.siteAndConditions,)
 parts: dict[str, RecordPart] = {
   part.name: part for part in (
-    RecordPart("details", _conditions, ("trial",), ("trial.trialCode",)),
+    RecordPart("details", _conditions, ("trial",), ("trial.trialCode", "trial.protocol")),
     RecordPart("site", _conditions, ("siteDetails", "design.plotDimensions")),
     RecordPart("targets", _conditions, ("targets",), tables=frozenset({"targets"})),
     RecordPart("planting", _conditions, ("planting",)),
@@ -107,6 +107,8 @@ def references(package: TrialPackage) -> dict[str, tuple[str, ...]]:
     "assessments.timedFromApplicationCode": applications,
     "assessments.efficacy.baselineAssessmentCode": tuple(assessment.assessmentCode for assessment in package.assessments),
     "treatments.lines.applicationCodes": applications,
+    "applications.actualDoses.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments if treatment.lines),
+    "applications.actualDoses.product": tuple(dict.fromkeys(line.product for treatment in package.treatments for line in treatment.lines)),
     "design.mainPlotFactor": factors,
     "design.subPlotFactor": factors,
   }

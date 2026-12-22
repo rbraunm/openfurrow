@@ -30,10 +30,9 @@ from openfurrow.analysis import (
   MeanSeparation,
   MissingPlotPolicy,
   SplitPlotResult,
-  analyzeCrd as _analyzeCrd,
+  analyzeTreatments as _analyzeTreatments,
   compareWithControl as _compareWithControl,
   analyzeFactorial as _analyzeFactorial,
-  analyzeRcbd as _analyzeRcbd,
   separateFactorialMeans as _separateFactorialMeans,
   analyzeSplitPlot as _analyzeSplitPlot,
   separateFactorMeans as _separateFactorMeans,
@@ -57,7 +56,7 @@ from openfurrow.editing import (
   settingKey as _editSettingKey,
   touchedAssessments as _touchedAssessments,
 )
-from openfurrow.importers.layoutCsv import LayoutFileError, layoutColumns as _layoutColumns, readLayoutCsv as _readLayoutCsv
+from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _readLayoutCsv
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
 from openfurrow.exchange import (
@@ -89,7 +88,6 @@ from openfurrow.interop.fieldbook import (
 from openfurrow.reports import buildReport as _buildReport
 from openfurrow.reports.report import ReportWithCharts, buildReportWithCharts as _buildReportWithCharts
 from openfurrow.schema import (
-  DesignType,
   Observation,
   RandomizationMethod,
   TrialDocument,
@@ -547,7 +545,7 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
       _savePackage(session, document.package, document.layout, document.checkPlots, place)
       kept = _keepFile(
         session, trialCode, ReceivedFileKind.layout, fileName, None, data,
-        {"columns": list(_layoutColumns), "unreadColumns": planted.unreadColumns}, {"plots": len(planted.plots)},
+        {"columns": planted.columns, "unreadColumns": planted.unreadColumns}, {"plots": len(planted.plots)},
         self.actor, self._clock(),
       )
       self._audit(session, "trial.add", f"trial:{trialCode}", {
@@ -1580,10 +1578,9 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
   def _analyzeIn(trial: AnalysedTrial, assessmentCode: str) -> AnovaResult | SplitPlotResult:
     held = (assessmentCode, trial.package, trial.layout, trial.observations)
     designType = trial.package.design.designType
-    if designType is DesignType.splitPlot:
+    if designType.hasStrata:
       return _analyzeSplitPlot(*held, trial.deviations)
-    analyze = _analyzeCrd if designType is DesignType.crd else _analyzeRcbd
-    return analyze(*held, trial.settings.missingPlots, trial.deviations)
+    return _analyzeTreatments(*held, trial.settings.missingPlots, trial.deviations)
 
   def separateFactorMeans(self, trialCode: str, assessmentCode: str, factor: str) -> FactorSeparation:
     """Separate the level means of one factor of a split plot or a factorial, by the trial's settings."""
@@ -1591,7 +1588,7 @@ class Workspace(AnalysisRunOperations, AnalysisFileOperations, HealthOperations)
     if not trial.package.factors:
       raise AnalysisError(f"trial '{trialCode}' has no factors to separate")
     by = (factor, trial.settings.significanceLevel, trial.settings.meanComparison)
-    if trial.package.design.designType is DesignType.splitPlot:
+    if trial.package.design.designType.hasStrata:
       return _separateFactorMeans(self._analyzeIn(trial, assessmentCode), *by)
     return _separateFactorialMeans(self._analyzeFactorialIn(trial, assessmentCode), *by)
 

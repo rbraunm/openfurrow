@@ -37,6 +37,18 @@
       "text": "Organisation",
       "status": "humanApproved"
     },
+    "report.field.year": {
+      "text": "Year",
+      "status": "humanApproved"
+    },
+    "report.field.protocol": {
+      "text": "Protocol",
+      "status": "humanApproved"
+    },
+    "report.field.protocolVersion": {
+      "text": "{code}, version {version}",
+      "status": "humanApproved"
+    },
     "report.heading.design": {
       "text": "Design",
       "status": "humanApproved"
@@ -205,6 +217,38 @@
       "text": "Block 1 was not randomized: its plots stand in treatment order, so a gradient along the block falls on the treatments. The analysis treats it like the others; only the randomized blocks protect against such a gradient.",
       "status": "humanApproved"
     },
+    "report.design.latinSquare": {
+      "text": "Latin square",
+      "status": "humanApproved"
+    },
+    "report.design.stripPlot": {
+      "text": "Strip-plot design",
+      "status": "humanApproved"
+    },
+    "report.design.rowsAndColumns": {
+      "text": "Rows and columns",
+      "status": "humanApproved"
+    },
+    "report.design.alongFactor": {
+      "text": "Factor on the strips along",
+      "status": "humanApproved"
+    },
+    "report.design.acrossFactor": {
+      "text": "Factor on the strips across",
+      "status": "humanApproved"
+    },
+    "report.design.fieldMap": {
+      "text": "Plots in the field",
+      "status": "humanApproved"
+    },
+    "report.design.fieldMap.serpentine": {
+      "text": "{across} side by side, numbered back and forth",
+      "status": "humanApproved"
+    },
+    "report.design.fieldMap.straight": {
+      "text": "{across} side by side, every row numbered the same way",
+      "status": "humanApproved"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "humanApproved"
@@ -239,6 +283,18 @@
     },
     "report.splitPlot.heading.cellMeans": {
       "text": "Treatment means ({main} × {sub})",
+      "status": "humanApproved"
+    },
+    "report.splitPlot.cvAlong": {
+      "text": "Coefficient of variation, strips along (a)",
+      "status": "humanApproved"
+    },
+    "report.splitPlot.cvAcross": {
+      "text": "Coefficient of variation, strips across (b)",
+      "status": "humanApproved"
+    },
+    "report.splitPlot.cvInteraction": {
+      "text": "Coefficient of variation, interaction (c)",
       "status": "humanApproved"
     },
     "report.twoFactor.lettersNote": {
@@ -649,6 +705,78 @@
       "text": "Notes",
       "status": "humanApproved"
     },
+    "report.soil.layers": {
+      "text": "Soil by depth",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.range": {
+      "text": "{top} to {bottom}",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.depth": {
+      "text": "Depth",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.top": {
+      "text": "From depth",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.bottom": {
+      "text": "To depth",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.sampledOn": {
+      "text": "Sampled on",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.laboratory": {
+      "text": "Laboratory",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.sand": {
+      "text": "Sand (%)",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.silt": {
+      "text": "Silt (%)",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.clay": {
+      "text": "Clay (%)",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.pH": {
+      "text": "pH",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.organicMatter": {
+      "text": "Organic matter (%)",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.electricalConductivity": {
+      "text": "Electrical conductivity",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.cationExchangeCapacity": {
+      "text": "Cation exchange capacity",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.nitrate": {
+      "text": "Nitrate nitrogen",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.phosphorus": {
+      "text": "Phosphorus",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.potassium": {
+      "text": "Potassium",
+      "status": "humanApproved"
+    },
+    "report.soil.layer.notes": {
+      "text": "Notes",
+      "status": "humanApproved"
+    },
     "report.heading.weather": {
       "text": "Weather",
       "status": "humanApproved"
@@ -945,6 +1073,14 @@
       "text": "Total",
       "status": "humanApproved"
     },
+    "report.anova.source.row": {
+      "text": "Row",
+      "status": "humanApproved"
+    },
+    "report.anova.source.column": {
+      "text": "Column",
+      "status": "humanApproved"
+    },
     "report.anova.grandMean": {
       "text": "Grand mean",
       "status": "humanApproved"
@@ -975,6 +1111,10 @@
     },
     "report.anova.noCoefficientOfVariation": {
       "text": "not defined, because the grand mean is zero",
+      "status": "humanApproved"
+    },
+    "report.anova.typeIIISquare": {
+      "text": "Sums of squares are Type III: rows, columns and treatments are each adjusted for the other two, so the lines do not add up to the total.",
       "status": "humanApproved"
     },
     "report.heading.treatmentMeans": {
@@ -1127,6 +1267,14 @@
     },
     "report.assumptions.residualsNote.splitPlot": {
       "text": "Main-plot residuals come from the main-plot means after the block and main-plot effects (error a); subplot residuals are each plot's departure from its main plot after the combination effects (error b). Both are constrained, so the normality tests are approximate.",
+      "status": "humanApproved"
+    },
+    "report.assumptions.residualsNote.latinSquare": {
+      "text": "Residuals are from the additive model of rows, columns and treatments and are constrained (they sum to zero within each row, column and treatment), so the normality test is approximate.",
+      "status": "humanApproved"
+    },
+    "report.assumptions.residualsNote.stripPlot": {
+      "text": "Residuals of the strips along come from their means after the block and factor effects (error a); interaction residuals are what is left of each plot after both strips, the combination and the block (error c). Both are constrained, so the normality tests are approximate.",
       "status": "humanApproved"
     },
     "report.assumptions.recommendation": {
@@ -1441,6 +1589,10 @@
       "text": "Organisation (optional)",
       "status": "humanApproved"
     },
+    "web.form.trial.year": {
+      "text": "Year",
+      "status": "humanApproved"
+    },
     "web.form.treatmentsHeading": {
       "text": "Treatments",
       "status": "humanApproved"
@@ -1531,6 +1683,18 @@
     },
     "web.form.problem.layoutFile": {
       "text": "Choose the layout file to upload.",
+      "status": "humanApproved"
+    },
+    "web.form.problem.plotsAcross": {
+      "text": "The number of plots side by side is a whole number.",
+      "status": "humanApproved"
+    },
+    "web.form.plotsAcross": {
+      "text": "Plots side by side in the field",
+      "status": "humanApproved"
+    },
+    "web.form.plotsAcrossHelp": {
+      "text": "Leave it empty if you do not know yet. With it the map shows each plot where it stands, and rating runs back and forth along the rows.",
       "status": "humanApproved"
     },
     "web.add.error": {
@@ -2263,6 +2427,14 @@
     },
     "diagnostic.recommendation.generic": {
       "text": "assumptions were flagged; if this is count or proportion data, declaring a measurementKind and a variance-stabilizing transform on the assessment may help (transforms are never applied automatically).",
+      "status": "humanApproved"
+    },
+    "diagnostic.stripNormality.name": {
+      "text": "Normality of the residuals of the strips along (Shapiro-Wilk)",
+      "status": "humanApproved"
+    },
+    "diagnostic.interactionNormality.name": {
+      "text": "Normality of the interaction residuals (Shapiro-Wilk)",
       "status": "humanApproved"
     },
     "report.draftNotice": {
@@ -4261,6 +4433,14 @@
       "text": "Open",
       "status": "humanApproved"
     },
+    "web.trial.mapCaption": {
+      "text": "The plots where they stand in the field; every second block is outlined.",
+      "status": "humanApproved"
+    },
+    "web.trial.mapRow": {
+      "text": "Row",
+      "status": "humanApproved"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "humanApproved"
@@ -4941,6 +5121,14 @@
       "text": "Factor {number}",
       "status": "humanApproved"
     },
+    "web.record.row.SoilLayer": {
+      "text": "Soil layer {number}",
+      "status": "humanApproved"
+    },
+    "web.record.row.ActualDose": {
+      "text": "Rate applied {number}",
+      "status": "humanApproved"
+    },
     "web.record.part.details.title": {
       "text": "Trial details",
       "status": "humanApproved"
@@ -5153,6 +5341,14 @@
       "text": "A plot's value is",
       "status": "humanApproved"
     },
+    "web.record.label.FieldMap.plotsAcross": {
+      "text": "Plots side by side",
+      "status": "humanApproved"
+    },
+    "web.record.label.FieldMap.walking": {
+      "text": "Numbering",
+      "status": "humanApproved"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "humanApproved"
@@ -5215,6 +5411,14 @@
     },
     "web.record.choice.CheckArrangement.paired": {
       "text": "an untreated partner for each plot (paired)",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Walking.serpentine": {
+      "text": "back and forth",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Walking.straight": {
+      "text": "every row the same way",
       "status": "humanApproved"
     },
     "web.record.help.Rating.allowedValues": {
@@ -5417,6 +5621,10 @@
       "text": "{cell}, excluded by deviation {deviations}",
       "status": "humanApproved"
     },
+    "report.missing.cellInRow": {
+      "text": "plot {plot} (treatment {treatment}, row {block})",
+      "status": "humanApproved"
+    },
     "report.reproducibility.excludedValues": {
       "text": "Values excluded by deviations",
       "status": "humanApproved"
@@ -5441,12 +5649,64 @@
       "text": "{test}; factor levels by {factorTest}",
       "status": "humanApproved"
     },
+    "report.reproducibility.latinSquareMethodValue": {
+      "text": "Latin square ANOVA (rows, columns, treatments); {test} (alpha = {alpha})",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.stripPlotMethodValue": {
+      "text": "Strip-plot ANOVA with three errors; {test} on each factor's own error (alpha = {alpha})",
+      "status": "humanApproved"
+    },
     "report.difference.lsd": {
       "text": "LSD",
       "status": "humanApproved"
     },
     "report.difference.hsd": {
       "text": "HSD",
+      "status": "humanApproved"
+    },
+    "report.stripPlot.source.alongError": {
+      "text": "Error of the strips along (a)",
+      "status": "humanApproved"
+    },
+    "report.stripPlot.source.acrossError": {
+      "text": "Error of the strips across (b)",
+      "status": "humanApproved"
+    },
+    "report.stripPlot.source.interactionError": {
+      "text": "Error of the interaction (c)",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.heading": {
+      "text": "Rates applied",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.application": {
+      "text": "Application",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.treatment": {
+      "text": "Treatment",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.product": {
+      "text": "Product",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.planned": {
+      "text": "Planned rate",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.applied": {
+      "text": "Rate applied",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.apart": {
+      "text": "Difference",
+      "status": "humanApproved"
+    },
+    "report.actualDoses.column.notes": {
+      "text": "Notes",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

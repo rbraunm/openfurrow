@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Bringing a trial document written under an earlier schema to this build's, so an old export or a kept analysis stays readable."""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable
+from typing import Any
+
+from openfurrow.version import schemaVersion
+
+oldestSchemaVersion = "0.15.0"
+
+
+def _addsOnly(document: dict[str, Any]) -> None:
+  """The later schema only has more fields, each absent from an earlier document."""
+
+
+# From each version to the next: its number, and what changes in a document, given with whichever parts are at hand.
+steps: dict[str, tuple[str, Callable[[dict[str, Any]], None]]] = {
+  "0.15.0": ("0.16.0", _addsOnly),
+}
+
+
+def upgraded(document: dict[str, Any]) -> dict[str, Any]:
+  """The document, or a part of one that holds its package, as this build's schema writes it; one of an unknown version as it is."""
+  package = document.get("package")
+  version = package.get("schemaVersion") if isinstance(package, dict) else None
+  if version == schemaVersion or version not in steps:
+    return document
+  document = copy.deepcopy(document)
+  while version in steps:
+    version, change = steps[version]
+    change(document)
+    document["package"]["schemaVersion"] = version
+  return document

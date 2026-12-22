@@ -253,7 +253,7 @@ def testReportTabulatesWhatIsRecordedOfEachApplication():
 
 def testReportHasARowForEveryFactAnApplicationCanHold():
   package = recordedPackage()
-  facts = set(type(package.applications[0]).model_fields) - {"applicationCode"}
+  facts = set(type(package.applications[0]).model_fields) - {"applicationCode", "actualDoses"}
   assert all(getattr(package.applications[0], fact) is not None for fact in facts)
   report = recordedReport()
   section = report[report.index("## Applications"):report.index("## Ratings")]

@@ -14,6 +14,7 @@ from openfurrow.analysis import (
   MeanComparison,
   analyzeCrd,
   analyzeFactorial,
+  analyzeLatinSquare,
   analyzeRcbd,
   analyzeSplitPlot,
   differenceStandardError,
@@ -25,6 +26,7 @@ from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.studentizedRange import studentizedRangeQuantile
 from openfurrow.design import generateLayout
 from openfurrow.schema import Observation, TrialDocument, TrialLayout, TrialPackage
+from openfurrow.schema.layout import PlotAssignment
 from openfurrow.version import schemaVersion
 
 dataFolder = Path(__file__).parent / "data"
@@ -151,6 +153,32 @@ def _splitPlot() -> TrialDocument:
                    {"N": [f"N{index}" for index in range(6)], "V": [f"V{index}" for index in range(1, 5)]})
 
 
+def _strips() -> TrialDocument:
+  cells = _cells("gomezStripPlot.csv", lambda row: row["variety"] + row["nitrogen"], lambda row: int(row["replication"]), "yield")
+  return _document("Rice yield by variety (strips along) and nitrogen (strips across)",
+                   {"designType": "stripPlot", "replications": 3, "mainPlotFactor": "V", "subPlotFactor": "N"}, [], cells, "kg/ha",
+                   {"V": [f"V{index}" for index in range(1, 7)], "N": ["N0", "N60", "N120"]})
+
+
+def _latinSquare() -> TrialDocument:
+  """The square as it was grown: the layout is part of the data."""
+  rows = _rows("gomezLatinSquare.csv")
+  package = TrialPackage.model_validate({
+    "schemaVersion": schemaVersion,
+    "trial": {"trialCode": "PUBLISHED", "title": "Maize hybrids", "crop": "-", "season": "-", "site": "-", "objective": "Reproduce a published analysis"},
+    "treatments": [{"treatmentCode": letter, "name": letter} for letter in "ABCD"],
+    "design": {"designType": "latinSquare", "replications": 4, "randomizationMethod": "imported"},
+    "ratings": [{"ratingCode": code, "name": "Maize yield", "dataType": "numeric", "unit": "t/ha"}],
+    "assessments": [{"assessmentCode": code, "ratingCode": code}],
+  })
+  places = [(int(row["row"]), int(row["column"]), row["treatment"], float(row["yield"])) for row in rows]
+  return TrialDocument(
+    package=package,
+    layout=[PlotAssignment(plotNumber=row * 100 + column, block=row, positionInBlock=column, treatmentCode=letter, row=row, column=column)
+            for row, column, letter, _ in places],
+    observations=[Observation(plotNumber=row * 100 + column, assessmentCode=code, value=value) for row, column, _, value in places])
+
+
 def _by(analyze: Callable, *more: Any) -> Callable[[TrialDocument], Any]:
   def analyse(document: TrialDocument) -> Any:
     layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
@@ -267,6 +295,23 @@ cases: list[Case] = [
      Figure("coefficient of variation of main plots, %", "6.9", lambda result: result.mainPlotCoefficientOfVariation),
      Figure("coefficient of variation of subplots, %", "10.8", lambda result: result.subPlotCoefficientOfVariation)],
     _by(analyzeSplitPlot), _splitPlot),
+  Case(
+    "Strip plot: rice varieties along, nitrogen across", f"{gomez}, Tables 3.11 and 3.15, as agridat gives them",
+    [Figure("replications, sum of squares", "9220962", _ss("block")), Figure("variety, sum of squares", "57100201", _ss("mainPlot")),
+     Figure("error (a), sum of squares", "14922619", _ss("mainPlotError")), Figure("nitrogen, sum of squares", "50676061", _ss("subPlot")),
+     Figure("error (b), sum of squares", "2974908", _ss("subPlotError")), Figure("variety by nitrogen, sum of squares", "23877979", _ss("interaction")),
+     Figure("error (c), sum of squares", "8232917", _ss("interactionError")), Figure("error (a), mean square", "1492262", _ms("mainPlotError")),
+     Figure("error (b), mean square", "743727", _ms("subPlotError")), Figure("error (c), mean square", "411646", _ms("interactionError")),
+     Figure("variety, F", "7.65", _f("mainPlot")), Figure("nitrogen, F", "34.07", _f("subPlot")), Figure("variety by nitrogen, F", "5.80", _f("interaction"))],
+    _by(analyzeSplitPlot), _strips),
+  Case(
+    "Latin square: maize hybrids", f"{gomez}, Tables 2.7 and 2.8",
+    [Figure("rows, sum of squares", "0.030154", _ss("row"), 0.000001, _roundedCorrection), Figure("columns, sum of squares", "0.827342", _ss("column")),
+     Figure("treatments, sum of squares", "0.426842", _ss("treatment")), Figure("error, sum of squares", "0.129585", _ss("error"), 0.000001, _differences),
+     Figure("total, sum of squares", "1.413923", _ss("total")), Figure("error, degrees of freedom", "6", _df("error")),
+     Figure("treatments, F", "6.59", _f("treatment")), Figure("columns, F", "12.77", _f("column")),
+     Figure("coefficient of variation, %", "11.0", lambda result: result.coefficientOfVariation)],
+    _by(analyzeLatinSquare), _latinSquare),
   Case(
     "A missing plot, estimated: rice seeding rates without one plot", f"{gomez}, section 7.1.2.1, Tables 7.1 to 7.3",
     [Figure("the estimate", "5265", lambda result: result.missingCells[0].estimate), Figure("error, sum of squares", "1540726", _ss("error")),

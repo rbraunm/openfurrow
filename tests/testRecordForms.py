@@ -491,7 +491,8 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
   for part in parts.values():
     walk(formItems(TrialPackage, chosen=under(*part.paths, without=part.without)), part.tables)
   everyField = {shapeOf(field.name) for field in fields(formItems(TrialPackage))}
-  assert everyField - shown == {"schemaVersion", "trial.trialCode", "treatments.factorLevels"}
+  assert everyField - shown == {
+    "schemaVersion", "trial.trialCode", "treatments.factorLevels", "trial.protocol.protocolCode", "trial.protocol.version"}
   assert (labels | choices | helps | rows) - keys == set()
   ownNames = {key for key in keys if key.startswith(("web.record.label.", "web.record.choice.", "web.record.help.", "web.record.row."))}
   assert ownNames == {key for key in labels | choices | helps | rows if key.startswith("web.record.")}

@@ -14,14 +14,13 @@ import numpy
 
 from openfurrow.analysis import (
   AnalysisError,
-  analyzeCrd,
   analyzeEfficacy,
   analyzeFactorial,
+  analyzeTreatments,
   factorialInteractionComparisons,
   splitPlotInteractionComparisons,
   separateFactorialMeans,
   analyzeHalves,
-  analyzeRcbd,
   checkPairs,
   compareWithChecks,
   analyzeSplitPlot,
@@ -45,6 +44,7 @@ from openfurrow.schema.factor import Factor
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.quantity import Quantity
+from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
 from openfurrow.schema.assessment import AssessmentDataType, Rating, SubsampleRule, Transform, UntreatedCheck
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
@@ -333,12 +333,17 @@ def _metadataSection(package: TrialPackage, translator: Translator) -> list[str]
   lines.append(_field(translator, "report.field.trialCode", trial.trialCode))
   lines.append(_field(translator, "report.field.crop", trial.crop))
   lines.append(_field(translator, "report.field.season", trial.season))
+  if trial.year is not None:
+    lines.append(_field(translator, "report.field.year", str(trial.year)))
   lines.append(_field(translator, "report.field.site", trial.site))
   lines.append(_field(translator, "report.field.objective", trial.objective))
   if trial.investigator:
     lines.append(_field(translator, "report.field.investigator", trial.investigator))
   if trial.organization:
     lines.append(_field(translator, "report.field.organization", trial.organization))
+  if trial.protocol is not None:
+    lines.append(_field(translator, "report.field.protocol", translator.text(
+      "report.field.protocolVersion", code=trial.protocol.protocolCode, version=translator.integer(trial.protocol.version))))
   lines.append("")
   return lines
 
@@ -412,7 +417,32 @@ def _soilSection(package: TrialPackage, translator: Translator) -> list[str]:
     "fertilizerRegime": soil.fertilizerRegime,
     "notes": soil.notes,
   }
-  return _factList("report.heading.soil", "report.soil.", facts, translator)
+  return _factList("report.heading.soil", "report.soil.", facts, translator) + _soilLayers(soil.layers, translator)
+
+
+def _soilLayers(layers: list[SoilLayer], translator: Translator) -> list[str]:
+  """The laboratory's results by depth; a result no layer has is left out."""
+  if not layers:
+    return []
+
+  def percent(value: float | None) -> str | None:
+    return None if value is None else translator.text("report.value.percent", value=translator.number(value, decimals=_authoredDecimals(value)))
+
+  def amount(quantity: Quantity | None) -> str | None:
+    return None if quantity is None else _quantityText(quantity, translator)
+
+  names = ("depth", "sampledOn", "laboratory", "sand", "silt", "clay", "pH", "organicMatter", "electricalConductivity", "cationExchangeCapacity",
+           "nitrate", "phosphorus", "potassium", "notes")
+  rows = [[
+    translator.text("report.soil.layer.range", top=translator.number(layer.top.value, decimals=_authoredDecimals(layer.top.value)),
+                    bottom=_quantityText(layer.bottom, translator)),
+    None if layer.sampledOn is None else translator.date(layer.sampledOn), layer.laboratory, percent(layer.sand), percent(layer.silt),
+    percent(layer.clay), None if layer.pH is None else translator.number(layer.pH, decimals=_authoredDecimals(layer.pH)),
+    percent(layer.organicMatter), amount(layer.electricalConductivity), amount(layer.cationExchangeCapacity), amount(layer.nitrate),
+    amount(layer.phosphorus), amount(layer.potassium), layer.notes,
+  ] for layer in layers]
+  return [f"### {translator.text('report.soil.layers')}", "",
+          *_filledTable([translator.text(f"report.soil.layer.{name}") for name in names], rows, translator), ""]
 
 
 def _factList(headingKey: str, labelPrefix: str, facts: dict[str, str | None], translator: Translator) -> list[str]:
@@ -462,7 +492,8 @@ def _designSection(package: TrialPackage, translator: Translator) -> list[str]:
     "",
     _field(translator, "report.design.design", translator.text(f"report.design.{design.designType.value}")),
     _field(translator, "report.design.treatments", translator.integer(len(package.treatments))),
-    _field(translator, "report.design.blocks", translator.integer(design.replications)),
+    _field(translator, "report.design.rowsAndColumns" if design.designType is DesignType.latinSquare else "report.design.blocks",
+           translator.integer(design.replications)),
     _field(translator, "report.design.plots", translator.integer(package.plotCount)),
   ]
   if design.plotDimensions is not None:
@@ -473,10 +504,14 @@ def _designSection(package: TrialPackage, translator: Translator) -> list[str]:
         lines.append(_field(translator, f"report.plot.{name}", _quantityText(quantity, translator)))
     if dimensions.notes is not None:
       lines.append(_field(translator, "report.plot.notes", dimensions.notes))
-  if design.designType is DesignType.splitPlot:
+  if design.designType.hasStrata:
     factors = {factor.factorCode: factor for factor in package.factors}
-    lines.append(_field(translator, "report.design.mainPlotFactor", factors[design.mainPlotFactor].name))
-    lines.append(_field(translator, "report.design.subPlotFactor", factors[design.subPlotFactor].name))
+    keys = ("alongFactor", "acrossFactor") if design.designType is DesignType.stripPlot else ("mainPlotFactor", "subPlotFactor")
+    lines.append(_field(translator, f"report.design.{keys[0]}", factors[design.mainPlotFactor].name))
+    lines.append(_field(translator, f"report.design.{keys[1]}", factors[design.subPlotFactor].name))
+  if design.fieldMap is not None:
+    lines.append(_field(translator, "report.design.fieldMap", translator.text(
+      f"report.design.fieldMap.{design.fieldMap.walking.value}", across=translator.integer(design.fieldMap.plotsAcross))))
   if design.randomizationSeed is None:
     lines.append(
       _field(translator, "report.design.layout", translator.text("report.design.layoutSupplied"))
@@ -569,7 +604,26 @@ def _applicationsSection(package: TrialPackage, translator: Translator) -> list[
     "",
     *_table(header, rows, translator),
     "",
+    *_actualDoses(package, translator),
   ]
+
+
+def _actualDoses(package: TrialPackage, translator: Translator) -> list[str]:
+  """The rates put on beside the rates planned, and how far apart they are."""
+  linesOf = {treatment.treatmentCode: treatment.lines for treatment in package.treatments}
+  rows = []
+  for application in package.applications:
+    for dose in application.actualDoses:
+      planned = next(line.rate for line in linesOf[dose.treatmentCode]
+                     if line.product == dose.product and application.applicationCode in line.applicationCodes)
+      apart = 100.0 * (dose.rate.value - planned.value) / planned.value
+      rows.append([application.applicationCode, dose.treatmentCode, dose.product, _quantityText(planned, translator),
+                   _quantityText(dose.rate, translator), translator.text("report.value.percent", value=translator.number(apart, decimals=1)), dose.notes])
+  if not rows:
+    return []
+  names = ("application", "treatment", "product", "planned", "applied", "apart", "notes")
+  return [f"### {translator.text('report.actualDoses.heading')}", "",
+          *_filledTable([translator.text(f"report.actualDoses.column.{name}") for name in names], rows, translator), ""]
 
 
 def _targetsSection(package: TrialPackage, translator: Translator) -> list[str]:
@@ -773,14 +827,13 @@ def _assessmentSection(
   analysed = withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
   lines += _excludedValueLines(assessment, package, layout, observations, exclusions, translator)
   lines += _subsampleLines(assessment, package, analysed, translator)
-  if package.design.designType is DesignType.splitPlot:
+  if package.design.designType.hasStrata:
     return lines + _splitPlotSubsections(
       assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
       translator,
     ), None
   try:
-    analyze = analyzeCrd if package.design.designType is DesignType.crd else analyzeRcbd
-    result = analyze(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
+    result = analyzeTreatments(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
     lines.append(translator.text("report.assessment.notAnalyzed", reason=str(error)))
     lines.append("")
@@ -857,7 +910,7 @@ def _missingCellText(cell, designType: DesignType, translator: Translator) -> st
     text = translator.text("report.missing.cellNoBlock", plot=str(cell.plotNumber), treatment=cell.treatmentCode)
   else:
     text = translator.text(
-      "report.missing.cell", plot=str(cell.plotNumber), treatment=cell.treatmentCode,
+      "report.missing.cellInRow" if designType is DesignType.latinSquare else "report.missing.cell", plot=str(cell.plotNumber), treatment=cell.treatmentCode,
       block=translator.integer(cell.block),
     )
   if not cell.excludedBy:
@@ -918,7 +971,8 @@ def _sumsOfSquaresLines(result: AnovaResult, translator: Translator) -> list[str
       ),
       "",
     ]
-  key = "report.anova.typeIIINoBlocks" if result.designType is DesignType.crd else "report.anova.typeIIIBlocks"
+  key = {DesignType.crd: "report.anova.typeIIINoBlocks", DesignType.latinSquare: "report.anova.typeIIISquare"}.get(
+    result.designType, "report.anova.typeIIIBlocks")
   return [translator.text(key), ""]
 
 
@@ -1021,13 +1075,15 @@ def _splitPlotSubsections(
   mainName, subName = factors[result.mainPlotFactor].name, factors[result.subPlotFactor].name
   unit = f" ({rating.unit})" if rating.unit else ""
   alpha = _alphaText(significanceLevel, translator)
+  strips = result.designType is DesignType.stripPlot
   sourceNames = {
     "block": translator.text("report.anova.source.block"),
     "mainPlot": mainName,
-    "mainPlotError": translator.text("report.splitPlot.source.mainPlotError"),
+    "mainPlotError": translator.text("report.stripPlot.source.alongError" if strips else "report.splitPlot.source.mainPlotError"),
     "subPlot": subName,
     "interaction": translator.text("report.splitPlot.source.interaction", main=mainName, sub=subName),
-    "subPlotError": translator.text("report.splitPlot.source.subPlotError"),
+    "subPlotError": translator.text("report.stripPlot.source.acrossError" if strips else "report.splitPlot.source.subPlotError"),
+    "interactionError": translator.text("report.stripPlot.source.interactionError"),
     "total": translator.text("report.anova.source.total"),
   }
   lines = [f"### {translator.text('report.heading.anova')}", ""]
@@ -1037,8 +1093,11 @@ def _splitPlotSubsections(
   lines += [
     "",
     *_grandMeanLines(result, unit, translator),
-    _field(translator, "report.splitPlot.cvMain", _variationText(result.mainPlotCoefficientOfVariation, translator)),
-    _field(translator, "report.splitPlot.cvSub", _variationText(result.subPlotCoefficientOfVariation, translator)),
+    _field(translator, "report.splitPlot.cvAlong" if strips else "report.splitPlot.cvMain",
+           _variationText(result.mainPlotCoefficientOfVariation, translator)),
+    _field(translator, "report.splitPlot.cvAcross" if strips else "report.splitPlot.cvSub",
+           _variationText(result.subPlotCoefficientOfVariation, translator)),
+    *([_field(translator, "report.splitPlot.cvInteraction", _variationText(result.interactionCoefficientOfVariation, translator))] if strips else []),
     "",
   ]
   for code, source in ((result.mainPlotFactor, "mainPlot"), (result.subPlotFactor, "subPlot")):
@@ -1313,11 +1372,13 @@ def _reproducibilitySection(
   test = translator.text(methodKeyFor(meanComparison))
   if package.factors and meanComparison is MeanComparison.dunnett:
     factorTest = translator.text(methodKeyFor(MeanComparison.protectedLSD))
-    test = factorTest if package.design.designType is DesignType.splitPlot else translator.text(
+    test = factorTest if package.design.designType.hasStrata else translator.text(
       "report.reproducibility.factorTest", test=test, factorTest=factorTest)
   methodKey = {
     DesignType.splitPlot: "report.reproducibility.splitPlotMethodValue",
     DesignType.crd: "report.reproducibility.crdMethodValue",
+    DesignType.latinSquare: "report.reproducibility.latinSquareMethodValue",
+    DesignType.stripPlot: "report.reproducibility.stripPlotMethodValue",
   }.get(package.design.designType, "report.reproducibility.methodValue")
   method = translator.text(
     methodKey,

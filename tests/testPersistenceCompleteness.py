@@ -15,7 +15,7 @@ _maximalPackage = {
   "trial": {
     "trialCode": "MAX-1", "title": "Maximal trial", "crop": "Barley", "season": "2025",
     "site": "North Field", "objective": "Compare programs",
-    "investigator": "Dr. Q", "organization": "Institute Z",
+    "investigator": "Dr. Q", "organization": "Institute Z", "year": 2025, "protocol": {"protocolCode": "P-7", "version": 3},
   },
   "siteDetails": {
     "address": "North Field, Station Road", "latitude": 52.1234, "longitude": -0.5678,
@@ -32,7 +32,12 @@ _maximalPackage = {
   "soil": {
     "soilType": "Luvisol", "texture": "silty clay loam", "pH": 6.8, "pHMethod": "water 1:2.5",
     "organicMatter": 2.4, "seedbedQuality": "fine", "fertilizerRegime": "120 kg N/ha in two splits",
-    "notes": "Sampled 0-20 cm",
+    "notes": "Sampled 0-20 cm", "layers": [
+      {"top": {"value": 0, "unit": "cm"}, "bottom": {"value": 30, "unit": "cm"}, "sampledOn": "2025-03-02", "laboratory": "Soil lab",
+       "sand": 41.5, "silt": 32.5, "clay": 26, "pH": 7.9, "organicMatter": 1.1, "electricalConductivity": {"value": 1.8, "unit": "dS/m"},
+       "cationExchangeCapacity": {"value": 22, "unit": "cmol(+)/kg"}, "nitrate": {"value": 14, "unit": "mg/kg"},
+       "phosphorus": {"value": 11, "unit": "mg/kg"}, "potassium": {"value": 240, "unit": "mg/kg"}, "notes": "Olsen P"},
+      {"top": {"value": 30, "unit": "cm"}, "bottom": {"value": 60, "unit": "cm"}, "clay": 31}],
   },
   "weather": [
     {"date": "2025-05-19", "rainfall": {"value": 0, "unit": "mm"}, "irrigation": {"value": 15, "unit": "mm"},
@@ -68,11 +73,12 @@ _maximalPackage = {
      "cropStage": "BBCH 37", "targetStage": "First pustules",
      "airTemperature": {"value": 14.5, "unit": "C"}, "relativeHumidity": 64.5,
      "windSpeed": {"value": 2.1, "unit": "m/s"}, "cloudCover": 30, "soilMoisture": "moist",
-     "notes": "Dew on the crop"},
+     "notes": "Dew on the crop", "actualDoses": [
+       {"treatmentCode": "T2", "product": "Adjuvant A", "rate": {"value": 0.46, "unit": "L/ha"}, "notes": "1.6 L of 20 L left over"}]},
     {"applicationCode": "A", "timing": "BBCH 31"},
   ],
   "design": {"designType": "rcbd", "replications": 3, "randomizationMethod": "sha256FisherYates1", "randomizationSeed": 99,
-             "firstBlockInTreatmentOrder": True, "checkArrangement": "paired",
+             "firstBlockInTreatmentOrder": True, "checkArrangement": "paired", "fieldMap": {"plotsAcross": 2, "walking": "straight"},
              "plotDimensions": {"grossLength": {"value": 10, "unit": "m"}, "grossWidth": {"value": 2, "unit": "m"},
                                 "netLength": {"value": 8, "unit": "m"}, "netWidth": {"value": 1.5, "unit": "m"},
                                 "alleyWidth": {"value": 0.5, "unit": "m"}, "notes": "Discard rows at both sides"}},

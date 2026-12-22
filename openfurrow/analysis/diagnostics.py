@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from openfurrow.analysis.anova import additiveResiduals
 from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups
 from openfurrow.analysis.leastSquares import TreatmentFit
+from openfurrow.analysis.latinSquare import fitLatinSquare
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.rcbd import collectRCBDCells, fitRCBDCells
 from openfurrow.analysis.splitPlot import buildSplitPlotValues
@@ -263,6 +264,14 @@ def splitPlotResiduals(values):
   return mainResiduals.ravel(), subResiduals.ravel()
 
 
+def stripPlotResiduals(values):
+  """What a strip plot's interaction error is made of, of values indexed [block, first factor, second factor]."""
+  grand = float(values.mean())
+  first, second, block = values.mean(axis=(0, 2)), values.mean(axis=(0, 1)), values.mean(axis=(1, 2))
+  return (values - values.mean(axis=2)[:, :, None] - values.mean(axis=1)[:, None, :] - values.mean(axis=0)[None, :, :]
+          + block[:, None, None] + first[None, :, None] + second[None, None, :] - grand).ravel()
+
+
 def shapiroWilkResiduals(residuals, significanceLevel=0.05, nameKey="diagnostic.normality.name"):
   """Shapiro-Wilk normality test on a model's fitted residuals."""
   residuals = numpy.asarray(residuals, dtype=float)
@@ -314,7 +323,18 @@ def assessAssumptions(
   designType = package.design.designType
   nonAdditivity = None
   mainPlotNormality = None
-  if designType is DesignType.splitPlot:
+  if designType is DesignType.stripPlot:
+    values, _, _, matrix, _, _ = buildSplitPlotValues(assessmentCode, package, layout, observations, deviations)
+    mainPlotNormality = shapiroWilkResiduals(
+      splitPlotResiduals(values)[0], significanceLevel, "diagnostic.stripNormality.name")
+    normality = shapiroWilkResiduals(stripPlotResiduals(values), significanceLevel, "diagnostic.interactionNormality.name")
+    equalVariance = brownForsythe(matrix, significanceLevel)
+  elif designType is DesignType.latinSquare:
+    fit = fitLatinSquare(assessmentCode, package, layout, observations, missingPlots, deviations)
+    normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
+    equalVariance = brownForsytheGroups(
+      [fit.values[fit.treatmentIndex == index] for index in range(len(fit.treatmentCodes))], significanceLevel)
+  elif designType is DesignType.splitPlot:
     values, _, _, matrix, _, _ = buildSplitPlotValues(assessmentCode, package, layout, observations, deviations)
     mainResiduals, subResiduals = splitPlotResiduals(values)
     mainPlotNormality = shapiroWilkResiduals(mainResiduals, significanceLevel, "diagnostic.mainPlotNormality.name")

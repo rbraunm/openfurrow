@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from openfurrow.schema.layout import PlotAssignment
 
 layoutColumns = ("plotNumber", "block", "positionInBlock", "treatmentCode")
+optionalColumns = ("mainPlot", "row", "column")
 
 
 class LayoutFileError(ValueError):
@@ -23,6 +24,7 @@ class LayoutFile(BaseModel):
   model_config = ConfigDict(extra="forbid")
 
   plots: list[PlotAssignment]
+  columns: list[str]
   unreadColumns: list[str]
 
 
@@ -37,6 +39,9 @@ def readLayoutCsv(data: bytes) -> LayoutFile:
   missing = [column for column in layoutColumns if column not in header]
   if missing:
     raise LayoutFileError(f"the layout file lacks the column(s) {missing}; it needs {list(layoutColumns)}")
+  # A row without its column says nothing about where a plot stands.
+  placed = {"row", "column"} <= set(header)
+  read = [*layoutColumns, *(column for column in optionalColumns if column in header and (placed or column == "mainPlot"))]
   plots = []
   for rowNumber, row in enumerate(reader, start=2):
     try:
@@ -46,7 +51,13 @@ def readLayoutCsv(data: bytes) -> LayoutFile:
     treatmentCode = (row["treatmentCode"] or "").strip()
     if not treatmentCode:
       raise LayoutFileError(f"row {rowNumber}: treatmentCode is empty")
+    for column in read[len(layoutColumns):]:
+      written = (row.get(column) or "").strip()
+      if written:
+        if not (written.isascii() and written.isdigit() and int(written) > 0):
+          raise LayoutFileError(f"row {rowNumber}: {column} is a whole number from 1, not '{written}'")
+        numbers[column] = int(written)
     plots.append(PlotAssignment(treatmentCode=treatmentCode, **numbers))
   if not plots:
     raise LayoutFileError("the layout file lists no plots")
-  return LayoutFile(plots=plots, unreadColumns=[column for column in header if column not in layoutColumns])
+  return LayoutFile(plots=plots, columns=read, unreadColumns=[column for column in header if column not in read])

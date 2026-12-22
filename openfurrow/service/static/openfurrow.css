@@ -432,3 +432,8 @@ textarea.deviation-description { font-family: var(--sans); font-size: 1rem; }
 .level-ok { border-color: var(--accent); color: var(--accent-ink); }
 .level-warning { border-color: #E69F00; border-width: 2px; }
 .level-failed { border-color: var(--error); border-width: 2px; color: var(--error); background: var(--error-bg); font-weight: 600; }
+
+.field-map { border-collapse: separate; border-spacing: 3px; }
+.field-map th { font-size: 0.78rem; color: var(--furrow); font-weight: 600; padding: 0.2rem 0.4rem; }
+.field-map td.plot { min-width: 4.2rem; vertical-align: top; }
+.field-map td.block-even { outline: 1px dashed var(--furrow); outline-offset: 1px; }

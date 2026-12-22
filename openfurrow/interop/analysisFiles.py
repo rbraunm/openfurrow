@@ -61,11 +61,17 @@ class PlotTable:
     self.document = document
     package = self.package = document.package
     self.layout = TrialLayout.forPackage(package, document.layout, document.checkPlots)
-    self.splitPlot = package.design.designType is DesignType.splitPlot
-    taken = {"plot", "block", "position", "treatment", "mainplot"}
-    self.columns = [Column("plot", "Plot number"), Column("block", "Block (replication)"), Column("position", "Position in the block")]
-    if self.splitPlot:
-      self.columns.append(Column("mainplot", "Main plot within the block"))
+    self.strata = package.design.designType.hasStrata
+    self.strips = package.design.designType is DesignType.stripPlot
+    self.square = package.design.designType is DesignType.latinSquare
+    taken = {"plot", "block", "position", "treatment", "mainplot", "row", "column"}
+    placed = self.layout.plots[0].row is not None
+    self.columns = [Column("plot", "Plot number"), Column("block", "Row of the square" if self.square else "Block (replication)"),
+                    Column("position", "Column of the square" if self.square else "Position in the block")]
+    if placed:
+      self.columns += [Column("row", "Row in the field"), Column("column", "Place in the row")]
+    if self.strata:
+      self.columns.append(Column("mainplot", "Strip within the block" if self.strips else "Main plot within the block"))
     self.columns.append(Column("treatment", "Treatment code"))
     self.factorNames = {factor.factorCode: safeName(factor.factorCode, taken) for factor in package.factors}
     self.columns += [Column(self.factorNames[factor.factorCode], f"Factor {factor.name}: level code") for factor in package.factors]
@@ -74,7 +80,8 @@ class PlotTable:
     levelsOf = {treatment.treatmentCode: treatment.factorLevels for treatment in package.treatments}
     self.rows: list[list[Any]] = []
     for plot in sorted(self.layout.plots, key=lambda plot: plot.plotNumber):
-      self.rows.append([plot.plotNumber, plot.block, plot.positionInBlock] + ([plot.mainPlot] if self.splitPlot else [])
+      self.rows.append([plot.plotNumber, plot.block, plot.positionInBlock] + ([plot.row, plot.column] if placed else [])
+                       + ([plot.mainPlot] if self.strata else [])
                        + [plot.treatmentCode] + [levelsOf[plot.treatmentCode][code] for code in self.factorNames])
     for assessment in package.assessments:
       self._addValues(assessment, taken)
@@ -223,8 +230,10 @@ class _Scripts:
     self.alpha = float(settings["analysis.significanceLevel"])
     self.comparison = MeanComparison(settings["analysis.meanComparison"])
     self.untreated = next((one.treatmentCode for one in package.treatments if one.role is TreatmentRole.untreatedControl), None)
-    self.factors = list(table.factorNames.values())
-    self.blocked = package.design.designType is not DesignType.crd
+    design = package.design
+    self.factors = [table.factorNames[code] for code in (
+      (design.mainPlotFactor, design.subPlotFactor) if table.strata else table.factorNames)]
+    self.blocked = package.design.designType.isBlocked
     self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
                      if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
 
@@ -248,7 +257,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     'options(contrasts = c("contr.sum", "contr.poly"))', f"alpha <- {shared.alpha:g}",
     'plots <- read.csv("plots.csv", na.strings = "", fileEncoding = "UTF-8", colClasses = c('
     + ", ".join(f'{name} = "character"' for name in text) + "))",
-    "plots$block <- factor(plots$block)",
+    "plots$block <- factor(plots$block)", "plots$position <- factor(plots$position)",
     f"plots$treatment <- factor(plots$treatment, levels = c({', '.join(_r(one.treatmentCode) for one in shared.package.treatments)}))",
   ]
   for factor in shared.package.factors:
@@ -275,14 +284,15 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     lines += ["", f"# {shared.heading(column)}",
               f"d <- subset(plots, treatment != {_r(shared.untreated)})" if shared.leavesOutUntreated(column) else "d <- plots",
               "d <- droplevels(d)", f"d$y <- with(d, {_transformed(column.name, rating, False)})"]
-    if table.splitPlot:
+    if table.strata:
       main, sub = shared.factors
-      lines += [f"fit <- aov(y ~ {main} * {sub} + Error(block / {main}), data = d)", "print(summary(fit))",
+      error = f"block + block:{main} + block:{sub}" if table.strips else f"block / {main}"
+      lines += [f"fit <- aov(y ~ {main} * {sub} + Error({error}), data = d)", "print(summary(fit))",
                 "for (stratum in names(summary(fit))) {", "  found <- summary(fit)[[stratum]][[1]]",
                 f'  record("{column.name}", stratum, trimws(rownames(found)), found$Df, found[["Sum Sq"]], found[["F value"]], found[["Pr(>F)"]])',
                 "}", f"print(with(d, tapply(y, list({main}, {sub}), mean)))"]
       continue
-    block = "block + " if shared.blocked else ""
+    block = "block + position + " if table.square else "block + " if shared.blocked else ""
     lines.append(f'analyse("{column.name}", "treatments", d, y ~ {block}treatment, "treatment")')
     if shared.factors and not shared.leavesOutUntreated(column):
       by = ", ".join(_r(name) for name in shared.factors)
@@ -319,18 +329,20 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
       transformed[column.name] = f"{column.name}_t"
       lines.append(f"  {column.name}_t = {_transformed(column.name, rating, True)};")
   lines += ["  label"] + [f"    {column.name} = {_sas(column.label + (f' ({column.unit})' if column.unit else ''))}" for column in table.columns] + ["  ;", "run;"]
-  block = "block " if shared.blocked else ""
+  block = "block position " if table.square else "block " if shared.blocked else ""
   for column, rating, control in shared.analysed:
     where = [f"  where treatment ne {_sas(shared.untreated)};"] if shared.leavesOutUntreated(column) else []
     value = transformed.get(column.name, column.name)
     lines += ["", f"title {_sas(shared.heading(column))};"]
-    if table.splitPlot:
+    if table.strata:
       main, sub = shared.factors
+      strip = f"block*{sub} " if table.strips else ""
       lines += ["proc glm data=plots order=data;", *where, f"  class block {main} {sub};",
-                f"  model {value} = block {main} block*{main} {sub} {main}*{sub} / ss3;", f"  test h={main} e=block*{main};",
-                f"  means {main} / lsd lines alpha={shared.alpha:g} e=block*{main};", f"  means {sub} / lsd lines alpha={shared.alpha:g};", "run; quit;",
+                f"  model {value} = block {main} block*{main} {sub} {strip}{main}*{sub} / ss3;", f"  test h={main} e=block*{main};",
+                *([f"  test h={sub} e=block*{sub};"] if table.strips else []), f"  means {main} / lsd lines alpha={shared.alpha:g} e=block*{main};",
+                f"  means {sub} / lsd lines alpha={shared.alpha:g}{f' e=block*{sub}' if table.strips else ''};", "run; quit;",
                 "proc mixed data=plots order=data;", *where, f"  class block {main} {sub};", f"  model {value} = {main}|{sub} / ddfm=satterthwaite;",
-                f"  random block block*{main};", f"  lsmeans {main}|{sub} / diff alpha={shared.alpha:g};", "run;"]
+                f"  random block block*{main}{f' block*{sub}' if table.strips else ''};", f"  lsmeans {main}|{sub} / diff alpha={shared.alpha:g};", "run;"]
       continue
     for name, terms, by in [(value, "treatment", ["treatment"])] + (
       [(value, "|".join(shared.factors), shared.factors)] if shared.factors and not shared.leavesOutUntreated(column) else []) + (

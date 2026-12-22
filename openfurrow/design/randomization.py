@@ -1,12 +1,20 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Randomized complete block design (RCBD) layout generation."""
+"""Layout generation: every plot's treatment from the design and its seed."""
 
 from __future__ import annotations
 
 from openfurrow.design.spatialBalance import generateSpatiallyBalancedLayout
 from openfurrow.design.stream import Sha256Stream, shuffled
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
-from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
+from openfurrow.schema.trialPackage import (
+  CheckArrangement,
+  DesignSpecification,
+  DesignType,
+  FieldMap,
+  RandomizationMethod,
+  TrialPackage,
+  Walking,
+)
 
 _maxTreatmentsPerBlock = 99  # plotNumber = block * 100 + position; positions must stay 2-digit
 
@@ -25,13 +33,87 @@ def generatedCheckPlots(package: TrialPackage, plots: list[PlotAssignment]) -> l
 
 def generateLayout(package: TrialPackage) -> TrialLayout:
   """Generate the plot map a package's design and seed call for."""
-  if package.design.designType is DesignType.splitPlot:
-    return generateSplitPlotLayout(package)
-  if package.design.designType is DesignType.crd:
-    return generateCrdLayout(package)
-  if package.design.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
-    return generateSpatiallyBalancedLayout(package)
-  return generateRcbdLayout(package)
+  design = package.design
+  if design.designType is DesignType.splitPlot:
+    layout = generateSplitPlotLayout(package)
+  elif design.designType is DesignType.stripPlot:
+    return generateStripPlotLayout(package)
+  elif design.designType is DesignType.latinSquare:
+    return generateLatinSquareLayout(package)
+  elif design.designType is DesignType.crd:
+    layout = generateCrdLayout(package)
+  elif design.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
+    layout = generateSpatiallyBalancedLayout(package)
+  else:
+    layout = generateRcbdLayout(package)
+  if design.fieldMap is None:
+    return layout
+  return TrialLayout.forPackage(package, inTheField(layout.plots, design.fieldMap), layout.checkPlots)
+
+
+def inTheField(plots: list[PlotAssignment], fieldMap: FieldMap) -> list[PlotAssignment]:
+  """The plots with their rows and columns: blocks one behind the other, each filling whole rows of the field."""
+  across = fieldMap.plotsAcross
+  largest = max(plot.positionInBlock for plot in plots)
+  rowsPerBlock = -(-largest // across)
+  placed = []
+  for plot in plots:
+    ahead, along = divmod(plot.positionInBlock - 1, across)
+    row = (plot.block - 1) * rowsPerBlock + ahead + 1
+    back = fieldMap.walking is Walking.serpentine and row % 2 == 0
+    placed.append(plot.model_copy(update={"row": row, "column": across - along if back else along + 1}))
+  return placed
+
+
+def _requireShuffled(design: DesignSpecification) -> None:
+  if design.randomizationMethod is not RandomizationMethod.sha256FisherYates1:
+    raise ValueError(
+      f"a layout with randomization method '{design.randomizationMethod.value}' is supplied with the trial, not generated"
+    )
+
+
+def generateLatinSquareLayout(package: TrialPackage) -> TrialLayout:
+  """A Latin square from the cyclic one: its rows, its columns and the treatments on its letters each shuffled."""
+  design = package.design
+  _requireShuffled(design)
+  codes = [treatment.treatmentCode for treatment in package.treatments]
+  size = len(codes)
+  if size > _maxTreatmentsPerBlock:
+    raise ValueError(f"{size} treatments exceeds the {_maxTreatmentsPerBlock}-per-row plot-number scheme")
+  stream = Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value)
+  rows, columns, letters = (shuffled(size, stream) for _ in range(3))
+  plots = [
+    PlotAssignment(plotNumber=row * 100 + column, block=row, positionInBlock=column, row=row, column=column,
+                   treatmentCode=codes[letters[(rowOfSquare + columnOfSquare) % size]])
+    for row, rowOfSquare in enumerate(rows, start=1) for column, columnOfSquare in enumerate(columns, start=1)
+  ]
+  return TrialLayout.forPackage(package, plots, [])
+
+
+def generateStripPlotLayout(package: TrialPackage) -> TrialLayout:
+  """A strip plot from its seed: in every block the strips along and the strips across are shuffled apart."""
+  design = package.design
+  _requireShuffled(design)
+  factors = {factor.factorCode: factor for factor in package.factors}
+  along = [level.levelCode for level in factors[design.mainPlotFactor].levels]
+  across = [level.levelCode for level in factors[design.subPlotFactor].levels]
+  if len(along) * len(across) > _maxTreatmentsPerBlock:
+    raise ValueError(f"{len(along) * len(across)} plots per block exceeds the {_maxTreatmentsPerBlock}-per-block plot-number scheme")
+  treatmentFor = {(treatment.factorLevels[design.mainPlotFactor], treatment.factorLevels[design.subPlotFactor]): treatment.treatmentCode
+                  for treatment in package.treatments}
+  stream = Sha256Stream(design.randomizationSeed, RandomizationMethod.sha256FisherYates1.value)
+  plots = []
+  for block in range(1, design.replications + 1):
+    ordered = block == 1 and design.firstBlockInTreatmentOrder
+    alongOrder = list(range(len(along))) if ordered else shuffled(len(along), stream)
+    acrossOrder = list(range(len(across))) if ordered else shuffled(len(across), stream)
+    for strip, alongIndex in enumerate(alongOrder, start=1):
+      for column, acrossIndex in enumerate(acrossOrder, start=1):
+        position = (strip - 1) * len(across) + column
+        plots.append(PlotAssignment(
+          plotNumber=block * 100 + position, block=block, positionInBlock=position, mainPlot=strip,
+          row=(block - 1) * len(along) + strip, column=column, treatmentCode=treatmentFor[(along[alongIndex], across[acrossIndex])]))
+  return TrialLayout.forPackage(package, plots, [])
 
 
 def generateCrdLayout(package: TrialPackage) -> TrialLayout:

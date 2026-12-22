@@ -23,7 +23,7 @@ _name = "report.treatments.column.name"
 _unit = "report.ratings.column.unit"
 _reportPrefixOf = {
   "Planting": "report.planting.", "Soil": "report.soil.", "PlotDimensions": "report.plot.",
-  "WeatherRecord": "report.weather.column.", "Application": "report.applications.row.",
+  "WeatherRecord": "report.weather.column.", "Application": "report.applications.row.", "SoilLayer": "report.soil.layer.",
 }
 _reportNames = {
   ("TrialMetadata", "title"): "web.form.trial.title",
@@ -33,6 +33,15 @@ _reportNames = {
   ("TrialMetadata", "objective"): "report.field.objective",
   ("TrialMetadata", "investigator"): "report.field.investigator",
   ("TrialMetadata", "organization"): "report.field.organization",
+  ("TrialMetadata", "year"): "report.field.year",
+  ("TrialMetadata", "protocol"): "report.field.protocol",
+  ("Soil", "layers"): "report.soil.layers",
+  ("ActualDose", "treatmentCode"): "report.actualDoses.column.treatment",
+  ("ActualDose", "product"): "report.actualDoses.column.product",
+  ("ActualDose", "rate"): "report.actualDoses.column.applied",
+  ("ActualDose", "notes"): "report.actualDoses.column.notes",
+  ("Application", "actualDoses"): "report.actualDoses.heading",
+  ("DesignSpecification", "fieldMap"): "report.design.fieldMap",
   ("SiteDetails", "address"): "report.site.address",
   ("SiteDetails", "elevation"): "report.site.elevation",
   ("SiteDetails", "setting"): "report.site.setting",

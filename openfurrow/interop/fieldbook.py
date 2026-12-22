@@ -18,6 +18,7 @@ fieldPrimaryColumn = "block"
 fieldSecondaryColumn = "positionInBlock"
 fieldTreatmentColumn = "treatment"
 fieldDeviationsColumn = "deviations"
+fieldPlaceColumns = ["row", "column"]
 
 fieldBookTraitColumn = "trait"
 fieldBookValueColumn = "value"
@@ -34,7 +35,9 @@ def writeFieldImport(
   package: TrialPackage, layout: TrialLayout, path: str | Path, deviations: Sequence[Deviation] = (),
 ) -> None:
   """Write the Field Book field-import CSV: one row per plot and per check plot, by plot number."""
+  placed = any(plot.row is not None for plot in layout.plots)
   header = [fieldUniqueIDColumn, fieldPrimaryColumn, fieldSecondaryColumn, fieldTreatmentColumn, fieldDeviationsColumn]
+  header += fieldPlaceColumns if placed else []
   _rejectForbiddenHeaders(header)
   concerning = deviationsByPlot(layout, deviations)
   with open(path, "w", encoding="utf-8", newline="") as handle:
@@ -42,13 +45,15 @@ def writeFieldImport(
     writer.writerow(header)
     positionOf = {plot.plotNumber: plot.positionInBlock for plot in layout.plots}
     rows = [[plot.plotNumber, plot.block, plot.positionInBlock, plot.treatmentCode] for plot in layout.plots]
+    placeOf = {plot.plotNumber: [plot.row or "", plot.column or ""] for plot in [*layout.plots, *layout.checkPlots]}
     rows += [
       [check.plotNumber, check.block, positionOf[check.pairedPlots[0]],
        "untreated check of " + " ".join(str(number) for number in check.pairedPlots)]
       for check in layout.checkPlots
     ]
     for row in sorted(rows, key=lambda row: row[0]):
-      writer.writerow(row + [" ".join(str(deviation.number) for deviation in concerning.get(row[0], []))])
+      deviating = " ".join(str(deviation.number) for deviation in concerning.get(row[0], []))
+      writer.writerow(row + [deviating] + (placeOf[row[0]] if placed else []))
 
 
 def writeTraitFile(package: TrialPackage, path: str | Path) -> None:

@@ -57,7 +57,7 @@ The report ends with a reproducibility block. The **input hash** is
 environment-independent:
 
 ```
-- Input hash (SHA-256): 03d4906b59b69817bd18e9b215ada628a1fa53daf7197cb41733e894c0dc2fe7
+- Input hash (SHA-256): 3cd67173c91d717bec368a70aa54a30e17722c66c4ce6ea34aab4fc02707ffd0
 ```
 
 `verify` re-exports and re-imports the trial and confirms this same hash, and

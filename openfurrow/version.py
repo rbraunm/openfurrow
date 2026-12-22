@@ -2,4 +2,4 @@
 """The software version and the schema version, in one place."""
 
 softwareVersion = "0.1.0.dev0"
-schemaVersion = "0.15.0"
+schemaVersion = "0.16.0"

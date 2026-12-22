@@ -16,8 +16,10 @@ class PlotAssignment(BaseModel):
   plotNumber: int = Field(gt=0, description="Field plot label, e.g. 101 for block 1 position 1.")
   block: int = Field(ge=1, description="Block (replication) number, 1-based.")
   positionInBlock: int = Field(ge=1, description="Plot position within the block, 1-based.")
-  mainPlot: int | None = Field(default=None, ge=1, description="Split plot: the main plot within the block, 1-based.")
+  mainPlot: int | None = Field(default=None, ge=1, description="Split plot: the main plot within the block; strip plot: the strip along; 1-based.")
   treatmentCode: str = Field(min_length=1, description="Treatment placed in this plot.")
+  row: int | None = Field(default=None, ge=1, description="The plot's row in the field, 1-based.")
+  column: int | None = Field(default=None, ge=1, description="Its place in that row, 1-based.")
 
 
 class CheckPlot(BaseModel):
@@ -28,6 +30,8 @@ class CheckPlot(BaseModel):
   plotNumber: int = Field(gt=0, description="Field label; a generated check of plot 101 is 10101.")
   block: int = Field(ge=1)
   pairedPlots: list[int] = Field(min_length=1, description="The treated plots this check is compared with.")
+  row: int | None = Field(default=None, ge=1)
+  column: int | None = Field(default=None, ge=1)
 
 
 def checkCheckPlots(arrangement: CheckArrangement, plots: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
@@ -83,6 +87,51 @@ def checkCompleteBlocks(treatmentCodes: list[str], replications: int, plots: lis
     positions = [plot.positionInBlock for plot in blockPlots]
     if len(set(positions)) != len(positions):
       raise ValueError(f"block {block} has two plots at the same position")
+
+
+def checkFieldPlaces(plots: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
+  """Raise unless every treated plot has a row and a column or none has, and no two plots of any kind share one."""
+  half = sorted(plot.plotNumber for plot in [*plots, *checkPlots] if (plot.row is None) != (plot.column is None))
+  if half:
+    raise ValueError(f"plots {half} have a row or a column without the other")
+  placed = [plot for plot in plots if plot.row is not None]
+  if placed and len(placed) != len(plots):
+    raise ValueError(f"plots {sorted(plot.plotNumber for plot in plots if plot.row is None)} have no row and column, and the others have")
+  held: dict[tuple[int, int], int] = {}
+  for plot in [*placed, *(check for check in checkPlots if check.row is not None)]:
+    place = (plot.row, plot.column)
+    if place in held:
+      raise ValueError(f"plots {held[place]} and {plot.plotNumber} both stand at row {plot.row}, column {plot.column}")
+    held[place] = plot.plotNumber
+
+
+def checkLatinSquare(treatmentCodes: list[str], plots: list[PlotAssignment]) -> None:
+  """Raise unless each treatment also stands once in every column; a column is a position in every row."""
+  size = len(treatmentCodes)
+  byColumn: dict[int, list[str]] = {}
+  for plot in plots:
+    byColumn.setdefault(plot.positionInBlock, []).append(plot.treatmentCode)
+  if set(byColumn) != set(range(1, size + 1)):
+    raise ValueError(f"the columns of a Latin square are the positions 1 to {size} of every row, got {sorted(byColumn)}")
+  for column, codes in sorted(byColumn.items()):
+    if sorted(codes) != sorted(treatmentCodes):
+      raise ValueError(f"column {column} does not hold every treatment once")
+
+
+def checkStrips(mainPlotLevels: dict[str, str], plots: list[PlotAssignment]) -> None:
+  """Raise unless each block is a grid: a main-plot level along each strip, the other factor in the same order in all of them."""
+  checkMainPlots(mainPlotLevels, plots)
+  subplotCount = len(mainPlotLevels) // len(set(mainPlotLevels.values()))
+  otherLevel = {code: index for level in dict.fromkeys(mainPlotLevels.values())
+                for index, code in enumerate(code for code, own in mainPlotLevels.items() if own == level)}
+  orders: dict[int, dict[int, list[int]]] = {}
+  for plot in sorted(plots, key=lambda plot: plot.positionInBlock):
+    orders.setdefault(plot.block, {}).setdefault(plot.mainPlot, []).append(otherLevel[plot.treatmentCode])
+    if (plot.positionInBlock - 1) // subplotCount + 1 != plot.mainPlot:
+      raise ValueError(f"plot {plot.plotNumber}: position {plot.positionInBlock} of the block is not in strip {plot.mainPlot}")
+  for block, strips in sorted(orders.items()):
+    if len({tuple(order) for order in strips.values()}) != 1:
+      raise ValueError(f"block {block}: the strips across do not run straight through every strip along")
 
 
 def checkMainPlots(mainPlotLevels: dict[str, str], plots: list[PlotAssignment]) -> None:
@@ -153,13 +202,16 @@ class TrialLayout(BaseModel):
       checkCompletelyRandomized(self.treatmentCodes, self.replications, self.plots)
     else:
       checkCompleteBlocks(self.treatmentCodes, self.replications, self.plots)
-    if self.designType is DesignType.splitPlot:
+    if self.designType.hasStrata:
       if self.mainPlotLevels is None:
-        raise ValueError("a split-plot layout needs each treatment's main-plot level")
-      checkMainPlots(self.mainPlotLevels, self.plots)
+        raise ValueError(f"a {self.designType.value} layout needs each treatment's main-plot level")
+      (checkStrips if self.designType is DesignType.stripPlot else checkMainPlots)(self.mainPlotLevels, self.plots)
     elif any(plot.mainPlot is not None for plot in self.plots) or self.mainPlotLevels is not None:
       raise ValueError(f"a {self.designType.value} layout has no main plots")
+    if self.designType is DesignType.latinSquare:
+      checkLatinSquare(self.treatmentCodes, self.plots)
     checkCheckPlots(self.checkArrangement, self.plots, self.checkPlots)
+    checkFieldPlaces(self.plots, self.checkPlots)
     return self
 
   def checkFor(self, plotNumber: int) -> CheckPlot:
@@ -181,6 +233,6 @@ class TrialLayout(BaseModel):
       checkPlots=checkPlots,
       mainPlotLevels=(
         {treatment.treatmentCode: package.mainPlotLevelOf(treatment.treatmentCode) for treatment in package.treatments}
-        if package.design.designType is DesignType.splitPlot else None
+        if package.design.designType.hasStrata else None
       ),
     )

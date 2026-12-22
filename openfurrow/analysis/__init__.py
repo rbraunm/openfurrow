@@ -25,6 +25,8 @@ from openfurrow.analysis.factorial import (
   factorialInteractionComparisons,
   separateFactorialMeans,
 )
+from openfurrow.analysis.oneFactor import analyzeTreatments
+from openfurrow.analysis.latinSquare import analyzeLatinSquare
 from openfurrow.analysis.crd import analyzeCrd
 from openfurrow.analysis.dunnett import (
   CheckComparison,
@@ -98,6 +100,8 @@ __all__ = [
   "TreatmentGroup",
   "TreatmentMean",
   "analyzeCrd",
+  "analyzeLatinSquare",
+  "analyzeTreatments",
   "analyzeEfficacy",
   "analyzeFactorial",
   "factorialInteractionComparisons",

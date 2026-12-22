@@ -83,7 +83,22 @@ def _to25(connection: Connection) -> None:
   connection.execute(text('DROP TABLE "retentionHold"'))
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25}
+def _to26(connection: Connection) -> None:
+  """Schema 0.16.0: the year and protocol of a trial, how its plots stand in the field, soil layers, the doses applied."""
+  _addColumns(connection, "trial", {"year": Integer, "protocolCode": String, "protocolVersion": Integer, "plotsAcross": Integer, "walking": String})
+  _addColumns(connection, "plot", {"fieldRow": Integer, "fieldColumn": Integer})
+  _addColumns(connection, "checkPlot", {"fieldRow": Integer, "fieldColumn": Integer})
+  _addColumns(connection, "soil", {"layers": Text})
+  _addColumns(connection, "application", {"actualDoses": Text})
+  connection.execute(text('UPDATE "trial" SET "schemaVersion" = :version'), {"version": "0.16.0"})
+
+
+def _addColumns(connection: Connection, table: str, columns: dict[str, type]) -> None:
+  for name, kind in columns.items():
+    connection.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {kind().compile(dialect=connection.dialect)}'))
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26}
 
 
 def versionOf(location: str) -> int:

@@ -39,7 +39,7 @@ class LevelMean(BaseModel):
 
 
 class SplitPlotResult(BaseModel):
-  """The split-plot ANOVA of one numeric assessment, with its two error strata."""
+  """The ANOVA of a split plot or a strip plot, with its error strata: a split plot's interaction is tested on the subplot error."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -55,8 +55,11 @@ class SplitPlotResult(BaseModel):
   mainPlotErrorDegreesOfFreedom: int
   subPlotErrorMeanSquare: float
   subPlotErrorDegreesOfFreedom: int
+  interactionErrorMeanSquare: float
+  interactionErrorDegreesOfFreedom: int
   mainPlotCoefficientOfVariation: float | None
   subPlotCoefficientOfVariation: float | None
+  interactionCoefficientOfVariation: float | None
   table: list[AnovaSource]
   mainPlotMeans: list[LevelMean]
   subPlotMeans: list[LevelMean]
@@ -97,8 +100,8 @@ def buildSplitPlotValues(
   deviations: Sequence[Deviation] = (),
 ) -> tuple[numpy.ndarray, list[str], list[str], numpy.ndarray, list[str], Transform]:
   """The values indexed [block, main-plot level, subplot level]."""
-  if layout.designType is not DesignType.splitPlot:
-    raise AnalysisError(f"analyzeSplitPlot requires a split-plot layout, got {layout.designType.value}")
+  if not layout.designType.hasStrata:
+    raise AnalysisError(f"analyzeSplitPlot requires a split-plot or strip-plot layout, got {layout.designType.value}")
   design = package.design
   matrix, treatmentCodes, blocks, transform = buildBlockTreatmentMatrix(
     assessmentCode, package, layout, observations, deviations,
@@ -124,7 +127,7 @@ def analyzeSplitPlot(
   observations: list[Observation],
   deviations: Sequence[Deviation] = (),
 ) -> SplitPlotResult:
-  """Run the split-plot ANOVA for one numeric assessment; a plot a deviation excludes is missing, and refused."""
+  """Run the split-plot or strip-plot ANOVA for one numeric assessment; a plot a deviation excludes is missing, and refused."""
   design = package.design
   values, mainLevels, subLevels, matrix, treatmentCodes, transform = buildSplitPlotValues(
     assessmentCode, package, layout, observations, deviations,
@@ -136,7 +139,7 @@ def analyzeSplitPlot(
   ]
   return twoStrataAnova(
     assessmentCode, values, mainLevels, subLevels, design.mainPlotFactor, design.subPlotFactor,
-    transform, package.ratingFor(assessmentCode).transformOffset, treatmentMeans, DesignType.splitPlot,
+    transform, package.ratingFor(assessmentCode).transformOffset, treatmentMeans, layout.designType,
   )
 
 
@@ -152,7 +155,7 @@ def twoStrataAnova(
   treatmentMeans: list[TreatmentMean],
   designType: DesignType,
 ) -> SplitPlotResult:
-  """The two-stratum ANOVA of values indexed [block, main-plot level, subplot level]."""
+  """The ANOVA of values indexed [block, main-plot level, subplot level], a strip plot's with a third stratum for the interaction."""
   blockCount, mainCount, subCount = values.shape
   grandMean = float(values.mean())
   blockMeans = values.mean(axis=(1, 2))
@@ -177,11 +180,25 @@ def twoStrataAnova(
   dfSub = subCount - 1
   dfInteraction = dfMain * dfSub
   dfSubError = mainCount * dfBlock * dfSub
+  strips = designType is DesignType.stripPlot
+  if strips:
+    # In strips the second factor's plots run through every main plot of a block, so its error is block x factor.
+    subMeansByBlock = values.mean(axis=1)
+    dfPooled = dfSubError
+    sumOfSquaresSubError = mainCount * residualSumOfSquares(subMeansByBlock - blockMeans[:, None] - subMeans[None, :] + grandMean, values)
+    dfSubError = dfBlock * dfSub
+    sumOfSquaresInteractionError = residualSumOfSquares(
+      values - mainPlotMeansByBlock[:, :, None] - subMeansByBlock[:, None, :] - cellMeans[None, :, :] + blockMeans[:, None, None]
+      + mainMeans[None, :, None] + subMeans[None, None, :] - grandMean, values)
+    dfInteractionError = dfPooled - dfSubError
+  else:
+    sumOfSquaresInteractionError, dfInteractionError = sumOfSquaresSubError, dfSubError
   dfTotal = blockCount * mainCount * subCount - 1
 
   meanSquareMainError = sumOfSquaresMainError / dfMainError
   meanSquareSubError = sumOfSquaresSubError / dfSubError
-  for name, meanSquare in (("Error(a)", meanSquareMainError), ("Error(b)", meanSquareSubError)):
+  meanSquareInteractionError = sumOfSquaresInteractionError / dfInteractionError
+  for name, meanSquare in (("Error(a)", meanSquareMainError), ("Error(b)", meanSquareSubError), ("Error(c)", meanSquareInteractionError)):
     if meanSquare == 0.0:
       raise AnalysisError(f"assessment '{assessmentCode}': {name} mean square is zero; AOV cannot be computed")
 
@@ -192,9 +209,11 @@ def twoStrataAnova(
     AnovaSource(source="mainPlotError", degreesOfFreedom=dfMainError, sumOfSquares=sumOfSquaresMainError,
                 meanSquare=meanSquareMainError),
     tested("subPlot", dfSub, sumOfSquaresSub, meanSquareSubError, dfSubError),
-    tested("interaction", dfInteraction, sumOfSquaresInteraction, meanSquareSubError, dfSubError),
-    AnovaSource(source="subPlotError", degreesOfFreedom=dfSubError, sumOfSquares=sumOfSquaresSubError,
-                meanSquare=meanSquareSubError),
+    *([AnovaSource(source="subPlotError", degreesOfFreedom=dfSubError, sumOfSquares=sumOfSquaresSubError, meanSquare=meanSquareSubError)]
+      if strips else []),
+    tested("interaction", dfInteraction, sumOfSquaresInteraction, meanSquareInteractionError, dfInteractionError),
+    AnovaSource(source="interactionError" if strips else "subPlotError", degreesOfFreedom=dfInteractionError,
+                sumOfSquares=sumOfSquaresInteractionError, meanSquare=meanSquareInteractionError),
     AnovaSource(source="total", degreesOfFreedom=dfTotal, sumOfSquares=sumOfSquaresTotal),
   ]
   return SplitPlotResult(
@@ -210,8 +229,11 @@ def twoStrataAnova(
     mainPlotErrorDegreesOfFreedom=dfMainError,
     subPlotErrorMeanSquare=meanSquareSubError,
     subPlotErrorDegreesOfFreedom=dfSubError,
+    interactionErrorMeanSquare=meanSquareInteractionError,
+    interactionErrorDegreesOfFreedom=dfInteractionError,
     mainPlotCoefficientOfVariation=coefficientOfVariation(meanSquareMainError, grandMean),
     subPlotCoefficientOfVariation=coefficientOfVariation(meanSquareSubError, grandMean),
+    interactionCoefficientOfVariation=coefficientOfVariation(meanSquareInteractionError, grandMean),
     table=table,
     mainPlotMeans=[
       LevelMean(levelCode=code, mean=float(mainMeans[index]), observationCount=blockCount * subCount)
@@ -334,16 +356,24 @@ def splitPlotInteractionComparisons(
   blocks = result.blockCount
   mainLevels = [mean.levelCode for mean in result.mainPlotMeans]
   subLevels = [mean.levelCode for mean in result.subPlotMeans]
-  errorA, errorB = result.mainPlotErrorMeanSquare, result.subPlotErrorMeanSquare
-  dfA, dfB = result.mainPlotErrorDegreesOfFreedom, result.subPlotErrorDegreesOfFreedom
-  weightB = (len(subLevels) - 1) * errorB
+  errorC, dfC = result.interactionErrorMeanSquare, result.interactionErrorDegreesOfFreedom
+
+  def between(compared: int, along: int, error: float, errorDf: int) -> CriticalDifference:
+    """Two of `compared` levels at one level of the other factor, which has `along`: Gomez and Gomez Tables 3.10, 3.15 and 5.6."""
+    weight = (along - 1) * errorC
+    return critical(math.sqrt(2.0 * (weight + error) / (blocks * along)), weightedCriticalT(
+      [(weight, criticalValue(method, significanceLevel, compared, dfC)), (error, criticalValue(method, significanceLevel, compared, errorDf))]))
+
   interaction = next(row for row in result.table if row.source == "interaction")
   significant = interaction.pValue is not None and interaction.pValue <= significanceLevel
 
   def critical(standardError: float, value: float) -> CriticalDifference:
     return CriticalDifference(standardError=standardError, criticalValue=value, difference=value * standardError)
 
-  within = critical(math.sqrt(2.0 * errorB / blocks), criticalValue(method, significanceLevel, len(subLevels), dfB))
+  if result.designType is DesignType.stripPlot:
+    within = between(len(subLevels), len(mainLevels), result.subPlotErrorMeanSquare, result.subPlotErrorDegreesOfFreedom)
+  else:
+    within = critical(math.sqrt(2.0 * errorC / blocks), criticalValue(method, significanceLevel, len(subLevels), dfC))
   letters: dict[str, dict[str, str]] = {}
   if significant or method is not MeanComparison.protectedLSD:
     for mainLevel in mainLevels:
@@ -354,10 +384,6 @@ def splitPlotInteractionComparisons(
   return InteractionComparisons(
     methodKey=methodKeyFor(method), significanceLevel=significanceLevel, interactionSignificant=significant,
     secondWithinFirst=within,
-    firstWithinSecond=critical(
-      math.sqrt(2.0 * (weightB + errorA) / (blocks * len(subLevels))),
-      weightedCriticalT([(weightB, criticalValue(method, significanceLevel, len(mainLevels), dfB)),
-                         (errorA, criticalValue(method, significanceLevel, len(mainLevels), dfA))]),
-    ),
+    firstWithinSecond=between(len(mainLevels), len(subLevels), result.mainPlotErrorMeanSquare, result.mainPlotErrorDegreesOfFreedom),
     letters=letters,
   )

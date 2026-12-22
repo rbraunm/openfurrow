@@ -80,6 +80,7 @@ def testTheDefaultsProtectAResult(setup):
   page = pages.show("design")
   assert said in page and disabledFields(page) > 0 and 'name="save"' not in page
   sent = pages.client.post(pages.address("design"), data={
+    "design.fieldMap.walking": "serpentine",
     "design.designType": "rcbd", "design.replications": "4", "design.randomizationMethod": "sha256FisherYates1",
     "design.randomizationSeed": "42", "design.checkArrangement": "paired", "confirm": "layoutRedrawn", "save": "yes"})
   assert sent.status_code == 409 and said in text(sent) and workspace.layoutFor(trialCode).checkPlots == []
@@ -306,11 +307,11 @@ def testEachAreaTakesItsPermissionAndTheRulesAreChangedByWhoeverChangesSettings(
     return client, RecordPages(client, trialCode)
 
   _, keeper = signedIn("keeper")
-  assert "Saved." in text(keeper.client.post(keeper.address("soil"), data={"soil.pH": "6.5", "save": "yes"}, headers=origin))
+  assert "Saved." in text(keeper.client.post(keeper.address("soil"), data={"soil.pH": "6.5", "soil.layers.rows": "1", "save": "yes"}, headers=origin))
   design = keeper.show("design")
   assert "Changing it takes this permission on the trial: Edit the trial design." in design
   assert disabledFields(design) > 0 and 'name="save"' not in design and "Change these settings" not in design
-  refused = keeper.client.post(keeper.address("design"), data={"design.replications": "3", "design.designType": "rcbd",
+  refused = keeper.client.post(keeper.address("design"), data={"design.fieldMap.walking": "serpentine", "design.replications": "3", "design.designType": "rcbd",
                                "design.randomizationMethod": "sha256FisherYates1", "design.randomizationSeed": "42",
                                "design.checkArrangement": "none", "confirm": "layoutRedrawn", "save": "yes"}, headers=origin)
   assert refused.status_code == 403 and "Edit the trial design" in text(refused)
@@ -324,7 +325,7 @@ def testEachAreaTakesItsPermissionAndTheRulesAreChangedByWhoeverChangesSettings(
   _, viewer = signedIn("viewer")
   soil = viewer.show("soil")
   assert disabledFields(soil) > 0 and "Changing it takes this permission on the trial: Edit the trial record." in soil
-  assert viewer.client.post(viewer.address("soil"), data={"soil.pH": "7", "save": "yes"}, headers=origin).status_code == 403
+  assert viewer.client.post(viewer.address("soil"), data={"soil.pH": "7", "soil.layers.rows": "1", "save": "yes"}, headers=origin).status_code == 403
   assert operator.loadPackage(trialCode).soil.pH == 6.5
 
   managerClient, manager = signedIn("manager")
@@ -335,8 +336,8 @@ def testEachAreaTakesItsPermissionAndTheRulesAreChangedByWhoeverChangesSettings(
                               data={"action": "set", "key": "editing.design", "value": "never"}, headers=origin)
   assert answer.status_code == 302
   held = managerClient.post(manager.address("design"), data={
-    "design.replications": "3", "design.designType": "rcbd", "design.randomizationMethod": "sha256FisherYates1",
-    "design.randomizationSeed": "42", "design.checkArrangement": "none", "confirm": "layoutRedrawn", "save": "yes"},
+    "design.fieldMap.walking": "serpentine", "design.replications": "3", "design.designType": "rcbd",
+    "design.randomizationMethod": "sha256FisherYates1", "design.randomizationSeed": "42", "design.checkArrangement": "none", "confirm": "layoutRedrawn", "save": "yes"},
     headers=origin)
   assert held.status_code == 409 and "editing.design (set for this trial)" in text(held)
   atServer = managerClient.post("/administration/settings?scope=server",

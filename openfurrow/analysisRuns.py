@@ -16,11 +16,10 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict
 
 from openfurrow.analysis import (
   AnalysisError,
-  analyzeCrd,
   analyzeEfficacy,
   analyzeFactorial,
-  analyzeRcbd,
   analyzeSplitPlot,
+  analyzeTreatments,
   analyzeHalves,
   assessAssumptions,
   checkPairs,
@@ -38,7 +37,7 @@ from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.document import TrialDocument
 from openfurrow.schema.layout import TrialLayout
-from openfurrow.schema.trialPackage import CheckArrangement, DesignType, TrialPackage
+from openfurrow.schema.trialPackage import CheckArrangement, TrialPackage
 
 relativeTolerance = 1.0e-9
 
@@ -135,12 +134,11 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
     code = assessment.assessmentCode
     if package.ratingFor(code).dataType is not AssessmentDataType.numeric:
       continue
-    if package.design.designType is DesignType.splitPlot:
+    if package.design.designType.hasStrata:
       own = {"split plot": _attempt(lambda: splitPlot(code))}
     else:
-      analyze = analyzeCrd if package.design.designType is DesignType.crd else analyzeRcbd
-      own = {"analysis": _attempt(lambda: analyze(code, *held, missing, deviations)),
-             "means": _attempt(lambda: means(analyze(code, *held, missing, deviations)))}
+      own = {"analysis": _attempt(lambda: analyzeTreatments(code, *held, missing, deviations)),
+             "means": _attempt(lambda: means(analyzeTreatments(code, *held, missing, deviations)))}
       if factors:
         own["factorial"] = _attempt(lambda: factorial(code))
     if arrangement is not CheckArrangement.none:

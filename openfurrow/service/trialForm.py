@@ -9,8 +9,8 @@ import secrets
 from openfurrow.schema.trialPackage import RandomizationMethod
 from openfurrow.version import schemaVersion
 
-trialFields = ("trialCode", "title", "crop", "season", "site", "objective", "investigator", "organization")
-optionalTrialFields = {"investigator", "organization"}
+trialFields = ("trialCode", "title", "crop", "season", "year", "site", "objective", "investigator", "organization")
+optionalTrialFields = {"year", "investigator", "organization"}
 treatmentFields = ("code", "name", "role")
 assessmentFields = ("code", "name", "dataType", "unit", "minValue", "maxValue", "categories")
 startingRows = {"treatments": 6, "assessments": 3}
@@ -38,6 +38,7 @@ def emptyForm() -> dict:
     "designType": "rcbd",
     "layoutSource": "generate",
     "seed": "",
+    "plotsAcross": "",
   }
 
 
@@ -59,6 +60,7 @@ def formFromRequest(form) -> dict:
     "designType": form.get("designType", "rcbd"),
     "layoutSource": form.get("layoutSource", "generate"),
     "seed": form.get("seed", ""),
+    "plotsAcross": form.get("plotsAcross", ""),
   }
 
 
@@ -117,6 +119,11 @@ def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
     if seed and not seed.isdigit():
       raise FormProblem("web.form.problem.seed")
     design["randomizationSeed"] = int(seed) if seed else secrets.randbelow(10 ** 9)
+    across = typed["plotsAcross"].strip()
+    if across and not across.isdigit():
+      raise FormProblem("web.form.problem.plotsAcross")
+    if across and typed["designType"] != "latinSquare":
+      design["fieldMap"] = {"plotsAcross": int(across)}
   return {
     "schemaVersion": schemaVersion,
     "trial": trial,

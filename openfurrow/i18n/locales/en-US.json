@@ -37,6 +37,18 @@
       "text": "Organization",
       "status": "source"
     },
+    "report.field.year": {
+      "text": "Year",
+      "status": "source"
+    },
+    "report.field.protocol": {
+      "text": "Protocol",
+      "status": "source"
+    },
+    "report.field.protocolVersion": {
+      "text": "{code}, version {version}",
+      "status": "source"
+    },
     "report.heading.design": {
       "text": "Design",
       "status": "source"
@@ -205,6 +217,38 @@
       "text": "Block 1 was not randomized: its plots stand in treatment order, so a gradient along the block falls on the treatments. The analysis treats it like the others; only the randomized blocks protect against such a gradient.",
       "status": "source"
     },
+    "report.design.latinSquare": {
+      "text": "Latin square",
+      "status": "source"
+    },
+    "report.design.stripPlot": {
+      "text": "Strip-plot design",
+      "status": "source"
+    },
+    "report.design.rowsAndColumns": {
+      "text": "Rows and columns",
+      "status": "source"
+    },
+    "report.design.alongFactor": {
+      "text": "Factor on the strips along",
+      "status": "source"
+    },
+    "report.design.acrossFactor": {
+      "text": "Factor on the strips across",
+      "status": "source"
+    },
+    "report.design.fieldMap": {
+      "text": "Plots in the field",
+      "status": "source"
+    },
+    "report.design.fieldMap.serpentine": {
+      "text": "{across} side by side, numbered back and forth",
+      "status": "source"
+    },
+    "report.design.fieldMap.straight": {
+      "text": "{across} side by side, every row numbered the same way",
+      "status": "source"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "source"
@@ -239,6 +283,18 @@
     },
     "report.splitPlot.heading.cellMeans": {
       "text": "Treatment means ({main} × {sub})",
+      "status": "source"
+    },
+    "report.splitPlot.cvAlong": {
+      "text": "Coefficient of variation, strips along (a)",
+      "status": "source"
+    },
+    "report.splitPlot.cvAcross": {
+      "text": "Coefficient of variation, strips across (b)",
+      "status": "source"
+    },
+    "report.splitPlot.cvInteraction": {
+      "text": "Coefficient of variation, interaction (c)",
       "status": "source"
     },
     "report.twoFactor.lettersNote": {
@@ -649,6 +705,78 @@
       "text": "Notes",
       "status": "source"
     },
+    "report.soil.layers": {
+      "text": "Soil by depth",
+      "status": "source"
+    },
+    "report.soil.layer.range": {
+      "text": "{top} to {bottom}",
+      "status": "source"
+    },
+    "report.soil.layer.depth": {
+      "text": "Depth",
+      "status": "source"
+    },
+    "report.soil.layer.top": {
+      "text": "From depth",
+      "status": "source"
+    },
+    "report.soil.layer.bottom": {
+      "text": "To depth",
+      "status": "source"
+    },
+    "report.soil.layer.sampledOn": {
+      "text": "Sampled on",
+      "status": "source"
+    },
+    "report.soil.layer.laboratory": {
+      "text": "Laboratory",
+      "status": "source"
+    },
+    "report.soil.layer.sand": {
+      "text": "Sand (%)",
+      "status": "source"
+    },
+    "report.soil.layer.silt": {
+      "text": "Silt (%)",
+      "status": "source"
+    },
+    "report.soil.layer.clay": {
+      "text": "Clay (%)",
+      "status": "source"
+    },
+    "report.soil.layer.pH": {
+      "text": "pH",
+      "status": "source"
+    },
+    "report.soil.layer.organicMatter": {
+      "text": "Organic matter (%)",
+      "status": "source"
+    },
+    "report.soil.layer.electricalConductivity": {
+      "text": "Electrical conductivity",
+      "status": "source"
+    },
+    "report.soil.layer.cationExchangeCapacity": {
+      "text": "Cation exchange capacity",
+      "status": "source"
+    },
+    "report.soil.layer.nitrate": {
+      "text": "Nitrate nitrogen",
+      "status": "source"
+    },
+    "report.soil.layer.phosphorus": {
+      "text": "Phosphorus",
+      "status": "source"
+    },
+    "report.soil.layer.potassium": {
+      "text": "Potassium",
+      "status": "source"
+    },
+    "report.soil.layer.notes": {
+      "text": "Notes",
+      "status": "source"
+    },
     "report.heading.weather": {
       "text": "Weather",
       "status": "source"
@@ -945,6 +1073,14 @@
       "text": "Total",
       "status": "source"
     },
+    "report.anova.source.row": {
+      "text": "Row",
+      "status": "source"
+    },
+    "report.anova.source.column": {
+      "text": "Column",
+      "status": "source"
+    },
     "report.anova.grandMean": {
       "text": "Grand mean",
       "status": "source"
@@ -975,6 +1111,10 @@
     },
     "report.anova.noCoefficientOfVariation": {
       "text": "not defined, because the grand mean is zero",
+      "status": "source"
+    },
+    "report.anova.typeIIISquare": {
+      "text": "Sums of squares are Type III: rows, columns and treatments are each adjusted for the other two, so the lines do not add up to the total.",
       "status": "source"
     },
     "report.heading.treatmentMeans": {
@@ -1127,6 +1267,14 @@
     },
     "report.assumptions.residualsNote.splitPlot": {
       "text": "Main-plot residuals come from the main-plot means after the block and main-plot effects (error a); subplot residuals are each plot's departure from its main plot after the combination effects (error b). Both are constrained, so the normality tests are approximate.",
+      "status": "source"
+    },
+    "report.assumptions.residualsNote.latinSquare": {
+      "text": "Residuals are from the additive model of rows, columns and treatments and are constrained (they sum to zero within each row, column and treatment), so the normality test is approximate.",
+      "status": "source"
+    },
+    "report.assumptions.residualsNote.stripPlot": {
+      "text": "Residuals of the strips along come from their means after the block and factor effects (error a); interaction residuals are what is left of each plot after both strips, the combination and the block (error c). Both are constrained, so the normality tests are approximate.",
       "status": "source"
     },
     "report.assumptions.recommendation": {
@@ -1441,6 +1589,10 @@
       "text": "Organization (optional)",
       "status": "source"
     },
+    "web.form.trial.year": {
+      "text": "Year",
+      "status": "source"
+    },
     "web.form.treatmentsHeading": {
       "text": "Treatments",
       "status": "source"
@@ -1531,6 +1683,18 @@
     },
     "web.form.problem.layoutFile": {
       "text": "Choose the layout file to upload.",
+      "status": "source"
+    },
+    "web.form.problem.plotsAcross": {
+      "text": "The number of plots side by side is a whole number.",
+      "status": "source"
+    },
+    "web.form.plotsAcross": {
+      "text": "Plots side by side in the field",
+      "status": "source"
+    },
+    "web.form.plotsAcrossHelp": {
+      "text": "Leave it empty if you do not know yet. With it the map shows each plot where it stands, and rating runs back and forth along the rows.",
       "status": "source"
     },
     "web.add.error": {
@@ -2263,6 +2427,14 @@
     },
     "diagnostic.recommendation.generic": {
       "text": "assumptions were flagged; if this is count or proportion data, declaring a measurementKind and a variance-stabilizing transform on the assessment may help (transforms are never applied automatically).",
+      "status": "source"
+    },
+    "diagnostic.stripNormality.name": {
+      "text": "Normality of the residuals of the strips along (Shapiro-Wilk)",
+      "status": "source"
+    },
+    "diagnostic.interactionNormality.name": {
+      "text": "Normality of the interaction residuals (Shapiro-Wilk)",
       "status": "source"
     },
     "report.draftNotice": {
@@ -4261,6 +4433,14 @@
       "text": "Open",
       "status": "source"
     },
+    "web.trial.mapCaption": {
+      "text": "The plots where they stand in the field; every second block is outlined.",
+      "status": "source"
+    },
+    "web.trial.mapRow": {
+      "text": "Row",
+      "status": "source"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "source"
@@ -4941,6 +5121,14 @@
       "text": "Factor {number}",
       "status": "source"
     },
+    "web.record.row.SoilLayer": {
+      "text": "Soil layer {number}",
+      "status": "source"
+    },
+    "web.record.row.ActualDose": {
+      "text": "Rate applied {number}",
+      "status": "source"
+    },
     "web.record.part.details.title": {
       "text": "Trial details",
       "status": "source"
@@ -5153,6 +5341,14 @@
       "text": "A plot's value is",
       "status": "source"
     },
+    "web.record.label.FieldMap.plotsAcross": {
+      "text": "Plots side by side",
+      "status": "source"
+    },
+    "web.record.label.FieldMap.walking": {
+      "text": "Numbering",
+      "status": "source"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "source"
@@ -5215,6 +5411,14 @@
     },
     "web.record.choice.CheckArrangement.paired": {
       "text": "an untreated partner for each plot (paired)",
+      "status": "source"
+    },
+    "web.record.choice.Walking.serpentine": {
+      "text": "back and forth",
+      "status": "source"
+    },
+    "web.record.choice.Walking.straight": {
+      "text": "every row the same way",
       "status": "source"
     },
     "web.record.help.Rating.allowedValues": {
@@ -5417,6 +5621,10 @@
       "text": "{cell}, excluded by deviation {deviations}",
       "status": "source"
     },
+    "report.missing.cellInRow": {
+      "text": "plot {plot} (treatment {treatment}, row {block})",
+      "status": "source"
+    },
     "report.reproducibility.excludedValues": {
       "text": "Values excluded by deviations",
       "status": "source"
@@ -5441,12 +5649,64 @@
       "text": "{test}; factor levels by {factorTest}",
       "status": "source"
     },
+    "report.reproducibility.latinSquareMethodValue": {
+      "text": "Latin square ANOVA (rows, columns, treatments); {test} (alpha = {alpha})",
+      "status": "source"
+    },
+    "report.reproducibility.stripPlotMethodValue": {
+      "text": "Strip-plot ANOVA with three errors; {test} on each factor's own error (alpha = {alpha})",
+      "status": "source"
+    },
     "report.difference.lsd": {
       "text": "LSD",
       "status": "source"
     },
     "report.difference.hsd": {
       "text": "HSD",
+      "status": "source"
+    },
+    "report.stripPlot.source.alongError": {
+      "text": "Error of the strips along (a)",
+      "status": "source"
+    },
+    "report.stripPlot.source.acrossError": {
+      "text": "Error of the strips across (b)",
+      "status": "source"
+    },
+    "report.stripPlot.source.interactionError": {
+      "text": "Error of the interaction (c)",
+      "status": "source"
+    },
+    "report.actualDoses.heading": {
+      "text": "Rates applied",
+      "status": "source"
+    },
+    "report.actualDoses.column.application": {
+      "text": "Application",
+      "status": "source"
+    },
+    "report.actualDoses.column.treatment": {
+      "text": "Treatment",
+      "status": "source"
+    },
+    "report.actualDoses.column.product": {
+      "text": "Product",
+      "status": "source"
+    },
+    "report.actualDoses.column.planned": {
+      "text": "Planned rate",
+      "status": "source"
+    },
+    "report.actualDoses.column.applied": {
+      "text": "Rate applied",
+      "status": "source"
+    },
+    "report.actualDoses.column.apart": {
+      "text": "Difference",
+      "status": "source"
+    },
+    "report.actualDoses.column.notes": {
+      "text": "Notes",
       "status": "source"
     },
     "web.deviations.heading": {

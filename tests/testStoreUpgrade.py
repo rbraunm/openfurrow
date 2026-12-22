@@ -17,9 +17,16 @@ from openfurrow.store.upgrade import oldestVersion, steps, upgradeStore, version
 from openfurrow.workspace import Workspace
 
 stores = Path(__file__).parent / "fixtures" / "stores"
+# The hash a trial has does not depend on the version it is stored at.
 hashesAt24 = {
-  "PAGES-1": "49674a9861eaa76cab9b990d5660964101b198dddde213e807c113951df18b8d",
-  "yatesOats1935": "f04f040780406b9022baa381fee7f758e29cbb0eb824688ed7cc5e10bb5d36f2",
+  "PAGES-1": "b8a1fd24889279e097c737d274a74f8deea7e034082832f480ffbaad8f3f01d3",
+  "yatesOats1935": "d34eff883d0bfc7ac3c9fe72c6805a0215866970be654c1a13d5746b0df6f65b",
+}
+
+
+addedIn26 = {
+  "trial": ("year", "protocolCode", "protocolVersion", "plotsAcross", "walking"), "plot": ("fieldRow", "fieldColumn"),
+  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",),
 }
 
 
@@ -125,6 +132,9 @@ def testTheStepsMakeTheSameTablesOnTheEngineTheStoreIsOn(newStore):
     connection.execute(text(
       'CREATE TABLE "retentionHold" ("trialCode" VARCHAR PRIMARY KEY REFERENCES trial ("trialCode"), "reason" TEXT NOT NULL, '
       '"heldByKind" VARCHAR NOT NULL, "heldByName" VARCHAR, "heldAt" TIMESTAMP NOT NULL)'))
+    for table, columns in addedIn26.items():
+      for column in columns:
+        connection.execute(text(f'ALTER TABLE "{table}" DROP COLUMN "{column}"'))
     connection.execute(text('UPDATE "storeVersion" SET version = 24'))
   engine.dispose()
   assert upgradeStore(location) == (24, storeVersion)

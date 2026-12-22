@@ -1,6 +1,6 @@
 # Statistical validation
 
-OpenFurrow 0.1.0.dev0: 95 of 95 published figures reproduced, in 11 analyses. `openfurrow validate` computes them again on the machine it runs on; the project's tests do so for every change.
+OpenFurrow 0.1.0.dev0: 117 of 117 published figures reproduced, in 13 analyses. `openfurrow validate` computes them again on the machine it runs on; the project's tests do so for every change.
 
 A figure agrees when the computed value, rounded as the source prints it, is the printed one. Where a source rounded before it computed further, the allowed difference and its reason stand beside the figure.
 
@@ -115,6 +115,42 @@ Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, 
 | nitrogen by variety, F | 13.22 | 13.2242 | yes |
 | coefficient of variation of main plots, % | 6.9 | 6.877 | yes |
 | coefficient of variation of subplots, % | 10.8 | 10.791 | yes |
+
+## Strip plot: rice varieties along, nitrogen across
+
+Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Tables 3.11 and 3.15, as agridat gives them.
+
+| Figure | Printed | Computed | Agrees |
+|---|---:|---:|---|
+| replications, sum of squares | 9220962 | 9220962.33 | yes |
+| variety, sum of squares | 57100201 | 57100201.28 | yes |
+| error (a), sum of squares | 14922619 | 14922619.22 | yes |
+| nitrogen, sum of squares | 50676061 | 50676061.44 | yes |
+| error (b), sum of squares | 2974908 | 2974907.89 | yes |
+| variety by nitrogen, sum of squares | 23877979 | 23877979.44 | yes |
+| error (c), sum of squares | 8232917 | 8232917.22 | yes |
+| error (a), mean square | 1492262 | 1492261.92 | yes |
+| error (b), mean square | 743727 | 743726.97 | yes |
+| error (c), mean square | 411646 | 411645.86 | yes |
+| variety, F | 7.65 | 7.6528 | yes |
+| nitrogen, F | 34.07 | 34.0690 | yes |
+| variety by nitrogen, F | 5.80 | 5.8006 | yes |
+
+## Latin square: maize hybrids
+
+Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, Tables 2.7 and 2.8.
+
+| Figure | Printed | Computed | Agrees |
+|---|---:|---:|---|
+| rows, sum of squares | 0.030154 | 0.030155 | yes, within 1e-06: the book subtracts a correction factor it had rounded |
+| columns, sum of squares | 0.827342 | 0.827342 | yes |
+| treatments, sum of squares | 0.426842 | 0.426842 | yes |
+| error, sum of squares | 0.129585 | 0.129584 | yes, within 1e-06: the book takes it as a difference of figures it had rounded |
+| total, sum of squares | 1.413923 | 1.413923 | yes |
+| error, degrees of freedom | 6 | 6.00 | yes |
+| treatments, F | 6.59 | 6.5879 | yes |
+| columns, F | 12.77 | 12.7692 | yes |
+| coefficient of variation, % | 11.0 | 11.006 | yes |
 
 ## A missing plot, estimated: rice seeding rates without one plot
 

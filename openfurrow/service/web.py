@@ -119,6 +119,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "observationCount": len(workspace.loadObservations(trialCode)),
       "contentHash": workspace.contentHashFor(trialCode),
       "blocks": _blocks(layout, package),
+      "fieldRows": _fieldRows(layout),
       "legend": _legend(package),
       "weatherResult": None,
       "weatherError": None,
@@ -707,6 +708,18 @@ def _blocks(layout, package) -> list[dict]:
         groups[-1]["cells"].append({"plotNumber": check.plotNumber, "treatmentCode": None, "isCheck": True})
     blocks.append({"block": block, "groups": groups})
   return blocks
+
+
+def _fieldRows(layout) -> list[dict]:
+  """The plots where they stand: each row of the field with a cell for every column; empty for a layout without places."""
+  placed = {(plot.row, plot.column): {"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode, "block": plot.block, "isCheck": False}
+            for plot in layout.plots if plot.row is not None}
+  if not placed:
+    return []
+  placed |= {(check.row, check.column): {"plotNumber": check.plotNumber, "treatmentCode": None, "block": check.block, "isCheck": True}
+             for check in layout.checkPlots if check.row is not None}
+  columns = range(1, max(column for _, column in placed) + 1)
+  return [{"row": row, "cells": [placed.get((row, column)) for column in columns]} for row in range(1, max(row for row, _ in placed) + 1)]
 
 
 def _examplePackageJson() -> str:

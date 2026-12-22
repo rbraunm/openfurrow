@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 25
+storeVersion = 26
 
 
 class StoreError(RuntimeError):
@@ -340,6 +340,9 @@ class TrialRow(Base):
   objective: Mapped[str]
   investigator: Mapped[str | None]
   organization: Mapped[str | None]
+  year: Mapped[int | None]
+  protocolCode: Mapped[str | None]
+  protocolVersion: Mapped[int | None]
   schemaVersion: Mapped[str]
   designType: Mapped[str]
   replications: Mapped[int]
@@ -349,6 +352,8 @@ class TrialRow(Base):
   checkArrangement: Mapped[str]
   mainPlotFactor: Mapped[str | None]
   subPlotFactor: Mapped[str | None]
+  plotsAcross: Mapped[int | None]
+  walking: Mapped[str | None]
 
   siteDetails: Mapped[SiteRow | None] = relationship(
     back_populates="trial", cascade="all, delete-orphan"
@@ -493,6 +498,7 @@ class SoilRow(Base):
   organicMatter: Mapped[float | None]
   seedbedQuality: Mapped[str | None]
   fertilizerRegime: Mapped[str | None]
+  layers: Mapped[str | None] = mapped_column(Text)
   notes: Mapped[str | None]
 
   trial: Mapped[TrialRow] = relationship(back_populates="soil")
@@ -641,6 +647,7 @@ class ApplicationRow(Base):
   windSpeedUnit: Mapped[str | None]
   cloudCover: Mapped[float | None]
   soilMoisture: Mapped[str | None]
+  actualDoses: Mapped[str | None] = mapped_column(Text)
   notes: Mapped[str | None]
 
   trial: Mapped[TrialRow] = relationship(back_populates="applications")
@@ -715,6 +722,8 @@ class PlotRow(Base):
   positionInBlock: Mapped[int]
   mainPlot: Mapped[int | None]
   treatmentCode: Mapped[str]
+  fieldRow: Mapped[int | None]
+  fieldColumn: Mapped[int | None]
 
   trial: Mapped[TrialRow] = relationship(back_populates="plots")
 
@@ -730,6 +739,8 @@ class CheckPlotRow(Base):
   plotNumber: Mapped[int] = mapped_column(primary_key=True)
   block: Mapped[int]
   pairedPlots: Mapped[str] = mapped_column(Text)
+  fieldRow: Mapped[int | None]
+  fieldColumn: Mapped[int | None]
 
   trial: Mapped[TrialRow] = relationship(back_populates="checkPlots")
 

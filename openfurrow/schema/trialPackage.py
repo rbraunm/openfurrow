@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from enum import Enum
 from itertools import product
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -15,6 +16,7 @@ from openfurrow.schema.site import PlotDimensions, SiteDetails
 from openfurrow.schema.target import Target
 from openfurrow.schema.trialConditions import Planting, Soil, WeatherRecord
 from openfurrow.schema.treatment import Treatment, TreatmentRole
+from openfurrow.schema.upgrade import upgraded
 from openfurrow.version import schemaVersion as currentSchemaVersion
 
 
@@ -24,9 +26,29 @@ class DesignType(str, Enum):
   rcbd = "rcbd"
   crd = "crd"
   splitPlot = "splitPlot"
+  latinSquare = "latinSquare"
+  stripPlot = "stripPlot"
+
+  @property
+  def hasStrata(self) -> bool:
+    """Whether the design puts its two factors on plots of different sizes, each with an error of its own."""
+    return self in (DesignType.splitPlot, DesignType.stripPlot)
+
+  @property
+  def isBlocked(self) -> bool:
+    return self is not DesignType.crd
 
 
 maximumFactors = 4
+
+
+class ProtocolReference(BaseModel):
+  """A version of a protocol; versions never change once written."""
+
+  model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+  protocolCode: str = Field(min_length=1)
+  version: int = Field(ge=1)
 
 
 class TrialMetadata(BaseModel):
@@ -42,6 +64,8 @@ class TrialMetadata(BaseModel):
   objective: str = Field(min_length=1)
   investigator: str | None = None
   organization: str | None = None
+  year: int | None = Field(default=None, ge=1800, le=2200, description="The harvest year, which trials are ordered and compared by.")
+  protocol: ProtocolReference | None = Field(default=None, description="The protocol version the trial was made from.")
 
 
 class CheckArrangement(str, Enum):
@@ -61,6 +85,22 @@ class RandomizationMethod(str, Enum):
   imported = "imported"
 
 
+class Walking(str, Enum):
+  """How the plots of a field are numbered from one row to the next."""
+
+  serpentine = "serpentine"
+  straight = "straight"
+
+
+class FieldMap(BaseModel):
+  """How the plots of a generated layout stand in the field; each block begins a new row."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  plotsAcross: int = Field(ge=1, le=500, description="Plots side by side in one row of the field.")
+  walking: Walking = Field(default=Walking.serpentine, description="serpentine: every second row runs back; straight: every row the same way.")
+
+
 class DesignSpecification(BaseModel):
   """How treatments are laid out into plots, and where the layout came from."""
 
@@ -72,9 +112,10 @@ class DesignSpecification(BaseModel):
   randomizationSeed: int | None = Field(
     default=None, ge=0, description="The seed of a generated layout; absent for an imported one.",
   )
-  mainPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on main plots.")
-  subPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on subplots.")
+  mainPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on main plots; strip plot: on the strips along the rows.")
+  subPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on subplots; strip plot: on the strips across.")
   plotDimensions: PlotDimensions | None = None
+  fieldMap: FieldMap | None = Field(default=None, description="How a generated layout stands in the field; an imported one gives each plot its row and column.")
   checkArrangement: CheckArrangement = Field(
     default=CheckArrangement.none, description="Untreated checks beside the treated plots, and how.",
   )
@@ -92,12 +133,13 @@ class DesignSpecification(BaseModel):
       )
     if not generated and self.randomizationSeed is not None:
       raise ValueError("an imported layout has no randomizationSeed")
-    splitPlot = self.designType is DesignType.splitPlot
+    splitPlot = self.designType.hasStrata
+    kind = "strip plot" if self.designType is DesignType.stripPlot else "split plot"
     named = (self.mainPlotFactor, self.subPlotFactor)
     if splitPlot and None in named:
-      raise ValueError("a split-plot design names its mainPlotFactor and its subPlotFactor")
+      raise ValueError(f"a {kind.replace(' ', '-')} design names its mainPlotFactor and its subPlotFactor")
     if splitPlot and self.mainPlotFactor == self.subPlotFactor:
-      raise ValueError("a split plot's main-plot and subplot factors must differ")
+      raise ValueError(f"a {kind}'s main-plot and subplot factors must differ")
     if not splitPlot and named != (None, None):
       raise ValueError(f"a {self.designType.value} design has no main-plot or subplot factor")
     if self.designType is DesignType.crd:
@@ -108,9 +150,21 @@ class DesignSpecification(BaseModel):
       if self.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
         raise ValueError("spatial balance arranges blocks; a completely randomized design has none")
     if splitPlot and self.checkArrangement is not CheckArrangement.none:
-      raise ValueError("untreated checks beside plots apply to an RCBD, not to a split plot yet")
+      raise ValueError(f"untreated checks beside plots apply to an RCBD, not to a {kind} yet")
     if self.randomizationMethod is RandomizationMethod.sha256SpatialBalance1 and splitPlot:
-      raise ValueError("spatial balance applies to an RCBD's blocks, not to a split plot")
+      raise ValueError(f"spatial balance applies to an RCBD's blocks, not to a {kind}")
+    if self.designType is DesignType.latinSquare:
+      if self.checkArrangement is not CheckArrangement.none:
+        raise ValueError("untreated checks beside plots apply to an RCBD, not to a Latin square")
+      if self.firstBlockInTreatmentOrder:
+        raise ValueError("a Latin square's rows and columns are randomized together; none is kept in treatment order")
+      if self.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
+        raise ValueError("a Latin square is balanced by its rows and columns; spatial balance applies to an RCBD's blocks")
+    if self.fieldMap is not None:
+      if not generated:
+        raise ValueError("an imported layout gives each plot its row and column; fieldMap applies to generated ones")
+      if self.designType in (DesignType.latinSquare, DesignType.stripPlot):
+        raise ValueError(f"a {self.designType.value} design has its own rows and columns; it takes no fieldMap")
     if not generated and self.firstBlockInTreatmentOrder:
       raise ValueError("an imported layout is recorded as supplied; firstBlockInTreatmentOrder applies to generated ones")
     return self
@@ -135,6 +189,11 @@ class TrialPackage(BaseModel):
   ratings: list[Rating] = Field(min_length=1)
   assessments: list[Assessment] = Field(min_length=1)
 
+  @model_validator(mode="before")
+  @classmethod
+  def writtenByThisSchema(cls, given: Any) -> Any:
+    return upgraded({"package": given})["package"] if isinstance(given, dict) else given
+
   @field_validator("schemaVersion")
   @classmethod
   def schemaVersionIsCurrent(cls, declared: str) -> str:
@@ -157,10 +216,18 @@ class TrialPackage(BaseModel):
     """A factorial trial's treatments are every combination of its factors, each once."""
     design = self.design
     codes = [factor.factorCode for factor in self.factors]
-    if design.designType is DesignType.splitPlot:
+    if design.designType is DesignType.latinSquare:
+      if design.replications != len(self.treatments):
+        raise ValueError(f"a Latin square has as many rows and columns as treatments: replications is {len(self.treatments)}, "
+                         f"not {design.replications}")
+      if len(self.treatments) < 3:
+        raise ValueError("a Latin square needs three treatments or more; with two no error is left")
+      if self.factors:
+        raise ValueError("a Latin square of factorial treatments is not analysed by factors yet; declare no factors")
+    if design.designType.hasStrata:
       if sorted(codes) != sorted([design.mainPlotFactor, design.subPlotFactor]):
         raise ValueError(
-          f"a split plot declares exactly its two factors {[design.mainPlotFactor, design.subPlotFactor]}, "
+          f"a {'strip' if design.designType is DesignType.stripPlot else 'split'} plot declares exactly its two factors {[design.mainPlotFactor, design.subPlotFactor]}, "
           f"got {codes}"
         )
       codes = [design.mainPlotFactor, design.subPlotFactor]
@@ -196,7 +263,7 @@ class TrialPackage(BaseModel):
     return self
 
   def mainPlotLevelOf(self, treatmentCode: str) -> str:
-    """The main-plot level of a split-plot treatment."""
+    """The main-plot level of a split-plot or strip-plot treatment."""
     treatment = next(treatment for treatment in self.treatments if treatment.treatmentCode == treatmentCode)
     return treatment.factorLevels[self.design.mainPlotFactor]
 
@@ -258,6 +325,23 @@ class TrialPackage(BaseModel):
             f"treatment '{treatment.treatmentCode}', product '{line.product}': "
             f"application(s) {unknown} are not declared in the package"
           )
+    return self
+
+  @model_validator(mode="after")
+  def actualDosesNameWhatWasPlanned(self) -> TrialPackage:
+    treatments = {treatment.treatmentCode: treatment for treatment in self.treatments}
+    for application in self.applications:
+      where = f"application '{application.applicationCode}'"
+      for dose in application.actualDoses:
+        if dose.treatmentCode not in treatments:
+          raise ValueError(f"{where}: the actual dose of treatment '{dose.treatmentCode}', which the trial does not have")
+        planned = [line for line in treatments[dose.treatmentCode].lines
+                   if line.product == dose.product and application.applicationCode in line.applicationCodes]
+        if not planned:
+          raise ValueError(f"{where}: treatment '{dose.treatmentCode}' takes no '{dose.product}' at it")
+        if planned[0].rate.unit != dose.rate.unit:
+          raise ValueError(f"{where}, treatment '{dose.treatmentCode}', '{dose.product}': the actual dose is in {dose.rate.unit}, "
+                           f"the planned rate in {planned[0].rate.unit}; give both in one unit")
     return self
 
   @model_validator(mode="after")

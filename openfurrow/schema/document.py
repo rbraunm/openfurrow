@@ -7,6 +7,7 @@ import math
 
 import hashlib
 import json
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -15,6 +16,7 @@ from openfurrow.schema.deviation import Deviation, checkDeviations
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import RandomizationMethod, TrialPackage
+from openfurrow.schema.upgrade import upgraded
 
 
 class TrialDocument(BaseModel):
@@ -27,6 +29,11 @@ class TrialDocument(BaseModel):
   checkPlots: list[CheckPlot] = Field(default_factory=list, description="Untreated checks beside the plots.")
   observations: list[Observation] = Field(default_factory=list)
   deviations: list[Deviation] = Field(default_factory=list, description="What happened that the plan did not foresee.")
+
+  @model_validator(mode="before")
+  @classmethod
+  def writtenByThisSchema(cls, given: Any) -> Any:
+    return upgraded(given) if isinstance(given, dict) else given
 
   @model_validator(mode="after")
   def layoutBelongsToThePackage(self) -> TrialDocument:
@@ -137,5 +144,22 @@ def canonicalBytes(document: TrialDocument) -> bytes:
 
 
 def contentHash(document: TrialDocument) -> str:
-  """A stable SHA-256 over the document's canonical bytes."""
-  return hashlib.sha256(canonicalBytes(document)).hexdigest()
+  """A SHA-256 over what the document says.
+
+  Fields left at their defaults and the schema's version are not part of it, so a later schema with more fields gives a trial
+  the hash it always had. A field's default therefore never changes.
+  """
+  def said(model: BaseModel) -> dict:
+    return model.model_dump(mode="json", exclude_defaults=True)
+
+  package = said(document.package)
+  del package["schemaVersion"]
+  content = {
+    "package": package,
+    "layout": sorted((said(plot) for plot in document.layout), key=lambda row: row["plotNumber"]),
+    "checkPlots": sorted((said(check) for check in document.checkPlots), key=lambda row: row["plotNumber"]),
+    "observations": sorted((said(one) for one in document.observations),
+                           key=lambda row: (row["plotNumber"], row["assessmentCode"], row.get("subsample") or 0)),
+    "deviations": sorted((said(deviation) for deviation in document.deviations), key=lambda row: row["number"]),
+  }
+  return hashlib.sha256(canonicalText({name: part for name, part in content.items() if part}).encode("utf-8")).hexdigest()
