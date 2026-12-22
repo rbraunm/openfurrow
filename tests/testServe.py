@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tests for the `serve` command (B3)."""
 
-import socket
 import threading
 import time
 import urllib.request
@@ -12,6 +11,7 @@ from openfurrow import StoreError, Workspace
 from openfurrow.cli.main import _buildParser
 from openfurrow.service import createApp
 from openfurrow.service.runner import runService
+from ports import freePort
 
 
 @pytest.fixture
@@ -19,12 +19,6 @@ def databasePath(tmp_path, newStore):
   path = newStore("trials")
   Workspace.create(path)
   return path
-
-
-def _freePort() -> int:
-  with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-    probe.bind(("127.0.0.1", 0))
-    return probe.getsockname()[1]
 
 
 def testServeParsesHostAndPort():
@@ -41,7 +35,7 @@ def testServeMissingDatabaseFailsLoud(tmp_path, newStore):
 
 
 def testAStoreWithoutSignInIsNotServedToANetwork(databasePath, tmp_path, capsys):
-  args = _buildParser().parse_args(["serve", databasePath, "--host", "0.0.0.0", "--port", str(_freePort())])
+  args = _buildParser().parse_args(["serve", databasePath, "--host", "0.0.0.0", "--port", str(freePort())])
   assert args.handler(args) == 1
   assert "the store has no sign-in" in capsys.readouterr().err
 
@@ -63,7 +57,7 @@ def testServeOverridesConfigBindFromFlags(databasePath, monkeypatch):
 
 
 def testServerBindsAndAnswers(databasePath):
-  port = _freePort()
+  port = freePort()
   application = createApp(databasePath)
 
   from openfurrow.config import OpenFurrowConfig

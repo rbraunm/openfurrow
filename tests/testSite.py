@@ -14,6 +14,7 @@ from openfurrow.config import OpenFurrowConfig
 from openfurrow.identity import RoleAssignment
 from openfurrow.service import ServiceError, createApp, makeServer
 from openfurrow.service.site import SignInThrottle
+from ports import freePort
 
 password = "correct horse battery"
 
@@ -176,13 +177,6 @@ def testHTTPSServesARenewedCertificateWithoutARestart(location, tmp_path):
     server.stop()
     serving.join(20)
   assert not serving.is_alive()
-
-
-def freePort() -> int:
-  import socket
-  with socket.socket() as probe:
-    probe.bind(("127.0.0.1", 0))
-    return probe.getsockname()[1]
 
 
 def testAnAddressInUseAndABrokenCertificateAreNamedAtTheStart(location, tmp_path):

@@ -20,14 +20,13 @@ from openfurrow.identity import Actor
 from openfurrow.service import createApp, phones
 from openfurrow.service.phones import PhoneError, Phones
 from openfurrow.workspace import Workspace
+from ports import freePort
 from storeHelpers import standardStudy
 
 
 @pytest.fixture(autouse=True)
 def onThisComputerOnly(monkeypatch):
-  with socket.socket() as probe:
-    probe.bind(("127.0.0.1", 0))
-    monkeypatch.setattr(phones, "ports", [probe.getsockname()[1]])
+  monkeypatch.setattr(phones, "ports", [freePort()])
   monkeypatch.setattr(phones, "listenAddress", "127.0.0.1")
   monkeypatch.setattr(phones, "networkAddresses", lambda: ["192.168.137.1", "10.1.2.3"])
 

@@ -12,6 +12,7 @@ from openfurrow.cli.main import main
 from openfurrow.osService import launchd, manage, systemd, windows
 from openfurrow.osService.deployment import Deployment, DeploymentError, Role, ServiceState, serviceCode
 from openfurrow.service import listen
+from ports import freePort
 
 
 class MemoryManager:
@@ -64,11 +65,6 @@ class MemoryManager:
 
   def changes(self):
     return [request for request in self.asked if request[0] != "check"]
-
-
-def freePort():
-  with listen("127.0.0.1", 0) as probe:
-    return probe.getsockname()[1]
 
 
 @pytest.fixture

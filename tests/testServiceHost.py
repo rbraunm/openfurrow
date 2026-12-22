@@ -27,6 +27,7 @@ from openfurrow.osService.windowsHost import (
 )
 from openfurrow.service import listen
 from openfurrow.tasks.model import RunState
+from ports import freePort
 
 testsFolder = Path(__file__).parent
 runner = [sys.executable, str(testsFolder / "runWithTestKinds.py")]
@@ -86,12 +87,6 @@ def until(condition, seconds=60, what="the condition"):
       return value
     time.sleep(0.05)
   raise AssertionError(f"{what} did not come about within {seconds} seconds")
-
-
-def freePort():
-  with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-    probe.bind(("127.0.0.1", 0))
-    return probe.getsockname()[1]
 
 
 @pytest.fixture
