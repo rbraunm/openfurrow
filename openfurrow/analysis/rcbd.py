@@ -1,22 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Analysis of variance of a single-factor randomized complete block design.
-
-A complete table is analysed by the classical arithmetic (`anova.anovaFromMatrix`). A
-table with a missing plot follows the missing-plot policy in force (decisions 0003 and
-0043):
-
-- `refuse` stops and names the missing plots;
-- `leastSquares` fits blocks and treatments to the plots present: Type III sums of
-  squares, adjusted treatment means and their covariance (`leastSquares`);
-- `estimate` completes the table with Yates' estimates (`yates`): the completed table's
-  sums of squares with the error and total degrees of freedom reduced by the number of
-  estimates and the treatment line corrected for their bias. Its treatment means are the
-  completed table's, which equal the adjusted means, so their covariance is the same.
-
-Under either method the design must be estimable first, and a two-factor trial, a trial
-with untreated checks beside its plots or an assessment that takes subsamples refuses a
-missing plot whatever the policy.
-"""
+"""Analysis of variance of a single-factor randomized complete block design."""
 
 from __future__ import annotations
 
@@ -66,11 +49,7 @@ def collectRCBDCells(
   observations: list[Observation],
   missingPlots: MissingPlotPolicy,
 ) -> BlockTreatmentCells:
-  """An RCBD assessment's table of values, refused unless it is complete or its missing plots can be handled.
-
-  The cells returned hold nan where a plot is missing only when the policy handles
-  missing plots, the design is one the methods cover, and it is estimable.
-  """
+  """An RCBD assessment's table of values, refused unless it is complete or its missing plots can be handled."""
   if layout.designType is not DesignType.rcbd:
     raise AnalysisError(f"analyzeRcbd requires an RCBD layout, got {layout.designType.value}")
   cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations)

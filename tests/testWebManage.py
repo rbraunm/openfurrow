@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for browsing, verifying, and deleting trials in the web UI (D4).
-
-D4 rounds out the local tool: browse trials, run the reproducibility check in the
-browser, and delete a trial safely. The safety property is the one that matters most --
-only a POST deletes; the GET is a confirmation page, so a crawler, a prefetch, or an
-accidental link-follow cannot destroy data. Verify is read-only and must not change the
-trial. Both fail loud (404) on an unknown trial.
-"""
+"""Tests for browsing, verifying, and deleting trials in the web UI (D4)."""
 
 
 import pytest
@@ -51,8 +44,6 @@ def _text(response):
   return response.get_data(as_text=True)
 
 
-# ---- verify (read-only) ---------------------------------------------------
-
 def testVerifyShowsPassAndDoesNotChangeHash(client, workspace):
   before = workspace.contentHashFor("D4-1")
   response = client.get("/trials/D4-1/verify")
@@ -65,21 +56,17 @@ def testVerifyUnknownTrialIs404(client):
   assert client.get("/trials/NOPE/verify").status_code == 404
 
 
-# ---- delete: confirmation is a GET, deletion is a POST --------------------
-
 def testDeleteConfirmPageShowsWarning(client):
   response = client.get("/trials/D4-1/delete")
   assert response.status_code == 200
   body = _text(response)
   assert "Delete D4-1?" in body
   assert "cannot be undone" in body
-  # The confirm page does not delete anything.
   assert client.get("/trials/D4-1").status_code == 200
 
 
 def testGetDeleteDoesNotDelete(client, workspace):
   client.get("/trials/D4-1/delete")
-  # A GET (crawler, prefetch, link-follow) must never remove the trial.
   assert workspace.listTrials() == [("D4-1", "Barley trial")]
 
 
@@ -100,8 +87,6 @@ def testDeleteThenTrialGone(client):
   assert client.get("/trials/D4-1").status_code == 404
   assert "No trials yet" in _text(client.get("/"))
 
-
-# ---- browse + manage affordances ------------------------------------------
 
 def testTrialPageOffersVerifyAndDelete(client):
   body = _text(client.get("/trials/D4-1"))

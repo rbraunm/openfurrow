@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Factors: the dimensions a factorial trial's treatments are combinations of.
-
-A factor has a code, a name and its levels (decision 0020). In a two-factor trial every
-treatment states its level of each factor, so a treatment is one combination; the
-treatment keeps its own code and may still carry product lines.
-"""
+"""Factors: the dimensions a factorial trial's treatments are combinations of."""
 
 from __future__ import annotations
 
@@ -12,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class FactorLevel(BaseModel):
-  """One level of a factor, e.g. '60 kg N/ha' or a variety."""
+  """One level of a factor, e.g."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

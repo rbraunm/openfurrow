@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the variance-stabilizing transforms and their schema fields (decision 0006).
-
-Checkpoint A is math and schema only: the forward and back transforms with their
-fail-loud domains, the declared-transform-versus-kind sanity check, the new
-assessment fields, and proof that declaring a transform moves the content hash.
-Nothing here exercises the analysis path; that is checkpoint B.
-"""
+"""Tests for the variance-stabilizing transforms and their schema fields."""
 
 import math
 
@@ -29,8 +23,6 @@ from openfurrow.schema import (
 )
 
 
-# ---- forward transforms: known values --------------------------------------
-
 def testNoneIsIdentity():
   assert applyTransform(Transform.none, [0.0, 1.5, 42.0], 0.0) == [0.0, 1.5, 42.0]
 
@@ -41,8 +33,6 @@ def testForwardKnownValues():
   assert applyTransform(Transform.arcsinSqrt, [0.0, 1.0], 0.0) == pytest.approx([0.0, math.pi / 2])
   assert applyTransform(Transform.logit, [0.5], 0.0) == pytest.approx([0.0])
 
-
-# ---- back-transform and round-trip -----------------------------------------
 
 def testBackTransformKnownValues():
   assert backTransformMean(Transform.none, 3.3, 0.0) == 3.3
@@ -64,8 +54,6 @@ def testRoundTripInvertsForEachTransform():
       forward = applyTransform(transform, [value], 0.0)[0]
       assert backTransformMean(transform, forward, 0.0) == pytest.approx(value, abs=1e-12)
 
-
-# ---- fail-loud domains, naming the offending values ------------------------
 
 def testSqrtRejectsNegative():
   with pytest.raises(TransformError, match="values >= 0") as excinfo:
@@ -93,13 +81,11 @@ def testLogitRejectsBoundariesAndOutside():
       applyTransform(Transform.logit, bad, 0.0)
 
 
-# ---- transform-versus-kind sanity check ------------------------------------
-
 def testNoneAndUnspecifiedNeverRejected():
   for kind in MeasurementKind:
-    checkTransformKind(Transform.none, kind)  # none is always allowed
+    checkTransformKind(Transform.none, kind)
   for transform in Transform:
-    checkTransformKind(transform, MeasurementKind.unspecified)  # unspecified imposes nothing
+    checkTransformKind(transform, MeasurementKind.unspecified)
 
 
 def testCompatiblePairsPass():
@@ -132,8 +118,6 @@ def testCompatibilityMapExcludesNone():
     assert Transform.none not in allowed
 
 
-# ---- schema fields ---------------------------------------------------------
-
 def _packageDict(rating):
   return {
     "schemaVersion": schemaVersion,
@@ -164,8 +148,6 @@ def testNumericAssessmentDefaultsAreNoneAndUnspecified():
 
 
 def testSchemaAllowsAnyTransformOnNumericKindCheckIsSeparate():
-  # The schema does not enforce transform/kind compatibility; that is the analysis
-  # path's checkTransformKind. A numeric assessment may declare any of them.
   package = TrialPackage.model_validate(_packageDict(
     {"ratingCode": "Y", "name": "yield", "dataType": "numeric",
      "measurementKind": "count", "transform": "logit"}))
@@ -185,8 +167,6 @@ def testNonNumericCannotDeclareMeasurementKind():
       {"ratingCode": "C", "name": "color", "dataType": "categorical",
        "allowedValues": ["r", "g"], "measurementKind": "count"}))
 
-
-# ---- the transform enters the content hash (decision 0006) -----------------
 
 def _hashWith(**assessmentOverrides):
   assessment = {"ratingCode": "Y", "name": "yield", "dataType": "numeric"}

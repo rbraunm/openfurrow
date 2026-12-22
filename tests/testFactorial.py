@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Two-factor treatments in randomized complete blocks (decision 0025).
-
-Pinned against Gomez and Gomez (1984), section 3.3: the rice variety-by-nitrogen trial in
-their Table 3.3 (fixture `gomezFactorial.csv`), analysed in Table 3.4 and the steps that
-follow it, and cross-checked against statsmodels.
-"""
+"""Two-factor treatments in randomized complete blocks."""
 
 import csv
 import math
@@ -82,7 +77,6 @@ def testMatchesGomezToItsPrintedPrecision():
 
 
 def testTreatmentLineIsTheSumOfItsParts():
-  """The plain RCBD treatment sum of squares (Table 3.4: 44.578) splits exactly into A, B and A x B."""
   package, layout, observations = gomezInputs()
   plain = {row.source: row for row in analyzeRcbd("Y", package, layout, observations).table}
   parts = {row.source: row for row in analyzeFactorialRcbd("Y", package, layout, observations).table}
@@ -120,7 +114,6 @@ def testEachFactorIsSeparatedOnTheOneError():
   assert nitrogenSeparation.groups[0].levelCode == "N4" and nitrogenSeparation.groups[0].mean == pytest.approx(69.560 / 12)
   assert nitrogenSeparation.groups[-1].levelCode == "N0" and nitrogenSeparation.groups[-1].mean == pytest.approx(41.800 / 12)
   variety = separateFactorialMeans(result, "V")
-  # F 3.48 on 2 and 42 df is significant at 5 % (P about 0.04).
   assert variety.factorSignificant
   with pytest.raises(AnalysisError, match="'X' is not a factor of this trial"):
     separateFactorialMeans(result, "X")
@@ -138,7 +131,6 @@ def testReportSplitsTheTreatmentLine():
   ) in report
   assert "### Means of Variety" in report and "### Means of Nitrogen" in report
   assert "| V | N0 | N1 | N2 | N3 | N4 |" in report
-  # The plain RCBD tables stay: the factorial lines are added, not substituted.
   assert "| Treatment | 14 |" in report
 
 
@@ -186,7 +178,6 @@ def testFactorialCombinationsUseTheOneError():
   expected = scipyStats.t.ppf(0.975, 42) * math.sqrt(2 * result.errorMeanSquare / 4)
   assert comparisons.secondWithinFirst.leastSignificantDifference == pytest.approx(expected, rel=1e-9)
   assert comparisons.firstWithinSecond == comparisons.secondWithinFirst
-  # The interaction is not significant here (P = 0.087), so the protected table carries no letters.
   assert not comparisons.interactionSignificant
   report = buildReport(*gomezInputs())
   assert "No letters: the Variety × Nitrogen interaction is not significant" in report

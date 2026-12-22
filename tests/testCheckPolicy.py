@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The untreated check in or out of an assessment's analysis (decision 0030)."""
+"""The untreated check in or out of an assessment's analysis."""
 
 import pytest
 from pydantic import ValidationError

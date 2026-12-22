@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A service's process (decision 0009), as far as it goes without a service manager: the statuses and exit codes
-the Windows service manager would be given and the controls it would send, around scripted work and around the
-real web server and scheduler; and the process itself in the foreground, with what it writes to its log."""
+"""A service's process, as far as it goes without a service manager."""
 
 import datetime
 import json
@@ -74,7 +72,6 @@ class ScriptedWork:
 
 
 def serving(service):
-  """Serve on a thread of its own, as the service manager's dispatcher does; the thread and where its exit code lands."""
   exitCodes = []
   thread = threading.Thread(target=lambda: exitCodes.append(service.serve()), daemon=True)
   thread.start()
@@ -103,8 +100,6 @@ def location(newStore):
   Workspace.create(location)
   return location
 
-
-# ---- phases as the Windows service manager is told them ------------------------------
 
 def testEachPhaseIsOneStatus():
   assert statusOf(Phase.starting, 0, 0) == startPending
@@ -203,8 +198,6 @@ def testAStopAskedWhileTheWorkStartsEndsTheServiceOnceItHasStarted():
   assert (exitCodes, statuses, work.calls) == ([0], [startPending, stoppedClean], ["start"])
 
 
-# ---- the real web server and scheduler under the same controls -----------------------
-
 def testTheWebServerAnswersWhileRunningAndFreesItsAddressWhenStopped(location):
   port = freePort()
   statuses = []
@@ -272,8 +265,6 @@ def testASchedulerShutDownWithTheMachineStopsItsRunAndRecordsItStopped(location)
   assert [(run.state, run.summary) for run in operator.taskRuns("nap")] == [(RunState.stopped, "stopped: the scheduler was stopping")]
 
 
-# ---- the process in the foreground, and its log ---------------------------------------
-
 @pytest.fixture
 def started():
   processes = []
@@ -314,7 +305,6 @@ def healthy(process, port):
 
 
 def logLines(path):
-  """The log's lines without their time, each checked to carry one in UTC."""
   lines = path.read_text(encoding="utf-8").splitlines()
   assert all(re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z ", line) for line in lines), lines
   return [line[21:] for line in lines]

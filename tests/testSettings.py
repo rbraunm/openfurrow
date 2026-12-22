@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Settings by scope, resolved down the hierarchy (decision 0035)."""
+"""Settings by scope, resolved down the hierarchy."""
 
 import pytest
 

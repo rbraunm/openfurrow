@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Identity providers (decision 0040), for holders of manageAccess: the providers, a form for each kind made from the
-kind's settings model, enabling and disabling, a SCIM provider's provisioning token, shown once, and what each kind
-has to be told at the provider."""
+"""Identity providers, for holders of manageAccess."""
 
 from __future__ import annotations
 
@@ -13,12 +11,10 @@ from openfurrow.service.administration.modelForm import formItems, postedForm, s
 from openfurrow.service.administration.pages import Pages, refusals
 from openfurrow.workspace import IdentityError, Workspace
 
-# A certificate is PEM text, which has lines; a one-line field would join them.
 longTextSettings = frozenset({"signingCertificate"})
 
 
 def registerProviderPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) -> None:
-
   def providerNamed(name: str, translator) -> Provider:
     found = [provider for provider in workspace.providers() if provider.name == name]
     if not found:
@@ -26,8 +22,7 @@ def registerProviderPages(blueprint: Blueprint, workspace: Workspace, pages: Pag
     return found[0]
 
   def toRegister(provider: Provider) -> list[tuple[str, str | None]]:
-    """What the provider's own administrator is given, by the catalog's name for each: addresses from the settings,
-    and this server's address where the settings do not hold it."""
+    """What the provider's own administrator is given, by the catalog's name for each."""
     settings, name = provider.settings, provider.name
     if provider.kind in (ProviderKind.saml, ProviderKind.samlFederation):
       return [("entityID", settings.entityID), ("signInAddress", settings.returnURL),
@@ -78,7 +73,7 @@ def registerProviderPages(blueprint: Blueprint, workspace: Workspace, pages: Pag
 
   @blueprint.route("/administration/providers/<name>", methods=["GET", "POST"])
   def administrationProvider(name: str) -> Response:
-    """One provider: its settings, whether it is enabled, what to register at the provider, and for SCIM its token."""
+    """One provider: its settings, whether it is enabled, what to register at the provider."""
     translator = pages.translator()
     provider = providerNamed(name, translator)
     newToken = None

@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Print a pip constraints file that pins every direct dependency to the lowest version pyproject.toml allows.
-
-The validation workflow installs with it on the oldest supported Python, so the lower bounds
-stated in pyproject.toml are bounds the suite has passed on, not guesses. A dependency
-written without a lower bound is refused: every direct dependency states one.
-"""
+"""Print a pip constraints file that pins every direct dependency to the lowest version pyproject.toml allows."""
 
 from __future__ import annotations
 

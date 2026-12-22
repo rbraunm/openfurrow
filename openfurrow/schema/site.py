@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Where a trial stands and the size of its plots (EPPO PP 1/181, Appendix 1, 1.1 and 1.3).
-
-Both are optional blocks (decision 0024). A block that is present holds at least one fact,
-so an empty block and no block cannot be confused once stored.
-"""
+"""Where a trial stands and the size of its plots (EPPO PP 1/181, Appendix 1, 1.1 and 1.3)."""
 
 from __future__ import annotations
 

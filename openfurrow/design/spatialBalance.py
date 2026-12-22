@@ -1,35 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Spatially balanced complete blocks (decision 0021).
-
-Treatments are laid out in linear blocks, each block a complete set, so the trial is
-analysed as an ordinary RCBD. A spatially balanced layout also spreads the treatments
-so that every pair of them is, on average across blocks, the same distance apart, and
-no treatment sits at the same position in more blocks than it must (van Es, Gomes,
-Sellmann and van Es 2007, Geoderma 140:346-352). For a pair (i, j),
-
-    S(i, j) = sum over blocks of |position of i - position of j|,
-
-and perfect balance gives every pair S = r(t + 1)/3 for t treatments in r blocks.
-
-Method `sha256SpatialBalance1`. Every quantity is an integer, so any implementation in
-any language reproduces the layout exactly:
-
-1. The random stream is that of `sha256FisherYates1` (steps 1 to 3 in
-   `randomization.py`) with the text "sha256SpatialBalance1" in place of the method name.
-2. The start is every block shuffled as `sha256FisherYates1` steps 4 to 6 do, on this
-   stream.
-3. The cost of a layout is D + W * R, where D is the sum over pairs i < j of
-   (3 S(i, j) - r(t + 1))^2; R is the sum over treatments and positions of
-   max(n - q, 0), n being the number of blocks with that treatment at that position and
-   q = ceil(r / t); and W = 9 (t + 1)^2.
-4. The search makes M = min(20000, 200 r t) moves. The threshold of move k (counting
-   from 0) is T(k) = floor(T0 (M - 1 - k) / M), with T0 = floor(C0 / 10) and C0 the cost
-   of the start. A move draws a block below the number of blocks that may move (block 1
-   may not when it is left in treatment order), then a position x below t, then a
-   position y below t - 1, increased by one when y >= x; it swaps the treatments at x
-   and y in that block when the change in cost is at most T(k).
-5. The layout is the one of lowest cost met, the first if several tie.
-"""
+"""Spatially balanced complete blocks."""
 
 from __future__ import annotations
 
@@ -70,12 +40,7 @@ def _repeatWeight(treatmentCount: int) -> int:
 def spatiallyBalancedOrders(
   treatmentCount: int, blockCount: int, seed: int, firstBlockFixed: bool,
 ) -> tuple[tuple[tuple[int, ...], ...], int]:
-  """The blocks of method sha256SpatialBalance1 and their cost, kept as the search tracked it.
-
-  Blocks are treatment indices in position order. Every layout check regenerates the
-  layout, and the search takes seconds for large trials, so results are kept in memory;
-  they depend on nothing but the arguments.
-  """
+  """The blocks of method sha256SpatialBalance1 and their cost, kept as the search tracked it."""
   stream = Sha256Stream(seed, RandomizationMethod.sha256SpatialBalance1.value)
   orders = [
     list(range(treatmentCount)) if block == 0 and firstBlockFixed else shuffled(treatmentCount, stream)

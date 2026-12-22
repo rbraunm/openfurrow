@@ -1,16 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the Windows service manager starts for an OpenFurrow service: this file, run by its path.
-
-It connects to the service manager at once, on the standard library alone, and loads
-OpenFurrow only then. A new service process has thirty seconds to connect, and
-OpenFurrow's first import on a small machine just started can take a good part of
-that; once connected, the service says "start pending" and takes the time it needs.
-Whatever goes wrong before OpenFurrow's own log is open (a broken installation, a
-definition it cannot read) is written to the Windows application event log under the
-service's name, and the service stops with the service-specific exit code 2.
-
-In a console, run `python -m openfurrow.osService.host` instead.
-"""
+"""What the Windows service manager starts for an OpenFurrow service: this file, run by its path."""
 
 import ctypes
 import sys
@@ -35,7 +24,7 @@ class SERVICE_STATUS(ctypes.Structure):
 
 
 class Connection:
-  """One service's side of the service manager's protocol: the dispatcher, the control handler and the status calls."""
+  """One service's side of the service manager's protocol."""
 
   def __init__(self, arguments: list[str]) -> None:
     self.arguments = arguments

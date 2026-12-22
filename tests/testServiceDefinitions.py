@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What `openfurrow service install` hands each service manager (decision 0009), to the letter: the systemd units,
-the launchd property lists, the Windows service definitions and access commands, and the environment file's form.
-Nothing here touches a service manager, so it runs on every platform."""
+"""What `openfurrow service install` hands each service manager, to the letter."""
 
 import subprocess
 import sys
@@ -49,14 +47,11 @@ LockPersonality=yes
 
 
 def posixPaths(deployment):
-  """The deployment with its paths as POSIX paths, however this platform read them back."""
   def posix(path):
     return None if path is None else PurePosixPath(path.as_posix())
   return replace(deployment, storeFile=posix(deployment.storeFile), logsFolder=posix(deployment.logsFolder),
                  environmentFile=posix(deployment.environmentFile), python=posix(deployment.python))
 
-
-# ---- names ------------------------------------------------------------------------
 
 def testServicesAreNamedByRoleAndSuffix():
   assert [serviceName(role, None) for role in Role] == ["openfurrow-web", "openfurrow-scheduler"]
@@ -74,8 +69,6 @@ def testASuffixThatIsNotLowerCaseWordsIsRefused(suffix):
 def testASuffixOfLowerCaseWordsIsKept():
   assert [checkedSuffix(suffix) for suffix in (None, "pilot", "site-2", "x" * 16)] == [None, "pilot", "site-2", "x" * 16]
 
-
-# ---- systemd ----------------------------------------------------------------------
 
 def testTheWebUnitOfAFileStore():
   assert systemd.unitFile(plain, Role.web) == f"""[Unit]
@@ -162,8 +155,6 @@ def testSystemdsWordForAUnitsStateIsRead():
   with pytest.raises(DeploymentError, match="answered 'maintenance', which is no state of a unit"):
     systemd.stateNamed("maintenance")
 
-
-# ---- launchd ----------------------------------------------------------------------
 
 directoryUsers = """_amavisd                 83
 _appleevents             55
@@ -331,8 +322,6 @@ def testAPropertyListThatDoesNotRunOpenFurrowIsNotReadAsOne():
     launchd.deploymentOfPropertyList(b'<plist version="1.0"><dict><key>Label</key><string>other</string></dict></plist>')
 
 
-# ---- Windows ----------------------------------------------------------------------
-
 def testAServicesSecurityIdentifierIsTheOneWindowsDerivesFromItsName():
   assert windows.serviceSID("TrustedInstaller") == "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464"
   assert windows.serviceSID("trustedinstaller") == windows.serviceSID("TrustedInstaller")
@@ -390,8 +379,6 @@ def testAWindowsCommandLineReadsBackAsTheDeploymentItWasWrittenFrom():
     windows.deploymentOfCommandLine("Spooler", r"C:\WINDOWS\System32\spoolsv.exe")
 
 
-# ---- what a service's process is told ------------------------------------------------
-
 def testTheProcessIsToldOfTheEnvironmentFileOnlyWhereItReadsItItself():
   assert plain.hostArguments(Role.web, readsEnvironmentFile=True)[-2:] == ["--environment-file", "/etc/openfurrow/openfurrow.env"]
   assert "--environment-file" not in plain.hostArguments(Role.web, readsEnvironmentFile=False)
@@ -405,8 +392,6 @@ def testArgumentsThatAreNotAServicesAreRefusedByName():
   with pytest.raises(DeploymentError, match="not the arguments of an OpenFurrow service's process: .*invalid choice: 'mail'"):
     deploymentOf("python", ["mail", "--logs", "/var/log/openfurrow"])
 
-
-# ---- the environment file -----------------------------------------------------------
 
 def testAnEnvironmentFileIsNameValueLinesInThreeForms(tmp_path):
   path = tmp_path / "openfurrow.env"

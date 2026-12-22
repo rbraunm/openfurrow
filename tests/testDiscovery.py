@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Every institution of a federation (decision 0040): a signed aggregate made here and served over HTTPS on the
-loopback address, read by the federationRefresh task in a real run; the stored list, its search and the sign-in page
-built on it; a refresh that fails; and, with --live, eduGAIN's own aggregate."""
+"""Every institution of a federation."""
 
 import base64
 import datetime
@@ -103,8 +101,7 @@ def signedAggregate(entities):
 
 
 class AggregateServer:
-  """The federation's aggregate at https://127.0.0.1:<port>/aggregate.xml, signed by a certificate authority of the
-  test's own; `document` is what it serves."""
+  """The federation's aggregate at https://127.0.0.1:<port>/aggregate.xml."""
 
   def __init__(self, directory, document):
     self.certificateAuthority, serverCertificate, serverKey = loopbackCertificates(directory)

@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The audit log: every change, who made it, from where, and what it changed (decision 0038).
-
-An event is written in the same transaction as the change it records, so a change without
-its event cannot be committed. The tool never updates an event, and one leaves only when
-the audit log's retention rule lets it go (decision 0044).
-"""
+"""The audit log: every change, who made it, from where, and what it changed."""
 
 from __future__ import annotations
 
@@ -35,8 +30,7 @@ class AuditEvent(BaseModel):
 
 
 def record(session: Session, actor: Actor, action: str, scope: str, detail: dict, at: datetime.datetime) -> None:
-  """Write an event. A workload's event also carries the run its token came from (decision 0042), added here so no
-  caller can leave it out."""
+  """Write an event."""
   if actor.run is not None:
     detail = detail | {"workloadRun": actor.run}
   session.add(AuditEventRow(
@@ -48,9 +42,7 @@ def record(session: Session, actor: Actor, action: str, scope: str, detail: dict
 
 @dataclass(frozen=True)
 class EventFilter:
-  """Which events to read: those of an actor (an account's user name, a task, a workload rule, or 'operator' and
-  'everyone' for the actors that have no name), those whose action is `action` or starts with it, those from `since`
-  on and before `until` (UTC), and those older than the event `before`. Nothing set reads every event."""
+  """Which events to read: those of an actor (an account's user name, a task, a workload rule, or 'operator' and 'everyone' for the actors that have no name), those whose action is `action` or starts with it, those from `since` on and before `until` (UTC), and those older than the event `before`."""
 
   actor: str | None = None
   action: str | None = None
@@ -61,8 +53,7 @@ class EventFilter:
 
 def events(session: Session, place: str | None = None, trialCodes: list[str] | None = None, limit: int = 200,
            chosen: EventFilter = EventFilter()) -> list[AuditEvent]:
-  """The latest events, newest first: every one, or those at a place, at the places inside it and at the trials
-  named (the ones the caller found in it), or with no place those at the trials named alone."""
+  """The latest events, newest first."""
   query = select(AuditEventRow).order_by(AuditEventRow.eventID.desc()).limit(limit)
   if place is not None or trialCodes is not None:
     scopes = [AuditEventRow.scope.in_([f"trial:{code}" for code in trialCodes or []])]

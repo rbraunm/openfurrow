@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Values typed by a person, read against their rating (decision 0023).
-
-A typed value is text. It is read in two strengths: what cannot be a value at all (not a
-number, a category the rating does not have, a number written with both a point and a
-comma) is refused; a number outside the rating's limits is accepted only once the person
-confirms it. An empty box is no value. A number may be written with the decimal mark of
-the reader's locale or with a point; grouping marks are not read.
-"""
+"""Values typed by a person, read against their rating."""
 
 from __future__ import annotations
 
@@ -27,7 +20,7 @@ class EntryRefused(ValueError):
 
 
 def readEntry(text: str, rating: Rating, decimalSeparator: str) -> float | str | None:
-  """The value a typed text stands for; None for an empty box. Raises EntryRefused."""
+  """The value a typed text stands for; None for an empty box."""
   text = text.strip()
   if not text:
     return None

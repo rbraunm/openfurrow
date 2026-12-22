@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the canonical SQLite store.
-
-The load path must reconstruct a package, its layout and its observations
-faithfully enough that the input hash is unchanged -- the property the
-reproducibility story rests on. Float values must round-trip exactly, typed values
-must keep their type, and the fail-loud paths (duplicate save, missing trial,
-collision, a database written under another store version) must raise. Cascade
-delete and SQLite foreign-key enforcement are checked directly.
-"""
+"""Tests for the canonical SQLite store."""
 
 import sqlite3
 
@@ -111,12 +103,9 @@ def sampleObservations(package):
   for index, plot in enumerate(layout.plots):
     observations.append(Observation(plotNumber=plot.plotNumber, assessmentCode="YIELD", value=100.0 + index * 1.25))
     observations.append(Observation(plotNumber=plot.plotNumber, assessmentCode="LODGE", value="none"))
-  # one explicitly missing numeric value
   observations[0] = Observation(plotNumber=observations[0].plotNumber, assessmentCode="YIELD", value=None)
   return layout, observations
 
-
-# ---- round trip -----------------------------------------------------------
 
 def testSaveLoadPackageRoundTrip(engine):
   package = samplePackage()
@@ -140,7 +129,6 @@ def testSaveLoadPreservesInputHash(engine):
 
 
 def testSaveLoadLayoutRoundTrip(engine):
-  # The layout is stored, not regenerated: what comes back is what went in, plot for plot.
   package = samplePackage()
   layout = generateRcbdLayout(package)
   with sessionScope(engine) as session:
@@ -165,7 +153,6 @@ def testObservationValueTypesRoundTrip(engine):
     loaded = {(o.plotNumber, o.assessmentCode): o.value for o in loadObservations(session, "TRIAL-1")}
   original = {(o.plotNumber, o.assessmentCode): o.value for o in observations}
   assert loaded == original
-  # the missing value stayed None; a categorical stayed a string; a yield stayed a float
   missingKey = (observations[0].plotNumber, "YIELD")
   assert loaded[missingKey] is None
   someLodge = next(value for (plot, code), value in loaded.items() if code == "LODGE")
@@ -188,10 +175,8 @@ def testFloatValuesRoundTripExactly(engine):
   with sessionScope(engine) as session:
     loaded = {o.plotNumber: o.value for o in loadObservations(session, "TRIAL-1")}
   for observation in observations:
-    assert loaded[observation.plotNumber] == observation.value  # exact, not approximate
+    assert loaded[observation.plotNumber] == observation.value
 
-
-# ---- fail loud ------------------------------------------------------------
 
 def testSavePackageDuplicateRejected(engine):
   package = samplePackage()
@@ -228,8 +213,6 @@ def testLoadUnknownTrialRejected(engine):
     with pytest.raises(StoreError, match="not found"):
       loadObservations(session, "NOPE")
 
-
-# ---- list, delete, integrity ---------------------------------------------
 
 def testListTrials(engine):
   with sessionScope(engine) as session:
@@ -276,8 +259,6 @@ def testForeignKeyEnforcedForOrphanObservation(engine):
       session.commit()
 
 
-# ---- treatment lines and applications (decision 0016) ----------------------
-
 def testTreatmentLinesAndApplicationsAreRowsOfTheirOwn(engine):
   package = samplePackage()
   with sessionScope(engine) as session:
@@ -300,7 +281,6 @@ def testTreatmentLinesAndApplicationsAreRowsOfTheirOwn(engine):
 
 
 def testRateRoundTripsExactly(engine):
-  # A rate is authored data and enters the content hash, so it must come back bit for bit.
   awkward = 0.1 + 0.2
   data = samplePackage().model_dump(mode="json")
   data["treatments"][1]["lines"][0]["rate"]["value"] = awkward
@@ -326,7 +306,6 @@ def testProductLinesOfATreatmentTheTrialLacksAreRefused(engine):
 
 
 def testHalfAQuantityInTheStoreIsRefused(engine):
-  # A value without its unit is a damaged row; it is not read as a bare number.
   package = samplePackage()
   with sessionScope(engine) as session:
     savePackage(session, package, generateRcbdLayout(package).plots, [], standardPath)
@@ -339,16 +318,7 @@ def testHalfAQuantityInTheStoreIsRefused(engine):
   assert [error["loc"] for error in excInfo.value.errors()] == [("unit",)]
 
 
-# ---- regression: transform and measurementKind must persist ---------------
-
 def testAssessmentTransformAndKindSurviveRoundTrip(engine):
-  """A declared transform and measurement kind must survive save/load.
-
-  Regression: the assessment row once had no columns for these, so a persisted
-  transform silently reverted to none on reload -- meaning a transformed analysis
-  would quietly run on the untransformed scale after the trial was stored. The default
-  round-trip test missed it because its sample used the defaults on both sides.
-  """
   package = TrialPackage.model_validate({
     "schemaVersion": schemaVersion,
     "trial": {"trialCode": "TR-1", "title": "t", "crop": "Barley", "season": "2025",
@@ -372,8 +342,6 @@ def testAssessmentTransformAndKindSurviveRoundTrip(engine):
   assert loaded == package
 
 
-# ---- the store carries a version ------------------------------------------
-
 def testReopeningAStoreOfThisVersionSucceeds(tmp_path, newStore):
   path = newStore("trials")
   package = samplePackage()
@@ -385,7 +353,6 @@ def testReopeningAStoreOfThisVersionSucceeds(tmp_path, newStore):
 
 
 def testStoreWithoutAVersionIsRefused(tmp_path):
-  # What an earlier build left behind: its tables, and no record of a version.
   path = tmp_path / "old.db"
   connection = sqlite3.connect(path)
   connection.execute("CREATE TABLE trial (trialCode TEXT PRIMARY KEY, title TEXT)")

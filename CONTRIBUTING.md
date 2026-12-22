@@ -1,15 +1,7 @@
 # Contributing to OpenFurrow
 
-OpenFurrow is open, reproducible management for agricultural trials -- a portable,
-auditable alternative to Excel/Access and single-vendor (ARM-style) trial workflows. The
-mission shapes the rules below: results must be reproducible and validated, and the data
-they are validated against must be honestly sourced.
-
-The authoritative design and engineering rules live in `brief.md` (the design brief),
-`CLAUDE.md`, and `roadmap/decisions/`. Read those for the data model, the reproducibility
-policy, the no-silent-fallback rule, and the field conventions (ARM's AOV Means Table,
-BrAPI/Field Book import). This file covers the norm that is easiest to forget: keeping
-validation and its test data honest.
+How to set up, test and validate a change. Work is tracked in Jira, project OF; the rules of
+the project are in `CLAUDE.md`.
 
 ## Setup
 
@@ -87,7 +79,7 @@ packages it installs, keyed on `constraints.txt` and `pyproject.toml`.
 
 ### Real services
 
-`openfurrow service install` (decision 0009) is tested up to the service manager by the
+`openfurrow service install` is tested up to the service manager by the
 suite on every platform. The tests that go through it are behind an option, because they
 need an elevated shell and change the machine: they install both services of a throwaway
 store under a random suffix, start them, use them, kill one and wait for the service
@@ -129,7 +121,7 @@ LDAP) are [Carnelian](https://github.com/rbraunm/carnelian)'s testbed: its
 python -m pytest tests/testProviders.py "--testbed=<carnelian>/testbed/generated/testbed.json" --directory
 ```
 
-Trusted workloads (decision 0042) are tested with tokens signed by the suite's own stand-in
+Trusted workloads are tested with tokens signed by the suite's own stand-in
 issuer (`tests/openIDConnectStandIn.py`), on every platform. One test needs a token only a
 running GitHub Actions job can ask for: the `providers` job asks for its own, puts it in
 `OPENFURROW_GITHUB_TOKEN`, and presents it to the API; anywhere else that test is skipped.
@@ -143,10 +135,9 @@ validation status. The oracles, strongest first:
 - **Published tables** -- an ANOVA table from the literature, independent of any software,
   and the strongest anchor. The primary anchor is the Yates oats RCBD (see the registry).
 - **statsmodels** -- an independent implementation, used as a cross-check oracle and a
-  test-only dependency. It validates; it is never part of the runtime analysis path
-  (decision 0002).
+  test-only dependency. It validates; it is never part of the runtime analysis path.
 - **scipy** and **openpyxl** -- test-only cross-checks for the assumption tests and Dunnett's
-  distribution (scipy), and for the native `.xlsx` reader (openpyxl, decision 0031).
+  distribution (scipy), and for the native `.xlsx` reader (openpyxl).
 - **agricolae** (R) -- a reference for mean-separation behavior (Fisher's Protected LSD,
   alpha 0.05), consulted for parity, not vendored.
 
@@ -155,37 +146,14 @@ agree with an oracle within a documented tolerance.
 
 ## Test data: referenced by provenance, never vendored
 
-`roadmap/research/test-data.md` is the registry of source and test material -- which
-datasets we use, what each one is for, how to use it, and its license and citation. The
-rule: **track the reference, not the data.** Third-party datasets are not committed into
-the repo. Each fixture is transcribed or exported from its cited source with a provenance
-header (dataset name, source version, original citation); agridat-derived material cites
-both agridat (MIT) and the original publication. Data values are facts; their selection,
-provenance, and intended use are what we version here.
+`tests/fixtures/README.md` names the source, the citation, the licence and the known answer of
+every dataset the suite uses. Third-party files are not committed: a fixture is transcribed or
+exported from its cited source, and material from agridat (MIT) cites both agridat and the
+original publication. A new dataset gets its entry there before a test uses it.
 
-When a dataset becomes usable for a new study type, add it to the registry with its
-coverage role before wiring tests against it -- the registry should always reflect what
-the suite actually validates against.
+## Comments and documents
 
-## Where things live
-
-- **Design:** `brief.md` -- the design brief / specification.
-- **Roadmap:** `roadmap/README.md` and `roadmap/milestones.md` -- the planning trail and
-  the MVP build state.
-- **Decisions (ADRs):** `roadmap/decisions/` -- short Status / Context / Decision /
-  Consequences records; `roadmap/decisions/README.md` defines the process and indexes the
-  decisions made so far.
-- **Research:** `roadmap/research/` -- findings gathered by exercising the field and the
-  tools, including the test-data registry.
-
-## Engineering norms
-
-Reproducible by default; fail loud with no silent fallbacks; own the core math (oracles
-validate only); open and portable storage; exact-and-auditable before fast-or-convenient. User-facing text is externalized (no
-hardcoded strings) with locale-aware number and date formatting, while stored data, the
-exchange, and the content hash stay locale-neutral; because the target locales include
-right-to-left and non-Latin scripts, the GUI is to be built bidirectional- and
-complex-script-capable, with the layout mirrored for RTL, not only the glyphs (decisions
-0007 and 0008).
-These are stated in `CLAUDE.md` and recorded in `roadmap/decisions/`. One commit per
-logical checkpoint; work lands on the `claude` branch and is merged by the owner via PR.
+Code carries almost no comments: one survives only when it records a reason the code cannot
+show and that someone would break the code without knowing. A docstring is one line, or none
+when it would restate the name. One commit per logical checkpoint, listing what changed; work
+lands on `claude` and reaches `main` by pull request once `validated` has passed.

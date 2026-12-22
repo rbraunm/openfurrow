@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Settings by scope (decision 0035) and the sign-in mode (decision 0036): each setting's value where it is read, where
-that value was set, and forms to set and clear it for those who hold, there, the permission the setting names: to
-change settings, or for a retention rule to manage retention (decision 0044)."""
+"""Settings by scope and the sign-in mode."""
 
 from __future__ import annotations
 
@@ -16,7 +14,6 @@ signInModeKey = "identity.signInMode"
 
 
 def registerSettingPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) -> None:
-
   def shown(key: str, value, translator) -> str:
     written = jsonValue(key, value)
     if written is None:
@@ -30,7 +27,7 @@ def registerSettingPages(blueprint: Blueprint, workspace: Workspace, pages: Page
 
   @blueprint.route("/administration/settings", methods=["GET", "POST"])
   def administrationSettings() -> Response:
-    """Every setting at one scope, chosen from the hierarchy; set or clear one where the person may change settings."""
+    """Every setting at one scope, chosen from the hierarchy."""
     translator = pages.translator()
     choices = pages.scopeChoices(translator)
     scope = pages.chosenScope(request.args.get("scope", "server"), choices, translator)
@@ -69,7 +66,7 @@ def registerSettingPages(blueprint: Blueprint, workspace: Workspace, pages: Page
 
   @blueprint.route("/administration/sign-in-mode", methods=["GET", "POST"])
   def administrationSignInMode() -> Response:
-    """How the service knows who acts: open to everyone, or signed-in accounts. Opening it is confirmed."""
+    """How the service knows who acts: open to everyone, or signed-in accounts."""
     translator = pages.translator()
     workspace.require(Permission.changeSettings, "server")
     typed = workspace.signInMode().value

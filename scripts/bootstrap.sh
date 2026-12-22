@@ -1,23 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Bootstrap a development environment for OpenFurrow.
-#
-# Two jobs, both of which a session otherwise rediscovers by hand every time:
-#
-# 1. Make apt usable. A sandbox often ships a third-party repo (nodesource, docker, ...)
-#    that its egress proxy cannot reach or whose key will not verify. One such repo makes
-#    *every* apt-get update fail, so any apt install anywhere fails with it. This disables
-#    exactly the repos apt itself reports as failing, and nothing else.
-#
-# 2. Get the project onto Python 3.13. The project targets 3.13 (pyproject:
-#    requires-python = ">=3.13") but a fresh sandbox ships 3.12, which refuses
-#    `pip install -e .` outright. Do not work around that by hand-installing a guessed set
-#    of packages against 3.12 -- that silently runs the suite on an interpreter the project
-#    does not target.
-#
-# Idempotent: safe to re-run. Already-satisfied steps are skipped, and every step is
-# re-checked on each run rather than assumed from a previous one.
+# Sets up a development environment on Ubuntu: Python 3.13, .venv, the pinned dependencies. Safe to run again.
 #
 #   bash scripts/bootstrap.sh
 #   source .venv/bin/activate
@@ -51,15 +35,7 @@ asRoot() {
 }
 
 sanitizeAptSources() {
-  # A single unreachable or unverifiable repo makes *every* apt-get update fail, which
-  # takes down any apt install later in this script (and any the operator runs by hand).
-  # Sandboxes ship such repos: an egress proxy that only forwards allowlisted hosts turns
-  # a preinstalled third-party source (nodesource, docker, ...) into a hard 403, and its
-  # signing key may not verify either.
-  #
-  # So: probe apt, and if it fails, disable *only* the repos apt itself names as failing --
-  # parsed out of its output, not hardcoded to any one vendor. Anything still broken after
-  # that is a real problem and fails loud rather than being papered over.
+  # One unreachable repository makes every apt-get update fail: only those apt itself names are disabled.
   if [ "$(id -u)" -ne 0 ] && ! command -v sudo >/dev/null 2>&1; then
     log "not root and no sudo; skipping apt source check"
     return
@@ -161,10 +137,6 @@ createVirtualEnvironment() {
 }
 
 installProject() {
-  # Editable install with the test and service extras: this is the real dependency set
-  # from pyproject (pydantic, sqlalchemy, numpy, pyyaml + pytest, statsmodels, flask),
-  # never a hand-guessed list, at the versions constraints.txt pins -- the ones the
-  # validation workflow tests. It also puts the `openfurrow` console script on PATH.
   log "installing openfurrow (editable, with the test and service extras)"
   "${venvPath}/bin/pip" install --quiet --upgrade pip
   "${venvPath}/bin/pip" install --quiet --constraint "${repoRoot}/constraints.txt" \

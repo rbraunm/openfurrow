@@ -1,20 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What an analysis does with a plot that has no value, and the record of what it did (decisions 0003, 0043).
-
-The policy is a setting (`analysis.missingPlots`, decision 0035). Whichever applies, the
-result names every missing plot and how it was handled, so a result never depends on a
-setting changed since:
-
-- `refuse`: the analysis stops and names the missing plots.
-- `leastSquares`: the model is fitted by least squares to the plots present, and the
-  treatment means are the adjusted (least-squares) means.
-- `estimate`: Yates' missing-plot estimates complete the table for the classical
-  arithmetic. An estimate is never an observation and is never stored.
-
-Covered so far: the single-factor RCBD and the completely randomized design, without
-untreated checks beside the plots and without subsamples. Every other analysis refuses a
-missing plot under every policy.
-"""
+"""What an analysis does with a plot that has no value, and the record of what it did."""
 
 from __future__ import annotations
 
@@ -39,8 +24,8 @@ class MissingPlotPolicy(str, Enum):
 class MissingHandling(str, Enum):
   """How one missing plot was handled."""
 
-  leftOut = "leftOut"  # least squares: the model is fitted to the plots present
-  estimated = "estimated"  # Yates: an estimate stands in for the arithmetic only
+  leftOut = "leftOut"
+  estimated = "estimated"
 
 
 class MissingCell(BaseModel):
@@ -58,9 +43,9 @@ class MissingCell(BaseModel):
 class SumsOfSquares(str, Enum):
   """Which sums of squares an ANOVA table holds."""
 
-  balanced = "balanced"  # complete table: sequential and adjusted sums of squares are the same
-  typeIII = "typeIII"  # least squares: each term adjusted for every other term
-  completedTable = "completedTable"  # Yates: the completed table's, the treatment line corrected for bias
+  balanced = "balanced"
+  typeIII = "typeIII"
+  completedTable = "completedTable"
 
 
 class MissingPlotEstimation(BaseModel):

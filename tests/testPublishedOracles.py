@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Known-answer tests against two more published RCBD analyses.
-
-Each trial's numbers are checked twice, as the test-data registry requires: against the
-table printed with the data, to the precision it was printed at, and against statsmodels
-at full precision. The wheat trial comes with the layout it was grown in, so it is
-entered as a trial laid out elsewhere (decision 0015) rather than re-randomized.
-"""
+"""Known-answer tests against two more published RCBD analyses."""
 
 import csv
 from pathlib import Path
@@ -56,10 +50,7 @@ def assertMatchesStatsmodels(result, table):
     assert row.pValue == pytest.approx(table.loc[label, "PR(>F)"], rel=1e-8)
 
 
-# ---- Clewer & Scarisbrick (2001), Example 10.1: four wheat varieties ---------
-
 def clewerWheatTrial():
-  """The trial as it stood in the field: plot numbers from row and column, no seed."""
   rows = readFixture("clewerWheat.csv")
   package = TrialPackage.model_validate({
     "schemaVersion": schemaVersion,
@@ -118,19 +109,15 @@ def testClewerWheatMatchesStatsmodels():
 
 
 def testClewerWheatSeparatesIntoOverlappingGroups():
-  """The variety effect is significant, and the LSD leaves one variety in both groups."""
   _, result = clewerWheatResult()
   separation = separateMeans(result, significanceLevel=0.05, meanComparison=MeanComparison.protectedLSD)
   expectedLsd = stats.t.ppf(0.975, 6) * (2 * 0.40 / 3) ** 0.5
   assert separation.treatmentSignificant is True
   assert separation.criticalDifference == pytest.approx(expectedLsd, rel=1e-9)
-  # 8.30 and 7.60 are within the LSD of 1.264; so are 7.60, 6.60 and 6.50; 8.30 and 6.60 are not.
   assert [(group.treatmentCode, group.group) for group in separation.groups] == [
     ("V4", "a"), ("V2", "ab"), ("V3", "b"), ("V1", "b"),
   ]
 
-
-# ---- Gomez & Gomez (1984), Tables 2.5 and 2.6: six rice seeding rates --------
 
 def gomezSeedRateResult():
   rows = readFixture("gomezSeedRate.csv")
@@ -174,7 +161,6 @@ def testGomezSeedRateMatchesStatsmodels():
 
 
 def testGomezSeedRateIsNotSeparatedUnderProtection():
-  """The treatment effect is not significant, so the protected LSD separates nothing."""
   _, result = gomezSeedRateResult()
   separation = separateMeans(result, significanceLevel=0.05, meanComparison=MeanComparison.protectedLSD)
   assert separation.treatmentSignificant is False

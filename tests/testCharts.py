@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Charts of separated means (decision 0032): geometry, error bars, and their place in the report."""
+"""Charts of separated means: geometry, error bars, and their place in the report."""
 
 import math
 import re
@@ -60,7 +60,6 @@ def testNegativeMeansHangFromTheBaseline():
   assert (bottom, top) == (-4.0, 0.0)
   root = ElementTree.fromstring(meansChartSvg(chart(bars), translatorFor("en-US")))
   path = root.find(f".//{_svg}path[@class='chart-bar']").get("d")
-  # The baseline (zero) is the top of the plot at 24; the bar ends at -3, three quarters down.
   assert path.startswith("M84.0 24.0V185.0") and " 189.0H" in path and path.endswith("V24.0Z")
 
 

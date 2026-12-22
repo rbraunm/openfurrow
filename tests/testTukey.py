@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tukey's honestly significant difference and the studentized range behind it (decision 0028).
-
-The distribution is computed natively and checked against scipy; the separation is checked
-pair by pair against statsmodels' pairwise_tukeyhsd on the completely randomized trial of
-Gomez and Gomez Table 2.1.
-"""
+"""Tukey's honestly significant difference and the studentized range behind it."""
 
 import math
 
@@ -30,7 +25,6 @@ def testDistributionAgreesWithScipy(groups, degreesOfFreedom):
 
 
 def testTwoGroupsAreATwoSidedT():
-  """With two means the studentized range is |t| times the square root of two."""
   tDistribution = pytest.importorskip("scipy.stats").t
   q = 3.1
   assert studentizedRangeCdf(q, 2, 2) == pytest.approx(1 - 2 * tDistribution.sf(q / math.sqrt(2), 2), abs=1e-7)

@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Scheduled tasks and their runs in the store (decision 0041).
-
-Times are kept as naive UTC like every other time in the store and handed out with their
-zone. A task's next run time is worked out from its schedule in the server's time zone
-whenever the schedule, the zone or its enabled flag changes, and by the scheduler each
-time the task comes due; a disabled task has none.
-"""
+"""Scheduled tasks and their runs in the store."""
 
 from __future__ import annotations
 
@@ -84,8 +78,7 @@ def createTask(session: Session, name: str, kind: str, parameters: dict, at: dat
 
 
 def deleteTask(session: Session, name: str) -> None:
-  """Delete a task and its runs. A task kept for a feature goes with that feature, and one with a run requested or
-  running waits for it."""
+  """Delete a task and its runs."""
   row = taskRow(session, name)
   if row.ownerProvider is not None:
     raise TaskError(f"task '{name}' is kept for the identity provider '{row.ownerProvider}' and is not deleted "
@@ -98,7 +91,7 @@ def deleteTask(session: Session, name: str) -> None:
   session.delete(row)
   session.flush()
 def createFeatureTasks(session: Session, at: datetime.datetime) -> None:
-  """The tasks a store's own features need, made with the store: retention's daily pruning (decision 0044)."""
+  """The tasks a store's own features need, made with the store: retention's daily pruning."""
   createTask(session, retentionTaskName, retentionPrune.name, {}, at, ownerFeature="retention")
 
 
@@ -187,4 +180,3 @@ def heartbeat(session: Session) -> SchedulerHeartbeat | None:
   if row is None:
     return None
   return SchedulerHeartbeat(host=row.host, processID=row.processID, lastSeenAt=aware(row.lastSeenAt))
-

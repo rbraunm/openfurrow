@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Applications: when, how and under what conditions treatments were put on.
-
-Shaped on EPPO PP 1/181, Appendix 1, sections 2.2, 3.1.1 and 3.1.2 (decision 0016). An
-application has a code that treatment lines name, the timing that was planned, and --
-once it has been made -- its date, how it was made, and the conditions at the time. One
-code is one pass over the field: a timing carried out on two days, or differently for
-some treatments, is two applications.
-"""
+"""Applications: when, how and under what conditions treatments were put on."""
 
 from __future__ import annotations
 

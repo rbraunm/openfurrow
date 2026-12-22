@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Installing, removing, starting, stopping and reading OpenFurrow's two services (decision 0009).
-
-What is the same on every platform is here: what a deployment is checked for before
-anything is changed, the order the services start and stop in, and what counts as done.
-What differs is behind a manager, one module per platform (`windows`, `systemd`,
-`launchd`), each with the same functions: `isElevated`, `check`, `install`, `uninstall`,
-`installed`, `state`, `start` and `stop` (which stops a service in any state), and
-`failedStartsAgain`, whether the platform starts a failed service again even after a stop.
-
-Everything refused is refused by name before the first change, and an install that fails
-part of the way is undone. Services are named by their suffix alone: the store, the
-address and the rest are read back from the installed definitions.
-"""
+"""Installing, removing, starting, stopping and reading OpenFurrow's two services."""
 
 from __future__ import annotations
 
@@ -151,8 +139,7 @@ def _whole(manager, suffix: str | None, action: str) -> Deployment:
 
 
 def uninstall(suffix: str | None = None, manager=None) -> list[str]:
-  """Stop and remove the services of this suffix; the names of those removed. The store, its logs and the
-  environment file stay."""
+  """Stop and remove the services of this suffix; the names of those removed."""
   manager = manager or managerFor()
   _requireElevation(manager, "uninstall")
   suffix = checkedSuffix(suffix)

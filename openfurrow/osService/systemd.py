@@ -1,18 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""OpenFurrow's services under systemd: two system units, written and enabled by the install.
-
-Both run as one unprivileged account made for the deployment, `openfurrow` or
-`openfurrow-<suffix>`, which owns the store's folder and the logs. Each unit is a notify
-service: systemd counts it started when the web server listens or the scheduler has
-opened the store, and starts it again five seconds after it fails. To a unit the file
-system is read-only apart from the store's folder and the logs, home directories are out
-of sight and /tmp is one of its own, so neither the store nor the Python that runs
-OpenFurrow can live in a home directory or in /tmp. A stop reaches the main process
-alone, so the scheduler's runs get the time the scheduler gives them. systemd reads the
-environment file itself, as root, and the install leaves it readable by root only.
-
-The scheduler is not ordered after the web unit: it needs the store, not the web server.
-"""
+"""OpenFurrow's services under systemd: two system units, written and enabled by the install."""
 
 from __future__ import annotations
 
@@ -56,7 +43,7 @@ def _taken(text: str) -> str:
 
 
 def _word(text: str) -> str:
-  """A word of a unit file's command or list of paths: as it is, or in double quotes when it holds a space or the like."""
+  """A word of a unit file's command or list of paths."""
   return text if _plainWord.fullmatch(text) else f'"{_taken(text)}"'
 
 
@@ -159,7 +146,7 @@ def install(deployment: Deployment) -> None:
 
 
 def uninstall(deployment: Deployment) -> None:
-  """Remove the units, which are stopped, and the account the install made; whatever is already gone is passed over."""
+  """Remove the units, which are stopped, and the account the install made."""
   for name in [deployment.name(role) for role in Role]:
     if not unitPath(name).exists():
       continue
@@ -197,8 +184,7 @@ def groupExists(name: str) -> bool:
 
 
 def accountCommand(user: str, hasGroup: bool) -> list[str]:
-  """The command that makes the account: a system account that cannot log in, in the group of its name, which is
-  made with it unless there is one."""
+  """The command that makes the account."""
   group = ["--gid", user, "--comment", accountComment] if hasGroup else ["--user-group", "--comment", accountComment + groupNote]
   return ["useradd", "--system", "--home-dir", "/nonexistent", "--no-create-home", "--shell", "/usr/sbin/nologin", *group, user]
 

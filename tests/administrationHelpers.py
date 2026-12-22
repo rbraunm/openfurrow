@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the administration pages' tests share: a store with sign-in by accounts, an administrator and a viewer, a
-signed-in browser, and readers of what the facade and the audit log then hold."""
+"""What the administration pages' tests share."""
 
 from html.parser import HTMLParser
 
@@ -40,19 +39,16 @@ def text(response) -> str:
 
 
 def audited(operator: Workspace, prefix: str) -> list[tuple]:
-  """The audit events whose action starts with a prefix, newest first, as (who, action, detail)."""
   return [(event.actorName, event.action, event.detail) for event in operator.auditEvents()
           if event.action.startswith(prefix)]
 
 
 def held(operator: Workspace) -> list[tuple]:
-  """Every role given, as (role, scope, account, group, workload rule)."""
   return [(given.roleCode, given.scope, given.userName, given.groupName, given.ruleName) for given in operator.assignments()]
 
 
 class _PostedForms(HTMLParser):
-  """The forms of a page that post, each as the fields a browser would send before anything is typed: what the
-  text fields and text areas hold, the options chosen, and the boxes ticked."""
+  """The forms of a page that post, each as the fields a browser would send before anything is typed."""
 
   def __init__(self) -> None:
     super().__init__()
@@ -95,7 +91,6 @@ class _PostedForms(HTMLParser):
 
 
 def formWith(page: str, field: str) -> dict[str, str]:
-  """The fields of the page's posting form that has a field of this name, as a browser would send them untouched."""
   parser = _PostedForms()
   parser.feed(page)
   found = [form for form in parser.forms if field in form]

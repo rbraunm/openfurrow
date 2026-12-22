@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The audit log (decision 0038), for holders of viewAudit: the newest events first, a page at a time, narrowed by who
-acted, the action, where, and when."""
+"""The audit log, for holders of viewAudit."""
 
 from __future__ import annotations
 
@@ -16,7 +15,6 @@ pageSize = 50
 
 
 def registerAuditPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) -> None:
-
   def day(text: str, field: str, translator, problems: list[str]) -> datetime.datetime | None:
     if not text:
       return None
@@ -29,8 +27,7 @@ def registerAuditPages(blueprint: Blueprint, workspace: Workspace, pages: Pages)
 
   @blueprint.get("/administration/audit")
   def administrationAudit() -> Response:
-    """The events at a scope chosen from the hierarchy: the server when the person may read it there, otherwise the
-    first place or trial where they may."""
+    """The events at a scope chosen from the hierarchy."""
     translator = pages.translator()
     choices = pages.scopeChoices(translator)
     granted = workspace.scopesGranting(Permission.viewAudit)

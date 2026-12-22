@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The web server as a service runs it: what it logs holds no personal data.
-
-Werkzeug's own lines name the client's address and the address requested, with its
-query, and an unhandled error is logged with its message. Here a request is one line of
-its method, the pattern of the route it matched and its status; an error is its type and
-the code it passed through (`host.describe`).
-"""
+"""The web server as a service runs it: what it logs holds no personal data."""
 
 from __future__ import annotations
 

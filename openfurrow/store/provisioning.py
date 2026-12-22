@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The store Carnelian's SCIM service keeps a provider's users and groups in (decision 0040).
-
-Each SCIM resource is kept whole as its document, and each is also what it means here: a
-user is an account (user name, display name, primary e-mail, active), and a group of a
-provider that mirrors groups is that provider's group, its members the accounts it holds,
-directly or through its nested groups. Deleting a user deactivates its account rather than
-removing it, so the audit log keeps naming it.
-"""
+"""The store Carnelian's SCIM service keeps a provider's users and groups in."""
 
 from __future__ import annotations
 

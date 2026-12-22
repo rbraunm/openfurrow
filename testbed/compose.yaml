@@ -1,8 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# The test fixtures OpenFurrow is checked against (roadmap/governance-plan.md, "Test
-# fixtures"). The validation workflow starts them for one run and throws them away; a
-# development machine or a lab host keeps them running and reprovisions them from this
-# same file. Every password comes from the environment; nothing starts without one.
+# Every password comes from the environment; nothing starts without one.
 name: openfurrow-testbed
 
 services:

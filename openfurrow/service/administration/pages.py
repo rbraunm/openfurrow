@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the administration pages share: who may use which section, rendering, the way back after a change, the
-hierarchy as the choices of a scope, and the words for a scope, a role and a refusal."""
+"""What the administration pages share."""
 
 from __future__ import annotations
 
@@ -34,7 +33,6 @@ doneCodes = frozenset({
   "given", "takenBack", "set", "cleared", "added", "enabled", "disabled", "removed", "pruned", "nothingPruned",
 })
 refusals = (IdentityError, StoreError, TaskError, SettingError, ScopeError, ValidationError, RetentionError)
-# A setting names the permission that changes it (decision 0044): the settings page is for whoever holds one of them.
 settingPermissions = frozenset(definition.permission for definition in definitions.values())
 holderFields = {"user": "userName", "group": "groupName", "rule": "ruleName"}
 
@@ -90,8 +88,7 @@ class Pages:
 
   def confirm(self, translator, problems: list[str], what: str, section: str, subject: str, formAction: str,
               cancelAddress: str, assignments: list[dict] | None = None, blocked: str | None = None) -> Response:
-    """The page that asks again before a group, a workload rule or a task is removed, with the roles that go with it;
-    `blocked` says why the thing cannot be removed at all."""
+    """The page that asks again before a group, a workload rule or a task is removed."""
     return self.render(
       "administrationConfirm.html", translator, problems, section=section, subject=subject, formAction=formAction,
       cancelAddress=cancelAddress, assignments=assignments, blocked=blocked,

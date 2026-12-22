@@ -1,15 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A trial's weather log, read from a CSV file (decision 0019, worklist REC-13).
-
-One row per day. The `date` column is written YYYY-MM-DD. The measured columns are any of
-rainfall, irrigation, minimumTemperature and maximumTemperature, each with its unit in
-square brackets in the header (`rainfall [mm]`), so a unit is always stated, never
-assumed; `notes` is text. Numbers use a decimal point; an empty cell is no value. Rows
-may come in any order: the log is put in date order, and a day given twice is refused.
-
-The file is read from its bytes, the form an import keeps it in (decision 0044), and the
-result says what each column was read as.
-"""
+"""A trial's weather log, read from a CSV file."""
 
 from __future__ import annotations
 
@@ -47,7 +37,7 @@ class WeatherFile(BaseModel):
 
 
 def readWeatherCsv(data: bytes) -> WeatherFile:
-  """The days a weather CSV lists, in date order, and its columns. Raises WeatherFileError naming the problem."""
+  """The days a weather CSV lists, in date order, and its columns."""
   try:
     reader = csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""))
   except UnicodeDecodeError as error:

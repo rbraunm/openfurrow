@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The places trials live in (decision 0034).
-
-A store has an ordered list of hierarchy levels -- organization, project and study by
-default -- and places at each level, every place below the first inside one place of the
-level above. A trial is always the last level and belongs to one place of the last level
-the store has. Levels are configured, not fixed: an administrator adds levels (a program,
-a season) or removes them to make the groups that roles and settings attach to finer or
-simpler. A place is named by its path, the codes from the top down joined by '/'.
-"""
+"""The places trials live in."""
 
 from __future__ import annotations
 
@@ -34,7 +26,7 @@ def splitPath(path: str) -> list[str]:
 
 
 class HierarchyLevel(BaseModel):
-  """One level of the hierarchy. A built-in level is named by the message catalog; any other names itself."""
+  """One level of the hierarchy."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 

@@ -1,27 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Retention: how long each kind of stored data is kept (decision 0044).
-
-What a store holds beside its settings and accounts lies in storage areas: the trial
-records, the files as received, the audit log, sessions and tokens, and the runs of
-scheduled tasks. Each area has a retention rule, a setting of the registry (decision
-0035) named `retention.<area>`:
-
-- `keep`: nothing leaves. The default for everything an owner would miss: trial records,
-  files as received and the audit log.
-- `keepFor:<period>`: a record leaves once it is older than the period. Expired sessions
-  and tokens are kept for 30 days and finished task runs for 90 unless an owner says
-  otherwise, so a store nobody tends does not grow without bound.
-- `keepUntilClosed:<period>`: a trial's records stay while the trial is open and for the
-  period after its closed date.
-
-A period is a count of days, months or years written as in ISO 8601: `P90D`, `P18M`,
-`P5Y`. A record is older than a period when its time is at or before now less the
-period, the day of the month kept and held to the month's last day.
-
-Pruning removes what the rules let go and nothing else: never part of a trial's record,
-so a trial in the store hashes the same before and after, and nothing of a trial under
-a hold.
-"""
+"""Retention: how long each kind of stored data is kept."""
 
 from __future__ import annotations
 
@@ -126,8 +104,6 @@ class RetentionRule:
 _everyPolicy = frozenset(RetentionPolicy)
 _byAge = frozenset({RetentionPolicy.keep, RetentionPolicy.keepFor})
 
-# A trial's record has no time of its own that a period could run from while the trial is open, and the server's own
-# areas belong to no trial that could be closed.
 policiesOf: dict[StorageArea, frozenset[RetentionPolicy]] = {
   StorageArea.trialRecords: frozenset({RetentionPolicy.keep, RetentionPolicy.keepUntilClosed}),
   StorageArea.receivedFiles: _everyPolicy,
@@ -136,7 +112,6 @@ policiesOf: dict[StorageArea, frozenset[RetentionPolicy]] = {
   StorageArea.taskRuns: _byAge,
 }
 trialBoundAreas = (StorageArea.trialRecords, StorageArea.receivedFiles, StorageArea.auditLog)
-# What an area is kept by until its setting says otherwise.
 defaultRuleOf: dict[StorageArea, str] = {
   StorageArea.trialRecords: "keep",
   StorageArea.receivedFiles: "keep",
@@ -164,8 +139,7 @@ settingActions = ("setting.set", "setting.clear")
 
 
 def isRetentionRecord(action: str, detail: dict[str, Any]) -> bool:
-  """Whether an audit event records a pruning, a hold, a closing or a change of a retention setting: the events the
-  audit log keeps for the whole period from their own time, whatever else lets its neighbours go."""
+  """Whether an audit event records a pruning, a hold, a closing or a change of a retention setting."""
   if action in settingActions:
     return str(detail["key"]).startswith("retention.")
   return action in _retentionActions
@@ -189,8 +163,7 @@ class RuleAt(BaseModel):
 
 
 class AreaStatus(BaseModel):
-  """One area: how much it holds, the rule the server gives it and where that was set, and the places and trials
-  that set their own."""
+  """One area: how much it holds, the rule the server gives it and where that was set."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -210,8 +183,7 @@ class RetentionStatus(BaseModel):
 
 
 class PruneLine(BaseModel):
-  """What leaves one area at one scope -- a trial where the area is a trial's, otherwise a place or the server --
-  under which rule, set where; `detail` names it as the area can."""
+  """What leaves one area at one scope."""
 
   model_config = ConfigDict(extra="forbid")
 

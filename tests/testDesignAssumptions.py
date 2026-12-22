@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Assumption checks for the completely randomized and split-plot designs (decision 0006).
-
-The residuals are checked against statsmodels' least-squares residuals of each design's
-model; the tests on them against scipy's Brown-Forsythe and Shapiro-Wilk.
-"""
+"""Assumption checks for the completely randomized and split-plot designs."""
 
 import pytest
 

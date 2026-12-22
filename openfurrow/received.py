@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The file as received (decision 0044, worklist REC-16).
-
-Every import from a file keeps the file beside the trial: its bytes, their SHA-256, the
-name it was sent under, the sheet that was read, the columns as they were mapped, who
-imported it, when, and what the import made of it. The file is not part of the trial
-document and not in its content hash: the hash covers the record the values became, and
-the file is the evidence of where they came from. It leaves with the trial, or earlier
-when its retention rule lets it go.
-
-A record is checked where it enters, from an import or from a bundle made elsewhere: a
-name that can be shown and saved under, an importer the audit log could have named, and
-the counts its kind of import gives.
-"""
+"""The file as received."""
 
 from __future__ import annotations
 
@@ -40,7 +28,7 @@ _countsOf = {
 
 
 class Importer(BaseModel):
-  """Who imported a file, as the audit log names actors: the kind, and the name of an account, task or workload rule."""
+  """Who imported a file, as the audit log names actors."""
 
   model_config = ConfigDict(extra="forbid")
 

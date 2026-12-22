@@ -1,8 +1,8 @@
 # Test Fixtures
 
-Provenance for the data fixtures used by the test suite. These are references
-transcribed from cited sources, not vendored datasets; see
-`roadmap/research/test-data.md` for the full registry and selection rationale.
+Provenance for the data fixtures used by the test suite: transcribed or exported from cited
+sources, not vendored datasets. agridat (Kevin Wright) is MIT-licensed; what comes through it
+cites both agridat and the original source.
 
 ## yatesOatsVariety.csv
 
@@ -33,15 +33,13 @@ significant, the Protected LSD letter separation into multiple groups.
 - Cross-check: statsmodels on the same data reproduces the analyzer's full ANOVA
   table for both counts (block/treatment/error SS, df, F, p).
 
-## fieldbook_database_export.csv
+## fieldBookDatabaseExport.csv
 
-A Field Book database (long) format data export for the Field Book ingest test
-(E1b). One row per observation for a 4-treatment, 3-block trial: YIELD (numeric)
+A Field Book database (long) format data export for the Field Book ingest test. One row per observation for a 4-treatment, 3-block trial: YIELD (numeric)
 for all 12 plots and SEV (ordinal) for the first 3. The row layout matches Field
 Book's database export exactly -- entry attribute columns (`plotNumber, block,
 treatment`) followed by `trait, value, timestamp, person, location, number,
-attached_photo, attached_video, attached_audio, device_name` -- per
-`roadmap/research/fieldbook-formats.md`.
+attached_photo, attached_video, attached_audio, device_name`.
 
 - Source: OpenFurrow-authored, not vendored. Field Book is GPL-2.0, so we do not
   commit its shipped samples; this file is our own, written to conform to the

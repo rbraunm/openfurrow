@@ -68,5 +68,5 @@ library-version line in the report varies by environment; the input hash does no
 ## Data provenance
 
 The yields are Yates's 1935 oat variety trial as reproduced in standard worked RCBD
-examples; see `tests/fixtures/README.md` and `roadmap/research/test-data.md`. The
+examples; see `tests/fixtures/README.md`. The
 data is transcribed for illustration, not vendored from any product.

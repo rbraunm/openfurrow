@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Print how long the interpreter takes to start, bare and with the command line imported, and how long many small
-files take to write: every command-line test and every store a test makes pays these, so the validation workflow
-records them on each platform and a slow run can be told from a slow runner."""
+"""Print how long the interpreter takes to start, bare and with the command line imported."""
 
 from __future__ import annotations
 

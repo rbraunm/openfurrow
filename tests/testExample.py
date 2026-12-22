@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The worked example must keep working.
-
-Runs the Yates oats example under examples/ through the CLI loop and checks it
-reproduces the published analysis of variance, the known stable input hash, and a
-passing round-trip. This guards the example against drift in the data, the schema,
-or the analysis.
-"""
+"""The worked example must keep working."""
 
 from pathlib import Path
 

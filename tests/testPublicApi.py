@@ -1,15 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the public API surface (A2).
-
-Every import here comes from the top-level `openfurrow` package and nothing else. That
-is the point: if the full trial loop can be driven without reaching into
-`openfurrow.store`, `openfurrow.design`, `openfurrow.reports`, or any other internal
-module, then the public surface is genuinely sufficient and the facade boundary holds.
-A future surface (the Flask service, an app) is entitled to exactly this much.
-
-The suite also pins the surface itself -- what is exported, and what is deliberately
-not -- so widening or narrowing it is a deliberate act that shows up as a test change.
-"""
+"""Tests for the public API surface (A2)."""
 
 import csv
 
@@ -54,18 +44,15 @@ _values = {
 
 
 def testFullLoopThroughPublicSurfaceOnly(tmp_path, newStore):
-  """Author, import, analyze, report, export, and verify -- public imports only."""
   workspace = Workspace.create(newStore("trials"))
   package = TrialPackage.model_validate(_packageDict)
   workspace.addPackage(package, standardStudy(workspace))
   assert workspace.listTrials() == [("PUB-1", "Public API trial")]
 
-  # The layout is derived through the facade; no direct call to the randomizer.
   layout = workspace.layoutFor("PUB-1")
   assert isinstance(layout, TrialLayout)
   assert len(layout.plots) == package.plotCount
 
-  # Observations, written against the layout the facade handed back.
   csvPath = tmp_path / "obs.csv"
   with csvPath.open("w", newline="", encoding="utf-8") as handle:
     writer = csv.writer(handle)
@@ -78,7 +65,6 @@ def testFullLoopThroughPublicSurfaceOnly(tmp_path, newStore):
   assert len(result.observations) == package.plotCount
   assert all(isinstance(observation, Observation) for observation in workspace.loadObservations("PUB-1"))
 
-  # Analysis, mean separation, and diagnostics all come back as public result types.
   anova = workspace.analyze("PUB-1", "YIELD")
   assert isinstance(anova, AnovaResult)
   separation = workspace.separateMeans("PUB-1", "YIELD")
@@ -89,14 +75,12 @@ def testFullLoopThroughPublicSurfaceOnly(tmp_path, newStore):
   report = workspace.buildReport("PUB-1")
   assert "PUB-1" in report
 
-  # Exchange and fixity.
   jsonPath = str(tmp_path / "trial.json")
   workspace.exportDocument("PUB-1", jsonPath)
   check = workspace.verifyRoundTrip("PUB-1")
   assert isinstance(check, RoundTripCheck)
   assert check.matches is True
 
-  # The public contentHash is THE hash -- the facade's and a caller's agree.
   document = TrialDocument(
     package=workspace.loadPackage("PUB-1"),
     layout=workspace.layoutFor("PUB-1").plots,
@@ -112,13 +96,11 @@ def testFullLoopThroughPublicSurfaceOnly(tmp_path, newStore):
 
 
 def testPublicErrorsAreCatchableFromTheRoot(tmp_path, newStore):
-  """A caller catches core failures using only the root's error types."""
   with pytest.raises(StoreError):
     Workspace.open(newStore("missing"))
 
 
 def testPublicSurfaceIsExported():
-  """Names the public API promises are present and listed in __all__."""
   expected = {
     "Workspace", "RoundTripCheck",
     "AnalysisError", "ExchangeError", "ObservationImportError", "StoreError",
@@ -129,15 +111,11 @@ def testPublicSurfaceIsExported():
   }
   missing = expected - set(openfurrow.__all__)
   assert missing == set()
-  # Everything __all__ promises actually resolves.
   unresolved = [name for name in openfurrow.__all__ if not hasattr(openfurrow, name)]
   assert unresolved == []
 
 
 def testInternalsAreNotPublic():
-  """Internal operations stay behind the facade and are absent from the root."""
-  # These are reached through Workspace; exporting them would let a surface bypass
-  # the facade and re-implement part of the core.
   internals = [
     "createDatabase", "sessionScope", "savePackage", "saveObservations",
     "generateRcbdLayout", "buildReport", "importObservations",

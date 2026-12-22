@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Plot values from subsamples (decision 0033).
-
-An assessment that takes subsamples keeps every value as entered; the analysis runs on
-one value per plot, derived by the assessment's rule. The mean is taken over the
-subsamples recorded, as ARM does ("Average ... Subsamples functions automatically
-ignore missing data"), and the report names every plot with fewer than the full count.
-A sum is a total over a fixed set of units, so a plot short of any subsample stops the
-analysis instead. A plot with no subsample recorded has no value.
-"""
+"""Plot values from subsamples."""
 
 from __future__ import annotations
 

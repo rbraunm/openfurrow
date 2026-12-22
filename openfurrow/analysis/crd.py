@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Analysis of variance of a completely randomized design (decision 0027).
-
-Without blocks the analysis has two lines, after Gomez and Gomez (1984), section 2.1.2:
-treatment (t - 1 df) tested against experimental error (t (r - 1) df). The means are
-separated as in the RCBD, on the error, with r plots per treatment.
-
-A missing plot leaves the treatments unequally replicated (decision 0043). Under the
-`leastSquares` policy the treatments are fitted to the plots present, which is the
-analysis of section 2.1.2.2 of the same book: each mean is that of its own plots, the
-error has n - t degrees of freedom, and the standard errors follow each treatment's
-number of plots. Yates' estimates complete a table of blocks, which this design does not
-have, so the `estimate` policy refuses a missing plot here by name.
-"""
+"""Analysis of variance of a completely randomized design."""
 
 from __future__ import annotations
 
@@ -49,11 +37,7 @@ from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
 @dataclass(frozen=True)
 class CRDGroups:
-  """One assessment's plot values by treatment, on the analysed scale.
-
-  `values` holds each treatment's values present, in plot order; `plotNumbers` every plot
-  of each treatment; `missing` the plots without a value as (plot number, treatment code, None).
-  """
+  """One assessment's plot values by treatment, on the analysed scale."""
 
   values: list[numpy.ndarray]
   plotNumbers: list[list[int]]

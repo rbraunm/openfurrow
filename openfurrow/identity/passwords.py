@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Local account passwords, hashed with the standard library's scrypt (decision 0036).
-
-The stored form is 'scrypt$<n>$<r>$<p>$<salt>$<hash>' (base64), so the cost can rise
-later without losing older hashes. A password is at least 12 characters and at most 256;
-nothing else about its shape is required.
-"""
+"""Local account passwords, hashed with the standard library's scrypt."""
 
 from __future__ import annotations
 

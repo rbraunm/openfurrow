@@ -1,27 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Yates' missing-plot estimates for a randomized complete block design (decision 0043).
-
-A missing value is given the estimate that makes the error sum of squares of the completed
-table smallest. With one missing value that is the closed form of Yates (1933), as Gomez
-and Gomez (1984), section 7.1.2.1, give it:
-
-    X = (r B + t T - G) / ((r - 1)(t - 1))
-
-for r blocks and t treatments, B and T the totals of the values present in the missing
-plot's block and treatment, and G the total of all values present. With several, each is
-estimated in turn by the same formula with the others at their current estimates, and
-the cycle is repeated until no estimate moves by more than `tolerance` of the spread of
-the values present, their largest departure from their mean (Gomez and Gomez, section
-7.1.2.6). The start (the mean of the plot's treatment mean and block mean over the values
-present), the order (block by block, in treatment order) and the stopping rule are fixed,
-so the estimates are reproducible.
-
-The completed table's treatment sum of squares is too large, because the estimates carry
-no error of their own. What treatments account for, adjusted for blocks, is the sum of
-squares of the values present about their block means less the error sum of squares; for
-one missing value the difference from the completed table's figure is the classical
-correction for bias, (B - (t - 1) X)^2 / (t (t - 1)), of the same section.
-"""
+"""Yates' missing-plot estimates for a randomized complete block design."""
 
 from __future__ import annotations
 
@@ -34,10 +12,7 @@ maximumCycles = 10000
 
 
 def estimateMissingValues(values: numpy.ndarray) -> tuple[numpy.ndarray, int]:
-  """The table completed with Yates' estimates where `values` holds nan, and the cycles it took.
-
-  `values` is indexed [block, treatment]; every block and every treatment must have a value.
-  """
+  """The table completed with Yates' estimates where `values` holds nan, and the cycles it took."""
   blockCount, treatmentCount = values.shape
   present = ~numpy.isnan(values)
   cells = [(int(block), int(treatment)) for block, treatment in zip(*numpy.nonzero(~present))]
@@ -63,7 +38,6 @@ def estimateMissingValues(values: numpy.ndarray) -> tuple[numpy.ndarray, int]:
       )
       largestMove = max(largestMove, abs(estimate - current))
       completed[block, treatment] = estimate
-    # One missing value needs no second cycle: its formula involves no other estimate.
     if len(cells) == 1 or largestMove <= tolerance * spread:
       return completed + centre, cycle
   raise AnalysisError(

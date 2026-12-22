@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Generate the es / fr / ar machine-draft catalogs (decision 0007's LLM-assisted pass).
-
-Every string is written with status `machineDraft`: the locale ships, self-reports as
-non-authoritative, and the UI and report display a draft notice until a human/partner
-review upgrades the statuses. The script fails loud if a locale misses a key, invents
-one, or mangles a placeholder relative to en-US.
-
-The catalogs are UTF-8 data, not code: proper orthography (accents, Arabic script) is
-used, and the house ASCII rule does not apply to them. French punctuation spacing is
-left anglicized (no space before colons); a native review pass owns typography.
-
-One-shot tool, kept in scripts/ for the next locale pass and for review diffs.
-"""
+"""Generate the es / fr / ar machine-draft catalogs."""
 
 import json
 from pathlib import Path

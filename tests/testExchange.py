@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for portable exchange (JSON and CSV).
-
-The central guarantee is that a trial is never trapped in the store: the database
-and a JSON export agree on the content hash, so the exported file is a faithful,
-movable copy. JSON export is deterministic and its import is validated; the CSV
-export carries the layout (block and treatment) and represents missing values as
-empty cells.
-"""
+"""Tests for portable exchange (JSON and CSV)."""
 
 import csv
 import json
@@ -73,7 +66,6 @@ def sampleDocument(package=None):
 
 
 def importedDocumentDict():
-  """A trial laid out elsewhere: its own plot numbers, no seed, treatments in hand-made order."""
   data = samplePackage("IMPORTED-1").model_dump(mode="json")
   data["design"] = {"designType": "rcbd", "replications": 2, "randomizationMethod": "imported"}
   layout = [
@@ -91,14 +83,11 @@ def importedDocumentDict():
   return {"package": data, "layout": layout, "observations": observations}
 
 
-# ---- JSON round trip ------------------------------------------------------
-
 def testJsonRoundTripPreservesHashAndEquality(tmp_path):
   document = sampleDocument()
   path = str(tmp_path / "trial.json")
   exportJson(document, path)
   imported = importJson(path)
-  # canonical export sorts observations, so compare by content, not list order
   key = lambda observation: (observation.plotNumber, observation.assessmentCode)
   assert imported.package == document.package
   assert sorted(imported.observations, key=key) == sorted(document.observations, key=key)
@@ -123,7 +112,6 @@ def testJsonExportHasLfLineEndingsOnEveryPlatform(tmp_path):
 
 
 def testDatabaseAndJsonAgreeOnHash(tmp_path, newStore):
-  # The ownership guarantee: the store and a JSON export describe the same trial.
   document = sampleDocument()
   engine = createDatabase(newStore("trials"))
   standardStudy(Workspace(engine))
@@ -143,11 +131,9 @@ def testDatabaseAndJsonAgreeOnHash(tmp_path, newStore):
   assert contentHash(fromJson) == contentHash(document)
 
 
-# ---- validated import -----------------------------------------------------
-
 def testImportRejectsMalformedPackage(tmp_path):
   broken = sampleDocument().canonicalDict()
-  broken["package"]["treatments"] = broken["package"]["treatments"][:1]  # min is 2
+  broken["package"]["treatments"] = broken["package"]["treatments"][:1]
   path = tmp_path / "broken.json"
   path.write_text(json.dumps(broken))
   with pytest.raises(ExchangeError, match="not a valid trial document"):
@@ -170,12 +156,9 @@ def testImportRejectsFileThatIsNotJson(tmp_path):
     importJson(str(path))
 
 
-# ---- the layout is part of the document (decision 0015) -------------------
-
 def testHashCoversTheLayout():
   data = importedDocumentDict()
   original = contentHash(TrialDocument.model_validate(data))
-  # Swap two treatments inside block 2: same package, same observations, another field.
   data["layout"][3]["treatmentCode"], data["layout"][4]["treatmentCode"] = "T1", "T3"
   assert contentHash(TrialDocument.model_validate(data)) != original
 
@@ -201,7 +184,7 @@ def testGeneratedLayoutMustBeWhatItsSeedProduces():
 
 def testLayoutMustBeCompleteBlocks():
   data = importedDocumentDict()
-  data["layout"][5]["treatmentCode"] = "T1"  # block 2 now holds T1 twice and no T2
+  data["layout"][5]["treatmentCode"] = "T1"
   with pytest.raises(ValidationError, match="block 2 is not a complete set"):
     TrialDocument.model_validate(data)
 
@@ -220,8 +203,6 @@ def testObservationOnUnknownPlotRejected():
   with pytest.raises(ValidationError, match=r"plots that are not in the layout: \[999999\]"):
     TrialDocument.model_validate(data)
 
-
-# ---- CSV export -----------------------------------------------------------
 
 def testObservationsCsvCarriesLayoutAndValues(tmp_path):
   document = sampleDocument()
@@ -242,7 +223,7 @@ def testObservationsCsvCarriesLayoutAndValues(tmp_path):
 
 def testObservationsCsvMissingValueIsEmpty(tmp_path):
   document = sampleDocument()
-  missingPlot = document.observations[0].plotNumber  # this YIELD was set to None
+  missingPlot = document.observations[0].plotNumber
   path = tmp_path / "obs.csv"
   exportObservationsCsv(document, str(path))
   with path.open() as handle:

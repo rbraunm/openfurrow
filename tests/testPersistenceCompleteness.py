@@ -1,18 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Persistence completeness: no schema field may be silently dropped or unhashed.
-
-This is a guard against a whole bug class, motivated by a real one: the store's
-assessment row had no columns for `transform` and `measurementKind`, so a declared
-transform was silently lost on save and the analysis then ran on the untransformed
-scale after the trial was persisted. The existing round-trip test missed it because its
-sample left those fields at their defaults, so equality held on both sides.
-
-The fix here is a *maximal* package -- every optional field set to a non-default value --
-driven through each persistence path. If any field is dropped by the SQLite store, by
-the JSON exchange, or omitted from the content hash, one of these fails immediately.
-When a field is added to the schema, this test must be extended to populate it; a field
-that is not exercised here is a field that can be silently lost.
-"""
+"""Persistence completeness: no schema field may be silently dropped or unhashed."""
 
 import copy
 import json
@@ -23,9 +10,6 @@ from openfurrow import TrialDocument, TrialPackage, Workspace, contentHash, sche
 from openfurrow.design import generateLayout
 from storeHelpers import standardStudy
 
-# Every optional field populated with a value that differs from its default, and both a
-# numeric assessment (which carries transform/measurementKind/range) and an ordinal one
-# (which carries allowedValues) so both branches are covered.
 _maximalPackage = {
   "schemaVersion": schemaVersion,
   "trial": {
@@ -50,7 +34,6 @@ _maximalPackage = {
     "organicMatter": 2.4, "seedbedQuality": "fine", "fertilizerRegime": "120 kg N/ha in two splits",
     "notes": "Sampled 0-20 cm",
   },
-  # Two days, so an exact round trip also proves their order is kept.
   "weather": [
     {"date": "2025-05-19", "rainfall": {"value": 0, "unit": "mm"}, "irrigation": {"value": 15, "unit": "mm"},
      "minimumTemperature": {"value": -0.5, "unit": "C"}, "maximumTemperature": {"value": 18.5, "unit": "C"},
@@ -77,8 +60,6 @@ _maximalPackage = {
        "applicationCodes": ["B"]},
     ]},
   ],
-  # Lines, substances and applications are listed out of alphabetical order on purpose:
-  # an exact round trip then also proves their order is kept.
   "applications": [
     {"applicationCode": "B", "timing": "BBCH 39", "date": "2025-05-20", "time": "09:30",
      "method": "Broadcast spray", "placement": "Foliar", "equipment": "Plot sprayer", "nozzle": "XR 11002",
@@ -113,8 +94,6 @@ _maximalPackage = {
 }
 
 
-# The fields only a split plot uses. Levels and treatments are listed out of order on
-# purpose, so an exact round trip also proves their order is kept.
 _splitPlotPackage = {
   "schemaVersion": schemaVersion,
   "trial": {"trialCode": "SPLIT-1", "title": "Split plot", "crop": "Rice", "season": "1984",
@@ -146,9 +125,6 @@ def _splitPlot():
   return TrialPackage.model_validate(_splitPlotPackage)
 
 
-# ---- the maximal package really is maximal ---------------------------------
-
-# Every field is set to something other than its default in one of the two packages.
 _cannotDiffer: set[tuple[str, str]] = set()
 
 
@@ -164,21 +140,13 @@ def _recordPopulated(model: BaseModel, populated: dict[tuple[str, str], bool]) -
 
 
 def testMaximalPackagePopulatesEveryField():
-  """A field added to the schema and left out of both packages above fails here.
-
-  Without this the round trips below would pass for the new field with a default on both
-  sides, which is how a dropped column goes unnoticed.
-  """
   populated: dict[tuple[str, str], bool] = {}
   _recordPopulated(_package(), populated)
   _recordPopulated(_splitPlot(), populated)
   assert sorted(key for key, isSet in populated.items() if not isSet) == sorted(_cannotDiffer)
 
 
-# ---- exact round-trips through every persistence path ---------------------
-
 def testStoreRoundTripIsExact(tmp_path, newStore):
-  """Every field survives the SQLite store, not just the ones with non-default samples."""
   workspace = Workspace.create(newStore("trials"))
   package = _package()
   workspace.addPackage(package, standardStudy(workspace))
@@ -205,7 +173,6 @@ def testSplitPlotExchangeRoundTripIsExact(tmp_path, newStore):
 
 
 def testJsonExchangeRoundTripIsExact(tmp_path, newStore):
-  """Every field survives JSON export and re-import into a fresh store."""
   source = Workspace.create(newStore("a"))
   source.addPackage(_package(), standardStudy(source))
   jsonPath = str(tmp_path / "doc.json")
@@ -217,7 +184,6 @@ def testJsonExchangeRoundTripIsExact(tmp_path, newStore):
 
 
 def testExportWritesQuantitiesAndDatesLocaleNeutral(tmp_path, newStore):
-  """A date and a time leave as ISO 8601 and a quantity as a dot-decimal value beside its unit."""
   workspace = Workspace.create(newStore("a"))
   workspace.addPackage(_package(), standardStudy(workspace))
   jsonPath = tmp_path / "doc.json"
@@ -229,8 +195,6 @@ def testExportWritesQuantitiesAndDatesLocaleNeutral(tmp_path, newStore):
   assert exported["treatments"][1]["lines"][0]["rate"] == {"value": 0.125, "unit": "kg/ha"}
   assert exported["treatments"][1]["lines"][0]["applicationCodes"] == ["B", "A"]
 
-
-# ---- fields that change meaning must change the content hash --------------
 
 def _hashWith(mutate) -> str:
   data = copy.deepcopy(_maximalPackage)
@@ -248,10 +212,7 @@ def testRandomizationSeedEntersContentHash():
   assert _hashWith(lambda data: None) != _hashWith(changeSeed)
 
 
-# ---- a layout made elsewhere is kept exactly (decision 0015) ---------------
-
 def testImportedLayoutSurvivesStoreAndExchange(tmp_path, newStore):
-  """Plot numbers and assignments that no generator produced come back unchanged."""
   data = copy.deepcopy(_maximalPackage)
   data["design"] = {"designType": "rcbd", "replications": 3, "randomizationMethod": "imported"}
   del data["assessments"][0]["efficacy"]
@@ -287,7 +248,6 @@ def testFirstBlockInTreatmentOrderEntersContentHash():
 
 
 def testTransformEntersContentHash():
-  """ADR 0006: the transform enters the content hash, so it cannot silently change results."""
   def toNone(data):
     data["ratings"][0]["transform"] = "none"
     data["ratings"][0]["transformOffset"] = 0.0
@@ -343,7 +303,6 @@ def testTreatmentRateEntersContentHash():
 
 
 def testRateBasisEntersContentHash():
-  """The same number on the other basis is another dose, so it is another trial."""
   def changeBasis(data):
     data["treatments"][1]["lines"][0]["rateBasis"] = "formulatedProduct"
   assert _hashWith(lambda data: None) != _hashWith(changeBasis)

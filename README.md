@@ -6,7 +6,15 @@ Every result carries its provenance: a trial is described by a package plus its 
 
 ## Status
 
-The full reproducible loop runs end to end for a randomized complete block design — define, randomize, import, analyze, report, export, and reproduce — from the command line, an HTTP API, or a local web interface. It runs offline, on your own machine. English (en-US / en-GB) is fully reviewed; Spanish, French, and Arabic ship as clearly-marked machine drafts pending native review, with the Arabic interface rendered right-to-left. See [`roadmap/milestones.md`](roadmap/milestones.md) for what is done and what is next, [`roadmap/implementation-plan.md`](roadmap/implementation-plan.md) for the build sequence, and [`brief.md`](brief.md) for the full brief.
+Before its first release, and looking for a first university pilot. What works today, from the command line, an HTTP API and a local web interface:
+
+- **Designs:** randomized complete blocks, completely randomized, split plot, two-factor factorial, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
+- **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Dunnett against the check; transformations, percent control, subsamples, missing plots, assumption checks. Computed natively and checked against published tables and statsmodels.
+- **The trial record:** treatments and product lines, applications, targets, planting, soil, weather, ratings and assessments, after EPPO PP 1/181.
+- **Data entry:** typed on a page or imported from CSV and Excel with a preview; files kept as received; Field Book files both ways.
+- **Running it for a group:** SQLite or PostgreSQL, accounts and roles, sign-in through OpenID Connect, SAML federations and LDAP, SCIM provisioning, an audit log, retention rules, scheduled tasks, and operating-system services.
+
+English is reviewed; Spanish, French and Arabic (right to left) are marked machine drafts.
 
 ## Install
 
@@ -49,7 +57,7 @@ conventional alpha 0.05 and protected LSD.
 ## What is kept, and for how long
 
 Every file an import reads is kept with the trial exactly as it came, with the columns as
-they were mapped, outside the trial's content hash (decision 0044). It can be read back
+they were mapped, outside the trial's content hash. It can be read back
 byte for byte, and travels with the trial in a bundle: the JSON document unchanged, the
 files and a manifest beside it, in one zip archive.
 
@@ -93,8 +101,7 @@ any shipped locale. The same process exposes a JSON API under `/api` for scripti
 
 It binds to loopback by default and, in its default open mode, **has no authentication**,
 so as installed it is a local single-user tool: do not put it on a network. Sign-in by
-accounts with roles is switched on by the setting `identity.signInMode` (decisions 0036 and
-0037), and HTTPS is configuration (`service.tls`).
+accounts with roles is switched on by the setting `identity.signInMode`, and HTTPS is configuration (`service.tls`).
 
 The **Administration** area, linked from the top of every page for whoever may use part of
 it, manages what the command line does: accounts, groups, roles and who holds them where,
@@ -161,8 +168,7 @@ are not. It does not set up HTTPS or a reverse proxy.
 
 With sign-in by accounts (the setting `identity.signInMode`), a script calls the API with
 an account's API token. A CI job needs no stored secret: it proves what it is with the
-token its platform signs for it, and acts with the roles given to the rule that trusts it
-(decision 0042). On the server, once:
+token its platform signs for it, and acts with the roles given to the rule that trusts it. On the server, once:
 
 ```bash
 openfurrow setting set trials.db server identity.workloadAudience https://trials.example.org
@@ -207,8 +213,7 @@ A table with missing plots is refused by default, naming the plots. The setting
 `analysis.missingPlots` analyses it instead, by least squares on the plots present
 (adjusted means, each pair compared on its own standard error) or with Yates' estimates,
 for a single-factor randomized complete block or completely randomized design; the report
-records the policy and how each missing plot was handled
-([decision 0043](roadmap/decisions/0043-missing-plot-analysis.md)).
+records the policy and how each missing plot was handled.
 
 ## Reproducibility and ownership
 
@@ -230,10 +235,7 @@ source .venv/bin/activate
 python -m pytest
 ```
 
-The bootstrap script is idempotent and is the supported way to get a working environment;
-it exists because the project targets Python 3.13 and a bare `pip install -e .` fails on
-an older interpreter. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the engineering norms
-and the validation oracles.
+On Windows, and for the validation oracles, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 

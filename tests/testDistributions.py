@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the native distribution functions.
-
-The continued-fraction incomplete beta and the F-distribution survival are
-cross-checked against scipy (available as a statsmodels dependency in the test
-environment) and against analytic values that hold independently of any library.
-"""
+"""Tests for the native distribution functions."""
 
 import pytest
 from scipy import special, stats
@@ -22,13 +17,11 @@ from openfurrow.analysis.distributions import (
 # ---- analytic sanity (independent of scipy) ------------------------------
 
 def testBetaUniformEqualsX():
-  # I_x(1, 1) = x exactly.
   for x in (0.1, 0.25, 0.5, 0.75, 0.9):
     assert regularizedIncompleteBeta(x, 1.0, 1.0) == pytest.approx(x, abs=1e-12)
 
 
 def testBetaSymmetricMidpoint():
-  # I_0.5(a, a) = 0.5 by symmetry.
   for a in (2.0, 3.0, 5.5):
     assert regularizedIncompleteBeta(0.5, a, a) == pytest.approx(0.5, abs=1e-12)
 
@@ -39,7 +32,6 @@ def testBetaEndpoints():
 
 
 def testFSurvivalEqualDfAtOneIsHalf():
-  # For F(d, d), P(F > 1) = 0.5.
   for df in (3, 5, 10, 20):
     assert fDistributionSurvival(1.0, df, df) == pytest.approx(0.5, abs=1e-12)
 
@@ -86,8 +78,6 @@ def testTCriticalValueMatchesScipy():
     assert tCriticalValue(upperTail, df) == pytest.approx(stats.t.ppf(1 - upperTail, df), rel=1e-9, abs=1e-10)
 
 
-# ---- fail-loud edges -----------------------------------------------------
-
 def testBetaRejectsOutOfRangeX():
   with pytest.raises(ValueError, match="x must be in"):
     regularizedIncompleteBeta(1.5, 2.0, 2.0)
@@ -103,10 +93,7 @@ def testFSurvivalRejectsNonPositiveDf():
     fDistributionSurvival(2.0, 0, 10)
 
 
-# ---- normal CDF and its inverse (decision 0006) --------------------------
-
 def testNormalCdfAnalytic():
-  # Phi(0) = 0.5, and Phi(x) + Phi(-x) = 1 by symmetry.
   assert normalCdf(0.0) == pytest.approx(0.5, abs=1e-15)
   for x in (0.3, 1.0, 2.5, 4.0):
     assert normalCdf(x) + normalCdf(-x) == pytest.approx(1.0, abs=1e-15)
@@ -119,7 +106,6 @@ def testNormalCdfMatchesScipy():
 
 def testInverseNormalCdfAnalytic():
   assert inverseNormalCdf(0.5) == pytest.approx(0.0, abs=1e-12)
-  # The 97.5th percentile of the standard normal.
   assert inverseNormalCdf(0.975) == pytest.approx(1.9599639845400545, abs=1e-9)
 
 

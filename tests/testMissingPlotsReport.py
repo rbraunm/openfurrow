@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The report of an analysis with missing plots, and the setting behind it (decision 0043).
-
-On the seeding-rate trial of Gomez and Gomez (1984), Table 2.5, with the missing values of
-their sections 7.1.2.1 and 7.1.2.6: the report says which plots were missing, the policy,
-that the means are adjusted, which sums of squares the table holds, and each pair's own
-standard error; the reproducibility block records the policy and how each plot was
-handled. The numbers asserted are those the analysis tests check against statsmodels and
-the book.
-
-In a store, the analysis follows `analysis.missingPlots` at the server, a place or the
-trial; the result records what it ran under; an estimate is never stored, and neither the
-policy nor an analysis changes the trial's content hash.
-"""
+"""The report of an analysis with missing plots, and the setting behind it."""
 
 import pytest
 
@@ -132,7 +120,6 @@ def testSeveralEstimatesAreReportedWithTheirIteration():
   assert "are each reduced by 2. The treatment sum of squares is reduced by 55487.2967," in text
   assert "| Treatment | 5 | 1196785.4254 | 239357.0851 | 2.10 | 0.1304 |\n" in text
   assert "| Error | 13 | 1481373.9412 | 113951.8416 | - | - |\n" in text
-  # Tukey's test on pairs with standard errors of their own goes by its own name, and says what it is in blocks.
   assert "Mean separation: Tukey-Kramer (alpha = 0.05)." in text
   assert "- HSD (alpha = 0.05), which differs by pair: 791.545 to 946.077\n" in text
   assert "For adjusted means in blocks the Tukey-Kramer test holds its error rate only approximately." in text
@@ -199,7 +186,6 @@ def testCRDReportSaysTheTreatmentsAreUnequallyReplicated():
     "is also the sequential one, so the lines add up to the total."
   ) in text
   assert "Mean separation: Tukey-Kramer (alpha = 0.05)." in text
-  # Without blocks the Tukey-Kramer test is not the approximation it is for adjusted means in blocks.
   assert "only approximately" not in text
   assert "| T4 | " in text and " | 2 | " in text
   estimated = buildReport(package, layout, observations, missingPlots=MissingPlotPolicy.estimate)
@@ -235,7 +221,6 @@ def testEveryLocaleRendersTheMissingPlotReport(policy):
       for key in ("report.heading.pairs", "report.anova.adjustedGrandMean", "report.pairs.note",
                   "report.means.column.standardError"):
         assert english.text(key) not in text, f"{locale} carried the English text of {key}"
-      # The trial's own title is "Missing plots"; the label of the reproducibility line must not be.
       assert f"- {english.text('report.reproducibility.missingPlots')}:" not in text, locale
   french = report(oneMissing, "leastSquares", locale="fr")
   assert "| R75 - R100 | 348,033 | 256,965 | 551,136 | non |" in french
@@ -260,8 +245,6 @@ def testTheReportPageAndTheStoredSettingAgree(newStore):
   assert recorded == sorted((o.plotNumber, o.value) for o in observations)
   assert all(isinstance(o, Observation) for o in workspace.loadObservations("MISSING-1")) and len(recorded) == 23
 
-
-# ---- the setting, what the result records, and what is never stored ----------------------
 
 def stirretInStore(newStore, missing):
   workspace = Workspace.create(newStore("missing"))
@@ -313,7 +296,6 @@ def testTheResultRecordsThePolicyAndEveryMissingPlot(newStore):
   ]
   assert all(isinstance(cell["estimate"], float) for cell in recorded["missingCells"])
   assert recorded["estimation"]["tolerance"] == 1e-12 and recorded["estimation"]["cycles"] > 1
-  # A setting changed afterwards changes the next analysis, never this record.
   workspace.setSetting("trial:MISSING-1", "analysis.missingPlots", "leastSquares")
   assert recorded["missingPlotPolicy"] == "estimate"
   assert workspace.analyze("MISSING-1", "Y").model_dump(mode="json")["missingPlotPolicy"] == "leastSquares"

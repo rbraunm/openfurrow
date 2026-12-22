@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""One run of a scheduled task, in a process of its own (decision 0041): `python -m openfurrow.tasks.run <runID>`.
-
-The scheduler starts it once it has claimed the run, with the store's location in the
-environment variable OPENFURROW_STORE rather than on the command line, where any user of
-the machine could read a database password. The run reads the store and the task itself,
-calls the task's kind with a Workspace acting as the scheduler for the task, and records
-its own outcome; everything it logs goes to standard output, which the scheduler keeps
-as the run's output. A run that ends without recording an outcome is recorded failed by
-the scheduler.
-"""
+"""One run of a scheduled task, in a process of its own: `python -m openfurrow.tasks.run <runID>`."""
 
 from __future__ import annotations
 

@@ -1,16 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Configuration schema for an OpenFurrow project.
-
-All project configuration lives in a single YAML file (conventionally
-config/openfurrow.yaml) under namespaced sections: the import profile, the
-analysis settings, and the service settings. The import profile declares how an
-observation CSV is shaped so the importer can map arbitrary column layouts onto
-the canonical long-format observation atom; it sets defaults, and individual
-fields can be overridden per import for a one-off file.
-
-Every setting is validated loud at construction: contradictory or ambiguous
-configuration is rejected here rather than misparsing a data file later.
-"""
+"""Configuration schema for an OpenFurrow project."""
 
 from __future__ import annotations
 
@@ -19,12 +8,11 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
-
 class ImportFormat(str, Enum):
   """Shape of an observation CSV."""
 
-  long = "long"  # one row per observation: plot, assessment, value
-  wide = "wide"  # one row per plot, one column per assessment
+  long = "long"
+  wide = "wide"
 
 
 class LongColumns(BaseModel):
@@ -48,15 +36,7 @@ class LongColumns(BaseModel):
 
 
 class WideColumns(BaseModel):
-  """Column roles in a wide-format file.
-
-  The plot identifier is one named column. Assessment columns may be mapped
-  explicitly, each column name to the assessment code it holds; if omitted, every
-  column that is neither the plot column nor an ignored column is taken as the
-  assessment of the same code and validated against the trial at import time. Several
-  columns may hold one assessment only when it takes subsamples: they are its subsamples
-  in the order of the file (decision 0033), which the importer checks against the trial.
-  """
+  """Column roles in a wide-format file."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -129,12 +109,7 @@ class ImportProfile(BaseModel):
     wide: dict | None = None,
     parsing: dict | None = None,
   ) -> ImportProfile:
-    """Return a copy with the given fields overridden.
-
-    Only the sections and keys actually supplied are changed; the result is
-    re-validated, so an override that produces a contradictory profile (for
-    example mapping the value column onto the plot column) fails loud here.
-    """
+    """Return a copy with the given fields overridden."""
     data = self.model_dump(mode="json")
     if format is not None:
       data["format"] = format.value if isinstance(format, ImportFormat) else format
@@ -148,21 +123,7 @@ class ImportProfile(BaseModel):
 
 
 class TLSSettings(BaseModel):
-  """HTTPS for the service (optional; off by default).
-
-  HTTPS is opt-in because the first target is a local, single-user analyst tool bound
-  to loopback, where TLS buys nothing and a mandatory certificate would be pure
-  friction. It becomes necessary the moment the service is reachable from another
-  machine -- the self-hostable server of decision 0011 -- so the configuration exists
-  now and the switch is one setting, not a rebuild.
-
-  Certificates are supplied by the operator. Automatic certificate issuance
-  (Let's Encrypt / ACME) is deliberately NOT implemented: it needs a public DNS name,
-  inbound reachability, and a renewal daemon -- none of which a local or LAN
-  deployment has. It belongs with the internet-facing server, and this shape does not
-  block it: an ACME-obtained certificate is just a certificate/key pair pointed at
-  here.
-  """
+  """HTTPS for the service (optional; off by default)."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -176,8 +137,6 @@ class TLSSettings(BaseModel):
 
   @model_validator(mode="after")
   def certificateRequiredWhenEnabled(self) -> "TLSSettings":
-    # Fail at construction, not at the first request: a service that believes it is
-    # serving HTTPS but silently fell back to HTTP is a security bug, not a warning.
     if not self.enabled:
       return self
     missing = [
@@ -194,11 +153,7 @@ defaultMaxUploadBytes = 16 * 1024 * 1024
 
 
 class ServiceSettings(BaseModel):
-  """How the HTTP service binds (decision 0009).
-
-  The default binds to loopback: a local analyst tool must not become a network
-  service by accident. Serving beyond this machine is a deliberate change of `host`.
-  """
+  """How the HTTP service binds."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -209,18 +164,13 @@ class ServiceSettings(BaseModel):
     description="Largest accepted request body. Bounds memory use; oversize requests "
                 "are rejected with 413 before being read. Trial packages and observation "
                 "CSVs are small, so the default (16 MiB) is generous. It is also the largest "
-                "file an import keeps as received (decision 0044), on every surface.",
+                "file an import keeps as received, on every surface.",
   )
   tls: TLSSettings = Field(default_factory=TLSSettings)
 
 
 class OpenFurrowConfig(BaseModel):
-  """Root of the project configuration file.
-
-  The import profile is keyed 'import' in YAML (a Python keyword, so the model
-  field is importProfile with that alias). Unknown top-level sections are
-  rejected so a misspelled section name fails loud instead of being ignored.
-  """
+  """Root of the project configuration file."""
 
   model_config = ConfigDict(extra="forbid", populate_by_name=True)
 

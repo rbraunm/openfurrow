@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""An OpenFurrow service under the Windows service manager: what it reports and how it answers controls.
-
-`windowsEntry` holds the connection to the service manager and loads this module once the
-connection stands. Here the supervisor's phases become the statuses the service manager
-is given: start pending, running (taking stop and shutdown), stop pending, and stopped,
-with a service-specific exit code when the work failed, so the recovery actions set at
-install apply. A stop lets the work end in its own time; a system shutdown, which gives
-a service only seconds, has it end at once: the scheduler then stops its running runs and
-records them stopped, as it does at a second Ctrl+C.
-"""
+"""An OpenFurrow service under the Windows service manager: what it reports and how it answers controls."""
 
 from __future__ import annotations
 

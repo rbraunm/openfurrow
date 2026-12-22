@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Settings: the choices a deployment makes, by scope (decision 0035).
-
-Every setting is defined here once: its key, the values it takes, its default, and the
-scopes it may be set at, and the permission that changes it. A value is set at the server,
-at a place of the hierarchy, or on a trial, and the nearest one applies: the trial, then
-its places from the innermost out, then the server, then the default. Each effective value
-carries where it came from, so a page or a report can say so. Unknown keys, values outside
-a setting's type, and values at a scope the setting does not allow are refused.
-"""
+"""Settings: the choices a deployment makes, by scope."""
 
 from __future__ import annotations
 
@@ -51,7 +43,7 @@ serverOnly = frozenset({SettingScope.server})
 
 
 def _timeZone(name: str) -> str:
-  """An IANA time zone name, as the scheduler reads schedules in (decision 0041)."""
+  """An IANA time zone name, as the scheduler reads schedules in."""
   try:
     ZoneInfo(name)
   except (ValueError, KeyError) as error:
@@ -60,14 +52,14 @@ def _timeZone(name: str) -> str:
 
 
 def _audience(name: str) -> str:
-  """The audience every workload token must name (decision 0042): the server's own name for itself, usually its address."""
+  """The audience every workload token must name: the server's own name for itself, usually its address."""
   if not 1 <= len(name) <= 255 or not name.isascii() or not name.isprintable() or " " in name:
     raise ValueError("an audience is 1 to 255 printable ASCII characters without spaces, such as the server's address")
   return name
 
 
 def _retention(area: StorageArea) -> SettingDefinition:
-  """An area's retention rule (decision 0044), set down to the trial where a trial's closing can end it."""
+  """An area's retention rule, set down to the trial where a trial's closing can end it."""
   scopes = everyScope if RetentionPolicy.keepUntilClosed in policiesOf[area] else serverOnly
   return SettingDefinition(
     settingKey(area), TypeAdapter(Annotated[str, AfterValidator(partial(checkedRule, area))]),
@@ -119,7 +111,7 @@ def checkedValue(key: str, value: Any, scope: SettingScope) -> Any:
 
 
 def allowedValues(key: str) -> list[str] | None:
-  """The values a setting takes when it takes one of a fixed list; None for a setting that takes a number or text."""
+  """The values a setting takes when it takes one of a fixed list."""
   return definitionFor(key).adapter.json_schema().get("enum")
 
 

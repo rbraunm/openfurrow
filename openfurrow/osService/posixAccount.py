@@ -27,8 +27,7 @@ def run(command: list[str]) -> str:
 
 
 def ownedPaths(deployment: Deployment) -> list[Path]:
-  """What the service account owns: the store's folder, the store with the files SQLite keeps beside it, and the
-  logs folder with its files."""
+  """What the service account owns: the store's folder, the store with the files SQLite keeps beside it."""
   paths = [] if deployment.storeFile is None else [deployment.storeFile.parent, *deployment.storeFiles()]
   if deployment.logsFolder.is_dir():
     paths += [deployment.logsFolder, *sorted(deployment.logsFolder.iterdir())]

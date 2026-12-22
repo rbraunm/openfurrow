@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for Field Book export (E1a): the field-import CSV and the legacy .trt file.
-
-The files must match the formats pinned in roadmap/research/fieldbook-formats.md: the
-field import carries plotNumber/block/positionInBlock/treatment with one row per plot,
-and the trait file is a fully-quoted CSV whose columns and per-trait mapping follow
-Field Book's legacy .trt (numeric -> numeric with unit and bounds; ordinal/categorical
--> categorical with slash-joined values). The trait name is the assessment code so the
-collected export round-trips. Forbidden field-header characters fail loud.
-"""
+"""Tests for Field Book export (E1a): the field-import CSV and the legacy .trt file."""
 
 import csv
 from pathlib import Path
@@ -53,8 +45,6 @@ def _readCsv(path):
     return list(csv.reader(handle))
 
 
-# ---- field import ---------------------------------------------------------
-
 def testFieldImportHeaderAndRowCount(package, tmp_path):
   path = tmp_path / "field.csv"
   writeFieldImport(package, generateRcbdLayout(package), path)
@@ -71,7 +61,6 @@ def testFieldImportRowsCoverEveryPlotOrdered(package, tmp_path):
   plotNumbers = [int(row[0]) for row in body]
   assert plotNumbers == sorted(plotNumbers)
   assert set(plotNumbers) == {plot.plotNumber for plot in layout.plots}
-  # Every row's treatment is one of the defined treatment codes.
   codes = {treatment.treatmentCode for treatment in package.treatments}
   assert all(row[3] in codes for row in body)
 
@@ -91,8 +80,6 @@ def testForbiddenFieldHeaderFailsLoud():
     _rejectForbiddenHeaders(["plot/number"])
 
 
-# ---- trait file -----------------------------------------------------------
-
 def testTraitFileHeaderAndOneRowPerAssessment(package, tmp_path):
   path = tmp_path / "traits.trt"
   writeTraitFile(package, path)
@@ -105,7 +92,6 @@ def testNumericTraitRow(package, tmp_path):
   path = tmp_path / "traits.trt"
   writeTraitFile(package, path)
   yieldRow = next(row for row in _readCsv(path)[1:] if row[0] == "YIELD")
-  # trait, format, defaultValue, minimum, maximum, details, categories, isVisible, realPosition
   assert yieldRow == ["YIELD", "numeric", "", "0", "200", "kg/ha", "", "true", "1"]
 
 
@@ -124,15 +110,12 @@ def testTraitFileIsFullyQuoted(package, tmp_path):
   assert firstLine.startswith('"trait"')
 
 
-# ---- via the facade -------------------------------------------------------
-
 def testFacadeExportWritesBothFiles(package, tmp_path, newStore):
   workspace = Workspace.create(newStore("trials"))
   workspace.addPackage(package, standardStudy(workspace))
   fieldPath = tmp_path / "f.csv"
   traitPath = tmp_path / "t.trt"
   workspace.exportFieldBook("FB-1", str(fieldPath), str(traitPath))
-  # Facade output matches the direct writers.
   directField = tmp_path / "f_direct.csv"
   directTrait = tmp_path / "t_direct.trt"
   writeFieldImport(package, generateRcbdLayout(package), directField)

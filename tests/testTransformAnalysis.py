@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Integration tests for analysis and diagnostics on the transformed scale (ADR 0006, slice 2b).
-
-Checkpoint B wires the assessment's declared transform into the shared matrix
-boundary, so both the ANOVA and the diagnostics run on the transformed scale. These
-tests confirm the transformed-scale ANOVA matches statsmodels on the transformed
-data, that treatment means are on the transformed scale and back-transform correctly,
-that Protected LSD separates on that scale, and that domain and kind violations
-surface as AnalysisError. Report labeling and back-transformed display are checkpoint C.
-"""
+"""Integration tests for analysis and diagnostics on the transformed scale."""
 
 import math
 
@@ -104,7 +96,6 @@ def testTreatmentMeansAreOnTransformedScaleAndBackTransform():
   for treatment, transformedValues in byTreatment.items():
     expected = sum(transformedValues) / len(transformedValues)
     assert means[treatment] == pytest.approx(expected, rel=1e-9)
-    # back-transform is a point estimate on the original scale (mean-of-sqrt, squared).
     assert backTransformMean(result.transform, means[treatment], 0.0) == pytest.approx(means[treatment] ** 2, rel=1e-12)
 
 
@@ -138,7 +129,6 @@ def testDiagnosticsRunOnTransformedScale():
 
   rawVariance = assessAssumptions("Y", packageRaw, layoutRaw, observationsRaw).equalVariance.statistic
   transformed = assessAssumptions("Y", packageSqrt, layoutSqrt, observationsSqrt)
-  # The transform reaches the diagnostics: raw and transformed statistics differ.
   assert transformed.equalVariance.statistic != pytest.approx(rawVariance)
 
   # And the transformed diagnostic matches scipy on the sqrt-transformed columns.
@@ -149,8 +139,6 @@ def testDiagnosticsRunOnTransformedScale():
   assert transformed.equalVariance.statistic == pytest.approx(reference.statistic, abs=1e-9)
 
 
-# ---- checkpoint C: report surfacing ----------------------------------------
-
 def testReportLabelsScaleBackTransformsMeansAndRecordsTransform():
   values = syntheticCounts()
   package, layout, observations = buildRcbd(values, transform="sqrt", measurementKind="count")
@@ -158,7 +146,6 @@ def testReportLabelsScaleBackTransformsMeansAndRecordsTransform():
   assert "square-root scale" in report
   assert "back-transformed to the original scale" in report
   assert "- Transforms: Y = sqrt" in report
-  # the displayed mean is the back-transformed (original-scale) point estimate
   result = analyzeRcbd("Y", package, layout, observations)
   displayed = backTransformMean(Transform.sqrt, result.treatmentMeans[0].mean, 0.0)
   assert f"{displayed:.3f}" in report
@@ -174,7 +161,6 @@ def testReportOmitsTransformArtifactsWhenNone():
 
 
 def testReportSurfacesRecommendationWhenFlagged():
-  # Deliberately heteroscedastic counts: Brown-Forsythe flags, kind declared, no transform.
   columns = {"T1": [10, 10, 11, 10, 11, 10], "T2": [2, 40, 5, 38, 3, 41],
              "T3": [20, 20, 21, 20, 21, 20], "T4": [1, 50, 2, 49, 3, 48]}
   values = {}

@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A field layout as planted, read from a CSV file (decision 0015, worklist USR-7).
-
-The file has one row per plot with the columns plotNumber, block, positionInBlock and
-treatmentCode, in any order; other columns (rows, ranges, notes) are left aside. Every
-value must be there and whole numbers must be whole numbers: the layout is kept exactly
-as given, so nothing in it is guessed. The file is read from its bytes, the form an import
-keeps it in (decision 0044).
-"""
+"""A field layout as planted, read from a CSV file."""
 
 from __future__ import annotations
 
@@ -34,7 +27,7 @@ class LayoutFile(BaseModel):
 
 
 def readLayoutCsv(data: bytes) -> LayoutFile:
-  """The plots a layout CSV lists. Raises LayoutFileError naming the row."""
+  """The plots a layout CSV lists."""
   try:
     text = data.decode("utf-8-sig")
   except UnicodeDecodeError as error:

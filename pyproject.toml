@@ -15,15 +15,12 @@ dependencies = [
   "sqlalchemy>=2.0.36",
   "numpy>=2.2",
   "pyyaml>=6.0.2",
-  # Sign-in (decisions 0039, 0040).
   "carnelian[keys]>=0.4",
-  # Schedules are read in a time zone (decision 0041); Windows has no zone database of its own for zoneinfo.
+  # Schedules are read in a time zone; Windows has no zone database of its own for zoneinfo.
   "tzdata>=2024.2; sys_platform == 'win32'",
 ]
 
 [project.optional-dependencies]
-# Flask is an extra, not a core dependency: the core is usable as a plain library, and
-# decision 0010 keeps the deployment shape open. Installing the service is a choice.
 service = [
   "flask>=3.1",
   "markdown>=3.7",
@@ -41,9 +38,8 @@ test = [
   "flask>=3.1",
   "markdown>=3.7",
   "build>=1.2.2",
-  # Undefined, unused and redefined names are refused before the suite runs.
   "ruff>=0.17",
-  # A federation aggregate signed in the test, as a federation signs one (decision 0040).
+  # A federation aggregate signed in the test, as a federation signs one.
   "signxml>=4.3",
   "lxml>=5.3",
 ]
@@ -54,7 +50,6 @@ openfurrow = "openfurrow.cli.main:main"
 [tool.setuptools.packages.find]
 include = ["openfurrow*"]
 
-# One source for the version: the module a report reads its provenance from.
 [tool.setuptools.dynamic]
 version = {attr = "openfurrow.version.softwareVersion"}
 

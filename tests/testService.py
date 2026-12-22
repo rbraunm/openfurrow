@@ -1,21 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the HTTP service (B1).
-
-The whole trial loop must work over HTTP, because that is what makes this the one
-interface every non-CLI surface can sit on. Beyond that, two properties matter more
-than any individual route:
-
-- **Errors are mapped by type, not guessed from text.** An unknown trial is 404, a
-  conflicting write is 409, bad input is 400. This is why the store grew
-  TrialNotFoundError and TrialExistsError: an HTTP layer that sniffed the message
-  string to choose a status would break the first time someone reworded an error.
-- **The controllers stay thin.** They call the facade and serialize; they do not
-  compute. The API's numbers must be the same objects the facade returns, so a test
-  compares them to the facade's own output rather than to hand-written expectations.
-
-TLS is configuration, not code: HTTPS is off by default and fails loud rather than
-quietly degrading to HTTP.
-"""
+"""Tests for the HTTP service (B1)."""
 
 import csv
 import json
@@ -60,7 +44,6 @@ def client(databasePath):
 
 @pytest.fixture
 def workspace(databasePath):
-  """A facade onto the same database, to compare the API's answers against."""
   return Workspace.open(databasePath)
 
 
@@ -80,8 +63,6 @@ def _populate(client, workspace, tmp_path):
   client.post("/api/trials/API-1/observations", data=_observationCsv(workspace, tmp_path))
 
 
-# ---- the loop over HTTP ---------------------------------------------------
-
 def testHealth(client):
   response = client.get("/health")
   assert response.status_code == 200
@@ -89,24 +70,20 @@ def testHealth(client):
 
 
 def testFullLoopOverHttp(client, workspace, tmp_path):
-  # Add a trial.
   created = client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
   assert created.status_code == 201
   assert created.get_json()["trialCode"] == "API-1"
 
   assert client.get("/api/trials").get_json() == [{"trialCode": "API-1", "title": "Service trial"}]
 
-  # Layout is derived, and matches the facade's.
   layout = client.get("/api/trials/API-1/layout").get_json()
   assert len(layout["plots"]) == len(workspace.layoutFor("API-1").plots)
 
-  # Import observations as a CSV body.
   imported = client.post("/api/trials/API-1/observations", data=_observationCsv(workspace, tmp_path))
   assert imported.status_code == 201
   assert imported.get_json()["imported"] == 12
   assert len(client.get("/api/trials/API-1/observations").get_json()) == 12
 
-  # Analysis, means, assumptions -- identical to what the facade returns.
   anova = client.get("/api/trials/API-1/analysis/YIELD").get_json()
   assert anova == workspace.analyze("API-1", "YIELD").model_dump(mode="json")
 
@@ -117,19 +94,16 @@ def testFullLoopOverHttp(client, workspace, tmp_path):
   assumptions = client.get("/api/trials/API-1/assumptions/YIELD").get_json()
   assert assumptions == workspace.assessAssumptions("API-1", "YIELD").model_dump(mode="json")
 
-  # Report is markdown, and the facade agrees byte for byte.
   report = client.get("/api/trials/API-1/report")
   assert report.status_code == 200
   assert report.mimetype == "text/markdown"
   assert report.get_data(as_text=True) == workspace.buildReport("API-1")
 
-  # Fixity.
   assert client.get("/api/trials/API-1/hash").get_json()["contentHash"] == workspace.contentHashFor("API-1")
   verify = client.get("/api/trials/API-1/verify")
   assert verify.status_code == 200
   assert verify.get_json()["matches"] is True
 
-  # Delete.
   assert client.delete("/api/trials/API-1").status_code == 200
   assert client.get("/api/trials").get_json() == []
 
@@ -140,7 +114,6 @@ def testDocumentRoundTripOverHttp(client, workspace, tmp_path, newStore):
   assert exported.status_code == 200
   sourceHash = workspace.contentHashFor("API-1")
 
-  # Into a second, empty store: the same document must reproduce the same hash.
   freshPath = newStore("fresh")
   Workspace.create(freshPath)
   freshClient = createApp(freshPath).test_client()
@@ -174,8 +147,6 @@ def testReportLocaleIsDisplayOnly(client, workspace, tmp_path):
   assert "Randomisation seed" in british
   assert workspace.contentHashFor("API-1") == before
 
-
-# ---- error mapping, by type ------------------------------------------------
 
 def testUnknownTrialIs404(client):
   assert client.get("/api/trials/NOPE").status_code == 404
@@ -236,8 +207,6 @@ def testFieldBookImportOverHttp(client, workspace, tmp_path):
   assert response.get_json()["imported"] == 12
 
 
-# ---- TLS is configuration, and fails loud ---------------------------------
-
 def testTlsOffByDefault():
   config = defaultConfig()
   assert config.service.tls.enabled is False
@@ -256,7 +225,6 @@ def testTlsEnabledWithMissingFileFailsLoud(tmp_path):
                         "certificateFile": str(tmp_path / "absent.pem"),
                         "privateKeyFile": str(tmp_path / "absent.key")}},
   })
-  # It must not quietly serve plain HTTP because a certificate is missing.
   with pytest.raises(ServiceError):
     tlsContext(config)
 
@@ -275,8 +243,6 @@ def testTlsContextIsUsedWhenFilesExist(tmp_path):
   assert tlsContext(config) == (str(certificate), str(key))
   assert serviceUrl(config) == "https://0.0.0.0:8443"
 
-
-# ---- operations: request bodies are bounded -------------------------------
 
 def testOversizeRequestIsRejectedWith413(databasePath):
   from openfurrow.config import OpenFurrowConfig

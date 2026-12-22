@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The analysis-of-variance result, and the arithmetic of a complete table of blocks and treatments.
-
-Holds what every single-error analysis shares: the result (the table of sources, the
-treatment means with the covariance their standard errors come from, the grand mean and
-the coefficient of variation), the collection of an assessment's plot values into a
-block-by-treatment table on the analysed scale, and the classical sums of squares of a
-complete table. The math is native (numpy); the p-values come from the self-authored
-F-distribution (decision 0002). statsmodels and published tables validate it in the
-tests, never at runtime.
-
-A table with a missing plot is not analysed here: `rcbd` and `crd` apply the missing-plot
-policy (decisions 0003, 0043), and every other analysis refuses it by name.
-"""
+"""The analysis-of-variance result, and the arithmetic of a complete table of blocks and treatments."""
 
 from __future__ import annotations
 
@@ -64,15 +52,7 @@ class TreatmentMean(BaseModel):
 
 
 class AnovaResult(BaseModel):
-  """The AOV result for one assessment: the table plus summary statistics.
-
-  `missingCells` lists every plot that had no value and how it was handled under
-  `missingPlotPolicy`; when it is not empty the treatment means are adjusted means and the
-  grand mean is their mean. `meanCovariance` is the covariance matrix of the treatment
-  means in units of the error variance, in the order of `treatmentMeans`: every standard
-  error of a mean or of a difference is the square root of the error mean square times a
-  combination of its entries (`meanStandardError`, `differenceStandardError`).
-  """
+  """The AOV result for one assessment: the table plus summary statistics."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -110,12 +90,7 @@ def differenceStandardError(result: AnovaResult, first: int, second: int) -> flo
 
 @dataclass(frozen=True)
 class BlockTreatmentCells:
-  """One assessment's plot values as a block-by-treatment table on the analysed scale.
-
-  `values` and `plotNumbers` are indexed [block, treatment], in block order 1..b and
-  package treatment order; a plot without a value holds nan and is listed in `missing`
-  as (plot number, treatment code, block).
-  """
+  """One assessment's plot values as a block-by-treatment table on the analysed scale."""
 
   values: numpy.ndarray
   plotNumbers: numpy.ndarray
@@ -149,7 +124,7 @@ def numericRating(assessmentCode: str, package: TrialPackage, analysis: str):
 
 
 def onAnalysedScale(assessmentCode: str, rating, values: list[float]) -> list[float]:
-  """Values on the scale the rating declares (decision 0006); a domain or kind violation names the assessment."""
+  """Values on the scale the rating declares; a domain or kind violation names the assessment."""
   try:
     checkTransformKind(rating.transform, rating.measurementKind)
     if rating.transform is Transform.none:
@@ -165,14 +140,7 @@ def collectBlockTreatmentCells(
   layout: TrialLayout,
   observations: list[Observation],
 ) -> BlockTreatmentCells:
-  """Validate inputs and lay one assessment's plot values out by block and treatment.
-
-  Shared by the ANOVAs and the assumption diagnostics so the structural checks and the
-  transform live in one place: the assessment's declared transform (decision 0006) is
-  applied here to every value present, so a plot is missing on the analysed scale exactly
-  when its recorded value is missing. The treatments are those the assessment analyses
-  (decision 0030).
-  """
+  """Validate inputs and lay one assessment's plot values out by block and treatment."""
   rating = numericRating(assessmentCode, package, "RCBD ANOVA")
   if layout.trialCode != package.trial.trialCode:
     raise AnalysisError(
@@ -226,12 +194,7 @@ def buildBlockTreatmentMatrix(
   layout: TrialLayout,
   observations: list[Observation],
 ) -> tuple[numpy.ndarray, list[str], list[int], Transform]:
-  """The complete block-by-treatment matrix an analysis without a missing-plot method needs.
-
-  Returns the matrix on the analysed scale (rows = blocks, columns = treatments), the
-  treatment codes, the block numbers and the transform applied. A missing plot is refused
-  under every missing-plot policy, naming the plots and the designs that are covered.
-  """
+  """The complete block-by-treatment matrix an analysis without a missing-plot method needs."""
   cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations)
   if cells.missing:
     raise missingValuesError(
@@ -270,7 +233,7 @@ def completeTableSums(matrix: numpy.ndarray) -> CompleteTableSums:
 
 
 def additiveResiduals(matrix: numpy.ndarray) -> numpy.ndarray:
-  """Each value of a complete block-by-treatment matrix less its treatment mean and block mean, plus the grand mean."""
+  """Each value of a complete block-by-treatment matrix less its treatment mean and block mean."""
   return matrix - matrix.mean(axis=0)[None, :] - matrix.mean(axis=1)[:, None] + float(matrix.mean())
 
 
@@ -301,11 +264,7 @@ def anovaFromMatrix(
   assessmentCode: str, matrix: numpy.ndarray, treatmentCodes: list[str], transform: Transform, transformOffset: float,
   missingPlots: MissingPlotPolicy,
 ) -> AnovaResult:
-  """The RCBD ANOVA of a complete block-by-treatment matrix of values on the analysed scale.
-
-  `missingPlots` is the policy in force, recorded with the result; a complete table has no
-  plot for it to act on.
-  """
+  """The RCBD ANOVA of a complete block-by-treatment matrix of values on the analysed scale."""
   blockCount, treatmentCount = matrix.shape
   sums = completeTableSums(matrix)
   dfTreatment = treatmentCount - 1

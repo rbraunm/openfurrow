@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Accounts, roles and the audit log from the command line (decisions 0036 to 0038)."""
+"""Accounts, roles and the audit log from the command line."""
 
 import io
 

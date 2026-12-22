@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reading and writing trials to the canonical store.
-
-These functions map between the Pydantic schema (the interchange boundary) and the
-ORM rows (the store). They fail loud: saving a trial that already exists, saving an
-observation that collides, or loading a trial that is not present all raise rather
-than silently overwriting or returning empty. Replacing a trial is an explicit
-delete-then-save, never an implicit overwrite.
-"""
+"""Reading and writing trials to the canonical store."""
 
 from __future__ import annotations
 
@@ -80,13 +73,7 @@ from openfurrow.schema.trialPackage import (
 
 
 class TrialNotFoundError(NotFoundError):
-  """The named trial is not in the store.
-
-  A distinct type because callers need to tell "you asked for something that is not
-  here" apart from "what you asked for conflicts with what is here" -- an HTTP surface
-  maps these to 404 and 409 respectively, and sniffing the message text to tell them
-  apart would be exactly the kind of fragile guessing this project rejects.
-  """
+  """The named trial is not in the store."""
 
 
 class TrialExistsError(StoreError):
@@ -111,7 +98,7 @@ def savePackage(
   session: Session, package: TrialPackage, layout: list[PlotAssignment], checkPlots: list[CheckPlot],
   placePath: str | None,
 ) -> None:
-  """Persist a trial package with its layout and check plots, in its place. Raises if the trial code is already present."""
+  """Persist a trial package with its layout and check plots, in its place."""
   trialCode = package.trial.trialCode
   if session.get(TrialRow, trialCode) is not None:
     raise TrialExistsError(f"trial '{trialCode}' already exists; delete it first to replace it")
@@ -342,11 +329,7 @@ def savePackage(
 
 
 def loadPackage(session: Session, trialCode: str) -> TrialPackage:
-  """Reconstruct a trial package. Raises if the trial is not present.
-
-  Treatments and assessments are returned in their stored ordinal order, so the
-  input hash matches the original exactly.
-  """
+  """Reconstruct a trial package."""
   trial = session.get(TrialRow, trialCode)
   if trial is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
@@ -534,7 +517,7 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
 
 
 def loadLayout(session: Session, trialCode: str) -> list[PlotAssignment]:
-  """Load a trial's plots, ordered by plot number. Raises if the trial is not present."""
+  """Load a trial's plots, ordered by plot number."""
   if session.get(TrialRow, trialCode) is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
   rows = session.execute(
@@ -553,7 +536,7 @@ def loadLayout(session: Session, trialCode: str) -> list[PlotAssignment]:
 
 
 def loadCheckPlots(session: Session, trialCode: str) -> list[CheckPlot]:
-  """The stored check plots of a trial, by plot number. Raises if the trial is not stored."""
+  """The stored check plots of a trial, by plot number."""
   trial = session.get(TrialRow, trialCode)
   if trial is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
@@ -564,7 +547,7 @@ def loadCheckPlots(session: Session, trialCode: str) -> list[CheckPlot]:
 
 
 def saveObservations(session: Session, trialCode: str, observations: list[Observation]) -> None:
-  """Persist observations for an existing trial. Raises on a missing trial or a collision."""
+  """Persist observations for an existing trial."""
   if session.get(TrialRow, trialCode) is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found; save the package first")
   for observation in observations:
@@ -588,7 +571,7 @@ def saveObservations(session: Session, trialCode: str, observations: list[Observ
 
 
 def loadObservations(session: Session, trialCode: str) -> list[Observation]:
-  """Load observations for a trial, ordered by plot then assessment. Raises if absent."""
+  """Load observations for a trial, ordered by plot then assessment."""
   if session.get(TrialRow, trialCode) is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
   rows = session.execute(

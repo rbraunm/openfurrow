@@ -1,24 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The scheduler (decision 0041): its own process, `openfurrow scheduler <store>`, beside the web server.
-
-Every poll it checks in, finds the tasks that are due and requests one run of each (a
-time missed while no scheduler ran is run once, not once per missed time; a time due
-while the task's previous run still goes is recorded skipped), claims requested runs up
-to the server's limit on runs at once, and starts each as a subprocess with its output
-captured. A run past its task's time limit is stopped and recorded so; a run whose
-process ends without recording an outcome is recorded failed with its output.
-
-Several schedulers may share a store by mistake, or as hosts of a cluster: a due time is
-taken by one conditional update of the task's next run time, and a run by one conditional
-update from requested to running, so only the scheduler whose update took acts on it. A
-run left running by a scheduler on this host that has died, and whose process is gone,
-is recorded failed; one whose process outlived it is stopped at its time limit.
-
-Stopping (Ctrl+C, SIGTERM, or Ctrl+Break on Windows) ends the claiming of new runs and
-waits for the running ones up to `stopGraceSeconds`; those still going then, or at a
-second signal, are stopped and recorded so. Runs are started in a process group of their
-own, so the console's Ctrl+C reaches the scheduler and not them.
-"""
+"""The scheduler: its own process, `openfurrow scheduler <store>`, beside the web server."""
 
 from __future__ import annotations
 
@@ -127,8 +108,6 @@ class Scheduler:
     self.children: dict[int, _Child] = {}
     self._stopRequested = threading.Event()
     self._hurry = threading.Event()
-
-  # ---- one poll -------------------------------------------------------------
 
   def tick(self) -> None:
     self._checkIn()
@@ -278,8 +257,7 @@ class Scheduler:
         child.process.kill()
 
   def _recordAbandoned(self) -> None:
-    """Runs this host's schedulers started that no living scheduler watches: failed when their process is gone too,
-    stopped once past their time limit when it is not."""
+    """Runs this host's schedulers started that no living scheduler watches."""
     with Session(self.engine) as session:
       rows = session.execute(select(TaskRunRow.runID, TaskRunRow.schedulerProcessID, TaskRunRow.processID,
                                     TaskRunRow.startedAt, ScheduledTaskRow.timeLimitSeconds)
@@ -296,8 +274,6 @@ class Scheduler:
         if self._finish(runID, RunState.stopped, f"stopped at its time limit of {timeLimitSeconds} seconds, after "
                                                  f"the scheduler that started it stopped"):
           os.kill(processID, signal.SIGTERM)
-
-  # ---- the loop -------------------------------------------------------------
 
   def stop(self) -> None:
     """Ask the loop to stop; asked again, stop the running runs at once."""
@@ -319,15 +295,14 @@ class Scheduler:
         signal.signal(number, handler)
 
   def loop(self) -> None:
-    """Poll until `stop` is called, then wind down the running runs: for a caller told to stop in its own way, as an
-    operating-system service is (decision 0009)."""
+    """Poll until `stop` is called, then wind down the running runs."""
     while not self._stopRequested.is_set():
       self.tick()
       self._stopRequested.wait(self.pollSeconds)
     self.windDown()
 
   def windDown(self) -> None:
-    """Claim nothing more; wait up to stopGraceSeconds for the running runs, then stop and record those still going."""
+    """Claim nothing more; wait up to stopGraceSeconds for the running runs."""
     self._stopRequested.set()
     deadline = time.monotonic() + self.stopGraceSeconds
     while self.children and time.monotonic() < deadline and not self._hurry.is_set():

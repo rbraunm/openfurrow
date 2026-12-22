@@ -1,33 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Dunnett's test: every treatment against the untreated check (decisions 0029, 0043).
-
-The differences of p treatment means from the check's mean, each divided by its standard
-error, are t variables correlated with one another through the check they share. When
-the correlation of every pair is the product of one loading for each, rho_ij = l_i l_j,
-each can be written l_i V + sqrt(1 - l_i^2) W_i with V shared, and the chance that none
-exceeds d in absolute value, for a known sigma, is
-
-    G(d) = E_V [ prod_i ( Phi((d - l_i V) / sqrt(1 - l_i^2)) - Phi((-d - l_i V) / sqrt(1 - l_i^2)) ) ].
-
-The expectation over V is taken by the trapezoid rule on an even grid, which for an
-integrand this smooth that dies away at both ends converges faster than any power of the
-step. The integrand's steepest feature is sqrt(1 - l^2) / |l| wide for the largest
-loading and narrows with the square root of the number of comparisons, so the step is a
-fixed fraction of that width. With sigma estimated on the error df, the chance is the
-average of G(d s) over the distribution of s, the same outer integral as the studentized
-range. The two-sided critical value is the d where that chance is 1 - alpha.
-
-With equal replication every loading is sqrt(1/2) (correlations of 1/2). With unequal
-replication the loadings differ: without blocks they are sqrt(n_i / (n_i + n_0)) for
-treatments on n_i plots and a check on n_0, and in blocks with missing plots they come
-from the analysis' covariance of the adjusted means. A set of correlations that is not of
-the product form has no such single integral, and the test is refused by name rather
-than approximated.
-
-Computed natively (decision 0002) and checked against the two-sided t when p = 1, against
-scipy.stats.dunnett with equal and unequal replication, and against scipy's multivariate
-t in the tests.
-"""
+"""Dunnett's test: every treatment against the untreated check."""
 
 from __future__ import annotations
 
@@ -44,7 +16,7 @@ from openfurrow.analysis.studentizedRange import overErrorDegreesOfFreedom, quan
 from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.schema.trialPackage import TrialPackage
 
-sharedLimit = 8.5  # the standard normal density beyond it is below 1e-16
+sharedLimit = 8.5
 largestStep = 0.5
 stepPerFeature = 0.6
 productTolerance = 1.0e-9
@@ -56,11 +28,7 @@ def equalLoadings(comparisons: int) -> list[float]:
 
 
 def sharedGrid(loadings: Sequence[float]) -> list[tuple[float, float]]:
-  """Values of the shared factor V and their weights: the trapezoid rule on the standard normal density.
-
-  The step is `stepPerFeature` of the steepest comparison's width sqrt(1 - l^2) / |l|
-  divided by the square root of the number of comparisons, and never above `largestStep`.
-  """
+  """Values of the shared factor V and their weights: the trapezoid rule on the standard normal density."""
   steepest = max(abs(loading) / math.sqrt(1.0 - loading * loading) for loading in loadings)
   step = largestStep
   if steepest > 0.0:
@@ -105,12 +73,7 @@ def dunnettQuantile(probability: float, loadings: Sequence[float], degreesOfFree
 
 
 def productLoadings(correlation: list[list[float]]) -> list[float] | None:
-  """One loading per comparison whose products are the correlations, or None when they have no such form.
-
-  With one comparison nothing is correlated and the loading is zero; with two any
-  correlation is a product; with more, each loading follows from the three correlations
-  among it and two others, and every pair is then checked against the product.
-  """
+  """One loading per comparison whose products are the correlations, or None when they have no such form."""
   count = len(correlation)
   if count == 1:
     return [0.0]
@@ -150,12 +113,7 @@ class CheckComparison(BaseModel):
 
 
 class DunnettResult(BaseModel):
-  """Every treatment against the untreated check, by Dunnett's two-sided test.
-
-  `criticalDifference` is the one difference every treatment is held to and
-  `standardError` the one standard error of every mean; each is None when replication is
-  unequal, and then each comparison carries its own.
-  """
+  """Every treatment against the untreated check, by Dunnett's two-sided test."""
 
   model_config = ConfigDict(extra="forbid")
 

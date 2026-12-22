@@ -1,15 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Trial package schema: the import/export boundary for an OpenFurrow trial design.
-
-A trial package is the design document for a single trial -- its metadata, the
-treatments under comparison, the experimental design used to lay them out, and
-the assessments that will be collected. Observations are imported separately and
-are not part of the design package.
-
-Every model fails loud: invalid state is rejected at construction, not deferred
-to analysis time. There are no silent coercions or fallback defaults that paper
-over a malformed package.
-"""
+"""Trial package schema: the import/export boundary for an OpenFurrow trial design."""
 
 from __future__ import annotations
 
@@ -30,18 +20,13 @@ from openfurrow.version import schemaVersion as currentSchemaVersion
 class DesignType(str, Enum):
   """Experimental design used to lay out treatments into plots."""
 
-  rcbd = "rcbd"  # randomized complete block design
-  crd = "crd"  # completely randomized design: no blocks
-  splitPlot = "splitPlot"  # main plots in complete blocks, subplots within them
+  rcbd = "rcbd"
+  crd = "crd"
+  splitPlot = "splitPlot"
 
 
 class TrialMetadata(BaseModel):
-  """Descriptive metadata for a single trial.
-
-  Investigator and organization use generic labels rather than modeling a full
-  actor/organization graph -- that belongs to the canonical store, not to the
-  design package.
-  """
+  """Descriptive metadata for a single trial."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -56,12 +41,7 @@ class TrialMetadata(BaseModel):
 
 
 class CheckArrangement(str, Enum):
-  """How untreated checks sit beside the treated plots (decision 0022).
-
-  `imbricated`: untreated strips between plots, compared with but left out of the analysis
-  (EPPO PP 1/152). `adjacent`: each plot halved, one half left untreated, the halves
-  analysed together. `paired`: each treated plot has its own untreated partner.
-  """
+  """How untreated checks sit beside the treated plots."""
 
   none = "none"
   imbricated = "imbricated"
@@ -70,12 +50,7 @@ class CheckArrangement(str, Enum):
 
 
 class RandomizationMethod(str, Enum):
-  """How a trial's layout came to be (decision 0015).
-
-  A generated layout names the procedure that produced it from the seed, so it can be
-  regenerated and checked. A layout made elsewhere -- by hand, by another tool, or
-  already in the ground -- is `imported` and has no seed.
-  """
+  """How a trial's layout came to be."""
 
   sha256FisherYates1 = "sha256FisherYates1"
   sha256SpatialBalance1 = "sha256SpatialBalance1"
@@ -83,13 +58,7 @@ class RandomizationMethod(str, Enum):
 
 
 class DesignSpecification(BaseModel):
-  """How treatments are laid out into plots, and where the layout came from.
-
-  Only RCBD is supported. The layout itself is recorded with the trial (decision
-  0015); this says how it was made. The method is always stated, never assumed. A
-  generated layout needs its seed, which is what lets the record be checked; an
-  imported layout has none.
-  """
+  """How treatments are laid out into plots, and where the layout came from."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -144,14 +113,7 @@ class DesignSpecification(BaseModel):
 
 
 class TrialPackage(BaseModel):
-  """The complete design document for one trial.
-
-  Treatment and assessment codes must each be unique within the package; they
-  are the join keys observation import and analysis rely on, so a collision is
-  rejected here rather than producing silently merged rows downstream. Application
-  codes are the join between treatment lines and applications, and are held to the
-  same rule: a line may only name an application the package declares.
-  """
+  """The complete design document for one trial."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -188,7 +150,7 @@ class TrialPackage(BaseModel):
 
   @model_validator(mode="after")
   def treatmentsAreTheFactorCombinations(self) -> TrialPackage:
-    """A two-factor trial's treatments are every combination of its factors, each once (decisions 0020, 0025)."""
+    """A two-factor trial's treatments are every combination of its factors, each once."""
     design = self.design
     codes = [factor.factorCode for factor in self.factors]
     if design.designType is DesignType.splitPlot:
@@ -354,7 +316,7 @@ class TrialPackage(BaseModel):
       raise ValueError(f"assessment '{code}': baseline assessment '{baseline}' is not numeric")
 
   def analysedTreatmentCodes(self, assessmentCode: str) -> list[str]:
-    """The treatments an assessment's analysis takes in, in package order (decision 0030)."""
+    """The treatments an assessment's analysis takes in, in package order."""
     excluded = self.assessmentFor(assessmentCode).untreatedCheck is UntreatedCheck.excluded
     return [
       t.treatmentCode for t in self.treatments

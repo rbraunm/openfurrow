@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The hierarchy in the store: its levels, its places, and where each trial lives (decision 0034)."""
+"""The hierarchy in the store: its levels, its places, and where each trial lives."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def loadLevels(session: Session) -> list[HierarchyLevel]:
 
 
 def replaceLevels(session: Session, levels: list[HierarchyLevel]) -> None:
-  """Set the levels, top first. Only while the store has no places and no trials."""
+  """Set the levels, top first."""
   codes = [level.levelCode for level in levels]
   if len(set(codes)) != len(codes):
     raise StoreError(f"hierarchy levels repeat a code: {codes}")

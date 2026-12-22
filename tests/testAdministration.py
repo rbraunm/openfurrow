@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The administration area of the web interface (worklist GOV-6): who is offered which section, and the pages for
-accounts, groups, roles and their assignments, settings by scope and the sign-in mode. Each change is made through
-the page, read back from the facade and found in the audit log."""
+"""The administration area of the web interface."""
 
 import re
 
@@ -36,7 +34,6 @@ def location(newStore, validPackageDict):
 
 
 def shown(written: str) -> str:
-  """A text as a page carries it."""
   return str(escape(written))
 
 
@@ -53,12 +50,9 @@ def settingsAt(operator: Workspace, scope: str) -> dict:
 
 
 def card(page: str, key: str) -> str:
-  """The part of the settings page that is one setting's."""
   start = page.index(f'dir="ltr">{key}</h2>')
   return page[start:page.index("</article>", start)]
 
-
-# ---- who is offered the area ------------------------------------------------------
 
 def testTheAreaIsLinkedFromTheMastheadForThoseWhoMayUseSomeOfIt(location):
   admin = signedIn(location, "admin")
@@ -98,8 +92,6 @@ def testAPersonHoldingAPermissionAtAPlaceOnlyIsOfferedItsPagesAndRefusedAtTheSer
   assert lead.get("/administration/audit?scope=server").status_code == 403
   assert lead.get("/administration/accounts").status_code == 403
 
-
-# ---- accounts ------------------------------------------------------------------------
 
 def testAnAccountIsAddedAndTheFormKeepsWhatWasTypedButNeverThePassword(location):
   operator = Workspace.open(location)
@@ -187,8 +179,6 @@ def testAnAccountsPasswordActivityIdentitiesGroupsAndRolesAreChangedOnItsPage(lo
   assert operator.signIn("viewer", "a brand new password", "test")[0].userName == "viewer"
 
 
-# ---- groups --------------------------------------------------------------------------
-
 def testAGroupIsMadeFilledGivenARoleAndDeletedAfterAConfirmationPage(location):
   operator = Workspace.open(location)
   admin = signedIn(location, "admin")
@@ -246,8 +236,6 @@ def testAMirroredGroupIsItsProvidersAndShownReadOnly(location):
   assert ("viewer", "server", None, "campus/staff", None) in held(operator)
 
 
-# ---- roles ---------------------------------------------------------------------------
-
 def testTheRolesPageShowsEveryRoleAndPermissionAndDefinesChangesAndDeletesCustomOnes(location):
   operator = Workspace.open(location)
   admin = signedIn(location, "admin")
@@ -300,8 +288,6 @@ def testTheRolesPageShowsEveryRoleAndPermissionAndDefinesChangesAndDeletesCustom
   assert admin.get("/administration/roles/administrator").status_code == 404
 
 
-# ---- role assignments ----------------------------------------------------------------
-
 def testARoleIsGivenAndTakenBackWithItsScopeChosenFromTheHierarchy(location):
   operator = Workspace.open(location)
   operator.createGroup("team")
@@ -339,8 +325,6 @@ def testARoleIsGivenAndTakenBackWithItsScopeChosenFromTheHierarchy(location):
   notGiven = post("takeBack", "group:team", "server")
   assert notGiven.status_code == 400 and shown("role 'analyst' is not given there") in text(notGiven)
 
-
-# ---- settings ------------------------------------------------------------------------
 
 def testEverySettingIsShownWithItsValueItsSourceAndTheRegistrysChoices(location):
   operator = Workspace.open(location)
@@ -407,8 +391,6 @@ def testASettingIsSetAndClearedAtTheChosenScopeAndARefusedValueStaysInItsField(l
   assert admin.get("/administration/settings?scope=trial:NOPE").status_code == 404
   assert admin.get("/administration/settings?scope=nonsense").status_code == 404
 
-
-# ---- the sign-in mode ----------------------------------------------------------------
 
 def testTheSignInModeIsSwitchedOnItsPageAndOpeningTheServerIsConfirmed(newStore):
   location = newStore("mode")

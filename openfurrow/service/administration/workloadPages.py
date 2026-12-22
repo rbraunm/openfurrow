@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Trusted workload rules (decision 0042), for holders of manageAccess: the rules, adding one, enabling, disabling and
-removing it, and the roles given to it."""
+"""Trusted workload rules, for holders of manageAccess."""
 
 from __future__ import annotations
 
@@ -14,7 +13,6 @@ from openfurrow.workspace import IdentityError, Workspace
 
 
 def registerWorkloadPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) -> None:
-
   def ruleNamed(name: str, translator):
     if name not in [rule.name for rule in workspace.workloadRules()]:
       raise pages.unknown(translator, "workload", name)

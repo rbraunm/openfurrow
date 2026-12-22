@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Trusted workloads (decision 0042): CI and cloud jobs that prove what they are with their platform's token.
-
-A workload rule names an issuer and the claims a token must carry, each with the exact value required. A job that
-presents its platform's OpenID Connect token as its bearer token acts as the one enabled rule that accepts it, with the
-roles given to that rule. The checks of a token are Carnelian's: the issuer's signature with the keys its discovery
-document names, the times, the server's audience and every required claim. This module checks a rule when it is made,
-keeps Carnelian's verifiers, and says which rule accepts a token and which run the token came from.
-"""
+"""Trusted workloads: CI and cloud jobs that prove what they are with their platform's token."""
 
 from __future__ import annotations
 
@@ -41,8 +34,7 @@ class WorkloadTokenRefused(IdentityError):
 
 @dataclass(frozen=True)
 class Platform:
-  """What is known of a named issuer's tokens: the claim that stays with a job's owner, the claim that only names that
-  owner, and the claims that tell which run a token came from."""
+  """What is known of a named issuer's tokens."""
 
   ownerClaim: str
   ownerName: str
@@ -152,10 +144,7 @@ def claimedIssuer(token: str) -> str:
 
 
 class Verifiers:
-  """Carnelian's verifiers, one for each issuer, audience and set of required claims, kept for the life of the process:
-  a verifier holds its issuer's keys and paces its own fetches of them. An issuer whose discovery document cannot be
-  used is asked again only after discoveryRetrySeconds and its tokens are refused meanwhile, so an issuer that is
-  down does not make every request carrying one of its tokens wait for it."""
+  """Carnelian's verifiers, one for each issuer, audience and set of required claims."""
 
   def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
     self._clock = clock
@@ -211,8 +200,7 @@ _valueNoTokenCarries = secrets.token_urlsafe(16)
 
 
 def _faultOf(token: str, rule: WorkloadRule, audience: str, verifiers: Verifiers) -> str | None:
-  """What is wrong with a token whatever rule it meets, as a verifier of `rule`'s issuer finds it; None for a token
-  that is its issuer's, in time and for this audience."""
+  """What is wrong with a token whatever rule it meets, as a verifier of `rule`'s issuer finds it."""
   verifier = verifiers.get(rule.issuer, rule.certificateAuthority, audience, {_claimNoTokenCarries: _valueNoTokenCarries})
   try:
     verifier.verify(token)
@@ -223,8 +211,7 @@ def _faultOf(token: str, rule: WorkloadRule, audience: str, verifiers: Verifiers
 
 def acceptingRule(token: str, candidates: list[WorkloadRule], audience: str,
                   verifiers: Verifiers = _verifiers) -> tuple[WorkloadRule, WorkloadIdentity]:
-  """The one rule among `candidates`, the enabled rules of the issuer the token names, that accepts the token, and
-  what the token says. A refusal tells what is wrong with the token, never what a rule requires."""
+  """The one rule among `candidates`, the enabled rules of the issuer the token names."""
   if not candidates:
     raise WorkloadTokenRefused("the token's issuer is not one whose workloads are trusted here")
   accepted = []
@@ -244,8 +231,7 @@ def acceptingRule(token: str, candidates: list[WorkloadRule], audience: str,
 
 
 def runOf(identity: WorkloadIdentity) -> dict[str, Any]:
-  """The run a token came from, as its platform tells it: the issuer and subject, and the run's claims where the
-  issuer is one whose claims are known."""
+  """The run a token came from, as its platform tells it."""
   platform = platforms.get(identity.issuer)
   told = ("iss", "sub") + (platform.runClaims if platform is not None else ())
   return {name: identity.claims[name] for name in told if name in identity.claims}

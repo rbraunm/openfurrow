@@ -1,25 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Split-plot analysis of variance (decision 0020).
-
-Main plots stand in complete blocks and carry the levels of factor A; each main plot is
-split into subplots carrying the levels of factor B. The analysis has two error strata,
-after Gomez and Gomez (1984), section 3.4.2:
-
-    Replication       r - 1
-    A                 a - 1               tested against Error(a)
-    Error(a)          (r - 1)(a - 1)      replication x A
-    B                 b - 1               tested against Error(b)
-    A x B             (a - 1)(b - 1)      tested against Error(b)
-    Error(b)          a(r - 1)(b - 1)
-    Total             rab - 1
-
-Each factor's means are separated by Fisher's LSD on its own error: for A,
-t(alpha/2, Error(a) df) * sqrt(2 MS Error(a) / rb); for B, the same on Error(b) with
-ra. Inside the interaction (Gomez and Gomez, Tables 5.5 and 5.6) two B means at the same
-level of A differ by sqrt(2 Eb / r), tested on Error(b); two A means at the same level of B
-differ by sqrt(2 [(b - 1) Eb + Ea] / rb), tested on the t values of the two errors weighted
-by (b - 1) Eb and Ea.
-"""
+"""Split-plot analysis of variance."""
 
 from __future__ import annotations
 
@@ -102,7 +82,7 @@ def buildSplitPlotValues(
   layout: TrialLayout,
   observations: list[Observation],
 ) -> tuple[numpy.ndarray, list[str], list[str], numpy.ndarray, list[str], Transform]:
-  """The values indexed [block, main-plot level, subplot level], with the levels and the block-by-treatment matrix."""
+  """The values indexed [block, main-plot level, subplot level]."""
   if layout.designType is not DesignType.splitPlot:
     raise AnalysisError(f"analyzeSplitPlot requires a split-plot layout, got {layout.designType.value}")
   design = package.design

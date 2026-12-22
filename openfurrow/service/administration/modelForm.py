@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A form for a pydantic model: one field for each field of the model, so a model that gains one gains it on the page.
-
-An identity provider's settings (decision 0040) and a task kind's parameters (decision 0041) are pydantic models, and
-the model is what checks them. This module only turns a model into the fields of a form and what was typed into them
-back into the data the model validates: text, numbers, flags, one of an enumeration, a list of lines, a model inside
-the model (a group of fields, left empty when it is optional), and a list of such models (rows, with a button for
-another one). A field of any other type is typed as JSON.
-"""
+"""A form for a pydantic model: one field for each field of the model."""
 
 from __future__ import annotations
 
@@ -113,7 +106,7 @@ def _defaultText(kind: FieldKind, value) -> str:
 
 def formItems(model: type[BaseModel], longText: frozenset[str] = frozenset(),
               rowsOf: Callable[[str], int] = lambda name: 1, prefix: str = "") -> list[FormField | FieldGroup]:
-  """The fields of a form for `model`, in the model's order; `rowsOf` says how many rows a list of models shows."""
+  """The fields of a form for `model`, in the model's order."""
   items: list[FormField | FieldGroup] = []
   for setting, field in model.model_fields.items():
     name = f"{prefix}{setting}"
@@ -149,8 +142,7 @@ def startingText(items, decimalSeparator: str) -> dict[str, str]:
 
 
 def postedForm(model: type[BaseModel], form, longText: frozenset[str] = frozenset()) -> tuple[list, dict[str, str]]:
-  """The form as it was posted: its fields, with the rows it had and one more where its button was pressed, and what
-  was typed in each, as typed."""
+  """The form as it was posted: its fields, with the rows it had and one more where its button was pressed."""
   def rowsOf(name: str) -> int:
     rows = form.get(f"{name}.rows", type=int)
     if rows is None or not 1 <= rows <= maximumRows:
@@ -166,8 +158,7 @@ def _isEmpty(row, typed: dict[str, str]) -> bool:
 
 
 def valuesFrom(items, typed: dict[str, str], decimalSeparator: str) -> tuple[dict, list[FormProblem]]:
-  """What was typed, as data for the model to validate, and the fields that cannot be handed to it. An empty field
-  is no value where the model allows none and a problem elsewhere; an optional group or a row left empty is left out."""
+  """What was typed, as data for the model to validate, and the fields that cannot be handed to it."""
   values: dict = {}
   problems: list[FormProblem] = []
   for item in items:

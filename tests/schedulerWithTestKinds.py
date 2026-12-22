@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""`openfurrow scheduler` with the test kinds' runner: python schedulerWithTestKinds.py <store> <stopGraceSeconds>."""
+"""`openfurrow scheduler` with the test kinds' runner."""
 
 import sys
 from pathlib import Path

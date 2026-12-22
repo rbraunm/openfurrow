@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Scheduled tasks as the store and its surfaces see them (decision 0041).
-
-A task kind is code: the parameters it takes (a pydantic model, checked when a task is
-saved), its default schedule and time limit, and the function a run calls. A task is
-configuration: a name, a kind, its parameters, a schedule, a time limit and whether it
-is enabled. A run of it is recorded from the moment it is requested to its outcome.
-"""
+"""Scheduled tasks as the store and its surfaces see them."""
 
 from __future__ import annotations
 
@@ -46,7 +40,7 @@ activeStates = (RunState.requested.value, RunState.running.value)
 
 @dataclass(frozen=True)
 class RunContext:
-  """What a run is given: the store acting as the scheduler for its task, and a logger whose lines are its output."""
+  """What a run is given: the store acting as the scheduler for its task."""
 
   runID: int
   taskName: str

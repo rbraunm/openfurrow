@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the Shapiro-Wilk normality diagnostic (decision 0006).
-
-Shapiro-Wilk uses Royston's AS R94, the same algorithm as scipy.stats.shapiro,
-so W and the p-value are cross-checked against scipy across a range of sample
-sizes and distributions. The n = 3 case has an exact closed form, checked
-independently of scipy, and the fail-loud edges are checked directly.
-"""
+"""Tests for the Shapiro-Wilk normality diagnostic."""
 
 import numpy as np
 import pandas as pd
@@ -36,15 +30,12 @@ from openfurrow.schema.observation import Observation
 # ---- analytic (independent of scipy) -------------------------------------
 
 def testThreeEquallySpacedPointsAreMaximallyNormal():
-  # For n = 3 the weights are (-1, 0, 1)/sqrt(2); three equally spaced points
-  # give W = 1 exactly, and the exact n=3 p-value is then 1.
   w, pValue = shapiroWilk([0.0, 1.0, 2.0])
   assert w == pytest.approx(1.0, abs=1e-12)
   assert pValue == pytest.approx(1.0, abs=1e-12)
 
 
 def testClearlyNonNormalSampleIsRejected():
-  # Nine tight values and one far outlier: strongly non-normal, tiny p.
   sample = [0.0, 0.1, 0.2, 0.15, 0.05, 0.12, 0.08, 0.18, 0.03, 1000.0]
   _, pValue = shapiroWilk(sample)
   assert pValue < 0.01
@@ -67,8 +58,6 @@ def testShapiroWilkMatchesScipy():
       assert w == pytest.approx(reference.statistic, abs=1e-7)
       assert pValue == pytest.approx(reference.pvalue, abs=1e-6)
 
-
-# ---- fail-loud edges -----------------------------------------------------
 
 def testRejectsTooFewValues():
   with pytest.raises(ValueError, match="at least"):
@@ -96,7 +85,7 @@ def testBrownForsytheMatchesScipyLevene():
 
 
 def testBrownForsytheNotComputedWhenTooSmall():
-  outcome = brownForsythe(np.array([[1.0, 2.0, 3.0]]))  # a single block
+  outcome = brownForsythe(np.array([[1.0, 2.0, 3.0]]))
   assert outcome.computed is False
   assert outcome.notComputedKey == "diagnostic.notComputed.needsTwoByTwo"
 
@@ -111,12 +100,9 @@ def testBrownForsytheOnUnequalGroupsMatchesScipyLevene():
     assert (outcome.numeratorDegreesOfFreedom, outcome.denominatorDegreesOfFreedom) == (len(sizes) - 1, sum(sizes) - len(sizes))
     assert outcome.statistic == pytest.approx(reference.statistic, rel=1e-9)
     assert outcome.pValue == pytest.approx(reference.pvalue, rel=1e-6)
-  # A treatment left with one plot has no spread of its own to compare.
   outcome = brownForsytheGroups([np.array([1.0, 2.0, 4.0]), np.array([3.0])])
   assert (outcome.computed, outcome.notComputedKey) == (False, "diagnostic.notComputed.needsTwoByTwo")
 
-
-# ---- Tukey non-additivity vs statsmodels fitted-square model -------------
 
 def _tukeyReference(matrix):
   blockCount, treatmentCount = matrix.shape
@@ -158,12 +144,10 @@ def testTukeyDetectsInjectedInteraction():
 
 
 def testTukeyNotComputedWhenTooFewErrorDf():
-  outcome = tukeyNonAdditivity(np.array([[1.0, 2.0], [3.0, 5.0]]))  # 2 x 2 leaves no remainder df
+  outcome = tukeyNonAdditivity(np.array([[1.0, 2.0], [3.0, 5.0]]))
   assert outcome.computed is False
   assert outcome.notComputedKey == "diagnostic.notComputed.tooFewErrorDegreesOfFreedom"
 
-
-# ---- Shapiro-Wilk on residuals -------------------------------------------
 
 def testShapiroWilkResidualsMatchesScipyOnResiduals():
   rng = np.random.default_rng(303)
@@ -178,8 +162,6 @@ def testShapiroWilkResidualsMatchesScipyOnResiduals():
   assert outcome.statistic == pytest.approx(reference.statistic, abs=1e-7)
   assert outcome.pValue == pytest.approx(reference.pvalue, abs=1e-6)
 
-
-# ---- assessAssumptions integration on real stirret.borers data -----------
 
 def _stirretSetup(assessmentColumn):
   import csv
@@ -222,7 +204,6 @@ def testAssessAssumptionsReturnsThreeComputedChecks():
 
 
 def testAssessAssumptionsFlagsCount2Violations():
-  # count2 has unequal error variance and significant non-additivity (both p < 0.05).
   package, layout, observations = _stirretSetup("count2")
   assumptions = assessAssumptions("y", package, layout, observations, significanceLevel=0.05)
   assert assumptions.equalVariance.pValue < 0.05
@@ -235,8 +216,6 @@ def testAssessAssumptionsRejectsBadSignificance():
     assessAssumptions("y", package, layout, observations, significanceLevel=1.5)
 
 
-# ---- transform recommendation (advisory, never applied) --------------------
-
 def _flaggedOutcome(pValue):
   return DiagnosticOutcome(
     nameKey="diagnostic.equalVariance.name", computed=True, statisticName="F", statistic=5.0,
@@ -245,8 +224,6 @@ def _flaggedOutcome(pValue):
 
 
 def testRecommendNamesCanonicalTransformForKnownKind():
-  """The recommendation is returned as a key plus the suggested transform and kind --
-  data the display layer renders, never a prewritten English sentence."""
   flagged, clean = _flaggedOutcome(0.01), _flaggedOutcome(0.5)
   countKey, countTransform, countKind = recommendTransform(
     (flagged, clean, clean), MeasurementKind.count, Transform.none, 0.05)

@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Ratings and assessments: what is rated, and each occasion it is rated on.
-
-Shaped on EPPO PP 1/181, Appendix 1, section 3.2 and the trait, method and scale model of
-MIAPPE and BrAPI (decision 0017). A rating says what is rated and the rules its values
-obey: the data type, unit, limits or categories, what it measures and how it is
-transformed for analysis. An assessment is one occasion a rating is taken: when, at which
-crop and target stage, timed from which application, by whom. Observations belong to an
-assessment, so each occasion is analysed on its own.
-"""
+"""Ratings and assessments: what is rated, and each occasion it is rated on."""
 
 from __future__ import annotations
 
@@ -28,11 +20,7 @@ class AssessmentDataType(str, Enum):
 
 
 class MeasurementKind(str, Enum):
-  """What a numeric rating measures, guiding transform choice and recommendation.
-
-  Declared, never inferred: unspecified is the default and is not second-guessed from
-  the data. It drives transform recommendation and the transform/kind sanity check.
-  """
+  """What a numeric rating measures, guiding transform choice and recommendation."""
 
   unspecified = "unspecified"
   count = "count"
@@ -41,12 +29,7 @@ class MeasurementKind(str, Enum):
 
 
 class Transform(str, Enum):
-  """A variance-stabilizing transform applied to a numeric rating (decision 0006).
-
-  Declared per rating. When set, the analysis runs on the transformed scale and the
-  transform enters the content hash. A log or square root may add an offset first
-  (log10(x + 1), sqrt(x + 0.5)) for data with zeros; domains still fail loud.
-  """
+  """A variance-stabilizing transform applied to a numeric rating."""
 
   none = "none"
   sqrt = "sqrt"
@@ -57,17 +40,17 @@ class Transform(str, Enum):
 
 
 class UntreatedCheck(str, Enum):
-  """Whether an assessment's analysis takes in the untreated check (decision 0030)."""
+  """Whether an assessment's analysis takes in the untreated check."""
 
-  included = "included"  # the check is one of the treatments analysed
-  excluded = "excluded"  # left out of the analysis, its mean reported beside it
+  included = "included"
+  excluded = "excluded"
 
 
 class SubsampleRule(str, Enum):
-  """How a plot's value comes from its subsamples (decision 0033)."""
+  """How a plot's value comes from its subsamples."""
 
-  mean = "mean"  # the mean of the subsamples recorded
-  sum = "sum"    # the total; every subsample must be recorded
+  mean = "mean"
+  sum = "sum"
 
 
 class Subsamples(BaseModel):
@@ -82,12 +65,12 @@ class Subsamples(BaseModel):
 class EfficacyMethod(str, Enum):
   """How percent control is worked out, plot by plot, against the plot's own check."""
 
-  abbott = "abbott"                    # 100 (1 - T / C)
-  hendersonTilton = "hendersonTilton"  # 100 (1 - (Ta Cb) / (Tb Ca)), b before, a after
+  abbott = "abbott"
+  hendersonTilton = "hendersonTilton"
 
 
 class Efficacy(BaseModel):
-  """Percent control for an assessment, against the untreated checks (decision 0022)."""
+  """Percent control for an assessment, against the untreated checks."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
@@ -107,12 +90,7 @@ class Efficacy(BaseModel):
 
 
 class Rating(BaseModel):
-  """What is rated and the rules its values must obey.
-
-  Value-domain rules are tied to the data type and validated here so that observation
-  import checks against a single source of truth: a numeric rating may bound a range; a
-  categorical or ordinal one must enumerate its allowed values.
-  """
+  """What is rated and the rules its values must obey."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
 
@@ -191,7 +169,7 @@ class Assessment(BaseModel):
     description="Whether the analysis takes in the untreated control treatment or leaves it beside the table.",
   )
   subsamples: Subsamples | None = Field(
-    default=None, description="Several values per plot, the plot's value derived from them (decision 0033).",
+    default=None, description="Several values per plot, the plot's value derived from them.",
   )
 
   @field_validator("sampleSize")

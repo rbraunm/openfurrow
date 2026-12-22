@@ -1,20 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""OpenFurrow command-line interface.
-
-A thin surface over the core facade (`openfurrow.workspace.Workspace`): it parses
-arguments, reads and writes files, and prints results. It never imports the store,
-analysis, exchange, or design internals -- every trial operation goes through the
-Workspace, so the CLI cannot drift from the core or re-implement part of it. The
-one core type it constructs directly is the public `TrialPackage`, when reading a
-design document a user hands it to add.
-
-Every command fails loud -- a missing trial, a bad package, an import error, or a
-duplicate prints a clear message and exits non-zero rather than partially
-succeeding. The store is a SQLite file or a PostgreSQL URL the user gives explicitly.
-Trials live in places of the store's hierarchy (decision 0034), and the analysis follows
-the store's settings (decision 0035); the config file (--config) holds the import
-profile, the service's binding and the largest file an import takes.
-"""
+"""OpenFurrow command-line interface."""
 
 from __future__ import annotations
 
@@ -78,8 +63,6 @@ def _useUTF8Streams() -> None:
     if isinstance(stream, io.TextIOWrapper):
       stream.reconfigure(encoding="utf-8")
 
-
-# ---- argument parser ------------------------------------------------------
 
 def _buildParser() -> argparse.ArgumentParser:
   parser = argparse.ArgumentParser(prog="openfurrow", description="Reproducible agricultural trial management.")
@@ -229,7 +212,7 @@ def _buildParser() -> argparse.ArgumentParser:
   reopenParser.set_defaults(handler=_commandReopen)
 
   retentionParser = sub.add_parser(
-    "retention", help="what the store holds, what its retention rules let go, holds (decision 0044)",
+    "retention", help="what the store holds, what its retention rules let go, holds",
     epilog="A rule is the setting retention.<area>: keep, keepFor:<period> or keepUntilClosed:<period>, a period "
            "being P90D, P18M or P5Y; set one with 'setting set'.",
   )
@@ -303,7 +286,7 @@ def _buildParser() -> argparse.ArgumentParser:
   groupList.add_argument("database")
   groupList.set_defaults(handler=_commandGroupList)
 
-  providerParser = sub.add_parser("provider", help="identity providers: sign-in and provisioning (decision 0040)")
+  providerParser = sub.add_parser("provider", help="identity providers: sign-in and provisioning")
   providerSub = providerParser.add_subparsers(dest="providerCommand", required=True)
   providerAdd = providerSub.add_parser("add", help="add a provider from a JSON file of its settings")
   providerAdd.add_argument("database")
@@ -332,7 +315,7 @@ def _buildParser() -> argparse.ArgumentParser:
 
   workloadParser = sub.add_parser(
     "workload", help="trusted workloads: CI and cloud jobs that prove what they are with their platform's token "
-                     "(decision 0042)",
+                     "",
     epilog="A rule's roles are given with 'role assign ... --workload <name>'. Every token must name the audience "
            "in the server setting identity.workloadAudience.",
   )
@@ -394,7 +377,7 @@ def _buildParser() -> argparse.ArgumentParser:
   auditParser.add_argument("--limit", type=int, default=50)
   auditParser.set_defaults(handler=_commandAudit)
 
-  schedulerParser = sub.add_parser("scheduler", help="run the scheduler beside the web server (decision 0041)")
+  schedulerParser = sub.add_parser("scheduler", help="run the scheduler beside the web server")
   schedulerParser.add_argument("database")
   schedulerParser.add_argument("--poll-seconds", dest="pollSeconds", type=float, default=2.0,
                                help="how often it looks for due tasks and requested runs (default 2)")
@@ -439,7 +422,7 @@ def _buildParser() -> argparse.ArgumentParser:
   serveParser.set_defaults(handler=_commandServe)
 
   serviceParser = sub.add_parser(
-    "service", help="the web server and the scheduler as operating-system services (decision 0009)",
+    "service", help="the web server and the scheduler as operating-system services",
     epilog="A deployment is two services on one store: openfurrow-web and openfurrow-scheduler, with -<suffix> "
            "after each name when a suffix is given. Installing, uninstalling, starting and stopping need an "
            "elevated shell.",
@@ -469,8 +452,6 @@ def _buildParser() -> argparse.ArgumentParser:
   return parser
 
 
-# ---- helpers --------------------------------------------------------------
-
 def _readPackage(path: str) -> TrialPackage:
   data = json.loads(Path(path).read_text(encoding="utf-8"))
   return TrialPackage.model_validate(data)
@@ -480,8 +461,6 @@ def _configFor(args) -> "object":
   configPath = getattr(args, "config", None)
   return loadConfig(configPath) if configPath else defaultConfig()
 
-
-# ---- commands -------------------------------------------------------------
 
 def _commandInit(args) -> int:
   Workspace.create(args.database, Actor.operator("cli"))
@@ -931,13 +910,7 @@ def _applicationLine(application) -> str:
 
 
 def _ratingLine(rating) -> str:
-  """One line describing a rating, including its transform and measurement kind.
-
-  transform and measurementKind are only valid on numeric ratings and are shown even at
-  their defaults (none / unspecified), so the current setting is visible from the CLI
-  rather than only by reading the trial JSON. They are set in the package JSON (the
-  canonical design); this surfaces them, it does not add a second way to set them.
-  """
+  """One line describing a rating, including its transform and measurement kind. transform and measurementKind are only valid on numeric ratings and are shown even at their defaults (none / unspecified), so the current setting is visible from the CLI rather than only by reading the trial JSON."""
   parts = [f"{rating.ratingCode}  {rating.dataType.value}"]
   if rating.targetCode:
     parts.append(f"target={rating.targetCode}")
@@ -1157,7 +1130,6 @@ def _commandServe(args) -> int:
     return 1
 
   config = _configFor(args)
-  # --host/--port override the config so an operator can bind without editing a file.
   if args.host or args.port is not None:
     service = config.service.model_copy(update={
       key: value for key, value in (("host", args.host), ("port", args.port))
@@ -1165,7 +1137,6 @@ def _commandServe(args) -> int:
     })
     config = config.model_copy(update={"service": service})
 
-  # Workspace.open fails loud here if the database does not exist, before we bind.
   application = createApp(args.database, config)
   print(f"Serving OpenFurrow on {serviceUrl(config)} (Ctrl-C to stop)")
   runService(application, config)

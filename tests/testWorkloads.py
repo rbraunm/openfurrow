@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Trusted workloads (decision 0042): the rules, the roles given to them, and platform tokens presented to the API,
-signed by the stand-in issuer and, in the workflow's providers job, by GitHub Actions itself."""
+"""Trusted workloads: the rules, the roles given to them."""
 
 import base64
 import copy
@@ -61,7 +60,6 @@ def client(location):
 
 
 def trust(location, standIn, name="nightly", claims=None, roles=(("analyst", f"place:{standardPath}"),), realm="ci"):
-  """A rule for the stand-in's jobs, holding `roles`; the operator's workspace."""
   operator = Workspace.open(location)
   operator.addWorkloadRule(name, standIn.issuer(realm), claims or {"repository_id": repositoryID},
                            str(standIn.certificateAuthority))
@@ -104,8 +102,6 @@ def changedAfterSigning(token):
 def without(claims, name):
   return {key: value for key, value in claims.items() if key != name}
 
-
-# ---- a token accepted ---------------------------------------------------------
 
 def testAnAcceptedTokenActsWithItsRulesRolesAtTheirScopesAndNowhereElse(location, standIn, client):
   operator = trust(location, standIn)
@@ -192,8 +188,6 @@ def testARulesVerifierIsKeptSoItsIssuerIsAskedOnce(location, standIn, client):
   assert another.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job))).status_code == 200
   assert standIn.fetched == ["/ci/.well-known/openid-configuration", "/ci/jwks"]
 
-
-# ---- a token refused ----------------------------------------------------------
 
 @pytest.mark.parametrize("presented, why", [
   (lambda standIn: standIn.workloadToken("ci", "https://elsewhere.example.org", job),
@@ -327,8 +321,6 @@ def testAVerifierIsMadeOnceForEachRuleAndAudience(standIn):
   assert standIn.fetched == ["/ci/.well-known/openid-configuration"]
 
 
-# ---- rules and their roles ------------------------------------------------------
-
 @pytest.mark.parametrize("name, issuer, claims, why", [
   ("nightly", "http://ci.example.org", {"repository_id": "7"}, "'http://ci.example.org' is not an issuer"),
   ("nightly", "https://ci.example.org/#top", {"repository_id": "7"}, "is not an issuer"),
@@ -392,13 +384,10 @@ def testTheStoreItselfRefusesARoleAssignmentWithTwoHoldersOrNone(location, stand
   for holders in ({"accountID": accountID, "ruleName": "nightly"}, {}):
     with Session(engine) as session:
       session.add(RoleAssignmentRow(roleCode="viewer", scope="server", **holders))
-      # pg8000 reports a failed check as a ProgrammingError, SQLite as an IntegrityError.
       with pytest.raises(DBAPIError, match="roleAssignmentHasOneHolder"):
         session.flush()
   engine.dispose()
 
-
-# ---- the audit log --------------------------------------------------------------
 
 def testEveryChangeAWorkloadMakesNamesItsRuleAndItsRun(location, standIn, client):
   operator = trust(location, standIn, roles=(("trialManager", f"place:{standardPath}"),))
@@ -430,8 +419,6 @@ def testTheRunIsToldAsItsPlatformTellsIt():
   elsewhere = {"iss": "https://ci.example.org", "sub": "job:weather"}
   assert runOf(WorkloadIdentity(elsewhere["iss"], elsewhere["sub"], elsewhere | {"repository": "station/weather"})) == elsewhere
 
-
-# ---- the command line -------------------------------------------------------------
 
 def run(capsys, arguments):
   code = main(arguments)
@@ -478,12 +465,7 @@ def testAnOperatorManagesWorkloadRulesAndTheirRolesFromTheCommandLine(newStore, 
   assert json.loads(audit[0][5]) == {"rule": "nightly", "roles": [{"roleCode": "viewer", "scope": "server"}]}
 
 
-# ---- a rule of its own, and another's: the stand-in, then GitHub Actions itself ---------
-
 def presentedThroughTheAPI(location, token, tokenAudience, issuer, certificateAuthority, own, anothers):
-  """Presents a token where a rule requiring `own` holds trialManager at the study: it acts there and nowhere else,
-  and its change is audited under the rule; then where only a rule requiring `anothers` exists, which refuses it.
-  Returns the run its audit event carries."""
   operator = Workspace.open(location)
   operator.setSetting("server", "identity.workloadAudience", tokenAudience)
   operator.addWorkloadRule("this-repository", issuer, own, certificateAuthority)

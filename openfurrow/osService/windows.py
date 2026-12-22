@@ -1,27 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""OpenFurrow's services on Windows: real services, made and removed through the service manager's own calls.
-
-Each service runs as LocalService, the built-in account with the fewest rights: an
-ordinary user's on the machine and none of the machine's own on the network. What it
-needs beyond that is given to the service alone, not to LocalService: each service has an
-identifier of its own, `NT SERVICE\\<service name>`, which Windows derives from its name
-and puts in its process's token, and the two identifiers are given "modify" on the
-folders the services write in and "read" on the environment file, which is closed to
-everyone but them, administrators and the system. Uninstalling takes the rights back and
-leaves nothing.
-
-A service is not run as the account of that same name (a virtual account), which would
-keep even more to itself: Windows makes a user profile for such an account when the
-service first starts and keeps it loaded until the machine restarts, so an uninstall
-could not remove it. LocalSystem can do anything on the machine. What LocalService costs
-is that the files the services make are owned by an account other services run as too,
-and that they share its folder for temporary files.
-
-A service starts automatically, delayed until the machine has settled after boot, and is
-started again when it fails: after 5 seconds, then 30, then every 60, the count forgotten
-after a day without a failure. A failure is the process dying or the service stopping
-with an exit code (`windowsHost`).
-"""
+"""OpenFurrow's services on Windows: real services, made and removed through the service manager's own calls."""
 
 from __future__ import annotations
 
@@ -79,7 +57,7 @@ class ServiceDefinition:
 
 
 def serviceSID(name: str) -> str:
-  """The security identifier Windows derives from a service's name: S-1-5-80 and the SHA-1 of the name in capitals."""
+  """The security identifier Windows derives from a service's name."""
   digest = hashlib.sha1(name.upper().encode("utf-16-le")).digest()
   return "S-1-5-80-" + "-".join(str(int.from_bytes(digest[index:index + 4], "little")) for index in range(0, 20, 4))
 
@@ -109,8 +87,6 @@ def revokeCommands(deployment: Deployment) -> list[list[str]]:
   paths = [*deployment.writtenFolders(), *([] if deployment.environmentFile is None else [deployment.environmentFile])]
   return [["icacls", str(path), "/remove", *identifiers] for path in paths]
 
-
-# ---- the service manager's calls ------------------------------------------------------
 
 class SERVICE_STATUS(ctypes.Structure):
   _fields_ = [("dwServiceType", wintypes.DWORD), ("dwCurrentState", wintypes.DWORD),
@@ -223,8 +199,6 @@ def _run(command: list[str]) -> None:
     raise DeploymentError(f"{' '.join(command)} failed with exit code {completed.returncode}: "
                           f"{(completed.stderr or completed.stdout).strip()}")
 
-
-# ---- what the installer asks of a platform ----------------------------------------------
 
 def isElevated() -> bool:
   advapi32 = _advapi32()
@@ -354,8 +328,7 @@ def start(name: str) -> None:
 
 
 def stop(name: str) -> None:
-  """Ask the service to stop. One that is starting or already stopping takes no control, so it is asked again
-  until it does or has stopped; one that is not running needs no asking."""
+  """Ask the service to stop."""
   deadline = time.monotonic() + pendingSeconds
   with _service(name, _serviceStop) as (advapi32, service):
     if service is None:

@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Identity providers (decision 0040): the link policies, mirrored groups, SCIM provisioning,
-signing in through Keycloak (OpenID Connect, SAML), Apereo CAS and a Samba directory (LDAP),
-and signing out at either end."""
+"""Identity providers: the link policies, mirrored groups, SCIM provisioning."""
 
 import base64
 import html.parser
@@ -57,8 +55,6 @@ def oidcSettings(**overrides):
   return {"issuer": "https://idp.example.org/realms/x", "clientID": "openfurrow",
           "clientSecretVariable": "OPENFURROW_TEST_SECRET", "returnURL": "https://openfurrow.example.org/back", **overrides}
 
-
-# ---- settings ---------------------------------------------------------------
 
 @pytest.mark.parametrize("name, kind, settings, why", [
   ("idp", "openIDConnect", oidcSettings(issuer="http://idp.example.org"), "must be an https address"),
@@ -126,8 +122,6 @@ def testAnOpenIDConnectEmailIsKeptOnlyWhenVerified(verified, kept):
                       emailVerified=verified, displayName="Ana", groups=(), claims={}, idToken="")
   assert fromOpenIDConnect(identity).email == kept
 
-
-# ---- linking, by policy -------------------------------------------------------
 
 def signInAs(location, provider, identity):
   with Session(createDatabase(location, create=False)) as session:
@@ -199,8 +193,6 @@ def testMirroredGroupsFollowTheProviderAndOnlyIt(location):
     operator.setMembership("idp/analysts", "admin", True)
 
 
-# ---- message identifiers used once ----------------------------------------------
-
 def testOfConcurrentClaimsExactlyOneWins(location):
   engine = createDatabase(location, create=False)
   start, results = threading.Barrier(8), []
@@ -239,8 +231,6 @@ def testTheStoredReplaysRefuseASAMLMessageUsedTwice(location):
   replays.admit("https://other.example.org", "_assertion-1", now + 60, now)
 
 
-# ---- signing out, with a stand-in OpenID Connect provider --------------------------
-
 origin = {"Origin": "http://localhost"}
 
 
@@ -253,7 +243,6 @@ def addStandIn(location, standIn, monkeypatch, name="standin", realm="lab", **se
 
 
 def signedInAtStandIn(location, standIn, subject, sessionID, name="standin"):
-  """A browser signed in through the stand-in as `subject` in its session `sessionID`."""
   client = createApp(location).test_client()
   standIn.nextPerson = {"sub": subject, "sid": sessionID, "preferred_username": subject}
   started = client.get(f"/signin/with/{name}")
@@ -382,8 +371,6 @@ def testABackChannelLogoutWithoutATokenIsRefused(location, standIn, monkeypatch)
   assert refused.status_code == 400 and refused.json["error_description"] == "the request carries no logout_token"
 
 
-# ---- SCIM provisioning through the service ------------------------------------
-
 @pytest.fixture
 def provisioned(location):
   operator = Workspace.open(location)
@@ -461,8 +448,6 @@ def testProvisioningAtAnUnknownOrSignInProviderIsNotFound(provisioned, location)
     assert client.get(f"/scim/{name}/v2/Users", headers={"Authorization": "Bearer x"}).status_code == 404
 
 
-# ---- against the testbed's real providers -------------------------------------
-
 class _Forms(html.parser.HTMLParser):
   def __init__(self):
     super().__init__()
@@ -482,15 +467,13 @@ class _Stop(urllib.request.HTTPRedirectHandler):
 
 
 class Browser:
-  """A person's browser at the providers: its cookies kept from step to step, redirects reported rather than followed,
-  since OpenFurrow is the test client and not reachable at its address."""
+  """A person's browser at the providers."""
 
   def __init__(self, context):
     self.opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context),
                                               urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()), _Stop())
 
   def open(self, address, form=None):
-    """(the address redirected to, None), or (None, the page)."""
     data = urllib.parse.urlencode(form).encode() if form is not None else None
     try:
       with self.opener.open(urllib.request.Request(address, data=data, method="POST" if form else "GET"),
@@ -502,8 +485,6 @@ class Browser:
       return redirect.url, None
 
   def atKeycloak(self, address, userName, secret):
-    """What the person does at Keycloak: its login form, unless a session is open there already; then the redirect
-    back (its query), or the page that posts back (its fields)."""
     location, page = self.open(address)
     if page is not None:
       form = _Forms()
@@ -889,8 +870,6 @@ def testSigningInThroughAFederation(testbed, location, userName):
   assert [entry.userName for entry in made] == [expected["email"]]
 
 
-# ---- CAS (the testbed's Apereo CAS) ----------------------------------------------
-
 class _CASLogin(html.parser.HTMLParser):
   def __init__(self):
     super().__init__()
@@ -905,7 +884,6 @@ class _CASLogin(html.parser.HTMLParser):
 
 
 def atCAS(address, userName, secret, context):
-  """What the person does in the browser: the query CAS sends back, or None when it refuses."""
   opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context),
                                        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()), _Stop())
   form = _CASLogin()
@@ -949,7 +927,6 @@ def casLogoutRequest(ticket):
 
 
 def signedInByCAS(location, testbed, userName="jose"):
-  """A browser signed in through the testbed's CAS, and the service ticket that started its session."""
   client = createApp(location).test_client()
   started = client.get("/signin/with/university")
   query = atCAS(started.headers["Location"], userName, account(testbed, userName)["password"],

@@ -1,28 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Known-answer hardening test on the stirret.borers RCBD (real field data).
-
-Stirrett, Beall and Timonin (1937), Sci. Agric. 17:587-591, Table 2 -- control
-of the European corn borer with the fungus Beauveria bassiana. The trial is a
-4-treatment (None, Early, Late, Both) by 15-block randomized complete block
-design with two borer-count assessments (count1 on Aug 18, count2 on Oct 19).
-
-This is the registry's primary realistic case. It validates the RCBD ANOVA on
-genuine count data at a larger scale than the Yates oats anchor, against two
-independent references:
-
-  1. the agridat package documentation, which publishes the count1 treatment
-     means -- an external, software-independent known answer; and
-  2. statsmodels recomputed on the same data (the tight cross-check). The
-     reference numbers below were produced offline by statsmodels and match the
-     analyzer to the stated precision, so these tests carry no runtime
-     statistics dependency.
-
-The count1 treatment effect is significant, so this case also exercises the
-Protected LSD compact-letter separation into multiple groups, a path the
-(non-significant) Yates case never reaches. The untreated control is named
-"None" on purpose: it is a common trial label and is also a NA sentinel in some
-CSV readers, so carrying it end to end guards the stdlib-csv import path.
-"""
+"""Known-answer hardening test on the stirret.borers RCBD (real field data)."""
 
 import csv
 from pathlib import Path
@@ -48,9 +25,6 @@ publishedCount1Means = {
   "Both": 47.86667,
 }
 
-# Reference ANOVA from statsmodels on the same data, computed offline.
-# block/treatment: (df, sumOfSquares, meanSquare, fStatistic).
-# error: (df, sumOfSquares, meanSquare). total: (df, sumOfSquares).
 referenceAnova = {
   "count1": {
     "block": (14, 16148.4333, 1153.4595, 4.8861),
@@ -130,8 +104,6 @@ def analyze(assessmentCode):
   return analyzeRcbd(assessmentCode, package, layout, observations)
 
 
-# ---- fixture guard ---------------------------------------------------------
-
 def testFixtureIsCompleteBalancedRcbd():
   count1, count2 = loadStirretCells()
   assert len(count1) == 60 and len(count2) == 60
@@ -151,8 +123,6 @@ def testCount1ReproducesPublishedMeans():
   for treatment, expected in publishedCount1Means.items():
     assert means[treatment] == pytest.approx(expected, abs=1e-4)
 
-
-# ---- tight cross-check: statsmodels-recomputed ANOVA ------------------------
 
 def _assertAnovaMatches(assessmentCode):
   reference = referenceAnova[assessmentCode]
@@ -196,22 +166,17 @@ def testCount2MatchesReferenceAnova():
   assert treatment.pValue < 1e-6
 
 
-# ---- pipeline: Protected LSD separates real groups --------------------------
-
 def testProtectedLsdSeparatesCount1Groups():
   result = analyze("count1")
   separation = separateMeans(result, significanceLevel=0.05, meanComparison=MeanComparison.protectedLSD)
   assert separation.treatmentSignificant is True
   assert separation.criticalDifference == pytest.approx(11.322116964764346, abs=1e-6)
   group = {row.treatmentCode: row.group for row in separation.groups}
-  # The two effective spore programs (Both, Late) separate from None and Early.
   assert group["Early"] == group["None"]
   assert group["Both"] == group["Late"]
   assert group["Early"] != group["Both"]
   assert len({row.group for row in separation.groups}) == 2
 
-
-# ---- pipeline: full report renders on real multi-assessment count data ------
 
 def testReportRendersForRealCountTrial():
   package = stirretPackage()
@@ -222,7 +187,6 @@ def testReportRendersForRealCountTrial():
   assert "Borer count August 18" in report
   assert "Borer count October 19" in report
   assert "Protected" in report
-  # The report-only assumption checks (decision 0006), one block per assessment.
   assert report.count("### Assumption checks") == 2
   assert "Brown-Forsythe" in report
   assert "Tukey" in report

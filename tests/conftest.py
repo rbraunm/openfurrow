@@ -46,7 +46,6 @@ def testbed(request):
 
 @pytest.fixture
 def standIn(tmp_path):
-  """An OpenID Connect issuer on the loopback address, with a certificate authority of its own."""
   issuer = StandInIssuer(tmp_path)
   yield issuer
   issuer.close()
@@ -59,10 +58,6 @@ def storeKind(request):
 
 @pytest.fixture
 def newStore(request, tmp_path, storeKind):
-  """Store locations by name for one test: a SQLite file, or a PostgreSQL database dropped afterwards.
-
-  The same name gives the same store within a test, so a test can reopen what it made.
-  """
   made: dict[str, str] = {}
 
   def make(name: str) -> str:
@@ -131,8 +126,4 @@ _validPackage = {
 
 @pytest.fixture
 def validPackageDict():
-  """A complete, valid trial package as a plain dict.
-
-  Returns a deep copy so a test can mutate it freely without affecting others.
-  """
   return copy.deepcopy(_validPackage)

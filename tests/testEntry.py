@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Typing values in the tool, in two strengths (decision 0023).
-
-What cannot be a value is refused and nothing is saved; a number outside its limits is
-held back until it is confirmed, and the confirmation is kept with the value, in the
-store, the export and the content hash.
-"""
+"""Typing values in the tool, in two strengths."""
 
 import json
 import re
@@ -49,8 +44,6 @@ def plotNumbers(workspace):
   return sorted(p.plotNumber for p in layout.plots), sorted(c.plotNumber for c in layout.checkPlots)
 
 
-# ---- reading what is typed ---------------------------------------------------
-
 @pytest.mark.parametrize("typed, separator, read", [
   ("12.5", ".", 12.5), ("12,5", ",", 12.5), ("12.5", ",", 12.5), (" 7 ", ".", 7.0), ("-0.5", ".", -0.5),
   (".5", ".", 0.5), ("", ".", None), ("   ", ",", None),
@@ -81,8 +74,6 @@ def testACategoryMustBeOneOfTheRatings():
 def testStoredValuesAreWrittenBackAsEntered(value, separator, written):
   assert writeEntry(value, separator) == written
 
-
-# ---- the record --------------------------------------------------------------
 
 def documentWith(observations):
   package = TrialPackage.model_validate(packageDict())
@@ -150,8 +141,6 @@ def testRecordingReplacesTheAssessmentsValuesOnly(served):
     (plots[0], "LODGE", "none"), (plots[1], "SEV", 20.0),
   ])
 
-
-# ---- the page ----------------------------------------------------------------
 
 def form(values, confirmed=()):
   data = {f"value-{plot}": text for plot, text in values.items()}

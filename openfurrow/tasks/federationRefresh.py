@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The kind `federationRefresh`: read a research federation's discovery aggregate again (decisions 0040, 0041).
-
-Each federation provider with a discovery aggregate has one such task, made with the
-provider. A run fetches and checks the aggregate and replaces the provider's discovery
-list in one transaction; a refresh that fails leaves the previous list in place.
-"""
+"""The kind `federationRefresh`: read a research federation's discovery aggregate again."""
 
 from __future__ import annotations
 

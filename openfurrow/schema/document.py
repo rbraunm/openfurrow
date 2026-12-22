@@ -1,21 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The trial document: the portable unit of a trial.
-
-A trial document is a trial package together with its layout and its observations --
-the whole trial in one object. It is the unit that is exported to and imported from
-JSON, and the unit the content hash is computed over. The layout is part of it
-(decision 0015): which treatment stands on which plot is a fact about the field, so it
-is recorded and hashed, not recomputed.
-
-A document is consistent or it does not exist. Its layout must be complete blocks of
-the package's treatments; if the package says the layout was generated, it must be
-exactly what that method produces from the seed; and every observation must belong to
-a plot of the layout.
-
-The canonical form sorts plots and observations and sorts object keys so the
-serialization is deterministic: the same trial always produces the same bytes, and
-therefore the same hash, regardless of order or how it was assembled.
-"""
+"""The trial document: the portable unit of a trial."""
 
 from __future__ import annotations
 
@@ -95,14 +79,7 @@ def isOutOfRange(rating: Rating, value: float) -> bool:
 
 
 def checkObservationValues(package: TrialPackage, observations: list[Observation]) -> None:
-  """Raise unless every value fits its assessment's rating (decision 0023).
-
-  A numeric value is a finite number and a category is one of the rating's values. A
-  number outside the rating's limits is kept only when a person confirmed it, and a
-  confirmation on anything else is refused, so the flag always means what it says. An
-  assessment that takes subsamples has each value numbered within its count; one that
-  does not has none; no plot, assessment and subsample appears twice (decision 0033).
-  """
+  """Raise unless every value fits its assessment's rating."""
   seen = set()
   for observation in observations:
     where = f"plot {observation.plotNumber}, assessment '{observation.assessmentCode}'"

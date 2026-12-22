@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the command-line interface.
-
-Exercises the whole loop through main(): init, add, randomize, import, report,
-export, import-json, verify. The reproducibility guarantee is checked end to end
-(a trial re-imported into a fresh database has the same content hash), and the
-fail-loud paths (missing trial, missing database, duplicate add, no export target)
-return non-zero.
-"""
+"""Tests for the command-line interface."""
 
 import csv
 import json
@@ -78,8 +71,6 @@ def hashFromInfo(text):
   return match.group(1)
 
 
-# ---- basic commands -------------------------------------------------------
-
 def testInitAddList(project, capsys):
   assert main(["init", project["db"]]) == 0
   assert main(["add", project["db"], project["package"], "--place", standardStudyAt(project["db"])]) == 0
@@ -105,10 +96,8 @@ def testRandomizeIsDeterministic(project, capsys):
   second = capsys.readouterr().out
   assert first == second
   assert "Layout for 'DEMO' (sha256FisherYates1, seed 1):" in first
-  assert "101\t1\t1\tC" in first  # the recorded seed-1 layout
+  assert "101\t1\t1\tC" in first
 
-
-# ---- report ---------------------------------------------------------------
 
 def testReportShowsAovMeansTable(project, capsys):
   setUpTrialWithData(project)
@@ -132,11 +121,6 @@ def testReportWritesToFile(project, capsys):
 
 
 def testRedirectedReportIsUTF8InEveryLocale(project):
-  """Printed to a pipe, a report is UTF-8 whatever the platform's code page.
-
-  Runs the command as a process of its own, without the variables that would force an
-  encoding, because the encoding of a redirected stream is decided at process start.
-  """
   setUpTrialWithData(project)
   environment = {
     name: value for name, value in os.environ.items()
@@ -164,8 +148,6 @@ def testReportUsesTheTrialsSignificanceSetting(project, capsys):
   assert "analysis.significanceLevel = 0.01 (set for this trial)" in report
 
 
-# ---- export / import-json / verify (round trip) ---------------------------
-
 def testExportImportJsonVerifyRoundTrip(project, capsys):
   setUpTrialWithData(project)
   documentPath = Path(project["dir"]) / "demo-doc.json"
@@ -180,7 +162,6 @@ def testExportImportJsonVerifyRoundTrip(project, capsys):
   assert main(["verify", project["db"], "DEMO"]) == 0
   assert "PASS" in capsys.readouterr().out
 
-  # the two databases describe the same trial: identical content hash
   assert main(["info", project["db"], "DEMO"]) == 0
   hashOne = hashFromInfo(capsys.readouterr().out)
   assert main(["info", project["db2"], "DEMO"]) == 0
@@ -191,10 +172,8 @@ def testExportImportJsonVerifyRoundTrip(project, capsys):
 def testDeleteRemovesTrial(project, capsys):
   setUpTrialWithData(project)
   assert main(["delete", project["db"], "DEMO"]) == 0
-  assert main(["info", project["db"], "DEMO"]) == 1  # now not found
+  assert main(["info", project["db"], "DEMO"]) == 1
 
-
-# ---- fail loud ------------------------------------------------------------
 
 def testMissingDatabaseErrors(project, capsys):
   assert main(["list", project["db"]]) == 1
@@ -225,7 +204,7 @@ def testExportRequiresTarget(project, capsys):
 
 def testInvalidPackageRejected(project, capsys):
   broken = dict(demoPackage)
-  broken["treatments"] = demoPackage["treatments"][:1]  # min is 2
+  broken["treatments"] = demoPackage["treatments"][:1]
   brokenPath = Path(project["dir"]) / "broken.json"
   brokenPath.write_text(json.dumps(broken), encoding="utf-8")
   assert main(["init", project["db"]]) == 0
@@ -235,9 +214,6 @@ def testInvalidPackageRejected(project, capsys):
 
 
 def testInfoSurfacesTransformAndMeasurementKind(tmp_path, newStore, capsys):
-  """info shows each numeric assessment's transform and measurement kind (the gap the
-  unit closes: previously visible only by reading the trial JSON), and the allowed
-  values of a categorical/ordinal assessment."""
   packageDict = {
     "schemaVersion": schemaVersion,
     "trial": {"trialCode": "INFO-1", "title": "Info trial", "crop": "Barley", "season": "2025",
@@ -264,12 +240,10 @@ def testInfoSurfacesTransformAndMeasurementKind(tmp_path, newStore, capsys):
   assert "transform=sqrt" in out
   assert "kind=count" in out
   assert "values=none/low/high" in out
-  # A default numeric assessment still shows its (default) transform and kind.
   assert "unit=per m2" in out
 
 
 def testInfoShowsDefaultTransformForPlainNumeric(project, capsys):
-  """Even at defaults, transform and kind are shown, so the current setting is visible."""
   assert main(["init", project["db"]]) == 0
   assert main(["add", project["db"], project["package"], "--place", standardStudyAt(project["db"])]) == 0
   capsys.readouterr()
@@ -312,7 +286,6 @@ def testInfoOfATrialWithoutApplicationsListsNone(project, capsys):
 
 
 def importedTrialDocument():
-  """A trial laid out elsewhere, as a trial document: its own plot numbers and no seed."""
   package = json.loads(json.dumps(demoPackage))
   package["trial"]["trialCode"] = "FIELD-7"
   package["treatments"] = [{"treatmentCode": code, "name": code} for code in ["A", "B"]]
@@ -327,7 +300,6 @@ def importedTrialDocument():
 
 
 def testTrialLaidOutElsewhereComesInAsADocument(project, capsys):
-  """An unrandomized layout with its own plot numbers is kept and shown as given."""
   documentPath = Path(project["dir"]) / "field7.json"
   documentPath.write_text(json.dumps(importedTrialDocument()), encoding="utf-8")
   assert main(["import-json", project["db"], str(documentPath), "--place", standardStudyAt(project["db"])]) == 0

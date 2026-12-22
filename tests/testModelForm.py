@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The form a pydantic model makes (worklist GOV-6): a field for each of the model's own, of the kind its type calls
-for, and what was typed handed back as the data the model validates."""
+"""The form a pydantic model makes."""
 
 from enum import Enum
 

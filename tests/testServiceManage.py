@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""`openfurrow service` up to the service manager (decision 0009): what is refused before anything is changed, the
-deployment an install hands on, and the order services start and stop in. A service manager held in memory stands
-in for the platform's; the real ones are exercised by testServiceInstall.py."""
+"""`openfurrow service` up to the service manager."""
 
 import sys
 import venv
@@ -75,7 +73,6 @@ def freePort():
 
 @pytest.fixture
 def store(tmp_path):
-  """A store in a folder of its own, as a served store is kept."""
   folder = tmp_path / "deployment"
   folder.mkdir()
   path = folder / "trials.db"
@@ -87,8 +84,6 @@ def installedOn(store, manager, **options):
   return manage.install(str(store), "127.0.0.1", freePort(), manager=manager, **options)
 
 
-# ---- the platform -------------------------------------------------------------------
-
 def testEachSupportedPlatformHasItsServiceManager():
   assert (manage.managerFor("win32"), manage.managerFor("linux"), manage.managerFor("darwin")) == (windows, systemd, launchd)
 
@@ -98,8 +93,6 @@ def testAnUnsupportedPlatformIsRefusedByName(platform):
   with pytest.raises(DeploymentError, match=f"this platform, '{platform}', is none of them"):
     manage.managerFor(platform)
 
-
-# ---- the code a service runs ------------------------------------------------------------
 
 def testTheCodeAServiceLoadsIsAskedOfTheInterpreterThatWillRunIt():
   files = serviceCode(Path(sys.executable))
@@ -116,8 +109,6 @@ def testAnInterpreterThatCannotLoadOpenFurrowIsRefusedByName(tmp_path):
   with pytest.raises(DeploymentError, match=r"a service cannot run .*absent.*; OpenFurrow must be installed for that Python"):
     serviceCode(tmp_path / "absent" / "python")
 
-
-# ---- install --------------------------------------------------------------------------
 
 def testAnInstallHandsOnTheDeploymentAndMakesTheLogsFolder(store):
   manager = MemoryManager()
@@ -256,8 +247,6 @@ def testAnEnvironmentFileInAFormNotTakenIsRefusedAtInstall(store, tmp_path):
   assert manager.asked == []
 
 
-# ---- uninstall, start, stop, status ---------------------------------------------------
-
 def testUninstallingWhatIsNotInstalledIsRefusedByName():
   manager = MemoryManager()
   with pytest.raises(DeploymentError, match="cannot uninstall openfurrow-web-pilot and openfurrow-scheduler-pilot: not installed"):
@@ -346,8 +335,6 @@ def testAnOddSuffixIsRefusedBeforeAnyServiceIsLookedFor(store):
       action("Pilot One", manager=manager)
   assert manager.asked == []
 
-
-# ---- the command line -----------------------------------------------------------------
 
 def testTheStatusCommandNamesBothServicesOfASuffixNobodyInstalled(capsys):
   assert main(["service", "status", "--suffix", "nobody-has-this"]) == 0

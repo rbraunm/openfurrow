@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Dates and times of day as the record writes them: ISO 8601 and nothing else.
-
-Left to themselves these types also read a number as seconds since 1970 or since
-midnight, so a stray 0 would become a day in 1970 without a word. The record's dates are
-written YYYY-MM-DD and its times HH:MM or HH:MM:SS (decision 0007); anything else is
-refused where it enters. A time of day is the clock at the site and carries no zone.
-"""
+"""Dates and times of day as the record writes them: ISO 8601 and nothing else."""
 
 from __future__ import annotations
 

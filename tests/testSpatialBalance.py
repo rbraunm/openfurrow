@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Spatially balanced complete blocks, method sha256SpatialBalance1 (decision 0021).
-
-The layout is pinned for one seed, the cost the search tracks is checked against a full
-recount at several sizes, and the balance it reaches is compared with plain RCBD layouts
-of the same sizes.
-"""
+"""Spatially balanced complete blocks, method sha256SpatialBalance1."""
 
 import json
 import statistics
@@ -56,7 +51,6 @@ def testLayoutForSeed3MatchesKnownAnswer():
 
 @pytest.mark.parametrize("treatmentCount, blockCount, seed", [(3, 2, 1), (5, 4, 3), (8, 4, 11), (12, 5, 2), (7, 9, 4)])
 def testTrackedCostIsTheFullRecount(treatmentCount, blockCount, seed):
-  """The search updates the cost move by move; a wrong update would show here."""
   orders, cost = spatiallyBalancedOrders(treatmentCount, blockCount, seed, False)
   assert cost == balanceCost([list(order) for order in orders], treatmentCount)
   assert all(sorted(order) == list(range(treatmentCount)) for order in orders)
@@ -64,7 +58,6 @@ def testTrackedCostIsTheFullRecount(treatmentCount, blockCount, seed):
 
 @pytest.mark.parametrize("treatmentCount, blockCount", [(5, 4), (8, 4), (10, 4), (12, 5), (20, 6)])
 def testBalanceBeatsPlainShufflesOfTheSameSize(treatmentCount, blockCount):
-  """Over five seeds, pair distances spread less, and no treatment repeats a position it need not."""
   plain, balanced = [], []
   for seed in range(5):
     stream = Sha256Stream(seed, "sha256FisherYates1")

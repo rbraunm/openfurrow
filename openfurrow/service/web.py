@@ -1,33 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The analyst web UI: server-rendered pages over the same facade (decisions 0009, 0012).
-
-Server-rendered Flask templates, not a single-page app: fewer moving parts, works on
-modest hardware and intermittent connections, no separate front-end build, and every
-asset served locally so the tool works offline (decision 0012). Light client-side code
-only where an interaction needs it: the locale switch submits itself, and works without
-script too.
-
-Localization and right-to-left are first-class (decision 0007). Every user-facing
-string is resolved from the message catalog through a request-scoped `Translator`; the
-document's `lang` and `dir` come from the locale, so the layout mirrors for a
-right-to-left locale rather than only the text. The display-only guardrail holds: the
-locale chosen with `?locale=` selects catalog and number formatting and never touches
-the trial's data or its content hash. Plot numbers, treatment codes, and the seed are
-canonical identifiers and are shown verbatim, not localized.
-
-Like the CLI and the JSON API, these views are thin over the `Workspace` facade: they
-resolve a request into one or two facade calls and render. No statistics, no store
-access, no layout logic lives here.
-
-The pages: list trials; add a trial (the trial form, or the canonical package JSON); view
-a trial with its field layout, its files as received, its closed date and its hold;
-enter values; import observations from a CSV or an .xlsx workbook through a preview and
-an explicit column mapping (decision 0031); read the report; check reproducibility;
-delete a trial; and the scheduled tasks with their runs (decision 0041). The
-administration area, retention's pages among it (decision 0044), is
-`openfurrow.service.administration`, and the pages a refusal answers with are
-`openfurrow.service.refusalPages`.
-"""
+"""The analyst web UI: server-rendered pages over the same facade."""
 
 from __future__ import annotations
 
@@ -72,11 +44,6 @@ from openfurrow.workspace import (
 )
 from pydantic import ValidationError
 
-# Okabe-Ito, a colorblind-safe qualitative palette. Treatment colour is a *redundant*
-# cue: every plot cell also shows its treatment code, so the map is readable without
-# relying on colour at all. The palette cycles if a trial has more treatments than
-# colours -- the code remains the definitive identifier.
-# A scheduler checks in every few seconds; a minute without word means it is not running.
 schedulerLateSeconds = 60
 
 _treatmentPalette = [
@@ -86,7 +53,7 @@ _treatmentPalette = [
 
 
 def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = None) -> Blueprint:
-  """Build the HTML UI blueprint over `workspace`. Registered by `createApp`."""
+  """Build the HTML UI blueprint over `workspace`."""
   settings = config or defaultConfig()
   blueprint = Blueprint(
     "web", __name__,
@@ -96,17 +63,12 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   )
 
   def _translator():
-    # ?locale= is a display choice only. An unknown locale is a loud 400 via the
-    # MessageError handler, not a silent fall back to the source language. Without one,
-    # a signed-in person's preferred language applies.
     chosen = request.args.get("locale")
     if chosen is None and g.signedIn is not None:
       chosen = workspace.account().locale
     return translatorFor(chosen or sourceLocale)
 
   def _localeContext(translator):
-    # Shared template context: the translator, the current locale, its direction, and
-    # the locales offered in the switcher.
     mayManageTasks = ((g.signedIn is not None or g.signInMode is SignInMode.open)
                       and Permission.manageTasks in workspace.permissionsAt("server"))
     return {
@@ -148,8 +110,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     }
 
   def _trialContext(trialCode: str, translator) -> dict:
-    # Assembled once and reused by the trial page and the handlers that
-    # re-render it, so they cannot drift.
     package = workspace.loadPackage(trialCode)
     layout = workspace.layoutFor(trialCode)
     held = workspace.permissionsAt(f"trial:{trialCode}")
@@ -205,8 +165,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       package = TrialPackage.model_validate(json.loads(raw))
       workspace.addPackage(package, request.form.get("place") or None)
     except (json.JSONDecodeError, ValidationError, StoreError) as error:
-      # Re-render the form with the message and the text the user submitted, so nothing
-      # they typed is lost. The form fails loud rather than discarding bad input.
       return Response(
         render_template(
           "add.html", example=_examplePackageJson(), error=str(error), submitted=raw,
@@ -274,7 +232,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.route("/signin", methods=["GET", "POST"])
   def signIn() -> Response:
-    """Sign in with a user name and password, this site's own or a directory's (decisions 0036, 0040)."""
+    """Sign in with a user name and password, this site's own or a directory's."""
     translator = _translator()
     if request.method == "POST":
       userName, password = request.form.get("userName", ""), request.form.get("password", "")
@@ -291,12 +249,12 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.get("/signin/with/<name>/metadata")
   def providerMetadata(name: str) -> Response:
-    """The service provider's metadata, for a SAML identity provider or a federation to register (decision 0040)."""
+    """The service provider's metadata, for a SAML identity provider or a federation to register."""
     return Response(workspace.samlMetadata(name), mimetype="application/samlmetadata+xml")
 
   @blueprint.get("/signin/with/<name>")
   def providerStart(name: str) -> Response:
-    """Send the browser to a provider's own sign-in; a federation first asks which institution (decision 0040)."""
+    """Send the browser to a provider's own sign-in; a federation first asks which institution."""
     institution = request.args.get("institution")
     try:
       if institution is None and dict(workspace.signInProviders()).get(name) is ProviderKind.samlFederation:
@@ -323,8 +281,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.route("/signin/with/<name>/return", methods=["GET", "POST"])
   def providerReturn(name: str) -> Response:
-    """The provider's answer; on success a page of this site moves the browser on, so the Strict session cookie travels.
-    A CAS server also posts its single-logout notices here, server to server."""
+    """The provider's answer; on success a page of this site moves the browser on."""
     if request.method == "POST" and "logoutRequest" in request.form:
       try:
         workspace.casSignOut(name, request.form["logoutRequest"], "web")
@@ -348,7 +305,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.post("/signout")
   def signOut() -> Response:
-    """End the session here; a provider whose signOutEverywhere is set is visited next (decision 0040)."""
+    """End the session here; a provider whose signOutEverywhere is set is visited next."""
     translator = _translator()
     token = request.cookies.get(sessionCookie)
     outcome = workspace.signOut(token, "web") if token else None
@@ -366,8 +323,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.route("/signin/with/<name>/signout", methods=["GET", "POST"])
   def providerSignOut(name: str) -> Response:
-    """A SAML identity provider's logout messages: its LogoutRequest, ending sessions here and answered; or its
-    LogoutResponse to this site's own, finishing a sign-out begun here."""
+    """A SAML identity provider's logout messages: its LogoutRequest, ending sessions here and answered."""
     translator = _translator()
     query = request.query_string.decode("latin-1") if request.method == "GET" else None
     if "SAMLRequest" in request.values:
@@ -456,7 +412,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.get("/tasks")
   def tasks() -> Response:
-    """Scheduled tasks for holders of manageTasks (decision 0041): schedules, next and last runs, the scheduler."""
+    """Scheduled tasks for holders of manageTasks: schedules, next and last runs, the scheduler."""
     translator = _translator()
     every = workspace.tasks()
     context = {"tasks": every, "moment": lambda moment, zone: _moment(moment, zone, translator)} | _heartbeatContext()
@@ -499,7 +455,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.route("/places", methods=["GET", "POST"])
   def places() -> Response:
-    """The hierarchy's places, and a form to add one (decision 0034)."""
+    """The hierarchy's places, and a form to add one."""
     translator = _translator()
     problem = None
     typed = {"code": "", "name": ""}
@@ -530,13 +486,11 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.get("/trials/<trialCode>/verify")
   def verify(trialCode: str) -> Response:
-    # Read-only: exports and re-imports the trial and compares hashes. A GET is correct
-    # -- it changes nothing -- and the result renders back on the trial page.
     return _trialPage(trialCode, _translator(), verifyResult=workspace.verifyRoundTrip(trialCode))
 
   @blueprint.post("/trials/<trialCode>/retention")
   def trialRetention(trialCode: str) -> Response:
-    """Record or clear the trial's closed date, or set or release its hold (decision 0044)."""
+    """Record or clear the trial's closed date, or set or release its hold."""
     translator = _translator()
     action = request.form.get("action")
     try:
@@ -572,8 +526,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.get("/trials/<trialCode>/delete")
   def confirmDelete(trialCode: str) -> Response:
-    # A confirmation page, not a JS dialog: deletion is destructive, and a plain page
-    # works without JavaScript. Loading it fails loud (404) if the trial is unknown.
     translator = _translator()
     package = workspace.loadPackage(trialCode)
     return Response(render_template(
@@ -582,20 +534,13 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.post("/trials/<trialCode>/delete")
   def deleteTrial(trialCode: str) -> Response:
-    # Only a POST deletes; the GET above merely confirms. This is what keeps a crawler,
-    # a prefetch, or an accidental link-follow from destroying data.
     translator = _translator()
     workspace.deleteTrial(trialCode)
     return redirect(_localized(url_for("web.index"), translator))
 
   @blueprint.route("/trials/<trialCode>/import", methods=["GET", "POST"])
   def importFile(trialCode: str) -> Response:
-    """Upload a file, preview it, map its columns, then import (decision 0031).
-
-    Nothing is saved until the person has seen the table and pressed Import with a
-    mapping they chose; the file travels with the form between the steps, so the server
-    keeps nothing in between.
-    """
+    """Upload a file, preview it, map its columns, then import."""
     translator = _translator()
     package = workspace.loadPackage(trialCode)
     context = {
@@ -638,7 +583,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.route("/trials/<trialCode>/entry", methods=["GET", "POST"])
   def entry(trialCode: str) -> Response:
-    """Type one assessment's values plot by plot (decision 0023)."""
+    """Type one assessment's values plot by plot."""
     translator = _translator()
     package = workspace.loadPackage(trialCode)
     layout = workspace.layoutFor(trialCode)
@@ -727,7 +672,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.post("/trials/<trialCode>/weather")
   def importWeather(trialCode: str) -> Response:
-    """Replace the trial's weather log from an uploaded CSV (worklist REC-13)."""
+    """Replace the trial's weather log from an uploaded CSV."""
     translator = _translator()
     upload = request.files.get("file")
     weatherResult = weatherError = None
@@ -778,26 +723,11 @@ def _limitsText(rating, translator) -> str | None:
 
 
 def _renderMarkdown(text: str) -> Markup:
-  """Render the generated Markdown report to HTML for the browser view.
-
-  Security: a trial's fields (title, treatment names, units, ...) come from an imported
-  package and are attacker-controllable, and trial packages are meant to be shared. If
-  the raw report Markdown were rendered directly, a name like `<script>...</script>`
-  would pass through Python-Markdown as raw HTML and execute -- stored XSS, and worse
-  under the multi-user server of Phase 2.
-
-  The report Markdown contains no intended HTML -- only headings, pipe tables, and lists
-  -- so HTML metacharacters in the source are escaped before parsing. That neutralizes
-  any injected tag (it renders as inert text) while leaving every Markdown structure
-  intact; a literal like `<0.0001` still displays correctly. The result is wrapped in
-  `Markup` because it is now known-safe generated HTML.
-  """
+  """Render the generated Markdown report to HTML for the browser view."""
   safeSource = html.escape(text)
   rendered = markdownLibrary.markdown(safeSource, extensions=["tables"], output_format="html")
   return Markup(rendered)
 
-
-# ---- view helpers ---------------------------------------------------------
 
 class _MappingProblem(Exception):
   """A choice missing from the column mapping, named by its catalog key."""
@@ -957,11 +887,7 @@ def _legend(package: TrialPackage) -> list[dict]:
 
 
 def _blocks(layout, package) -> list[dict]:
-  """The layout as the field is walked: blocks, the main plots of a split plot, and the plots.
-
-  A check plot is drawn right after the last plot it serves, so a strip between plots
-  sits where it lies and a half or a partner sits beside its plot.
-  """
+  """The layout as the field is walked: blocks, the main plots of a split plot, and the plots."""
   levelNames = {}
   if package.design.mainPlotFactor is not None:
     factor = next(f for f in package.factors if f.factorCode == package.design.mainPlotFactor)

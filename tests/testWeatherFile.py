@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A trial's weather log read from a CSV file (worklist REC-13)."""
+"""A trial's weather log read from a CSV file."""
 
 import datetime
 import io

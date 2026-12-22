@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Subsamples within a plot (decision 0033).
-
-Values are kept as entered and the analysis runs on plot values derived by the
-assessment's rule. With every subsample present, the plot-mean ANOVA's treatment F equals
-the treatment F of the subsample-level model tested against the experimental error
-(Gomez and Gomez 1984, section 6.1), checked here with statsmodels.
-"""
+"""Subsamples within a plot."""
 
 import base64
 import csv

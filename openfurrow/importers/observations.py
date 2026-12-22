@@ -1,22 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Import observations from a CSV or a workbook into the canonical long-format atom.
-
-The file is read into a table first (decision 0031), so a CSV and an .xlsx sheet are
-imported alike. Both long and wide tables are accepted and converted to a single list
-of Observation rows. The import profile declares the file shape and value parsing;
-the trial package and layout supply the validation context -- which plots exist,
-which assessments are defined, and the value domain of each assessment.
-
-The importer fails loud on anything ambiguous or wrong: an unknown plot or
-assessment, a value that cannot be parsed to its assessment's type, a value
-outside its domain, a duplicate plot/assessment pair, or a missing required
-column. The one non-fatal case is an explicitly missing value (a configured NA
-token), which is recorded as a None-valued observation plus a warning rather
-than silently dropped.
-
-The result says which columns were read as what, every default of the profile resolved
-against the file's header, so the mapping can be kept with the file (decision 0044).
-"""
+"""Import observations from a CSV or a workbook into the canonical long-format atom."""
 
 from __future__ import annotations
 

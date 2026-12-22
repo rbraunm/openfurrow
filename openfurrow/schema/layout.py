@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Trial layout schema: the plot map of a trial.
-
-The plot map -- which treatment is on which plot, in which block -- is recorded data
-(decision 0015). A trial document carries it as a list of plot assignments; a
-`TrialLayout` is the same plots together with what the package says about the design,
-the form the analysis, the importer and the surfaces work with.
-"""
+"""Trial layout schema: the plot map of a trial."""
 
 from __future__ import annotations
 
@@ -37,11 +31,7 @@ class CheckPlot(BaseModel):
 
 
 def checkCheckPlots(arrangement: CheckArrangement, plots: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
-  """Raise unless the check plots fit the arrangement and the treated plots.
-
-  Every treated plot has exactly one check, in its own block. A strip between plots
-  (imbricated) may serve several plots; a half plot or a partner serves exactly one.
-  """
+  """Raise unless the check plots fit the arrangement and the treated plots."""
   if arrangement is CheckArrangement.none:
     if checkPlots:
       raise ValueError("check plots are given, but the design has no checkArrangement")
@@ -70,12 +60,7 @@ def checkCheckPlots(arrangement: CheckArrangement, plots: list[PlotAssignment], 
 
 
 def checkCompleteBlocks(treatmentCodes: list[str], replications: int, plots: list[PlotAssignment]) -> None:
-  """Raise unless the plots are complete blocks of the treatments, each plot distinct.
-
-  Every block 1..replications holds each treatment exactly once, no plot number is
-  used twice, and no two plots share a position in their block. A layout made by hand
-  or by another tool is held to the same rules as a generated one.
-  """
+  """Raise unless the plots are complete blocks of the treatments, each plot distinct."""
   if len(set(treatmentCodes)) != len(treatmentCodes):
     raise ValueError("treatmentCodes contains duplicates")
   if len(plots) != len(treatmentCodes) * replications:
@@ -101,11 +86,7 @@ def checkCompleteBlocks(treatmentCodes: list[str], replications: int, plots: lis
 
 
 def checkMainPlots(mainPlotLevels: dict[str, str], plots: list[PlotAssignment]) -> None:
-  """Raise unless each block's main plots each hold one main-plot level, every subplot of it.
-
-  Within a block every plot names its main plot; a main plot holds the treatments of one
-  main-plot level and all of them, and the block's main plots hold different levels.
-  """
+  """Raise unless each block's main plots each hold one main-plot level, every subplot of it."""
   subplotCount = len(mainPlotLevels) // len(set(mainPlotLevels.values()))
   byMainPlot: dict[tuple[int, int], list[PlotAssignment]] = {}
   for plot in plots:
@@ -150,12 +131,7 @@ def checkCompletelyRandomized(treatmentCodes: list[str], replications: int, plot
 
 
 class TrialLayout(BaseModel):
-  """The complete plot map for a trial, with the design it belongs to.
-
-  Every block holds each treatment exactly once (a complete block), so the plot count
-  is exactly treatments x replications. These invariants are checked here so a
-  hand-edited or corrupted layout is rejected on load, not trusted blindly.
-  """
+  """The complete plot map for a trial, with the design it belongs to."""
 
   model_config = ConfigDict(extra="forbid")
 

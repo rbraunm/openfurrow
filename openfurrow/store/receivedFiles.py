@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Files as received, in the store (decision 0044).
-
-The bytes live in the database, in a column read only when a file is asked for, so a
-store stays one file or one database with nothing beside it. What comes out is checked
-against the SHA-256 taken when it went in.
-"""
+"""Files as received, in the store."""
 
 from __future__ import annotations
 

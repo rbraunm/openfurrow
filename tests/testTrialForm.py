@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Setting up a trial without writing JSON (worklist USR-1), including a layout uploaded as
-planted (USR-7)."""
+"""Setting up a trial without writing JSON, including a layout uploaded as planted."""
 
 import io
 import re

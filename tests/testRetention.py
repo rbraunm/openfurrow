@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Retention (decision 0044): what each storage area holds, the three forms of a rule, closing and holding a trial,
-a preview that is exactly what pruning removes, the rights and the audit of it all, and the store's own daily task."""
+"""Retention: what each storage area holds, the three forms of a rule, closing and holding a trial."""
 
 import copy
 import datetime
@@ -62,7 +61,6 @@ def clock():
 
 
 def populated(location, validPackageDict, clock):
-  """A store with TRIAL-A in the standard study and TRIAL-B in the study beside it."""
   operator = Workspace.create(location, clock=clock)
   standardStudy(operator)
   operator.addPlace("station/trials", "other", "Other study")
@@ -90,7 +88,6 @@ def fileOf(workspace, trialCode, assessment="YIELD"):
 
 
 def imported(workspace, trialCode, assessment="YIELD"):
-  """Import one assessment's file into a trial; its bytes."""
   data = fileOf(workspace, trialCode, assessment)
   workspace.importObservationFile(trialCode, f"{assessment.lower()}.csv", data, defaultConfig().importProfile)
   return data
@@ -101,7 +98,6 @@ def sha256(content):
 
 
 def withStandIn(operator, standIn, monkeypatch):
-  """Add the stand-in issuer as the OpenID Connect provider 'standin', so a sign-in can be started."""
   monkeypatch.setenv("OPENFURROW_TEST_SECRET", "stand-in secret")
   operator.addProvider(Provider.of("standin", "openIDConnect", {
     "issuer": standIn.issuer("lab"), "clientID": "openfurrow", "clientSecretVariable": "OPENFURROW_TEST_SECRET",
@@ -110,7 +106,6 @@ def withStandIn(operator, standIn, monkeypatch):
 
 
 def exportedBytes(workspace, trialCode, folder):
-  """The bytes of a trial's canonical document, worked out from its JSON export alone."""
   path = Path(folder) / f"{trialCode}.json"
   workspace.exportDocument(trialCode, str(path))
   return len(json.dumps(json.loads(path.read_text(encoding="utf-8")), sort_keys=True, separators=(",", ":")).encode("utf-8"))
@@ -141,8 +136,6 @@ def fileLine(trialCode, data, fileID, importedAt, rule, source, name="yield.csv"
                      "fileID": fileID, "kind": "observations", "fileName": name, "sha256": sha256(data),
                      "sizeBytes": len(data), "importedAt": importedAt}]})
 
-
-# ---- rules -------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text, policy, period", [
   ("keep", RetentionPolicy.keep, None),
@@ -212,8 +205,6 @@ def testTheNearestRuleAppliesAndSaysWhereItWasSet(store):
     ("place:station/trials", "keepUntilClosed:P5Y"), ("trial:TRIAL-A", "keep")]
 
 
-# ---- what each area holds ------------------------------------------------------------
-
 def testEachAreaIsCountedAndWeighedByItsContent(location, validPackageDict, standIn, monkeypatch, tmp_path, capsys):
   operator = populated(location, validPackageDict, Clock(datetime.datetime.now(datetime.UTC)))
   assert areas(operator)[StorageArea.receivedFiles] == areas(operator)[StorageArea.sessionsAndTokens] == (0, 0)
@@ -254,8 +245,6 @@ def testEachAreaIsCountedAndWeighedByItsContent(location, validPackageDict, stan
   assert [line.split("\t")[0] for line in shown] == [area.value for area in StorageArea] + ["(no holds)"]
   assert [line.split("\t")[1] for line in shown[:5]] == ["2", "2", str(len(operator.auditEvents(limit=10000))), "4", "1"]
 
-
-# ---- the forms of a rule, and what pruning then removes ------------------------------------------------
 
 def testByDefaultNoRecordEverLeavesOnlyExpiredSessionsAndWithKeepNotEvenThose(location, validPackageDict):
   now = datetime.datetime.now(datetime.UTC)
@@ -515,10 +504,7 @@ def testStartingASignInSweepsTheExpiredOnesWhateverTheRuleSays(location, standIn
   assert areas(operator)[StorageArea.sessionsAndTokens][0] == 1
 
 
-# ---- the store's own task ----------------------------------------------------------------
-
 def settledRun(location, operator, seconds=120):
-  """Request a run of the store's pruning task and let a scheduler carry it out; the run."""
   operator.runTaskNow(retentionTaskName)
   scheduler = Scheduler(location, pollSeconds=0.1, stopGraceSeconds=0, killGraceSeconds=1)
   try:
@@ -569,8 +555,6 @@ def testTheStoresOwnTaskPrunesEveryDayAndItsSummarySaysWhatWent(location, validP
   assert [run.state for run in operator.taskRuns(retentionTaskName)] == [RunState.requested]
 
 
-# ---- a preview is what pruning removes ----------------------------------------------------------------
-
 def testWhatAPreviewListsIsExactlyWhatPruningRemoves(location, validPackageDict):
   now = datetime.datetime.now(datetime.UTC)
   clock = Clock(now)
@@ -615,8 +599,6 @@ def testWhatAPreviewListsIsExactlyWhatPruningRemoves(location, validPackageDict)
   assert eventsAt(operator, "trial:TRIAL-B") == eventsOfB
   assert len(ofA) == totals[StorageArea.receivedFiles][1]
 
-
-# ---- holds ---------------------------------------------------------------------------
 
 def testAHoldStopsEveryPruningThatConcernsItsTrial(store, clock):
   ofA = imported(store, "TRIAL-A")
@@ -681,8 +663,6 @@ def testAHoldHasAReasonStandsOncePerTrialAndRefusesDeletion(store, clock):
   assert [code for code, _ in store.listTrials()] == ["TRIAL-B"]
 
 
-# ---- closing ---------------------------------------------------------------------------
-
 def testClosingIsADaySetAndClearedAndChangesNothingElse(store, clock):
   before = store.contentHashFor("TRIAL-A")
   assert store.closedOn("TRIAL-A") is None
@@ -708,8 +688,6 @@ def testClosingIsADaySetAndClearedAndChangesNothingElse(store, clock):
     ("trial.close", {"before": None, "after": "2025-12-31"}),
   ]
 
-
-# ---- rights ---------------------------------------------------------------------------
 
 @pytest.fixture
 def people(store):
@@ -766,8 +744,6 @@ def testRetentionRulesHoldsAndPruningTakeManageRetention(people):
   assert ada.prune().lines == [] and ada.previewPruning().lines == []
 
 
-# ---- the command line -------------------------------------------------------------------
-
 def testTheCommandLineShowsHoldsPreviewsAndPrunes(location, validPackageDict, capsys):
   data = imported(populated(location, validPackageDict, Clock(datetime.datetime.now(datetime.UTC) - days(40))), "TRIAL-A")
 
@@ -808,14 +784,11 @@ def testTheCommandLineShowsHoldsPreviewsAndPrunes(location, validPackageDict, ca
   assert "trial 'TRIAL-A' is not closed" in said("reopen", "TRIAL-A", code=1)
 
 
-# ---- the web: retention in the administration area ---------------------------------------------------
-
 english = translatorFor("en-US")
 retentionPage, prunePage = "/administration/retention", "/administration/retention/prune"
 
 
 def shown(written: str) -> str:
-  """A text as a page carries it."""
   return str(escape(written))
 
 
@@ -824,14 +797,12 @@ def pageOf(response) -> str:
 
 
 def card(page: str, key: str) -> str:
-  """The part of the settings page that is one setting's."""
   start = page.index(f'dir="ltr">{key}</h2>')
   return page[start:page.index("</article>", start)]
 
 
 @pytest.fixture
 def aged(location, validPackageDict):
-  """A store, open to everyone, with a file forty days old in TRIAL-A."""
   data = imported(populated(location, validPackageDict, Clock(datetime.datetime.now(datetime.UTC) - days(40))), "TRIAL-A")
   return Workspace.open(location), data
 

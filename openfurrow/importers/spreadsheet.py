@@ -1,16 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Read a CSV or an Excel workbook into one table of text cells (decision 0031).
-
-Both shapes come out the same: a header row and data rows of cell text, so the import
-that follows, its preview and its column mapping do not care where the file came from.
-The .xlsx reader is native (decision 0002): an Office Open XML workbook is a zip of XML
-parts, read here with the standard library. Number cells come out in the shortest text
-that reads back to the same double; a formula cell gives the value Excel last computed.
-
-Anything the reader cannot take exactly is refused by name: another workbook format, an
-error cell, a formula with no computed value, a header that repeats, a column with values
-but no header, a row longer than the header.
-"""
+"""Read a CSV or an Excel workbook into one table of text cells."""
 
 from __future__ import annotations
 

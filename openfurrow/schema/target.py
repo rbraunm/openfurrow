@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Targets: the pests, weeds and diseases a trial is about (EPPO PP 1/181, Appendix 1, 1.1).
-
-A target is named once, with its scientific name and EPPO code where known, and ratings
-name the target they rate by its code (decision 0018).
-"""
+"""Targets: the pests, weeds and diseases a trial is about (EPPO PP 1/181, Appendix 1, 1.1)."""
 
 from __future__ import annotations
 

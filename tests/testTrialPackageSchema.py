@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the trial package schema.
-
-Each test exercises the real models. The valid-construction tests assert
-concrete field values and the derived plot count; the rejection tests assert
-that a specific malformed package raises and, where the rule is enforced by a
-custom validator, that the failure names the offending entity.
-"""
+"""Tests for the trial package schema."""
 
 import datetime
 
@@ -33,8 +27,6 @@ def errorMessages(excInfo):
   return [error["msg"] for error in excInfo.value.errors()]
 
 
-# ---- valid construction -------------------------------------------------
-
 def testValidPackageConstructs(validPackageDict):
   package = buildPackage(validPackageDict)
   assert package.trial.trialCode == "ESV-2025-01"
@@ -45,13 +37,11 @@ def testValidPackageConstructs(validPackageDict):
 
 
 def testPlotCountIsTreatmentsTimesReplications(validPackageDict):
-  # 3 treatments x 4 replications.
   assert buildPackage(validPackageDict).plotCount == 12
 
 
 def testPlotCountTracksDesignChange(validPackageDict):
   validPackageDict["design"]["replications"] = 6
-  # Still 3 treatments, now 6 replications -> 18; proves the value is derived.
   assert buildPackage(validPackageDict).plotCount == 18
 
 
@@ -71,13 +61,11 @@ def testTreatmentCarriesItsRoleAndLines(validPackageDict):
 
 
 def testTreatmentRoleIsNotAssumed(validPackageDict):
-  # A treatment that states no role has none: nothing reads one out of its name.
   del validPackageDict["treatments"][0]["role"]
   assert buildPackage(validPackageDict).treatments[0].role is None
 
 
 def testMixtureAndProgramAreLinesOfOneTreatment(validPackageDict):
-  # Two products at one application are a mixture; one product at two is a program.
   validPackageDict["treatments"][1]["lines"] = [
     {"product": "Fungicide A", "kind": "fungicide", "formulationType": "SC",
      "activeSubstances": [{"name": "azoxystrobin", "concentration": {"value": 250, "unit": "g/L"}}],
@@ -102,8 +90,6 @@ def testNumericRangeWithMinBelowMaxAccepted(validPackageDict):
   assert package.ratings[0].maxValue == 20000.0
 
 
-# ---- schema version ------------------------------------------------------
-
 def testUnsupportedSchemaVersionRejected(validPackageDict):
   validPackageDict["schemaVersion"] = "99.0"
   with pytest.raises(ValidationError) as excInfo:
@@ -111,8 +97,6 @@ def testUnsupportedSchemaVersionRejected(validPackageDict):
   assert any("schemaVersion '99.0' is not supported" in message
              for message in errorMessages(excInfo))
 
-
-# ---- treatment rules ----------------------------------------------------
 
 def firstLine(packageDict):
   return packageDict["treatments"][1]["lines"][0]
@@ -144,14 +128,12 @@ def testNonPositiveRateRejected(validPackageDict):
 
 @pytest.mark.parametrize("notANumber", [float("nan"), float("inf")])
 def testRateThatIsNotAFiniteNumberRejected(validPackageDict, notANumber):
-  # A rate of NaN is not below zero, so only an explicit rule keeps it out.
   firstLine(validPackageDict)["rate"]["value"] = notANumber
   errors = rejection(validPackageDict).value.errors()
   assert [(error["type"], error["loc"][-2:]) for error in errors] == [("finite_number", ("rate", "value"))]
 
 
 def testRateBasisMustBeStated(validPackageDict):
-  # Product or active substance: a dose read on the wrong basis is a wrong dose.
   del firstLine(validPackageDict)["rateBasis"]
   errors = rejection(validPackageDict).value.errors()
   assert [(error["type"], error["loc"][-1]) for error in errors] == [("missing", "rateBasis")]
@@ -164,7 +146,6 @@ def testUntreatedControlWithProductLinesRejected(validPackageDict):
 
 
 def testOtherControlMayHaveProductLines(validPackageDict):
-  # A control that is itself treated, e.g. a standard seed dressing on every plot.
   validPackageDict["treatments"][0]["role"] = "otherControl"
   validPackageDict["treatments"][0]["lines"] = [dict(firstLine(validPackageDict))]
   control = buildPackage(validPackageDict).treatments[0]
@@ -185,8 +166,6 @@ def testNonPositiveConcentrationRejected(validPackageDict):
   assert any("an active substance's concentration must be greater than zero, got 0.0" in message
              for message in errorMessages(rejection(validPackageDict)))
 
-
-# ---- application rules --------------------------------------------------
 
 def testLineNamingUndeclaredApplicationRejected(validPackageDict):
   firstLine(validPackageDict)["applicationCodes"] = ["GS31", "GS99"]
@@ -215,7 +194,6 @@ def testDuplicateApplicationCodeRejected(validPackageDict):
 
 
 def testApplicationNoLineNamesIsKept(validPackageDict):
-  # A pass over the whole trial (a maintenance spray) belongs to the record too.
   validPackageDict["applications"].append({"applicationCode": "M1", "notes": "Whole-trial insecticide"})
   codes = [application.applicationCode for application in buildPackage(validPackageDict).applications]
   assert codes == ["GS31", "GS39", "M1"]
@@ -235,7 +213,6 @@ def testApplicationRecordsWhatWasDone(validPackageDict):
   assert application.time == datetime.time(9, 30)
   assert (application.sprayQuality, application.travelSpeed) == ("medium", Quantity(value=6.0, unit="km/h"))
   assert application.pressure == Quantity(value=250.0, unit="kPa")
-  # A temperature may be below zero and the air may be still; a pressure may be neither.
   assert application.airTemperature == Quantity(value=-1.5, unit="C")
   assert application.windSpeed == Quantity(value=0.0, unit="m/s")
   assert application.soilMoisture is SoilMoisture.moist
@@ -244,7 +221,6 @@ def testApplicationRecordsWhatWasDone(validPackageDict):
 
 @pytest.mark.parametrize("written", ["02/05/2025", "2025-5-2", "20250502", "2025-05-02T00:00:00", 0, 1746144000])
 def testApplicationDateNotWrittenAsADateRejected(validPackageDict, written):
-  # A number would otherwise be read as seconds since 1970 and become a date without a word.
   validPackageDict["applications"][0]["date"] = written
   assert any(f"a date is written YYYY-MM-DD, got {written!r}" in message
              for message in errorMessages(rejection(validPackageDict)))
@@ -258,7 +234,6 @@ def testApplicationTimeIsTheClockAtTheSite(validPackageDict, written, read):
 
 @pytest.mark.parametrize("written", ["9:30", "0930", "09:30Z", "09:30:00+02:00", "09:30:00.5", "9.30 am", 0, 34200])
 def testApplicationTimeNotWrittenAsATimeRejected(validPackageDict, written):
-  # No zone, no fraction, and never a number read as seconds since midnight.
   validPackageDict["applications"][0]["time"] = written
   assert any(f"a time of day is written HH:MM or HH:MM:SS, got {written!r}" in message
              for message in errorMessages(rejection(validPackageDict)))
@@ -317,8 +292,6 @@ def testSingleTreatmentRejected(validPackageDict):
   assert any(error["loc"][-1] == "treatments" for error in excInfo.value.errors())
 
 
-# ---- assessment rules ---------------------------------------------------
-
 def testNumericWithAllowedValuesRejected(validPackageDict):
   validPackageDict["ratings"][0]["allowedValues"] = ["a", "b"]
   with pytest.raises(ValidationError) as excInfo:
@@ -375,8 +348,6 @@ def testEmptyAssessmentsRejected(validPackageDict):
   assert any(error["loc"][-1] == "assessments" for error in excInfo.value.errors())
 
 
-# ---- ratings and assessment occasions (decision 0017) -------------------
-
 def testOneRatingTakenOnSeveralOccasions(validPackageDict):
   validPackageDict["applications"][0]["date"] = "2025-05-02"
   validPackageDict["assessments"] = [
@@ -389,7 +360,6 @@ def testOneRatingTakenOnSeveralOccasions(validPackageDict):
   assert package.ratingFor("SEV7") is package.ratingFor("SEV0") is package.ratings[1]
   assert package.daysAfterApplication("SEV7") == 7
   assert package.daysAfterApplication("SEV0") == -1
-  # GS39 has no date yet, YIELD is timed from nothing: neither has a count of days.
   assert package.daysAfterApplication("SEVX") is None
   assert package.daysAfterApplication("YIELD") is None
 
@@ -429,8 +399,6 @@ def testAssessmentDateNotWrittenAsADateRejected(validPackageDict):
   assert any("a date is written YYYY-MM-DD, got 20250502" in message
              for message in errorMessages(rejection(validPackageDict)))
 
-
-# ---- targets (decision 0018) ----------------------------------------------
 
 def withTarget(packageDict):
   packageDict["targets"] = [
@@ -472,12 +440,9 @@ def testEPPOCodeOfTheWrongShapeRejected(validPackageDict, written):
 
 
 def testGenusLevelEPPOCodeAccepted(validPackageDict):
-  # Codes for a genus or a group start with a digit, e.g. 1SEPTG.
   withTarget(validPackageDict)["targets"][0]["eppoCode"] = "1SEPTG"
   assert buildPackage(validPackageDict).targets[0].eppoCode == "1SEPTG"
 
-
-# ---- planting, soil and weather (decision 0019) ---------------------------
 
 def testPlantingSoilAndWeatherAreRecorded(validPackageDict):
   validPackageDict["planting"] = {"cultivar": "Skyfall", "sowingDate": "2024-10-01",
@@ -498,7 +463,6 @@ def testEmergenceBeforeSowingRejected(validPackageDict):
 
 @pytest.mark.parametrize("block", ["planting", "soil"])
 def testEmptyBlockRejected(validPackageDict, block):
-  # Stored, an empty block and no block would look the same; so the empty one is refused.
   validPackageDict[block] = {}
   assert any(f"{block} holds nothing; leave it out instead" in message
              for message in errorMessages(rejection(validPackageDict)))
@@ -556,8 +520,6 @@ def testWeatherOutOfOrderOrRepeatedRejected(validPackageDict, dates):
              for message in errorMessages(rejection(validPackageDict)))
 
 
-# ---- site and plots (decision 0024) --------------------------------------
-
 @pytest.mark.parametrize("site, message", [
   ({"latitude": 91, "longitude": 0}, "less than or equal to 90"),
   ({"latitude": 10, "longitude": -181}, "greater than or equal to -180"),
@@ -581,14 +543,11 @@ def testPlotDimensionsAreChecked(validPackageDict, dimensions, message):
 
 
 def testNetPlotInAnotherUnitIsNotCompared(validPackageDict):
-  # 9 ft is shorter than 8 m; units are kept as written, not converted, so no comparison is made.
   validPackageDict["design"]["plotDimensions"] = {
     "grossLength": {"value": 8, "unit": "m"}, "netLength": {"value": 9, "unit": "ft"},
   }
   assert buildPackage(validPackageDict).design.plotDimensions.netLength.unit == "ft"
 
-
-# ---- design rules -------------------------------------------------------
 
 def testReplicationsBelowTwoRejected(validPackageDict):
   validPackageDict["design"]["replications"] = 1
@@ -603,8 +562,6 @@ def testNegativeSeedRejected(validPackageDict):
     buildPackage(validPackageDict)
   assert any(error["loc"][-1] == "randomizationSeed" for error in excInfo.value.errors())
 
-
-# ---- structural rules ---------------------------------------------------
 
 def testUnknownFieldRejected(validPackageDict):
   validPackageDict["trial"]["unexpectedField"] = "x"

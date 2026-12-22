@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for Fisher's (Protected) LSD mean separation.
-
-The compact-letter algorithm is unit-tested directly on crafted means and an LSD.
-End-to-end behavior is checked on the Yates oats RCBD (treatment F not significant
--> protected separation collapses to one group) and on a synthetic trial with a
-strong, clean treatment effect (two well-separated pairs). The LSD value is
-checked against the textbook formula evaluated with scipy's t quantile.
-"""
+"""Tests for Fisher's (Protected) LSD mean separation."""
 
 import math
 
@@ -42,9 +35,6 @@ def buildResult(treatments, replications, cellValues, seed=1):
   return analyzeRcbd("Y", package, layout, observations)
 
 
-# A synthetic RCBD with a strong, clean treatment effect: two close pairs
-# (A approx B, C approx D) far apart. Designed so MS_error is small and the LSD
-# falls between the within-pair gap (1) and the between-pair gap (19).
 syntheticCells = {
   ("A", 1): 106.0, ("A", 2): 99.0, ("A", 3): 95.0,
   ("B", 1): 103.0, ("B", 2): 100.0, ("B", 3): 94.0,
@@ -57,8 +47,6 @@ def syntheticResult():
   return buildResult(["A", "B", "C", "D"], 3, syntheticCells)
 
 
-# ---- letter algorithm (unit) ---------------------------------------------
-
 def testLetterGroupsAllWithinLsdShareOneLetter():
   assert letterGroups([109.79, 104.5, 97.625], 15.77) == ["a", "a", "a"]
 
@@ -68,8 +56,6 @@ def testLetterGroupsTwoCleanGroups():
 
 
 def testLetterGroupsOverlap():
-  # Middle mean is within the LSD of both ends, which are not within the LSD of
-  # each other -> it shares both letters.
   assert letterGroups([10.0, 7.0, 4.0], 3.5) == ["a", "ab", "b"]
 
 
@@ -78,10 +64,7 @@ def testLetterGroupsAllDifferent():
 
 
 def testLettersForPairsThatDoNotFormRuns():
-  """With a critical difference for each pair the sets that share a letter need not be runs of sorted means."""
-  # Only the two highest differ, so the lowest shares a letter with each of them.
   assert lettersFor(3, lambda higher, lower: (higher, lower) == (0, 1)) == ["a", "b", "ab"]
-  # The highest and the lowest are alike and both differ from the one between them.
   assert lettersFor(3, lambda higher, lower: 1 in (higher, lower)) == ["a", "b", "a"]
   assert lettersFor(4, lambda higher, lower: (higher, lower) in {(0, 3), (1, 2)}) == ["ab", "ac", "bd", "cd"]
 
@@ -93,21 +76,16 @@ def testLetterForSequence():
   assert _letterFor(27) == "ab"
 
 
-# ---- protected behavior ---------------------------------------------------
-
 def testProtectedSeparatesSignificantTrial():
   separation = separateMeans(syntheticResult(), significanceLevel=0.05, meanComparison=MeanComparison.protectedLSD)
   assert separation.treatmentSignificant is True
   assert separation.methodKey == "report.method.fisherProtectedLSD"
   byTreatment = {group.treatmentCode: group.group for group in separation.groups}
   assert byTreatment == {"A": "a", "B": "a", "C": "b", "D": "b"}
-  # groups are ordered by descending mean
   assert [group.treatmentCode for group in separation.groups] == ["A", "B", "C", "D"]
 
 
 def testProtectedCollapsesWhenTreatmentNotSignificant():
-  # Yates oats: treatment F is not significant (p approx 0.27), so a protected LSD
-  # performs no separation and every mean shares one letter.
   cells = {
     ("GoldenRain", 1): 133.25, ("GoldenRain", 2): 113.25, ("GoldenRain", 3): 86.75,
     ("GoldenRain", 4): 108.0, ("GoldenRain", 5): 95.5, ("GoldenRain", 6): 90.25,
@@ -129,8 +107,6 @@ def testUnprotectedRunsAndIsLabelled():
   assert byTreatment == {"A": "a", "B": "a", "C": "b", "D": "b"}
 
 
-# ---- LSD value ------------------------------------------------------------
-
 def testLeastSignificantDifferenceMatchesFormula():
   from scipy import stats
 
@@ -142,8 +118,6 @@ def testLeastSignificantDifferenceMatchesFormula():
   )
   assert separation.criticalDifference == pytest.approx(expected, rel=1e-9)
 
-
-# ---- fail-loud ------------------------------------------------------------
 
 def testInvalidSignificanceLevelRejected():
   with pytest.raises(AnalysisError, match="significance level must be in"):

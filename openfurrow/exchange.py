@@ -1,28 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Portable exchange: JSON and CSV import/export for trial documents.
-
-Data ownership means a trial is never trapped in the store. A trial document
-exports to a single JSON file -- the portable, human-readable archival artifact,
-re-validated on import -- and observations export to long-format CSV annotated with
-block and treatment for spreadsheets, R, and pandas. The JSON round-trips to the
-same content hash as the database, so an exported file is a faithful, movable copy
-of the record, not a lossy dump.
-
-A trial bundle (decision 0044) carries the files as received beside that document, in
-one zip archive:
-
-- `trial.json`: the trial document, byte for byte what the JSON export writes;
-- `manifest.json`: the bundle's version, the trial's code and content hash, and one
-  record per received file (kind, name, sheet, SHA-256, size, column mapping, who
-  imported it, when, and what it produced);
-- `received/<SHA-256>`: each file's bytes, named by their hash, so the same bytes
-  received twice travel once.
-
-The archive is written without compression, with fixed dates and attributes, so the
-same trial gives the same bytes on every platform. Reading one checks everything
-against everything: the document against the manifest's content hash, every file
-against its size and hash, and no member that the manifest does not name.
-"""
+"""Portable exchange: JSON and CSV import/export for trial documents."""
 
 from __future__ import annotations
 
@@ -58,12 +35,7 @@ def exportJson(document: TrialDocument, path: str) -> None:
 
 
 def readDocument(data: bytes) -> TrialDocument:
-  """Validate a trial document's JSON bytes.
-
-  Validation is the schema's: a malformed package (too few treatments, a bad enum,
-  an out-of-domain field), a layout that does not fit the package, or an observation
-  on a plot the layout does not have is rejected here, not silently accepted.
-  """
+  """Validate a trial document's JSON bytes."""
   try:
     content = json.loads(data.decode("utf-8"))
   except (UnicodeDecodeError, json.JSONDecodeError) as error:
@@ -171,13 +143,7 @@ def readBundle(data: bytes, maximumMemberBytes: int) -> tuple[TrialDocument, lis
 
 
 def exportObservationsCsv(document: TrialDocument, path: str) -> None:
-  """Write observations as long-format CSV, annotated with block and treatment.
-
-  Block and treatment come from the document's layout, giving a file that is
-  directly analyzable in a spreadsheet or R. An untreated check beside the plots has
-  no treatment and names the plots it is the check for. A missing value, and the
-  subsample of a value that is not one, are written as empty cells.
-  """
+  """Write observations as long-format CSV, annotated with block and treatment."""
   plotInfo = {plot.plotNumber: (plot.block, plot.treatmentCode, "") for plot in document.layout}
   plotInfo |= {
     check.plotNumber: (check.block, "", " ".join(str(number) for number in check.pairedPlots))

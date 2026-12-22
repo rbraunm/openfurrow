@@ -1,16 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The studentized range distribution, for Tukey's honestly significant difference.
-
-Computed natively (decision 0002) by the method of Copenhaver and Holland (1988,
-Journal of Statistical Computation and Simulation 30:1-15), the one R's ptukey follows:
-the probability that the range of k independent standard normals, divided by an
-independent estimate of their standard deviation on df degrees of freedom, is below q.
-The inner integral over the range uses 12-point Gauss-Legendre quadrature on two or three
-intervals; the outer integral over the chi distribution of the standard deviation uses
-16-point Gauss-Legendre quadrature on unit (or shorter) intervals until they stop
-contributing. The quantile is found by bisection on the probability. Validated against
-scipy.stats.studentized_range in the tests.
-"""
+"""The studentized range distribution, for Tukey's honestly significant difference."""
 
 from __future__ import annotations
 
@@ -56,15 +45,7 @@ def _rangeProbability(w: float, groups: int) -> float:
 
 
 def overErrorDegreesOfFreedom(inner: Callable[[float], float], scale: float, degreesOfFreedom: float) -> float:
-  """E[inner(scale * s)] for s the ratio of an error estimate on `degreesOfFreedom` to the true sigma.
-
-  s^2 is chi-square over its degrees of freedom; the expectation is taken over x = 2 s^2,
-  whose density is proportional to x^(df/2 - 1) exp(-df x / 4), by 16-point
-  Gauss-Legendre quadrature on intervals of width 2, 1, 0.5 or 0.25 by df, until they stop
-  contributing. Near zero the integrand can grow like a square root, which Gauss-Legendre
-  integrates poorly on one interval, so the first interval is cut into pieces that shrink
-  by a factor of four towards zero, as small error df need.
-  """
+  """E[inner(scale * s)] for s the ratio of an error estimate on `degreesOfFreedom` to the true sigma. s^2 is chi-square over its degrees of freedom; the expectation is taken over x = 2 s^2, whose density is proportional to x^(df/2 - 1) exp(-df x / 4), by 16-point Gauss-Legendre quadrature on intervals of width 2, 1, 0.5 or 0.25 by df, until they stop contributing."""
   halfDf = 0.5 * degreesOfFreedom
   logConstant = halfDf * math.log(degreesOfFreedom) - degreesOfFreedom * math.log(2.0) - math.lgamma(halfDf)
   if degreesOfFreedom <= 100.0:

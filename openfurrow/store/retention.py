@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Retention in the store: what each area holds, closing and holding trials, and pruning (decision 0044).
-
-A pruning is worked out once, as a selection: the exact rows that leave and the lines
-that say so. A preview shows the lines; pruning removes the rows and hands back the
-same lines, so what was previewed is what goes.
-
-Sizes are the bytes of what is held as content -- a trial's canonical document, a file's
-bytes, the text of an event, a session or a run -- not the space a database engine uses
-for them, which differs between engines and is not the store's to know.
-"""
+"""Retention in the store: what each area holds, closing and holding trials, and pruning."""
 
 from __future__ import annotations
 
@@ -88,7 +79,6 @@ def _textBytes(*columns):
 
 _eventBytes = _textBytes(AuditEventRow.actorKind, AuditEventRow.actorName, AuditEventRow.surface, AuditEventRow.action,
                          AuditEventRow.scope, AuditEventRow.detailJSON)
-# A session's provider session leaves with its token, so it is weighed with it; none adds nothing.
 _tokenBytes = _textBytes(AuthTokenRow.tokenHash, AuthTokenRow.kind, AuthTokenRow.name, ProviderSessionRow.providerName,
                          ProviderSessionRow.subject, ProviderSessionRow.sessionID, ProviderSessionRow.detailJSON)
 _pendingBytes = _textBytes(PendingSignInRow.keyHash, PendingSignInRow.providerName, PendingSignInRow.stateJSON)
@@ -109,15 +99,12 @@ def _total(session: Session, query) -> tuple[int, int]:
 
 
 def storedDocument(session: Session, trialCode: str) -> TrialDocument:
-  """A stored trial as its document, to weigh and to hash. Assembled without the document's own validation, which
-  generates the layout again: this runs for every trial of a store, and the store validated each as it came in."""
+  """A stored trial as its document, to weigh and to hash."""
   package = loadPackage(session, trialCode)
   layout = TrialLayout.forPackage(package, loadLayout(session, trialCode), loadCheckPlots(session, trialCode))
   return TrialDocument.model_construct(package=package, layout=layout.plots, checkPlots=layout.checkPlots,
                                        observations=loadObservations(session, trialCode))
 
-
-# ---- what each area holds --------------------------------------------------------
 
 def _measures(session: Session) -> dict[StorageArea, tuple[int, int]]:
   trialCodes = session.execute(select(TrialRow.trialCode)).scalars().all()
@@ -161,8 +148,6 @@ def status(session: Session) -> RetentionStatus:
                             setBelow=sorted(below.get(settingKey(area), []), key=lambda entry: entry.scope)))
   return RetentionStatus(areas=areas, holds=holds(session))
 
-
-# ---- closing and holding a trial -------------------------------------------------------
 
 def _trial(session: Session, trialCode: str) -> TrialRow:
   row = session.get(TrialRow, trialCode)
@@ -229,8 +214,6 @@ def releaseHold(session: Session, trialCode: str) -> Hold:
   session.flush()
   return released
 
-
-# ---- pruning -----------------------------------------------------------------------
 
 @dataclass
 class Selection:
@@ -306,7 +289,6 @@ def _selectEvents(session: Session, chosen: Selection, now: datetime.datetime, d
     try:
       ruled = _rules(session, scope)[StorageArea.auditLog]
     except NotFoundError:
-      # The place or the trial is gone, and its own settings with it; what still stands above its events is the server.
       ruled = ofServer
     rule = ruled[0]
     if rule.policy is RetentionPolicy.keep:
@@ -370,14 +352,7 @@ def _selectRuns(session: Session, chosen: Selection, now: datetime.datetime) -> 
 
 
 def selection(session: Session, at: datetime.datetime) -> Selection:
-  """What the retention rules let go at `at`: nothing of a trial under a hold, and never part of a trial's record.
-
-  A trial's record leaves whole, once its trial has been closed for the rule's period, and its received files with
-  it. A received file leaves by its own age or its trial's closing. An audit event leaves by the rule that holds at
-  its scope: by its age, or with its trial's closing, when the records of prunings, holds, closings and changed
-  retention settings still stay until they are themselves older than the period. Expired sessions and tokens,
-  expired pending sign-ins, expired message claims and finished runs leave by age.
-  """
+  """What the retention rules let go at `at`."""
   chosen = Selection()
   now, day = stored(at), today(session, at)
   held = set(session.execute(select(RetentionHoldRow.trialCode)).scalars().all())
@@ -411,4 +386,3 @@ def prune(session: Session, at: datetime.datetime) -> list[PruneLine]:
   _remove(session, TaskRunRow, TaskRunRow.runID, chosen.runIDs)
   session.flush()
   return chosen.lines
-

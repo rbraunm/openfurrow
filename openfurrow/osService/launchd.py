@@ -1,17 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""OpenFurrow's services under launchd: two system daemons, their property lists in /Library/LaunchDaemons.
-
-Both run as one unprivileged account made for the deployment, `_openfurrow` or
-`_openfurrow-<suffix>`, hidden from the login window, which owns the store's folder and
-the logs. launchd starts a daemon when the machine starts and again after it ends with
-a failure. It has no word for "ready": a daemon counts as running once its process
-exists. It reads no environment file either, so the process reads the file itself, and
-the install leaves the file readable by root and the account's group only. What Python
-says before OpenFurrow's log is open goes to `<name>.launchd.log` in the logs folder.
-
-Installing writes the property lists. Starting loads a daemon into launchd; stopping
-unloads it, until it is started again or the machine restarts.
-"""
+"""OpenFurrow's services under launchd: two system daemons, their property lists in /Library/LaunchDaemons."""
 
 from __future__ import annotations
 
@@ -111,8 +99,7 @@ def install(deployment: Deployment) -> None:
 
 
 def uninstall(deployment: Deployment) -> None:
-  """Remove the property lists of the daemons, which are stopped, and the account the install made; whatever is
-  already gone is passed over."""
+  """Remove the property lists of the daemons, which are stopped, and the account the install made."""
   for role in Role:
     daemonPath(deployment.name(role)).unlink(missing_ok=True)
   _removeAccount(deployment)
@@ -150,8 +137,7 @@ def accountExists(suffix: str | None) -> bool:
 
 
 def accountCommands(user: str, users: dict[str, int], groups: dict[str, int]) -> tuple[list[list[str]], int, int]:
-  """The commands that make the account, with a group of its name unless there is one, and the user and group
-  numbers it gets: the highest number free among users and groups, away from the low numbers macOS takes."""
+  """The commands that make the account, with a group of its name unless there is one."""
   taken = {*users.values(), *groups.values()}
   free = [number for number in range(lastAccountNumber, firstAccountNumber - 1, -1) if number not in taken]
   if not free:

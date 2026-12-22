@@ -1,15 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Observation schema: the long-format observation atom.
-
-One observation is one value for one assessment on one plot -- the same atom
-BrAPI and Field Book's database export use -- or, for an assessment that takes
-subsamples, one subsample of that plot, numbered from 1 (decision 0033). The value is stored already typed:
-numeric assessments hold a float, categorical and ordinal assessments hold the
-string code, and an explicitly missing value holds None. The model is strict so
-a categorical code that happens to look numeric (e.g. "3") is not silently
-coerced to a number; the importer is responsible for parsing each value to the
-correct type against its assessment definition before constructing the model.
-"""
+"""Observation schema: the long-format observation atom."""
 
 from __future__ import annotations
 
@@ -29,5 +19,5 @@ class Observation(BaseModel):
   )
   outOfRangeConfirmed: bool = Field(
     default=False,
-    description="A person confirmed this value although it is outside its rating's limits (decision 0023).",
+    description="A person confirmed this value although it is outside its rating's limits.",
   )

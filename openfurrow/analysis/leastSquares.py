@@ -1,23 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Least squares on the plots present, for a table with missing plots (decision 0043).
-
-The model is the design's own: a value is a general level plus its treatment's effect and,
-in blocks, its block's effect. It is fitted by least squares to the plots that have a
-value, computed natively with numpy (decision 0002):
-
-- the error sum of squares is the residual sum of squares of that fit, on
-  n - rank degrees of freedom;
-- a term's sum of squares is Type III: what the error sum of squares rises by when the
-  term is dropped from the model, so treatment is adjusted for blocks and blocks for
-  treatment. With unequal numbers these do not add up to the total;
-- a treatment's adjusted (least-squares) mean is the fitted value averaged over every
-  block of the design with equal weight, and the covariance matrix of those means, in
-  units of the error variance, gives every standard error.
-
-Before any number, the design is checked for estimability on its own structure: the rank
-of its matrix of block and treatment indicators and the connectedness of the plots that
-have values. statsmodels validates the fit in the tests, never at runtime.
-"""
+"""Least squares on the plots present, for a table with missing plots."""
 
 from __future__ import annotations
 
@@ -96,11 +78,7 @@ def designRank(present: numpy.ndarray) -> int:
 
 
 def connectedSets(present: numpy.ndarray) -> list[tuple[list[int], list[int]]]:
-  """The plots present, as sets of blocks and treatments joined by sharing a block or a treatment.
-
-  `present` is indexed [block, treatment]. Each set is (block indexes, treatment indexes);
-  blocks and treatments with no value belong to none.
-  """
+  """The plots present, as sets of blocks and treatments joined by sharing a block or a treatment."""
   blockCount, treatmentCount = present.shape
   parent = list(range(blockCount + treatmentCount))
 
@@ -128,10 +106,7 @@ def requireEstimableBlocks(
   assessmentCode: str, present: numpy.ndarray, treatmentCodes: list[str], blocks: list[int],
   plotNumbers: numpy.ndarray,
 ) -> None:
-  """Refuse a block design whose missing plots leave something that cannot be estimated, saying what and where.
-
-  `present` and `plotNumbers` are indexed [block, treatment].
-  """
+  """Refuse a block design whose missing plots leave something that cannot be estimated, saying what and where."""
   blockCount, treatmentCount = present.shape
   reasons = []
   for treatment in numpy.flatnonzero(~present.any(axis=0)):
@@ -193,10 +168,7 @@ def requireEstimableGroups(
 def meanCovariance(
   treatmentIndex: numpy.ndarray, treatmentCount: int, blockIndex: numpy.ndarray | None, blockCount: int,
 ) -> numpy.ndarray:
-  """The covariance matrix of the adjusted treatment means, in units of the error variance.
-
-  It depends only on which plots have values, never on the values.
-  """
+  """The covariance matrix of the adjusted treatment means, in units of the error variance."""
   designMatrix = _designMatrix(treatmentIndex, treatmentCount, blockIndex, blockCount)
   contrasts = _meanContrasts(treatmentCount, blockCount if blockIndex is not None else 0)
   return contrasts @ numpy.linalg.inv(designMatrix.T @ designMatrix) @ contrasts.T

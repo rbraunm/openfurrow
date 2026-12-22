@@ -1,20 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Assumption diagnostics for the ANOVA of every design (decision 0006).
-
-These are report-only: they never change the analysis. Each design gets the checks its
-model supports: Brown-Forsythe across treatments for all; Tukey's non-additivity for the
-RCBD, the only model with a block-by-treatment remainder to test; Shapiro-Wilk on the
-residuals of each error stratum (one for the RCBD and CRD, two for the split plot).
-
-Shapiro-Wilk follows Royston's AS R94 (the algorithm R's shapiro.test and
-scipy.stats.shapiro use), which needs only the normal CDF and its inverse -- no
-order-statistic covariance matrix and no incomplete gamma. It is validated
-against scipy in the tests.
-
-A table with missing plots that the missing-plot policy handles (decision 0043) is checked
-on the plots present, never on an estimate: Brown-Forsythe on each treatment's own values,
-Tukey's test on the least-squares fit, Shapiro-Wilk on that fit's residuals.
-"""
+"""Assumption diagnostics for the ANOVA of every design."""
 
 from __future__ import annotations
 
@@ -40,13 +25,13 @@ shapiroWilkMinimum = 3
 _weightPoly1 = (0.0, 0.221157, -0.147981, -2.071190, 4.434685, -2.706056)
 _weightPoly2 = (0.0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633)
 # AS R94 p-value polynomials.
-_muPolySmall = (0.5440, -0.39978, 0.025054, -6.714e-4)      # 4 <= n <= 11, in n
-_sigmaPolySmall = (1.3822, -0.77857, 0.062767, -0.0020322)  # 4 <= n <= 11, in n
-_muPolyLarge = (-1.5861, -0.31082, -0.083751, 0.0038915)    # n >= 12, in ln(n)
-_sigmaPolyLarge = (-0.4803, -0.082676, 0.0030302)           # n >= 12, in ln(n)
-_gammaPoly = (-2.273, 0.459)                                 # 4 <= n <= 11, in n
-_pi6 = 1.90985931710274      # 6 / pi, for the exact n = 3 p-value
-_stqr = 1.04719755119660     # asin(sqrt(3/4))
+_muPolySmall = (0.5440, -0.39978, 0.025054, -6.714e-4)
+_sigmaPolySmall = (1.3822, -0.77857, 0.062767, -0.0020322)
+_muPolyLarge = (-1.5861, -0.31082, -0.083751, 0.0038915)
+_sigmaPolyLarge = (-0.4803, -0.082676, 0.0030302)
+_gammaPoly = (-2.273, 0.459)
+_pi6 = 1.90985931710274
+_stqr = 1.04719755119660
 
 
 def _poly(coefficients, x):
@@ -58,11 +43,7 @@ def _poly(coefficients, x):
 
 
 def shapiroWilk(values):
-  """Shapiro-Wilk W and p-value for a sample, via Royston AS R94.
-
-  Returns (w, pValue). Requires at least three values and non-zero spread; both
-  failures raise, so a caller never gets a silent pass.
-  """
+  """Shapiro-Wilk W and p-value for a sample, via Royston AS R94."""
   sample = sorted(float(value) for value in values)
   n = len(sample)
   if n < shapiroWilkMinimum:
@@ -125,24 +106,8 @@ def _shapiroWilkPValue(w, n):
   return 1.0 - normalCdf((y - mu) / sigma)
 
 
-# ---- assumption diagnostics (decision 0006) -------------------------------
-# Report-only: they never change the ANOVA. Brown-Forsythe and Tukey reuse the
-# native F-distribution; Shapiro-Wilk runs on the model residuals.
-
-
 class DiagnosticOutcome(BaseModel):
-  """One assumption check: its statistic and a message key for the reading.
-
-  The analysis layer does not produce prose. It reports *what it found* as keys plus
-  data -- `nameKey` for the check's name, and either `readingKey` (the verdict, when the
-  check ran) or `notComputedKey` (why it could not run) -- and the display layer resolves
-  those through the message catalog in the reader's locale (decision 0007). Returning
-  English sentences from here would make every surface that shows a diagnostic
-  monolingual, which is exactly the hardcoding that decision forbids.
-
-  When a check cannot be run (too few degrees of freedom, no variation), computed is
-  False and notComputedKey carries the reason -- never a silent pass.
-  """
+  """One assumption check: its statistic and a message key for the reading."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -155,8 +120,6 @@ class DiagnosticOutcome(BaseModel):
   pValue: float | None = None
   readingKey: str | None = None
   notComputedKey: str | None = None
-  # Numbers a not-computed reason needs (e.g. the residual count and the minimum), kept
-  # as data so the sentence can be built in any locale.
   notComputedDetail: dict[str, int] = Field(default_factory=dict)
 
 
@@ -183,12 +146,7 @@ def brownForsythe(matrix, significanceLevel=0.05):
 
 
 def brownForsytheGroups(groups, significanceLevel=0.05):
-  """Brown-Forsythe equal-variance test across treatments, each given by the values of its own plots.
-
-  Levene's test on absolute deviations from each treatment's median -- an F-test
-  robust to non-normality, with as many plots per treatment as each has. Returns a
-  DiagnosticOutcome.
-  """
+  """Brown-Forsythe equal-variance test across treatments, each given by the values of its own plots."""
   nameKey = "diagnostic.equalVariance.name"
   sizes = [int(group.size) for group in groups]
   if len(groups) < 2 or min(sizes) < 2:
@@ -217,11 +175,7 @@ def brownForsytheGroups(groups, significanceLevel=0.05):
 
 
 def tukeyNonAdditivity(matrix, significanceLevel=0.05):
-  """Tukey's one-degree-of-freedom test for block-by-treatment non-additivity.
-
-  Partitions a single non-additivity term out of the RCBD error and tests it
-  against the remainder. Returns a DiagnosticOutcome.
-  """
+  """Tukey's one-degree-of-freedom test for block-by-treatment non-additivity."""
   nameKey = "diagnostic.nonAdditivity.name"
   blockCount, treatmentCount = matrix.shape
   denominatorDf = (treatmentCount - 1) * (blockCount - 1) - 1
@@ -257,12 +211,7 @@ def tukeyNonAdditivity(matrix, significanceLevel=0.05):
 
 
 def nonAdditivityOfFit(fit: TreatmentFit, blockIndex, treatmentIndex, significanceLevel=0.05):
-  """Tukey's one-degree-of-freedom test on a least-squares fit of blocks and treatments to the plots present.
-
-  The term tested is each plot's block effect times its treatment effect, less what the
-  additive model already fits of it; on a complete table that is Tukey's own formula.
-  Returns a DiagnosticOutcome.
-  """
+  """Tukey's one-degree-of-freedom test on a least-squares fit of blocks and treatments to the plots present."""
   nameKey = "diagnostic.nonAdditivity.name"
   denominatorDf = fit.errorDegreesOfFreedom - 1
   if denominatorDf < 1:
@@ -302,12 +251,7 @@ def crdResiduals(matrix):
 
 
 def splitPlotResiduals(values):
-  """The main-plot and subplot residuals of values indexed [block, main-plot level, subplot level].
-
-  The main-plot residuals are those of the block-and-main-plot model on the main-plot
-  means (the Error(a) stratum); the subplot residuals are each value less its main plot's
-  mean and its combination's departure from its main-plot level (the Error(b) stratum).
-  """
+  """The main-plot and subplot residuals of values indexed [block, main-plot level, subplot level]."""
   grand = float(values.mean())
   mainPlotMeans = values.mean(axis=2)
   mainResiduals = mainPlotMeans - values.mean(axis=(1, 2))[:, None] - values.mean(axis=(0, 2))[None, :] + grand
@@ -317,11 +261,7 @@ def splitPlotResiduals(values):
 
 
 def shapiroWilkResiduals(residuals, significanceLevel=0.05, nameKey="diagnostic.normality.name"):
-  """Shapiro-Wilk normality test on a model's fitted residuals.
-
-  Standard practice runs the test on the fitted residuals; they are constrained rather
-  than independent, a caveat the report states. Returns a DiagnosticOutcome.
-  """
+  """Shapiro-Wilk normality test on a model's fitted residuals."""
   residuals = numpy.asarray(residuals, dtype=float)
   count = int(residuals.size)
   if count < shapiroWilkMinimum:
@@ -341,16 +281,7 @@ def shapiroWilkResiduals(residuals, significanceLevel=0.05, nameKey="diagnostic.
 
 
 def recommendTransform(outcomes, measurementKind, currentTransform, significanceLevel):
-  """An advisory transform suggestion when assumptions are flagged; never applied.
-
-  Returns a (messageKey, suggestedTransform, measurementKind) triple, all None when no
-  transform is indicated -- when the assumptions hold, or when a transform is already
-  applied. When a diagnostic is flagged and no transform is set: if the measurement kind
-  is known, the canonical transform for that kind is named; if the kind is unspecified,
-  a generic nudge to declare a kind and transform is given. Like the diagnostics
-  themselves, this returns keys and data, never a sentence -- the wording is the display
-  layer's business (decision 0007).
-  """
+  """An advisory transform suggestion when assumptions are flagged; never applied."""
   if currentTransform is not Transform.none:
     return (None, None, None)
   flagged = any(
@@ -367,14 +298,7 @@ def recommendTransform(outcomes, measurementKind, currentTransform, significance
 def assessAssumptions(
   assessmentCode, package, layout, observations, significanceLevel=0.05, missingPlots=MissingPlotPolicy.refuse,
 ):
-  """Compute the report-only ANOVA assumption diagnostics for one assessment.
-
-  Diagnostics never change the analysis (decision 0006). Reuses the validated values of
-  the design's own ANOVA under the same missing-plot policy, so a non-numeric assessment
-  or a missing plot the analysis refuses raises the same AnalysisError. Includes an
-  advisory transform recommendation when assumptions are flagged and no transform is
-  applied; the recommendation is never acted on automatically.
-  """
+  """Compute the report-only ANOVA assumption diagnostics for one assessment."""
   if not 0.0 < significanceLevel < 1.0:
     raise ValueError(f"significanceLevel must be in (0, 1), got {significanceLevel}")
   rating = package.ratingFor(assessmentCode)

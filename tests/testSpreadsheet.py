@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Reading a CSV or an .xlsx workbook into one table (decision 0031).
-
-Workbooks written by openpyxl are read back and compared with what openpyxl itself reads;
-hand-built parts cover what other writers (Excel among them) put in a workbook: rich
-shared strings with phonetic runs, inline strings, cells without references, booleans,
-error cells and absolute part paths.
-"""
+"""Reading a CSV or an .xlsx workbook into one table."""
 
 import io
 import zipfile

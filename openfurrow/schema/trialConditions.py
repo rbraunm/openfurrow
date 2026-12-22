@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""How the crop was grown, the soil it grew in, and the weather it had.
-
-Shaped on EPPO PP 1/181, Appendix 1, sections 1.2, 3.1.2 and 3.1.1 (decision 0019).
-Planting and soil are one block each and may be absent; a block that is present holds at
-least one fact, so an empty block and no block cannot be confused. The weather is a log
-with one record per day. The conditions at an application stay with the application.
-"""
+"""How the crop was grown, the soil it grew in, and the weather it had."""
 
 from __future__ import annotations
 

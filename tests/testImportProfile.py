@@ -16,8 +16,6 @@ from openfurrow.config import (
 )
 
 
-# ---- defaults -----------------------------------------------------------
-
 def testDefaultProfileIsLong():
   profile = ImportProfile()
   assert profile.format is ImportFormat.long
@@ -38,14 +36,10 @@ def testDefaultConfigHelperIsAllDefaults():
   assert config.importProfile.format is ImportFormat.long
 
 
-# ---- long-format validation ---------------------------------------------
-
 def testLongColumnsMustBeDistinct():
   with pytest.raises(ValidationError, match="distinct columns"):
     LongColumns(plotNumber="col", assessmentCode="col", value="value")
 
-
-# ---- wide-format validation ----------------------------------------------
 
 def testLongSubsampleColumnMustBeItsOwn():
   with pytest.raises(ValidationError, match="must map to distinct columns"):
@@ -68,11 +62,8 @@ def testWideAssessmentAndIgnoreCannotOverlap():
 
 
 def testWideAssessmentColumnsInferredByDefault():
-  # None means infer at import time; this is the valid default, not an error.
   assert WideColumns(plotNumber="Plot").assessmentColumns is None
 
-
-# ---- value parsing validation --------------------------------------------
 
 def testDecimalSeparatorRestrictedToDotOrComma():
   with pytest.raises(ValidationError, match="must be '.' or ','"):
@@ -88,8 +79,6 @@ def testCommaDecimalSeparatorAccepted():
   parsing = ValueParsing(decimalSeparator=",", naTokens=["", "NA"])
   assert parsing.decimalSeparator == ","
 
-
-# ---- loader ---------------------------------------------------------------
 
 def writeConfig(tmpPath, text):
   path = tmpPath / "openfurrow.yaml"
@@ -150,8 +139,6 @@ import:
     loadConfig(path)
 
 
-# ---- overrides ------------------------------------------------------------
-
 def testOverrideFormat():
   profile = ImportProfile().withOverrides(format="wide")
   assert profile.format is ImportFormat.wide
@@ -175,7 +162,6 @@ def testOverrideParsingNaTokens():
 
 
 def testOverrideIsRevalidated():
-  # Overriding the value column onto the plot column violates distinctness.
   with pytest.raises(ValidationError, match="distinct columns"):
     ImportProfile().withOverrides(long={"value": "plotNumber"})
 
@@ -185,8 +171,6 @@ def testNoOverridesPreservesValues():
   unchanged = original.withOverrides()
   assert unchanged.model_dump() == original.model_dump()
 
-
-# ---- analysis settings live in the store (decision 0035) ----------------
 
 def testAnAnalysisSectionInTheConfigIsRefused(tmp_path):
   path = tmp_path / "openfurrow.yaml"

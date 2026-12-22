@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The random stream every generated layout draws from (decision 0015).
-
-The stream for a method and a seed is the concatenation of
-SHA-256("<method>:<seed>:<counter>") for counter = 0, 1, 2, ..., read eight bytes at a
-time, big-endian; integers below a bound are drawn by rejection, and a list is shuffled by
-Fisher-Yates. `randomization.py` states these steps in full.
-"""
+"""The random stream every generated layout draws from."""
 
 from __future__ import annotations
 

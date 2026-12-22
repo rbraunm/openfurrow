@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""How a page says a size and a retention rule (decision 0044): the words the trial's page and the retention pages
-of the administration area share."""
+"""How a page says a size and a retention rule."""
 
 from __future__ import annotations
 

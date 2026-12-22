@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Transforms with an offset, and the base-10 log (decision 0026).
-
-Pinned against Gomez and Gomez (1984), Tables 7.14 to 7.17: living larvae on rice under
-nine insecticide treatments in four replications, analysed as log10(count + 1)
-(fixture `gomezLarvae.csv`, via agridat's gomez.nonnormal1).
-"""
+"""Transforms with an offset, and the base-10 log."""
 
 import csv
 import math
@@ -75,7 +70,6 @@ def testLsdOnTheTransformedScaleMatchesGomez():
 
 
 def testNaturalLogGivesTheSameF():
-  """The base of the log scales every sum of squares alike, so F does not change."""
   base10 = {row.source: row for row in analyzeRcbd("L", *larvaeInputs("log10")).table}
   natural = {row.source: row for row in analyzeRcbd("L", *larvaeInputs("log")).table}
   assert natural["treatment"].fStatistic == pytest.approx(base10["treatment"].fStatistic, rel=1e-12)

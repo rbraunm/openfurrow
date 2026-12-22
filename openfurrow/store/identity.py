@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Accounts, groups, roles, assignments and tokens in the store (decisions 0036, 0037); a workload rule holds roles
-like an account or a group (decision 0042)."""
+"""Accounts, groups, roles, assignments and tokens in the store."""
 
 from __future__ import annotations
 
@@ -143,7 +142,7 @@ def listGroups(session: Session) -> list[Group]:
 
 
 def deleteGroup(session: Session, name: str) -> list[tuple[str, str]]:
-  """Delete a group, its memberships and the roles given to it; those roles are returned, as (role, written scope)."""
+  """Delete a group, its memberships and the roles given to it."""
   group = groupRow(session, name)
   if group.providerName is not None:
     raise IdentityError(f"group '{name}' is mirrored from {group.providerName}, which alone removes it")
@@ -237,8 +236,7 @@ def assignmentsOfRule(session: Session, ruleName: str) -> list[RoleAssignment]:
 
 
 def _heldBy(session: Session, actor: Actor):
-  """The condition that picks an actor's role assignments: an active account's own and its groups', or an enabled
-  workload rule's. None for an actor that holds none: an account or a rule that is gone or switched off."""
+  """The condition that picks an actor's role assignments."""
   if actor.kind is ActorKind.workload:
     rule = session.get(WorkloadRuleRow, actor.ruleName)
     return RoleAssignmentRow.ruleName == rule.ruleName if rule is not None and rule.enabled else None
@@ -250,8 +248,7 @@ def _heldBy(session: Session, actor: Actor):
 
 
 def permissionsAt(session: Session, actor: Actor, scope: str) -> frozenset[Permission]:
-  """What an actor may do at a scope: every permission for everyone, the operator and the scheduler; for an account
-  or a workload, the union of the roles it holds there and above."""
+  """What an actor may do at a scope: every permission for everyone, the operator and the scheduler."""
   if actor.holdsEverything:
     return frozenset(Permission)
   held = _heldBy(session, actor)
@@ -264,8 +261,7 @@ def permissionsAt(session: Session, actor: Actor, scope: str) -> frozenset[Permi
 
 
 def scopesGranting(session: Session, actor: Actor, permission: Permission) -> list[str]:
-  """The written scopes where a role given to the actor carries a permission, the server first; the permission then
-  holds there and below. The server alone for an actor that holds everything."""
+  """The written scopes where a role given to the actor carries a permission, the server first."""
   if actor.holdsEverything:
     return ["server"]
   held = _heldBy(session, actor)
@@ -278,7 +274,7 @@ def scopesGranting(session: Session, actor: Actor, permission: Permission) -> li
 
 
 def scopesWithAssignments(session: Session, actor: Actor) -> list[str]:
-  """The written scopes where an account holds a role itself or through a group, or a workload through its rule."""
+  """The written scopes where an account holds a role itself or through a group."""
   held = _heldBy(session, actor)
   if held is None:
     return []
@@ -306,8 +302,7 @@ def issueToken(session: Session, userName: str, kind: str, lifetime: datetime.ti
 
 
 def actorForToken(session: Session, token: str, kind: str, surface: str) -> Actor:
-  """Who a session or API token stands for. An expired one is refused and left where it is: when expired sessions
-  and tokens leave the store is retention's to say (decision 0044)."""
+  """Who a session or API token stands for."""
   row = session.get(AuthTokenRow, _hashed(token)) if token.isascii() else None
   if row is None or row.kind != kind:
     raise IdentityError("the token is not valid")

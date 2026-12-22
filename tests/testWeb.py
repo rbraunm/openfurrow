@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the analyst web UI (B2 entry point + D1 pages).
-
-The UI is server-rendered and thin over the facade, so these check what a researcher
-actually experiences: the pages render, the randomized field layout shows every plot
-with its treatment, adding a trial from JSON works and bad input fails loud without
-losing what was typed, and the localization discipline holds -- strings and the
-document direction come from the locale, and choosing a locale never changes the
-trial's content hash. The plot map is a redundant-cue design (colour plus code), so it
-is asserted by the codes it must contain, not by colour.
-"""
+"""Tests for the analyst web UI (B2 entry point + D1 pages)."""
 
 import html
 import json
@@ -59,8 +50,6 @@ def _text(response):
   return response.get_data(as_text=True)
 
 
-# ---- pages render ---------------------------------------------------------
-
 def testIndexEmptyState(client):
   response = client.get("/")
   assert response.status_code == 200
@@ -75,13 +64,11 @@ def testIndexListsTrials(client, populated):
 
 def testAddFormShowsExample(client):
   body = _text(client.get("/trials/new"))
-  # The form is seeded with an editable example package.
   assert "ESV-2025-01" in body
   assert "<textarea" in body
 
 
 def testTheFormsOwnExampleCreatesATrial(client):
-  """The example a new user starts from has to be a valid trial itself, treatment lines included."""
   body = _text(client.get("/trials/new"))
   example = html.unescape(re.search(r"<textarea[^>]*>(.*?)</textarea>", body, re.DOTALL).group(1))
   assert client.post("/trials/new", data={"package": example, "place": standardPath}).status_code == 302
@@ -97,7 +84,6 @@ def testHtmlDeclaresLangAndDir(client):
 
 
 def testTrialLaidOutElsewhereShowsItsOwnPlotsAndNoSeed(client, databasePath, tmp_path):
-  """A layout supplied with the trial is shown as recorded, in every shipped locale."""
   package = json.loads(json.dumps(_packageDict))
   package["trial"]["trialCode"] = "FIELD-7"
   package["treatments"] = package["treatments"][:2]
@@ -134,13 +120,10 @@ def testTrialLaidOutElsewhereShowsItsOwnPlotsAndNoSeed(client, databasePath, tmp
     assert client.get(f"/trials/FIELD-7/report?locale={locale}").status_code == 200
 
 
-# ---- add a trial ----------------------------------------------------------
-
 def testAddTrialFromJsonRedirectsToDetail(client):
   response = client.post("/trials/new", data={"package": json.dumps(_packageDict), "place": standardPath})
   assert response.status_code == 302
   assert response.headers["Location"].endswith("/trials/WEB-1")
-  # It really landed in the store.
   assert _text(client.get("/")).count("WEB-1") >= 1
 
 
@@ -157,7 +140,6 @@ def testAddInvalidJsonRerendersWithErrorAndKeepsInput(client):
   assert response.status_code == 400
   body = _text(response)
   assert "Could not create the trial" in body
-  # What the user typed is preserved in the textarea, not discarded.
   assert "{not valid" in body
 
 
@@ -168,17 +150,12 @@ def testAddInvalidPackageRerendersWithError(client):
   assert "Could not create the trial" in _text(response)
 
 
-# ---- the field-layout map (the signature) ---------------------------------
-
 def testTrialPageShowsEveryPlotWithTreatment(client, populated):
   body = _text(client.get("/trials/WEB-1"))
   layout = populated.layoutFor("WEB-1")
-  # Every plot number appears in the map.
   for plot in layout.plots:
     assert f">{plot.plotNumber}<" in body
-  # A cell for each plot, coloured by treatment via a CSS custom property.
   assert body.count("--treatment:") == len(layout.plots)
-  # The seed -- the provenance anchor -- is shown.
   assert "7" in body
 
 
@@ -191,15 +168,12 @@ def testUnknownTrialIs404(client):
   assert client.get("/trials/NOPE").status_code == 404
 
 
-# ---- localization ---------------------------------------------------------
-
 def testLocaleSwitchesStringsAndKeepsHash(client, populated):
   before = populated.contentHashFor("WEB-1")
   american = _text(client.get("/trials/WEB-1?locale=en-US"))
   british = _text(client.get("/trials/WEB-1?locale=en-GB"))
   assert "Randomization seed" in american
   assert "Randomisation seed" in british
-  # Display-only guardrail: choosing a locale never changes the trial.
   assert populated.contentHashFor("WEB-1") == before
 
 
@@ -213,17 +187,11 @@ def testUnknownLocaleFailsLoud(client):
 
 
 def testLocalePersistsAcrossNavigation(client, populated):
-  # The detail link on the index carries the chosen locale forward.
   body = _text(client.get("/?locale=en-GB"))
   assert "locale=en-GB" in body
 
 
-# ---- offline --------------------------------------------------------------
-# That an installed wheel carries the templates and the stylesheet is proved by
-# scripts/productSmoke.py, which serves the pages from one.
-
 def testNoExternalAssetReferences(client, populated):
-  """Offline posture: no CDN or off-site asset references anywhere in the markup."""
   for path in ("/", "/trials/new", "/trials/WEB-1"):
     body = _text(client.get(path))
     assert "http://" not in body
@@ -232,18 +200,15 @@ def testNoExternalAssetReferences(client, populated):
 
 
 def testLocaleSwitchHasNoScriptFallback(client, populated):
-  """The locale switch uses onchange for JS users, but must still work without JS."""
   body = _text(client.get("/"))
   assert "<noscript>" in body
-  assert "this.form.submit()" in body  # JS path still present
+  assert "this.form.submit()" in body
 
 
 def testTrialsTableHeadersHaveScope(client, populated):
   body = _text(client.get("/"))
   assert 'scope="col"' in body
 
-
-# ---- draft locales in the UI (decision 0007) -------------------------------
 
 def testDraftBannerShowsForDraftLocaleOnly(client, populated):
   spanish = _text(client.get("/?locale=es"))
@@ -254,9 +219,7 @@ def testDraftBannerShowsForDraftLocaleOnly(client, populated):
 
 
 def testArabicLocaleMirrorsTheDocument(client, populated):
-  """ar is the first shipped RTL locale: the document direction must flip, the draft
-  banner must render in Arabic, and choosing it must not touch the trial."""
   body = _text(client.get("/trials/WEB-1?locale=ar"))
   assert '<html lang="ar" dir="rtl">' in body
-  assert "مسودة آلية" in body            # the Arabic draft banner
-  assert "المعاملات" in body             # treatments heading, in Arabic
+  assert "مسودة آلية" in body
+  assert "المعاملات" in body

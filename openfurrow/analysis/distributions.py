@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Distribution functions for the ANOVA and its diagnostics, computed natively.
-
-Per decision 0002 the analysis owns its math and takes no scipy runtime
-dependency. The RCBD ANOVA needs the upper-tail F-distribution probability, which
-reduces to the regularized incomplete beta (evaluated by the standard
-continued-fraction, Lentz's method), plus the Student t survival and critical
-value. The assumption diagnostics of decision 0006 add the standard normal CDF
-(from the standard library's erfc) and its inverse (Wichura's AS 241). All are
-validated against scipy in the tests.
-"""
+"""Distribution functions for the ANOVA and its diagnostics, computed natively."""
 
 from __future__ import annotations
 
@@ -102,11 +93,7 @@ def _betaContinuedFraction(x: float, a: float, b: float) -> float:
 
 
 def fDistributionSurvival(fStatistic: float, numeratorDf: int, denominatorDf: int) -> float:
-  """Upper-tail probability P(F > fStatistic) for F(numeratorDf, denominatorDf).
-
-  This is the ANOVA p-value: the probability of an F at least this large under the
-  null hypothesis.
-  """
+  """Upper-tail probability P(F > fStatistic) for F(numeratorDf, denominatorDf)."""
   if numeratorDf <= 0 or denominatorDf <= 0:
     raise ValueError(f"degrees of freedom must be positive, got {numeratorDf}, {denominatorDf}")
   if fStatistic <= 0.0:
@@ -124,11 +111,7 @@ def tDistributionSurvival(t: float, df: int) -> float:
 
 
 def tCriticalValue(probabilityUpperTail: float, df: int) -> float:
-  """The positive t with P(T > t) = probabilityUpperTail for a t with df df.
-
-  For a two-sided test at level alpha, pass alpha / 2. The survival is strictly
-  decreasing in t, so the value is found by bracketing then bisection.
-  """
+  """The positive t with P(T > t) = probabilityUpperTail for a t with df df."""
   if df <= 0:
     raise ValueError(f"degrees of freedom must be positive, got {df}")
   if not 0.0 < probabilityUpperTail < 0.5:
@@ -151,20 +134,12 @@ def tCriticalValue(probabilityUpperTail: float, df: int) -> float:
 
 
 def normalCdf(x: float) -> float:
-  """Standard normal CDF Phi(x) = P(Z <= x).
-
-  Computed from the complementary error function in the standard library, which
-  is exact to double precision; the erfc form keeps accuracy in the left tail.
-  """
+  """Standard normal CDF Phi(x) = P(Z <= x)."""
   return 0.5 * math.erfc(-x / _sqrt2)
 
 
 def inverseNormalCdf(p: float) -> float:
-  """Standard normal quantile: the z with Phi(z) = p, for 0 < p < 1.
-
-  Wichura's algorithm AS 241 (the rational approximation R and scipy use),
-  accurate to full double precision. Fails loudly outside the open interval.
-  """
+  """Standard normal quantile: the z with Phi(z) = p, for 0 < p < 1."""
   if not 0.0 < p < 1.0:
     raise ValueError(f"p must be in (0, 1), got {p}")
   q = p - 0.5

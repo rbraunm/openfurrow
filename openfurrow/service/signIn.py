@@ -1,16 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Who each request acts as (decision 0036).
-
-In the open mode every request acts as everyone. With accounts, a web request carries a
-session cookie (HttpOnly, SameSite=Strict, Secure under TLS) and an API request a bearer
-token: an account's API token, or the platform's token of a trusted workload (decision
-0042), which the web never takes. Anything else is sent to sign in (web) or refused with
-401 (API). A web request that changes something must also come from this site's own
-pages: its Origin, or failing that its Referer, names this host, or it is refused with
-403. Each request then gets a Workspace acting as its account or its workload rule, so
-every permission check and audit event in the facade names who it was (decisions 0037,
-0038).
-"""
+"""Who each request acts as."""
 
 from __future__ import annotations
 

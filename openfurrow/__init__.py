@@ -1,39 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""OpenFurrow: open, reproducible management for agricultural trials.
-
-This module is the **public API**. Everything a caller needs is importable from here:
-
-    from openfurrow import TrialPackage, Workspace
-
-    workspace = Workspace.create("trials.db")
-    workspace.addPackage(TrialPackage.model_validate(designJson))
-    workspace.importObservations("ESV-2025-01", "observations.csv", profile)
-    print(workspace.buildReport("ESV-2025-01"))
-
-The surface is deliberately narrow and has three parts:
-
-- **`Workspace`** -- the facade, and the only way to act on a trial. Every operation
-  (add, list, layout, import, analyze, separate means, assess assumptions, report,
-  exchange, hash, verify, Field Book interop, the files as received, closing, holds and
-  pruning, delete) is a method on it.
-- **The schema types** -- what goes in and comes out: the trial package a caller
-  authors, the observations, the portable document, plus `contentHash` for fixity.
-- **The result types** -- what the facade hands back (`AnovaResult`, `MeanSeparation`,
-  `Assumptions`, `ImportResult`, `ReceivedFile`, `RetentionStatus`, `PruneReport`, `Hold`),
-  the config that parameterizes import and analysis, and the error types to catch.
-
-Everything else is internal. The store, the randomizer, the exchange writers, the
-report builder, the observation importer, and the Field Book writers are reached
-through `Workspace`, never imported directly -- that is what keeps a surface (the
-CLI, the Flask service, a future app) from drifting from the core or re-implementing
-part of it. The analysis primitives are internal for the same reason: the numbers a
-caller sees must come from the one validated path, and `Workspace.analyze` and its
-siblings return exactly the objects those primitives produce.
-
-Importing from `openfurrow.store`, `openfurrow.design`, and the other internal
-modules still works, but it is unsupported: those paths are free to change. This
-module is the compatibility boundary.
-"""
+"""OpenFurrow: open, reproducible management for agricultural trials."""
 
 from openfurrow.analysis import (
   AnovaResult,
@@ -125,16 +91,13 @@ from openfurrow.workspace import (
 )
 
 __all__ = [
-  # The facade -- the entry point for everything.
   "Workspace",
   "RoundTripCheck",
-  # Errors a caller catches.
   "AnalysisError",
   "ExchangeError",
   "ObservationImportError",
   "RetentionError",
   "StoreError",
-  # Schema: what goes in and comes out.
   "ActiveSubstance",
   "Application",
   "Assessment",
@@ -177,7 +140,6 @@ __all__ = [
   "WeatherRecord",
   "canonicalBytes",
   "contentHash",
-  # Results handed back by the facade.
   "AnovaResult",
   "AnovaSource",
   "Assumptions",
@@ -202,7 +164,6 @@ __all__ = [
   "SumsOfSquares",
   "TreatmentGroup",
   "TreatmentMean",
-  # Configuration that parameterizes import and analysis.
   "ImportFormat",
   "ImportProfile",
   "LongColumns",
@@ -214,6 +175,5 @@ __all__ = [
   "defaultConfig",
   "defaultConfigRelativePath",
   "loadConfig",
-  # Metadata.
   "schemaVersion",
 ]

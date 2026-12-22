@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Accounts, groups, roles and who holds which role where (decisions 0036, 0037), for holders of manageAccess."""
+"""Accounts, groups, roles and who holds which role where, for holders of manageAccess."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ from openfurrow.workspace import IdentityError, Workspace
 
 
 def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) -> None:
-
   def accountNamed(userName: str, translator):
     found = [account for account in workspace.accounts() if account.userName == userName]
     if not found:
@@ -108,7 +107,7 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
 
   @blueprint.route("/administration/groups/show", methods=["GET", "POST"])
   def administrationGroup() -> Response:
-    """One group: its members and its roles. A mirrored group's members are its provider's to set."""
+    """One group: its members and its roles."""
     translator = pages.translator()
     group = groupNamed(request.args.get("name", ""), translator)
     typed = {"roleCode": "", "scope": ""}

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Setting values in the store, and their resolution down the hierarchy (decision 0035)."""
+"""Setting values in the store, and their resolution down the hierarchy."""
 
 from __future__ import annotations
 

@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The completely randomized design (decision 0027).
-
-Pinned against Gomez and Gomez (1984), Tables 2.1 and 2.2: rice yield under seven
-insecticide treatments in four replications (fixture `gomezInsecticide.csv`), and checked
-against statsmodels.
-"""
+"""The completely randomized design."""
 
 import csv
 import json
@@ -96,7 +91,6 @@ def testLayoutShufflesEveryPlotInOneField():
   assert sorted(plot.plotNumber for plot in plots) == list(range(101, 129))
   assert {plot.block for plot in plots} == {1}
   assert sorted(plot.treatmentCode for plot in plots) == sorted(treatments * 4)
-  # Shuffled, not laid out in treatment order.
   assert [plot.treatmentCode for plot in sorted(plots, key=lambda p: p.plotNumber)][:4] != ["DolMix1"] * 4
 
 

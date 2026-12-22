@@ -22,8 +22,6 @@ def writeCsv(tmpPath, text):
   return path
 
 
-# ---- long format ----------------------------------------------------------
-
 def testImportLongFormat(tmp_path, packageAndLayout):
   package, layout = packageAndLayout
   path = writeCsv(tmp_path, """
@@ -73,7 +71,6 @@ plotNumber,assessmentCode,value
 
 
 def testEachOccasionTakesItsRatingsRules(tmp_path, validPackageDict):
-  """A second occasion of a rating is held to that rating's limits, and named in the error."""
   validPackageDict["ratings"][0]["maxValue"] = 9000
   validPackageDict["assessments"].append({"assessmentCode": "YIELD2", "ratingCode": "YIELD"})
   package = TrialPackage.model_validate(validPackageDict)
@@ -94,7 +91,7 @@ plotNumber,assessmentCode,value
 
 
 def testNumericBelowMinimumRejected(tmp_path, packageAndLayout):
-  package, layout = packageAndLayout  # YIELD has minValue 0
+  package, layout = packageAndLayout
   path = writeCsv(tmp_path, """
 plotNumber,assessmentCode,value
 101,YIELD,-5
@@ -104,7 +101,7 @@ plotNumber,assessmentCode,value
 
 
 def testCategoricalValueOutsideAllowedRejected(tmp_path, packageAndLayout):
-  package, layout = packageAndLayout  # SEV allows none/low/moderate/high
+  package, layout = packageAndLayout
   path = writeCsv(tmp_path, """
 plotNumber,assessmentCode,value
 101,SEV,catastrophic
@@ -158,8 +155,6 @@ plotNumber,assessmentCode,value
   with pytest.raises(ObservationImportError, match="is not an integer"):
     importObservations(path, package, layout)
 
-
-# ---- wide format ----------------------------------------------------------
 
 def testImportWideFormatInferredColumns(tmp_path, packageAndLayout):
   package, layout = packageAndLayout
@@ -221,8 +216,6 @@ YIELD,SEV
     importObservations(path, package, layout, profile)
 
 
-# ---- parsing + overrides --------------------------------------------------
-
 def testCommaDecimalSeparatorParsing(tmp_path, packageAndLayout):
   package, layout = packageAndLayout
   profile = ImportProfile().withOverrides(parsing={"decimalSeparator": ",", "naTokens": ["", "NA"]})
@@ -255,6 +248,5 @@ def testLayoutPackageMismatchRejected(tmp_path, validPackageDict):
 plotNumber,assessmentCode,value
 101,YIELD,4800
 """)
-  # Layout built from ESV trial, package says OTHER -> mismatch.
   with pytest.raises(ObservationImportError, match="does not match package trial"):
     importObservations(path, otherPackage, layout)

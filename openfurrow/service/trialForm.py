@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The new-trial form: what a person types, turned into a trial package (worklist USR-1).
-
-The form covers what most trials need: the trial's details, its treatments and their
-roles, the number of blocks, where the layout comes from, and the assessments with their
-limits or categories. Each assessment is one rating taken once, under one code. Trials
-with product lines, applications, factors or checks are written as a trial file.
-"""
+"""The new-trial form: what a person types, turned into a trial package."""
 
 from __future__ import annotations
 
@@ -69,11 +63,7 @@ def formFromRequest(form) -> dict:
 
 
 def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
-  """The trial package the form describes, as data for the schema to validate.
-
-  Blank rows are skipped. A generated layout without a seed gets a fresh one, which is
-  then recorded with the trial like any seed.
-  """
+  """The trial package the form describes, as data for the schema to validate."""
   def number(text: str, field: str, row: int):
     text = text.strip()
     if not text:

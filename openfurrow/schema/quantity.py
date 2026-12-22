@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A number with its unit.
-
-A rate, a pressure or a temperature means nothing without its unit, and a unit means
-nothing without its number, so the two travel as one value and neither can be given
-alone. Units are text as the user wrote them; nothing here converts between them.
-"""
+"""A number with its unit."""
 
 from __future__ import annotations
 

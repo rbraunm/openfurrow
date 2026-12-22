@@ -1,29 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Mean separation for an ANOVA: Fisher's LSD, protected or not, and Tukey's HSD.
-
-Each method compares every pair of treatment means against a critical difference and
-shows the result as a compact letter display: means that share a letter are not
-significantly different at the chosen level.
-
-- **Fisher's protected LSD** (the default, as in ARM): t(alpha/2, error df) * the standard
-  error of the difference, applied only when the treatment F is significant.
-- **Fisher's LSD**: the same difference, applied regardless of F.
-- **Tukey's HSD**: q(1 - alpha; t, error df) / sqrt(2) * the standard error of the
-  difference, q being the studentized range of the t means; it holds the chance of any
-  false difference among all pairs at alpha, and is applied regardless of F.
-
-With equal replication every pair has the standard error sqrt(2 MS error / n), so there is
-one critical difference: the LSD, or the HSD q * sqrt(MS error / n). With unequal
-replication, which a missing plot brings about (decision 0043), each pair has its own
-standard error from the analysis' covariance of the means, and so its own critical
-difference; Tukey's test in that form is the Tukey-Kramer test. The t and q quantiles are
-self-authored (decision 0002).
-
-A letter stands for a largest set of means no two of which differ. With one critical
-difference those sets are runs of consecutive sorted means; with a difference for each
-pair they need not be, so they are found as the maximal cliques of the pairs that do not
-differ.
-"""
+"""Mean separation for an ANOVA: Fisher's LSD, protected or not, and Tukey's HSD."""
 
 from __future__ import annotations
 
@@ -42,10 +18,10 @@ from openfurrow.analysis.studentizedRange import studentizedRangeQuantile
 class MeanComparison(str, Enum):
   """The test that separates means after an analysis of variance."""
 
-  protectedLSD = "protectedLSD"  # Fisher's LSD, only when the treatment F is significant
-  lsd = "lsd"  # Fisher's LSD, applied regardless
-  tukeyHSD = "tukeyHSD"  # Tukey's honestly significant difference, applied regardless
-  dunnett = "dunnett"  # Dunnett's test of every treatment against the untreated check
+  protectedLSD = "protectedLSD"
+  lsd = "lsd"
+  tukeyHSD = "tukeyHSD"
+  dunnett = "dunnett"
 
 
 def criticalValue(
@@ -101,14 +77,7 @@ class PairComparison(BaseModel):
 
 
 def methodKeyFor(meanComparison: MeanComparison, unequalReplication: bool = False) -> str:
-  """The catalog key naming the separation method.
-
-  The analysis layer names the method with a key, never with a sentence (decision
-  0007): a display string built here would be English in every locale, and this is
-  the one place that knows which method ran. The reproducibility section resolves the
-  same key from the same function, so the two cannot describe different methods.
-  Tukey's test on pairs with standard errors of their own is the Tukey-Kramer test.
-  """
+  """The catalog key naming the separation method."""
   if meanComparison is MeanComparison.tukeyHSD and unequalReplication:
     return "report.method.tukeyKramer"
   return {
@@ -120,12 +89,7 @@ def methodKeyFor(meanComparison: MeanComparison, unequalReplication: bool = Fals
 
 
 class MeanSeparation(BaseModel):
-  """The result of mean separation: the lettered treatment means and every pair compared.
-
-  `criticalDifference` is the one difference every pair is held to and `standardError`
-  the one standard error of every mean; each is None when replication is unequal, and
-  then each pair's own are in `comparisons` and each mean's own in `groups`.
-  """
+  """The result of mean separation: the lettered treatment means and every pair compared."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -202,12 +166,7 @@ def letterGroups(sortedMeans: list[float], leastSignificantDifference: float) ->
 
 
 def lettersFor(count: int, differ: Callable[[int, int], bool]) -> list[str]:
-  """Compact letter display for `count` means in descending order; `differ(i, j)` for i < j says a pair differs.
-
-  Each letter is a largest set of means no two of which differ (a maximal clique of the
-  pairs that do not, found by the Bron-Kerbosch method), lettered in order of its highest
-  means. Two means share a letter exactly when they do not differ.
-  """
+  """Compact letter display for `count` means in descending order."""
   alike = [
     {other for other in range(count) if other != index and not differ(min(index, other), max(index, other))}
     for index in range(count)

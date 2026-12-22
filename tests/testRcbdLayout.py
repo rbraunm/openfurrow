@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for RCBD layout generation (method sha256FisherYates1, decision 0015).
-
-Three kinds of assertion. The procedure is pinned against values computed outside it:
-the stream is checked against SHA-256 of the documented text, and a bounded draw
-against the documented rejection rule. Known layouts are pinned, so a change to the
-procedure breaks them, which is the point. And structural invariants must hold for any
-valid RCBD regardless of the particular permutation drawn.
-"""
+"""Tests for RCBD layout generation."""
 
 import copy
 import hashlib
@@ -19,8 +12,6 @@ from openfurrow.design import generateRcbdLayout
 from openfurrow.design.stream import Sha256Stream
 from openfurrow.schema import TrialPackage
 
-# Pinned known answers: plotNumber -> treatmentCode for the 3-treatment, 4-block
-# package in conftest, at two seeds.
 _seed42Arrangement = {
   101: "T2", 102: "T3", 103: "T1",
   201: "T2", 202: "T3", 203: "T1",
@@ -75,7 +66,6 @@ def testBoundedDrawDiscardsWordsAboveTheLargestMultiple():
     def nextWord(self):
       return next(self._words)
 
-  # 2**64 is 1 more than a multiple of 3 and 5, so only the top word is discarded.
   top = 2**64 - 1
   assert FixedWords([top, 7]).below(3) == 1
   assert FixedWords([top - 1]).below(3) == 2
@@ -86,14 +76,10 @@ def testBoundedDrawsAreSpreadEvenly():
   stream = Sha256Stream(2026, "sha256FisherYates1")
   counts = Counter(stream.below(6) for _ in range(6000))
   assert sorted(counts) == [0, 1, 2, 3, 4, 5]
-  # Each value is expected 1000 times; 150 either way is beyond four standard deviations.
   assert all(abs(count - 1000) < 150 for count in counts.values())
 
 
-# ---- reproducibility / known answers ------------------------------------
-
 def testFirstBlockInTreatmentOrderDrawsNothing(validPackageDict):
-  """Block 1 keeps package order; the next blocks get what blocks 1, 2, 3 would have got."""
   shuffled = generateRcbdLayout(TrialPackage.model_validate(validPackageDict))
   validPackageDict["design"]["firstBlockInTreatmentOrder"] = True
   ordered = generateRcbdLayout(TrialPackage.model_validate(validPackageDict))
@@ -135,8 +121,6 @@ def testDifferentSeedChangesArrangement(validPackageDict):
   assert bySeed42 != bySeed7
 
 
-# ---- structural invariants ----------------------------------------------
-
 def testEveryBlockContainsEachTreatmentExactlyOnce(validPackageDict):
   package = packageWithSeed(validPackageDict, 42)
   expected = sorted(treatment.treatmentCode for treatment in package.treatments)
@@ -170,12 +154,10 @@ def testLayoutCarriesDesignAndCodesFromPackage(validPackageDict):
   assert layout.treatmentCodes == ["T1", "T2", "T3"]
 
 
-# ---- fail-loud guards ---------------------------------------------------
-
 def testTooManyTreatmentsRejected(validPackageDict):
   validPackageDict["treatments"] = [
     {"treatmentCode": f"T{index:03d}", "name": f"Treatment {index}"}
-    for index in range(1, 101)  # 100 treatments, exceeds the 99-per-block scheme
+    for index in range(1, 101)
   ]
   validPackageDict["design"]["replications"] = 2
   package = TrialPackage.model_validate(validPackageDict)

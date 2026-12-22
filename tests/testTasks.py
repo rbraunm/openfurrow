@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Scheduled tasks (decision 0041): configuration, the scheduler's claims and runs as real subprocesses, time limits,
-crashes, a scheduler that dies or is stopped, rights and audit, the command line and the tasks page."""
+"""Scheduled tasks: configuration, the scheduler's claims and runs as real subprocesses, time limits."""
 
 import datetime
 import os
@@ -44,7 +43,6 @@ class Clock:
 
 @pytest.fixture
 def location(newStore):
-  """A store whose own daily task (retention, decision 0044) is disabled, so only what a test schedules can run."""
   location = newStore("tasks")
   Workspace.create(location).setTaskEnabled(retentionTaskName, False)
   return location
@@ -91,8 +89,6 @@ def processOf(location, runID):
     return session.get(TaskRunRow, runID).processID
 
 
-# ---- configuration ----------------------------------------------------------------
-
 def testATaskTakesItsKindsDefaultsAndIsCheckedWhenSaved(location):
   operator = Workspace.open(location)
   task = operator.createTask("echo", "testEcho", {"message": "hello"})
@@ -133,8 +129,6 @@ def testADisabledTaskHasNoNextRunUntilEnabled(location):
   assert operator.setTaskEnabled("echo", False).nextRunAt is None
   assert operator.setTaskEnabled("echo", True).nextRunAt is not None
 
-
-# ---- the scheduler ------------------------------------------------------------------
 
 def testADueTaskRunsOnceAndTimesMissedWhileStoppedRunOnce(location, schedulers):
   operator = Workspace.open(location)
@@ -224,7 +218,6 @@ def testARunPastItsTimeLimitIsStoppedAndRecordedSo(location, schedulers, tmp_pat
   operator.createTask("sleeper", "testSleepOnceStarted", {"seconds": 120, "startedFile": str(sleeping)})
   operator.setTask("sleeper", timeLimitSeconds=10)
   operator.runTaskNow("sleeper")
-  # The scheduler's clock stands still while the run's process starts, however long a busy machine takes over it.
   begun = datetime.datetime.now(datetime.UTC)
   clock = Clock(begun)
   scheduler = schedulers(clock)
@@ -278,7 +271,6 @@ def testOutputIsKeptToItsLast64KB(location, schedulers):
 
 @pytest.fixture
 def started():
-  """Scheduler processes for one test, each started in a process group of its own, and none left behind by it."""
   processes = []
 
   def start(command):
@@ -360,8 +352,6 @@ def testTheSchedulerCommandChecksInAndStopsOnASignal(location, started):
   output, _ = process.communicate(timeout=60)
   assert process.returncode == 0 and output.strip().endswith(b"Scheduler stopped")
 
-
-# ---- rights, audit and surfaces -----------------------------------------------------------
 
 @pytest.fixture
 def accounts(location):

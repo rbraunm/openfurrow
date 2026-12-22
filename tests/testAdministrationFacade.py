@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the facade gained for the administration pages (worklist GOV-6), each with its permission: where a permission
-is held, a check a page can ask for, deleting a group and a task, an account's linked identities, the task kinds, and
-the audit log read at a place."""
+"""What the facade gained for the administration pages, each with its permission."""
 
 import datetime
 

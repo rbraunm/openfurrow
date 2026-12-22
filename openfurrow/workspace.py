@@ -1,39 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The OpenFurrow core facade -- the single surface every non-core caller uses.
-
-Every non-core surface (the CLI, the HTTP service and its web interface, later apps)
-reaches the core through a `Workspace` and the public schema/analysis result types,
-never by importing store, analysis, exchange, or design internals directly. This is the
-"one facade" invariant from the implementation plan: the math and the store have
-exactly one caller-facing shape, so a surface can never drift from the core or
-re-implement part of it.
-
-A `Workspace` wraps one store (one system of record holding many trials) and exposes
-the trial loop as methods: add a designed package, list and load trials, read the
-layout, import observations, analyze, separate means, assess assumptions, build the
-report, exchange portable files, hash, verify, and delete. Every file an import reads is
-kept as received, and what the store holds is kept or pruned by its retention rules
-(decision 0044).
-
-Every Workspace acts as someone (decisions 0036 to 0038). Each method checks that its
-actor holds the permission it needs where it acts, and each change writes an audit event
-in its own transaction. The command line and the library act as the store's operator,
-and the open mode as everyone; both hold every permission. The service gives each request
-a Workspace acting as the signed-in account, or as the workload rule that accepted the
-request's token (decision 0042), through `actingAs`.
-
-Lifetime: a Workspace holds the SQLAlchemy engine and opens a fresh session per
-method call. The engine is the poolable, reusable resource (a long-running service
-keeps one); the session is the unit of work (one CLI command or one HTTP request is
-one transaction), so no session state leaks across calls. Composite operations that
-need the package, layout, and observations together load them in a single session.
-The layout is recorded with the trial (decision 0015): it is generated once, when a
-package is added, and read from the store from then on.
-
-Path-based methods exist only where a portable file is the thing being moved
-(document/CSV import and export); the pure design operation `addPackage` takes a
-validated `TrialPackage`, and the surface reads the JSON.
-"""
+"""The OpenFurrow core facade -- the single surface every non-core caller uses."""
 
 from __future__ import annotations
 
@@ -284,8 +250,6 @@ from openfurrow.store import (
   sessionScope as _sessionScope,
 )
 
-# Re-export the core error types so a surface catches them from the one facade
-# module rather than reaching into the internals that raise them.
 __all__ = [
   "AnalysisError",
   "EventFilter",
@@ -316,7 +280,7 @@ def _jsonSetting(setting: EffectiveSetting | None) -> dict | None:
 
 
 class NotPermitted(PermissionError):
-  """The actor does not hold the permission an operation needs where it acts; not bad input, so no form catches it."""
+  """The actor does not hold the permission an operation needs where it acts."""
 
   def __init__(self, who: str, permission: Permission, scope: str) -> None:
     super().__init__(f"{who} may not {permission.value} at {scope}")
@@ -325,7 +289,6 @@ class NotPermitted(PermissionError):
 
 
 institutionSearchLimit = 50
-# What a CSV sent without a name is called while it is read; no name is kept for it.
 unnamedCSV = "upload.csv"
 
 
@@ -339,7 +302,7 @@ def _utcNow() -> datetime.datetime:
 
 @dataclasses.dataclass(frozen=True)
 class AnalysisSettings:
-  """The settings a trial's analyses run under (decision 0035), and every effective setting with where it was set."""
+  """The settings a trial's analyses run under, and every effective setting with where it was set."""
 
   significanceLevel: float
   meanComparison: MeanComparison
@@ -349,8 +312,7 @@ class AnalysisSettings:
 
 @dataclasses.dataclass(frozen=True)
 class InstitutionChoices:
-  """What a federation's choose-institution page shows: whether it searches a stored list, whether that list is loaded
-  yet, the institutions to offer, and whether more matched than are shown."""
+  """What a federation's choose-institution page shows."""
 
   searchable: bool
   loaded: bool
@@ -368,8 +330,7 @@ class DiscoveryOutcome:
 
 @dataclasses.dataclass(frozen=True)
 class SignOutOutcome:
-  """A sign-out, the session here already ended: the provider it came from, and where the browser goes next to sign
-  out there too (with the key of the pending logout's cookie when an answer comes back), or why it cannot."""
+  """A sign-out, the session here already ended."""
 
   provider: str | None
   address: str | None = None
@@ -378,11 +339,7 @@ class SignOutOutcome:
 
 
 class RoundTripCheck(BaseModel):
-  """The result of a reproducibility round-trip: export to JSON and re-import.
-
-  `matches` is the pass/fail; the two hashes are surfaced so a failing check can
-  be reported precisely rather than as a bare boolean.
-  """
+  """The result of a reproducibility round-trip: export to JSON and re-import."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -392,18 +349,10 @@ class RoundTripCheck(BaseModel):
 
 
 class Workspace:
-  """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it.
-
-  Construct with `Workspace.create(location)` for a new store or `Workspace.open(location)`
-  for an existing one; `open` fails loud if the file is absent or the database holds no
-  store, rather than silently creating an empty one. A location is a file path or a
-  `postgresql+pg8000://` URL.
-  """
+  """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
                maximumFileBytes: int = defaultMaxUploadBytes) -> None:
-    # Code that holds the store's engine is its operator; a surface that serves people
-    # gives each of them their own Workspace through actingAs.
     self._engine = engine
     self.actor = actor if actor is not None else Actor.operator("library")
     self._clock = clock
@@ -412,11 +361,7 @@ class Workspace:
   @classmethod
   def create(cls, location: str, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
              maximumFileBytes: int = defaultMaxUploadBytes) -> "Workspace":
-    """Create (or open) the store at `location` and ensure its schema.
-
-    `clock` tells the time every record is given. `maximumFileBytes` is the largest file an import takes, and so
-    the largest it keeps as received; a surface passes its configuration's `service.maxUploadBytes`.
-    """
+    """Create (or open) the store at `location` and ensure its schema."""
     return cls(_createDatabase(location), actor, clock, maximumFileBytes)
 
   @classmethod
@@ -428,8 +373,6 @@ class Workspace:
   def actingAs(self, actor: Actor) -> "Workspace":
     """The same store, acting as `actor`."""
     return Workspace(self._engine, actor, self._clock, self.maximumFileBytes)
-
-  # ---- permissions and audit (decisions 0037, 0038) -----------------------
 
   def _require(self, session, permission: Permission, scope: str) -> None:
     held = _permissionsAt(session, self.actor, scope)
@@ -458,8 +401,7 @@ class Workspace:
       return _permissionsAt(session, self.actor, scope)
 
   def require(self, permission: Permission, scope: str) -> None:
-    """Refuse unless this workspace's actor holds a permission at a scope: for a page made of reads that are open
-    to everyone but that is meant for the holders of one permission."""
+    """Refuse unless this workspace's actor holds a permission at a scope."""
     with self._acting(permission, scope):
       pass
 
@@ -469,8 +411,7 @@ class Workspace:
       return _scopesGranting(session, self.actor, permission)
 
   def auditEvents(self, scope: str = "server", limit: int = 200, chosen: EventFilter = EventFilter()) -> list[AuditEvent]:
-    """The latest audit events at a scope and inside it, newest first: at the server every event; at a place its
-    own, those of the places inside it and of the trials in them; at a trial its own. `chosen` narrows them."""
+    """The latest audit events at a scope and inside it, newest first: at the server every event."""
     with self._acting(Permission.viewAudit, scope) as session:
       kind, _, name = scope.partition(":")
       if scope == "server":
@@ -479,16 +420,8 @@ class Workspace:
         return _auditEvents(session, name, [code for code, _ in _trialsIn(session, name)], limit, chosen)
       return _auditEvents(session, None, [name], limit, chosen)
 
-  # ---- trial management ---------------------------------------------------
-
   def addPackage(self, package: TrialPackage, place: str | None) -> None:
-    """Persist a validated trial package and the layout generated from its seed, in `place`.
-
-    This is where a trial is randomized: once, here, and the layout is recorded. A
-    package whose layout was made elsewhere carries no plots, so it cannot be added
-    this way; such a trial comes in as a trial document (`importDocument`). The place is
-    a path of the hierarchy's last level, or None when the store has no levels.
-    """
+    """Persist a validated trial package and the layout generated from its seed, in `place`."""
     if package.design.randomizationMethod is RandomizationMethod.imported:
       raise StoreError(
         f"trial '{package.trial.trialCode}' declares an imported layout; supply it as a "
@@ -501,10 +434,7 @@ class Workspace:
       self._audit(session, "trial.add", f"trial:{package.trial.trialCode}", {"place": place})
 
   def addPackageAsPlanted(self, package: TrialPackage, place: str | None, fileName: str, data: bytes) -> None:
-    """Persist a trial laid out elsewhere, from a CSV of its plots as planted (worklist USR-7), and keep the file.
-
-    The package declares an imported layout; the file's plots must fit it, and are kept exactly.
-    """
+    """Persist a trial laid out elsewhere, from a CSV of its plots as planted, and keep the file."""
     self._checkSize(fileName, len(data))
     planted = _readLayoutCsv(data)
     document = TrialDocument(package=package, layout=planted.plots, observations=[])
@@ -547,8 +477,6 @@ class Workspace:
       receivedFiles = len(_listFiles(session, trialCode))
       _deleteTrial(session, trialCode)
       self._audit(session, "trial.delete", f"trial:{trialCode}", {"place": place, "receivedFiles": receivedFiles})
-
-  # ---- hierarchy (decision 0034) ------------------------------------------
 
   def hierarchyLevels(self) -> list[HierarchyLevel]:
     """The hierarchy's levels, top first; the trial is always below the last."""
@@ -613,8 +541,6 @@ class Workspace:
         if Permission.view in _permissionsAt(session, self.actor, f"trial:{code}")
       ]
 
-  # ---- settings (decision 0035) -------------------------------------------
-
   def setSetting(self, scope: str, key: str, value) -> None:
     """Set a setting at 'server', 'place:<path>' or 'trial:<code>'; it takes the permission the setting names."""
     with self._acting(_definitionFor(key).permission, scope) as session:
@@ -666,9 +592,6 @@ class Workspace:
       significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
       missingPlots=values["analysis.missingPlots"], effective=effective,
     )
-
-
-  # ---- accounts, groups and roles (decisions 0036, 0037) -------------------
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -722,7 +645,7 @@ class Workspace:
       return _listGroups(session)
 
   def deleteGroup(self, name: str) -> None:
-    """Delete a group and, with it, its memberships and every role given to it; a mirrored group is its provider's."""
+    """Delete a group and, with it, its memberships and every role given to it."""
     with self._acting(Permission.manageAccess, "server") as session:
       given = _deleteGroup(session, name)
       self._audit(session, "group.delete", "server", {
@@ -757,8 +680,6 @@ class Workspace:
     with self._acting(Permission.manageAccess, "server") as session:
       return _listAssignments(session)
 
-  # ---- signing in (decision 0036) -----------------------------------------
-
   def signIn(self, userName: str, password: str, surface: str) -> tuple[Account, str]:
     """Check a user name and password; return the account and a new session token."""
     with _sessionScope(self._engine) as session:
@@ -784,8 +705,7 @@ class Workspace:
       return _actorForToken(session, token, "api", surface)
 
   def actorForBearerToken(self, token: str, surface: str) -> Actor:
-    """Who a request's bearer token stands for: a workload when the token has the form of a JSON Web Token (decision
-    0042), otherwise the account whose API token it is."""
+    """Who a request's bearer token stands for."""
     if _isWorkloadToken(token):
       return self.actorForWorkloadToken(token, surface)
     return self.actorForAPIToken(token, surface)
@@ -800,8 +720,7 @@ class Workspace:
       return token
 
   def signOut(self, token: str, surface: str) -> SignOutOutcome:
-    """End a session here; when it came from a provider whose signOutEverywhere is set, also say where the browser
-    goes to sign out there. A failure at the provider leaves the session here ended, and is said and audited."""
+    """End a session here; when it came from a provider whose signOutEverywhere is set."""
     with _sessionScope(self._engine) as session:
       try:
         actor = _actorForToken(session, token, "session", surface)
@@ -847,8 +766,7 @@ class Workspace:
 
   def finishProviderSignOut(self, name: str, key: str, query: str | None, samlResponse: str | None,
                             surface: str) -> tuple[str | None, str | None]:
-    """A SAML identity provider's answer to signing out there: where the person goes next (the provider's signedOutURL,
-    if any), and why the answer is refused, if it is; the session here ended already."""
+    """A SAML identity provider's answer to signing out there."""
     with _sessionScope(self._engine) as session:
       pendingName, state = _takePending(session, key)
       session.commit()
@@ -876,8 +794,7 @@ class Workspace:
     session.commit()
 
   def backChannelSignOut(self, name: str, logoutToken: str, surface: str) -> int:
-    """An OpenID Connect provider's back-channel logout token (Back-Channel Logout 1.0): the sessions it names ended
-    here, and how many; a token refused, or already used, is a ProviderFailure."""
+    """An OpenID Connect provider's back-channel logout token (Back-Channel Logout 1.0)."""
     with _sessionScope(self._engine) as session:
       provider = self._enabledProvider(session, name, (ProviderKind.openIDConnect,))
       try:
@@ -899,8 +816,7 @@ class Workspace:
 
   def samlSignOutRequest(self, name: str, query: str | None, samlRequest: str | None, relayState: str | None,
                          surface: str) -> str:
-    """A SAML identity provider's LogoutRequest: the sessions of its NameID (with its SessionIndexes, when it gives
-    any) ended here, and the address of the signed answer to send the browser to."""
+    """A SAML identity provider's LogoutRequest."""
     with _sessionScope(self._engine) as session:
       provider = self._enabledProvider(session, name, (ProviderKind.saml, ProviderKind.samlFederation))
       try:
@@ -943,15 +859,12 @@ class Workspace:
     with _sessionScope(self._engine) as session:
       return next(a for a in _listAccounts(session) if a.accountID == self.actor.accountID)
 
-  # ---- trusted workloads (decision 0042) --------------------------------------
-
   def _workloadAudience(self, session) -> str | None:
     return {s.key: s.value for s in _effectiveSettings(session, "server")}["identity.workloadAudience"]
 
   def addWorkloadRule(self, name: str, issuer: str, claims: dict[str, str],
                       certificateAuthority: str | None = None) -> WorkloadRule:
-    """Trust the jobs whose tokens `issuer` signs with exactly these claims. The rule holds no role until one is
-    given to it (`assignRole`)."""
+    """Trust the jobs whose tokens `issuer` signs with exactly these claims."""
     with self._acting(Permission.manageAccess, "server") as session:
       if self._workloadAudience(session) is None:
         raise IdentityError("set the server setting identity.workloadAudience before adding a workload rule: it is "
@@ -987,8 +900,7 @@ class Workspace:
         "rule": name, "roles": [{"roleCode": assignment.roleCode, "scope": assignment.scope} for assignment in given]})
 
   def actorForWorkloadToken(self, token: str, surface: str) -> Actor:
-    """The workload a platform's token proves: the one enabled rule, among those of the issuer the token names, whose
-    checks it passes. The token is used for this and not kept."""
+    """The workload a platform's token proves."""
     with _sessionScope(self._engine) as session:
       audience = self._workloadAudience(session)
       if audience is None:
@@ -998,10 +910,8 @@ class Workspace:
     rule, identity = _acceptingRule(token, candidates, audience)
     return Actor.workload(rule.name, _runOf(identity), surface)
 
-  # ---- identity providers (decision 0040) ------------------------------------
-
   def addProvider(self, provider: Provider) -> None:
-    """Add a provider; a federation read from a discovery aggregate gets its refresh task, which reads it at once."""
+    """Add a provider; a federation read from a discovery aggregate gets its refresh task."""
     with self._acting(Permission.manageAccess, "server") as session:
       _addProvider(session, provider)
       self._audit(session, "provider.add", "server", {"provider": provider.name, "kind": provider.kind.value})
@@ -1051,9 +961,7 @@ class Workspace:
     return provider
 
   def federationChoices(self, name: str, locale: str, query: str) -> InstitutionChoices:
-    """The institutions a federation provider offers, as (entity ID, display name in the locale): every configured
-    one, by name; or, from a discovery aggregate, those the query finds in the stored list, at most
-    `institutionSearchLimit`."""
+    """The institutions a federation provider offers, as (entity ID, display name in the locale)."""
     with _sessionScope(self._engine) as session:
       provider = self._enabledProvider(session, name, (ProviderKind.samlFederation,))
       if provider.settings.discoveryAggregate is not None:
@@ -1074,7 +982,7 @@ class Workspace:
       raise IdentityError(f"'{entityID}' is not an institution offered here")
 
   def refreshFederationDiscovery(self, name: str) -> DiscoveryOutcome:
-    """Read a federation provider's discovery aggregate and, once it has verified, replace its stored list with it."""
+    """Read a federation provider's discovery aggregate and, once it has verified."""
     with self._acting(Permission.manageAccess, "server") as session:
       provider = _providerNamed(session, name)
     if provider.kind is not ProviderKind.samlFederation:
@@ -1201,8 +1109,6 @@ class Workspace:
               {"provider": name, "method": method, "path": path, "status": response.status})
       return response
 
-  # ---- scheduled tasks (decision 0041) ---------------------------------------
-
   def createTask(self, name: str, kind: str, parameters: dict) -> Task:
     """Configure a task of a kind, with the kind's default schedule and time limit, enabled."""
     with self._acting(Permission.manageTasks, "server") as session:
@@ -1217,8 +1123,7 @@ class Workspace:
       return _registeredTaskKinds()
 
   def deleteTask(self, name: str) -> None:
-    """Delete a task and its runs; refused for a task its feature keeps and while a run of it is requested or
-    running."""
+    """Delete a task and its runs; refused for a task its feature keeps and while a run of it is requested or running."""
     with self._acting(Permission.manageTasks, "server") as session:
       deleted = _taskNamed(session, name)
       _deleteTask(session, name)
@@ -1272,18 +1177,14 @@ class Workspace:
     with self._acting(Permission.manageTasks, "server") as session:
       return _schedulerHeartbeat(session)
 
-  # ---- layout -------------------------------------------------------------
-
   def layoutFor(self, trialCode: str) -> TrialLayout:
     """The trial's recorded layout."""
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
       return self._layoutIn(session, _loadPackage(session, trialCode))
 
-  # ---- observations -------------------------------------------------------
-
   @staticmethod
   def readObservationTable(fileName: str, data: bytes, sheetName: str | None = None) -> SheetTable:
-    """Read a .csv or .xlsx file's bytes into a table to preview and map (decision 0031)."""
+    """Read a .csv or .xlsx file's bytes into a table to preview and map."""
     try:
       return _readTable(fileName, data, sheetName)
     except SpreadsheetError as error:
@@ -1321,17 +1222,7 @@ class Workspace:
     importProfile: ImportProfile,
     sheetName: str | None = None,
   ) -> ImportResult:
-    """Import a file's observations against the trial's layout, save them, and keep the file as received.
-
-    `fileName` is the name the file was sent under, which says whether it is a CSV or a
-    workbook; None is CSV sent without a name, as an API request's body is.
-
-    Values are validated against the package and layout at the boundary; a bad plot,
-    code, or out-of-domain value is rejected rather than partially saved. An import
-    adds values and never replaces stored ones: a plot and assessment the trial already
-    holds a value for refuses the whole file. The file is kept in the same transaction
-    as its values (decision 0044), with the column mapping that read it.
-    """
+    """Import a file's observations against the trial's layout, save them, and keep the file as received."""
     self._checkSize(fileName, len(data))
     table = self.readObservationTable(fileName if fileName is not None else unnamedCSV, data, sheetName)
     with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
@@ -1370,14 +1261,8 @@ class Workspace:
     """Each imported assessment's values against the trial's plots."""
     return _countByAssessment(result, self.layoutFor(trialCode))
 
-  # ---- analysis -----------------------------------------------------------
-
   def analyze(self, trialCode: str, assessmentCode: str) -> AnovaResult | SplitPlotResult:
-    """Run the ANOVA the trial's design calls for, for one numeric assessment, by the trial's settings.
-
-    A plot without a value is handled as the trial's `analysis.missingPlots` says
-    (decision 0043); the result records the policy and every missing plot.
-    """
+    """Run the ANOVA the trial's design calls for, for one numeric assessment, by the trial's settings."""
     missingPlots = self._analysisSettings(trialCode).missingPlots
     package, layout, observations = self._loadContext(trialCode)
     if package.design.designType is DesignType.splitPlot:
@@ -1403,7 +1288,7 @@ class Workspace:
     )
 
   def compareWithControl(self, trialCode: str, assessmentCode: str) -> DunnettResult:
-    """Dunnett's two-sided test of every treatment against the untreated check (decision 0029)."""
+    """Dunnett's two-sided test of every treatment against the untreated check."""
     significanceLevel = self._analysisSettings(trialCode).significanceLevel
     result = self.analyze(trialCode, assessmentCode)
     if isinstance(result, (SplitPlotResult, FactorialResult)):
@@ -1411,7 +1296,7 @@ class Workspace:
     return _compareWithControl(result, self.loadPackage(trialCode), significanceLevel)
 
   def analyzeFactorial(self, trialCode: str, assessmentCode: str) -> FactorialResult:
-    """The factorial ANOVA of a two-factor RCBD (decision 0025)."""
+    """The factorial ANOVA of a two-factor RCBD."""
     package, layout, observations = self._loadContext(trialCode)
     return _analyzeFactorialRcbd(assessmentCode, package, layout, observations)
 
@@ -1433,14 +1318,8 @@ class Workspace:
       assessmentCode, package, layout, observations, settings.significanceLevel, settings.missingPlots,
     )
 
-  # ---- reporting ----------------------------------------------------------
-
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:
-    """Build the full Markdown trial report (the AOV Means Table and provenance), by the trial's settings.
-
-    `locale` is a display choice only: it selects the message catalog and number
-    formatting. It does not touch the stored data, the exchange, or the content hash.
-    """
+    """Build the full Markdown trial report (the AOV Means Table and provenance), by the trial's settings."""
     settings = self._analysisSettings(trialCode)
     package, layout, observations = self._loadContext(trialCode)
     return _buildReport(
@@ -1450,7 +1329,7 @@ class Workspace:
     )
 
   def buildReportWithCharts(self, trialCode: str, marker: str, locale: str = sourceLocale) -> ReportWithCharts:
-    """The report with a marker line where each chart of means goes, and the charts (decision 0032)."""
+    """The report with a marker line where each chart of means goes, and the charts."""
     settings = self._analysisSettings(trialCode)
     package, layout, observations = self._loadContext(trialCode)
     return _buildReportWithCharts(
@@ -1458,8 +1337,6 @@ class Workspace:
       significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison, locale=locale,
       settingsUsed=settings.effective, missingPlots=settings.missingPlots,
     )
-
-  # ---- exchange, hashing, verification ------------------------------------
 
   def contentHashFor(self, trialCode: str) -> str:
     """The canonical content hash of the trial (package plus observations)."""
@@ -1487,8 +1364,7 @@ class Workspace:
     return trialCode
 
   def bundleFor(self, trialCode: str) -> bytes:
-    """The trial as a bundle (decision 0044): its document, exactly as `exportDocument` writes it, and beside it the
-    files as received with a manifest. Reading the files back takes the permission that brings files in."""
+    """The trial as a bundle: its document, exactly as `exportDocument` writes it."""
     document = self._documentFor(trialCode)
     with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
       kept = [_fileContent(session, trialCode, file.fileID) for file in _listFiles(session, trialCode)]
@@ -1503,8 +1379,7 @@ class Workspace:
     return self.addBundle(Path(bundlePath).read_bytes(), place)
 
   def addBundle(self, data: bytes, place: str | None) -> str:
-    """Store a bundle's trial in `place` and restore its received files, each as it was recorded: its bytes, its
-    mapping, who imported it and when. Return the trialCode."""
+    """Store a bundle's trial in `place` and restore its received files, each as it was recorded."""
     document, files = _readBundle(data, self.maximumFileBytes)
     trialCode = document.package.trial.trialCode
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
@@ -1531,8 +1406,6 @@ class Workspace:
       roundTripHash=roundTripHash,
     )
 
-  # ---- Field Book interop -------------------------------------------------
-
   def exportFieldBook(self, trialCode: str, fieldPath: str, traitPath: str) -> None:
     """Write the trial's Field Book field-import CSV and legacy `.trt` trait file."""
     package, layout, _ = self._loadContext(trialCode)
@@ -1540,12 +1413,7 @@ class Workspace:
     _writeTraitFile(package, traitPath)
 
   def recordValues(self, trialCode: str, assessmentCode: str, observations: list[Observation]) -> None:
-    """Replace one assessment's values with those entered, after checking every one (decision 0023).
-
-    Every observation belongs to the assessment and to a plot or check plot of the trial,
-    and fits its rating; a value outside the limits must be confirmed. Nothing is saved
-    unless all of them pass.
-    """
+    """Replace one assessment's values with those entered, after checking every one."""
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
@@ -1572,15 +1440,12 @@ class Workspace:
       self._audit(session, "values.record", f"trial:{trialCode}", {"assessment": assessmentCode, "changes": changes})
 
   def importWeather(self, trialCode: str, csvPath: str) -> int:
-    """Replace the trial's weather log with the days a CSV file lists; return how many (REC-13)."""
+    """Replace the trial's weather log with the days a CSV file lists; return how many."""
     fileName, data = self._fileAt(csvPath)
     return self.importWeatherFile(trialCode, fileName, data)
 
   def importWeatherFile(self, trialCode: str, fileName: str, data: bytes) -> int:
-    """Replace the trial's weather log with the days a CSV lists, and keep the file as received; return how many.
-
-    The trial with its new log is validated as a whole before anything is saved.
-    """
+    """Replace the trial's weather log with the days a CSV lists, and keep the file as received; return how many."""
     self._checkSize(fileName, len(data))
     weather = _readWeatherCsv(data)
     with self._acting(Permission.editRecord, f"trial:{trialCode}") as session:
@@ -1599,15 +1464,8 @@ class Workspace:
     return len(weather.records)
 
   def importFieldBook(self, trialCode: str, databaseCsvPath: str) -> ImportResult:
-    """Ingest a Field Book database (long) export into the trial's observations.
-
-    Reuses the standard importer with the Field Book column mapping: the export's
-    unique-id column is the plot, `trait` the assessment code, `value` the value;
-    the provenance columns (timestamp, person, device_name, ...) are ignored.
-    """
+    """Ingest a Field Book database (long) export into the trial's observations."""
     return self.importObservations(trialCode, databaseCsvPath, _fieldBookImportProfile())
-
-  # ---- files as received (decision 0044) ----------------------------------
 
   def receivedFiles(self, trialCode: str) -> list[ReceivedFile]:
     """What the trial keeps of the files its imports received, in the order they came, without their bytes."""
@@ -1619,15 +1477,13 @@ class Workspace:
     with self._acting(Permission.importValues, f"trial:{trialCode}") as session:
       return _fileContent(session, trialCode, fileID)
 
-  # ---- closing a trial, holds and pruning (decision 0044) ---------------------
-
   def closedOn(self, trialCode: str) -> datetime.date | None:
     """The day the trial was closed; None while it is open."""
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
       return _closedOn(session, trialCode)
 
   def closeTrial(self, trialCode: str, closedOn: datetime.date) -> None:
-    """Record the day the trial was closed, today or earlier. Retention counts from it; it changes nothing else."""
+    """Record the day the trial was closed, today or earlier."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageTrials, scope) as session:
       before = _closedOn(session, trialCode)
@@ -1651,7 +1507,7 @@ class Workspace:
       return _holdOn(session, trialCode)
 
   def holdTrial(self, trialCode: str, reason: str) -> Hold:
-    """Put the trial under a hold: until it is released nothing of the trial is pruned, and the trial is not deleted."""
+    """Put the trial under a hold: until it is released nothing of the trial is pruned."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageRetention, scope) as session:
       hold = _setHold(session, trialCode, reason, self.actor, self._clock())
@@ -1681,11 +1537,7 @@ class Workspace:
       return PruneReport(at=at, lines=_selection(session, at).lines)
 
   def prune(self) -> PruneReport:
-    """Remove what the retention rules let go, and record what went.
-
-    One audit event for each area and scope something left, at that scope. What left the audit log itself is one
-    event at the server naming every scope, so the record of a trial's pruned events does not stand among them.
-    """
+    """Remove what the retention rules let go, and record what went."""
     at = self._clock()
     with self._acting(Permission.manageRetention, "server") as session:
       lines = _prune(session, at)
@@ -1701,8 +1553,6 @@ class Workspace:
           "area": StorageArea.auditLog.value, "count": sum(event["count"] for event in events),
           "sizeBytes": sum(event["sizeBytes"] for event in events), "scopes": events})
       return PruneReport(at=at, lines=lines)
-
-  # ---- internals ----------------------------------------------------------
 
   @staticmethod
   def _layoutIn(session, package: TrialPackage) -> TrialLayout:

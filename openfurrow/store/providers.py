@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Identity providers in the store: their configuration, the links to accounts, the sign-ins
-waiting for a provider's answer, the provider sessions behind session tokens, the message
-identifiers already used, and the groups a provider mirrors (decision 0040)."""
+"""Identity providers in the store."""
 
 from __future__ import annotations
 
@@ -80,12 +78,8 @@ def provisioningTokenMatches(session: Session, name: str, token: str) -> bool:
   return row.tokenHash is not None and hmac.compare_digest(row.tokenHash, _hashed(token))
 
 
-# ---- sign-ins waiting for a provider ------------------------------------------
-
 def startPending(session: Session, name: str, state: dict) -> str:
-  """Keep a sign-in's state until the provider answers; the key returned goes to the browser's cookie. Starting one
-  sweeps those that expired unanswered: anyone can start a sign-in without signing in, so what they leave behind
-  is not kept for any retention rule to decide (decision 0044)."""
+  """Keep a sign-in's state until the provider answers; the key returned goes to the browser's cookie."""
   session.execute(PendingSignInRow.__table__.delete().where(PendingSignInRow.expiresAt < now()))
   key = secrets.token_urlsafe(32)
   session.add(PendingSignInRow(keyHash=_hashed(key), providerName=name, stateJSON=json.dumps(state),
@@ -105,8 +99,6 @@ def takePending(session: Session, key: str) -> tuple[str, dict]:
     raise IdentityError("the sign-in took too long; start again")
   return row.providerName, json.loads(row.stateJSON)
 
-
-# ---- provider sessions ------------------------------------------------------------
 
 @dataclass(frozen=True)
 class ProviderSession:
@@ -131,9 +123,7 @@ def providerSessionOf(session: Session, token: str) -> ProviderSession | None:
 
 def endProviderSessions(session: Session, providerName: str, subject: str | None = None,
                         sessionIDs: tuple[str, ...] | None = None, detail: dict[str, str] | None = None) -> int:
-  """End the sessions here that came from a provider's sessions: those of a subject, those with given session IDs,
-  those whose sign-out detail holds every given value (a federation's institution and NameID), or a combination; how
-  many ended. The tokens themselves are deleted, and their provider sessions with them."""
+  """End the sessions here that came from a provider's sessions."""
   if subject is None and not sessionIDs and not detail:
     raise IdentityError("ending a provider's sessions needs a subject, session IDs or sign-out detail")
   query = select(ProviderSessionRow.tokenHash, ProviderSessionRow.detailJSON).where(
@@ -150,17 +140,12 @@ def endProviderSessions(session: Session, providerName: str, subject: str | None
   return len(hashes)
 
 
-# ---- message identifiers used once ---------------------------------------------------
-
 def _stored(instant: float) -> datetime.datetime:
   return datetime.datetime.fromtimestamp(instant, datetime.UTC).replace(tzinfo=None)
 
 
 def claimOnce(engine: Engine, scope: str, identifier: str, until: float, at: float) -> bool:
-  """Claim an identifier in its scope until `until` (seconds since the epoch), in a transaction of its own so that
-  nothing after it can undo it: True for the one claim that is new, False while an earlier claim holds. Every claim
-  that has expired goes with it, whoever made it: an expired claim protects nothing, and claims are made by whoever
-  sends a message, so they must not gather."""
+  """Claim an identifier in its scope until `until` (seconds since the epoch)."""
   with Session(engine) as session:
     session.execute(delete(ReplayClaimRow).where(ReplayClaimRow.expiresAt <= _stored(at)))
     session.add(ReplayClaimRow(scope=scope, identifier=identifier, expiresAt=_stored(until)))
@@ -173,7 +158,7 @@ def claimOnce(engine: Engine, scope: str, identifier: str, until: float, at: flo
 
 
 class StoredReplays:
-  """Carnelian's ReplayStore over the store, so every process serving one database refuses a SAML message used once."""
+  """Carnelian's ReplayStore over the store."""
 
   def __init__(self, engine: Engine) -> None:
     self._engine = engine
@@ -182,8 +167,6 @@ class StoredReplays:
     if not claimOnce(self._engine, json.dumps(["saml", issuer]), assertionID, until, now):
       raise SAMLRefused(f"message {assertionID!r} from {issuer} was already used")
 
-
-# ---- what a provider vouches for ------------------------------------------------
 
 def completeSignIn(session: Session, configured: Provider, identity: ProvidedIdentity) -> Account:
   """The account a provider's identity belongs to, linked or made as the provider's settings say."""

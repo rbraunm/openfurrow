@@ -1,25 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Keyed message catalogs (decision 0007).
-
-User-facing text lives in static, per-locale JSON catalogs, not in the code, so a
-locale is purely additive. A catalog is a mapping of key -> {text, status}, where the
-status is `source`, `machineDraft`, or `humanApproved`: the project never presents
-unreviewed machine output as authoritative, so the status travels with every string
-and a locale is only authoritative when every string in it is human-approved.
-
-Catalogs are read at load time from files on disk. There is no runtime translation
-call of any kind (decision 0007 C, and decision 0002): a locale ships as data.
-
-**Everything fails loud.** A missing key, an unknown locale, a placeholder the text
-does not use, or a placeholder the caller did not supply all raise. There is no
-fallback to the key name and no silent fallback to English -- a half-translated locale
-that quietly renders English is exactly the kind of invisible wrongness this project
-refuses. Completeness is a property a locale either has or does not, and the test
-suite enforces it.
-
-Source is ASCII per the house rule; catalogs are UTF-8 by necessity (accented Latin
-now, other scripts later) and are read as explicit UTF-8.
-"""
+"""Keyed message catalogs."""
 
 from __future__ import annotations
 
@@ -28,19 +8,17 @@ from enum import Enum
 from pathlib import Path
 from string import Formatter
 
-# The locale the source strings are authored in. Its catalog defines the key set every
-# other locale must cover.
 sourceLocale = "en-US"
 
 _localeDirectory = Path(__file__).parent / "locales"
 
 
 class MessageStatus(Enum):
-  """Provenance of a single translated string (decision 0007 C)."""
+  """Provenance of a single translated string."""
 
-  source = "source"                    # authored in the source locale
-  machineDraft = "machineDraft"        # machine-translated, not yet reviewed
-  humanApproved = "humanApproved"      # reviewed and signed off by a domain speaker
+  source = "source"
+  machineDraft = "machineDraft"
+  humanApproved = "humanApproved"
 
 
 class MessageError(Exception):
@@ -72,11 +50,7 @@ class Catalog:
 
   @property
   def isAuthoritative(self) -> bool:
-    """True only when every string is source or human-approved.
-
-    A locale containing any unreviewed machine draft is NOT authoritative, and a
-    surface must say so rather than presenting it as finished work.
-    """
+    """True only when every string is source or human-approved."""
     return all(
       status is not MessageStatus.machineDraft for _, status in self._messages.values()
     )
@@ -118,9 +92,5 @@ def loadCatalog(locale: str) -> Catalog:
 
 
 def placeholdersIn(text: str) -> set[str]:
-  """The named placeholders a message text uses, e.g. {'title'} for 'Report: {title}'.
-
-  Placeholders are machinery, not prose: they are fenced from translation (decision
-  0007 C) and must match across locales, which the test suite asserts.
-  """
+  """The named placeholders a message text uses, e.g. {'title'} for 'Report: {title}'."""
   return {name for _, name, _, _ in Formatter().parse(text) if name}

@@ -1,15 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the core facade (`openfurrow.workspace.Workspace`).
-
-The facade is the single surface every non-core caller uses, so these tests drive
-the whole trial loop through it: create/open, add, list, load, layout, import,
-analyze, separate means, assess assumptions, report, export/import, hash, verify,
-delete. Composite operations are cross-checked against the underlying primitives to
-prove the facade delegates faithfully -- it must return exactly what a direct call
-to the core function would, never a re-derived approximation. The fail-loud paths
-(open a missing database, load an unknown trial, analyze before data exists) must
-raise the declared error types.
-"""
+"""Tests for the core facade (`openfurrow.workspace.Workspace`)."""
 
 import copy
 import csv
@@ -47,7 +37,6 @@ _packageDict = {
     {"assessmentCode": "YIELD", "ratingCode": "YIELD"}
   ],
 }
-# Clear treatment separation so the ANOVA is significant and mean separation splits.
 _values = {
   ("A", 1): 106, ("A", 2): 99, ("A", 3): 95, ("B", 1): 103, ("B", 2): 100, ("B", 3): 94,
   ("C", 1): 86, ("C", 2): 79, ("C", 3): 75, ("D", 1): 83, ("D", 2): 80, ("D", 3): 74,
@@ -56,7 +45,6 @@ _values = {
 
 @pytest.fixture
 def trial(tmp_path, newStore):
-  """Paths and the parsed package for the facade loop; CSV written from the layout."""
   package = TrialPackage.model_validate(_packageDict)
   layout = generateRcbdLayout(package)
   csvPath = tmp_path / "obs.csv"
@@ -75,14 +63,11 @@ def trial(tmp_path, newStore):
 
 
 def _populated(trial):
-  """A workspace with the trial added and its observations imported."""
   workspace = Workspace.create(trial["db"])
   workspace.addPackage(trial["package"], standardStudy(workspace))
   workspace.importObservations("WS-1", trial["csv"], defaultConfig().importProfile)
   return workspace
 
-
-# ---- construction ---------------------------------------------------------
 
 def testCreateMakesUsableStore(trial):
   workspace = Workspace.create(trial["db"])
@@ -100,8 +85,6 @@ def testOpenExistingReusesData(trial):
   reopened = Workspace.open(trial["db"])
   assert reopened.listTrials() == [("WS-1", "Facade trial")]
 
-
-# ---- trial management -----------------------------------------------------
 
 def testAddThenListAndLoad(trial):
   workspace = Workspace.create(trial["db"])
@@ -124,16 +107,12 @@ def testDeleteRemovesTrial(trial):
     workspace.loadPackage("WS-1")
 
 
-# ---- layout ---------------------------------------------------------------
-
 def testLayoutMatchesDirectRegeneration(trial):
   workspace = Workspace.create(trial["db"])
   workspace.addPackage(trial["package"], standardStudy(workspace))
   assert workspace.layoutFor("WS-1") == generateRcbdLayout(trial["package"])
   assert len(workspace.layoutFor("WS-1").plots) == trial["package"].plotCount
 
-
-# ---- observations ---------------------------------------------------------
 
 def testImportSavesEveryObservation(trial):
   workspace = Workspace.create(trial["db"])
@@ -150,8 +129,6 @@ def testAnalyzeBeforeImportRaises(trial):
     workspace.analyze("WS-1", "YIELD")
 
 
-# ---- analysis (facade delegates faithfully to the primitives) -------------
-
 def testAnalyzeMatchesPrimitive(trial):
   workspace = _populated(trial)
   package = workspace.loadPackage("WS-1")
@@ -166,7 +143,6 @@ def testSeparateMeansMatchesPrimitive(trial):
   result = workspace.analyze("WS-1", "YIELD")
   expected = separateMeans(result, significanceLevel=0.05, meanComparison=MeanComparison.protectedLSD)
   assert workspace.separateMeans("WS-1", "YIELD") == expected
-  # The designed separation is significant, so groups are not all one letter.
   assert expected.treatmentSignificant is True
   assert len({group.group for group in expected.groups}) > 1
 
@@ -194,8 +170,6 @@ def testReportMatchesPrimitive(trial):
   assert "analysis.significanceLevel = 0.05 (default)" in expected
 
 
-# ---- exchange, hashing, verification --------------------------------------
-
 def testContentHashMatchesDocumentHash(trial):
   workspace = _populated(trial)
   document = TrialDocument(
@@ -207,13 +181,10 @@ def testContentHashMatchesDocumentHash(trial):
 
 
 def testLayoutIsReadFromTheStoreNotRegenerated(trial):
-  """The recorded plots are what every surface sees, whatever a generator would say."""
   workspace = _populated(trial)
   recorded = workspace.layoutFor("WS-1").plots
   assert recorded == generateRcbdLayout(workspace.loadPackage("WS-1")).plots
 
-  # Change one stored assignment behind the facade's back: the layout that comes out
-  # follows the store, and the document refuses it because it no longer matches its seed.
   first, second = recorded[0], recorded[1]
   engine = openEngine(trial["db"])
   update = text('UPDATE plot SET "treatmentCode" = :code WHERE "trialCode" = \'WS-1\' AND "plotNumber" = :plot')

@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Real services (decision 0009), behind --service-install and an elevated shell.
-
-On a throwaway store and under a random suffix, both services are installed through this
-platform's service manager, started, used, killed and found started again, stopped and
-uninstalled, and then nothing of them is left: no service, no definition, no account or
-profile and no right on the store's folder. Whatever an assertion leaves behind, the fixture's
-finalizer uninstalls. Only services of the test's own suffix are ever touched.
-"""
+"""Real services, behind --service-install and an elevated shell."""
 
 import json
 import os
@@ -33,8 +26,6 @@ from openfurrow.tasks.scheduler import processIsAlive
 
 pytestmark = pytest.mark.xdist_group("serviceInstall")
 
-# Where a service's account can reach a throwaway store: pytest's own folder on Windows; elsewhere not /tmp,
-# which a systemd unit does not see and which is private to its user on macOS.
 dataRoots = {"linux": Path("/srv"), "darwin": Path("/Users/Shared")}
 
 
@@ -69,7 +60,6 @@ def throwaway(request, tmp_path):
     if manage.status(suffix).deployment is not None:
       manage.uninstall(suffix)
   finally:
-    # pytest shows this with a failed test only: what the services themselves said.
     for log in sorted((folder / "logs").glob("*")):
       print(f"----- {log.name}\n{log.read_text(encoding='utf-8', errors='replace')[-6000:]}")
     if sys.platform in dataRoots:

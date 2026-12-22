@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Bar charts of separated means, drawn as SVG (decision 0032).
-
-One chart per table of means: a bar per treatment or factor level from a zero baseline,
-an error bar of one standard error of a mean on the analysis' own error, and the letters
-of the table above it. Means and error bars are on the original scale; after a transform
-the bar ends are back-transformed, so they need not be symmetric. Drawn natively, with
-no plotting library (decision 0002); the table beside each chart is its text view.
-"""
+"""Bar charts of separated means, drawn as SVG."""
 
 from __future__ import annotations
 

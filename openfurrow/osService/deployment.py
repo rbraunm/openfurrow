@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What a deployment chooses when OpenFurrow runs as operating-system services (decision 0009).
-
-Two services share one store: the web server and the scheduler (decision 0041). A
-deployment names the store, the address the web server listens on, the folder its logs go
-to, an environment file (provider secrets and settings; and the location of a PostgreSQL
-store, whose URL carries a password and so is written nowhere else) and a suffix that
-sets its services apart from another deployment's on the same machine. Each service's
-definition is generated from the deployment and read back from an installed definition,
-so nothing else records it.
-"""
+"""What a deployment chooses when OpenFurrow runs as operating-system services."""
 
 from __future__ import annotations
 
@@ -73,8 +64,7 @@ def serviceTitle(role: Role, suffix: str | None) -> str:
 
 @dataclass(frozen=True)
 class Deployment:
-  """One store served by a web server and a scheduler. `storeFile` is None for a PostgreSQL store, whose URL only
-  the environment file holds; `host` and `port` are None when read back from the scheduler's definition alone."""
+  """One store served by a web server and a scheduler."""
 
   storeFile: Path | None
   logsFolder: Path
@@ -113,8 +103,7 @@ class Deployment:
     return folders
 
   def hostArguments(self, role: Role, readsEnvironmentFile: bool) -> list[str]:
-    """What the service's process is given after its program. Where the service manager reads the environment
-    file itself, the process is not told of it."""
+    """What the service's process is given after its program."""
     arguments = [role.value]
     if self.suffix is not None:
       arguments += ["--suffix", self.suffix]
@@ -161,13 +150,7 @@ def deploymentOf(python: str, arguments: list[str], environmentFile: Path | None
 
 
 def readEnvironmentFile(path: Path) -> dict[str, str]:
-  """The variables an environment file sets, one NAME=value a line; blank lines and lines starting with # are left out.
-
-  A value is plain text without quotes or backslashes, or text in single quotes taken as written, or text in
-  double quotes with a backslash before each double quote and backslash in it: the forms systemd's
-  EnvironmentFile and this reader take alike, so a file means the same on every platform. Anything else is
-  refused by its line, and no message shows a value.
-  """
+  """The variables an environment file sets, one NAME=value a line."""
   try:
     text = path.read_text(encoding="utf-8")
   except OSError as error:
@@ -208,8 +191,7 @@ _codeProbe = ("import json, sys, openfurrow.osService.host, openfurrow.service\n
 
 
 def serviceCode(python: Path, **account) -> list[Path]:
-  """The interpreter and every file a service's process loads code from, asked of that interpreter started as a
-  service manager starts it: without this shell's folder or Python settings. `account` runs it as another user."""
+  """The interpreter and every file a service's process loads code from."""
   environment = {name: value for name, value in os.environ.items() if not name.upper().startswith("PYTHON")}
   who = "the services' account" if account else "a service"
   remedy = ("Python and OpenFurrow must be installed where every account can read them" if account else

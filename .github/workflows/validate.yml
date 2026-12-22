@@ -182,7 +182,7 @@ jobs:
         working-directory: ${{ runner.temp }}/carnelian
         run: docker compose --file testbed/compose.yaml --env-file testbed/generated/keycloak.env --profile directory down --volumes
 
-  # The web server and the scheduler as real services (decision 0009): installed through each system's own service
+  # The web server and the scheduler as real services: installed through each system's own service
   # manager under a throwaway name, started, used, stopped and removed. The project is installed as a copy, not
   # from the checkout, so a service's own account can read it: on Linux the checkout is in a home directory.
   service:

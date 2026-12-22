@@ -1,16 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0
- *
- * OpenFurrow analyst UI. One stylesheet, served locally (decision 0012: offline, no
- * CDN). Layout uses CSS logical properties (margin-inline, padding-inline, start/end)
- * throughout, so a right-to-left locale mirrors correctly from the same rules
- * (decision 0007) -- direction comes from the document's dir attribute, set per locale.
- *
- * Palette is grounded in the field-book world, not a marketing template: warm paper,
- * a green-slate ink (not pure black), a muted furrow grey for secondary text, and a
- * single petrol accent for interaction and focus. Treatment colours live only in the
- * plot map and are the colorblind-safe Okabe-Ito set, applied as a redundant cue
- * beside the always-present treatment code.
- */
+/* SPDX-License-Identifier: Apache-2.0 */
 
 :root {
   --paper: #FBFAF7;
@@ -73,8 +61,6 @@ a:hover { color: var(--accent); }
   background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 
-/* Masthead ---------------------------------------------------------------- */
-
 .masthead {
   border-block-end: 1px solid var(--line);
   background: var(--panel);
@@ -86,7 +72,6 @@ a:hover { color: var(--accent); }
   flex-wrap: wrap;
 }
 .brand { display: inline-flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--ink); }
-/* The mark is a small four-plot block -- the trial's own artifact, in miniature. */
 .brand-mark {
   width: 22px; height: 22px; flex: none;
   background:
@@ -111,8 +96,6 @@ a:hover { color: var(--accent); }
   background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 0.3rem 0.5rem;
 }
-
-/* Content ----------------------------------------------------------------- */
 
 .content { max-width: 68rem; margin-inline: auto; padding: 2.2rem 1.4rem 3rem; }
 
@@ -156,8 +139,6 @@ h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin: 2.2
   padding: 0.7rem 0.9rem; margin-block: 1rem; max-width: var(--measure);
 }
 
-/* Trials table ------------------------------------------------------------ */
-
 table.trials { width: 100%; border-collapse: collapse; margin-block-start: 1.4rem; }
 table.trials th, table.trials td {
   text-align: start; padding: 0.6rem 0.7rem; border-block-end: 1px solid var(--line);
@@ -166,8 +147,6 @@ table.trials thead th { font-size: 0.78rem; text-transform: uppercase; letter-sp
 table.trials .num { text-align: end; }
 table.trials .row-action { text-align: end; }
 table.trials tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
-
-/* Add form ---------------------------------------------------------------- */
 
 .add-form { margin-block-start: 1.4rem; max-width: 60rem; }
 .field-label { display: block; font-size: 0.82rem; color: var(--furrow); margin-block-end: 0.35rem; letter-spacing: 0.02em; }
@@ -180,8 +159,6 @@ textarea {
 }
 .file-row { margin-block-start: 1.1rem; }
 .form-actions { margin-block-start: 1.3rem; }
-
-/* Trial detail ------------------------------------------------------------ */
 
 .back { margin: 0 0 0.6rem; font-size: 0.9rem; }
 .trial-code { color: var(--furrow); font-size: 0.95rem; }
@@ -198,8 +175,6 @@ textarea {
 .hash { margin-block-start: 1rem; font-size: 0.82rem; color: var(--furrow); overflow-wrap: anywhere; }
 .hash-label { text-transform: uppercase; letter-spacing: 0.05em; }
 .hash-value { color: var(--ink); }
-
-/* Field layout: the signature. Blocks are bands; plots are drilled cells. */
 
 .legend {
   list-style: none; padding: 0; margin: 1rem 0 1.4rem;
@@ -245,8 +220,6 @@ textarea {
   max-width: 68rem; margin-inline: auto; padding: 1.3rem 1.4rem 2.4rem;
 }
 
-/* Import section ---------------------------------------------------------- */
-
 .import { margin-block-start: 2.4rem; }
 .report-link { margin-block-start: 1.1rem; }
 .import-form { margin-block-start: 1rem; max-width: 44rem; }
@@ -285,8 +258,6 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
 .notice details { margin-block-start: 0.5rem; }
 .notice summary { cursor: pointer; color: var(--accent-ink); }
 
-/* Report view ------------------------------------------------------------- */
-
 .download { font-size: 0.9rem; }
 .report {
   max-width: var(--measure); margin-block-start: 1.6rem;
@@ -323,8 +294,6 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
   * { animation: none !important; transition: none !important; }
 }
 
-/* Data entry --------------------------------------------------------------- */
-
 .entry-assessments ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .entry-assessments a { display: inline-block; padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); }
 .entry-assessments a[aria-current="page"] { border-color: var(--accent); font-weight: 600; }
@@ -337,8 +306,6 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
 .entry-problem { font-weight: 600; }
 .entry-confirm { display: inline-flex; gap: 0.35rem; align-items: center; }
 .warning { padding: 0.7rem 1rem; border: 1px solid #E69F00; border-radius: var(--radius); margin-block: 1rem; }
-
-/* New-trial form ------------------------------------------------------------ */
 
 .trial-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; margin: 0 0 1.2rem; }
 .trial-form legend { font-weight: 600; padding-inline: 0.3rem; }
@@ -354,8 +321,6 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
 .layout-source label.choice { flex-direction: row; align-items: center; gap: 0.45rem; }
 .trial-form input.number { width: 10rem; }
 .help { font-size: 0.82rem; color: var(--furrow); }
-
-/* Administration ----------------------------------------------------------- */
 
 h3 { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; margin: 1.3rem 0 0.4rem; }
 .administration-nav ul {
@@ -408,11 +373,7 @@ table.trials td form { margin: 0; }
 .summary dd { overflow-wrap: anywhere; }
 table.audit td { vertical-align: top; font-size: 0.9rem; }
 
-/* Scheduled tasks ---------------------------------------------------------- */
-
 .run-output { max-height: 24rem; overflow: auto; white-space: pre-wrap; font-size: 0.8rem; }
-
-/* Printing ----------------------------------------------------------------- */
 
 @media print {
   body { background: #fff; color: #000; font-size: 10.5pt; }

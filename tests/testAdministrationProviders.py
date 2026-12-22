@@ -1,8 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The administration pages for identity providers and trusted workload rules (worklist GOV-6; decisions 0040, 0042):
-a form for each kind of provider with a field and its help for every setting of the kind, found from the settings
-models themselves; adding one of each kind; a provisioning token shown once; what to register at a provider; and
-workload rules with their roles."""
+"""The administration pages for identity providers and trusted workload rules."""
 
 import re
 import typing
@@ -39,7 +36,6 @@ def shown(written: str) -> str:
 
 
 def modelInside(annotation) -> tuple[type[BaseModel] | None, bool]:
-  """The settings model an annotation holds, and whether it holds a list of them; None for a plain setting."""
   if isinstance(annotation, type) and issubclass(annotation, BaseModel):
     return annotation, False
   for argument in typing.get_args(annotation):
@@ -50,8 +46,6 @@ def modelInside(annotation) -> tuple[type[BaseModel] | None, bool]:
 
 
 def settingsOf(model: type[BaseModel], prefix: str = "") -> tuple[list[str], set[str]]:
-  """Every setting of a settings model, read from the model alone: the names a form posts them under, in the model's
-  order (a model inside by its path, a list of them by its first row), and each setting's own name."""
   posted, named = [], set()
   for name, field in model.model_fields.items():
     named.add(name)
@@ -93,7 +87,6 @@ def testAProviderOfEveryKindIsAddedFromItsFormAsTyped(location, tmp_path):
   certificate = loopbackCertificates(tmp_path)[0].read_text(encoding="ascii")
   published = {"entityID": f"{server}/saml", "organizationName": "Example Station", "informationURL": f"{server}/about",
                "privacyStatementURL": f"{server}/privacy", "technicalContact": "it@example.org"}
-  # For each kind: what is typed over the form's starting values, the boxes ticked, and the settings that makes.
   cases = {
     "openIDConnect": (
       {"issuer": "https://login.example.org/realms/station", "clientID": "openfurrow",
@@ -257,8 +250,6 @@ def testAProvidersPageSaysWhatToRegisterAtTheProviderAndShowsEverySetting(locati
   assert f'<span class="code" dir="ltr">{server}/signin/with/login/return</span>' in login
   assert '<span class="code" dir="ltr">http://localhost/signin/with/login/backchannel-logout</span>' in login
 
-
-# ---- trusted workload rules ---------------------------------------------------------
 
 def testWorkloadRulesAreAddedSwitchedGivenRolesAndRemovedAfterAConfirmationPage(location):
   operator = Workspace.open(location)

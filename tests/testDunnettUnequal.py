@@ -1,14 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Dunnett's test when replication is unequal (decision 0043).
-
-With unequal replication the comparisons with the check are no longer correlated 1/2.
-The critical value is computed where their correlations are products of one loading per
-treatment, and refused by name where they are not. Oracles: the two-sided t with one
-comparison; scipy.stats.dunnett for unequally replicated groups; scipy's multivariate t
-for the level the critical value holds on a given correlation matrix, the matrix taken
-from statsmodels for a block design with a missing plot. scipy integrates by quasi-Monte
-Carlo, so those agree to about 1e-4 and are held to 5e-4.
-"""
+"""Dunnett's test when replication is unequal."""
 
 import math
 
@@ -36,7 +27,6 @@ def testTheGridOfTheSharedFactorCoversTheNormalDensity():
     grid = sharedGrid(loadings)
     assert sum(weight for _, weight in grid) == pytest.approx(1.0, abs=1e-13)
     assert (grid[0][0], grid[-1][0]) == (-8.5, pytest.approx(8.5, abs=1e-12))
-  # A steeper comparison and more comparisons both call for a finer grid.
   assert len(sharedGrid([0.97] * 3)) > len(sharedGrid(equalLoadings(3))) > len(sharedGrid([0.2] * 3))
   assert len(sharedGrid(equalLoadings(30))) > len(sharedGrid(equalLoadings(3)))
 
@@ -79,7 +69,6 @@ def testProductLoadingsAreRecoveredAndAnythingElseIsNot():
   assert productLoadings(correlation) == pytest.approx(loadings, abs=1e-12)
   correlation[1][3] = correlation[3][1] = correlation[1][3] + 0.01
   assert productLoadings(correlation) is None
-  # 0.9 between each pair but one, 0.1: the loadings that would give it are beyond 1.
   assert productLoadings([[1.0, 0.9, 0.9], [0.9, 1.0, 0.1], [0.9, 0.1, 1.0]]) is None
 
 
@@ -108,7 +97,6 @@ def testOneMissingPlotInBlocksAgainstStatsmodelsAndTheMultivariateT(missing, pol
   errors = numpy.sqrt(numpy.diag(covariance))
   assert comparison.checkCode == "UTC" and comparison.standardError is None
   if missing == {("UTC", 4)}:
-    # Short of a plot of the check itself, every comparison with it has the same standard error still.
     assert comparison.criticalDifference == pytest.approx(comparison.criticalValue * float(errors[0]), rel=1e-9)
     assert errors == pytest.approx(numpy.full(4, errors[0]), rel=1e-12)
   else:
@@ -122,7 +110,6 @@ def testOneMissingPlotInBlocksAgainstStatsmodelsAndTheMultivariateT(missing, pol
   distribution = stats.multivariate_t(loc=numpy.zeros(4), shape=correlation, df=fit.df_resid, seed=5)
   inside = distribution.cdf(numpy.full(4, comparison.criticalValue), lower_limit=numpy.full(4, -comparison.criticalValue))
   assert inside == pytest.approx(0.95, abs=5e-4)
-  # The correlations are no longer all 1/2, so the equal-replication value is not the one that holds 0.95.
   assert comparison.criticalValue != pytest.approx(dunnettQuantile(0.95, equalLoadings(4), int(fit.df_resid)), abs=1e-4)
 
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The places trials live in (decision 0034)."""
+"""The places trials live in."""
 
 import pytest
 from pydantic import ValidationError

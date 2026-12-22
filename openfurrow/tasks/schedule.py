@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Five-field cron schedules (decision 0041): minute, hour, day of month, month, day of week.
-
-Each field is `*`, a number, a range `a-b`, a step `*/s` or `a-b/s`, or a comma list of
-those; months and days of the week may be named (jan..dec, sun..sat), and day of week 7 is
-Sunday as 0 is. As in cron, when both the day of month and the day of week are restricted,
-a day matching either one is due. Times are wall-clock times in the schedule's zone: a time
-that does not exist that day (the hour a clock skips forward) is not due, and a time that
-happens twice (the hour a clock goes back) is due once, at its first occurrence.
-"""
+"""Five-field cron schedules: minute, hour, day of month, month, day of week."""
 
 from __future__ import annotations
 

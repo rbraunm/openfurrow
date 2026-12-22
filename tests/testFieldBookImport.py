@@ -1,13 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for Field Book ingest (E1b): a database (long) export into observations.
-
-Ingest reuses the standard importer with the Field Book column mapping, so these
-tests prove the mapping: the shipped conformant fixture parses to the exact expected
-observations (unique-id -> plot, `trait` -> assessmentCode, `value` -> value; the
-provenance columns ignored), and a full round-trip -- observations out to a Field Book
-export and back into a fresh store -- reproduces the same content hash, which is the
-reproducibility guarantee the whole platform rests on.
-"""
+"""Tests for Field Book ingest (E1b): a database (long) export into observations."""
 
 import csv
 from pathlib import Path
@@ -50,10 +42,8 @@ def _byKey(observations):
           for observation in observations}
 
 
-# ---- ingest a conformant export -------------------------------------------
-
 def testIngestFixtureProducesExactObservations(workspace):
-  result = workspace.importFieldBook("FB-IN", str(_fixtureDir / "fieldbook_database_export.csv"))
+  result = workspace.importFieldBook("FB-IN", str(_fixtureDir / "fieldBookDatabaseExport.csv"))
   assert len(result.observations) == 15
 
   stored = _byKey(workspace.loadObservations("FB-IN"))
@@ -66,7 +56,6 @@ def testIngestFixtureProducesExactObservations(workspace):
 
 
 def testIngestRejectsPlotOutsideLayout(workspace, tmp_path):
-  # A row referencing a plot the trial does not have must fail loud.
   path = tmp_path / "bad.csv"
   with path.open("w", newline="", encoding="utf-8") as handle:
     writer = csv.writer(handle)
@@ -76,10 +65,7 @@ def testIngestRejectsPlotOutsideLayout(workspace, tmp_path):
     workspace.importFieldBook("FB-IN", str(path))
 
 
-# ---- full round-trip preserves the content hash --------------------------
-
 def _writeFieldBookExport(observations, path):
-  """Write observations as a Field Book database (long) export (test producer)."""
   header = ["plotNumber", "block", "treatment", "trait", "value", "timestamp",
             "person", "location", "number", "attached_photo", "attached_video",
             "attached_audio", "device_name"]
@@ -94,7 +80,6 @@ def _writeFieldBookExport(observations, path):
 
 
 def testRoundTripThroughFieldBookPreservesHash(workspace, tmp_path, newStore):
-  # Populate the source trial with a complete set of YIELD observations.
   plotNumbers = sorted(plot.plotNumber for plot in workspace.layoutFor("FB-IN").plots)
   sourceCsv = tmp_path / "obs.csv"
   with sourceCsv.open("w", newline="", encoding="utf-8") as handle:

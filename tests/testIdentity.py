@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Accounts, roles, permissions and the audit log in the facade (decisions 0036 to 0038)."""
+"""Accounts, roles, permissions and the audit log in the facade."""
 
 import copy
 import hashlib

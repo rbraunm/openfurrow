@@ -20,7 +20,6 @@ def testCategoricalObservationKeepsString():
 
 
 def testNumericLookingCodeNotCoercedToNumber():
-  # A categorical code of "3" must stay a string under strict mode, not become 3.0.
   observation = Observation(plotNumber=101, assessmentCode="GRADE", value="3")
   assert observation.value == "3"
   assert isinstance(observation.value, str)

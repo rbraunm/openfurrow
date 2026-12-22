@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The file as received (decision 0044, worklist REC-16): every import keeps its file byte for byte with the mapping
-that read it, outside the trial's content hash; the file is read back by those who may import, travels with the trial
-in a bundle, and leaves with the trial."""
+"""The file as received: every import keeps its file byte for byte with the mapping that read it."""
 
 import base64
 import datetime
@@ -62,7 +60,6 @@ def plotNumbers(location):
 
 
 def yieldFile(location):
-  """A long CSV as a spreadsheet saves it: a byte-order mark, CRLF line ends, and a column the import does not read."""
   rows = ["plotNumber,assessmentCode,value,notes"] + [f"{plot},YIELD,{5000 + plot}.5,ok" for plot in plotNumbers(location)]
   return b"\xef\xbb\xbf" + "\r\n".join(rows + [""]).encode("utf-8")
 
@@ -75,8 +72,6 @@ def storedFileCount(location):
   with Session(createDatabase(location, create=False)) as session:
     return session.execute(select(func.count()).select_from(ReceivedFileRow)).scalar_one()
 
-
-# ---- every import keeps its file ---------------------------------------------------------
 
 def testACsvImportedOnTheCommandLineComesBackByteForByteWithItsMapping(location, tmp_path, newStore, capsys):
   data = yieldFile(location)
@@ -198,8 +193,6 @@ def testAnImportThatIsRefusedKeepsNoFile(location):
   assert [file.fileName for file in workspace.receivedFiles(trialCode)] == ["yield.csv"]
 
 
-# ---- what comes out is what went in ---------------------------------------------------------
-
 def testAFileDamagedInTheStoreIsRefusedOnTheWayOut(location):
   workspace = Workspace.open(location)
   workspace.importObservationFile(trialCode, "yield.csv", yieldFile(location), defaultConfig().importProfile)
@@ -237,8 +230,6 @@ def testAFileLargerThanTheLimitIsRefusedAndNothingIsKept(location, tmp_path, cap
   Workspace.open(location, maximumFileBytes=len(data)).importObservations(trialCode, str(path), profile)
   assert [file.sizeBytes for file in small.receivedFiles(trialCode)] == [len(data)]
 
-
-# ---- who may read them, and what becomes of them ---------------------------------------------------------
 
 @pytest.fixture
 def people(location):
@@ -304,11 +295,8 @@ def testTheFilesLeaveWithTheTrial(location):
   assert deleted.detail == {"place": standardPath, "receivedFiles": 2}
 
 
-# ---- the bundle ---------------------------------------------------------
-
 @pytest.fixture
 def bundled(location, clock):
-  """A trial with three received files, two of them the same bytes, and its bundle."""
   source = Workspace.open(location, clock=clock)
   source.importObservationFile(trialCode, "yield.csv", yieldFile(location), defaultConfig().importProfile)
   clock.moment += datetime.timedelta(days=1, microseconds=1)

@@ -1,33 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Canonical store: SQLAlchemy schema and engine.
-
-The store is a SQLite file or a PostgreSQL database (decision 0001), accessed through
-SQLAlchemy with one schema for both; which a deployment uses is its choice. The schema
-is kept inside the portable intersection of the two engines: generic column types only.
-A location is a file path for SQLite or a `postgresql+pg8000://` URL; pg8000 is the
-driver because its licence (BSD) and its dependencies' are permissive.
-
-Modeling choices, recorded in decisions 0001 and 0015:
-
-- The layout is stored, one row per plot (decision 0015). Which treatment stands on
-  which plot is a fact about the field; the seed and the method's name on the trial
-  row say how a generated layout was made, and are absent or `imported` otherwise.
-- Treatments, ratings and assessments carry an explicit `ordinal`. Their order is
-  significant -- the randomizer permutes treatments in package order, and the input
-  hash preserves list order -- so it must survive a round trip, which SQL row order
-  does not guarantee without an ordering column.
-- A quantity (a rate, a pressure) is two columns, its value and its unit. A treatment's
-  product lines and a trial's applications are tables of their own (decision 0016); the
-  short lists inside a line -- its active substances, the applications it names -- are
-  JSON text, as `allowedValues` is.
-- An observation value is float | str | None. It is stored in two nullable columns,
-  `numericValue` (REAL) and `textValue`, with the assessment's data type selecting
-  which is populated and both NULL meaning missing. Native REAL keeps floats exact
-  across a round trip, which keeps the hash stable; a single text column would
-  stringify them.
-- The store carries a version. A database written under another version of this
-  schema is refused when it is opened, instead of failing later on a missing column.
-"""
+"""Canonical store: SQLAlchemy schema and engine."""
 
 from __future__ import annotations
 
@@ -63,7 +35,7 @@ class StoreVersionRow(Base):
 
 
 class HierarchyLevelRow(Base):
-  """One level of the hierarchy (decision 0034); a built-in level has no name of its own."""
+  """One level of the hierarchy; a built-in level has no name of its own."""
 
   __tablename__ = "hierarchyLevel"
 
@@ -85,7 +57,7 @@ class PlaceRow(Base):
 
 
 class SettingValueRow(Base):
-  """A setting's value at one scope: 'server', 'place:<placeID>' or 'trial:<trialCode>' (decision 0035)."""
+  """A setting's value at one scope: 'server', 'place:<placeID>' or 'trial:<trialCode>'."""
 
   __tablename__ = "settingValue"
 
@@ -95,7 +67,7 @@ class SettingValueRow(Base):
 
 
 class AccountRow(Base):
-  """A person who signs in (decision 0036); the user name is stored lower-case."""
+  """A person who signs in; the user name is stored lower-case."""
 
   __tablename__ = "account"
 
@@ -116,7 +88,6 @@ class AccountGroupRow(Base):
 
   groupID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
   name: Mapped[str] = mapped_column(unique=True)
-  # A mirrored group belongs to its identity provider, which alone sets its members (decision 0040).
   providerName: Mapped[str | None] = mapped_column(ForeignKey("identityProvider.providerName", ondelete="CASCADE"))
 
 
@@ -128,7 +99,7 @@ class GroupMemberRow(Base):
 
 
 class CustomRoleRow(Base):
-  """A role an organization defined; its permissions are a JSON list (decision 0037)."""
+  """A role an organization defined; its permissions are a JSON list."""
 
   __tablename__ = "customRole"
 
@@ -138,8 +109,7 @@ class CustomRoleRow(Base):
 
 
 class WorkloadRuleRow(Base):
-  """A trusted workload (decision 0042): the issuer whose tokens it accepts and, as a JSON object, the claims each
-  must carry with exactly these values. Nothing of a token is kept."""
+  """A trusted workload: the issuer whose tokens it accepts and, as a JSON object."""
 
   __tablename__ = "workloadRule"
 
@@ -156,8 +126,7 @@ def _named(columnName: str):
 
 
 class RoleAssignmentRow(Base):
-  """A role given to exactly one of an account, a group or a workload rule, at a stored scope ('server', 'place:<id>',
-  'trial:<code>')."""
+  """A role given to exactly one of an account, a group or a workload rule."""
 
   __tablename__ = "roleAssignment"
   __table_args__ = (CheckConstraint(_named("accountID") + _named("groupID") + _named("ruleName") == 1,
@@ -185,7 +154,7 @@ class AuthTokenRow(Base):
 
 
 class IdentityProviderRow(Base):
-  """A configured identity provider (decision 0040); its settings are JSON, its secrets are not stored."""
+  """A configured identity provider; its settings are JSON, its secrets are not stored."""
 
   __tablename__ = "identityProvider"
 
@@ -247,8 +216,7 @@ class ProviderSessionRow(Base):
 
 
 class ReplayClaimRow(Base):
-  """A message identifier used once (a SAML assertion or LogoutRequest, an OpenID Connect logout token), kept until
-  it could no longer be accepted anyway; inserting one is the atomic claim."""
+  """A message identifier used once (a SAML assertion or LogoutRequest, an OpenID Connect logout token)."""
 
   __tablename__ = "replayClaim"
 
@@ -258,7 +226,7 @@ class ReplayClaimRow(Base):
 
 
 class DiscoveryListRow(Base):
-  """A federation provider's discovery list (decision 0040): when its aggregate was last read, and until when it held."""
+  """A federation provider's discovery list: when its aggregate was last read, and until when it held."""
 
   __tablename__ = "discoveryList"
 
@@ -269,8 +237,7 @@ class DiscoveryListRow(Base):
 
 
 class DiscoveredInstitutionRow(Base):
-  """An institution a federation's aggregate offers for discovery; its keys are never kept, only what finding it
-  needs. `searchText` is its names, entity ID and scopes folded for case- and accent-insensitive search."""
+  """An institution a federation's aggregate offers for discovery."""
 
   __tablename__ = "discoveredInstitution"
 
@@ -284,9 +251,7 @@ class DiscoveredInstitutionRow(Base):
 
 
 class ScheduledTaskRow(Base):
-  """A configured task of a kind defined in code (decision 0041). `ownerProvider` names the identity provider whose
-  feature made it and still needs it, so it is not deleted while that provider uses it; `ownerFeature` names a
-  feature of the store itself that made it with the store (retention, decision 0044)."""
+  """A configured task of a kind defined in code."""
 
   __tablename__ = "scheduledTask"
   __table_args__ = (CheckConstraint(_named("ownerProvider") + _named("ownerFeature") <= 1, name="scheduledTaskHasOneOwner"),)
@@ -304,9 +269,7 @@ class ScheduledTaskRow(Base):
 
 
 class TaskRunRow(Base):
-  """One run of a task: requested, then claimed by one scheduler (running), then succeeded, failed or stopped; or
-  skipped when its task was still running. `host`, `schedulerProcessID` and `processID` say where a running run is,
-  so a run whose scheduler died can be found."""
+  """One run of a task: requested, then claimed by one scheduler (running), then succeeded."""
 
   __tablename__ = "taskRun"
   __table_args__ = (Index("taskRunByTask", "taskName", "requestedAt"), Index("taskRunByState", "state"))
@@ -337,8 +300,7 @@ class SchedulerHeartbeatRow(Base):
 
 
 class AuditEventRow(Base):
-  """One change, who made it and from where (decision 0038); never updated, and removed only by retention (decision
-  0044)."""
+  """One change, who made it and from where; never updated, and removed only by retention."""
 
   __tablename__ = "auditEvent"
 
@@ -359,7 +321,6 @@ class TrialRow(Base):
 
   trialCode: Mapped[str] = mapped_column(primary_key=True)
   placeID: Mapped[int | None] = mapped_column(ForeignKey("place.placeID"))
-  # Like the place, when a trial was closed is a fact of this store, not of the trial: outside its content hash.
   closedOn: Mapped[datetime.date | None]
   title: Mapped[str]
   crop: Mapped[str]
@@ -546,7 +507,7 @@ class WeatherRow(Base):
 
 
 class FactorRow(Base):
-  """One factor of a factorial trial. `ordinal` preserves package order."""
+  """One factor of a factorial trial."""
 
   __tablename__ = "factor"
 
@@ -561,7 +522,7 @@ class FactorRow(Base):
 
 
 class FactorLevelRow(Base):
-  """One level of a factor. `ordinal` preserves the factor's order of levels."""
+  """One level of a factor."""
 
   __tablename__ = "factorLevel"
 
@@ -577,7 +538,7 @@ class FactorLevelRow(Base):
 
 
 class TargetRow(Base):
-  """One target of the trial. `ordinal` preserves package order."""
+  """One target of the trial."""
 
   __tablename__ = "target"
 
@@ -595,7 +556,7 @@ class TargetRow(Base):
 
 
 class TreatmentRow(Base):
-  """One treatment under comparison. `ordinal` preserves package order."""
+  """One treatment under comparison."""
 
   __tablename__ = "treatment"
 
@@ -612,7 +573,7 @@ class TreatmentRow(Base):
 
 
 class TreatmentLineRow(Base):
-  """One product line of a treatment. `ordinal` preserves the order of its lines."""
+  """One product line of a treatment."""
 
   __tablename__ = "treatmentLine"
 
@@ -672,7 +633,7 @@ class ApplicationRow(Base):
 
 
 class RatingRow(Base):
-  """What is rated and its rules. `allowedValues` is stored as a JSON text column."""
+  """What is rated and its rules."""
 
   __tablename__ = "rating"
 
@@ -760,7 +721,7 @@ class CheckPlotRow(Base):
 
 
 class ObservationRow(Base):
-  """One recorded value, keyed by plot and assessment. See the value-column note."""
+  """One recorded value, keyed by plot and assessment."""
 
   __tablename__ = "observation"
 
@@ -769,7 +730,6 @@ class ObservationRow(Base):
   )
   plotNumber: Mapped[int] = mapped_column(primary_key=True)
   assessmentCode: Mapped[str] = mapped_column(primary_key=True)
-  # 0 is the plot's own value; 1 and up number the subsamples of an assessment that takes them.
   subsample: Mapped[int] = mapped_column(primary_key=True)
   numericValue: Mapped[float | None]
   textValue: Mapped[str | None]
@@ -779,9 +739,7 @@ class ObservationRow(Base):
 
 
 class ReceivedFileRow(Base):
-  """A file as an import received it (decision 0044): its bytes and their SHA-256, the name it was sent under, the
-  sheet read, the columns as they were mapped, who imported it and when, and what the import made of it. Kept beside
-  the trial and outside its content hash; the trial's deletion removes it."""
+  """A file as an import received it."""
 
   __tablename__ = "receivedFile"
   __table_args__ = (Index("receivedFileByTrial", "trialCode", "fileID"),)
@@ -802,8 +760,7 @@ class ReceivedFileRow(Base):
 
 
 class RetentionHoldRow(Base):
-  """A hold on a trial (decision 0044): while it stands nothing of the trial is pruned, and the trial is not deleted,
-  which the foreign key refuses too."""
+  """A hold on a trial: while it stands nothing of the trial is pruned, and the trial is not deleted."""
 
   __tablename__ = "retentionHold"
 
@@ -843,13 +800,7 @@ def openEngine(location: str) -> Engine:
 
 
 def createDatabase(location: str, create: bool = True) -> Engine:
-  """Open the store at `location`, creating its tables in an empty database when `create`.
-
-  An existing store must have been written under this schema's version; any other is
-  refused here, and so are a file that does not exist and an empty database when `create`
-  is false. Foreign keys are enforced for SQLite via a per-connection pragma; PostgreSQL
-  enforces them itself.
-  """
+  """Open the store at `location`, creating its tables in an empty database when `create`."""
   # SQLite makes the file it is asked to open, so a mistyped path would leave an empty one behind.
   if not create and not isDatabaseURL(location) and not Path(location).exists():
     raise StoreError(f"database '{location}' does not exist; create it first")

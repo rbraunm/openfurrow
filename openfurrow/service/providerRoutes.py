@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""SCIM provisioning (decision 0040): a provider's requests below /scim/<provider>/v2 go to Carnelian,
-which checks the provider's bearer token; nothing here reads a session or a cookie."""
+"""SCIM provisioning: a provider's requests below /scim/<provider>/v2 go to Carnelian."""
 
 from __future__ import annotations
 
@@ -12,7 +11,6 @@ methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
 
 def installProvisioning(application: Flask, base: Workspace) -> None:
-
   @application.route("/scim/<name>/v2", defaults={"rest": ""}, methods=methods, endpoint="provisioning")
   @application.route("/scim/<name>/v2/<path:rest>", methods=methods, endpoint="provisioning")
   def provisioning(name: str, rest: str) -> Response:

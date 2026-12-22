@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A stand-in OpenID Connect provider on the loopback address, over HTTPS with a certificate authority of its own:
-discovery, a JWK set, an authorization endpoint that signs the next person in without a form, a token endpoint,
-back-channel logout tokens and workload tokens signed with its key. It stands at the network boundary for back-channel
-logout, which a provider in another network cannot deliver to a test, and for the CI platforms whose tokens only
-their own running jobs can ask for."""
+"""A stand-in OpenID Connect provider on the loopback address."""
 
 from __future__ import annotations
 
@@ -67,9 +63,7 @@ def loopbackCertificates(directory: Path) -> tuple[Path, Path, Path]:
 
 
 class StandInIssuer:
-  """Issuers at https://127.0.0.1:<port>/<realm>; the realm 'noLogout' names no end_session_endpoint, the
-  discovery document of the realm 'misnamed' names another issuer, and the realm 'slashed' is named with a slash
-  at its end, as Entra ID's and Auth0's issuers are. `fetched` lists the paths asked for."""
+  """Issuers at https://127.0.0.1:<port>/<realm>."""
 
   def __init__(self, directory: Path) -> None:
     self.certificateAuthority, certificate, key = loopbackCertificates(directory)
@@ -168,8 +162,6 @@ class StandInIssuer:
 
   def workloadToken(self, realm: str, audience: str, claims: dict, age: int = 0, lifetime: int = 300,
                     validIn: int | None = None) -> str:
-    """A token as a CI platform hands a running job: for the audience the job asked for, issued `age` seconds ago,
-    good for `lifetime` seconds from then, and with `validIn` not to be used before that many seconds from now."""
     now = int(time.time())
     body = {"iss": self.issuer(realm), "aud": audience, "iat": now - age, "exp": now - age + lifetime,
             "jti": secrets.token_urlsafe(16), **claims}

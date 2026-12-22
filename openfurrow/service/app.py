@@ -1,25 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The HTTP API: one Flask app, thin controllers over the core facade (decision 0009).
-
-This is the single HTTP interface behind every non-CLI surface. The controllers do
-exactly three things: read the request, call one `Workspace` method, serialize the
-result. No statistics, no store access, no layout logic, no business rules --
-if a controller ever needs to compute something, the computation belongs on the facade
-where the CLI and every future surface get it too (decision 0002: own the math once).
-
-Errors are mapped, not swallowed. Every failure the core raises becomes a non-2xx
-response carrying the core's own message: an unknown trial is 404, a conflicting write
-is 409, bad input is 400. Nothing is caught and turned into a cheerful empty result.
-The status mapping keys off the exception *type*, never the message text.
-
-Who a request acts as comes from the store's sign-in mode (decision 0036): everyone in
-the open mode, otherwise the account, or the trusted workload (decision 0042), behind its
-bearer token. The facade checks every
-permission and writes every audit event, so the controllers stay free of both.
-
-JSON is serialized with the `json` module rather than `flask.jsonify`, per the house
-rule; pydantic models are dumped in JSON mode so enums and dates come out canonical.
-"""
+"""The HTTP API: one Flask app, thin controllers over the core facade."""
 
 from __future__ import annotations
 
@@ -58,15 +38,9 @@ _jsonType = "application/json"
 
 
 def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flask:
-  """Build the Flask app over the trial database at `databasePath`.
-
-  The Workspace holds a pooled engine and opens a session per call, so one app can
-  serve many requests without sharing session state across them.
-  """
+  """Build the Flask app over the trial database at `databasePath`."""
   application = Flask(__name__)
   settings = config or defaultConfig()
-  # Bound request bodies so an oversize upload is rejected with 413 before being read
-  # into memory, rather than letting it exhaust memory on a self-hosted server.
   application.config["MAX_CONTENT_LENGTH"] = settings.service.maxUploadBytes
   base = Workspace.open(databasePath, Actor.operator("service"), maximumFileBytes=settings.service.maxUploadBytes)
   workspace = RequestWorkspace()
@@ -78,8 +52,6 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   application.register_blueprint(createWebBlueprint(workspace, settings))
   return application
 
-
-# ---- serialization --------------------------------------------------------
 
 def _json(payload: object, status: int = 200) -> Response:
   body = json.dumps(_serializable(payload), indent=2, sort_keys=False)
@@ -100,11 +72,7 @@ def _error(message: str, status: int) -> Response:
   return Response(json.dumps({"error": message}), status=status, mimetype=_jsonType)
 
 
-# ---- error mapping --------------------------------------------------------
-
 def _registerErrorHandlers(application: Flask) -> None:
-  # Order matters only in that the specific store errors are registered alongside the
-  # general one; Flask dispatches to the most specific handler for the raised type.
   @application.errorhandler(NotFoundError)
   def notFound(error: NotFoundError) -> Response:
     return _error(str(error), 404)
@@ -166,15 +134,10 @@ def _registerErrorHandlers(application: Flask) -> None:
     return _error("request body too large", 413)
 
 
-# ---- routes ---------------------------------------------------------------
-
 def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrowConfig) -> None:
-
   @application.get("/health")
   def health() -> Response:
     return _json({"status": "ok", "locales": availableLocales()})
-
-  # -- trials --
 
   @application.get("/api/trials")
   def listTrials() -> Response:
@@ -209,15 +172,13 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def getLayout(trialCode: str) -> Response:
     return _json(workspace.layoutFor(trialCode))
 
-  # -- observations --
-
   @application.get("/api/trials/<trialCode>/observations")
   def getObservations(trialCode: str) -> Response:
     return _json(workspace.loadObservations(trialCode))
 
   @application.post("/api/trials/<trialCode>/observations")
   def importObservations(trialCode: str) -> Response:
-    """Import a CSV body, or with `fileName` a file of that name. The profile comes from config unless one is supplied."""
+    """Import a CSV body, or with `fileName` a file of that name."""
     profile = config.importProfile
     supplied = request.args.get("profile")
     if supplied:
@@ -241,8 +202,6 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       "contentHash": workspace.contentHashFor(trialCode),
     }, 201)
 
-  # -- files as received (decision 0044) --
-
   @application.get("/api/trials/<trialCode>/received")
   def listReceivedFiles(trialCode: str) -> Response:
     return _json(workspace.receivedFiles(trialCode))
@@ -251,8 +210,6 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def getReceivedFile(trialCode: str, fileID: int) -> Response:
     _, content = workspace.receivedFile(trialCode, fileID)
     return Response(content, status=200, mimetype="application/octet-stream")
-
-  # -- analysis --
 
   @application.get("/api/trials/<trialCode>/analysis/<assessmentCode>")
   def analyze(trialCode: str, assessmentCode: str) -> Response:
@@ -268,11 +225,9 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
 
   @application.get("/api/trials/<trialCode>/report")
   def report(trialCode: str) -> Response:
-    """The Markdown report. `locale` selects display text only; it never touches data."""
+    """The Markdown report."""
     markdown = workspace.buildReport(trialCode, locale=request.args.get("locale", sourceLocale))
     return Response(markdown, status=200, mimetype="text/markdown; charset=utf-8")
-
-  # -- exchange and fixity --
 
   @application.get("/api/trials/<trialCode>/hash")
   def contentHash(trialCode: str) -> Response:
@@ -309,8 +264,6 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       trialCode = workspace.importDocument(str(path), request.args.get("place"))
     return _json({"trialCode": trialCode, "contentHash": workspace.contentHashFor(trialCode)}, 201)
 
-
-# ---- request helpers ------------------------------------------------------
 
 def _body() -> dict:
   """The request's JSON body; fails loud rather than silently treating it as empty."""

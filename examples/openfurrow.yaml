@@ -43,7 +43,7 @@ import:
     decimalSeparator: "."
 
     # Cell values that mark "not recorded". What an analysis does with a missing
-    # observation is the setting analysis.missingPlots (decisions 0003 and 0043): refuse
+    # observation is the setting analysis.missingPlots: refuse
     # (the default), estimate or leastSquares. It is never quietly filled in.
     naTokens:
       - ""
@@ -55,7 +55,7 @@ import:
 # read `maxUploadBytes` as well.
 service:
   # Loopback by default: the tool must not become a network service by accident.
-  # There is NO authentication yet, so do not bind this to a reachable address.
+  # In the open sign-in mode there is no authentication: do not bind that to a reachable address.
   host: 127.0.0.1
   port: 8420
 

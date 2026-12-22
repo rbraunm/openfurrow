@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the RCBD ANOVA.
-
-The Yates oats variety RCBD is the known-answer anchor: results are checked
-against its published ANOVA table (independent of any software) and against
-statsmodels recomputed on the same data (the tight cross-check). Further tests
-cover the descriptive statistics and the fail-loud paths, including the
-decision-0003 reject on missing cells.
-"""
+"""Tests for the RCBD ANOVA."""
 
 import csv
 from pathlib import Path
@@ -59,8 +52,6 @@ def sourceRow(result, source):
   return next(row for row in result.table if row.source == source)
 
 
-# ---- known-answer: published table ---------------------------------------
-
 def testYatesMatchesPublishedTable():
   package = yatesPackage()
   layout = generateRcbdLayout(package)
@@ -90,8 +81,6 @@ def testYatesMatchesPublishedTable():
   assert total.degreesOfFreedom == 17
   assert total.meanSquare is None
 
-
-# ---- known-answer: independent implementation -----------------------------
 
 def testYatesMatchesStatsmodels():
   import pandas
@@ -125,8 +114,6 @@ def testYatesMatchesStatsmodels():
   assert error.meanSquare == pytest.approx(oracle.loc["Residual", "mean_sq"], rel=1e-6)
 
 
-# ---- descriptive statistics ----------------------------------------------
-
 def testDescriptiveStatistics():
   cells = loadYatesCells()
   package = yatesPackage()
@@ -147,11 +134,9 @@ def testDescriptiveStatistics():
   assert result.coefficientOfVariation == pytest.approx(expectedCv, rel=1e-12)
 
 
-# ---- fail-loud: missing data (decision 0003) ------------------------------
-
 def testMissingCellRejected():
   cells = loadYatesCells()
-  del cells[("GoldenRain", 3)]  # one missing cell -> M1
+  del cells[("GoldenRain", 3)]
   package = yatesPackage()
   layout = generateRcbdLayout(package)
   with pytest.raises(AnalysisError, match="missing values; RCBD ANOVA requires a complete table"):
@@ -160,7 +145,7 @@ def testMissingCellRejected():
 
 def testMissingValueNoneRejected():
   cells = loadYatesCells()
-  cells[("Victory", 2)] = None  # present row, explicitly missing value
+  cells[("Victory", 2)] = None
   package = yatesPackage()
   layout = generateRcbdLayout(package)
   observations = [
@@ -178,11 +163,8 @@ def testWholeTreatmentMissingRejected():
   layout = generateRcbdLayout(package)
   with pytest.raises(AnalysisError) as excInfo:
     analyzeRcbd("YIELD", package, layout, yatesObservations(package, layout, cells))
-  # all six Victory cells are reported missing
   assert str(excInfo.value).count("treatment Victory") == 6
 
-
-# ---- fail-loud: preconditions --------------------------------------------
 
 def testNonNumericAssessmentRejected():
   package = yatesPackage(extraRatings=[
@@ -202,8 +184,6 @@ def testUnknownAssessmentRejected():
 
 
 def testZeroErrorMeanSquareRejected():
-  # Perfectly additive data: value = blockEffect + treatmentEffect, so the
-  # no-interaction model fits exactly and the error sum of squares is zero.
   package = TrialPackage.model_validate({
     "schemaVersion": schemaVersion,
     "trial": {"trialCode": "ADDITIVE", "title": "additive", "crop": "x", "season": "x",

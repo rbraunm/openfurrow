@@ -1,30 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Markdown trial report.
-
-Renders the deliverable an ARM user recognizes: the trial as recorded -- its design,
-its treatments with their product lines, its applications (decision 0016), its ratings
-and the assessments they are taken on (decision 0017) -- then, for
-each numeric assessment, the AOV Means Table -- the analysis-of-variance table, the
-lettered treatment means, the grand mean, the coefficient of variation, and the LSD --
-followed by a reproducibility block (decision 0004): the method, the randomization
-seed, the missing-plot policy, a stable hash of the inputs, and the library versions.
-
-The report orchestrates the analysis. A per-assessment analysis that cannot be
-performed (a missing plot the policy refuses, a pattern of missing plots that is not
-estimable, a non-numeric assessment) is reported as an explicit note in that
-assessment's section rather than silently skipped or failing the whole report -- the
-reason is surfaced, never hidden. An assessment analysed with missing plots (decision
-0043) says which plots, under which policy, that its means are adjusted, and each pair's
-own standard error; the reproducibility block records how each plot was handled.
-
-Localization (decision 0007): the report is a template, not a wall of text. The
-Markdown structure -- headings, pipes, alignment rows -- lives here; every string a
-researcher reads comes from the keyed catalog through a `Translator`, and every number
-is formatted by it. There are no user-facing literals in this module. Locale is a
-display choice and touches nothing canonical: the input hash is computed over the
-trial document, so the same trial hashes identically no matter which locale rendered
-the report.
-"""
+"""Markdown trial report."""
 
 from __future__ import annotations
 
@@ -72,8 +47,6 @@ from openfurrow.reports.charts import ChartBar, MeansChart
 from openfurrow.settings import jsonValue
 from openfurrow.version import softwareVersion
 
-# While a report is built for a page that draws charts, each table of means leaves a
-# marker line here and its chart beside it (decision 0032); the Markdown report has none.
 _chartSink: ContextVar[tuple[str, list[MeansChart]] | None] = ContextVar("chartSink", default=None)
 
 
@@ -88,8 +61,6 @@ class ReportWithCharts:
   def markerFor(self, index: int) -> str:
     return f"{self.marker}{index}"
 
-# The precision p-values print at, and the value below which one rounds to zero at that
-# precision. Derived, not written twice: change the decimals and the threshold follows.
 _probabilityDecimals = 4
 _probabilityThreshold = 10.0 ** -_probabilityDecimals
 
@@ -140,12 +111,7 @@ def _meansChart(
   title: str, axisTitle: str, means: list[tuple[str, float, float, str | None]],
   transform: Transform, offset: float, decimals: int, closing: str, translator: Translator,
 ) -> MeansChart:
-  """A chart of means given on the analysed scale as (label, mean, standard error, letters).
-
-  Each bar has one standard error of its own mean either side; the caption gives the one
-  figure when every mean has the same, and their range when unequal replication gives
-  each its own.
-  """
+  """A chart of means given on the analysed scale as (label, mean, standard error, letters)."""
   bars = []
   for label, mean, standardError, group in means:
     low, high = backTransformInterval(transform, mean - standardError, mean + standardError, offset)
@@ -180,13 +146,7 @@ def buildReport(
   settingsUsed: list | None = None,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
 ) -> str:
-  """Build the full Markdown trial report, rendered in `locale`.
-
-  `settingsUsed` are the effective settings the analysis ran under (decision 0035), named
-  with where each was set; a report built without a store has none to name.
-  `missingPlots` is the policy for a plot without a value (decision 0043); the
-  reproducibility block records it with every missing plot and how it was handled.
-  """
+  """Build the full Markdown trial report, rendered in `locale`."""
   if layout.trialCode != package.trial.trialCode:
     raise AnalysisError(
       f"layout trialCode '{layout.trialCode}' does not match package trial '{package.trial.trialCode}'"
@@ -220,12 +180,7 @@ def buildReport(
 
 
 def inputHash(package: TrialPackage, layout: TrialLayout, observations: list[Observation]) -> str:
-  """A stable SHA-256 over the canonical inputs (package, layout and observations).
-
-  Delegates to the shared trial-document content hash so hashing here and export
-  elsewhere cannot drift. Plots and observations are sorted, so ordering does not
-  affect it. Locale never enters: this is canonical data, not display.
-  """
+  """A stable SHA-256 over the canonical inputs (package, layout and observations)."""
   return contentHash(
     TrialDocument(
       package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=list(observations),
@@ -242,8 +197,6 @@ def _metadataSection(package: TrialPackage, translator: Translator) -> list[str]
   trial = package.trial
   lines = [f"# {translator.text('report.heading.trialReport', title=trial.title)}", ""]
   if not translator.isAuthoritative:
-    # Decision 0007: a surface showing a non-authoritative locale must say so. The
-    # notice is display text like everything else here; the data and hash are untouched.
     lines.append(f"_{translator.text('report.draftNotice')}_")
     lines.append("")
   lines.append(_field(translator, "report.field.trialCode", trial.trialCode))
@@ -414,11 +367,7 @@ def _designSection(package: TrialPackage, translator: Translator) -> list[str]:
 
 
 def _treatmentsSection(package: TrialPackage, translator: Translator) -> list[str]:
-  """One row for each product line; a treatment without lines has a row of its own.
-
-  A column no treatment has anything in is left out, so a variety trial prints its codes
-  and names and a program trial prints its products, rates and applications.
-  """
+  """One row for each product line; a treatment without lines has a row of its own."""
   header = [
     translator.text(f"report.treatments.column.{column}")
     for column in (
@@ -470,11 +419,7 @@ def _substanceText(substance: ActiveSubstance, translator: Translator) -> str:
 
 
 def _applicationsSection(package: TrialPackage, translator: Translator) -> list[str]:
-  """What is recorded of each application: one column for each, one row for each fact.
-
-  The planned timing is always shown; any other row appears once an application has
-  something in it.
-  """
+  """What is recorded of each application: one column for each, one row for each fact."""
   if not package.applications:
     return []
   recorded = [_applicationFacts(application, translator) for application in package.applications]
@@ -652,7 +597,7 @@ def _applicationFacts(application: Application, translator: Translator) -> dict[
 
 
 def _table(header: list[str], rows: list[list[str | None]], translator: Translator) -> list[str]:
-  """A pipe table of text cells. A cell that is None shows as absent; an empty one stays empty."""
+  """A pipe table of text cells."""
   absent = translator.text("report.value.absent")
   lines = [f"| {' | '.join(header)} |", "|" + "---|" * len(header)]
   for row in rows:
@@ -667,8 +612,7 @@ def _cell(text: str) -> str:
 
 
 def _quantityText(quantity: Quantity, translator: Translator) -> str:
-  """A value and its unit. In a right-to-left report the pair is isolated (Unicode FSI ... PDI),
-  so any viewer keeps "250 kPa" in that order instead of reading it as "kPa 250"."""
+  """A value and its unit."""
   value = translator.number(quantity.value, decimals=_authoredDecimals(quantity.value))
   text = f"{value} {quantity.unit}"
   if translator.direction == "rtl":
@@ -779,7 +723,7 @@ def _missingCellText(cell, designType: DesignType, translator: Translator) -> st
 
 
 def _missingPlotLines(result: AnovaResult, translator: Translator) -> list[str]:
-  """Which plots had no value and what the analysis did about them (decision 0043)."""
+  """Which plots had no value and what the analysis did about them."""
   if not result.missingCells:
     return []
   plots = ", ".join(_missingCellText(cell, result.designType, translator) for cell in result.missingCells)
@@ -919,7 +863,7 @@ def _efficacySubsection(
 def _splitPlotSubsections(
   assessmentCode, rating, package, layout, observations, significanceLevel, meanComparison, translator: Translator,
 ) -> list[str]:
-  """The split-plot ANOVA, each factor's separated means, and the cell means (decision 0020)."""
+  """The split-plot ANOVA, each factor's separated means, and the cell means."""
   try:
     result = analyzeSplitPlot(assessmentCode, package, layout, observations)
   except AnalysisError as error:
@@ -965,12 +909,7 @@ def _splitPlotSubsections(
 def _twoFactorMeans(
   result, package, firstFactor, secondFactor, separate, rowFor, comparisons, meanComparison, unit, alpha, translator,
 ) -> list[str]:
-  """Each factor's level means with their letters, then the combination means with theirs.
-
-  The letters in a row compare the second factor's levels at that level of the first, on the
-  LSD for that comparison; under the protected rule they are given only when the
-  interaction is significant.
-  """
+  """Each factor's level means with their letters, then the combination means with theirs."""
   factors = {factor.factorCode: factor for factor in package.factors}
   meanHeaderKey = (
     "report.means.column.mean" if result.transform is Transform.none else "report.means.column.meanOriginalScale"
@@ -1055,7 +994,7 @@ def _twoFactorMeans(
 def _factorialSubsections(
   assessmentCode, rating, package, layout, observations, significanceLevel, meanComparison, translator: Translator,
 ) -> list[str]:
-  """The treatment line of a two-factor RCBD split into its factors (decision 0025)."""
+  """The treatment line of a two-factor RCBD split into its factors."""
   try:
     result = analyzeFactorialRcbd(assessmentCode, package, layout, observations)
   except AnalysisError as error:
@@ -1139,11 +1078,7 @@ def _assumptionsSubsection(
 
 
 def _diagnosticLine(outcome, translator: Translator) -> str:
-  """Render one assumption check in the reader's locale.
-
-  The analysis layer hands back keys and numbers, never sentences, so the wording and
-  the number formatting are both resolved here (decision 0007).
-  """
+  """Render one assumption check in the reader's locale."""
   if not outcome.computed:
     return _field(
       translator, outcome.nameKey,
@@ -1205,7 +1140,6 @@ def _reproducibilitySection(
     f"## {translator.text('report.heading.reproducibility')}",
     "",
     _field(translator, "report.reproducibility.method", method),
-    # The method's name is an identifier, shown as recorded in every locale.
     _field(
       translator, "report.reproducibility.randomizationMethod", design.randomizationMethod.value
     ),
@@ -1223,19 +1157,16 @@ def _reproducibilitySection(
   ]
   if transformed:
     lines.append(_field(translator, "report.reproducibility.transforms", ", ".join(transformed)))
-  # The policy's name is an identifier, shown as recorded in every locale.
   lines.append(_field(translator, "report.reproducibility.missingPlots", "; ".join(
     [translator.text("report.reproducibility.missingPolicy", policy=missingPlots.value)]
     + [_missingPlotRecord(result, translator) for result in withMissingPlots]
   )))
   if settingsUsed:
-    # Keys and values are identifiers, shown as recorded in every locale; where each was set is display.
     lines.append(_field(translator, "report.reproducibility.settings", "; ".join(
       f"{setting.key} = {jsonValue(setting.key, setting.value)} "
       f"({_settingSource(setting.source, translator)})"
       for setting in settingsUsed
     )))
-  # The input hash is canonical, not display: it is the same in every locale.
   lines.append(
     _field(
       translator, "report.reproducibility.inputHash", inputHash(package, layout, observations)
@@ -1258,14 +1189,7 @@ def _treatmentMeansLines(
   result, package, significanceLevel, meanComparison, unit: str, decimals: int, translator: Translator,
   meanLabel: str | None = None, heading: str = "###",
 ) -> list[str]:
-  """The treatment means after an ANOVA: lettered groups, or each against the check by Dunnett.
-
-  `meanLabel` names the mean column when it is not a plain mean (percent control), and
-  `heading` is the level of the section heading where it sits. After missing plots the
-  means are adjusted means: the table says so and gives each mean's plots and standard
-  error, and where the standard error of a difference depends on the pair, every pair is
-  listed with its own.
-  """
+  """The treatment means after an ANOVA: lettered groups, or each against the check by Dunnett."""
   alpha = translator.number(significanceLevel, decimals=2)
   treatmentRow = next(row for row in result.table if row.source == "treatment")
   adjusted = bool(result.missingCells)
@@ -1434,7 +1358,7 @@ def _treatmentMeansLines(
 
 
 def _subsampleLines(assessment, package, observations, translator: Translator) -> list[str]:
-  """How the plot values come from the subsamples, and the plots short of some (decision 0033)."""
+  """How the plot values come from the subsamples, and the plots short of some."""
   subsamples = assessment.subsamples
   if subsamples is None:
     return []
@@ -1472,7 +1396,7 @@ def _excludedCheckLines(assessment, package, layout, observations, translator: T
 
 
 def _factorMethod(meanComparison: MeanComparison) -> MeanComparison:
-  """Factor levels are grouped by letters; under Dunnett, which compares treatments with the check, by protected LSD."""
+  """Factor levels are grouped by letters."""
   return MeanComparison.protectedLSD if meanComparison is MeanComparison.dunnett else meanComparison
 
 
@@ -1495,30 +1419,17 @@ def _scaleName(transform, offset: float, translator: Translator) -> str:
 
 
 def _authoredDecimals(value: float) -> int:
-  """The decimals of a number someone entered, so that it is shown as written.
-
-  The shortest form that reads back as the same number has exactly the decimals that
-  were typed: 0.125 keeps three and 2 keeps none, neither padded nor rounded.
-  """
+  """The decimals of a number someone entered, so that it is shown as written."""
   return max(0, -Decimal(repr(float(value))).normalize().as_tuple().exponent)
 
 
 def _belowProbabilityThreshold(value: float) -> bool:
-  """True when a p-value would round to zero at the precision reports print.
-
-  This is a display-precision fact, not a statistical one: nothing in the analysis
-  result is censored, and the threshold is derived from the printed precision rather
-  than written out a second time.
-  """
+  """True when a p-value would round to zero at the precision reports print."""
   return value < _probabilityThreshold
 
 
 def _probabilityCell(value, translator: Translator) -> str:
-  """A p-value as an ANOVA table cell.
-
-  The column is headed P, so an ordinary value carries no operator; only the censored
-  case needs one.
-  """
+  """A p-value as an ANOVA table cell."""
   if value is None:
     return translator.text("report.value.absent")
   if _belowProbabilityThreshold(value):
@@ -1530,12 +1441,7 @@ def _probabilityCell(value, translator: Translator) -> str:
 
 
 def _probabilityStatement(value, translator: Translator) -> str:
-  """A p-value as prose: the operator and the number, for a sentence reading `P {...}`.
-
-  The operator is rendered from the catalog rather than written into the sentence, so
-  the censored case reads `P < 0.0001` instead of the malformed `P = <0.0001`, and the
-  number goes through the locale formatter like every other number in the report.
-  """
+  """A p-value as prose: the operator and the number, for a sentence reading `P {...}`."""
   if value is None:
     return translator.text("report.value.absent")
   if _belowProbabilityThreshold(value):

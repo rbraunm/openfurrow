@@ -1,21 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Analyses against untreated checks beside the plots (decision 0022).
-
-Every treated plot of a trial with a check arrangement is compared with its own check:
-
-- **Percent control**, plot by plot, when the assessment asks for it. Abbott:
-  100 (1 - T / C). Henderson-Tilton, with T and C also counted before application:
-  100 (1 - (Ta Cb) / (Tb Ca)). The percentages are then analysed as an RCBD and their
-  means separated, like any other assessment. A check with nothing to compare against
-  (C or Tb Ca of zero) has no percentage, and the analysis stops naming the plot.
-- **Treated against untreated halves** (adjacent checks): each plot is a main plot whose
-  two halves are the subplots, so the analysis has two strata, as EPPO PP 1/152 says.
-- **Each treatment against its checks** (paired checks): a paired t-test of the treated
-  plots against their partners, one pair per block.
-
-The ANOVA and the paired comparisons run on the assessment's declared scale (decision
-0006). Percent control is worked out from the values as recorded.
-"""
+"""Analyses against untreated checks beside the plots."""
 
 from __future__ import annotations
 
@@ -146,11 +130,7 @@ def analyzeEfficacy(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
 ) -> AnovaResult:
-  """The RCBD ANOVA of percent control, plot by plot.
-
-  `missingPlots` is the policy in force, recorded with the result; percent control needs
-  every plot and its check under every policy.
-  """
+  """The RCBD ANOVA of percent control, plot by plot."""
   treatmentCodes = package.analysedTreatmentCodes(assessmentCode)
   efficacies = [result for result in plotEfficacies(assessmentCode, package, layout, observations)
                 if result.treatmentCode in treatmentCodes]

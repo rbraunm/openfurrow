@@ -1,18 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The translator: one object a user-facing surface uses to produce localized text.
-
-A surface asks a `Translator` for text by key and for numbers and dates by value; it
-never writes a user-facing literal and never formats a number itself. That is the whole
-discipline decision 0007 asks for, and it is cheap to keep and expensive to retrofit.
-
-    translator = translatorFor("en-GB")
-    translator.text("report.field.crop")                  -> "Crop"
-    translator.text("report.heading.assessment", name="Yield", code="YIELD")
-    translator.number(12.3456, decimals=2)                -> "12.35"
-
-Fails loud: an unknown locale, a missing key, or a placeholder mismatch raises rather
-than rendering something plausible-looking and wrong.
-"""
+"""The translator: one object a user-facing surface uses to produce localized text."""
 
 from __future__ import annotations
 
@@ -57,23 +44,14 @@ class Translator:
 
   @property
   def isAuthoritative(self) -> bool:
-    """False if any string in this locale is an unreviewed machine draft.
-
-    A surface showing a non-authoritative locale is required to say so (decision 0007);
-    it must not present unreviewed machine output as finished.
-    """
+    """False if any string in this locale is an unreviewed machine draft."""
     return self._catalog.isAuthoritative
 
   def statusSummary(self) -> dict[MessageStatus, int]:
     return self._catalog.statusSummary()
 
   def text(self, key: str, **placeholders: object) -> str:
-    """The localized text for `key`, with its placeholders filled in.
-
-    Placeholder names are machinery fenced from translation, so a mismatch between what
-    the text expects and what the caller supplies is a bug in one or the other and is
-    raised, never papered over.
-    """
+    """The localized text for `key`, with its placeholders filled in."""
     template = self._catalog.text(key)
     expected = placeholdersIn(template)
     supplied = set(placeholders)

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Who acts, and what they may do (decisions 0036 and 0037)."""
+"""Who acts, and what they may do."""
 
 from openfurrow.identity.model import (
   Account,

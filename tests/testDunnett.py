@@ -1,10 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Dunnett's test of every treatment against the untreated check (decision 0029).
-
-The distribution is computed natively; it must equal the two-sided t with one comparison,
-agree with scipy.stats.dunnett on simulated trials, and give the critical value Dunnett's
-table prints for six comparisons on 24 df.
-"""
+"""Dunnett's test of every treatment against the untreated check."""
 
 import math
 
@@ -28,7 +23,6 @@ def testOneComparisonIsTheTwoSidedT(degreesOfFreedom):
 
 
 def testCriticalValueMatchesDunnettsTable():
-  # Dunnett (1955), two-sided, alpha 0.05: 2.76 for six treatments against a control on 24 df.
   assert round(dunnettQuantile(0.95, equalLoadings(6), 24), 2) == 2.76
 
 

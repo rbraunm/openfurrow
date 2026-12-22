@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A federation provider's discovery list: the institutions its aggregate offers, kept for search (decision 0040).
-
-The list is replaced whole, in one transaction, by each refresh that succeeds; a failed
-refresh never reaches it. Search runs in the database over each institution's names in
-every language, its entity ID and its scopes, folded so that case and accents do not
-matter: a query typed without accents finds a name written with them.
-"""
+"""A federation provider's discovery list: the institutions its aggregate offers, kept for search."""
 
 from __future__ import annotations
 
@@ -43,7 +37,7 @@ class DiscoveryList:
 
 @dataclass(frozen=True)
 class FoundInstitutions:
-  """Institutions that match a search, as (entity ID, name in the locale), and whether more matched than are shown."""
+  """Institutions that match a search, as (entity ID, name in the locale)."""
 
   institutions: list[tuple[str, str]]
   more: bool
@@ -86,8 +80,7 @@ def _likePattern(text: str) -> str:
 
 
 def searchDiscovery(session: Session, providerName: str, query: str, locale: str, limit: int) -> FoundInstitutions:
-  """The institutions whose names, entity ID or scopes hold every word of the query, those whose name begins with it
-  first, then by name in the locale."""
+  """The institutions whose names, entity ID or scopes hold every word of the query."""
   words = folded(query).split()
   if not words:
     return FoundInstitutions([], False)

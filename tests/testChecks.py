@@ -1,9 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Untreated checks beside the plots, in all three arrangements (decision 0022).
-
-Percent control is checked against values worked by hand, the two ANOVAs against
-statsmodels, and the paired comparison against scipy's paired t-test.
-"""
+"""Untreated checks beside the plots, in all three arrangements."""
 
 import csv
 import json
@@ -26,8 +22,6 @@ from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
 from storeHelpers import standardStudy, standardStudyAt
 
-# Pest counts after application on the treated plots and on their checks, by treatment and
-# block; before application for Henderson-Tilton. Chosen so no two treatments look alike.
 treatedAfter = {"A": [4, 6, 3, 5], "B": [10, 12, 9, 14], "UTC": [21, 18, 25, 22]}
 checkAfter = {"A": [20, 24, 18, 22], "B": [19, 25, 21, 23], "UTC": [22, 20, 24, 21]}
 treatedBefore = {"A": [18, 20, 17, 19], "B": [21, 19, 20, 22], "UTC": [20, 19, 23, 21]}
@@ -67,16 +61,12 @@ def trial(arrangement, efficacy=None, change=None):
   return package, layout, observations
 
 
-# ---- percent control ---------------------------------------------------------
-
 def testAbbottIsWorkedPlotByPlot():
   package, layout, observations = trial("paired", {"method": "abbott"})
   byPlot = {result.plotNumber: result for result in plotEfficacies("D7", package, layout, observations)}
   plot = next(plot for plot in layout.plots if plot.treatmentCode == "A" and plot.block == 1)
-  # 100 (1 - 4 / 20)
   assert byPlot[plot.plotNumber].efficacy == pytest.approx(80.0)
   plot = next(plot for plot in layout.plots if plot.treatmentCode == "B" and plot.block == 4)
-  # 100 (1 - 14 / 23)
   assert byPlot[plot.plotNumber].efficacy == pytest.approx(100 * (1 - 14 / 23))
 
 
@@ -84,7 +74,6 @@ def testHendersonTiltonUsesTheCountsBeforeApplication():
   package, layout, observations = trial("paired", {"method": "hendersonTilton", "baselineAssessmentCode": "PRE"})
   byPlot = {result.plotNumber: result for result in plotEfficacies("D7", package, layout, observations)}
   plot = next(plot for plot in layout.plots if plot.treatmentCode == "A" and plot.block == 2)
-  # 100 (1 - (Ta Cb) / (Tb Ca)) = 100 (1 - (6 x 21) / (20 x 24)) = 73.75
   assert byPlot[plot.plotNumber].efficacy == pytest.approx(73.75)
 
 
@@ -124,8 +113,6 @@ def testMissingCheckValueIsNamed():
     plotEfficacies("D7", package, layout, observations)
 
 
-# ---- the halves, and the pairs ------------------------------------------------
-
 def testHalvesAreAnalysedInTwoStrata():
   pandas = pytest.importorskip("pandas")
   formula = pytest.importorskip("statsmodels.formula.api")
@@ -159,8 +146,6 @@ def testEachTreatmentAgainstItsChecksIsAPairedTTest():
     assert comparisons[code].degreesOfFreedom == 3
 
 
-# ---- the record ---------------------------------------------------------------
-
 def testGeneratedChecksSitBesideTheirPlots():
   package, layout, _ = trial("adjacent")
   assert sorted(check.plotNumber for check in layout.checkPlots) == sorted(10000 + p.plotNumber for p in layout.plots)
@@ -190,7 +175,6 @@ def importedPackage(arrangement):
 
 
 def testOneStripMayServeSeveralPlots(tmp_path, newStore):
-  """A strip between plots is shared; it comes through the store and the exchange unchanged."""
   checks = [{"plotNumber": 91, "block": 1, "pairedPlots": [1, 2, 3]},
             {"plotNumber": 92, "block": 2, "pairedPlots": [4, 5]},
             {"plotNumber": 93, "block": 2, "pairedPlots": [6]}]
@@ -250,8 +234,6 @@ def testChecksAreInTheFieldBookFile(tmp_path):
                       f"untreated check of {plot.plotNumber}"]
   assert len(rows) == 2 * len(layout.plots)
 
-
-# ---- the report ---------------------------------------------------------------
 
 @pytest.mark.parametrize("arrangement, present, absent", [
   ("imbricated", "Untreated strips between the plots", "#### Treated and untreated halves"),

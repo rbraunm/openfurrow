@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The split-plot design: its package rules, its layout, and its analysis (decision 0020).
-
-The analysis is pinned against Gomez and Gomez (1984), Table 3.10, the ANOVA of the
-nitrogen-by-variety rice trial in their Table 3.7 (fixture `gomezSplitPlot.csv`), and
-cross-checked against statsmodels, which fits the same model as ordinary least squares
-with the replication-by-nitrogen term standing for Error(a).
-"""
+"""The split-plot design: its package rules, its layout, and its analysis."""
 
 import csv
 import math
@@ -64,8 +58,6 @@ def rowsBySource(result):
   return {row.source: row for row in result.table}
 
 
-# ---- the published table -----------------------------------------------------
-
 def testSplitPlotMatchesGomezTable310():
   rows = rowsBySource(analyzeSplitPlot("Y", *gomezInputs()))
   # Sums of squares as printed, to the unit.
@@ -118,7 +110,6 @@ def testEachFactorIsSeparatedOnItsOwnError():
   result = analyzeSplitPlot("Y", *gomezInputs())
   nitrogen = separateFactorMeans(result, "N")
   variety = separateFactorMeans(result, "V")
-  # Nitrogen on Error(a): 10 df, 12 plots per level; variety on Error(b): 36 df, 18 plots per level.
   assert nitrogen.criticalDifference == pytest.approx(
     scipyStats.t.ppf(0.975, 10) * math.sqrt(2 * result.mainPlotErrorMeanSquare / 12), rel=1e-9)
   assert variety.criticalDifference == pytest.approx(
@@ -152,8 +143,6 @@ def testSplitPlotReportShowsBothErrorStrata():
   assert "| N | V1 | V2 | V3 | V4 |" in report
 
 
-# ---- the package --------------------------------------------------------------
-
 def rejected(packageDict):
   with pytest.raises(ValidationError) as excInfo:
     TrialPackage.model_validate(packageDict)
@@ -185,12 +174,9 @@ def testSplitPlotMustNameBothFactors():
 
 
 def testFactorsOnAnRcbdNeedTheirCombinationsAsTreatments(validPackageDict):
-  # Two factors on an RCBD are a factorial trial (decision 0025); its treatments must be the combinations.
   validPackageDict["factors"] = gomezPackageDict()["factors"]
   assert "treatment 'T1' must state its level of each of ['N', 'V']" in rejected(validPackageDict)
 
-
-# ---- the layout ---------------------------------------------------------------
 
 def testGeneratedLayoutKeepsEachMainPlotToOneLevel():
   package = TrialPackage.model_validate(gomezPackageDict())
@@ -257,7 +243,6 @@ def testSplitPlotTrialServesItsPages(tmp_path, newStore):
 
 
 def testComparisonsInsideTheInteractionMatchGomezSection5():
-  """Gomez and Gomez section 5.1.1.4: two varieties at one nitrogen rate differ by sqrt(2 Eb / r)."""
   scipyStats = pytest.importorskip("scipy.stats")
   from openfurrow.analysis import splitPlotInteractionComparisons
   result = analyzeSplitPlot("Y", *gomezInputs())
@@ -268,7 +253,6 @@ def testComparisonsInsideTheInteractionMatchGomezSection5():
   assert five.secondWithinFirst.criticalT == pytest.approx(scipyStats.t.ppf(0.975, 36), rel=1e-6)
   assert round(2.029 * five.secondWithinFirst.standardError) == 980
   assert round(2.722 * one.secondWithinFirst.standardError) == 1314
-  # Two nitrogen rates within one variety: Table 5.5, type 4, with the weighted t of Table 5.6.
   errorA, errorB = result.mainPlotErrorMeanSquare, result.subPlotErrorMeanSquare
   assert five.firstWithinSecond.standardError == pytest.approx(math.sqrt(2 * (3 * errorB + errorA) / 12), rel=1e-12)
   weighted = (3 * errorB * scipyStats.t.ppf(0.975, 36) + errorA * scipyStats.t.ppf(0.975, 10)) / (3 * errorB + errorA)
@@ -277,7 +261,6 @@ def testComparisonsInsideTheInteractionMatchGomezSection5():
 
 
 def testWeightedTMatchesGomezWorkedExample():
-  """Gomez and Gomez section 5.1.1.5 weights 2.086 and 2.228 by 2 x 411,646 and 1,492,262."""
   from openfurrow.analysis import weightedCriticalT
   assert round(weightedCriticalT([(2 * 411646, 2.086), (1492262, 2.228)]), 3) == 2.178
   assert round(weightedCriticalT([(2 * 411646, 2.845), (1492262, 3.169)]), 3) == 3.054

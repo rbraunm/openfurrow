@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Build the distributions, install the wheel into a clean environment, and run the worked example and the service from there."""
+"""Build the distributions, install the wheel into a clean environment."""
 
 import json
 import os
@@ -16,8 +16,6 @@ repositoryRoot = Path(__file__).resolve().parent.parent
 exampleDirectory = repositoryRoot / "examples" / "yatesOats"
 localeDirectory = repositoryRoot / "openfurrow" / "i18n" / "locales"
 executableSuffix = ".exe" if os.name == "nt" else ""
-# Every pip this script starts, the build's isolated environments included, installs the
-# pinned versions.
 pinnedEnvironment = {**os.environ, "PIP_CONSTRAINT": str(repositoryRoot / "constraints.txt")}
 commandTimeoutSeconds = 900
 serviceStartTimeoutSeconds = 30

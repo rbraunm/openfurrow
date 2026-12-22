@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The import page: preview a CSV or workbook, map its columns, import, reconcile (decision 0031)."""
+"""The import page: preview a CSV or workbook, map its columns, import, reconcile."""
 
 import base64
 import io

@@ -1,20 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Two-factor treatments in randomized complete blocks (decision 0025).
-
-The treatments are every combination of two factors, laid out as an ordinary RCBD. The
-treatment sum of squares is split into its factorial parts, after Gomez and Gomez (1984),
-section 3.3:
-
-    Replication       r - 1
-    A                 a - 1
-    B                 b - 1
-    A x B             (a - 1)(b - 1)
-    Error             (r - 1)(ab - 1)
-    Total             rab - 1
-
-Every line is tested against the one error, and each factor's means are separated by
-Fisher's LSD on it: t(alpha/2, error df) * sqrt(2 MS error / n), n being the plots per level.
-"""
+"""Two-factor treatments in randomized complete blocks."""
 
 from __future__ import annotations
 

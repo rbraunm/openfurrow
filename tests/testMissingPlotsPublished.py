@@ -1,22 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Missing plots against published worked examples (decision 0043).
-
-Gomez and Gomez (1984), Statistical Procedures for Agricultural Research, 2nd edition:
-
-- section 7.1.2.1, pages 276 to 279, Tables 7.1 to 7.3: the rice seeding-rate trial of
-  Table 2.5 (fixture `gomezSeedRate.csv`) with the fourth treatment's value in
-  replication II taken as missing, estimated by the missing data formula, with its
-  analysis of variance and the standard error of a difference;
-- section 7.1.2.6, pages 287 to 292, Tables 7.9 and 7.10: the same trial with the first
-  treatment's value in replication I missing as well, estimated by iteration;
-- section 2.1.2.2, pages 17 to 20, Tables 2.3 and 2.4: a completely randomized trial of
-  herbicides with unequal replication (fixture `gomezHerbicide.csv`).
-
-Read from an openly posted scan of the book. The book rounds each estimate to the whole
-kg/ha before its analysis of variance and OpenFurrow does not, which moves the replication
-and total sums of squares by a first-order amount and the error and corrected treatment
-sums of squares hardly at all; each test says which figure it holds to which precision.
-"""
+"""Missing plots against published worked examples."""
 
 import math
 
@@ -63,13 +46,10 @@ def rowsOf(result):
 
 
 def classicalTable(replacements):
-  """The usual arithmetic on the book's own completed table, with its estimates as it rounded them."""
   cells = seedRateCells() | replacements
   matrix = numpy.array([[cells[(rate, block)] for rate in rates] for block in range(1, 5)])
   return rowsOf(anovaFromMatrix("Y", matrix, rates, Transform.none, 0.0, MissingPlotPolicy.refuse))
 
-
-# ---- section 7.1.2.1: one missing value -----------------------------------------
 
 def testTable71TotalsAreThoseOfTheFixture():
   cells = seedRateCells()
@@ -85,7 +65,6 @@ def testTable71TotalsAreThoseOfTheFixture():
 def testOneMissingValueIsEstimatedAsTheBookDoes():
   result = seedRate(oneMissing, MissingPlotPolicy.estimate)
   estimate = result.missingCells[0].estimate
-  # X = (4(26,453) + 6(14,560) - 114,199) / ((4 - 1)(6 - 1)) = 5,265 kg/ha.
   assert estimate == pytest.approx((4 * 26453 + 6 * 14560 - 114199) / 15, rel=1e-13)
   assert round(estimate) == 5265
   assert result.estimation.cycles == 1
@@ -103,13 +82,11 @@ def testTable73IsReproduced():
   assert rows["treatment"].sumOfSquares == pytest.approx(1139955, abs=1.0)
   assert rows["treatment"].meanSquare == pytest.approx(227991, abs=0.5)
   assert round(rows["treatment"].fStatistic, 2) == 2.07
-  # Not significant: the tabular F at 5% is 2.96.
   assert rows["treatment"].pValue > 0.05
   assert rows["block"].fStatistic is None
 
 
 def testTheBooksReplicationAndTotalFollowFromItsRoundedEstimate():
-  """Table 7.3 prints 2,188,739 and 4,869,420: the completed table with 5,265 in it, as Table 7.2 has."""
   book = classicalTable({("R100", 2): 5265.0})
   assert book["block"].sumOfSquares == pytest.approx(2188739, abs=0.5)
   assert book["block"].meanSquare == pytest.approx(729580, abs=0.5)
@@ -119,7 +96,6 @@ def testTheBooksReplicationAndTotalFollowFromItsRoundedEstimate():
   assert round(bias) == 546
   assert book["treatment"].sumOfSquares - bias == pytest.approx(1139955, abs=1.0)
   assert book["total"].sumOfSquares - bias == pytest.approx(4869420, abs=1.0)
-  # With the estimate unrounded, 5,264.87, the same arithmetic gives the figures OpenFurrow reports.
   rows = rowsOf(seedRate(oneMissing, MissingPlotPolicy.estimate))
   exact = classicalTable({("R100", 2): (4 * 26453 + 6 * 14560 - 114199) / 15})
   assert rows["block"].sumOfSquares == pytest.approx(exact["block"].sumOfSquares, rel=1e-12)
@@ -128,7 +104,6 @@ def testTheBooksReplicationAndTotalFollowFromItsRoundedEstimate():
 
 
 def testTheBiasCorrectionIsTheBooksFormula():
-  """B = (B0 - (t - 1) X)^2 / (t (t - 1)), at the estimate as OpenFurrow holds it."""
   result = seedRate(oneMissing, MissingPlotPolicy.estimate)
   estimate = result.missingCells[0].estimate
   assert result.estimation.treatmentBias == pytest.approx((26453 - 5 * estimate) ** 2 / 30, rel=1e-9)
@@ -141,15 +116,12 @@ def testTheBiasCorrectionIsTheBooksFormula():
 def testStandardErrorOfADifferenceAndItsLSDAreTheBooks(policy):
   result = seedRate(oneMissing, policy)
   short = rates.index("R100")
-  # s_d = sqrt(110,052 (2/4 + 6 / ((4)(3)(5)))) = 257 kg/ha for a pair with the fourth treatment.
   for other in range(len(rates)):
     if other != short:
       assert differenceStandardError(result, short, other) == pytest.approx(
         math.sqrt(result.errorMeanSquare * (2 / 4 + 6 / (4 * 3 * 5))), rel=1e-12)
       assert round(differenceStandardError(result, short, other)) == 257
-  # Any other pair is on the usual sqrt(2 s^2 / r).
   assert differenceStandardError(result, 0, 1) == pytest.approx(math.sqrt(2 * result.errorMeanSquare / 4), rel=1e-12)
-  # LSD.05 = (2.145)(257) = 551 and LSD.01 = (2.977)(257) = 765 kg/ha.
   for level, printed in ((0.05, 551), (0.01, 765)):
     separation = separateMeans(result, significanceLevel=level, meanComparison=MeanComparison.lsd)
     withShort = [pair for pair in separation.comparisons if "R100" in (pair.firstTreatmentCode, pair.secondTreatmentCode)]
@@ -166,8 +138,6 @@ def testLeastSquaresGivesTheBooksTreatmentTest():
   assert round(rows["treatment"].fStatistic, 2) == 2.07
 
 
-# ---- section 7.1.2.6: two missing values, by iteration ---------------------------
-
 def testTwoMissingValuesConvergeOnTheBooksEstimates():
   result = seedRate(twoMissing, MissingPlotPolicy.estimate)
   estimates = {(cell.treatmentCode, cell.block): cell.estimate for cell in result.missingCells}
@@ -175,7 +145,6 @@ def testTwoMissingValuesConvergeOnTheBooksEstimates():
   assert round(estimates[("R100", 2)]) == 5244
   assert round(estimates[("R25", 1)]) == 5422
   assert result.estimation.cycles > 2
-  # Each estimate satisfies the missing data formula with the other in place.
   cells = seedRateCells() | estimates
   for rate, block in twoMissing:
     blockTotal = sum(cells[(other, block)] for other in rates if other != rate)
@@ -210,17 +179,13 @@ def testTwoMissingValuesAreCorrectedWhereTheBookIsNot():
 
 
 def testTheExactStandardErrorReplacesTheBooksEffectiveReplication():
-  """For two treatments short of a plot each, the book takes 2.5 effective replications apiece: 301.930."""
   result = seedRate(twoMissing, MissingPlotPolicy.estimate)
   approximate = math.sqrt(113952 * (1 / 2.5 + 1 / 2.5))
   assert approximate == pytest.approx(301.930, abs=0.0005)
   exact = differenceStandardError(result, rates.index("R25"), rates.index("R100"))
-  # The least-squares value, which the statsmodels comparison above confirms pair by pair.
   assert exact == pytest.approx(285.297, abs=0.0005)
   assert exact < approximate
 
-
-# ---- section 2.1.2.2: a completely randomized design with unequal replication -----------------
 
 herbicides = [
   "PropanilBromoxynil21", "Propanil24DB28", "PropanilBromoxynil14", "PropanilIoxynil14", "PropanilCHCH21",
@@ -236,7 +201,6 @@ def herbicideYields():
 
 
 def herbicideResult():
-  """Table 2.3 as a CRD laid out with four plots of each treatment, the plots without a yield missing."""
   package = TrialPackage.model_validate({
     "schemaVersion": schemaVersion,
     "trial": {"trialCode": "GOMEZ-2.3", "title": "Postemergence herbicides in dryland rice", "crop": "Rice",

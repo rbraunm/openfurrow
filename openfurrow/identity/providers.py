@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Identity providers and what they say about a person (decision 0040).
-
-A provider is configured with a name, a kind and the settings of that kind. Its secret is
-never stored: the settings name an environment variable, read when the secret is needed.
-The protocols themselves are Carnelian's; this module builds Carnelian's objects from the
-settings and turns each protocol's answer into one ProvidedIdentity.
-"""
+"""Identity providers and what they say about a person."""
 
 from __future__ import annotations
 
@@ -86,8 +80,7 @@ class _SignInSettings(BaseModel):
 
 
 class _SignOutSettings(_SignInSettings):
-  """Signing out of OpenFurrow ends only its own session, unless signOutEverywhere sends the person on to sign out at
-  the provider too, which then sends them to signedOutURL when it is given."""
+  """Signing out of OpenFurrow ends only its own session."""
 
   signOutEverywhere: bool = False
   signedOutURL: str | None = None
@@ -128,9 +121,7 @@ class KeyPair(BaseModel):
 
 
 class _SAMLKeys(_SignOutSettings):
-  """The service's own SAML keys: one that signs its requests and logout messages, and those that decrypt assertions
-  (the first is current; the others are kept while a provider still encrypts to them); and this service's address
-  for logout messages."""
+  """The service's own SAML keys: one that signs its requests and logout messages."""
 
   signingKey: KeyPair | None = None
   decryptionKeys: list[KeyPair] = []
@@ -194,8 +185,7 @@ def _certificate(certificate: str, setting: str) -> str:
 
 
 class DiscoveryAggregate(BaseModel):
-  """A federation's signed aggregate of every member (eduGAIN's, say), read by the provider's refresh task to offer
-  all of its institutions."""
+  """A federation's signed aggregate of every member (eduGAIN's, say)."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -214,8 +204,7 @@ class DiscoveryAggregate(BaseModel):
 
 
 class FederationSettings(_SAMLKeys):
-  """A research and education federation (decision 0040): its MDQ service and key, and the institutions offered --
-  those named in `institutions`, or every one its discovery aggregate offers."""
+  """A research and education federation: its MDQ service and key, and the institutions offered."""
 
   mdqURL: str
   signingCertificate: str
@@ -340,9 +329,7 @@ def secret(variable: str) -> str:
 
 @dataclass(frozen=True)
 class ProvidedIdentity:
-  """What a provider vouches for: its stable subject for the person and what it says about them; and the provider's
-  session, by the provider's own identifier for it (an OpenID Connect sid, a SAML SessionIndex, a CAS service
-  ticket), with what signing out of it needs."""
+  """What a provider vouches for: its stable subject for the person and what it says about them."""
 
   subject: str
   userName: str | None
@@ -357,8 +344,6 @@ class ProviderFailure(IdentityError):
   """A provider's answer refused by Carnelian, or a provider that cannot be reached."""
 
 
-# ---- Carnelian's side --------------------------------------------------------
-
 def _context(settings: _SignInSettings):
   return secureContext(settings.certificateAuthority)
 
@@ -367,8 +352,7 @@ providerRefreshSeconds = 60 * 60
 
 
 class _ProviderCache:
-  """What each provider's settings make (its discovery, metadata, keys), kept by purpose, built once and rebuilt after
-  providerRefreshSeconds; a failed build is never kept, so the next sign-in tries again."""
+  """What each provider's settings make (its discovery, metadata, keys), kept by purpose."""
 
   def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
     self._clock = clock
@@ -403,8 +387,7 @@ def relyingParty(settings: OpenIDConnectSettings):
 
 
 def serviceProvider(settings: SAMLSettings, replays: ReplayStore) -> ServiceProvider:
-  """A service provider for one use: the identity provider's metadata and the keys are reused, while the replay store
-  is the caller's, since it belongs to the database and not to the process."""
+  """A service provider for one use."""
   def build():
     try:
       metadata = Fetcher(_context(settings)).getBytes(settings.metadataURL,
@@ -475,7 +458,7 @@ def _metadataKeys(settings: _SAMLKeys) -> dict[str, Any]:
 
 
 def samlMetadata(settings: SAMLSettings) -> bytes:
-  """What the identity provider registers for this service: its entity ID, return and logout addresses, and keys."""
+  """What the identity provider registers for this service."""
   return plainServiceProviderMetadata(settings.entityID, settings.returnURL, **_metadataKeys(settings))
 
 
@@ -525,8 +508,7 @@ def _single(identity, attribute: str | None) -> str | None:
 
 
 def institution(settings: FederationSettings, entityID: str):
-  """An institution's metadata, fetched from the federation by MDQ and checked; whether it is offered here is the
-  caller's to check first."""
+  """An institution's metadata, fetched from the federation by MDQ and checked."""
   federation = _providers.get("federation", settings, lambda: Federation("the federation", settings.mdqURL, settings.signingCertificate,
                                                            Fetcher(_context(settings))))
   try:
@@ -540,7 +522,7 @@ aggregateTimeoutSeconds = 10 * 60
 
 @dataclass(frozen=True)
 class DiscoveredInstitution:
-  """What finding an institution needs: its names by language, its scopes and who registered it; never its keys."""
+  """What finding an institution needs: its names by language, its scopes and who registered it."""
 
   entityID: str
   displayNames: dict[str, str]
@@ -550,8 +532,7 @@ class DiscoveredInstitution:
 
 @dataclass(frozen=True)
 class Discovery:
-  """A federation's aggregate as read: the institutions it offers for discovery, how many it hides from discovery,
-  the entities left out with the reason, and until when it holds (seconds since the epoch)."""
+  """A federation's aggregate as read."""
 
   validUntil: float
   institutions: tuple[DiscoveredInstitution, ...]

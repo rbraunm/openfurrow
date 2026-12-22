@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Workload rules in the store (decision 0042). The roles given to a rule are role assignments like any other
-(`store/identity.py`), and go with the rule when it is removed."""
+"""Workload rules in the store."""
 
 from __future__ import annotations
 

@@ -1,8 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""What the administration pages refuse, and how (worklist GOV-6): a person without a page's permission gets the 403
-page in their language and nothing is done; a thing that is not there is the 404 page; the API keeps its JSON; a
-visitor is sent to sign in and comes back; a change from another site is refused; and every page renders in every
-language, Arabic right to left."""
+"""What the administration pages refuse, and how."""
 
 import json
 
@@ -45,8 +42,6 @@ guardedPages = {
   "/administration/audit": Permission.viewAudit,
 }
 openPages = ["/administration", "/administration/settings", f"/administration/settings?scope=trial:{trialCode}"]
-# Each is a change when an administrator makes it from the site's own pages, in this order; the mode goes last
-# because after it nobody is signed in.
 changes = [
   ("/administration/accounts", {"userName": "new", "displayName": "New", "password": password}),
   ("/administration/accounts/viewer", {"action": "password", "newPassword": "another long password"}),
@@ -95,7 +90,6 @@ def location(newStore, validPackageDict):
 
 
 def everythingIn(operator: Workspace) -> tuple:
-  """What the pages can change, and how many audit events there are."""
   return (operator.accounts(), operator.groups(), operator.roles(), operator.assignments(), operator.effectiveSettings("server"),
           operator.providers(), operator.workloadRules(), operator.tasks(), len(operator.auditEvents(limit=10000)))
 

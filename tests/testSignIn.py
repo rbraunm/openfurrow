@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Signing in to the service, and each request acting as its account (decision 0036)."""
+"""Signing in to the service, and each request acting as its account."""
 
 import json
 

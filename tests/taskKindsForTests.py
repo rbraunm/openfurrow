@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Task kinds that exist only for the tests, registered when this module is imported: one that logs and succeeds, two
-that sleep (one saying in a file that it has started), one that raises, one whose process dies without a word to the store, and one that writes a lot."""
+"""Task kinds that exist only for the tests, registered when this module is imported."""
 
 import os
 import sys

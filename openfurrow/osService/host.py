@@ -1,19 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The process an installed service runs (decision 0009): `python -m openfurrow.osService.host web|scheduler ...`.
-
-One process does one service's work, the web server or the scheduler, under a supervisor
-that tells the service manager where it stands: starting, running, stopping, stopped, and
-whether it stopped because it was asked or because it failed. A process that fails exits
-non-zero, so the service manager's restart rule applies. systemd is told through its
-notification socket and launchd reads the exit code; the Windows service manager is
-served by `windowsHost`, which runs the same supervisor.
-
-Everything the process says goes to one log file in the deployment's logs folder, a new
-file each UTC day and `logRetentionDays` of them kept. The log holds no personal data:
-a request is logged by its route's pattern and its status, never by the address asked
-for, its query or the client's address, and an error after start by its type and the
-code it passed through, never by its message, which can quote what a person entered.
-"""
+"""The process an installed service runs: `python -m openfurrow.osService.host web|scheduler ...`."""
 
 from __future__ import annotations
 
@@ -126,12 +112,7 @@ class SchedulerWork(_StoreWork):
 
 
 class Supervisor:
-  """Starts the work, runs it until it is asked to stop or fails, and reports each phase as it is entered.
-
-  `serve` does the work on the calling thread and returns the process's exit code; `requestStop` comes from
-  another thread or a signal. A stop asked for while the work starts ends the service once it has started; one
-  asked for again, or with `hurry`, has the work stop at once rather than in its own time.
-  """
+  """Starts the work, runs it until it is asked to stop or fails, and reports each phase as it is entered."""
 
   def __init__(self, work: Work, report: Report, log: logging.Logger) -> None:
     self.work = work
@@ -249,7 +230,7 @@ def workOf(options) -> Work:
 
 
 def tellSystemd(phase: Phase, exitCode: int) -> None:
-  """systemd's notification protocol: a datagram to the socket it names, when it started the process as a notify service."""
+  """systemd's notification protocol."""
   address = os.environ.get("NOTIFY_SOCKET")
   message = {Phase.running: b"READY=1", Phase.stopping: b"STOPPING=1"}.get(phase)
   if address is None or message is None:

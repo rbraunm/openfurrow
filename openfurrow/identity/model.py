@@ -1,16 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Accounts, groups, roles and the actor every change is recorded under (decisions 0036, 0037).
-
-A permission is held at a scope -- the server, a place, a trial -- through a role given to
-an account or to a group the account belongs to, and it holds below where it is given.
-Five roles are built in; an organization defines its own from the same permissions. Who
-acts is an Actor: a signed-in account, everyone (the open mode, where every permission is
-held everywhere), the store's operator (the command line and the library, which reach
-the store directly and so hold every permission too), the scheduler running a task
-(decision 0041), which acts for the operator and is recorded under the task's name, or a
-trusted workload (decision 0042): a job whose platform-signed token one workload rule
-accepted, holding the roles given to that rule and recorded under the rule's name.
-"""
+"""Accounts, groups, roles and the actor every change is recorded under."""
 
 from __future__ import annotations
 
@@ -42,10 +31,10 @@ class Permission(str, Enum):
 
 
 class SignInMode(str, Enum):
-  """How the service knows who is acting (decision 0036)."""
+  """How the service knows who is acting."""
 
-  open = "open"          # no sign-in: everyone holds every permission everywhere
-  accounts = "accounts"  # every request belongs to a signed-in account or an API token
+  open = "open"
+  accounts = "accounts"
 
 
 class ActorKind(str, Enum):
@@ -79,12 +68,12 @@ class Actor(BaseModel):
 
   @classmethod
   def scheduler(cls, taskName: str) -> Actor:
-    """A scheduled task's run (decision 0041), acting for the store like the operator, recorded under its task."""
+    """A scheduled task's run, acting for the store like the operator, recorded under its task."""
     return cls(kind=ActorKind.scheduler, taskName=taskName, surface="scheduler")
 
   @classmethod
   def workload(cls, ruleName: str, run: dict[str, Any], surface: str) -> Actor:
-    """A job whose token the workload rule `ruleName` accepted (decision 0042); `run` goes into every event it writes."""
+    """A job whose token the workload rule `ruleName` accepted; `run` goes into every event it writes."""
     return cls(kind=ActorKind.workload, ruleName=ruleName, run=run, surface=surface)
 
   @property
@@ -189,8 +178,7 @@ builtInRoles: dict[str, RoleDefinition] = {
 
 
 class RoleAssignment(BaseModel):
-  """A role given to exactly one of an account, a group or a workload rule, at a scope ('server', 'place:<path>',
-  'trial:<code>')."""
+  """A role given to exactly one of an account, a group or a workload rule."""
 
   model_config = ConfigDict(extra="forbid")
 

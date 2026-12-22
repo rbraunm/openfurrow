@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Adding and deleting scheduled tasks (decision 0041), for holders of manageTasks; the tasks page and each task's page
-are the web interface's own."""
+"""Adding and deleting scheduled tasks, for holders of manageTasks."""
 
 from __future__ import annotations
 
@@ -12,7 +11,6 @@ from openfurrow.workspace import Workspace
 
 
 def registerTaskPages(blueprint: Blueprint, workspace: Workspace, pages: Pages) -> None:
-
   @blueprint.get("/administration/tasks/add")
   def administrationTaskKinds() -> Response:
     """The kinds a new task can be of."""

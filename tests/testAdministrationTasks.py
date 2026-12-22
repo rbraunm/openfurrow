@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Adding and deleting scheduled tasks on the web (worklist GOV-6 and GOV-7; decision 0041): a task of a kind with
-the form its parameters model makes, and deleting one after a confirmation page, unless a feature keeps it or a run
-of it is under way."""
+"""Adding and deleting scheduled tasks on the web."""
 
 import pytest
 from markupsafe import escape

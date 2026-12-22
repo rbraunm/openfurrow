@@ -1,11 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Tests for the Markdown trial report.
-
-Checks that the AOV Means Table renders with the expected figures on the Yates
-oats RCBD, that a significant trial shows separated letter groups, that the input
-hash is stable and sensitive, and that an assessment which cannot be analyzed is
-reported with an explicit note rather than dropped.
-"""
+"""Tests for the Markdown trial report."""
 
 import csv
 from pathlib import Path
@@ -89,8 +83,6 @@ def syntheticInputs():
   return package, layout, observations
 
 
-# ---- AOV Means Table rendering -------------------------------------------
-
 def testReportRendersAovMeansTable():
   report = buildReport(*yatesInputs())
 
@@ -98,7 +90,6 @@ def testReportRendersAovMeansTable():
   assert "- Randomization seed: 1" in report
   assert "- Plots: 18" in report
 
-  # ANOVA table figures (matching the published Yates table)
   assert "| Block | 5 | 3968.8194 | 793.7639 | 5.28 | 0.0124 |" in report
   assert "| Treatment | 2 | 446.5903 | 223.2951 | 1.49 | 0.2724 |" in report
   assert "| Error | 10 | 1503.3264 | 150.3326 | - | - |" in report
@@ -107,14 +98,12 @@ def testReportRendersAovMeansTable():
   assert "- Grand mean: 103.972 (qtr-lb/plot)" in report
   assert "- Coefficient of variation: 11.79%" in report
 
-  # protected LSD: not significant -> all one letter
   assert "| Marvellous | 109.792 | a |" in report
   assert "| Victory | 97.625 | a |" in report
   assert "- LSD (alpha = 0.05): 15.773" in report
   assert "Treatment effect not significant (P = 0.2724)" in report
   assert "Means were not separated" in report
 
-  # reproducibility block
   assert "Input hash (SHA-256): " in report
   assert "OpenFurrow 0.1.0" in report
   assert "numpy" in report
@@ -142,10 +131,7 @@ def testReportUnprotectedLabel():
   assert "Protected" not in report
 
 
-# ---- the trial as recorded: treatments and applications -------------------
-
 def recordedPackage(change=None):
-  """A program trial: a control, a two-product program over two applications, a standard."""
   data = {
     "schemaVersion": schemaVersion,
     "trial": {"trialCode": "REC", "title": "Recorded", "crop": "Barley", "season": "2025",
@@ -212,7 +198,6 @@ def testReportListsEachProductLineOfATreatment():
 
 
 def testReportOfAVarietyTrialListsCodesAndNamesOnly():
-  # Nothing is recorded of roles, products or applications, so no column or section is made for them.
   report = buildReport(*yatesInputs())
   assert "## Treatments\n\n| Code | Name |\n|---|---|\n| GoldenRain | GoldenRain |\n" in report
   assert "## Applications" not in report
@@ -233,7 +218,6 @@ def testReportLeavesOutATreatmentColumnNothingIsRecordedIn():
   (0.125, "0.125"), (2.0, "2"), (2.5, "2.5"), (1500.0, "1500"), (0.00001, "0.00001"), (1 / 3, "0.3333333333333333"),
 ])
 def testReportShowsARateAsItWasEntered(entered, shown):
-  # Neither padded (2.50) nor rounded (0.13): the number in the report is the number in the record.
   def setRate(data):
     data["treatments"][2]["lines"][0]["rate"]["value"] = entered
   assert f"| {shown} L/ha of product | B |" in recordedReport(setRate)
@@ -269,7 +253,6 @@ def testReportTabulatesWhatIsRecordedOfEachApplication():
 
 
 def testReportHasARowForEveryFactAnApplicationCanHold():
-  """A field added to the application and not to the report would be recorded and never shown."""
   package = recordedPackage()
   facts = set(type(package.applications[0]).model_fields) - {"applicationCode"}
   assert all(getattr(package.applications[0], fact) is not None for fact in facts)
@@ -300,12 +283,10 @@ def testRecordedTrialRendersInTheReadersLocale():
   ) in spanish
   assert "| Humedad relativa | 64,5% | - |" in spanish
   assert "| Humedad del suelo | H\u00famedo | - |" in spanish
-  # Day first in British English, month first in American.
   assert "| Date | 02/05/2025 | - |" in recordedReport(locale="en-GB")
 
 
 def testQuantitiesAreIsolatedInRightToLeftReportsOnly():
-  """A plain-text viewer of an Arabic report shows "250 kPa", not "kPa 250"."""
   assert "| \u2068250 kPa\u2069 |" in recordedReport(locale="ar")
   assert "\u2068" not in recordedReport(locale="en-US") and "| 250 kPa |" in recordedReport(locale="en-US")
 
@@ -316,10 +297,7 @@ def testRecordedTrialRendersInEveryShippedLocale():
     assert report.count("| T2 |") == 2, locale
 
 
-# ---- ratings and assessment occasions (decision 0017) ---------------------
-
 def occasionsPackage():
-  """One rating taken twice, timed from an application, and a categorical rating."""
   def addOccasions(data):
     data["ratings"] = [
       {"ratingCode": "SEV", "name": "Septoria severity", "ratingType": "disease severity",
@@ -414,7 +392,6 @@ def testReportListsWhatIsRated():
 
 
 def testReportListsEachOccasionWithDaysAfterItsApplication():
-  # A count before spraying is normal, so a day before the application reads -1.
   assert (
     "## Assessments\n\n"
     "| Code | Rating | Timing | Date | Crop stage | Target stage | Days after application | Assessed by | Sample size |\n"
@@ -445,8 +422,6 @@ def testRatingsAndAssessmentsRenderInEveryShippedLocale():
   assert "| 0 a 100 |" in occasionsReport("es")
 
 
-# ---- input hash -----------------------------------------------------------
-
 def testInputHashStable():
   packageA, layoutA, observationsA = yatesInputs()
   packageB, layoutB, observationsB = yatesInputs()
@@ -470,18 +445,14 @@ def testInputHashOrderIndependent():
   assert inputHash(package, layout, observations) == inputHash(package, layout, list(reversed(observations)))
 
 
-# ---- transparent failure --------------------------------------------------
-
 def testReportNotesMissingAssessment():
   cells = loadYatesCells()
   del cells[("GoldenRain", 3)]
   report = buildReport(*yatesInputs(cells=cells))
-  # the design still renders, but the assessment is flagged with the reason
   assert "## Design" in report
   assert "## Assessment: Grain yield (YIELD)" in report
   assert "Not analyzed:" in report
   assert "missing values" in report
-  # no AOV table for the unanalyzable assessment
   assert "### Analysis of variance" not in report
 
 
@@ -492,7 +463,6 @@ def testReportNotesNonNumericAssessment():
   ]))
   assert "## Assessment: Lodging (LODGE)" in report
   assert "Not analyzed: AOV requires a numeric assessment" in report
-  # the numeric assessment is still fully analyzed
   assert "### Analysis of variance" in report
 
 

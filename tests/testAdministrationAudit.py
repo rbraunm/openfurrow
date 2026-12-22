@@ -1,6 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The audit log on the web and in the facade (worklist GOV-6; decision 0038): newest first, a page at a time, its
-detail readable, and narrowed by who acted, the action, where and when."""
+"""The audit log on the web and in the facade."""
 
 import datetime
 import html

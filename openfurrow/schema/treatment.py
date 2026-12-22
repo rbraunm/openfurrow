@@ -1,12 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Treatments: what is compared in a trial, and what each one is made of.
-
-Shaped on EPPO PP 1/181, Appendix 1, section 2 (decision 0016). A treatment may state its
-role in the comparison and has zero or more lines. A line is one product at one rate,
-applied at the applications it names: products that share an application are a mixture,
-and products at successive applications are a program. A treatment that is a variety or
-a cultural practice has no lines; neither has the untreated control.
-"""
+"""Treatments: what is compared in a trial, and what each one is made of."""
 
 from __future__ import annotations
 
@@ -18,16 +11,12 @@ from openfurrow.schema.quantity import Quantity, requirePositive
 
 
 class TreatmentRole(str, Enum):
-  """What a treatment is for in the comparison (EPPO PP 1/152 and PP 1/181).
+  """What a treatment is for in the comparison (EPPO PP 1/152 and PP 1/181)."""
 
-  Declared, never inferred: a treatment whose role is not stated has none, and nothing
-  reads one out of its name or its lines.
-  """
-
-  test = "test"                          # what the trial evaluates
-  reference = "reference"                # a reference product or standard practice
-  untreatedControl = "untreatedControl"  # receives none of the trial's treatments
-  otherControl = "otherControl"          # another control, e.g. hand-weeded or uninoculated
+  test = "test"
+  reference = "reference"
+  untreatedControl = "untreatedControl"
+  otherControl = "otherControl"
 
 
 class ProductKind(str, Enum):
@@ -44,7 +33,7 @@ class ProductKind(str, Enum):
 
 
 class RateBasis(str, Enum):
-  """What the rate is a rate of. A dose read on the wrong basis is a wrong dose."""
+  """What the rate is a rate of."""
 
   formulatedProduct = "formulatedProduct"
   activeSubstance = "activeSubstance"
