@@ -271,7 +271,7 @@ already, but different, is refused: nothing is merged and nothing is written ove
 
 `openfurrow merge trials.db MY-TRIAL https://trials.example.edu` brings in the values of the same trial from the server's store where two people
 rated different plots. Only values this store lacks are added, each marked as merged and saying where it came from; a plot both have a value for is
-left as it is and named, so that whoever runs the merge decides. The two must agree on the treatments, the design, the layout and what is rated.
+left as it is and named, so that whoever runs the merge decides. The two must agree on the treatments, the design, the layout and what is rated. With `--bundle` it reads a bundle carried on a stick instead of a server.
 
 ### Calling the API from a GitHub Actions job
 

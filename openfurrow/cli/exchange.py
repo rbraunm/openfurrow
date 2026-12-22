@@ -36,7 +36,8 @@ def addExchangeCommands(sub) -> None:
   merge = sub.add_parser("merge", help="bring in the values of the same trial from a server's store: those this one lacks", epilog=told)
   merge.add_argument("database")
   merge.add_argument("trialCode")
-  merge.add_argument("server", help="the server's address, such as https://trials.example.edu")
+  merge.add_argument("server", nargs="?", help="the server's address, such as https://trials.example.edu")
+  merge.add_argument("--bundle", help="a bundle written by 'openfurrow export --bundle' instead of a server, for a store with no network")
   merge.set_defaults(handler=_commandMerge)
 
 
@@ -117,15 +118,22 @@ def _commandSend(args) -> int:
 
 def _commandMerge(args) -> int:
   workspace = Workspace.open(args.database, Actor.operator("cli"))
-  server = _serverFor(args.server)
-  if server.hashOf(args.trialCode) is None:
-    raise StoreError(f"{server.address} has no trial '{args.trialCode}' that you may see")
-  status, content = server.ask("GET", f"/trials/{quote(args.trialCode, safe='')}/bundle")
-  if status != 200:
-    raise server.refuse(status, content)
+  if (args.server is None) == (args.bundle is None):
+    raise StoreError("merge takes a server's address or --bundle, not both and not neither")
+  if args.bundle is not None:
+    with open(args.bundle, "rb") as handle:
+      content, fromWhere = handle.read(), os.path.basename(args.bundle)
+  else:
+    server = _serverFor(args.server)
+    if server.hashOf(args.trialCode) is None:
+      raise StoreError(f"{server.address} has no trial '{args.trialCode}' that you may see")
+    status, content = server.ask("GET", f"/trials/{quote(args.trialCode, safe='')}/bundle")
+    if status != 200:
+      raise server.refuse(status, content)
+    fromWhere = server.address
   document, _, _, _ = readBundle(content, workspace.maximumFileBytes)
-  report = workspace.mergeValues(args.trialCode, document, server.address)
-  print(f"Merged '{args.trialCode}' from {server.address}: {report.added} values added, {report.same} already the same, {len(report.disagreements)} disagreed about")
+  report = workspace.mergeValues(args.trialCode, document, fromWhere)
+  print(f"Merged '{args.trialCode}' from {fromWhere}: {report.added} values added, {report.same} already the same, {len(report.disagreements)} disagreed about")
   for one in report.disagreements:
     print(f"  plot {one.plotNumber} {one.assessmentCode}{'' if one.subsample is None else f' subsample {one.subsample}'}: here {one.here!r}, there {one.there!r}")
   if report.deviationsDiffer:

@@ -153,3 +153,18 @@ def testAnotherTrialOfTheSameCodeIsRefused(desk, newStore, capsys):
   assert code == 1 and "is not the same trial in the two stores" in told and "nothing was merged" in told
   assert [one.plotNumber for one in here.loadObservations("KIT-1")] == [101]
   bigger.close()
+
+
+def testAStoreWithNoNetworkMergesFromABundle(desk, tmp_path, capsys):
+  here, there, address, path = desk
+  valuesIn(here, [101])
+  valuesIn(there, [102])
+  bundle = tmp_path / "carried.openfurrow.zip"
+  bundle.write_bytes(there.bundleFor("KIT-1"))
+  code, told = said(capsys, "merge", path, "KIT-1", "--bundle", str(bundle))
+  assert code == 0 and f"Merged 'KIT-1' from {bundle.name}: 1 values added" in told
+  assert {one.plotNumber: one.value for one in here.loadObservations("KIT-1")} == {101: 101.0, 102: 102.0}
+  assert [one.source.value for one in here.valueHistory("KIT-1", "YIELD") if one.plotNumber == 102] == ["merged"]
+  code, told = said(capsys, "merge", path, "KIT-1", address, "--bundle", str(bundle))
+  assert code == 1 and "a server's address or --bundle" in told
+  assert said(capsys, "merge", path, "KIT-1")[0] == 1
