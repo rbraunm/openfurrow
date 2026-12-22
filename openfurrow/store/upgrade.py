@@ -251,7 +251,30 @@ def _to39(connection: Connection) -> None:
   _addColumns(connection, "assessment", {"outOfNumber": Integer, "outOfAssessmentCode": String})
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39}
+def _to40(connection: Connection) -> None:
+  """The images a BrAPI client announces before it sends their bytes."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table("attachment", tables, Column("attachmentID", Integer, primary_key=True))
+  Table(
+    "brapiImage", tables,
+    Column("imageID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("plotNumber", Integer),
+    Column("subsample", Integer),
+    Column("observationDbIds", String, nullable=False),
+    Column("fileName", String, nullable=False),
+    Column("description", Text, nullable=False),
+    Column("takenAt", String),
+    Column("attachmentID", ForeignKey("attachment.attachmentID", ondelete="SET NULL")),
+    Column("addedByKind", String, nullable=False),
+    Column("addedByName", String),
+    Column("addedAt", DateTime, nullable=False),
+  )
+  tables.create_all(connection, tables=[tables.tables["brapiImage"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40}
 
 
 def versionOf(location: str) -> int:

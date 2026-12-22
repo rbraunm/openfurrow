@@ -294,6 +294,7 @@ from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
 from openfurrow.operations.attachments import AttachmentOperations
 from openfurrow.operations.brapi import BrAPIOperations
+from openfurrow.operations.brapiImages import BrAPIImageOperations
 from openfurrow.operations.health import HealthOperations
 from openfurrow.operations.invitations import InvitationOperations
 from openfurrow.operations.quality import QualityOperations
@@ -509,7 +510,7 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, BrAPIOperations, HealthOperations, InvitationOperations, QualityOperations,
+class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, BrAPIOperations, BrAPIImageOperations, HealthOperations, InvitationOperations, QualityOperations,
                 RegistryOperations, ResponsibilityOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 

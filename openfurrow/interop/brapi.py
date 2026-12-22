@@ -30,6 +30,7 @@ if TYPE_CHECKING:
   from openfurrow.store.trialList import TrialEntry
 
 brapiVersion = "2.1"
+brapiPrefix = "/brapi/v2"
 noPlace = "~none"
 missingValue = "NA"
 plotLevel, sampleLevel = "plot", "sample"
@@ -359,6 +360,29 @@ def observations(study: Study, package: TrialPackage, layout: TrialLayout, held:
                                      "observationVariableName": [one.assessmentCode]} | _levelFacets(levels), build, levels=levels, moment=moment)
 
   return [candidate(one) for one in held]
+
+
+def imageDbID(trialCode: str, imageID: int) -> str:
+  return identifier(trialCode, "image", str(imageID))
+
+
+def imageOf(dbID: str) -> tuple[str, int] | None:
+  """The trial and the image an identifier names."""
+  parts = partsOf(dbID)
+  if parts is None or len(parts) != 3 or parts[1] != "image" or not re.fullmatch(r"[1-9]\d{0,8}", parts[2]):
+    return None
+  return parts[0], int(parts[2])
+
+
+def imageRecord(image, study: Study, bytesAndType: tuple[int, str] | None) -> dict[str, Any]:
+  """A picture as BrAPI has it; `imageURL` is there once its bytes have come."""
+  dbID = imageDbID(image.trialCode, image.imageID)
+  unit = unitDbID(image.trialCode, image.plotNumber, image.subsample) if image.plotNumber is not None else None
+  return _told({
+    "imageDbId": dbID, "imageName": image.fileName, "imageFileName": image.fileName, "description": image.description or None, "imageTimeStamp": image.takenAt,
+    "observationUnitDbId": unit, "observationDbIds": image.observationDbIds, "studyDbId": study.studyDbId, "imageFileSize": None if bytesAndType is None else bytesAndType[0],
+    "mimeType": None if bytesAndType is None else bytesAndType[1], "imageURL": None if bytesAndType is None else f"{brapiPrefix}/images/{dbID}/imagecontent",
+    "copyright": None, "additionalInfo": {"plotNumber": None if image.plotNumber is None else str(image.plotNumber)}})
 
 
 def unitDbID(trialCode: str, plotNumber: int, subsample: int | None) -> str:

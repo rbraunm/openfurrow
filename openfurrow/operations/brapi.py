@@ -68,6 +68,13 @@ class BrAPIOperations:
           found += brapi.observations(one, trial.package, trial.layout, trial.observations, self.valueHistory(one.entry.trialCode))
     return asked.matching(found)
 
+  def _brapiStudyFor(self, trialCode: str) -> Study:
+    """The one study of a trial, for a record that names where it belongs."""
+    found = next((one for one in self._brapiStudies() if one.entry.trialCode == trialCode), None)
+    if found is None:
+      raise NotFoundError(f"trial '{trialCode}' not found")
+    return found
+
   def brapiRecord(self, kind: str, dbID: str) -> dict[str, Any]:
     found = self.brapiRecords(kind, Asked(filters={recordNames[kind]: [dbID]}))
     if not found:

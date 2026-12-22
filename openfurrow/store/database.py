@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 39
+storeVersion = 40
 
 
 class StoreError(RuntimeError):
@@ -974,6 +974,25 @@ class AttachmentRow(Base):
   sha256: Mapped[str]
   sizeBytes: Mapped[int] = mapped_column(BigInteger)
   content: Mapped[bytes] = mapped_column(LargeBinary)
+  addedByKind: Mapped[str]
+  addedByName: Mapped[str | None]
+  addedAt: Mapped[datetime.datetime]
+
+
+class BrAPIImageRow(Base):
+  """A picture a BrAPI client announced; its bytes are the attachment it names, once they have come."""
+
+  __tablename__ = "brapiImage"
+
+  imageID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  plotNumber: Mapped[int | None]
+  subsample: Mapped[int | None]
+  observationDbIds: Mapped[str]
+  fileName: Mapped[str]
+  description: Mapped[str] = mapped_column(Text)
+  takenAt: Mapped[str | None]
+  attachmentID: Mapped[int | None] = mapped_column(ForeignKey("attachment.attachmentID", ondelete="SET NULL"))
   addedByKind: Mapped[str]
   addedByName: Mapped[str | None]
   addedAt: Mapped[datetime.datetime]

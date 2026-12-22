@@ -8,15 +8,15 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
-from flask import Flask, Response, request
+from flask import Flask, Response, current_app, request
 from pydantic import ValidationError
 
 from openfurrow.interop.brapi import Asked, BrAPIError, ObservationGiven, brapiVersion, partsOf
+from openfurrow.interop.brapi import brapiPrefix
 from openfurrow.operations.brapi import recordNames
 from openfurrow.version import softwareVersion
 from openfurrow.workspace import Workspace
 
-brapiPrefix = "/brapi/v2"
 brapiKinds = tuple(recordNames)
 mostAPage = 10000
 mostObservations = 10000
@@ -35,6 +35,7 @@ _filters = {
   "observationunits": _place | _units | {"seasonDbId", "observationUnitName", "germplasmDbId", "germplasmName"},
   "observations": _place | _units | {"seasonDbId", "observationDbId", "observationVariableDbId", "observationVariableName"},
   "observationlevels": {"studyDbId", "programDbId", "trialDbId"},
+  "images": {"imageDbId", "imageName", "observationUnitDbId", "observationDbId", "studyDbId", "mimeType"},
 }
 _reference = {"externalReferenceId", "externalReferenceID", "externalReferenceSource"}
 _unrecorded = {
@@ -46,6 +47,7 @@ _unrecorded = {
   "variables": _reference | {"observationVariablePUI", "ontologyDbId", "methodPUI", "scalePUI", "traitPUI", "traitClass", "traitEntityPUI", "traitAttributePUI"},
   "observationunits": _reference | {"observationUnitLevelRelationshipDbId"},
   "observations": _reference | {"germplasmDbId", "germplasmName", "observationUnitLevelRelationshipDbId", "observationVariablePUI"},
+  "images": _reference | {"descriptiveOntologyTerm", "imageLocation"},
 }
 searchable = tuple(kind for kind in brapiKinds if kind != "seasons")
 
@@ -170,7 +172,8 @@ def registerBrAPIRoutes(application: Flask, workspace: Workspace) -> None:
     calls = {one: ["GET"] for one in ("serverinfo", "observationlevels", "commoncropnames", "studytypes")}
     for kind, name in recordNames.items():
       calls |= {kind: ["GET"], f"{kind}/{{{name}}}": ["GET"]}
-    calls |= {f"search/{kind}": ["POST"] for kind in searchable} | {"observations": ["GET", "POST", "PUT"], "observations/{observationDbId}": ["GET", "PUT"]}
+    calls |= {f"search/{kind}": ["POST"] for kind in searchable} | {"observations": ["GET", "POST", "PUT"], "observations/{observationDbId}": ["GET", "PUT"],
+                                                                   "images": ["GET", "POST"], "images/{imageDbId}": ["GET", "PUT"], "images/{imageDbId}/imagecontent": ["GET", "PUT"]}
     return _answer({
       "serverName": "OpenFurrow", "serverDescription": f"OpenFurrow {softwareVersion}, a record of agricultural trials", "organizationName": "", "documentationURL": "https://brapi.org/specification",
       "calls": [{"service": service, "methods": methods, "versions": [brapiVersion], "contentTypes": ["application/json"], "dataTypes": ["application/json"]}
@@ -202,6 +205,56 @@ def registerBrAPIRoutes(application: Flask, workspace: Workspace) -> None:
   def studyTypes() -> Response:
     asked, _ = _askedOf("observationlevels", stated())
     return _paged(["Phenotyping"], asked)
+
+  def withOrigin(record: dict) -> dict:
+    """A picture's address as a client reaches it, which is where this request came in."""
+    if record.get("imageURL"):
+      record["imageURL"] = current_app.extensions["openfurrowSite"].origin(request) + record["imageURL"]
+    return record
+
+  @application.get(f"{brapiPrefix}/images", endpoint="brapiImages")
+  def images() -> Response:
+    """The pictures of the trials one may see; `observationUnitDbId` or `studyDbId` narrows them."""
+    asked, unrecorded = _askedOf("images", stated())
+    found = [] if unrecorded else [withOrigin(one) for one in workspace.brapiImages()]
+    for name, values in asked.filters.items():
+      if name == "observationDbId":
+        found = [one for one in found if set(one.get("observationDbIds") or []) & set(values)]
+      else:
+        found = [one for one in found if str(one.get(name) or "") in values]
+    return _paged(found, asked, [f"OpenFurrow records no {name} of a picture, so nothing is found by it" for name in unrecorded])
+
+  @application.get(f"{brapiPrefix}/images/<dbID>", endpoint="brapiImage")
+  def image(dbID: str) -> Response:
+    trialCode, imageID = workspace._imageNamed(dbID)
+    return _answer(withOrigin(workspace.brapiImageRecord(trialCode, imageID)))
+
+  @application.get(f"{brapiPrefix}/images/<dbID>/imagecontent", endpoint="brapiImageContent")
+  def imageContent(dbID: str) -> Response:
+    content, mediaType = workspace.brapiImageContent(dbID)
+    return Response(content, mimetype=mediaType, headers={"X-Content-Type-Options": "nosniff", "Content-Disposition": "attachment"})
+
+  @application.post(f"{brapiPrefix}/images", endpoint="brapiAddImages")
+  def addImages() -> Response:
+    body = _body()
+    if not isinstance(body, list) or not body or len(body) > mostObservations:
+      raise BrAPIError(f"new images are a JSON list of 1 to {mostObservations}")
+    written = [withOrigin(one) for one in workspace.brapiAddImages(body)]
+    return _paged(written, Asked(pageSize=len(written)))
+
+  @application.put(f"{brapiPrefix}/images/<dbID>", endpoint="brapiChangeImage")
+  def changeImage(dbID: str) -> Response:
+    body = _body()
+    if not isinstance(body, dict):
+      raise BrAPIError("a changed image is a JSON object")
+    return _answer(withOrigin(workspace.brapiChangeImage(dbID, body)))
+
+  @application.put(f"{brapiPrefix}/images/<dbID>/imagecontent", endpoint="brapiImageUpload")
+  def imageUpload(dbID: str) -> Response:
+    content = request.get_data()
+    if not content or len(content) > workspace.maximumFileBytes:
+      raise BrAPIError(f"a picture is 1 to {workspace.maximumFileBytes} bytes")
+    return _answer(withOrigin(workspace.brapiSetImageContent(dbID, content)))
 
   @application.post(f"{brapiPrefix}/observations", endpoint="brapiAddObservations")
   def addObservations() -> Response:
