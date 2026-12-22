@@ -5,6 +5,7 @@ name: openfurrow-testbed
 services:
   postgresql:
     image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_USER: openfurrow
       POSTGRES_PASSWORD: ${OPENFURROW_TESTBED_PASSWORD:?set OPENFURROW_TESTBED_PASSWORD}

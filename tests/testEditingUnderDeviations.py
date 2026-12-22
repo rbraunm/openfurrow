@@ -8,7 +8,7 @@ import pytest
 from openfurrow import EditRefused, TrialPackage, Workspace
 from openfurrow.schema.deviation import AnalysisConsequence, DeviationExtent, DeviationFacts, DeviationKind, Withdrawal
 from openfurrow.store.repository import storedDocument
-from openfurrow.schema.document import canonicalBytes, contentHash
+from openfurrow.schema.document import canonicalBytes
 from openfurrow.store.database import TrialRow
 from sqlalchemy.orm import Session
 from storeHelpers import standardStudy

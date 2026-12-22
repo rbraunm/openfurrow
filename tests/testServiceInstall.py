@@ -175,7 +175,7 @@ def testBothServicesInstallRunComeBackAfterAFailureAndLeaveNothing(throwaway, ca
   assert main(["service", "status", "--suffix", suffix]) == 0
   report = capsys.readouterr().out.splitlines()
   assert report[:2] == [f"{web}\tinstalled\trunning\thttp://127.0.0.1:{port}", f"{scheduler}\tinstalled\trunning"]
-  assert re.fullmatch(rf"Scheduler: last checked in \S+ from {re.escape(first.host)} \(process {first.processID}\)", report[2])
+  assert re.fullmatch(rf"Scheduler: last checked in \S+ from {re.escape(first.host)} \(process {first.processID}\); last complete poll \S+", report[2])
 
   kill(first.processID)
   again = until(lambda: [beat for beat in operator.schedulers() if beat.processID != first.processID], 120,

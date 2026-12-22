@@ -71,8 +71,8 @@ def loud(context, parameters):
 
 
 for kind in (TaskKind("testEcho", Message, "*/10 * * * *", 60, echo),
-             TaskKind("testSleep", Seconds, "*/10 * * * *", 3600, sleep),
-             TaskKind("testSleepOnceStarted", SecondsOnceStarted, "*/10 * * * *", 3600, sleepOnceStarted),
+             TaskKind("testSleep", Seconds, "0 0 29 2 *", 3600, sleep),
+             TaskKind("testSleepOnceStarted", SecondsOnceStarted, "0 0 29 2 *", 3600, sleepOnceStarted),
              TaskKind("testFail", Nothing, "0 0 * * *", 60, fail),
              TaskKind("testCrash", Nothing, "0 0 * * *", 60, crash),
              TaskKind("testLoud", Nothing, "0 0 * * *", 60, loud)):

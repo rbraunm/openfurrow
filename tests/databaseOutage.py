@@ -27,6 +27,11 @@ class _Relay:
     threading.Thread(target=self._accept, args=(listener,), daemon=True).start()
 
   def cut(self) -> None:
+    # Closing a listening socket does not wake a thread waiting on it in accept() on Linux; shutting it down does.
+    try:
+      self._listener.shutdown(socket.SHUT_RDWR)
+    except OSError:
+      pass
     self._listener.close()
     with self._lock:
       held, self._sockets = self._sockets, []

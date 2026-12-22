@@ -197,7 +197,7 @@ def formItems(model: type[BaseModel], longText: frozenset[str] = frozenset(),
     else:
       kind = _kind(plain, setting, longText)
       choices = tuple(member.value for member in plain) if kind is FieldKind.choice else tuple(choicesOf(shapeOf(name)))
-      default = None if declared.is_required() else declared.get_default(call_default_factory=True)
+      default = None if declared.is_required() else declared.get_default(call_default_factory=True, validated_data={})
       items.append(FormField(name, setting, kind, optional, choices, _text(kind, default), owner))
   return items
 

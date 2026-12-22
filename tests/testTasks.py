@@ -150,7 +150,8 @@ def testADueTaskRunsOnceAndTimesMissedWhileStoppedRunOnce(location, schedulers):
 
 def testATimeDueWhileThePreviousRunGoesIsRecordedSkipped(location, schedulers):
   operator = Workspace.open(location)
-  due = operator.createTask("sleeper", "testSleep", {"seconds": 30}).nextRunAt
+  operator.createTask("sleeper", "testSleep", {"seconds": 30})
+  due = operator.setTask("sleeper", schedule="*/10 * * * *").nextRunAt
   clock = Clock(due + datetime.timedelta(seconds=5))
   scheduler = schedulers(clock)
   scheduler.tick()
