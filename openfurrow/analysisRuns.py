@@ -21,7 +21,9 @@ from openfurrow.analysis import (
   analyzeSplitPlot,
   analyzeTreatments,
   analyzeHalves,
+  BlockEffects,
   analyzeOverTime,
+  analyzeRandomBlocks,
   areaCode,
   areaUnderCurve,
   assessAssumptions,
@@ -112,6 +114,8 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   alpha = float(settings["analysis.significanceLevel"])
   comparison = MeanComparison(settings["analysis.meanComparison"])
   missing = MissingPlotPolicy(settings["analysis.missingPlots"])
+  # A run kept before blocks could be random does not have the setting.
+  randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)) is BlockEffects.random and package.design.designType.isBlocked
   held = (package, layout, document.observations)
   arrangement = package.design.checkArrangement
   factors = [factor.factorCode for factor in package.factors]
@@ -159,6 +163,8 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
       own["contrasts"] = _attempt(lambda: estimateContrasts(
         analyzeSplitPlot(code, *held, deviations, missing) if package.design.designType.hasStrata else analyzeTreatments(code, *held, missing, deviations),
         package, alpha))
+    if randomBlocks:
+      own["random blocks"] = _attempt(lambda: analyzeRandomBlocks(code, *held, missing, deviations, alpha, comparison))
     own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations))
     results[code] = own
 

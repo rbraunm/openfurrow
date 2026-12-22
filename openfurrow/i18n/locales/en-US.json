@@ -3773,6 +3773,10 @@
       "text": "What an analysis does with a plot that has no value. refuse: the analysis stops and names the missing plots.",
       "status": "source"
     },
+    "web.administration.setting.analysis.blocks": {
+      "text": "Whether the report adds the analysis with random blocks to the analysis of variance. fixed: the analysis of variance alone. random: also a mixed model with blocks, and the whole plots of split and strip plots, as random effects; it says the same where no plot is missing, and uses the plots present better where some are.",
+      "status": "source"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "source"
@@ -6171,6 +6175,46 @@
     },
     "report.overTime.source.timeError": {
       "text": "Error within plots",
+      "status": "source"
+    },
+    "report.randomBlocks.heading": {
+      "text": "With random blocks",
+      "status": "source"
+    },
+    "report.randomBlocks.note": {
+      "text": "A mixed model: blocks and whole plots are a sample of what the field could have given. Their variances are estimated by REML and the degrees of freedom by Satterthwaite's method; a variance of 0 means that the plots show no more difference there than chance gives.",
+      "status": "source"
+    },
+    "report.randomBlocks.onScale": {
+      "text": "Everything here is on the {scale} scale, on which the values were analysed.",
+      "status": "source"
+    },
+    "report.randomBlocks.leftOut": {
+      "text": "Plots without a value are left out: {plots}.",
+      "status": "source"
+    },
+    "report.randomBlocks.variance": {
+      "text": "Variance",
+      "status": "source"
+    },
+    "report.randomBlocks.plotsOf": {
+      "text": "Whole plots of {factor}",
+      "status": "source"
+    },
+    "report.randomBlocks.numerator": {
+      "text": "df",
+      "status": "source"
+    },
+    "report.randomBlocks.denominator": {
+      "text": "df of the error",
+      "status": "source"
+    },
+    "report.randomBlocks.mean": {
+      "text": "Adjusted mean",
+      "status": "source"
+    },
+    "report.randomBlocks.noLetters": {
+      "text": "The comparison this trial uses has no letters here, since every pair has a standard error of its own; the protected LSD and Tukey's HSD have them.",
       "status": "source"
     },
     "web.deviations.heading": {

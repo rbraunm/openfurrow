@@ -345,6 +345,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def estimateContrasts(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.estimateContrasts(trialCode, assessmentCode))
 
+  @application.get("/api/v1/trials/<trialCode>/random-blocks/<assessmentCode>")
+  def analyzeRandomBlocks(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.analyzeRandomBlocks(trialCode, assessmentCode))
+
   @application.get("/api/v1/trials/<trialCode>/over-time/<ratingCode>")
   def analyzeOverTime(trialCode: str, ratingCode: str) -> Response:
     return _json(workspace.analyzeOverTime(trialCode, ratingCode))

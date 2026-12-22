@@ -2153,6 +2153,46 @@
       "text": "Error dentro de las parcelas",
       "status": "machineDraft"
     },
+    "report.randomBlocks.heading": {
+      "text": "Con bloques aleatorios",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.note": {
+      "text": "Un modelo mixto: los bloques y las parcelas enteras son una muestra de lo que el campo podría haber dado. Sus varianzas se estiman por REML y los grados de libertad por el método de Satterthwaite; una varianza de 0 significa que allí las parcelas no difieren más de lo que da el azar.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.onScale": {
+      "text": "Todo lo de aquí está en la escala {scale}, en la que se analizaron los valores.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.leftOut": {
+      "text": "Las parcelas sin valor quedan fuera: {plots}.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.variance": {
+      "text": "Varianza",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.plotsOf": {
+      "text": "Parcelas enteras de {factor}",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.numerator": {
+      "text": "gl",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.denominator": {
+      "text": "gl del error",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.mean": {
+      "text": "Media ajustada",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.noLetters": {
+      "text": "La comparación que usa este ensayo no tiene letras aquí, porque cada par tiene su propio error estándar; la LSD protegida y la HSD de Tukey sí las tienen.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -3587,6 +3627,10 @@
     },
     "web.administration.setting.analysis.significanceLevel": {
       "text": "El nivel de significación (alfa) del análisis de varianza y de la comparación de medias: mayor que 0 y menor que 1; 0,05 por convención.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.blocks": {
+      "text": "Si el informe añade al análisis de varianza el análisis con bloques aleatorios. fixed: solo el análisis de varianza. random: además un modelo mixto con los bloques, y las parcelas enteras de los diseños en parcelas divididas y en franjas, como efectos aleatorios; dice lo mismo cuando no falta ninguna parcela y aprovecha mejor las presentes cuando faltan algunas.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

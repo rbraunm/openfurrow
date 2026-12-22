@@ -13,6 +13,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, 
 
 from openfurrow.analysis.meanSeparation import MeanComparison
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.editing import (
   EditArea,
   EditRule,
@@ -91,6 +92,7 @@ definitions: dict[str, SettingDefinition] = {
     ),
     SettingDefinition("analysis.meanComparison", TypeAdapter(MeanComparison), MeanComparison.protectedLSD, everyScope),
     SettingDefinition("analysis.missingPlots", TypeAdapter(MissingPlotPolicy), MissingPlotPolicy.refuse, everyScope),
+    SettingDefinition("analysis.blocks", TypeAdapter(BlockEffects), BlockEffects.fixed, everyScope),
     SettingDefinition("report.sections", TypeAdapter(Annotated[str, AfterValidator(checkedSections)]), ", ".join(sections), everyScope),
     SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),
     SettingDefinition("identity.signInMode", TypeAdapter(SignInMode), SignInMode.open, frozenset({SettingScope.server})),

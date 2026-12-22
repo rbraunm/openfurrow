@@ -44,7 +44,7 @@ class ContrastResult(BaseModel):
   contrasts: list[ContrastEstimate]
 
 
-def _weights(contrast: Contrast, treatmentCodes: list[str]) -> numpy.ndarray:
+def contrastWeights(contrast: Contrast, treatmentCodes: list[str]) -> numpy.ndarray:
   """The coefficients in the order of the treatments, scaled so that each side adds up to 1."""
   absent = [term.treatmentCode for term in contrast.terms if term.treatmentCode not in treatmentCodes]
   if absent:
@@ -103,7 +103,7 @@ def estimateContrasts(result: AnovaResult | SplitPlotResult, package: TrialPacka
 
   def estimated(contrast: Contrast) -> ContrastEstimate:
     try:
-      weights = _weights(contrast, codes)
+      weights = contrastWeights(contrast, codes)
       if isinstance(result, SplitPlotResult):
         variance, freedom = _onStrata(result, package, weights)
       else:

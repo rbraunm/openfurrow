@@ -26,7 +26,9 @@ from openfurrow.analysis import (
   analyzeSplitPlot,
   compareWithControl,
   separateFactorMeans,
+  BlockEffects,
   analyzeOverTime,
+  analyzeRandomBlocks,
   areaCode,
   areaUnderCurve,
   assessAssumptions,
@@ -103,6 +105,7 @@ def buildReportWithCharts(
   protocolDifferences: list[str] | None = None,
   sections: Sequence[str] = everySection,
   letterhead: str | None = None,
+  blocks: BlockEffects = BlockEffects.fixed,
 ) -> ReportWithCharts:
   """The report with a chart under each table of means; `marker` must not occur in the trial."""
   if not marker.isalnum():
@@ -171,6 +174,7 @@ def buildReport(
   protocolDifferences: list[str] | None = None,
   sections: Sequence[str] = everySection,
   letterhead: str | None = None,
+  blocks: BlockEffects = BlockEffects.fixed,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -189,7 +193,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, translator,
+        missingPlots, blocks, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -212,7 +216,7 @@ def buildReport(
     "contrasts": _contrastsSection(package, translator),
     "deviations": _deviationsSection(deviations, translator),
     "results": results(),
-    "overTime": _overTimeSection(package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if "overTime" in sections else [],
+    "overTime": _overTimeSection(package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, blocks, translator) if "overTime" in sections else [],
     "attachments": _attachmentsSection(attachments, translator),
   }
   built["reproducibility"] = _reproducibilitySection(
@@ -917,9 +921,11 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
 
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
-  missingPlots, translator: Translator,
+  missingPlots, blocks: BlockEffects, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
+  withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
+    blocks is BlockEffects.random and package.design.designType.isBlocked) else []
   rating = package.ratingFor(assessment.assessmentCode)
   lines = [
     f"## {translator.text('report.heading.assessment', name=rating.name, code=assessment.assessmentCode)}",
@@ -941,7 +947,7 @@ def _assessmentSection(
       assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
       missingPlots, translator,
     )
-    return lines + told, result
+    return lines + told + withRandomBlocks(), result
   try:
     result = analyzeTreatments(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
@@ -1012,11 +1018,58 @@ def _assessmentSection(
       assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
       translator,
     )
-  return lines, result
+  return lines + withRandomBlocks(), result
+
+
+def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator: Translator) -> list[str]:
+  """The mixed model: how much blocks and whole plots vary, the tests, and the means with letters."""
+  lines = [f"### {translator.text('report.randomBlocks.heading')}", ""]
+  try:
+    result = analyzeRandomBlocks(assessmentCode, package, layout, observations, missingPlots, deviations, significanceLevel, meanComparison)
+  except AnalysisError as error:
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  factors = {factor.factorCode: factor for factor in package.factors}
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  number = lambda value, decimals=3: translator.number(value, decimals=decimals)
+  freedom = lambda value: translator.integer(round(value)) if abs(value - round(value)) < 1.0e-6 else translator.number(value, decimals=1)
+  named = lambda codes: _interactionName([factors[code].name for code in codes], translator) if codes else translator.text("report.anova.source.treatment")
+  lines += [translator.text("report.randomBlocks.note"), ""]
+  if result.transform is not Transform.none:
+    lines += [translator.text("report.randomBlocks.onScale", scale=_scaleName(result.transform, result.transformOffset, translator)), ""]
+  if result.leftOutPlots:
+    lines += [translator.text("report.randomBlocks.leftOut", plots=", ".join(map(str, result.leftOutPlots))), ""]
+  design = package.design
+  sourceNames = {"block": "report.anova.source.block", "row": "report.anova.source.row", "column": "report.anova.source.column", "error": "report.anova.source.error"}
+  strips = {"mainPlot": design.mainPlotFactor, "subPlot": design.subPlotFactor}
+  lines += _filledTable([translator.text("report.anova.column.source"), translator.text("report.randomBlocks.variance")], [
+    [translator.text("report.randomBlocks.plotsOf", factor=factors[strips[one.source]].name) if one.source in strips else translator.text(sourceNames[one.source]), number(one.variance, 4)]
+    for one in result.components], translator)
+  lines.append("")
+  lines += [f"| {' | '.join(translator.text(f'report.{key}') for key in ('anova.column.source', 'randomBlocks.numerator', 'randomBlocks.denominator', 'anova.column.fStatistic', 'anova.column.probability'))} |",
+            "|---|---:|---:|---:|---:|"]
+  lines += [f"| {_cell(named(one.factors))} | {translator.integer(one.numeratorDegreesOfFreedom)} | {freedom(one.denominatorDegreesOfFreedom)} | {number(one.fStatistic, 2)} "
+            f"| {_probabilityCell(one.pValue, translator)} |" for one in result.tests]
+  lines.append("")
+  for held in result.means:
+    lettered = all(one.group is not None for one in held.means)
+    header = [translator.text(f"report.{key}") for key in ("means.column.treatment", "randomBlocks.mean", "contrasts.column.standardError", "anova.column.degreesOfFreedom")]
+    if held.factors:
+      header[0] = named(held.factors)
+    lines += [f"| {' | '.join(map(_cell, header))} |" + (f" {translator.text('report.means.column.group')} |" if lettered else ""), "|---|---:|---:|---:|" + (":--:|" if lettered else "")]
+    for one in held.means:
+      if held.factors:
+        label = ", ".join(next(level.name for level in factors[factor].levels if level.levelCode == code) for factor, code in zip(held.factors, one.codes))
+      else:
+        label = names[one.codes[0]]
+      lines.append(f"| {_cell(label)} | {number(one.mean)} | {number(one.standardError)} | {freedom(one.degreesOfFreedom)} |" + (f" {one.group} |" if lettered else ""))
+    lines.append("")
+  if any(one.group is None for held in result.means for one in held.means):
+    lines += [translator.text("report.randomBlocks.noLetters"), ""]
+  return lines
 
 
 def _overTimeSection(
-  package: TrialPackage, layout: TrialLayout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator: Translator,
+  package: TrialPackage, layout: TrialLayout, observations, deviations, significanceLevel, meanComparison, missingPlots, blocks: BlockEffects, translator: Translator,
 ) -> list[str]:
   """Each rating taken more than once: over time, and the area under its curve."""
   lines = []
@@ -1035,7 +1088,7 @@ def _overTimeSection(
     [own] = derived.ratings
     derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
     section, _ = _assessmentSection(
-      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, translator)
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, translator)
     lines += section
   return lines
 

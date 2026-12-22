@@ -16,6 +16,7 @@ from openfurrow.analysis.anova import exclusionsFor, withoutExcluded
 from openfurrow.analysis.checks import plotEfficacies
 from openfurrow.analysis.meanSeparation import multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.analysis.subsamples import plotValues
 from openfurrow.interop.workbook import Sheet, workbookBytes
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, Rating, Transform, UntreatedCheck
@@ -239,6 +240,7 @@ class _Scripts:
     self.factors = [table.factorNames[code] for code in (
       (design.mainPlotFactor, design.subPlotFactor) if table.strata else table.factorNames)]
     self.blocked = package.design.designType.isBlocked
+    self.randomBlocks = self.blocked and settings.get("analysis.blocks") == BlockEffects.random.value
     self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
                      if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
 
@@ -302,6 +304,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     lines += ["", f"# {shared.heading(column)}",
               f"d <- subset(plots, treatment != {_r(shared.untreated)})" if shared.leavesOutUntreated(column) else "d <- plots",
               "d <- droplevels(d)", f"d$y <- with(d, {_transformed(column.name, rating, False)})"]
+    mixed = _mixedInR(table, shared, column) if shared.randomBlocks else []
     if table.strata and _incomplete(table, column):
       main, sub = shared.factors
       across = f" + block:{sub}" if table.strips else ""
@@ -314,7 +317,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
                 "    p <- pf(f, adjusted[term, 'Df'], adjusted[error, 'Df'], lower.tail = FALSE)", "  }",
                 f'''  record("{column.name}", "least squares", term, adjusted[term, 'Df'], adjusted[term, 'Sum of Sq'], f, p)''', "}",
                 f'record("{column.name}", "least squares", "error", df.residual(fit), deviance(fit), NA, NA)', "print(results)",
-                f'for (by in list("{main}", "{sub}", c("{main}", "{sub}"))) print(leastSquaresMeans(fit, by))']
+                f'for (by in list("{main}", "{sub}", c("{main}", "{sub}"))) print(leastSquaresMeans(fit, by))'] + mixed
       continue
     if table.strata:
       main, sub = shared.factors
@@ -322,7 +325,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
       lines += [f"fit <- aov(y ~ {main} * {sub} + Error({error}), data = d)", "print(summary(fit))",
                 "for (stratum in names(summary(fit))) {", "  found <- summary(fit)[[stratum]][[1]]",
                 f'  record("{column.name}", stratum, trimws(rownames(found)), found$Df, found[["Sum Sq"]], found[["F value"]], found[["Pr(>F)"]])',
-                "}", f"print(with(d, tapply(y, list({main}, {sub}), mean)))"]
+                "}", f"print(with(d, tapply(y, list({main}, {sub}), mean)))"] + mixed
       continue
     block = "block + position + " if table.square else "block + " if shared.blocked else ""
     lines.append(f'fit <- analyse("{column.name}", "treatments", d, y ~ {block}treatment, "treatment")')
@@ -332,12 +335,27 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     if shared.factors and not shared.leavesOutUntreated(column):
       by = ", ".join(_r(name) for name in shared.factors)
       lines.append(f'analyse("{column.name}", "factorial", d, y ~ {block}{" * ".join(shared.factors)}, c({by}))')
+    lines += mixed
     if control is not None:
       lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
   if shared.package.contrasts:
     lines += ["", "# Planned contrasts of a split or strip plot compare over several errors; the report has them."] if table.strata else [
       "", "print(contrasts)", 'write.csv(contrasts, "r-contrasts.csv", row.names = FALSE)']
   return "\n".join(lines + ["", 'write.csv(results, "r-results.csv", row.names = FALSE)', ""])
+
+
+def _mixedInR(table: PlotTable, shared: _Scripts, column: Column) -> list[str]:
+  """The mixed model of the data at hand in `d`, where the package lmerTest is installed."""
+  if table.square:
+    random = "(1 | block) + (1 | position)"
+  elif table.strata:
+    main, sub = shared.factors
+    random = f"(1 | block) + (1 | block:{main})" + (f" + (1 | block:{sub})" if table.strips else "")
+  else:
+    random = "(1 | block)"
+  fixed = "treatment" if shared.leavesOutUntreated(column) else " * ".join(shared.factors) or "treatment"
+  return ["# Blocks and whole plots as random effects.", 'if (requireNamespace("lmerTest", quietly = TRUE)) {', f"  mixed <- lmerTest::lmer(y ~ {fixed} + {random}, data = d)",
+          "  print(lme4::VarCorr(mixed), comp = \"Variance\")", '  print(anova(mixed, type = 3, ddf = "Satterthwaite"))', "}"]
 
 
 def _pairsInR(shared: _Scripts) -> str:
@@ -390,6 +408,10 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
                 *[f"  means {one} / {test if one == 'treatment' or not test.startswith('dunnett') else 'lsd'}"
                   f"{'' if test.startswith('dunnett') and one == 'treatment' else ' lines'} alpha={shared.alpha:g};" for one in by],
                 f"  lsmeans {' '.join(by)} / stderr;", "run; quit;"]
+    if shared.randomBlocks:
+      fixed = "treatment" if shared.leavesOutUntreated(column) or not shared.factors else "|".join(shared.factors)
+      lines += ["proc mixed data=plots order=data;", *where, f"  class {block}{fixed.replace('|', ' ')};", f"  model {value} = {fixed} / ddfm=satterthwaite;",
+                f"  random {block.strip()};", f"  lsmeans {fixed} / diff alpha={shared.alpha:g};", "run;"]
   return "\n".join(lines + ["", "title;", ""])
 
 

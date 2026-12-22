@@ -2153,6 +2153,46 @@
       "text": "الخطأ داخل القطع",
       "status": "machineDraft"
     },
+    "report.randomBlocks.heading": {
+      "text": "بقطاعات عشوائية",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.note": {
+      "text": "نموذج مختلط: القطاعات والقطع الكاملة عينة مما كان يمكن أن يعطيه الحقل. تُقدَّر تبايناتها بطريقة REML ودرجات الحرية بطريقة ساترثويت؛ والتباين 0 يعني أن القطع لا تختلف هناك أكثر مما تعطيه الصدفة.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.onScale": {
+      "text": "كل ما هنا على مقياس {scale} الذي حُللت عليه القيم.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.leftOut": {
+      "text": "تُستبعد القطع التي ليس لها قيمة: {plots}.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.variance": {
+      "text": "التباين",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.plotsOf": {
+      "text": "القطع الكاملة للعامل {factor}",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.numerator": {
+      "text": "درجات الحرية",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.denominator": {
+      "text": "درجات حرية الخطأ",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.mean": {
+      "text": "المتوسط المعدل",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.noLetters": {
+      "text": "المقارنة التي تستخدمها هذه التجربة لا أحرف لها هنا لأن لكل زوج خطأه المعياري الخاص؛ أما LSD المحمي وHSD لتوكي فلهما أحرف.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -3587,6 +3627,10 @@
     },
     "web.administration.setting.analysis.significanceLevel": {
       "text": "مستوى المعنوية (ألفا) لتحليل التباين ومقارنة المتوسطات: أكبر من 0 وأصغر من 1؛ والمعتاد 0.05.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.blocks": {
+      "text": "هل يضيف التقرير إلى تحليل التباين التحليلَ بقطاعات عشوائية. ⁦fixed⁩: تحليل التباين وحده. ⁦random⁩: يضاف نموذج مختلط تكون فيه القطاعات والقطع الكاملة في القطع المنشقة والشرائح تأثيرات عشوائية؛ وهو يقول الشيء نفسه إذا لم تنقص أي قطعة، ويستفيد من القطع الموجودة أفضل إذا نقص بعضها.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

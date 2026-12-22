@@ -2153,6 +2153,46 @@
       "text": "Erreur au sein des parcelles",
       "status": "machineDraft"
     },
+    "report.randomBlocks.heading": {
+      "text": "Avec blocs aléatoires",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.note": {
+      "text": "Un modèle mixte : les blocs et les grandes parcelles sont un échantillon de ce que le champ aurait pu donner. Leurs variances sont estimées par REML et les degrés de liberté par la méthode de Satterthwaite ; une variance de 0 signifie que les parcelles n'y diffèrent pas plus que par hasard.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.onScale": {
+      "text": "Tout ce qui suit est exprimé sur l'échelle {scale}, sur laquelle les valeurs ont été analysées.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.leftOut": {
+      "text": "Les parcelles sans valeur sont laissées de côté : {plots}.",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.variance": {
+      "text": "Variance",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.plotsOf": {
+      "text": "Grandes parcelles de {factor}",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.numerator": {
+      "text": "ddl",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.denominator": {
+      "text": "ddl de l'erreur",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.mean": {
+      "text": "Moyenne ajustée",
+      "status": "machineDraft"
+    },
+    "report.randomBlocks.noLetters": {
+      "text": "La comparaison qu'utilise cet essai n'a pas de lettres ici, car chaque paire a sa propre erreur type ; la LSD protégée et la HSD de Tukey en ont.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -3587,6 +3627,10 @@
     },
     "web.administration.setting.analysis.significanceLevel": {
       "text": "Le seuil de signification (alpha) de l'analyse de variance et de la comparaison des moyennes : supérieur à 0 et inférieur à 1 ; 0,05 par convention.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.blocks": {
+      "text": "Si le rapport ajoute à l'analyse de variance l'analyse à blocs aléatoires. fixed : l'analyse de variance seule. random : en plus un modèle mixte où les blocs, et les grandes parcelles des split-plots et strip-plots, sont des effets aléatoires ; il dit la même chose quand aucune parcelle ne manque et tire mieux parti des parcelles présentes quand il en manque.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {
