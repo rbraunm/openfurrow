@@ -1449,6 +1449,10 @@
       "text": "Student-Newman-Keuls test",
       "status": "source"
     },
+    "report.method.wallerDuncan": {
+      "text": "Waller and Duncan's k-ratio test",
+      "status": "source"
+    },
     "report.dunnett.separation": {
       "text": "Each treatment against {check} by Dunnett's two-sided test (alpha = {alpha}). Treatment effect {significance} (P {probability}).",
       "status": "source"
@@ -1491,6 +1495,14 @@
     },
     "report.means.tooManyGroups": {
       "text": "More than 52 groups of means overlap, too many for letters. Judge two treatments by the critical difference of their pair.",
+      "status": "source"
+    },
+    "report.means.leastRiskDifference": {
+      "text": "Waller and Duncan's least difference (for alpha = {alpha})",
+      "status": "source"
+    },
+    "report.means.leastRiskDifferenceByPair": {
+      "text": "Waller and Duncan's least difference (for alpha = {alpha}), which differs by pair",
       "status": "source"
     },
     "report.reproducibility.seed": {
@@ -3874,7 +3886,7 @@
       "status": "source"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "The test that separates the treatment means: protectedLSD (Fisher's LSD only after a significant F test), lsd, tukeyHSD, duncan, studentNewmanKeuls, or dunnett (each treatment against the check). Duncan's test is lenient: with many treatments it calls differences real more often than its level says.",
+      "text": "The test that separates the treatment means: protectedLSD (Fisher's LSD only after a significant F test), lsd, tukeyHSD, duncan, studentNewmanKeuls, wallerDuncan, or dunnett (each treatment against the check). Duncan's test is lenient: with many treatments it calls differences real more often than its level says. Waller and Duncan's test asks for a small difference where the F test finds much and for a large one where it finds little; it takes alpha 0.10, 0.05 or 0.01, for which their k is 50, 100 or 500.",
       "status": "source"
     },
     "web.administration.setting.analysis.missingPlots": {

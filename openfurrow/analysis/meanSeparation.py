@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Mean separation for an ANOVA: Fisher's LSD, protected or not, Tukey's HSD, and the multiple range tests of Duncan and of Student, Newman and Keuls."""
+"""Mean separation for an ANOVA: Fisher's LSD, protected or not, Tukey's HSD, the multiple range tests of Duncan and of Student, Newman and Keuls, and Waller and Duncan's k-ratio test."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict
 from openfurrow.analysis.anova import AnalysisError, AnovaResult, differenceStandardError, meanStandardError
 from openfurrow.analysis.distributions import tCriticalValue
 from openfurrow.analysis.studentizedRange import studentizedRangeQuantile
+from openfurrow.analysis.wallerDuncan import ratioFor, wallerDuncanValue
 
 
 class MeanComparison(str, Enum):
@@ -24,12 +25,13 @@ class MeanComparison(str, Enum):
   tukeyHSD = "tukeyHSD"
   duncan = "duncan"
   studentNewmanKeuls = "studentNewmanKeuls"
+  wallerDuncan = "wallerDuncan"
   dunnett = "dunnett"
 
 
 multipleRange = frozenset({MeanComparison.duncan, MeanComparison.studentNewmanKeuls})
 # The tests that hold for a table of treatments and not for the levels of factors.
-ownTreatmentsOnly = multipleRange | {MeanComparison.dunnett}
+ownTreatmentsOnly = multipleRange | {MeanComparison.dunnett, MeanComparison.wallerDuncan}
 
 
 def criticalValue(
@@ -40,6 +42,8 @@ def criticalValue(
     raise AnalysisError("Dunnett's critical difference compares with the check; see analysis.dunnett")
   if meanComparison in multipleRange:
     raise AnalysisError("a multiple range test has a critical value for each number of means spanned; see rangeValue")
+  if meanComparison is MeanComparison.wallerDuncan:
+    raise AnalysisError("Waller and Duncan's critical value depends on F; see wallerDuncanValue")
   if meanComparison is MeanComparison.tukeyHSD:
     return studentizedRangeQuantile(1.0 - significanceLevel, meanCount, errorDegreesOfFreedom) / math.sqrt(2.0)
   return tCriticalValue(significanceLevel / 2.0, errorDegreesOfFreedom)
@@ -91,6 +95,7 @@ def methodKeyFor(meanComparison: MeanComparison, unequalReplication: bool = Fals
     MeanComparison.tukeyHSD: "report.method.tukeyHSD",
     MeanComparison.duncan: "report.method.duncan",
     MeanComparison.studentNewmanKeuls: "report.method.studentNewmanKeuls",
+    MeanComparison.wallerDuncan: "report.method.wallerDuncan",
     MeanComparison.dunnett: "report.method.dunnett",
   }[meanComparison]
 
@@ -123,10 +128,14 @@ def separateMeans(
     raise AnalysisError(f"significance level must be in (0, 1), got {significanceLevel}")
   count, freedom = anovaResult.treatmentCount, anovaResult.errorDegreesOfFreedom
   byRange = meanComparison in multipleRange
-  # By how many means a pair spans, from two on; the other tests hold every pair to one value.
-  critical = [rangeValue(meanComparison, significanceLevel, spanned, freedom) for spanned in range(2, count + 1)] if byRange else (
-    [criticalValue(meanComparison, significanceLevel, count, freedom)] * (count - 1))
   treatmentRow = next(row for row in anovaResult.table if row.source == "treatment")
+  if byRange:
+    # By how many means a pair spans, from two on; the other tests hold every pair to one value.
+    critical = [rangeValue(meanComparison, significanceLevel, spanned, freedom) for spanned in range(2, count + 1)]
+  elif meanComparison is MeanComparison.wallerDuncan:
+    critical = [wallerDuncanValue(ratioFor(significanceLevel), treatmentRow.degreesOfFreedom, freedom, treatmentRow.fStatistic)] * (count - 1)
+  else:
+    critical = [criticalValue(meanComparison, significanceLevel, count, freedom)] * (count - 1)
   treatmentSignificant = treatmentRow.pValue is not None and treatmentRow.pValue <= significanceLevel
   separated = meanComparison is not MeanComparison.protectedLSD or treatmentSignificant
   means = anovaResult.treatmentMeans

@@ -1260,7 +1260,7 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
       lines.append(f"| {cellText(label)} | {number(one.mean)} | {number(one.standardError)} | {freedom(one.degreesOfFreedom)} |" + (f" {one.group} |" if lettered else ""))
     lines.append("")
   if any(one.group is None for held in result.means for one in held.means):
-    lettered = result.meanComparison is not MeanComparison.dunnett and result.meanComparison not in multipleRange
+    lettered = result.meanComparison not in ownTreatmentsOnly
     lines += [translator.text("report.means.tooManyGroups" if lettered else "report.randomBlocks.noLetters"), ""]
   return lines
 
@@ -2009,7 +2009,10 @@ def _treatmentMeansLines(
       translator.text("report.chart.againstCheck", check=comparison.checkCode), translator,
     ))
 
-  separation = separateMeans(result, significanceLevel=significanceLevel, meanComparison=meanComparison)
+  try:
+    separation = separateMeans(result, significanceLevel=significanceLevel, meanComparison=meanComparison)
+  except AnalysisError as error:
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   significance = translator.text(
     "report.means.significant" if separation.treatmentSignificant else "report.means.notSignificant"
   )
@@ -2178,7 +2181,7 @@ def _variationText(coefficient: float | None, translator: Translator) -> str:
 
 def _differenceKey(meanComparison: MeanComparison, byPair: bool = False) -> str:
   """The label of the critical difference: the one LSD or HSD, or the range of those that differ by pair."""
-  name = {MeanComparison.tukeyHSD: "honestlySignificantDifference", MeanComparison.duncan: "criticalRange", MeanComparison.studentNewmanKeuls: "criticalRange"}.get(
+  name = {MeanComparison.tukeyHSD: "honestlySignificantDifference", MeanComparison.duncan: "criticalRange", MeanComparison.studentNewmanKeuls: "criticalRange", MeanComparison.wallerDuncan: "leastRiskDifference"}.get(
     meanComparison, "leastSignificantDifference")
   return f"report.means.{name}ByPair" if byPair else f"report.means.{name}"
 

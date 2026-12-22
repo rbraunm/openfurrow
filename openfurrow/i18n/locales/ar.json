@@ -1093,6 +1093,14 @@
       "text": "تتداخل أكثر من 52 مجموعة من المتوسطات، وهي أكثر مما تكفيه الحروف. احكم على معاملتين بالفرق الحرج لزوجهما.",
       "status": "machineDraft"
     },
+    "report.means.leastRiskDifference": {
+      "text": "أقل فرق لوالر ودنكن (لألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.means.leastRiskDifferenceByPair": {
+      "text": "أقل فرق لوالر ودنكن (لألفا = {alpha})، ويختلف حسب الزوج",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "اختبار دانيت",
       "status": "machineDraft"
@@ -1119,6 +1127,10 @@
     },
     "report.method.studentNewmanKeuls": {
       "text": "اختبار ستودنت-نيومان-كولز",
+      "status": "machineDraft"
+    },
+    "report.method.wallerDuncan": {
+      "text": "اختبار نسبة k لوالر ودنكن",
       "status": "machineDraft"
     },
     "report.missing.cell": {
@@ -4066,7 +4078,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "الاختبار الذي يفصل متوسطات المعاملات: protectedLSD (اختبار LSD لفيشر بعد اختبار F معنوي فقط)، أو lsd، أو tukeyHSD، أو duncan، أو studentNewmanKeuls، أو dunnett (كل معاملة مقابل الشاهد). واختبار دنكن متساهل: فمع كثرة المعاملات يعدّ الفروق حقيقية أكثر مما ينص عليه مستواه.",
+      "text": "الاختبار الذي يفصل متوسطات المعاملات: protectedLSD (اختبار LSD لفيشر بعد اختبار F معنوي فقط)، أو lsd، أو tukeyHSD، أو duncan، أو studentNewmanKeuls، أو dunnett (كل معاملة مقابل الشاهد). واختبار دنكن متساهل: فمع كثرة المعاملات يعدّ الفروق حقيقية أكثر مما ينص عليه مستواه. واختبار والر ودنكن (wallerDuncan) يطلب فرقًا صغيرًا حين يجد اختبار F الكثير وكبيرًا حين يجد القليل، ويقبل ألفا 0.10 أو 0.05 أو 0.01، ويقابلها k بقيمة 50 أو 100 أو 500.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.missingPlots": {

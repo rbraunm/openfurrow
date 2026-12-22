@@ -1093,6 +1093,14 @@
       "text": "Plus de 52 groupes de moyennes se chevauchent, trop pour des lettres. Jugez deux traitements par la différence critique de leur paire.",
       "status": "machineDraft"
     },
+    "report.means.leastRiskDifference": {
+      "text": "Plus petite différence de Waller et Duncan (pour alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.means.leastRiskDifferenceByPair": {
+      "text": "Plus petite différence de Waller et Duncan (pour alpha = {alpha}), qui diffère selon la paire",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "test de Dunnett",
       "status": "machineDraft"
@@ -1119,6 +1127,10 @@
     },
     "report.method.studentNewmanKeuls": {
       "text": "test de Student-Newman-Keuls",
+      "status": "machineDraft"
+    },
+    "report.method.wallerDuncan": {
+      "text": "Test du rapport k de Waller et Duncan",
       "status": "machineDraft"
     },
     "report.missing.cell": {
@@ -4066,7 +4078,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "Le test qui sépare les moyennes des traitements : protectedLSD (la PPDS de Fisher seulement après un test F significatif), lsd, tukeyHSD, duncan, studentNewmanKeuls ou dunnett (chaque traitement contre le témoin). Le test de Duncan est peu exigeant : avec beaucoup de traitements il déclare des différences plus souvent que son seuil ne le dit.",
+      "text": "Le test qui sépare les moyennes des traitements : protectedLSD (la PPDS de Fisher seulement après un test F significatif), lsd, tukeyHSD, duncan, studentNewmanKeuls, wallerDuncan ou dunnett (chaque traitement contre le témoin). Le test de Duncan est peu exigeant : avec beaucoup de traitements il déclare des différences plus souvent que son seuil ne le dit. Le test de Waller et Duncan demande une petite différence là où le test F trouve beaucoup et une grande là où il trouve peu ; il prend alpha 0,10, 0,05 ou 0,01, pour lesquels leur k vaut 50, 100 ou 500.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.missingPlots": {

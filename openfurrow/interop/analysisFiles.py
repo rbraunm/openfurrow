@@ -21,6 +21,7 @@ from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.analysis.ranks import RankTests
 from openfurrow.analysis.plotValues import plotValues
+from openfurrow.analysis.wallerDuncan import ratioFor
 from openfurrow.interop.workbook import Sheet, workbookBytes
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, EfficacyMethod, Rating, Transform, UntreatedCheck
 from openfurrow.schema.document import TrialDocument, contentHash
@@ -274,7 +275,9 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
   lines = [f"# {line}" for line in shared.about()] + [
     "# Run it in the folder it is in: Rscript analysis.R",
     *([f"# The report separates the means by a multiple range test; in R, with the package agricolae: {'duncan' if shared.comparison is MeanComparison.duncan else 'SNK'}.test(fit, \"treatment\")"]
-      if shared.comparison in multipleRange else []), "",
+      if shared.comparison in multipleRange else []),
+    *([f"# The report separates the means by Waller and Duncan's k-ratio test; in R, with the package agricolae: waller.test(fit, \"treatment\", K = {ratioFor(shared.alpha):g})"]
+      if shared.comparison is MeanComparison.wallerDuncan else []), "",
     'options(contrasts = c("contr.sum", "contr.poly"))', f"alpha <- {shared.alpha:g}",
     'plots <- read.csv("plots.csv", na.strings = "", fileEncoding = "UTF-8", colClasses = c('
     + ", ".join(f'{name} = "character"' for name in text) + "))",
@@ -412,7 +415,7 @@ def _pairsInR(shared: _Scripts) -> str:
 def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
   """A SAS program that reads plots.csv and does the same with PROC GLM, and PROC MIXED for a split plot."""
   shared = _Scripts(table, settings)
-  test = {MeanComparison.tukeyHSD: "tukey", MeanComparison.duncan: "duncan", MeanComparison.studentNewmanKeuls: "snk", MeanComparison.dunnett: f"dunnett({_sas(shared.untreated)})" if shared.untreated else "lsd"}.get(
+  test = {MeanComparison.wallerDuncan: f"waller kratio={ratioFor(shared.alpha):g}" if shared.comparison is MeanComparison.wallerDuncan else "", MeanComparison.tukeyHSD: "tukey", MeanComparison.duncan: "duncan", MeanComparison.studentNewmanKeuls: "snk", MeanComparison.dunnett: f"dunnett({_sas(shared.untreated)})" if shared.untreated else "lsd"}.get(
     shared.comparison, "lsd")
   texts = {column.name for column in table.columns if column.holds == "design" and column.name in ("treatment", *shared.factors)}
   texts |= {column.name for column in table.columns if column.holds == "value" and column.rating.dataType is not AssessmentDataType.numeric}

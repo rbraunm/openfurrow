@@ -1093,6 +1093,14 @@
       "text": "Se solapan más de 52 grupos de medias, demasiados para letras. Juzgue dos tratamientos por la diferencia crítica de su par.",
       "status": "machineDraft"
     },
+    "report.means.leastRiskDifference": {
+      "text": "Diferencia mínima de Waller y Duncan (para alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.means.leastRiskDifferenceByPair": {
+      "text": "Diferencia mínima de Waller y Duncan (para alfa = {alpha}), que varía según el par",
+      "status": "machineDraft"
+    },
     "report.method.dunnett": {
       "text": "prueba de Dunnett",
       "status": "machineDraft"
@@ -1119,6 +1127,10 @@
     },
     "report.method.studentNewmanKeuls": {
       "text": "prueba de Student-Newman-Keuls",
+      "status": "machineDraft"
+    },
+    "report.method.wallerDuncan": {
+      "text": "Prueba de razón k de Waller y Duncan",
       "status": "machineDraft"
     },
     "report.missing.cell": {
@@ -4066,7 +4078,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
-      "text": "La prueba que separa las medias de los tratamientos: protectedLSD (la LSD de Fisher solo tras una prueba F significativa), lsd, tukeyHSD, duncan, studentNewmanKeuls o dunnett (cada tratamiento frente al testigo). La prueba de Duncan es permisiva: con muchos tratamientos da por reales las diferencias más a menudo de lo que dice su nivel.",
+      "text": "La prueba que separa las medias de los tratamientos: protectedLSD (la LSD de Fisher solo tras una prueba F significativa), lsd, tukeyHSD, duncan, studentNewmanKeuls, wallerDuncan o dunnett (cada tratamiento frente al testigo). La prueba de Duncan es permisiva: con muchos tratamientos da por reales las diferencias más a menudo de lo que dice su nivel. La prueba de Waller y Duncan pide una diferencia pequeña donde la prueba F halla mucho y grande donde halla poco; admite alfa 0,10, 0,05 o 0,01, a los que corresponde su k de 50, 100 o 500.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.missingPlots": {

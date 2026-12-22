@@ -17,7 +17,7 @@ from openfurrow.analysis.contrasts import ContrastEstimate, contrastWeights
 from openfurrow.analysis.distributions import fDistributionSurvival, tCriticalValue
 from openfurrow.analysis.leastSquares import fitTreatments
 from openfurrow.analysis.linearModel import codedColumns
-from openfurrow.analysis.meanSeparation import MeanComparison, criticalValue, lettersFor, multipleRange
+from openfurrow.analysis.meanSeparation import MeanComparison, criticalValue, lettersFor, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.mixedModel import MixedFit, fitMixed
 from openfurrow.analysis.plotValues import plotValues
@@ -111,7 +111,7 @@ def _indicators(keys: list) -> numpy.ndarray:
 
 def _letters(fit: MixedFit, rows: numpy.ndarray, order: list[int], comparison: MeanComparison, alpha: float) -> list[str] | None:
   """The letters of means in their order, each pair on its own standard error and degrees of freedom."""
-  if comparison is MeanComparison.dunnett or comparison in multipleRange:
+  if comparison in ownTreatmentsOnly:
     return None
 
   differences, standardErrors, freedoms = fit.differences(rows[order])
