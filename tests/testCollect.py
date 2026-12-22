@@ -124,7 +124,7 @@ def testTheWorkerMayServeTheWholeSiteAndOnlyKeepsTheCollectionPages(client):
 def testAPhotographOfAPlotIsKeptWithTheTrial(client):
   sent = client.post("/trials/KIT-1/collect/photo?plot=101&name=leaf.jpg&takenOn=2026-06-01", data=b"\xff\xd8\xff leaf")
   assert sent.status_code == 201
-  [kept] = client.get("/api/trials/KIT-1/attachments").get_json()
+  [kept] = client.get("/api/v1/trials/KIT-1/attachments").get_json()
   assert (kept["plotNumber"], kept["fileName"], kept["takenOn"], kept["mediaType"]) == (101, "leaf.jpg", "2026-06-01", "image/jpeg")
 
 

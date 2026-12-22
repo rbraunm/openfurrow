@@ -142,7 +142,8 @@ The same loop with a face: browse trials, add one from a package, see the random
 field layout as a plot map, import observations (OpenFurrow CSV or a Field Book export),
 read the AOV Means Table in the browser, and run the reproducibility check. Everything is
 served locally with no external assets, so it works offline, and the report renders in
-any shipped locale. The same process exposes a JSON API under `/api` for scripting.
+any shipped locale. The same process exposes a JSON API under `/api/v1` for scripting: the page `/api-guide` lists its
+calls, and `/api/v1/openapi.json` describes them to machines (OpenAPI 3.1).
 
 It answers on this machine only. Without sign-in (the default) a store is **not served to a network**: everyone who
 reached it could change everything. For a group:
@@ -257,7 +258,7 @@ steps:
       token=$(curl --fail --silent --show-error -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
         "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://trials.example.org" | jq -r .value)
       curl --fail --silent --show-error -H "Authorization: Bearer $token" --data-binary @observations.csv \
-        https://trials.example.org/api/trials/WHEAT-2025-01/observations
+        https://trials.example.org/api/v1/trials/WHEAT-2025-01/observations
 ```
 
 The token lasts minutes and is never stored. `openfurrow audit trials.db` names the rule

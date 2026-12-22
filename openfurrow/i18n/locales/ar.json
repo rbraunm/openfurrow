@@ -7189,6 +7189,22 @@
       "text": "{count} في كل قطعة",
       "status": "machineDraft"
     },
+    "web.api.heading": {
+      "text": "واجهة HTTP البرمجية",
+      "status": "machineDraft"
+    },
+    "web.api.intro": {
+      "text": "للبرامج التي تقرأ التجارب أو تكتبها: مسجّل بيانات أو برنامج نصي أو نظام آخر. وعلى خادم يتطلب تسجيل الدخول يحمل كل طلب رمز API يُنشأ في صفحة حسابك، وله صلاحياتك نفسها.",
+      "status": "machineDraft"
+    },
+    "web.api.document": {
+      "text": "الوصف للآلات (OpenAPI 3.1)",
+      "status": "machineDraft"
+    },
+    "web.api.example": {
+      "text": "التجارب التي يمكنك رؤيتها:",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

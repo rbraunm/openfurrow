@@ -292,7 +292,7 @@ def testArabicPagesAreRightToLeftWithCodesAndDatesKeptLeftToRight(served):
 def testTheAPIRecordsChangesAndWithdrawsAndHasNoDelete(served):
   workspace, layout, _, client = served
   plot = firstOfBlock(layout, 1)
-  address = f"/api/trials/{trialCode}/deviations"
+  address = f"/api/v1/trials/{trialCode}/deviations"
   assert json.loads(client.get(address).get_data()) == []
   before = workspace.contentHashFor(trialCode)
   facts = stated(plotNumbers=[plot], excludedAssessmentCodes=["JULY"])
@@ -304,10 +304,10 @@ def testTheAPIRecordsChangesAndWithdrawsAndHasNoDelete(served):
 
   changed = client.put(f"{address}/1", data=json.dumps(facts | {"description": "Hail, twice"}))
   assert changed.status_code == 200 and json.loads(changed.get_data())["deviation"]["description"] == "Hail, twice"
-  refusedAnalysis = client.get(f"/api/trials/{trialCode}/analysis/JULY")
+  refusedAnalysis = client.get(f"/api/v1/trials/{trialCode}/analysis/JULY")
   assert refusedAnalysis.status_code == 400
   assert "excluded by deviation 1). Deviation 1 (plotLostOrDamaged): Hail, twice" in json.loads(refusedAnalysis.get_data())["error"]
-  document = json.loads(client.get(f"/api/trials/{trialCode}/document").get_data())
+  document = json.loads(client.get(f"/api/v1/trials/{trialCode}/document").get_data())
   assert [row["description"] for row in document["deviations"]] == ["Hail, twice"]
 
   withdrawn = client.post(f"{address}/1/withdrawal", data=json.dumps(
@@ -323,7 +323,7 @@ def testTheAPIRecordsChangesAndWithdrawsAndHasNoDelete(served):
 
 def testTheAPIRefusesWhatDoesNotHoldWithItsReason(served, newStore, validPackageDict):
   workspace, layout, _, client = served
-  address = f"/api/trials/{trialCode}/deviations"
+  address = f"/api/v1/trials/{trialCode}/deviations"
   for body, status, reason in (
     ("not json", 400, "the request body is not JSON"),
     ("[1, 2]", 400, "the request body is a JSON object stating the deviation"),
@@ -335,7 +335,7 @@ def testTheAPIRefusesWhatDoesNotHoldWithItsReason(served, newStore, validPackage
     assert answer.status_code == status and answer.mimetype == "application/json"
     assert reason in json.loads(answer.get_data())["error"]
   assert client.put(f"{address}/3", data=json.dumps(stated(plotNumbers=[firstOfBlock(layout, 1)]))).status_code == 404
-  assert client.get("/api/trials/NOPE/deviations").status_code == 404
+  assert client.get("/api/v1/trials/NOPE/deviations").status_code == 404
   assert workspace.deviations(trialCode) == []
 
   location = seededStore(newStore, validPackageDict)
@@ -345,10 +345,10 @@ def testTheAPIRefusesWhatDoesNotHoldWithItsReason(served, newStore, validPackage
   bearer = {"Authorization": f"Bearer {operator.actingAs(operator.actorForSession(session, 'test')).issueAPIToken('script', 1)}"}
   api = createApp(location).test_client()
   facts = stated(plotNumbers=[operator.layoutFor(trial).plots[0].plotNumber], excludedAssessmentCodes=["YIELD"])
-  refused = api.post(f"/api/trials/{trial}/deviations", data=json.dumps(facts), headers=bearer)
+  refused = api.post(f"/api/v1/trials/{trial}/deviations", data=json.dumps(facts), headers=bearer)
   assert refused.status_code == 403
   assert json.loads(refused.get_data()) == {"error": f"viewer may not editRecord at trial:{trial}"}
-  assert api.get(f"/api/trials/{trial}/deviations", headers=bearer).status_code == 200 and operator.deviations(trial) == []
+  assert api.get(f"/api/v1/trials/{trial}/deviations", headers=bearer).status_code == 200 and operator.deviations(trial) == []
 
 
 def testAnAnalysisFromTheAPINamesTheDeviationOnEachExcludedPlot(newStore):
@@ -362,7 +362,7 @@ def testAnAnalysisFromTheAPINamesTheDeviationOnEachExcludedPlot(newStore):
   workspace.addDocument(TrialDocument(package=package, layout=layout.plots, observations=observations), standardStudy(workspace))
   workspace.setSetting("trial:MISSING-1", "analysis.missingPlots", "estimate")
   workspace.recordDeviation("MISSING-1", lostPlot(layout))
-  result = json.loads(createApp(location).test_client().get("/api/trials/MISSING-1/analysis/Y").get_data())
+  result = json.loads(createApp(location).test_client().get("/api/v1/trials/MISSING-1/analysis/Y").get_data())
   assert result["missingPlotPolicy"] == "estimate" and len(result["missingCells"]) == 1
   cell = result["missingCells"][0]
   assert cell["plotNumber"] == plotOf(layout, "R100", 2) and cell["handling"] == "estimated"

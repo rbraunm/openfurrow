@@ -86,13 +86,13 @@ def testAPreferredLanguageIsUsed(location):
 
 def testTheAPIWantsAToken(location):
   client = createApp(location).test_client()
-  assert client.get("/api/trials").status_code == 401
-  assert client.get("/api/trials", headers={"Authorization": "Bearer nonsense"}).status_code == 401
+  assert client.get("/api/v1/trials").status_code == 401
+  assert client.get("/api/v1/trials", headers={"Authorization": "Bearer nonsense"}).status_code == 401
   viewer = Workspace.open(location)
   _, session = viewer.signIn("viewer", password, "test")
   token = viewer.actingAs(viewer.actorForSession(session, "test")).issueAPIToken("script", 1)
-  listed = client.get("/api/trials", headers={"Authorization": f"Bearer {token}"})
+  listed = client.get("/api/v1/trials", headers={"Authorization": f"Bearer {token}"})
   assert listed.status_code == 200 and [t["trialCode"] for t in json.loads(listed.get_data())] == ["ESV-2025-01"]
-  refused = client.delete("/api/trials/ESV-2025-01", headers={"Authorization": f"Bearer {token}"})
+  refused = client.delete("/api/v1/trials/ESV-2025-01", headers={"Authorization": f"Bearer {token}"})
   assert refused.status_code == 403
   assert client.get("/health").status_code == 200

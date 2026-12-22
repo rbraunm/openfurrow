@@ -108,13 +108,13 @@ def without(claims, name):
 def testAnAcceptedTokenActsWithItsRulesRolesAtTheirScopesAndNowhereElse(location, standIn, client):
   operator = trust(location, standIn)
   token = standIn.workloadToken("ci", audience, job)
-  listed = client.get("/api/trials", headers=bearer(token))
+  listed = client.get("/api/v1/trials", headers=bearer(token))
   assert listed.status_code == 200 and trialCodes(listed) == ["ESV-2025-01"]
-  imported = client.post("/api/trials/ESV-2025-01/observations", data=yields(location), headers=bearer(token))
+  imported = client.post("/api/v1/trials/ESV-2025-01/observations", data=yields(location), headers=bearer(token))
   assert imported.status_code == 201 and imported.get_json()["imported"] == 12
-  refused = client.delete("/api/trials/ESV-2025-01", headers=bearer(token))
+  refused = client.delete("/api/v1/trials/ESV-2025-01", headers=bearer(token))
   assert refused.status_code == 403 and errorOf(refused) == "nightly may not manageTrials at trial:ESV-2025-01"
-  hidden = client.get("/api/trials/ESV-2025-02", headers=bearer(token))
+  hidden = client.get("/api/v1/trials/ESV-2025-02", headers=bearer(token))
   assert hidden.status_code == 404 and errorOf(hidden) == "trial 'ESV-2025-02' not found"
   workload = operator.actingAs(operator.actorForWorkloadToken(token, "api"))
   assert workload.permissionsAt("trial:ESV-2025-01") == frozenset({
@@ -131,10 +131,10 @@ def testAnIssuerNamedWithASlashAtItsEndIsThatExactIssuer(location, standIn, clie
   assert operator.workloadRule("nightly")[0].issuer == standIn.issuer("slashed") and standIn.issuer("slashed").endswith("/slashed/")
   token = standIn.workloadToken("slashed", audience, job)
   assert claimsOf(token)["iss"] == standIn.issuer("slashed")
-  listed = client.get("/api/trials", headers=bearer(token))
+  listed = client.get("/api/v1/trials", headers=bearer(token))
   assert listed.status_code == 200 and trialCodes(listed) == ["ESV-2025-01"]
   assert standIn.fetched[0] == "/slashed/.well-known/openid-configuration"
-  elsewhere = client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
+  elsewhere = client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
   assert elsewhere.status_code == 401 and errorOf(elsewhere) == issuerNotTrusted
 
 
@@ -162,10 +162,10 @@ def testAnAPITokenStillWorksBesideAWorkloadRule(location, standIn, client):
   assert not isWorkloadToken(apiToken)
   with pytest.raises(WorkloadTokenRefused, match="^a workload token is a JSON Web Token: three base64url parts$"):
     operator.actorForWorkloadToken(apiToken, "api")
-  assert trialCodes(client.get("/api/trials", headers=bearer(apiToken))) == ["ESV-2025-01", "ESV-2025-02"]
-  assert trialCodes(client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))) == ["ESV-2025-01"]
+  assert trialCodes(client.get("/api/v1/trials", headers=bearer(apiToken))) == ["ESV-2025-01", "ESV-2025-02"]
+  assert trialCodes(client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))) == ["ESV-2025-01"]
   for neither in ("nonsense", "caf\xe9", "two.parts"):
-    unknown = client.get("/api/trials", headers=bearer(neither))
+    unknown = client.get("/api/v1/trials", headers=bearer(neither))
     assert unknown.status_code == 401 and errorOf(unknown) == "the token is not valid"
 
 
@@ -186,9 +186,9 @@ def testOnlyThreeBase64urlPartsAreAWorkloadToken(token, isOne):
 def testARulesVerifierIsKeptSoItsIssuerIsAskedOnce(location, standIn, client):
   trust(location, standIn)
   for _ in range(3):
-    assert client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job))).status_code == 200
+    assert client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job))).status_code == 200
   another = createApp(location).test_client()
-  assert another.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job))).status_code == 200
+  assert another.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job))).status_code == 200
   assert standIn.fetched == ["/ci/.well-known/openid-configuration", "/ci/jwks"]
 
 
@@ -209,7 +209,7 @@ def testARulesVerifierIsKeptSoItsIssuerIsAskedOnce(location, standIn, client):
         "changedAfterSigning", "noSubject", "notAToken"])
 def testATokenNoRuleAcceptsIsRefusedWithWhatIsWrongWithItAndNothingOfTheRules(location, standIn, client, presented, why):
   operator = trust(location, standIn, roles=(("administrator", "server"),))
-  refused = client.delete("/api/trials/ESV-2025-01", headers=bearer(presented(standIn)))
+  refused = client.delete("/api/v1/trials/ESV-2025-01", headers=bearer(presented(standIn)))
   assert refused.status_code == 401 and refused.headers["WWW-Authenticate"] == "Bearer"
   assert re.fullmatch(why, errorOf(refused), re.DOTALL), errorOf(refused)
   assert repositoryID not in errorOf(refused) and "nightly" not in errorOf(refused)
@@ -255,12 +255,12 @@ def testATokenTwoRulesAcceptIsRefusedAsAmbiguous(location, standIn, client):
       certificateAuthority=str(standIn.certificateAuthority), createdAt=datetime.datetime(2026, 1, 1)))
     session.commit()
   operator.assignRole(RoleAssignment(roleCode="analyst", scope=f"place:{standardPath}", ruleName="weather"))
-  refused = client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
+  refused = client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
   assert refused.status_code == 401
   assert errorOf(refused) == ("the token is ambiguous: the workload rules 'nightly', 'weather' all accept it, and a "
                               "token must match exactly one")
   branch = standIn.workloadToken("ci", audience, job | {"ref": "refs/heads/trial"})
-  assert client.get("/api/trials", headers=bearer(branch)).status_code == 200
+  assert client.get("/api/v1/trials", headers=bearer(branch)).status_code == 200
 
 
 def testADisabledRuleAcceptsNoTokenAndHoldsNothing(location, standIn, client):
@@ -269,12 +269,12 @@ def testADisabledRuleAcceptsNoTokenAndHoldsNothing(location, standIn, client):
   workload = operator.actingAs(operator.actorForWorkloadToken(token, "api"))
   assert [code for code, _ in workload.listTrials()] == ["ESV-2025-01"]
   operator.setWorkloadRuleEnabled("nightly", False)
-  refused = client.get("/api/trials", headers=bearer(token))
+  refused = client.get("/api/v1/trials", headers=bearer(token))
   assert refused.status_code == 401 and errorOf(refused) == issuerNotTrusted
   assert workload.permissionsAt("trial:ESV-2025-01") == frozenset()
   assert workload.listTrials() == [] and workload.places() == []
   operator.setWorkloadRuleEnabled("nightly", True)
-  assert trialCodes(client.get("/api/trials", headers=bearer(token))) == ["ESV-2025-01"]
+  assert trialCodes(client.get("/api/v1/trials", headers=bearer(token))) == ["ESV-2025-01"]
 
 
 def testRemovingARuleTakesItsRolesWithIt(location, standIn, client):
@@ -286,13 +286,13 @@ def testRemovingARuleTakesItsRolesWithIt(location, standIn, client):
   assert operator.assignments() == [RoleAssignment(roleCode="administrator", scope="server", userName="admin")]
   assert operator.auditEvents()[0].detail == {"rule": "nightly", "roles": [
     {"roleCode": "analyst", "scope": f"place:{standardPath}"}, {"roleCode": "viewer", "scope": "server"}]}
-  refused = client.get("/api/trials", headers=bearer(token))
+  refused = client.get("/api/v1/trials", headers=bearer(token))
   assert refused.status_code == 401 and errorOf(refused) == issuerNotTrusted
   assert workload.permissionsAt("server") == frozenset()
   with pytest.raises(IdentityError, match="^no workload rule 'nightly'$"):
     operator.removeWorkloadRule("nightly")
   trust(location, standIn, roles=())
-  again = client.get("/api/trials", headers=bearer(token))
+  again = client.get("/api/v1/trials", headers=bearer(token))
   assert again.status_code == 200 and again.get_json() == []
 
 
@@ -302,7 +302,7 @@ def testWithoutTheAudienceSettingNoRuleIsAddedAndNoTokenAccepted(location, stand
   with pytest.raises(IdentityError, match="set the server setting identity.workloadAudience before adding a workload rule"):
     operator.addWorkloadRule("another", standIn.issuer("ci"), {"repository_id": "605918342"})
   assert [rule.name for rule in operator.workloadRules()] == ["nightly"]
-  refused = client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
+  refused = client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
   assert refused.status_code == 401
   assert errorOf(refused) == "workload tokens are not accepted here: the server setting identity.workloadAudience is not set"
   assert standIn.fetched == []
@@ -310,13 +310,13 @@ def testWithoutTheAudienceSettingNoRuleIsAddedAndNoTokenAccepted(location, stand
 
 def testAnIssuerThatCannotBeUsedRefusesItsWorkloadsByName(location, standIn, client, tmp_path):
   trust(location, standIn, realm="misnamed")
-  refused = client.get("/api/trials", headers=bearer(standIn.workloadToken("misnamed", audience, job)))
+  refused = client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("misnamed", audience, job)))
   assert refused.status_code == 401
   assert errorOf(refused) == (f"the issuer {standIn.issuer('misnamed')} cannot be used: the discovery document names "
                               f"issuer '{standIn.issuer('another')}', not '{standIn.issuer('misnamed')}'")
   Workspace.open(location).addWorkloadRule("private", standIn.issuer("ci"), {"repository_id": repositoryID},
                                            str(tmp_path / "absent.pem"))
-  unread = client.get("/api/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
+  unread = client.get("/api/v1/trials", headers=bearer(standIn.workloadToken("ci", audience, job)))
   assert unread.status_code == 401
   assert errorOf(unread) == (f"the issuer {standIn.issuer('ci')} cannot be used: the certificate authority file of its "
                              "workload rule cannot be read (FileNotFoundError)")
@@ -431,8 +431,8 @@ def testEveryChangeAWorkloadMakesNamesItsRuleAndItsRun(location, standIn, client
   operator = trust(location, standIn, roles=(("trialManager", f"place:{standardPath}"),))
   token = standIn.workloadToken("ci", audience, job)
   sent = yields(location)
-  assert client.post("/api/trials/ESV-2025-01/observations", data=sent, headers=bearer(token)).status_code == 201
-  assert client.delete("/api/trials/ESV-2025-01", headers=bearer(token)).status_code == 200
+  assert client.post("/api/v1/trials/ESV-2025-01/observations", data=sent, headers=bearer(token)).status_code == 201
+  assert client.delete("/api/v1/trials/ESV-2025-01", headers=bearer(token)).status_code == 200
   deleted, imported = operator.auditEvents("trial:ESV-2025-01")[:2]
   assert [(event.action, event.actorKind, event.actorName, event.surface) for event in (deleted, imported)] == [
     ("trial.delete", "workload", "nightly", "api"), ("values.import", "workload", "nightly", "api")]
@@ -509,17 +509,17 @@ def presentedThroughTheAPI(location, token, tokenAudience, issuer, certificateAu
   operator.addWorkloadRule("this-repository", issuer, own, certificateAuthority)
   operator.assignRole(RoleAssignment(roleCode="trialManager", scope=f"place:{standardPath}", ruleName="this-repository"))
   client = createApp(location).test_client()
-  listed = client.get("/api/trials", headers=bearer(token))
+  listed = client.get("/api/v1/trials", headers=bearer(token))
   assert listed.status_code == 200, listed.get_data(as_text=True)
   assert trialCodes(listed) == ["ESV-2025-01"]
-  assert client.get("/api/trials/ESV-2025-02", headers=bearer(token)).status_code == 404
-  assert client.delete("/api/trials/ESV-2025-01", headers=bearer(token)).status_code == 200
+  assert client.get("/api/v1/trials/ESV-2025-02", headers=bearer(token)).status_code == 404
+  assert client.delete("/api/v1/trials/ESV-2025-01", headers=bearer(token)).status_code == 200
   event = operator.auditEvents()[0]
   assert (event.action, event.actorKind, event.actorName) == ("trial.delete", "workload", "this-repository")
   operator.removeWorkloadRule("this-repository")
   operator.addWorkloadRule("another-repository", issuer, anothers, certificateAuthority)
   operator.assignRole(RoleAssignment(roleCode="administrator", scope="server", ruleName="another-repository"))
-  refused = client.get("/api/trials", headers=bearer(token))
+  refused = client.get("/api/v1/trials", headers=bearer(token))
   assert refused.status_code == 401 and errorOf(refused) == matchesNoRule
   return event.detail["workloadRun"]
 

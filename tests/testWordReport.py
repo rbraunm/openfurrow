@@ -101,7 +101,7 @@ def testItIsGivenByThePagesTheAPIAndTheCommandLine(store, newStore, tmp_path, ca
   client = createApp(newStore("word")).test_client()
   assert f'href="/trials/{code}/report.docx"' in client.get(f"/trials/{code}/report").get_data(as_text=True)
   page = client.get(f"/trials/{code}/report.docx")
-  assert page.get_data() == wanted == client.get(f"/api/trials/{code}/report.docx").get_data() and f"{code}.docx" in page.headers["Content-Disposition"]
+  assert page.get_data() == wanted == client.get(f"/api/v1/trials/{code}/report.docx").get_data() and f"{code}.docx" in page.headers["Content-Disposition"]
   assert main(["report", newStore("word"), code, "--output", str(tmp_path / "report.docx")]) == 0
   assert (tmp_path / "report.docx").read_bytes() == wanted
 

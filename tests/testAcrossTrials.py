@@ -172,10 +172,10 @@ def testThePageThePlainReportTheAPIAndTheCommandAgree(location, capsys):
   report = client.get(f"/across-trials/report.md?{query}").get_data(as_text=True)
   assert main(["across-trials", location, "YIELD", "N", "S", "W"]) == 0
   assert capsys.readouterr().out == report
-  told = client.get(f"/api/across-trials?{query}").get_json()
+  told = client.get(f"/api/v1/across-trials?{query}").get_json()
   row = next(row for row in told["anova"]["table"] if row["source"] == "treatment")
   assert f"| Treatment | 3 | {row['sumOfSquares']:.4f} | {row['meanSquare']:.4f} | {row['fStatistic']:.2f} |" in report
-  assert client.get(f"/api/across-trials?{query}&environments=other").status_code == 400
+  assert client.get(f"/api/v1/across-trials?{query}&environments=other").status_code == 400
   assert client.get("/across-trials?trial=N&assessment=YIELD").status_code == 400
   for locale in ("en-GB", "es", "fr", "ar"):
     assert client.get(f"/across-trials?{query}&environments=fixed&locale={locale}").status_code == 200

@@ -36,6 +36,7 @@ from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
+from openfurrow.service.openapi import openAPIOf, prefix
 from openfurrow.service.qualityPages import registerQualityPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.registryPages import registerRegistryPages
@@ -686,6 +687,15 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "reportHtml": _reportHTML(built, translator),
     }
     return Response(render_template("report.html", **context, **_localeContext(translator)))
+
+  @blueprint.get("/api-guide")
+  def apiGuide() -> Response:
+    """The API's calls, read from its own description."""
+    document = openAPIOf(current_app._get_current_object())
+    calls = [{"method": method.upper(), "path": prefix + path, "tag": call["tags"][0], "summary": call["summary"], "query": [one for one in call.get("parameters", []) if one["in"] == "query"],
+              "takes": next(iter(call["requestBody"]["content"])) if "requestBody" in call else None, "answers": next(iter(next(iter(call["responses"].values()))["content"]))}
+             for path, methods in document["paths"].items() for method, call in methods.items()]
+    return Response(render_template("apiGuide.html", calls=calls, tags=[tag["name"] for tag in document["tags"]], address=url_for("openAPIDocument"), **_localeContext(_translator())))
 
   @blueprint.get("/trials/<trialCode>/report.md")
   def reportMarkdown(trialCode: str) -> Response:

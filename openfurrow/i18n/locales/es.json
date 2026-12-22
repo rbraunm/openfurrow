@@ -7189,6 +7189,22 @@
       "text": "{count} en cada parcela",
       "status": "machineDraft"
     },
+    "web.api.heading": {
+      "text": "API HTTP",
+      "status": "machineDraft"
+    },
+    "web.api.intro": {
+      "text": "Para programas que leen o escriben ensayos: un registrador de datos, un script, otro sistema. En un servidor con inicio de sesión cada llamada lleva un token de API, creado en la página de su cuenta; puede hacer lo que usted puede.",
+      "status": "machineDraft"
+    },
+    "web.api.document": {
+      "text": "La descripción para máquinas (OpenAPI 3.1)",
+      "status": "machineDraft"
+    },
+    "web.api.example": {
+      "text": "Los ensayos que puede ver:",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "El almacén responde y es de la versión {version}.",
       "status": "machineDraft"

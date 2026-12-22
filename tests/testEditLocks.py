@@ -153,7 +153,7 @@ def testValuesAreHeldByTheirOwnRuleOnEverySurface(setup):
   assert entry.status_code == 409
   assert "editing.values (set for this trial): the values may be edited never after the trial is created." in text(entry)
   assert "This cannot be changed now" in text(entry)
-  imported = client.post(f"/api/trials/{trialCode}/observations", data=b"plotNumber,assessmentCode,value\n101,YIELD,5000\n")
+  imported = client.post(f"/api/v1/trials/{trialCode}/observations", data=b"plotNumber,assessmentCode,value\n101,YIELD,5000\n")
   assert imported.status_code == 409 and "editing.values (set for this trial)" in json.loads(text(imported))["error"]
   assert workspace.loadObservations(trialCode) == []
   workspace.setSetting(f"trial:{trialCode}", "editing.values", "always")

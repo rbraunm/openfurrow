@@ -233,10 +233,10 @@ def testSplitPlotTrialServesItsPages(tmp_path, newStore):
     assert client.get(f"/trials/GOMEZ-3.7?locale={locale}").status_code == 200
     report = client.get(f"/trials/GOMEZ-3.7/report?locale={locale}")
     assert report.status_code == 200 and fStatistic in report.get_data(as_text=True)
-  analysis = client.get("/api/trials/GOMEZ-3.7/analysis/Y").get_json()
+  analysis = client.get("/api/v1/trials/GOMEZ-3.7/analysis/Y").get_json()
   assert analysis["designType"] == "splitPlot"
   assert [round(row["fStatistic"], 2) for row in analysis["table"] if row["source"] == "interaction"] == [13.22]
-  means = client.get("/api/trials/GOMEZ-3.7/means/Y")
+  means = client.get("/api/v1/trials/GOMEZ-3.7/means/Y")
   assert means.status_code == 400
   assert "its means are separated for each factor" in means.get_data(as_text=True)
 

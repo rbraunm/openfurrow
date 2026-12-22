@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from flask import Flask, Response, request
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from openfurrow.analysis import Environments
@@ -18,9 +18,10 @@ from openfurrow.i18n import MessageError, availableLocales, sourceLocale
 from openfurrow.retention import RetentionError
 from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.schema import TrialPackage
-from openfurrow.schema.observation import Observation
-from openfurrow.schema.valueRecord import Circumstance, HeldValue
+from openfurrow.schema.valueRecord import HeldValue
 from openfurrow.identity.model import Actor, SignInMode
+from openfurrow.service.givenValues import GivenValues
+from openfurrow.service.openapi import registerOpenAPI
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
 from openfurrow.service.registryRoutes import registerRegistryRoutes
 from openfurrow.service.providerRoutes import installProvisioning
@@ -65,6 +66,7 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   _registerErrorHandlers(application)
   _registerRoutes(application, workspace, settings)
   registerDeviationRoutes(application, workspace, _json)
+  registerOpenAPI(application)
   application.register_blueprint(createWebBlueprint(workspace, settings))
   return application
 
@@ -190,32 +192,32 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     failing = workspace.notReady()
     return _json({"ready": not failing, "failing": failing}, 503 if failing else 200)
 
-  @application.get("/api/health")
+  @application.get("/api/v1/health")
   def installationHealth() -> Response:
     tls = config.service.tls
     return _json(workspace.health(tls.certificateFile if tls.enabled else None))
 
-  @application.get("/api/trials/<trialCode>/analyses")
+  @application.get("/api/v1/trials/<trialCode>/analyses")
   def listAnalysisRuns(trialCode: str) -> Response:
     return _json(workspace.analysisRuns(trialCode))
 
-  @application.post("/api/trials/<trialCode>/analyses")
+  @application.post("/api/v1/trials/<trialCode>/analyses")
   def keepAnalysis(trialCode: str) -> Response:
     return _json(workspace.keepAnalysis(trialCode, request.args.get("note", "")), 201)
 
-  @application.get("/api/trials/<trialCode>/analyses/<int:number>")
+  @application.get("/api/v1/trials/<trialCode>/analyses/<int:number>")
   def getAnalysisRun(trialCode: str, number: int) -> Response:
     return _json(workspace.analysisRun(trialCode, number))
 
-  @application.get("/api/trials/<trialCode>/analyses/<int:number>/report")
+  @application.get("/api/v1/trials/<trialCode>/analyses/<int:number>/report")
   def getKeptReport(trialCode: str, number: int) -> Response:
     return Response(workspace.keptReport(trialCode, number), status=200, mimetype="text/markdown; charset=utf-8")
 
-  @application.get("/api/trials/<trialCode>/analyses/<int:number>/reproduction")
+  @application.get("/api/v1/trials/<trialCode>/analyses/<int:number>/reproduction")
   def reproduceAnalysis(trialCode: str, number: int) -> Response:
     return _json(workspace.reproduceAnalysis(trialCode, number))
 
-  @application.get("/api/trials")
+  @application.get("/api/v1/trials")
   def listTrials() -> Response:
     trials = [
       {"trialCode": trialCode, "title": title}
@@ -223,14 +225,14 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     ]
     return _json(trials)
 
-  @application.post("/api/trials")
+  @application.post("/api/v1/trials")
   def addTrial() -> Response:
     package = TrialPackage.model_validate(_body())
     workspace.addPackage(package, request.args.get("place"))
     trialCode = package.trial.trialCode
     return _json({"trialCode": trialCode, "contentHash": workspace.contentHashFor(trialCode)}, 201)
 
-  @application.get("/api/trials/<trialCode>")
+  @application.get("/api/v1/trials/<trialCode>")
   def getTrial(trialCode: str) -> Response:
     package = workspace.loadPackage(trialCode)
     return _json({
@@ -239,20 +241,20 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       "contentHash": workspace.contentHashFor(trialCode),
     })
 
-  @application.delete("/api/trials/<trialCode>")
+  @application.delete("/api/v1/trials/<trialCode>")
   def deleteTrial(trialCode: str) -> Response:
     workspace.deleteTrial(trialCode, request.args.get("despiteRule"))
     return _json({"trialCode": trialCode, "deleted": True})
 
-  @application.get("/api/trials/<trialCode>/layout")
+  @application.get("/api/v1/trials/<trialCode>/layout")
   def getLayout(trialCode: str) -> Response:
     return _json(workspace.layoutFor(trialCode))
 
-  @application.get("/api/trials/<trialCode>/observations")
+  @application.get("/api/v1/trials/<trialCode>/observations")
   def getObservations(trialCode: str) -> Response:
     return _json(workspace.loadObservations(trialCode))
 
-  @application.post("/api/trials/<trialCode>/observations")
+  @application.post("/api/v1/trials/<trialCode>/observations")
   def importObservations(trialCode: str) -> Response:
     """Import a CSV body, or with `fileName` a file of that name."""
     profile = config.importProfile
@@ -270,7 +272,7 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       "contentHash": workspace.contentHashFor(trialCode),
     }, 201)
 
-  @application.patch("/api/trials/<trialCode>/values/<assessmentCode>")
+  @application.patch("/api/v1/trials/<trialCode>/values/<assessmentCode>")
   def recordValues(trialCode: str, assessmentCode: str) -> Response:
     """Record values of one assessment; each may say what it was opened as, and a value of null takes the plot's out."""
     try:
@@ -284,11 +286,11 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       {one.key: one.circumstance for one in given.values if one.circumstance.stated})
     return _json({"trialCode": trialCode, "changed": changed, "contentHash": workspace.contentHashFor(trialCode)})
 
-  @application.get("/api/trials/<trialCode>/values/<assessmentCode>/history")
+  @application.get("/api/v1/trials/<trialCode>/values/<assessmentCode>/history")
   def valueHistory(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.valueHistory(trialCode, assessmentCode, request.args.get("plot", type=int)))
 
-  @application.post("/api/trials/<trialCode>/observations/fieldbook")
+  @application.post("/api/v1/trials/<trialCode>/observations/fieldbook")
   def importFieldBook(trialCode: str) -> Response:
     """Import a Field Book database (long) export, posted as CSV."""
     result = workspace.importFieldBookFile(trialCode, request.args.get("fileName"), _requestBody())
@@ -298,43 +300,47 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       "contentHash": workspace.contentHashFor(trialCode),
     }, 201)
 
-  @application.get("/api/trials/<trialCode>/received")
+  @application.get("/api/v1/trials/<trialCode>/quality")
+  def quality(trialCode: str) -> Response:
+    return _json(workspace.quality(trialCode))
+
+  @application.get("/api/v1/trials/<trialCode>/received")
   def listReceivedFiles(trialCode: str) -> Response:
     return _json(workspace.receivedFiles(trialCode))
 
-  @application.get("/api/trials/<trialCode>/received/<int:fileID>")
+  @application.get("/api/v1/trials/<trialCode>/received/<int:fileID>")
   def getReceivedFile(trialCode: str, fileID: int) -> Response:
     _, content = workspace.receivedFile(trialCode, fileID)
     return Response(content, status=200, mimetype="application/octet-stream")
 
-  @application.get("/api/retention")
+  @application.get("/api/v1/retention")
   def retentionStatus() -> Response:
     """Every storage area's count and size, its rule and where that was set, and the holds."""
     return _json(workspace.retentionStatus())
 
-  @application.get("/api/retention/preview")
+  @application.get("/api/v1/retention/preview")
   def previewPruning() -> Response:
     """Exactly what a pruning now would remove; nothing is changed."""
     return _json(workspace.previewPruning())
 
-  @application.post("/api/retention/prune")
+  @application.post("/api/v1/retention/prune")
   def prune() -> Response:
     """Remove what the retention rules let go; the answer is what went, as the audit log also records it."""
     return _json(workspace.prune())
 
-  @application.get("/api/trials/<trialCode>/analysis/<assessmentCode>")
+  @application.get("/api/v1/trials/<trialCode>/analysis/<assessmentCode>")
   def analyze(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.analyze(trialCode, assessmentCode))
 
-  @application.get("/api/trials/<trialCode>/means/<assessmentCode>")
+  @application.get("/api/v1/trials/<trialCode>/means/<assessmentCode>")
   def separateMeans(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.separateMeans(trialCode, assessmentCode))
 
-  @application.get("/api/trials/<trialCode>/assumptions/<assessmentCode>")
+  @application.get("/api/v1/trials/<trialCode>/assumptions/<assessmentCode>")
   def assessAssumptions(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.assessAssumptions(trialCode, assessmentCode))
 
-  @application.get("/api/across-trials")
+  @application.get("/api/v1/across-trials")
   def analyzeAcrossTrials() -> Response:
     """One assessment of the trials named, each as `trial`, analysed together; `environments` is random or fixed."""
     try:
@@ -343,27 +349,27 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       raise AnalysisError("environments is 'random' or 'fixed'") from error
     return _json(workspace.analyzeAcrossTrials(request.args.getlist("trial"), request.args.get("assessment", ""), environments))
 
-  @application.get("/api/trials/<trialCode>/report")
+  @application.get("/api/v1/trials/<trialCode>/report")
   def report(trialCode: str) -> Response:
     """The Markdown report."""
     markdown = workspace.buildReport(trialCode, locale=request.args.get("locale", sourceLocale))
     return Response(markdown, status=200, mimetype="text/markdown; charset=utf-8")
 
-  @application.get("/api/trials/<trialCode>/report.docx")
+  @application.get("/api/v1/trials/<trialCode>/report.docx")
   def wordReport(trialCode: str) -> Response:
     """The report as a Word file."""
     return Response(workspace.wordReport(trialCode, request.args.get("locale", sourceLocale)), status=200, mimetype=wordContentType)
 
-  @application.get("/api/trials/<trialCode>/hash")
+  @application.get("/api/v1/trials/<trialCode>/hash")
   def contentHash(trialCode: str) -> Response:
     return _json({"trialCode": trialCode, "contentHash": workspace.contentHashFor(trialCode)})
 
-  @application.get("/api/trials/<trialCode>/verify")
+  @application.get("/api/v1/trials/<trialCode>/verify")
   def verify(trialCode: str) -> Response:
     check = workspace.verifyRoundTrip(trialCode)
     return _json(check, 200 if check.matches else 409)
 
-  @application.get("/api/trials/<trialCode>/document")
+  @application.get("/api/v1/trials/<trialCode>/document")
   def exportDocument(trialCode: str) -> Response:
     with tempfile.TemporaryDirectory() as directory:
       path = str(Path(directory) / "trial.json")
@@ -371,63 +377,29 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       body = Path(path).read_text(encoding="utf-8")
     return Response(body, status=200, mimetype=_jsonType)
 
-  @application.get("/api/trials/<trialCode>/bundle")
+  @application.get("/api/v1/trials/<trialCode>/bundle")
   def exportBundle(trialCode: str) -> Response:
     return Response(workspace.bundleFor(trialCode), status=200, mimetype="application/zip")
 
-  @application.get("/api/trials/<trialCode>/analysis-files")
+  @application.get("/api/v1/trials/<trialCode>/analysis-files")
   def analysisFiles(trialCode: str) -> Response:
     return Response(workspace.analysisFiles(trialCode), status=200, mimetype="application/zip")
 
   registerRegistryRoutes(application, workspace, _json)
 
-  @application.post("/api/bundles")
+  @application.post("/api/v1/bundles")
   def importBundle() -> Response:
     trialCode = workspace.addBundle(request.get_data(), request.args.get("place"))
     return _json({"trialCode": trialCode, "contentHash": workspace.contentHashFor(trialCode),
                   "receivedFiles": len(workspace.receivedFiles(trialCode))}, 201)
 
-  @application.post("/api/documents")
+  @application.post("/api/v1/documents")
   def importDocument() -> Response:
     with tempfile.TemporaryDirectory() as directory:
       path = Path(directory) / "trial.json"
       path.write_bytes(request.get_data())
       trialCode = workspace.importDocument(str(path), request.args.get("place"))
     return _json({"trialCode": trialCode, "contentHash": workspace.contentHashFor(trialCode)}, 201)
-
-
-class GivenValue(BaseModel):
-  """One value of a request: where it goes, what it is, what it was opened as and how it was observed."""
-
-  model_config = ConfigDict(extra="forbid")
-
-  plotNumber: int
-  subsample: int | None = None
-  value: float | str | None
-  outOfRangeConfirmed: bool = False
-  opened: float | str | None = None
-  observedAt: str | None = None
-  observedBy: str | None = None
-  observedWhere: str | None = None
-
-  @property
-  def key(self) -> tuple[int, int | None]:
-    return self.plotNumber, self.subsample
-
-  @property
-  def circumstance(self) -> Circumstance:
-    return Circumstance(observedAt=self.observedAt, observedBy=self.observedBy, observedWhere=self.observedWhere)
-
-  def observation(self, assessmentCode: str) -> Observation:
-    return Observation(plotNumber=self.plotNumber, assessmentCode=assessmentCode, subsample=self.subsample,
-                       value=self.value, outOfRangeConfirmed=self.outOfRangeConfirmed)
-
-
-class GivenValues(BaseModel):
-  model_config = ConfigDict(extra="forbid")
-
-  values: list[GivenValue]
-  reason: str | None = None
 
 
 def _body() -> dict:

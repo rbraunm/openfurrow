@@ -155,14 +155,14 @@ def testAWorkbookImportedOnTheWebComesBackByteForByteWithItsSheetAndMapping(loca
 def testTheNameIsKeptAsSentAndAnAPIBodyHasNone(location):
   client = createApp(location).test_client()
   first, second = yieldFile(location), severityFile(location)
-  named = client.post(f"/api/trials/{trialCode}/observations?fileName=r%C3%A9colte%20%C3%A9t%C3%A9.csv", data=first)
-  unnamed = client.post(f"/api/trials/{trialCode}/observations", data=second)
+  named = client.post(f"/api/v1/trials/{trialCode}/observations?fileName=r%C3%A9colte%20%C3%A9t%C3%A9.csv", data=first)
+  unnamed = client.post(f"/api/v1/trials/{trialCode}/observations", data=second)
   assert (named.status_code, unnamed.status_code) == (201, 201)
-  listed = client.get(f"/api/trials/{trialCode}/received").get_json()
+  listed = client.get(f"/api/v1/trials/{trialCode}/received").get_json()
   assert [(file["fileName"], file["sha256"], file["sizeBytes"]) for file in listed] == [
     ("r\u00e9colte \u00e9t\u00e9.csv", sha256(first), len(first)), (None, sha256(second), len(second))]
   assert listed == [file.model_dump(mode="json") for file in Workspace.open(location).receivedFiles(trialCode)]
-  assert [client.get(f"/api/trials/{trialCode}/received/{file['fileID']}").data for file in listed] == [first, second]
+  assert [client.get(f"/api/v1/trials/{trialCode}/received/{file['fileID']}").data for file in listed] == [first, second]
   page = client.get(f"/trials/{trialCode}").get_data(as_text=True)
   assert "r\u00e9colte \u00e9t\u00e9.csv" in page and "(sent without a name)" in page
   dispositions = [client.get(f"/trials/{trialCode}/received/{file['fileID']}").headers["Content-Disposition"]
@@ -177,7 +177,7 @@ def testTheNameIsKeptAsSentAndAnAPIBodyHasNone(location):
 @pytest.mark.parametrize("fileName", ["two%0Alines.csv", "n" * 252 + ".csv"])
 def testAFileNameThatCannotBeShownIsRefusedWithItsImport(location, fileName):
   client = createApp(location).test_client()
-  refused = client.post(f"/api/trials/{trialCode}/observations?fileName={fileName}", data=yieldFile(location))
+  refused = client.post(f"/api/v1/trials/{trialCode}/observations?fileName={fileName}", data=yieldFile(location))
   assert refused.status_code == 400 and "is not a file name to keep" in refused.get_json()["error"]
   workspace = Workspace.open(location)
   assert workspace.loadObservations(trialCode) == [] and workspace.receivedFiles(trialCode) == []
@@ -207,7 +207,7 @@ def testAFileDamagedInTheStoreIsRefusedOnTheWayOut(location):
     workspace.bundleFor(trialCode)
   client = createApp(location).test_client()
   assert client.get(f"/trials/{trialCode}/received/{kept.fileID}").status_code == 400
-  assert client.get(f"/api/trials/{trialCode}/bundle").status_code == 400
+  assert client.get(f"/api/v1/trials/{trialCode}/bundle").status_code == 400
 
 
 def testAFileLargerThanTheLimitIsRefusedAndNothingIsKept(location, tmp_path, capsys):
@@ -358,11 +358,11 @@ def testATrialSurvivesExportThenImportWithItsFilesAndItsHash(bundled, location, 
 
 def testTheAPIGivesAndTakesTheSameBundle(bundled, location, newStore):
   source, bundle = bundled
-  assert createApp(location).test_client().get(f"/api/trials/{trialCode}/bundle").data == bundle
+  assert createApp(location).test_client().get(f"/api/v1/trials/{trialCode}/bundle").data == bundle
   assert createApp(location).test_client().get(f"/trials/{trialCode}/bundle").data == bundle
   target = newStore("target")
   standardStudyAt(target)
-  taken = createApp(target).test_client().post(f"/api/bundles?place={standardPath}", data=bundle)
+  taken = createApp(target).test_client().post(f"/api/v1/bundles?place={standardPath}", data=bundle)
   assert taken.status_code == 201 and taken.get_json() == {
     "trialCode": trialCode, "contentHash": source.contentHashFor(trialCode), "receivedFiles": 3}
   assert Workspace.open(target).bundleFor(trialCode) == bundle

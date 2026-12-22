@@ -43,10 +43,10 @@ def testAnotherSitesPageCannotChangeAStoreWithoutSignIn(location):
   form = {"parent": "", "code": "north", "name": "North"}
   for foreign in ({"Origin": "https://evil.example"}, {"Referer": "https://evil.example/page"}, {"Sec-Fetch-Site": "cross-site"}):
     assert client.post("/places", data=form, headers=foreign).status_code == 403
-    assert client.post("/api/trials", data=b"{}", headers=foreign).status_code == 403
+    assert client.post("/api/v1/trials", data=b"{}", headers=foreign).status_code == 403
   assert Workspace.open(location).places() == []
   assert client.post("/places", data=form, headers={"Origin": "http://localhost"}).status_code in (200, 302)
-  assert client.post("/api/trials", data=b"{}").status_code == 400
+  assert client.post("/api/v1/trials", data=b"{}").status_code == 400
 
 
 def testANameThatOnlyPointsAtThisMachineIsRefused(location, withAccounts):

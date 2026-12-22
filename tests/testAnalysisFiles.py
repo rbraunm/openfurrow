@@ -120,7 +120,7 @@ def testThePageTheAPIAndTheCommandGiveTheSameFiles(newStore, tmp_path, capsys):
   assert main(["export", location, trialCode, "--analysis", str(tmp_path / "kit.zip"), "--xlsx", str(tmp_path / "trial.xlsx")]) == 0
   assert (tmp_path / "kit.zip").read_bytes() == wanted
   client = createApp(location).test_client()
-  assert client.get(f"/api/trials/{trialCode}/analysis-files").data == wanted
+  assert client.get(f"/api/v1/trials/{trialCode}/analysis-files").data == wanted
   page = client.get(f"/trials/{trialCode}/analysis-files")
   assert page.data == wanted and "KIT-1-analysis-files.zip" in page.headers["Content-Disposition"]
   assert client.get(f"/trials/{trialCode}/workbook").data == (tmp_path / "trial.xlsx").read_bytes()

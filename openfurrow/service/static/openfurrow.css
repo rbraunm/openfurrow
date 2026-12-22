@@ -546,6 +546,10 @@ fieldset { min-width: 0; }
 @media print { .no-print { display: none; } }
 .invite-start { min-height: 3.4rem; font-size: 1.15rem; padding-inline: 2rem; }
 
+pre { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); padding: 0.8rem; }
+.api-call { border-block-end: 1px solid var(--line); padding-block: 0.5rem; }
+.api-call summary { cursor: pointer; overflow-wrap: anywhere; }
+.api-method { font-weight: 700; }
 .sheet-line { margin-block: 1rem; }
 .sheet-blank { display: inline-block; min-width: 11rem; border-block-end: 1px solid var(--ink); }
 .sheet-table { width: 100%; border-collapse: collapse; }

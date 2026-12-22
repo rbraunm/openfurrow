@@ -60,8 +60,8 @@ def _observationCsv(workspace, tmp_path) -> bytes:
 
 
 def _populate(client, workspace, tmp_path):
-  client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
-  client.post("/api/trials/API-1/observations", data=_observationCsv(workspace, tmp_path))
+  client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict))
+  client.post("/api/v1/trials/API-1/observations", data=_observationCsv(workspace, tmp_path))
 
 
 def testHealth(client):
@@ -71,72 +71,72 @@ def testHealth(client):
 
 
 def testFullLoopOverHttp(client, workspace, tmp_path):
-  created = client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
+  created = client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict))
   assert created.status_code == 201
   assert created.get_json()["trialCode"] == "API-1"
 
-  assert client.get("/api/trials").get_json() == [{"trialCode": "API-1", "title": "Service trial"}]
+  assert client.get("/api/v1/trials").get_json() == [{"trialCode": "API-1", "title": "Service trial"}]
 
-  layout = client.get("/api/trials/API-1/layout").get_json()
+  layout = client.get("/api/v1/trials/API-1/layout").get_json()
   assert len(layout["plots"]) == len(workspace.layoutFor("API-1").plots)
 
-  imported = client.post("/api/trials/API-1/observations", data=_observationCsv(workspace, tmp_path))
+  imported = client.post("/api/v1/trials/API-1/observations", data=_observationCsv(workspace, tmp_path))
   assert imported.status_code == 201
   assert imported.get_json()["imported"] == 12
-  assert len(client.get("/api/trials/API-1/observations").get_json()) == 12
+  assert len(client.get("/api/v1/trials/API-1/observations").get_json()) == 12
 
-  anova = client.get("/api/trials/API-1/analysis/YIELD").get_json()
+  anova = client.get("/api/v1/trials/API-1/analysis/YIELD").get_json()
   assert anova == workspace.analyze("API-1", "YIELD").model_dump(mode="json")
 
-  means = client.get("/api/trials/API-1/means/YIELD").get_json()
+  means = client.get("/api/v1/trials/API-1/means/YIELD").get_json()
   assert means == workspace.separateMeans("API-1", "YIELD").model_dump(mode="json")
   assert means["treatmentSignificant"] is True
 
-  assumptions = client.get("/api/trials/API-1/assumptions/YIELD").get_json()
+  assumptions = client.get("/api/v1/trials/API-1/assumptions/YIELD").get_json()
   assert assumptions == workspace.assessAssumptions("API-1", "YIELD").model_dump(mode="json")
 
-  report = client.get("/api/trials/API-1/report")
+  report = client.get("/api/v1/trials/API-1/report")
   assert report.status_code == 200
   assert report.mimetype == "text/markdown"
   assert report.get_data(as_text=True) == workspace.buildReport("API-1")
 
-  assert client.get("/api/trials/API-1/hash").get_json()["contentHash"] == workspace.contentHashFor("API-1")
-  verify = client.get("/api/trials/API-1/verify")
+  assert client.get("/api/v1/trials/API-1/hash").get_json()["contentHash"] == workspace.contentHashFor("API-1")
+  verify = client.get("/api/v1/trials/API-1/verify")
   assert verify.status_code == 200
   assert verify.get_json()["matches"] is True
 
-  assert client.delete("/api/trials/API-1").status_code == 200
-  assert client.get("/api/trials").get_json() == []
+  assert client.delete("/api/v1/trials/API-1").status_code == 200
+  assert client.get("/api/v1/trials").get_json() == []
 
 
 def testDocumentRoundTripOverHttp(client, workspace, tmp_path, newStore):
   _populate(client, workspace, tmp_path)
-  exported = client.get("/api/trials/API-1/document")
+  exported = client.get("/api/v1/trials/API-1/document")
   assert exported.status_code == 200
   sourceHash = workspace.contentHashFor("API-1")
 
   freshPath = newStore("fresh")
   Workspace.create(freshPath)
   freshClient = createApp(freshPath).test_client()
-  imported = freshClient.post(f"/api/documents?place={standardStudyAt(freshPath)}", data=exported.get_data())
+  imported = freshClient.post(f"/api/v1/documents?place={standardStudyAt(freshPath)}", data=exported.get_data())
   assert imported.status_code == 201
   assert imported.get_json()["contentHash"] == sourceHash
 
 
 def testDocumentThatIsNotJsonIsABadRequest(client):
-  response = client.post(f"/api/documents?place={standardPath}", data=b"plotNumber,assessmentCode,value\n101,YIELD,1\n")
+  response = client.post(f"/api/v1/documents?place={standardPath}", data=b"plotNumber,assessmentCode,value\n101,YIELD,1\n")
   assert response.status_code == 400
   assert "not valid JSON" in response.get_json()["error"]
 
 
 def testDocumentWithAChangedLayoutIsABadRequest(client, workspace, tmp_path, newStore):
   _populate(client, workspace, tmp_path)
-  document = client.get("/api/trials/API-1/document").get_json()
+  document = client.get("/api/v1/trials/API-1/document").get_json()
   first, second = document["layout"][0], document["layout"][1]
   first["treatmentCode"], second["treatmentCode"] = second["treatmentCode"], first["treatmentCode"]
   freshPath = newStore("fresh")
   Workspace.create(freshPath)
-  response = createApp(freshPath).test_client().post(f"/api/documents?place={standardStudyAt(freshPath)}", data=json.dumps(document))
+  response = createApp(freshPath).test_client().post(f"/api/v1/documents?place={standardStudyAt(freshPath)}", data=json.dumps(document))
   assert response.status_code == 400
   assert "is not the one method 'sha256FisherYates1' produces from seed 7" in response.get_json()["error"]
 
@@ -144,57 +144,57 @@ def testDocumentWithAChangedLayoutIsABadRequest(client, workspace, tmp_path, new
 def testReportLocaleIsDisplayOnly(client, workspace, tmp_path):
   _populate(client, workspace, tmp_path)
   before = workspace.contentHashFor("API-1")
-  british = client.get("/api/trials/API-1/report?locale=en-GB").get_data(as_text=True)
+  british = client.get("/api/v1/trials/API-1/report?locale=en-GB").get_data(as_text=True)
   assert "Randomisation seed" in british
   assert workspace.contentHashFor("API-1") == before
 
 
 def testUnknownTrialIs404(client):
-  assert client.get("/api/trials/NOPE").status_code == 404
-  assert client.get("/api/trials/NOPE/layout").status_code == 404
-  assert client.delete("/api/trials/NOPE").status_code == 404
+  assert client.get("/api/v1/trials/NOPE").status_code == 404
+  assert client.get("/api/v1/trials/NOPE/layout").status_code == 404
+  assert client.delete("/api/v1/trials/NOPE").status_code == 404
 
 
 def testDuplicateTrialIs409(client):
-  assert client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict)).status_code == 201
-  conflict = client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
+  assert client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict)).status_code == 201
+  conflict = client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict))
   assert conflict.status_code == 409
   assert "already exists" in conflict.get_json()["error"]
 
 
 def testInvalidPackageIs400(client):
   broken = dict(_packageDict, treatments=[])
-  response = client.post(f"/api/trials?place={standardPath}", data=json.dumps(broken))
+  response = client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(broken))
   assert response.status_code == 400
 
 
 def testMalformedJsonIs400(client):
-  assert client.post(f"/api/trials?place={standardPath}", data=b"{not json").status_code == 400
+  assert client.post(f"/api/v1/trials?place={standardPath}", data=b"{not json").status_code == 400
 
 
 def testEmptyBodyIs400(client):
-  assert client.post(f"/api/trials?place={standardPath}", data=b"").status_code == 400
+  assert client.post(f"/api/v1/trials?place={standardPath}", data=b"").status_code == 400
 
 
 def testAnalyzeWithoutObservationsIs400(client):
-  client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
-  assert client.get("/api/trials/API-1/analysis/YIELD").status_code == 400
+  client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict))
+  assert client.get("/api/v1/trials/API-1/analysis/YIELD").status_code == 400
 
 
 def testUnknownLocaleIs400(client, workspace, tmp_path):
   _populate(client, workspace, tmp_path)
-  assert client.get("/api/trials/API-1/report?locale=xx-XX").status_code == 400
+  assert client.get("/api/v1/trials/API-1/report?locale=xx-XX").status_code == 400
 
 
 def testEmptyCsvIs400(client):
-  client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
-  assert client.post("/api/trials/API-1/observations", data=b"").status_code == 400
+  client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict))
+  assert client.post("/api/v1/trials/API-1/observations", data=b"").status_code == 400
 
 
 # ---- Field Book interop over HTTP -----------------------------------------
 
 def testFieldBookImportOverHttp(client, workspace, tmp_path):
-  client.post(f"/api/trials?place={standardPath}", data=json.dumps(_packageDict))
+  client.post(f"/api/v1/trials?place={standardPath}", data=json.dumps(_packageDict))
   layout = workspace.layoutFor("API-1")
   path = tmp_path / "fb.csv"
   with path.open("w", newline="", encoding="utf-8") as handle:
@@ -203,7 +203,7 @@ def testFieldBookImportOverHttp(client, workspace, tmp_path):
     for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber):
       writer.writerow([plot.plotNumber, "YIELD", _values[(plot.treatmentCode, plot.block)],
                        "2025-06-01 10:00:00-05:00", "Field Tech", "Pixel-7"])
-  response = client.post("/api/trials/API-1/observations/fieldbook", data=path.read_bytes())
+  response = client.post("/api/v1/trials/API-1/observations/fieldbook", data=path.read_bytes())
   assert response.status_code == 201
   assert response.get_json()["imported"] == 12
 
@@ -243,7 +243,7 @@ def testOversizeRequestIsRejectedWith413(databasePath):
   from openfurrow.config import OpenFurrowConfig
   config = OpenFurrowConfig.model_validate({"service": {"maxUploadBytes": 1024}})
   client = createApp(databasePath, config).test_client()
-  response = client.post(f"/api/trials?place={standardPath}", data=b"x" * 2048)
+  response = client.post(f"/api/v1/trials?place={standardPath}", data=b"x" * 2048)
   assert response.status_code == 413
   assert response.get_json()["error"]
 

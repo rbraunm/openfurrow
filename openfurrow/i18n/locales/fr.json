@@ -7189,6 +7189,22 @@
       "text": "{count} par parcelle",
       "status": "machineDraft"
     },
+    "web.api.heading": {
+      "text": "API HTTP",
+      "status": "machineDraft"
+    },
+    "web.api.intro": {
+      "text": "Pour les programmes qui lisent ou écrivent des essais : un enregistreur, un script, un autre système. Sur un serveur avec connexion, chaque appel porte un jeton d'API, créé sur la page de votre compte ; il peut faire ce que vous pouvez faire.",
+      "status": "machineDraft"
+    },
+    "web.api.document": {
+      "text": "La description pour les machines (OpenAPI 3.1)",
+      "status": "machineDraft"
+    },
+    "web.api.example": {
+      "text": "Les essais que vous pouvez voir :",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

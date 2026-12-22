@@ -965,7 +965,7 @@ def testRetentionThroughTheAPIIsItsStatusAPreviewAndPruningForThoseWhoManageIt(p
   api = createApp(location).test_client()
   bearer = {userName: {"Authorization": f"Bearer {actingAs(people, userName).issueAPIToken('script', None)}"}
             for userName in ("ada", "rex", "vic")}
-  for address, ask in (("/api/retention", api.get), ("/api/retention/preview", api.get), ("/api/retention/prune", api.post)):
+  for address, ask in (("/api/v1/retention", api.get), ("/api/v1/retention/preview", api.get), ("/api/v1/retention/prune", api.post)):
     assert ask(address).status_code == 401
     for userName in ("rex", "vic"):
       refused = ask(address, headers=bearer[userName])
@@ -973,7 +973,7 @@ def testRetentionThroughTheAPIIsItsStatusAPreviewAndPruningForThoseWhoManageIt(p
       assert json.loads(refused.get_data()) == {"error": f"{userName} may not manageRetention at server"}
   assert len(people.receivedFiles("TRIAL-A")) == 1
 
-  status = api.get("/api/retention", headers=bearer["ada"])
+  status = api.get("/api/v1/retention", headers=bearer["ada"])
   assert status.status_code == 200 and status.mimetype == "application/json"
   said = json.loads(status.get_data())
   assert said == json.loads(people.retentionStatus().model_dump_json())
@@ -981,7 +981,7 @@ def testRetentionThroughTheAPIIsItsStatusAPreviewAndPruningForThoseWhoManageIt(p
   assert said["areas"][1] == {"area": "receivedFiles", "count": 1, "sizeBytes": len(data), "rule": "keepFor:P30D",
                               "source": "server", "setBelow": []}
 
-  preview = json.loads(api.get("/api/retention/preview", headers=bearer["ada"]).get_data())
+  preview = json.loads(api.get("/api/v1/retention/preview", headers=bearer["ada"]).get_data())
   [line] = preview["lines"]
   assert {key: line[key] for key in ("area", "scope", "count", "sizeBytes", "rule", "source")} == {
     "area": "receivedFiles", "scope": "trial:TRIAL-A", "count": 1, "sizeBytes": len(data), "rule": "keepFor:P30D",
@@ -989,13 +989,13 @@ def testRetentionThroughTheAPIIsItsStatusAPreviewAndPruningForThoseWhoManageIt(p
   assert [file["sha256"] for file in line["detail"]["files"]] == [sha256(data)]
   assert len(people.receivedFiles("TRIAL-A")) == 1
 
-  pruned = api.post("/api/retention/prune", headers=bearer["ada"])
+  pruned = api.post("/api/v1/retention/prune", headers=bearer["ada"])
   assert pruned.status_code == 200 and json.loads(pruned.get_data())["lines"] == preview["lines"]
   assert people.receivedFiles("TRIAL-A") == []
   [recorded] = [event for event in people.auditEvents(limit=1000) if event.action == "retention.prune"]
   assert (recorded.actorName, recorded.surface, recorded.scope, recorded.detail["count"]) == ("ada", "api", "trial:TRIAL-A", 1)
-  assert json.loads(api.post("/api/retention/prune", headers=bearer["ada"]).get_data())["lines"] == []
-  assert api.get("/api/retention/prune", headers=bearer["ada"]).status_code == 405
+  assert json.loads(api.post("/api/v1/retention/prune", headers=bearer["ada"]).get_data())["lines"] == []
+  assert api.get("/api/v1/retention/prune", headers=bearer["ada"]).status_code == 405
 
 
 def testTheCommandLineShowsHoldsPreviewsAndPrunes(location, validPackageDict, capsys):

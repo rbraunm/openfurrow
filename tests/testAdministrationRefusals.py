@@ -163,10 +163,10 @@ def testAThingThatIsNotThereIsThePageForItAndTheAPIKeepsItsJSON(location):
   token = operator.actingAs(operator.actorForSession(session, "test")).issueAPIToken("script", 1)
   bearer = {"Authorization": f"Bearer {token}"}
   api = createApp(location).test_client()
-  refused = api.delete(f"/api/trials/{trialCode}", headers=bearer)
+  refused = api.delete(f"/api/v1/trials/{trialCode}", headers=bearer)
   assert refused.status_code == 403 and refused.mimetype == "application/json"
   assert json.loads(refused.get_data()) == {"error": f"viewer may not manageTrials at trial:{trialCode}"}
-  missing = api.get("/api/trials/NOPE", headers=bearer)
+  missing = api.get("/api/v1/trials/NOPE", headers=bearer)
   assert missing.status_code == 404 and json.loads(missing.get_data()) == {"error": "trial 'NOPE' not found"}
   unknown = api.get("/api/nowhere", headers=bearer)
   assert unknown.status_code == 404 and '<header class="masthead">' not in text(unknown)

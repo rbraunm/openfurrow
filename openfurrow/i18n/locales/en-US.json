@@ -7189,6 +7189,22 @@
       "text": "{count} in each plot",
       "status": "source"
     },
+    "web.api.heading": {
+      "text": "HTTP API",
+      "status": "source"
+    },
+    "web.api.intro": {
+      "text": "For programs that read or write trials: a data logger, a script, another system. On a server with sign-in each call carries an API token, made on the page of your account; it may do what you may.",
+      "status": "source"
+    },
+    "web.api.document": {
+      "text": "The description for machines (OpenAPI 3.1)",
+      "status": "source"
+    },
+    "web.api.example": {
+      "text": "The trials you may see:",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

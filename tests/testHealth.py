@@ -112,7 +112,7 @@ def testReadyNamesWhatFailsAndNeedsNoSignIn(newStore):
   client = createApp(location).test_client()
   ready = client.get("/ready")
   assert (ready.status_code, ready.get_json()) == (200, {"ready": True, "failing": []})
-  assert client.get("/api/health").status_code == 401
+  assert client.get("/api/v1/health").status_code == 401
   engine = openEngine(location)
   with engine.begin() as connection:
     connection.execute(text('UPDATE "storeVersion" SET version = 1'))

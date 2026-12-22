@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.api.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t.text('web.api.heading') }}</h1></div>
+<p class="intro">{{ t.text('web.api.intro') }}</p>
+<p><a href="{{ address }}">{{ t.text('web.api.document') }}</a></p>
+<p>{{ t.text('web.api.example') }}</p>
+<pre class="code" dir="ltr" tabindex="0">curl -H "Authorization: Bearer &lt;token&gt;" {{ request.host_url }}api/v1/trials</pre>
+<div dir="ltr" lang="en">
+{% for tag in tags %}
+<section aria-labelledby="tag-{{ loop.index }}">
+  <h2 id="tag-{{ loop.index }}">{{ tag }}</h2>
+  {% for call in calls if call.tag == tag %}
+  <details class="api-call">
+    <summary><span class="code api-method">{{ call.method }}</span> <span class="code">{{ call.path }}</span><br>{{ call.summary }}</summary>
+    <dl class="detail">
+      {% for one in call.query %}<div><dt class="code">{{ one.name }}{% if one.required %} *{% endif %}</dt><dd>{{ one.description }}</dd></div>{% endfor %}
+      {% if call.takes %}<div><dt>Takes</dt><dd class="code">{{ call.takes }}</dd></div>{% endif %}
+      <div><dt>Answers</dt><dd class="code">{{ call.answers }}</dd></div>
+    </dl>
+  </details>
+  {% endfor %}
+</section>
+{% endfor %}
+</div>
+{% endblock %}

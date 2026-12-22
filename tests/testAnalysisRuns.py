@@ -228,7 +228,7 @@ def testThePagesKeepShowReproduceAndPublishARun(location):
   assert "This is the published analysis" in client.get(sent.location).get_data(as_text=True)
   report = client.get(f"{sent.location}/report.md")
   assert report.headers["Content-Disposition"] == 'attachment; filename="yatesOats1935-analysis-1.md"'
-  assert report.get_data(as_text=True) == client.get(f"/api/trials/{oats}/report").get_data(as_text=True)
+  assert report.get_data(as_text=True) == client.get(f"/api/v1/trials/{oats}/report").get_data(as_text=True)
   for locale in ("es", "fr", "ar", "en-GB"):
     assert client.get(f"{sent.location}?locale={locale}").status_code == 200
     assert client.get(f"/trials/{oats}/analyses?locale={locale}").status_code == 200
@@ -236,8 +236,8 @@ def testThePagesKeepShowReproduceAndPublishARun(location):
 
 def testTheAPIKeepsAndReproduces(location):
   client = createApp(location).test_client()
-  made = client.post(f"/api/trials/{oats}/analyses?note=For%20review")
+  made = client.post(f"/api/v1/trials/{oats}/analyses?note=For%20review")
   assert made.status_code == 201 and made.get_json()["number"] == 1 and made.get_json()["note"] == "For review"
-  assert client.get(f"/api/trials/{oats}/analyses").get_json() == [made.get_json()]
-  assert client.get(f"/api/trials/{oats}/analyses/1/reproduction").get_json()["matches"] is True
-  assert client.get(f"/api/trials/{oats}/analyses/7").status_code == 404
+  assert client.get(f"/api/v1/trials/{oats}/analyses").get_json() == [made.get_json()]
+  assert client.get(f"/api/v1/trials/{oats}/analyses/1/reproduction").get_json()["matches"] is True
+  assert client.get(f"/api/v1/trials/{oats}/analyses/7").status_code == 404

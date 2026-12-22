@@ -29,18 +29,18 @@ def registerDeviationRoutes(application: Flask, workspace: Workspace, jsonOf: Ca
     return jsonOf({"trialCode": trialCode, "deviation": deviation,
                    "contentHash": workspace.contentHashFor(trialCode)}, status)
 
-  @application.get("/api/trials/<trialCode>/deviations")
+  @application.get("/api/v1/trials/<trialCode>/deviations")
   def listDeviations(trialCode: str) -> Response:
     return jsonOf(workspace.deviations(trialCode))
 
-  @application.post("/api/trials/<trialCode>/deviations")
+  @application.post("/api/v1/trials/<trialCode>/deviations")
   def recordDeviation(trialCode: str) -> Response:
     return answer(trialCode, workspace.recordDeviation(trialCode, factsFrom(_stated())), 201)
 
-  @application.put("/api/trials/<trialCode>/deviations/<int:number>")
+  @application.put("/api/v1/trials/<trialCode>/deviations/<int:number>")
   def changeDeviation(trialCode: str, number: int) -> Response:
     return answer(trialCode, workspace.changeDeviation(trialCode, number, factsFrom(_stated())))
 
-  @application.post("/api/trials/<trialCode>/deviations/<int:number>/withdrawal")
+  @application.post("/api/v1/trials/<trialCode>/deviations/<int:number>/withdrawal")
   def withdrawDeviation(trialCode: str, number: int) -> Response:
     return answer(trialCode, workspace.withdrawDeviation(trialCode, number, withdrawalFrom(_stated())))

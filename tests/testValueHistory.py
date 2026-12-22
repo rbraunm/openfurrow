@@ -102,7 +102,7 @@ def testTheEntryPageSavesOnlyWhatWasChangedAndShowsAConflict(held):
 
 def testTheApiRecordsPartOfAnAssessmentAndNamesConflicts(held):
   workspace, client, plots = held
-  address = f"/api/trials/{trialCode}/values/YIELD"
+  address = f"/api/v1/trials/{trialCode}/values/YIELD"
   given = client.patch(address, json={"values": [
     {"plotNumber": plots[0], "value": 5000.0, "opened": None, "observedBy": "Ana", "observedAt": "2026-07-01T09:30"}]}, headers=origin)
   assert given.status_code == 200 and given.get_json()["changed"] == 1
@@ -116,7 +116,7 @@ def testTheApiRecordsPartOfAnAssessmentAndNamesConflicts(held):
 def testAMalformedImportProfileIsABadRequest(held):
   _, client, _ = held
   for profile in ("{", '{"format": "sideways"}'):
-    answer = client.post(f"/api/trials/{trialCode}/observations", query_string={"profile": profile}, data=b"a,b\n", headers=origin)
+    answer = client.post(f"/api/v1/trials/{trialCode}/observations", query_string={"profile": profile}, data=b"a,b\n", headers=origin)
     assert answer.status_code == 400 and "the import profile is not one" in answer.get_json()["error"]
 
 

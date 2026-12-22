@@ -248,9 +248,9 @@ def testThePagesMakeTrialsFromProtocolsAndHoldRatesAgainstLabels(store, location
 
 def testTheAPIAndTheCommandLineDoTheSame(store, location, tmp_path, capsys):
   client = createApp(location).test_client()
-  assert client.put("/api/products/Fungicide%20X", data=product().model_dump_json()).get_json()[0]["registrationNumber"] == "100-1098"
-  assert client.post("/api/trials/KIT-1/attachments?fileName=a.jpg&plot=101&takenOn=2026-06-01", data=photo).status_code == 201
-  assert client.get("/api/trials/KIT-1/attachments/1").data == photo
+  assert client.put("/api/v1/products/Fungicide%20X", data=product().model_dump_json()).get_json()[0]["registrationNumber"] == "100-1098"
+  assert client.post("/api/v1/trials/KIT-1/attachments?fileName=a.jpg&plot=101&takenOn=2026-06-01", data=photo).status_code == 201
+  assert client.get("/api/v1/trials/KIT-1/attachments/1").data == photo
 
   def said(*words, code=0):
     assert main([words[0], words[1], location, *words[2:]]) == code
@@ -261,7 +261,7 @@ def testTheAPIAndTheCommandLineDoTheSame(store, location, tmp_path, capsys):
   assert json.loads(said("protocol", "show", "SEED-26"))["protocolCode"] == "SEED-26"
   assert said("protocol", "new-trial", "SEED-26", "NEXT-1", "--season", "2027", "--site", "South", "--place", place, "--seed", "3").endswith("seed 3\n")
   assert said("protocol", "differences", "NEXT-1") == "(none)\n"
-  made = client.post(f"/api/protocols/SEED-26/1/trials?place={place}", data=facts.model_copy(update={"trialCode": "NEXT-3"}).model_dump_json())
+  made = client.post(f"/api/v1/protocols/SEED-26/1/trials?place={place}", data=facts.model_copy(update={"trialCode": "NEXT-3"}).model_dump_json())
   assert made.status_code == 201 and made.get_json()["trialCode"] == "NEXT-3"
   assert said("product", "export", str(tmp_path / "c.json")).startswith("Wrote")
   assert said("product", "delete", "Fungicide X").startswith("Deleted")
