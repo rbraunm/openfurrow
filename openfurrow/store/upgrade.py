@@ -241,7 +241,12 @@ def _to37(connection: Connection) -> None:
   _addColumns(connection, "plot", {"incompleteBlock": Integer})
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37}
+def _to38(connection: Connection) -> None:
+  """How an assessment is worked out from others."""
+  _addColumns(connection, "assessment", {"calculation": String})
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38}
 
 
 def versionOf(location: str) -> int:

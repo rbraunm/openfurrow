@@ -120,12 +120,19 @@
 {% for item in items %}
 {% if isGroup(item) %}
 {% if item.rowModel == 'Quantity' %}
-<div class="field-row" role="group" aria-labelledby="label-{{ item.name }}">
+<div class="field-row" role="group" aria-labelledby="label-{{ item.name }}"{% if helpOf(item) %} aria-describedby="help-{{ item.name }}"{% endif %}>
   <span class="field-label" id="label-{{ item.name }}">{{ labelOf(item) }}</span>
   {{ quantity(item) }}
+  {{ help(item) }}
 </div>
 {% elif item.repeated %}
 {{ rows(item) }}
+{% elif item.rowModel == 'Calculation' %}
+<details class="record-group"{% if isFilled(item) %} open{% endif %}>
+  <summary>{{ labelOf(item) }}</summary>
+  {{ problemList(item.name) }}
+  <div class="form-grid">{{ fields(item.rows[0]) }}</div>
+</details>
 {% else %}
 <fieldset class="record-group">
   <legend>{{ labelOf(item) }}</legend>

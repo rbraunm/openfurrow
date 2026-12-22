@@ -19,6 +19,7 @@ from openfurrow.service.modelForm import (
   FormProblem,
   Reading,
   enumerationOf,
+  fields,
   formItems,
   modelsIn,
   postedForm,
@@ -106,7 +107,8 @@ def references(package: TrialPackage) -> dict[str, tuple[str, ...]]:
     "ratings.targetCode": tuple(target.targetCode for target in package.targets),
     "assessments.ratingCode": tuple(rating.ratingCode for rating in package.ratings),
     "assessments.timedFromApplicationCode": applications,
-    "assessments.efficacy.baselineAssessmentCode": tuple(assessment.assessmentCode for assessment in package.assessments),
+    **{f"assessments.{path}": tuple(assessment.assessmentCode for assessment in package.assessments) for path in (
+      "efficacy.baselineAssessmentCode", "calculation.yieldFromPlot.weightAssessmentCode", "calculation.yieldFromPlot.moistureAssessmentCode")},
     "treatments.lines.applicationCodes": applications,
     "applications.actualDoses.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments if treatment.lines),
     "applications.actualDoses.product": tuple(dict.fromkeys(line.product for treatment in package.treatments for line in treatment.lines)),
@@ -423,6 +425,7 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
       "helpOf": lambda item: translator.text(helpKey(item.model, item.setting)) if helpKey(item.model, item.setting) else None,
       "suggestions": {"treatments.lines.product": [product.name for product in workspace.products()]} if part == "products" else {},
       "shapeOf": shapeOf, "isGroup": lambda item: isinstance(item, FieldGroup),
+      "isFilled": lambda group: any(typed.get(item.name, "").strip() for item in fields(group.rows[0])) or any(name.startswith(group.name) for name in problemsOf),
     } | form.context(items, typed, translator)
     return Response(render_template(form.template, **context, **contextOf(translator)), status=status)
 

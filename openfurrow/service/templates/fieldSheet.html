@@ -12,7 +12,7 @@
   <form method="get" class="trial-filter">
     {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
     <fieldset><legend>{{ t.text('web.collect.whatToRate') }}</legend>
-      {% for one in package.assessments %}<label class="choice"><input type="checkbox" name="assessment" value="{{ one.assessmentCode }}"{% if one.assessmentCode in codes %} checked{% endif %}> {{ package.ratingFor(one.assessmentCode).name }}{% if one.timing %}, {{ one.timing }}{% endif %} <span class="code">{{ one.assessmentCode }}</span></label>{% endfor %}
+      {% for one in package.recordedAssessments %}<label class="choice"><input type="checkbox" name="assessment" value="{{ one.assessmentCode }}"{% if one.assessmentCode in codes %} checked{% endif %}> {{ package.ratingFor(one.assessmentCode).name }}{% if one.timing %}, {{ one.timing }}{% endif %} <span class="code">{{ one.assessmentCode }}</span></label>{% endfor %}
     </fieldset>
     <button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button>
   </form>

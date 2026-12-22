@@ -13,14 +13,14 @@ from itertools import combinations
 from typing import Any
 
 from openfurrow.analysis import AnalysisError, MeanComparison, checkPairs
-from openfurrow.analysis.anova import exclusionsFor, withoutExcluded
+from openfurrow.analysis.anova import exclusionsFor
 from openfurrow.analysis.checks import plotEfficacies
 from openfurrow.analysis.correlations import CorrelationTables
 from openfurrow.analysis.meanSeparation import multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.analysis.ranks import RankTests
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.interop.workbook import Sheet, workbookBytes
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, EfficacyMethod, Rating, Transform, UntreatedCheck
 from openfurrow.schema.document import TrialDocument, contentHash
@@ -99,7 +99,7 @@ class PlotTable:
     rating = package.ratingFor(code)
     name = self.valueNames[code] = safeName(code, taken)
     excludedBy = exclusionsFor(code, package, self.layout, self.document.deviations)
-    values = plotValues(code, package, withoutExcluded(code, self.document.observations, excludedBy))
+    values = plotValues(code, package, self.document.observations, excludedBy)
     self._add(Column(name, _labelOf(assessment, rating), rating.unit or "", assessment, rating, "value"), values)
     if rating.dataType is not AssessmentDataType.numeric:
       return
@@ -133,7 +133,7 @@ class PlotTable:
   def dictionary(self) -> list[list[Any]]:
     """What each column of the plot table holds."""
     rows: list[list[Any]] = [["column", "holds", "assessmentCode", "label", "unit", "timing", "date", "cropStage", "dataType", "minimum",
-                              "maximum", "scores", "allowedValues", "transform", "transformOffset", "subsamples"]]
+                              "maximum", "scores", "allowedValues", "transform", "transformOffset", "subsamples", "workedOutAs"]]
     for column in self.columns:
       assessment, rating = column.assessment, column.rating
       row = [column.name, column.holds, "" if assessment is None else assessment.assessmentCode, column.label, column.unit]
@@ -141,7 +141,7 @@ class PlotTable:
         subsamples = assessment.subsamples
         row += [assessment.timing, assessment.date, assessment.cropStage, rating.dataType.value, rating.minValue, rating.maxValue,
                 "; ".join(f"{score} = {meaning}" for score, meaning in rating.scores.items()), "; ".join(rating.allowedValues or []), rating.transform.value, rating.transformOffset,
-                f"{subsamples.rule.value} of {subsamples.count}" if subsamples is not None else ""]
+                f"{subsamples.rule.value} of {subsamples.count}" if subsamples is not None else "", "" if assessment.calculation is None else assessment.calculation.told()]
       rows.append(row)
     return rows
 
@@ -366,8 +366,8 @@ def _ranksInR(shared: _Scripts, column: Column) -> list[str]:
   return ["", f"# {shared.heading(column)}, by ranks", f"d <- droplevels(subset(plots, treatment != {_r(shared.untreated)}))" if shared.leavesOutUntreated(column) else "d <- plots",
           f"d$y <- {value}",
           "d <- droplevels(subset(d, !(block %in% block[is.na(y)])))" if shared.blocked else "d <- subset(d, !is.na(y))",
-          "found <- " + ("friedman.test(y ~ treatment | block, data = d)" if shared.blocked else "kruskal.test(y ~ treatment, data = d)"), "print(found)", "print(tapply(d$y, d$treatment, median))",
-          f'record("{column.name}", "ranks", "chi-square", found$parameter, NA, found$statistic, found$p.value)']
+          "if (nrow(d) > 0) {", "  found <- " + ("friedman.test(y ~ treatment | block, data = d)" if shared.blocked else "kruskal.test(y ~ treatment, data = d)"), "  print(found)",
+          "  print(tapply(d$y, d$treatment, median))", f'  record("{column.name}", "ranks", "chi-square", found$parameter, NA, found$statistic, found$p.value)', "}"]
 
 
 def _correlationsInR(table: PlotTable, shared: _Scripts) -> list[str]:

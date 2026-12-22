@@ -476,6 +476,8 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
   def walk(items, tables: frozenset[str]) -> None:
     for item in items:
       labels.add(labelKey(item.model, item.setting))
+      if helpKey(item.model, item.setting) is not None:
+        helps.add(helpKey(item.model, item.setting))
       if isinstance(item, FieldGroup):
         if item.repeated and shapeOf(item.name) not in tables and item.setting != "treatments":
           rows.add(f"web.record.row.{item.rowModel}")
@@ -483,8 +485,6 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
           walk(row, tables)
         continue
       shown.add(shapeOf(item.name))
-      if helpKey(item.model, item.setting) is not None:
-        helps.add(helpKey(item.model, item.setting))
       if item.kind is FieldKind.choice:
         enumeration = enumerationOf((recordModels | modelsIn(Product))[item.model], item.setting)
         choices.update(choiceKey(enumeration, value) for value in item.choices)

@@ -8,6 +8,7 @@ from collections import Counter
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.anova import AnalysisError
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.analysis.unusual import UnusualValue, unusualValues
 from openfurrow.identity.model import Permission
 from openfurrow.schema.assessment import AssessmentDataType
@@ -56,6 +57,9 @@ class QualityOperations:
     found = []
     for assessment in trial.package.assessments:
       code = assessment.assessmentCode
+      if assessment.calculation is not None:
+        found.append(self._calculatedQuality(trial, code, numbers))
+        continue
       wanted = 1 if assessment.subsamples is None else assessment.subsamples.count
       own = [one for (of, _, _), one in latest.items() if of == code and not one.removed and one.value is not None]
       given = Counter(one.plotNumber for one in own)
@@ -76,6 +80,17 @@ class QualityOperations:
         notComputed=problem, raters=dict(raters.most_common()), unnamed=unnamed, firstAt=moments[0] if moments else None, lastAt=moments[-1] if moments else None,
         signedOff=signed.get(code), changedSince=code in signed and signed[code].valuesDigest != digestOf(code, trial.observations)))
     return found
+
+  @staticmethod
+  def _calculatedQuality(trial, code: str, numbers: list[int]) -> AssessmentQuality:
+    """What is worked out has no rater and nothing of its own to miss; its values can be as odd as recorded ones."""
+    unusual, problem, complete = [], None, 0
+    try:
+      complete = sum(value is not None for value in plotValues(code, trial.package, trial.observations).values())
+      unusual = unusualValues(code, trial.package, trial.layout, trial.observations, trial.deviations)
+    except AnalysisError as error:
+      problem = str(error)
+    return AssessmentQuality(assessmentCode=code, plots=len(numbers), complete=complete, missing=[], unusual=unusual, notComputed=problem, raters={}, unnamed=0, firstAt=None, lastAt=None)
 
   def signOff(self, trialCode: str, assessmentCode: str, note: str = "") -> None:
     """Say that the assessment's values, as they are now, were looked over and hold."""

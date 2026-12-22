@@ -9,7 +9,7 @@ from collections.abc import Sequence
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.analysis.anova import (
   AnalysisError,
   AnovaResult,
@@ -17,7 +17,6 @@ from openfurrow.analysis.anova import (
   deviationsExplained,
   exclusionsFor,
   numericRating,
-  withoutExcluded,
 )
 from openfurrow.analysis.distributions import tDistributionSurvival
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
@@ -92,9 +91,7 @@ def checkPairs(
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   values = {
     plotNumber: value
-    for plotNumber, value in plotValues(
-      assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy),
-    ).items()
+    for plotNumber, value in plotValues(assessmentCode, package, observations, excludedBy).items()
     if value is not None
   }
   needed = [plot.plotNumber for plot in layout.plots] + [check.plotNumber for check in layout.checkPlots]

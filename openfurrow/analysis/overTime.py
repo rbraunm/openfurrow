@@ -10,11 +10,11 @@ import numpy
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.alphaLattice import blockColumns
-from openfurrow.analysis.anova import AnalysisError, exclusionsFor, missingValuesError, onAnalysedScale, withoutExcluded
+from openfurrow.analysis.anova import AnalysisError, exclusionsFor, missingValuesError, onAnalysedScale
 from openfurrow.analysis.distributions import fDistributionSurvival
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, MeasurementKind, Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -86,7 +86,7 @@ def _values(taken: list[Assessment], package: TrialPackage, layout: TrialLayout,
   values: dict[int, list[float | None]] = {plot.plotNumber: [] for plot in layout.plots if plot.treatmentCode in codes}
   for assessment in taken:
     code = assessment.assessmentCode
-    found = plotValues(code, package, withoutExcluded(code, observations, exclusionsFor(code, package, layout, deviations)))
+    found = plotValues(code, package, observations, exclusionsFor(code, package, layout, deviations))
     for number, held in values.items():
       value = found.get(number)
       held.append(None if value is None else float(value))

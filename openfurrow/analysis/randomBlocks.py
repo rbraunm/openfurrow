@@ -12,7 +12,7 @@ from itertools import combinations, product
 import numpy
 from pydantic import BaseModel, ConfigDict, Field
 
-from openfurrow.analysis.anova import AnalysisError, exclusionsFor, missingValuesError, numericRating, onAnalysedScale, withoutExcluded
+from openfurrow.analysis.anova import AnalysisError, exclusionsFor, missingValuesError, numericRating, onAnalysedScale
 from openfurrow.analysis.contrasts import ContrastEstimate, contrastWeights
 from openfurrow.analysis.distributions import fDistributionSurvival, tCriticalValue
 from openfurrow.analysis.leastSquares import fitTreatments
@@ -20,7 +20,7 @@ from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.meanSeparation import MeanComparison, criticalValue, lettersFor, multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.mixedModel import MixedFit, fitMixed
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -143,7 +143,7 @@ def analyzeRandomBlocks(
     raise AnalysisError("a completely randomized trial has no blocks to take as random")
   rating, codes = numericRating(assessmentCode, package, "the mixed model"), package.analysedTreatmentCodes(assessmentCode)
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
-  recorded = plotValues(assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy))
+  recorded = plotValues(assessmentCode, package, observations, excludedBy)
   plots = [plot for plot in layout.plots if plot.treatmentCode in codes]
   present = [plot for plot in plots if recorded.get(plot.plotNumber) is not None]
   absent = [plot for plot in plots if recorded.get(plot.plotNumber) is None]

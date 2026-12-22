@@ -23,7 +23,6 @@ from openfurrow.analysis.anova import (
   requireError,
   residualSumOfSquares,
   tested,
-  withoutExcluded,
 )
 from openfurrow.analysis.leastSquares import TreatmentFit, fitTreatments, requireEstimableGroups
 from openfurrow.analysis.missingPlots import (
@@ -33,7 +32,7 @@ from openfurrow.analysis.missingPlots import (
   MissingPlotPolicy,
   SumsOfSquares,
 )
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -69,9 +68,7 @@ def collectCRDGroups(
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   recorded = {
     plotNumber: float(value)
-    for plotNumber, value in plotValues(
-      assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy),
-    ).items()
+    for plotNumber, value in plotValues(assessmentCode, package, observations, excludedBy).items()
     if value is not None
   }
   present = [[number for number in numbers if number in recorded] for numbers in plotNumbers]

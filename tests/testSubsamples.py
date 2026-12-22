@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from openfurrow import TrialPackage, Workspace, schemaVersion
 from openfurrow.analysis import AnalysisError, analyzeFactorial, analyzeRcbd
-from openfurrow.analysis.subsamples import missingSubsamples, plotValues
+from openfurrow.analysis.plotValues import missingSubsamples, plotValues
 from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import TrialDocument

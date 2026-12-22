@@ -205,14 +205,12 @@ def collectBlockTreatmentCells(
   plotCellByNumber = {plot.plotNumber: (plot.treatmentCode, plot.block) for plot in layout.plots}
   plotNumberByCell = {cell: plotNumber for plotNumber, cell in plotCellByNumber.items()}
 
-  from openfurrow.analysis.subsamples import plotValues
+  from openfurrow.analysis.plotValues import plotValues
 
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   checkNumbers = {check.plotNumber for check in layout.checkPlots}
   cellValue: dict[tuple[str, int], float] = {}
-  for plotNumber, value in plotValues(
-    assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy),
-  ).items():
+  for plotNumber, value in plotValues(assessmentCode, package, observations, excludedBy).items():
     if plotNumber in checkNumbers:
       continue
     cell = plotCellByNumber.get(plotNumber)

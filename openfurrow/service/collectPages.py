@@ -60,8 +60,9 @@ def dueNow(package: TrialPackage, layout: TrialLayout, observations: list[Observ
   rated: dict[str, set[int]] = {}
   for one in observations:
     rated.setdefault(one.assessmentCode, set()).add(one.plotNumber)
-  first = next((one for one in package.assessments if plots - rated.get(one.assessmentCode, set())), package.assessments[-1])
-  return [one.assessmentCode for one in package.assessments if one is first or (first.timing is not None and one.timing == first.timing)]
+  recorded = package.recordedAssessments
+  first = next((one for one in recorded if plots - rated.get(one.assessmentCode, set())), recorded[-1])
+  return [one.assessmentCode for one in recorded if one is first or (first.timing is not None and one.timing == first.timing)]
 
 
 def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorOf: Callable, contextOf: Callable) -> None:
@@ -75,7 +76,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
   def ratedIn(trialCode: str) -> tuple:
     """The trial and the assessments to rate: those asked for, else those due at the first timing that is not complete."""
     package = workspace.loadPackage(trialCode)
-    known = [one.assessmentCode for one in package.assessments]
+    known = [one.assessmentCode for one in package.recordedAssessments]
     codes = list(dict.fromkeys(request.args.getlist("assessment")))
     for code in codes:
       if code not in known:
@@ -138,7 +139,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     """Record each value on its own, so that one that is refused holds up no other; sending one again changes nothing."""
     workspace.require(Permission.enterValues, f"trial:{trialCode}")
     package = workspace.loadPackage(trialCode)
-    known = {one.assessmentCode for one in package.assessments}
+    known = {one.assessmentCode for one in package.recordedAssessments}
     try:
       given = CollectedValues.model_validate_json(request.get_data()).values
     except ValidationError as error:

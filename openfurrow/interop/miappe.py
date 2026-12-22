@@ -156,7 +156,7 @@ def _variables(document: TrialDocument) -> list[dict[str, Any]]:
     found.append({
       "variableId": one.assessmentCode, "variableName": rating.name + (f", {one.timing}" if one.timing else ""), "traitName": rating.name, "traitEntity": rating.partRated,
       "traitCharacteristic": rating.ratingType, "methodName": rating.method,
-      "methodDesc": None if one.subsamples is None else f"{one.subsamples.count} subsamples a plot, combined by their {one.subsamples.rule.value}", "scaleName": scale,
+      "methodDesc": f"worked out from other variables: {one.calculation.told()}" if one.calculation is not None else None if one.subsamples is None else f"{one.subsamples.count} subsamples a plot, combined by their {one.subsamples.rule.value}", "scaleName": scale,
       "timeScale": one.date and f"rated on {one.date.isoformat()}"})
   return found
 

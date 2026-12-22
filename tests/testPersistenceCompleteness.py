@@ -91,7 +91,10 @@ _maximalPackage = {
      "method": "Beat sheet, 10 plants", "targetCode": "APHID", "dataType": "numeric", "unit": "per m2", "minValue": 0,
      "maxValue": 500, "transform": "sqrt", "transformOffset": 0.5, "measurementKind": "count"},
     {"ratingCode": "SEV", "name": "Severity", "dataType": "ordinal", "allowedValues": ["none", "low", "moderate", "high"]},
-    {"ratingCode": "WILT", "name": "Wilt", "dataType": "numeric", "minValue": 0, "maxValue": 2, "scoreMeanings": ["no symptoms", "yellow", "dead"]}
+    {"ratingCode": "WILT", "name": "Wilt", "dataType": "numeric", "minValue": 0, "maxValue": 2, "scoreMeanings": ["no symptoms", "yellow", "dead"]},
+    {"ratingCode": "WEIGHT", "name": "Plot weight", "dataType": "numeric", "unit": "kg"},
+    {"ratingCode": "WET", "name": "Moisture", "dataType": "numeric", "unit": "%"},
+    {"ratingCode": "GRAIN", "name": "Grain yield", "dataType": "numeric", "unit": "bu/ac"},
   ],
   "assessments": [
     {"assessmentCode": "CT14", "ratingCode": "CT", "timing": "14 DA-B", "date": "2025-06-03",
@@ -100,7 +103,12 @@ _maximalPackage = {
      "efficacy": {"method": "hendersonTilton", "baselineAssessmentCode": "CT0"}},
     {"assessmentCode": "SEV", "ratingCode": "SEV"},
     {"assessmentCode": "CT0", "ratingCode": "CT", "timing": "Before B", "untreatedCheck": "excluded",
-     "subsamples": {"count": 4, "rule": "sum"}}
+     "subsamples": {"count": 4, "rule": "sum"}},
+    {"assessmentCode": "HALF", "ratingCode": "CT", "calculation": {"formula": "[CT14] / 2"}},
+    {"assessmentCode": "WEIGHT", "ratingCode": "WEIGHT"}, {"assessmentCode": "WET", "ratingCode": "WET"},
+    {"assessmentCode": "GRAIN", "ratingCode": "GRAIN", "calculation": {"yieldFromPlot": {
+      "weightAssessmentCode": "WEIGHT", "harvestedArea": {"value": 12, "unit": "m2"}, "moistureAssessmentCode": "WET", "standardMoisture": 13.5,
+      "bushelWeight": {"value": 60, "unit": "lb"}}}},
   ],
 }
 

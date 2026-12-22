@@ -8,10 +8,10 @@ from collections.abc import Sequence
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import exclusionsFor, numericRating, onAnalysedScale, withoutExcluded
+from openfurrow.analysis.anova import exclusionsFor, numericRating, onAnalysedScale
 from openfurrow.analysis.designModel import designDirections
 from openfurrow.analysis.distributions import tDistributionSurvival
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.analysis.transforms import backTransformMean
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -41,8 +41,7 @@ def unusualValues(
   The model has the treatments and the design's blocks, on the scale the assessment is analysed on. Too few values for an error give none.
   """
   rating = numericRating(assessmentCode, package, "looking for unusual values")
-  kept = withoutExcluded(assessmentCode, observations, exclusionsFor(assessmentCode, package, layout, deviations))
-  recorded = plotValues(assessmentCode, package, kept)
+  recorded = plotValues(assessmentCode, package, observations, exclusionsFor(assessmentCode, package, layout, deviations))
   plots = [plot for plot in layout.plots if recorded.get(plot.plotNumber) is not None]
   if not plots:
     return []

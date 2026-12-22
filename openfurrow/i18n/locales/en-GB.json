@@ -1017,6 +1017,10 @@
       "text": "{days} DA-{application}",
       "status": "humanApproved"
     },
+    "report.assessments.calculated": {
+      "text": "{assessment} is worked out on every plot: {formula}",
+      "status": "humanApproved"
+    },
     "report.heading.assessment": {
       "text": "Assessment: {name} ({code})",
       "status": "humanApproved"
@@ -5673,6 +5677,10 @@
       "text": "Subsamples",
       "status": "humanApproved"
     },
+    "web.record.label.Assessment.calculation": {
+      "text": "Worked out from other assessments, so that nothing is recorded for it",
+      "status": "humanApproved"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Assessment before application (Henderson-Tilton)",
       "status": "humanApproved"
@@ -5723,6 +5731,34 @@
     },
     "web.record.label.LabelRate.reEntryHours": {
       "text": "Hours before re-entry",
+      "status": "humanApproved"
+    },
+    "web.record.label.Calculation.yieldFromPlot": {
+      "text": "A yield from the weight harvested on each plot",
+      "status": "humanApproved"
+    },
+    "web.record.label.Calculation.formula": {
+      "text": "Or a formula",
+      "status": "humanApproved"
+    },
+    "web.record.label.YieldFromPlot.weightAssessmentCode": {
+      "text": "Assessment of the weight, its unit a weight such as kg or lb",
+      "status": "humanApproved"
+    },
+    "web.record.label.YieldFromPlot.harvestedArea": {
+      "text": "Area harvested on every plot",
+      "status": "humanApproved"
+    },
+    "web.record.label.YieldFromPlot.moistureAssessmentCode": {
+      "text": "Assessment of the moisture, in %",
+      "status": "humanApproved"
+    },
+    "web.record.label.YieldFromPlot.standardMoisture": {
+      "text": "Moisture the yield is reported at (%)",
+      "status": "humanApproved"
+    },
+    "web.record.label.YieldFromPlot.bushelWeight": {
+      "text": "Weight of a bushel, for a yield in bushels",
       "status": "humanApproved"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -5815,6 +5851,22 @@
     },
     "web.record.help.Planting.cropEPPOCode": {
       "text": "Five or six capital letters and digits, such as TRZAW.",
+      "status": "humanApproved"
+    },
+    "web.record.help.Calculation.formula": {
+      "text": "Codes of assessments in square brackets, with + - * / ^ and parentheses, such as 100 * [SICK] / [PLANTS]; also sqrt, ln, log10, exp, abs, min, max, sum and mean.",
+      "status": "humanApproved"
+    },
+    "web.record.help.YieldFromPlot.harvestedArea": {
+      "text": "What the harvester cut, not the size of the plot, such as 400 ft2 or 12 m2. The unit of this assessment's rating says what the yield is in: kg/ha, t/ha, lb/ac or bu/ac.",
+      "status": "humanApproved"
+    },
+    "web.record.help.YieldFromPlot.standardMoisture": {
+      "text": "Usual in the United States: corn 15.5, soybean 13, wheat 13.5. 0 gives dry matter.",
+      "status": "humanApproved"
+    },
+    "web.record.help.YieldFromPlot.bushelWeight": {
+      "text": "Corn 56 lb, soybean and wheat 60 lb.",
       "status": "humanApproved"
     },
     "web.record.problem.needsValue": {

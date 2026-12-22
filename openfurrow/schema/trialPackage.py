@@ -431,6 +431,50 @@ class TrialPackage(BaseModel):
         )
     return self
 
+  @model_validator(mode="after")
+  def calculationsTakeWhatTheTrialHas(self) -> TrialPackage:
+    byCode = {assessment.assessmentCode: assessment for assessment in self.assessments}
+    ratings = {rating.ratingCode: rating for rating in self.ratings}
+    for code, assessment in byCode.items():
+      if assessment.calculation is None:
+        continue
+      where = f"assessment '{code}'"
+      if ratings[assessment.ratingCode].dataType is not AssessmentDataType.numeric:
+        raise ValueError(f"{where}: worked out values are numbers, and its rating is {ratings[assessment.ratingCode].dataType.value}")
+      for source in assessment.calculation.sourceCodes:
+        if source not in byCode:
+          raise ValueError(f"{where}: it is worked out from assessment '{source}', which is not declared in the package")
+        if ratings[byCode[source].ratingCode].dataType is not AssessmentDataType.numeric:
+          raise ValueError(f"{where}: it is worked out from assessment '{source}', whose values are no numbers")
+      if code in self.sourcesOf(code):
+        raise ValueError(f"{where}: it is worked out from itself")
+      parts = assessment.calculation.yieldFromPlot
+      if parts is not None:
+        try:
+          parts.factor(ratings[byCode[parts.weightAssessmentCode].ratingCode].unit, ratings[assessment.ratingCode].unit)
+        except ValueError as error:
+          raise ValueError(f"{where}: {error}") from error
+        if parts.moistureAssessmentCode is not None and ratings[byCode[parts.moistureAssessmentCode].ratingCode].unit != "%":
+          raise ValueError(f"{where}: the rating of its moisture, assessment '{parts.moistureAssessmentCode}', is in % of the wet weight")
+    return self
+
+  def sourcesOf(self, assessmentCode: str) -> list[str]:
+    """The assessments a calculated one takes its values from, theirs among them; none for a recorded one."""
+    found: list[str] = []
+    waiting = [assessmentCode]
+    while waiting:
+      calculation = self.assessmentFor(waiting.pop()).calculation
+      for source in calculation.sourceCodes if calculation is not None else []:
+        if source not in found:
+          found.append(source)
+          waiting.append(source)
+    return found
+
+  @property
+  def recordedAssessments(self) -> list[Assessment]:
+    """The assessments values are recorded for, those worked out from others left out."""
+    return [assessment for assessment in self.assessments if assessment.calculation is None]
+
   def _checkEfficacy(self, assessment: Assessment) -> None:
     code = assessment.assessmentCode
     if self.design.checkArrangement is CheckArrangement.none:

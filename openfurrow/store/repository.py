@@ -53,6 +53,7 @@ from openfurrow.schema.assessment import (
   Rating,
   Transform,
 )
+from openfurrow.schema.calculation import Calculation
 from openfurrow.schema.contrast import Contrast
 from openfurrow.schema.document import TrialDocument, canonicalBytes, canonicalText
 from openfurrow.schema.factor import Factor, FactorLevel
@@ -370,6 +371,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       untreatedCheck=assessment.untreatedCheck.value,
       subsampleCount=None if assessment.subsamples is None else assessment.subsamples.count,
       subsampleRule=None if assessment.subsamples is None else assessment.subsamples.rule.value,
+      calculation=None if assessment.calculation is None else assessment.calculation.model_dump_json(exclude_none=True),
     ))
 
 
@@ -496,6 +498,7 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
       subsamples=None if row.subsampleCount is None else Subsamples(
         count=row.subsampleCount, rule=SubsampleRule(row.subsampleRule),
       ),
+      calculation=None if row.calculation is None else Calculation.model_validate_json(row.calculation),
     )
     for row in sorted(trial.assessments, key=lambda row: row.ordinal)
   ]

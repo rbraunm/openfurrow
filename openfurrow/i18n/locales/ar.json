@@ -393,6 +393,10 @@
       "text": "{days} يوم بعد {application}",
       "status": "machineDraft"
     },
+    "report.assessments.calculated": {
+      "text": "يُحسب {assessment} في كل قطعة: {formula}",
+      "status": "machineDraft"
+    },
     "report.assumptions.note": {
       "text": "للاطلاع فقط؛ لا يغير التحليل أعلاه (مستوى المعنوية ألفا = {alpha}).",
       "status": "machineDraft"
@@ -6725,6 +6729,10 @@
       "text": "العينات الفرعية",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.calculation": {
+      "text": "تُحسب من تقييمات أخرى، فلا يُسجل لها شيء",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "التقييم قبل التطبيق (⁦Henderson-Tilton⁩)",
       "status": "machineDraft"
@@ -6775,6 +6783,34 @@
     },
     "web.record.label.LabelRate.reEntryHours": {
       "text": "الساعات قبل إعادة الدخول",
+      "status": "machineDraft"
+    },
+    "web.record.label.Calculation.yieldFromPlot": {
+      "text": "غلة من الوزن المحصود في كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Calculation.formula": {
+      "text": "أو صيغة حسابية",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.weightAssessmentCode": {
+      "text": "تقييم الوزن، ووحدته وحدة وزن مثل kg أو lb",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.harvestedArea": {
+      "text": "المساحة المحصودة في كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.moistureAssessmentCode": {
+      "text": "تقييم الرطوبة، بالنسبة المئوية",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.standardMoisture": {
+      "text": "الرطوبة التي تُذكر عندها الغلة (%)",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.bushelWeight": {
+      "text": "وزن البوشل، لغلة بالبوشل",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -6867,6 +6903,22 @@
     },
     "web.record.help.Planting.cropEPPOCode": {
       "text": "خمسة أو ستة أحرف كبيرة وأرقام، مثل ⁦TRZAW⁩.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Calculation.formula": {
+      "text": "رموز التقييمات بين أقواس مربعة مع + - * / ^ وأقواس، مثل ‎100 * [SICK] / [PLANTS]‎؛ وكذلك sqrt وln وlog10 وexp وabs وmin وmax وsum وmean.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.harvestedArea": {
+      "text": "ما قطعته الحاصدة لا حجم القطعة، مثل ‎400 ft2‎ أو ‎12 m2‎. ووحدة هذا التقييم تبيّن وحدة الغلة: kg/ha أو t/ha أو lb/ac أو bu/ac.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.standardMoisture": {
+      "text": "المعتاد في الولايات المتحدة: الذرة 15.5، فول الصويا 13، القمح 13.5. و0 يعطي المادة الجافة.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.bushelWeight": {
+      "text": "الذرة 56 lb، وفول الصويا والقمح 60 lb.",
       "status": "machineDraft"
     },
     "web.record.problem.needsValue": {

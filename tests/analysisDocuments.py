@@ -28,7 +28,7 @@ def documentOf(design, factors=None, treatments=None, ratings=None, assessments=
   chance = random.Random(seed)
   effect = {treatment.treatmentCode: chance.uniform(0, 4) for treatment in package.treatments}
   observations = []
-  for assessment in package.assessments:
+  for assessment in package.recordedAssessments:
     rating = package.ratingFor(assessment.assessmentCode)
     for position, plot in enumerate(layout.plots):
       if position not in without:

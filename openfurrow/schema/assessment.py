@@ -7,6 +7,7 @@ from enum import Enum
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from openfurrow.schema.calculation import Calculation
 from openfurrow.schema.dateAndTime import CalendarDate
 from openfurrow.schema.quantity import Quantity, requirePositive
 
@@ -196,6 +197,15 @@ class Assessment(BaseModel):
   subsamples: Subsamples | None = Field(
     default=None, description="Several values per plot, the plot's value derived from them.",
   )
+  calculation: Calculation | None = Field(
+    default=None, description="How the values follow from other assessments of the trial; then none are recorded for this one.",
+  )
+
+  @model_validator(mode="after")
+  def calculatedValuesHaveNoSubsamples(self) -> Assessment:
+    if self.calculation is not None and self.subsamples is not None:
+      raise ValueError(f"assessment '{self.assessmentCode}': its values are worked out from other assessments, so it takes no subsamples")
+    return self
 
   @field_validator("sampleSize")
   @classmethod

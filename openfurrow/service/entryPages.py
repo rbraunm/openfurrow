@@ -61,14 +61,14 @@ def registerEntryPages(
     context = {
       "package": package,
       "assessments": [
-        {"code": a.assessmentCode, "name": package.ratingFor(a.assessmentCode).name} for a in package.assessments
+        {"code": a.assessmentCode, "name": package.ratingFor(a.assessmentCode).name} for a in package.recordedAssessments
       ],
       "assessment": None,
     }
     assessmentCode = request.args.get("assessment")
     if assessmentCode is None:
       return Response(render_template("entry.html", **context, **contextOf(translator)))
-    if assessmentCode not in {a.assessmentCode for a in package.assessments}:
+    if assessmentCode not in {a.assessmentCode for a in package.recordedAssessments}:
       return Response(f"no assessment '{assessmentCode}' in trial '{trialCode}'", status=404)
     rating = package.ratingFor(assessmentCode)
     subsamples = package.assessmentFor(assessmentCode).subsamples

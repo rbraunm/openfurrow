@@ -51,7 +51,7 @@ def _suggestedMapping(table, package, profile) -> dict:
   assessment = find(_assessmentColumnNames | {_normalized(profile.long.assessmentCode), _normalized(fieldBookTraitColumn)})
   value = find(_valueColumnNames | {_normalized(profile.long.value), _normalized(fieldBookValueColumn)})
   subsample = find(_subsampleColumnNames)
-  codes = {_normalized(a.assessmentCode): a.assessmentCode for a in package.assessments}
+  codes = {_normalized(a.assessmentCode): a.assessmentCode for a in package.recordedAssessments}
   return {
     "shape": "long" if assessment is not None and value is not None else "wide",
     "plot": plot,
@@ -156,7 +156,7 @@ def registerImportPages(
       "package": package, "table": None, "problem": None, "imported": None,
       "assessments": [
         {"code": assessment.assessmentCode, "rating": package.ratingFor(assessment.assessmentCode)}
-        for assessment in package.assessments
+        for assessment in package.recordedAssessments
       ],
       "subsampleAssessments": ", ".join(
         f"{a.assessmentCode} ({a.subsamples.count})" for a in package.assessments if a.subsamples is not None

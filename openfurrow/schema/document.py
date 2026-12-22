@@ -103,6 +103,8 @@ def checkObservationValues(package: TrialPackage, observations: list[Observation
       rating = package.ratingFor(observation.assessmentCode)
     except KeyError as error:
       raise ValueError(f"{where}: {error.args[0]}") from error
+    if package.assessmentFor(observation.assessmentCode).calculation is not None:
+      raise ValueError(f"{where}: its values are worked out from other assessments; none is recorded")
     subsamples = package.assessmentFor(observation.assessmentCode).subsamples
     if subsamples is None and observation.subsample is not None:
       raise ValueError(f"{where}: subsample {observation.subsample} given, but the assessment takes no subsamples")

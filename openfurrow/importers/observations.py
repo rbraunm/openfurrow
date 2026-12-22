@@ -184,7 +184,7 @@ def importTable(
 
 
 def _ratingsOf(package: TrialPackage) -> dict[str, Rating]:
-  return {assessment.assessmentCode: package.ratingFor(assessment.assessmentCode) for assessment in package.assessments}
+  return {assessment.assessmentCode: package.ratingFor(assessment.assessmentCode) for assessment in package.recordedAssessments}
 
 
 def _subsampleCounts(package: TrialPackage) -> dict[str, int]:
@@ -263,7 +263,7 @@ def _parseWide(rows, fieldnames, profile, assessments, subsampleCounts):
   unknown = sorted(code for code in assessmentColumns.values() if code not in assessments)
   if unknown:
     raise ObservationImportError(
-      f"wide-format assessment(s) not defined in the trial package: {unknown}"
+      f"wide-format assessment(s) not defined in the trial package, or worked out from others and so not recorded: {unknown}"
     )
 
   numbered: dict[str, int | None] = {}

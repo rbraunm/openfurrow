@@ -393,6 +393,10 @@
       "text": "{days} JAA-{application}",
       "status": "machineDraft"
     },
+    "report.assessments.calculated": {
+      "text": "{assessment} est calculé sur chaque parcelle : {formula}",
+      "status": "machineDraft"
+    },
     "report.assumptions.note": {
       "text": "À titre indicatif seulement ; ne modifie pas l’analyse ci-dessus (seuil de signification alpha = {alpha}).",
       "status": "machineDraft"
@@ -6725,6 +6729,10 @@
       "text": "Sous-échantillons",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.calculation": {
+      "text": "Calculée à partir d’autres évaluations, sans rien enregistrer pour elle",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Évaluation avant l’application (Henderson-Tilton)",
       "status": "machineDraft"
@@ -6775,6 +6783,34 @@
     },
     "web.record.label.LabelRate.reEntryHours": {
       "text": "Heures avant rentrée",
+      "status": "machineDraft"
+    },
+    "web.record.label.Calculation.yieldFromPlot": {
+      "text": "Un rendement à partir du poids récolté sur chaque parcelle",
+      "status": "machineDraft"
+    },
+    "web.record.label.Calculation.formula": {
+      "text": "Ou une formule",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.weightAssessmentCode": {
+      "text": "Évaluation du poids, en unité de poids comme kg ou lb",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.harvestedArea": {
+      "text": "Surface récoltée sur chaque parcelle",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.moistureAssessmentCode": {
+      "text": "Évaluation de l’humidité, en %",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.standardMoisture": {
+      "text": "Humidité à laquelle le rendement est donné (%)",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.bushelWeight": {
+      "text": "Poids d’un boisseau, pour un rendement en boisseaux",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -6867,6 +6903,22 @@
     },
     "web.record.help.Planting.cropEPPOCode": {
       "text": "Cinq ou six lettres majuscules et chiffres, par exemple TRZAW.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Calculation.formula": {
+      "text": "Codes d’évaluations entre crochets, avec + - * / ^ et des parenthèses, comme 100 * [SICK] / [PLANTS] ; aussi sqrt, ln, log10, exp, abs, min, max, sum et mean.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.harvestedArea": {
+      "text": "Ce que la moissonneuse a coupé, non la taille de la parcelle, comme 400 ft2 ou 12 m2. L’unité de cette notation dit en quoi est le rendement : kg/ha, t/ha, lb/ac ou bu/ac.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.standardMoisture": {
+      "text": "L’usage aux États-Unis : maïs 15,5, soja 13, blé 13,5. 0 donne la matière sèche.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.bushelWeight": {
+      "text": "Maïs 56 lb, soja et blé 60 lb.",
       "status": "machineDraft"
     },
     "web.record.problem.needsValue": {

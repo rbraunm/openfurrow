@@ -61,7 +61,7 @@ def writeTraitFile(package: TrialPackage, path: str | Path) -> None:
   with open(path, "w", encoding="utf-8", newline="") as handle:
     writer = csv.writer(handle, quoting=csv.QUOTE_ALL)
     writer.writerow(_traitHeader)
-    for position, assessment in enumerate(package.assessments, start=1):
+    for position, assessment in enumerate(package.recordedAssessments, start=1):
       writer.writerow(_traitRow(assessment.assessmentCode, package.ratingFor(assessment.assessmentCode), position))
 
 

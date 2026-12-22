@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set localeArgument = locale if locale != 'en-US' else none %}
 {% set several = ratings | length > 1 %}
-{% set timing = (package.assessments | selectattr('assessmentCode', 'equalto', chosen[0]) | first).timing %}
+{% set timing = (package.recordedAssessments | selectattr('assessmentCode', 'equalto', chosen[0]) | first).timing %}
 {% set heading = (timing or t.text('web.collect.heading')) if several else ratings[0].name %}
 {% set tablePage = url_for('web.entry', trialCode=package.trial.trialCode, assessment=chosen[0], locale=localeArgument) %}
 {% set otherPage %}{% if not onPhone %} <a href="{{ tablePage }}">{{ t.text('web.collect.otherPage') }}</a>{% endif %}{% endset %}
@@ -79,7 +79,7 @@
       <form method="get" action="{{ url_for('web.collect', trialCode=package.trial.trialCode) }}">
         <fieldset>
           <legend>{{ t.text('web.collect.whatToRate') }}</legend>
-          {% for one in package.assessments %}
+          {% for one in package.recordedAssessments %}
           <label class="choice"><input type="checkbox" name="assessment" value="{{ one.assessmentCode }}"{% if one.assessmentCode in chosen %} checked{% endif %}> {{ package.ratingFor(one.assessmentCode).name }}{% if one.timing %}, {{ one.timing }}{% endif %} <span class="code">{{ one.assessmentCode }}</span></label>
           {% endfor %}
         </fieldset>

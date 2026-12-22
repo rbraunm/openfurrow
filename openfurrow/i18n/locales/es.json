@@ -393,6 +393,10 @@
       "text": "{days} DDA-{application}",
       "status": "machineDraft"
     },
+    "report.assessments.calculated": {
+      "text": "{assessment} se calcula en cada parcela: {formula}",
+      "status": "machineDraft"
+    },
     "report.assumptions.note": {
       "text": "Solo informativo; no cambia el análisis anterior (nivel de significancia alfa = {alpha}).",
       "status": "machineDraft"
@@ -6725,6 +6729,10 @@
       "text": "Submuestras",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.calculation": {
+      "text": "Calculada a partir de otras evaluaciones, sin registrar nada para ella",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Evaluación antes de la aplicación (Henderson-Tilton)",
       "status": "machineDraft"
@@ -6775,6 +6783,34 @@
     },
     "web.record.label.LabelRate.reEntryHours": {
       "text": "Horas hasta el reingreso",
+      "status": "machineDraft"
+    },
+    "web.record.label.Calculation.yieldFromPlot": {
+      "text": "Un rendimiento a partir del peso cosechado en cada parcela",
+      "status": "machineDraft"
+    },
+    "web.record.label.Calculation.formula": {
+      "text": "O una fórmula",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.weightAssessmentCode": {
+      "text": "Evaluación del peso, con una unidad de peso como kg o lb",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.harvestedArea": {
+      "text": "Superficie cosechada en cada parcela",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.moistureAssessmentCode": {
+      "text": "Evaluación de la humedad, en %",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.standardMoisture": {
+      "text": "Humedad a la que se informa el rendimiento (%)",
+      "status": "machineDraft"
+    },
+    "web.record.label.YieldFromPlot.bushelWeight": {
+      "text": "Peso de un bushel, para un rendimiento en bushels",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -6867,6 +6903,22 @@
     },
     "web.record.help.Planting.cropEPPOCode": {
       "text": "Cinco o seis letras mayúsculas y cifras, como TRZAW.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Calculation.formula": {
+      "text": "Códigos de evaluaciones entre corchetes, con + - * / ^ y paréntesis, como 100 * [SICK] / [PLANTS]; también sqrt, ln, log10, exp, abs, min, max, sum y mean.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.harvestedArea": {
+      "text": "Lo que cortó la cosechadora, no el tamaño de la parcela, como 400 ft2 o 12 m2. La unidad de esta evaluación dice en qué va el rendimiento: kg/ha, t/ha, lb/ac o bu/ac.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.standardMoisture": {
+      "text": "Lo habitual en Estados Unidos: maíz 15,5, soja 13, trigo 13,5. Con 0 da materia seca.",
+      "status": "machineDraft"
+    },
+    "web.record.help.YieldFromPlot.bushelWeight": {
+      "text": "Maíz 56 lb, soja y trigo 60 lb.",
       "status": "machineDraft"
     },
     "web.record.problem.needsValue": {

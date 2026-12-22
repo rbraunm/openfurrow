@@ -129,7 +129,7 @@ def _dictionary(document: TrialDocument, table: PlotTable, tables: dict[str, lis
     allowed = "; ".join(f"{score} = {meaning}" for score, meaning in rating.scores.items()) or "; ".join(rating.allowedValues or [])
     if not allowed and (rating.minValue is not None or rating.maxValue is not None):
       allowed = f"{'' if rating.minValue is None else format(rating.minValue, 'g')} to {'' if rating.maxValue is None else format(rating.maxValue, 'g')}".strip()
-    subsampled = "" if assessment.subsamples is None else f"; the {assessment.subsamples.rule.value} of {assessment.subsamples.count} subsamples"
+    subsampled = f"; worked out as {assessment.calculation.told()}" if assessment.calculation is not None else "" if assessment.subsamples is None else f"; the {assessment.subsamples.rule.value} of {assessment.subsamples.count} subsamples"
     method = ". ".join(one for one in (rating.partRated, rating.method) if one)
     rows.append(["plots.csv", column.name, column.label + subsampled, column.unit, rating.dataType.value, allowed, "blank: not recorded, or kept out by a deviation",
                  assessment.assessmentCode, assessment.timing, assessment.date, method])

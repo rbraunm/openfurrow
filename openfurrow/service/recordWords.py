@@ -135,7 +135,8 @@ _reportChoiceNames = {
 }
 
 
-_helped = frozenset({("Rating", "allowedValues"), ("Rating", "scoreMeanings"), ("Target", "eppoCode"), ("Planting", "cropEPPOCode")})
+_helped = frozenset({("Rating", "allowedValues"), ("Rating", "scoreMeanings"), ("Target", "eppoCode"), ("Planting", "cropEPPOCode"),
+                     ("Calculation", "formula"), ("YieldFromPlot", "harvestedArea"), ("YieldFromPlot", "standardMoisture"), ("YieldFromPlot", "bushelWeight")})
 
 
 def helpKey(model: str, setting: str) -> str | None:

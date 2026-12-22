@@ -9,7 +9,7 @@ import numpy
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.anova import AnalysisError, exclusionsFor
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout

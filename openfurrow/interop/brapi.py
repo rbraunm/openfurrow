@@ -214,11 +214,11 @@ def studyRecord(study: Study, packageOf: Callable[[], TrialPackage]) -> Candidat
       "active": active, "commonCropName": study.entry.crop, "trialDbId": study.trialDbId, "trialName": study.trialName, "locationDbId": study.studyDbId, "locationName": study.entry.site,
       "seasons": [study.seasonDbId], "startDate": _moment(planting and planting.sowingDate), "culturalPractices": planting and planting.tillage,
       "experimentalDesign": {"description": f"{design.designType.value}, {len(package.treatments)} treatments, {design.replications} replications"},
-      "observationLevels": levelRecords([package]), "observationVariableDbIds": [variable(package, one)["observationVariableDbId"] for one in package.assessments]})
+      "observationLevels": levelRecords([package]), "observationVariableDbIds": [variable(package, one)["observationVariableDbId"] for one in package.recordedAssessments]})
 
   facets = study.facets | {
     "studyCode": [study.entry.trialCode], "studyType": ["Phenotyping"], "active": [str(active).lower()],
-    "observationVariableDbId": lambda: [variable(packageOf(), one)["observationVariableDbId"] for one in packageOf().assessments]}
+    "observationVariableDbId": lambda: [variable(packageOf(), one)["observationVariableDbId"] for one in packageOf().recordedAssessments]}
   return Candidate(facets, build)
 
 
@@ -261,7 +261,7 @@ def variables(held: Sequence[tuple[Study, TrialPackage]]) -> list[Candidate]:
   """The variables of some trials, each once."""
   found: dict[str, tuple[dict[str, Any], list[Study]]] = {}
   for study, package in held:
-    for one in package.assessments:
+    for one in package.recordedAssessments:
       record = variable(package, one)
       found.setdefault(record["observationVariableDbId"], (record, []))[1].append(study)
 
@@ -338,7 +338,7 @@ def _whenObserved(revision: ValueRevision) -> str | None:
 def observations(study: Study, package: TrialPackage, layout: TrialLayout, held: Sequence[Observation], history: Sequence[ValueRevision]) -> list[Candidate]:
   """The values of a trial, each with who took it when."""
   latest = {(one.plotNumber, one.assessmentCode, one.subsample): one for one in history}
-  dbIDs = {one.assessmentCode: variable(package, one)["observationVariableDbId"] for one in package.assessments}
+  dbIDs = {one.assessmentCode: variable(package, one)["observationVariableDbId"] for one in package.recordedAssessments}
   levelsOf = _levelsOfUnits(package, layout)
 
   def candidate(one: Observation) -> Candidate:

@@ -51,7 +51,7 @@ from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, multipleRange, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
-from openfurrow.analysis.subsamples import missingSubsamples, plotValues
+from openfurrow.analysis.plotValues import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
 from openfurrow.attachments import Attachment
 from openfurrow.design.alphaLattice import averageEfficiency, blocksOf
@@ -838,6 +838,8 @@ def _assessmentsSection(package: TrialPackage, translator: Translator) -> list[s
     "",
     *_filledTable(header, rows, translator),
     "",
+    *(line for assessment in package.assessments if assessment.calculation is not None for line in (
+      translator.text("report.assessments.calculated", assessment=assessment.assessmentCode, formula=f"`{assessment.calculation.told()}`"), "")),
   ]
 
 
@@ -950,9 +952,10 @@ def _assessmentSection(
   byRanks = lambda: _rankLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, translator) if rankTests.analysed(rating.dataType) else []
   if rating.dataType is not AssessmentDataType.numeric:
     return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
-  analysed = withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
+  if assessment.calculation is not None:
+    lines += [translator.text("report.assessments.calculated", assessment=assessment.assessmentCode, formula=f"`{assessment.calculation.told()}`"), ""]
   lines += _excludedValueLines(assessment, package, layout, observations, exclusions, translator)
-  lines += _subsampleLines(assessment, package, analysed, translator)
+  lines += _subsampleLines(assessment, package, withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot), translator)
   if boxPlots:
     lines += _spreadLines(assessment.assessmentCode, package, layout, observations, deviations, translator)
   if package.design.designType.hasStrata:
@@ -972,7 +975,7 @@ def _assessmentSection(
 
   lines.append(f"### {translator.text('report.heading.anova')}")
   lines.append("")
-  lines += _excludedCheckLines(assessment, package, layout, analysed, translator)
+  lines += _excludedCheckLines(assessment, package, layout, observations, exclusions, translator)
   lines += _missingPlotLines(result, translator)
   if result.transform is not Transform.none:
     lines.append(
@@ -2085,13 +2088,13 @@ def _settingSource(source: str, translator: Translator) -> str:
   return translator.text(f"report.settings.source.{kind}")
 
 
-def _excludedCheckLines(assessment, package, layout, observations, translator: Translator) -> list[str]:
+def _excludedCheckLines(assessment, package, layout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:
   """A note that the untreated check is left out of the analysis, with its mean as recorded."""
   if assessment.untreatedCheck is UntreatedCheck.included:
     return []
   check = next(t.treatmentCode for t in package.treatments if t.role is TreatmentRole.untreatedControl)
   plots = {plot.plotNumber for plot in layout.plots if plot.treatmentCode == check}
-  derived = plotValues(assessment.assessmentCode, package, observations)
+  derived = plotValues(assessment.assessmentCode, package, observations, exclusions.byPlot)
   values = [derived[plot] for plot in plots if derived.get(plot) is not None]
   mean = (
     translator.number(sum(values) / len(values), decimals=3) if len(values) == len(plots)

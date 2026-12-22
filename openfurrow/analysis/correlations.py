@@ -11,10 +11,10 @@ from itertools import combinations
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, exclusionsFor, numericRating, onAnalysedScale, withoutExcluded
+from openfurrow.analysis.anova import AnalysisError, exclusionsFor, numericRating, onAnalysedScale
 from openfurrow.analysis.designModel import designDirections
 from openfurrow.analysis.distributions import tDistributionSurvival
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -87,8 +87,7 @@ def analyzeCorrelations(package: TrialPackage, layout: TrialLayout, observations
       continue
     try:
       rating, treatments = numericRating(code, package, "a correlation"), package.analysedTreatmentCodes(code)
-      kept = withoutExcluded(code, observations, exclusionsFor(code, package, layout, deviations))
-      recorded = {number: float(value) for number, value in plotValues(code, package, kept).items() if value is not None and plots[number].treatmentCode in treatments}
+      recorded = {number: float(value) for number, value in plotValues(code, package, observations, exclusionsFor(code, package, layout, deviations)).items() if value is not None and plots[number].treatmentCode in treatments}
       held[code] = dict(zip(recorded, onAnalysedScale(code, rating, list(recorded.values()))))
     except AnalysisError as error:
       leftOut[code] = str(error)

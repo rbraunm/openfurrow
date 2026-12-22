@@ -1319,6 +1319,8 @@ def _assessmentLine(package, assessment) -> str:
   days = package.daysAfterApplication(assessment.assessmentCode)
   if days is not None:
     parts.append(f"{days} days after {assessment.timedFromApplicationCode}")
+  if assessment.calculation is not None:
+    parts.append(f"worked out as {assessment.calculation.told()}")
   return "  ".join(parts)
 
 

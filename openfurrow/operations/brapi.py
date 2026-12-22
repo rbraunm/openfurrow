@@ -126,7 +126,7 @@ class BrAPIOperations:
     for number, (one, (trialCode, plotNumber, subsample), assessmentCode) in enumerate(given, start=1):
       if trialCode not in variables:
         package = self.loadPackage(trialCode)
-        variables[trialCode] = package, {brapi.variable(package, held)["observationVariableDbId"]: held.assessmentCode for held in package.assessments}
+        variables[trialCode] = package, {brapi.variable(package, held)["observationVariableDbId"]: held.assessmentCode for held in package.recordedAssessments}
       package, codes = variables[trialCode]
       if one.studyDbId not in (None, brapi.identifier(trialCode)):
         raise BrAPIError(f"observation {number}: its unit is not of study '{one.studyDbId}'")

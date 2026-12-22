@@ -11,11 +11,11 @@ from enum import Enum
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, deviationsExplained, exclusionsFor, withoutExcluded
+from openfurrow.analysis.anova import AnalysisError, deviationsExplained, exclusionsFor
 from openfurrow.analysis.distributions import chiSquareSurvival, fDistributionSurvival, tCriticalValue
 from openfurrow.analysis.meanSeparation import lettersFor
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
-from openfurrow.analysis.subsamples import plotValues
+from openfurrow.analysis.plotValues import plotValues
 from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -121,7 +121,7 @@ def analyzeRanks(
     raise AnalysisError(f"ranks compare the treatments of complete blocks or of a completely randomized trial, not of a {layout.designType.value} design")
   codes = package.analysedTreatmentCodes(assessmentCode)
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
-  recorded = {number: value for number, value in plotValues(assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy)).items() if value is not None}
+  recorded = {number: value for number, value in plotValues(assessmentCode, package, observations, excludedBy).items() if value is not None}
   order = {value: place for place, value in enumerate(rating.allowedValues)} if rating.dataType is AssessmentDataType.ordinal else None
   plots = [plot for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber) if plot.treatmentCode in codes]
   absent = [plot for plot in plots if plot.plotNumber not in recorded]

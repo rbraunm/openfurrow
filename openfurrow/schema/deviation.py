@@ -253,12 +253,21 @@ def checkDeviations(package: TrialPackage, layout: TrialLayout, deviations: Sequ
 def excludedPlots(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, deviations: Sequence[Deviation],
 ) -> dict[int, list[Deviation]]:
-  """The plots whose values one assessment's analysis leaves out."""
+  """The plots whose values one assessment's analysis leaves out; one worked out from others leaves out what they do."""
   try:
     assessment = package.assessmentFor(assessmentCode)
   except KeyError as error:
     raise DeviationError(error.args[0]) from error
   excluded: dict[int, list[Deviation]] = {}
+  if assessment.calculation is not None:
+    found = [excludedPlots(source, package, layout, deviations) for source in assessment.calculation.sourceCodes]
+    found += [{number: [deviation] for number in plotsConcerned(deviation, layout)} for deviation in deviations
+              if deviation.inForce and deviation.consequence is AnalysisConsequence.valuesExcluded and assessmentCode in deviation.excludedAssessmentCodes]
+    for plots in found:
+      for number, held in plots.items():
+        known = excluded.setdefault(number, [])
+        known += [deviation for deviation in held if deviation not in known]
+    return {number: sorted(held, key=lambda deviation: deviation.number) for number, held in excluded.items()}
   for deviation in sorted(deviations, key=lambda deviation: deviation.number):
     if not deviation.inForce or deviation.consequence is not AnalysisConsequence.valuesExcluded:
       continue

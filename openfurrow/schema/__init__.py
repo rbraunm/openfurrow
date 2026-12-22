@@ -14,6 +14,7 @@ from openfurrow.schema.assessment import (
   Subsamples,
   UntreatedCheck,
 )
+from openfurrow.schema.calculation import Calculation, YieldFromPlot
 from openfurrow.schema.contrast import Contrast, ContrastTerm
 from openfurrow.schema.deviation import (
   AnalysisConsequence,
@@ -63,6 +64,7 @@ __all__ = [
   "Application",
   "Assessment",
   "AssessmentDataType",
+  "Calculation",
   "CheckArrangement",
   "CheckPlot",
   "Efficacy",
@@ -106,6 +108,7 @@ __all__ = [
   "TrialMetadata",
   "TrialPackage",
   "WeatherRecord",
+  "YieldFromPlot",
   "Withdrawal",
   "canonicalBytes",
   "contentHash",
