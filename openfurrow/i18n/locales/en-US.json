@@ -6997,6 +6997,62 @@
       "text": "This invitation is not open any more. Ask whoever sent it for a new one.",
       "status": "source"
     },
+    "web.dataset.heading": {
+      "text": "Dataset to publish",
+      "status": "source"
+    },
+    "web.dataset.intro": {
+      "text": "A zip archive for a data repository such as Zenodo, Dryad or your university's own: the plots and every value as CSV files, what each column means, the scripts for R and SAS, the report, a readme, the licence and checksums.",
+      "status": "source"
+    },
+    "web.dataset.readFirst": {
+      "text": "People's names are left out of the fields made for them. What was typed into notes and descriptions goes along unchanged: read it first.",
+      "status": "source"
+    },
+    "web.dataset.title": {
+      "text": "Title",
+      "status": "source"
+    },
+    "web.dataset.description": {
+      "text": "What it is about",
+      "status": "source"
+    },
+    "web.dataset.creators": {
+      "text": "By whom, one person a line",
+      "status": "source"
+    },
+    "web.dataset.creatorsHelp": {
+      "text": "Family name, given name; ORCID iD; affiliation. The last two may be left out.",
+      "status": "source"
+    },
+    "web.dataset.keywords": {
+      "text": "Keywords, separated by commas",
+      "status": "source"
+    },
+    "web.dataset.funding": {
+      "text": "Funding, with the grant's number",
+      "status": "source"
+    },
+    "web.dataset.licence": {
+      "text": "What others may do with it",
+      "status": "source"
+    },
+    "web.dataset.licence.attribution": {
+      "text": "use it for anything, and name you",
+      "status": "source"
+    },
+    "web.dataset.licence.publicDomain": {
+      "text": "use it for anything, without conditions",
+      "status": "source"
+    },
+    "web.dataset.make": {
+      "text": "Make the dataset",
+      "status": "source"
+    },
+    "web.dataset.incomplete": {
+      "text": "Not complete or not right: {fields}.",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

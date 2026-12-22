@@ -3,10 +3,12 @@
 
 from __future__ import annotations
 
+import re
 import secrets
 
 from openfurrow.i18n import sourceLocale, translatorFor
 from openfurrow.interop.analysisFiles import analysisFiles, trialWorkbook
+from openfurrow.interop.dataset import DatasetFacts, datasetArchive, withoutNames
 from openfurrow.settings import jsonValue
 
 
@@ -20,6 +22,19 @@ class AnalysisFileOperations:
     """The trial's report as a Word file, its charts among the text."""
     from openfurrow.reports.rendering import reportInWord
     return reportInWord(self.buildReportWithCharts(trialCode, secrets.token_hex(12), locale), translatorFor(locale))
+
+  def dataset(self, trialCode: str, facts: DatasetFacts) -> bytes:
+    """The trial as a dataset to publish: tables, dictionary, methods, licence and checksums, without the names of people."""
+    from openfurrow.reports.rendering import reportInWord
+    from openfurrow.reports.report import buildReportWithCharts
+    trial = self._analysed(trialCode)
+    document = self._documentOf(trial)
+    nameless = withoutNames(document)
+    options = self._reportOptions(trial, sourceLocale) | {"deviations": nameless.deviations, "attachments": (), "protocolDifferences": None}
+    built = buildReportWithCharts(nameless.package, trial.layout, trial.observations, secrets.token_hex(12), **options)
+    markdown = re.sub(rf"^{built.marker}\d+\n\n?", "", built.markdown, flags=re.M)
+    settings = {one.key: jsonValue(one.key, one.value) for one in trial.settings.effective}
+    return datasetArchive(document, settings, facts, markdown, reportInWord(built, translatorFor(sourceLocale)))
 
   def trialWorkbook(self, trialCode: str) -> bytes:
     """The trial as an Excel workbook."""

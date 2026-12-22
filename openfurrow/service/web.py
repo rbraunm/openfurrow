@@ -17,6 +17,7 @@ from markupsafe import Markup
 
 from openfurrow.config import OpenFurrowConfig, defaultConfig
 from openfurrow.health import schedulerLateSeconds
+from openfurrow.interop.dataset import Creator, DatasetFacts, Licence, licenceNames
 from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
 from openfurrow.reports.rendering import renderMarkdown, reportHTML
@@ -610,6 +611,28 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   def analysisFiles(trialCode: str) -> Response:
     """The trial's data and scripts for R, SAS and Excel."""
     return _attachment(workspace.analysisFiles(trialCode), f"{trialCode}-analysis-files.zip", "application/zip")
+
+  @blueprint.route("/trials/<trialCode>/dataset", methods=["GET", "POST"])
+  def dataset(trialCode: str) -> Response:
+    """What a dataset to publish says about itself, and the dataset."""
+    translator = _translator()
+    trial = workspace.loadPackage(trialCode).trial
+    typed = {"title": trial.title, "description": trial.objective, "creators": trial.investigator or "", "licence": Licence.attribution.value, "keywords": trial.crop,
+             "funding": ""} | {name: request.form[name] for name in request.form}
+    problem = None
+    if request.method == "POST":
+      try:
+        facts = DatasetFacts(
+          title=typed["title"], description=typed["description"], creators=[Creator.fromLine(line) for line in typed["creators"].splitlines() if line.strip()],
+          licence=typed["licence"], keywords=[word.strip() for word in typed["keywords"].split(",") if word.strip()], funding=typed["funding"].strip() or None,
+          publishedOn=datetime.datetime.now(ZoneInfo(_serverZone())).date())
+        return _attachment(workspace.dataset(trialCode, facts), f"{trialCode}-dataset.zip", "application/zip")
+      except ValidationError as error:
+        problem = translator.text("web.dataset.incomplete", fields=", ".join(sorted({str(one["loc"][0]) if one["loc"] else one["msg"] for one in error.errors()})))
+      except ValueError as error:
+        problem = str(error)
+    return Response(render_template("dataset.html", trialCode=trialCode, typed=typed, problem=problem, licences=licenceNames, **_localeContext(translator)),
+                    400 if problem else 200)
 
   @blueprint.get("/trials/<trialCode>/workbook")
   def trialWorkbook(trialCode: str) -> Response:

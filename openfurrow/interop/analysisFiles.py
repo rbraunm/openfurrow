@@ -147,7 +147,7 @@ def csvBytes(rows: list[list[Any]]) -> bytes:
   return out.getvalue().encode("utf-8")
 
 
-def _treatmentRows(document: TrialDocument) -> list[list[Any]]:
+def treatmentRows(document: TrialDocument) -> list[list[Any]]:
   package = document.package
   rows: list[list[Any]] = [["treatment", "name", "role", *[factor.factorCode for factor in package.factors], "product", "productKind", "formulation",
                             "activeSubstances", "rate", "rateUnit", "rateBasis", "applications"]]
@@ -163,7 +163,7 @@ def _treatmentRows(document: TrialDocument) -> list[list[Any]]:
   return rows
 
 
-def _valueRows(document: TrialDocument, table: PlotTable) -> list[list[Any]]:
+def valueRows(document: TrialDocument, table: PlotTable) -> list[list[Any]]:
   """Every recorded value, the excluded ones and each subsample among them."""
   excludedBy = {code: exclusionsFor(code, table.package, table.layout, document.deviations) for code in table.valueNames}
   rows: list[list[Any]] = [["plot", "assessmentCode", "column", "subsample", "value", "excludedByDeviations"]]
@@ -193,8 +193,8 @@ def _trialRows(document: TrialDocument) -> list[list[Any]]:
 def trialWorkbook(document: TrialDocument) -> bytes:
   """The trial as an Excel workbook: its facts, treatments, plots with their values, every value recorded, and the columns explained."""
   table = PlotTable(document)
-  sheets = [Sheet("Trial", _trialRows(document)), Sheet("Treatments", _treatmentRows(document)), Sheet("Plots", table.table()),
-            Sheet("Values", _valueRows(document, table)), Sheet("Columns", table.dictionary())]
+  sheets = [Sheet("Trial", _trialRows(document)), Sheet("Treatments", treatmentRows(document)), Sheet("Plots", table.table()),
+            Sheet("Values", valueRows(document, table)), Sheet("Columns", table.dictionary())]
   if document.deviations:
     sheets.append(Sheet("Deviations", _deviationRows(document)))
   return workbookBytes(sheets)
@@ -370,6 +370,11 @@ Settings: {settings}.
 """
 
 
+def analysisMembers(table: PlotTable, settings: dict[str, Any]) -> dict[str, str]:
+  """The scripts, each reading plots.csv beside it."""
+  return {"analysis.R": rScript(table, settings), "analysis.sas": sasProgram(table, settings)}
+
+
 def analysisFiles(document: TrialDocument, settings: dict[str, Any]) -> bytes:
   """A zip archive with the trial's data and scripts for other statistics programs."""
   table = PlotTable(document)
@@ -377,10 +382,9 @@ def analysisFiles(document: TrialDocument, settings: dict[str, Any]) -> bytes:
   about = _contents.format(title=f"{trial.trialCode}: {trial.title}", version=softwareVersion, hash=contentHash(document),
                            settings=", ".join(f"{key} = {value}" for key, value in settings.items()))
   members = {
-    "README.txt": about.encode("utf-8"), "plots.csv": csvBytes(table.table()), "values.csv": csvBytes(_valueRows(document, table)),
-    "columns.csv": csvBytes(table.dictionary()), "treatments.csv": csvBytes(_treatmentRows(document)),
-    "trial.xlsx": trialWorkbook(document), "analysis.R": rScript(table, settings).encode("utf-8"),
-    "analysis.sas": sasProgram(table, settings).encode("utf-8"),
+    "README.txt": about.encode("utf-8"), "plots.csv": csvBytes(table.table()), "values.csv": csvBytes(valueRows(document, table)),
+    "columns.csv": csvBytes(table.dictionary()), "treatments.csv": csvBytes(treatmentRows(document)),
+    "trial.xlsx": trialWorkbook(document), **{name: script.encode("utf-8") for name, script in analysisMembers(table, settings).items()},
   }
   out = io.BytesIO()
   with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:

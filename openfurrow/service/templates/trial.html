@@ -131,6 +131,7 @@
   <p class="manage-actions">
     <a class="button button-quiet" href="{{ url_for('web.trialWorkbook', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.workbook') }}</a>
     <a class="button button-quiet" href="{{ url_for('web.analysisFiles', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.analysisFiles') }}</a>
+    <a class="button button-quiet" href="{{ url_for('web.dataset', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.dataset.heading') }}</a>
   </p>
 </section>
 

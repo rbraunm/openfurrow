@@ -6997,6 +6997,62 @@
       "text": "لم تعد هذه الدعوة مفتوحة. اطلب واحدة جديدة ممن أرسلها.",
       "status": "machineDraft"
     },
+    "web.dataset.heading": {
+      "text": "مجموعة بيانات للنشر",
+      "status": "machineDraft"
+    },
+    "web.dataset.intro": {
+      "text": "أرشيف zip لمستودع بيانات مثل Zenodo أو Dryad أو مستودع جامعتك: القطع وكل القيم في ملفات CSV، ومعنى كل عمود، وبرامج R وSAS، والتقرير، وملف تعريفي، والترخيص، ومجاميع التحقق.",
+      "status": "machineDraft"
+    },
+    "web.dataset.readFirst": {
+      "text": "تُحذف أسماء الأشخاص من الحقول المخصصة لها. أما ما كُتب في الملاحظات والأوصاف فيُنشر كما هو: اقرأه أولًا.",
+      "status": "machineDraft"
+    },
+    "web.dataset.title": {
+      "text": "العنوان",
+      "status": "machineDraft"
+    },
+    "web.dataset.description": {
+      "text": "موضوعها",
+      "status": "machineDraft"
+    },
+    "web.dataset.creators": {
+      "text": "المؤلفون، شخص في كل سطر",
+      "status": "machineDraft"
+    },
+    "web.dataset.creatorsHelp": {
+      "text": "اسم العائلة، الاسم الأول؛ معرّف ORCID؛ الجهة. ويمكن ترك الأخيرين.",
+      "status": "machineDraft"
+    },
+    "web.dataset.keywords": {
+      "text": "كلمات مفتاحية مفصولة بفواصل",
+      "status": "machineDraft"
+    },
+    "web.dataset.funding": {
+      "text": "التمويل مع رقم المنحة",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence": {
+      "text": "ما يجوز للآخرين فعله بها",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence.attribution": {
+      "text": "استخدامها لأي غرض مع ذكر اسمك",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence.publicDomain": {
+      "text": "استخدامها لأي غرض دون شروط",
+      "status": "machineDraft"
+    },
+    "web.dataset.make": {
+      "text": "أنشئ مجموعة البيانات",
+      "status": "machineDraft"
+    },
+    "web.dataset.incomplete": {
+      "text": "غير مكتمل أو غير صحيح: {fields}.",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

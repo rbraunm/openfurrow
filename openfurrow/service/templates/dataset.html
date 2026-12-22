@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.dataset.heading') }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.dataset.heading') }}</h1>
+  <p class="code trial-code">{{ trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.dataset.intro') }}</p>
+<div class="warning" role="note">{{ t.text('web.dataset.readFirst') }}</div>
+{% if problem %}<div class="error" role="alert">{{ problem }}</div>{% endif %}
+<form method="post" class="record-form">
+  <div class="field-row"><label class="field-label" for="title">{{ t.text('web.dataset.title') }}</label><input id="title" name="title" type="text" required dir="auto" value="{{ typed.title }}"></div>
+  <div class="field-row"><label class="field-label" for="description">{{ t.text('web.dataset.description') }}</label><textarea id="description" name="description" rows="5" required dir="auto">{{ typed.description }}</textarea></div>
+  <div class="field-row"><label class="field-label" for="creators">{{ t.text('web.dataset.creators') }}</label><textarea id="creators" name="creators" rows="3" required dir="auto" aria-describedby="creators-help">{{ typed.creators }}</textarea>
+    <p class="help" id="creators-help">{{ t.text('web.dataset.creatorsHelp') }}</p></div>
+  <div class="field-row"><label class="field-label" for="keywords">{{ t.text('web.dataset.keywords') }}</label><input id="keywords" name="keywords" type="text" dir="auto" value="{{ typed.keywords }}"></div>
+  <div class="field-row"><label class="field-label" for="funding">{{ t.text('web.dataset.funding') }}</label><input id="funding" name="funding" type="text" dir="auto" value="{{ typed.funding }}"></div>
+  <fieldset>
+    <legend>{{ t.text('web.dataset.licence') }}</legend>
+    {% for licence, (name, address) in licences.items() %}
+    <label class="choice"><input type="radio" name="licence" value="{{ licence.value }}"{% if licence.value == typed.licence %} checked{% endif %}> {{ name }}: {{ t.text('web.dataset.licence.' + licence.name) }}</label>
+    {% endfor %}
+  </fieldset>
+  <p class="manage-actions"><button class="button" type="submit">{{ t.text('web.dataset.make') }}</button></p>
+</form>
+{% endblock %}

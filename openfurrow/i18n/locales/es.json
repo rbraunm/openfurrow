@@ -6997,6 +6997,62 @@
       "text": "Esta invitación ya no está abierta. Pida una nueva a quien la envió.",
       "status": "machineDraft"
     },
+    "web.dataset.heading": {
+      "text": "Conjunto de datos para publicar",
+      "status": "machineDraft"
+    },
+    "web.dataset.intro": {
+      "text": "Un archivo zip para un repositorio de datos como Zenodo, Dryad o el de su universidad: las parcelas y todos los valores en archivos CSV, el significado de cada columna, los programas para R y SAS, el informe, un léame, la licencia y sumas de verificación.",
+      "status": "machineDraft"
+    },
+    "web.dataset.readFirst": {
+      "text": "Los nombres de personas se omiten de los campos previstos para ellos. Lo escrito en notas y descripciones va sin cambios: léalo antes.",
+      "status": "machineDraft"
+    },
+    "web.dataset.title": {
+      "text": "Título",
+      "status": "machineDraft"
+    },
+    "web.dataset.description": {
+      "text": "De qué trata",
+      "status": "machineDraft"
+    },
+    "web.dataset.creators": {
+      "text": "De quién, una persona por línea",
+      "status": "machineDraft"
+    },
+    "web.dataset.creatorsHelp": {
+      "text": "Apellido, nombre; ORCID iD; institución. Los dos últimos pueden omitirse.",
+      "status": "machineDraft"
+    },
+    "web.dataset.keywords": {
+      "text": "Palabras clave, separadas por comas",
+      "status": "machineDraft"
+    },
+    "web.dataset.funding": {
+      "text": "Financiación, con el número de la subvención",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence": {
+      "text": "Qué pueden hacer otros con ellos",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence.attribution": {
+      "text": "usarlos para todo, nombrándole",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence.publicDomain": {
+      "text": "usarlos para todo, sin condiciones",
+      "status": "machineDraft"
+    },
+    "web.dataset.make": {
+      "text": "Crear el conjunto de datos",
+      "status": "machineDraft"
+    },
+    "web.dataset.incomplete": {
+      "text": "Incompleto o incorrecto: {fields}.",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "El almacén responde y es de la versión {version}.",
       "status": "machineDraft"

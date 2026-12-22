@@ -6997,6 +6997,62 @@
       "text": "Cette invitation n'est plus ouverte. Demandez-en une nouvelle à la personne qui l'a envoyée.",
       "status": "machineDraft"
     },
+    "web.dataset.heading": {
+      "text": "Jeu de données à publier",
+      "status": "machineDraft"
+    },
+    "web.dataset.intro": {
+      "text": "Une archive zip pour un entrepôt de données comme Zenodo, Dryad ou celui de votre université : les parcelles et toutes les valeurs en fichiers CSV, la signification de chaque colonne, les programmes pour R et SAS, le rapport, un lisez-moi, la licence et des sommes de contrôle.",
+      "status": "machineDraft"
+    },
+    "web.dataset.readFirst": {
+      "text": "Les noms de personnes sont retirés des champs prévus pour eux. Ce qui a été saisi dans les notes et descriptions part tel quel : relisez-le d'abord.",
+      "status": "machineDraft"
+    },
+    "web.dataset.title": {
+      "text": "Titre",
+      "status": "machineDraft"
+    },
+    "web.dataset.description": {
+      "text": "De quoi il s'agit",
+      "status": "machineDraft"
+    },
+    "web.dataset.creators": {
+      "text": "De qui, une personne par ligne",
+      "status": "machineDraft"
+    },
+    "web.dataset.creatorsHelp": {
+      "text": "Nom, prénom ; ORCID iD ; établissement. Les deux derniers peuvent être omis.",
+      "status": "machineDraft"
+    },
+    "web.dataset.keywords": {
+      "text": "Mots-clés, séparés par des virgules",
+      "status": "machineDraft"
+    },
+    "web.dataset.funding": {
+      "text": "Financement, avec le numéro de la subvention",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence": {
+      "text": "Ce que d'autres peuvent en faire",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence.attribution": {
+      "text": "s'en servir pour tout, en vous citant",
+      "status": "machineDraft"
+    },
+    "web.dataset.licence.publicDomain": {
+      "text": "s'en servir pour tout, sans condition",
+      "status": "machineDraft"
+    },
+    "web.dataset.make": {
+      "text": "Créer le jeu de données",
+      "status": "machineDraft"
+    },
+    "web.dataset.incomplete": {
+      "text": "Incomplet ou incorrect : {fields}.",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"
