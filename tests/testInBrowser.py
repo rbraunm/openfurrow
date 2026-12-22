@@ -6,7 +6,6 @@ import dataclasses
 import hashlib
 import json
 import os
-import re
 import select
 import socket
 import threading
@@ -297,11 +296,37 @@ def testNoPageBreaksARuleOfWCAG(site, phone, axe, locale):
   assert not problems, json.dumps(problems, indent=1)
 
 
-def testEverythingToTapOnTheFieldPageIsLargeEnough(site, phone):
-  phone.goto(f"{site.base}/trials/FIELD-1/collect?{both}")
-  part(phone, "work").wait_for()
-  phone.evaluate("document.querySelectorAll('details').forEach((one) => { one.open = true; })")
-  small = phone.evaluate("""() => [...document.querySelectorAll("a, button, summary, select, input:not([type=checkbox]):not([type=file]), label.choice, label.button")]
-    .filter((one) => one.offsetParent && !one.closest(".skip-link")).map((one) => ({text: one.textContent.trim().slice(0, 20), box: one.getBoundingClientRect()}))
-    .filter(({box}) => box.width < 44 || box.height < 44).map(({text, box}) => `${text} ${Math.round(box.width)}x${Math.round(box.height)}`)""")
-  assert [one for one in small if not re.match(r"Skip", one)] == []
+fieldPages = [f"/trials/FIELD-1/collect?{both}", "/trials/FIELD-1/entry", "/trials/FIELD-1", "/"]
+
+
+@pytest.mark.parametrize("width, height", [(360, 640), (640, 360), (800, 1280), (912, 1368), (1366, 768)],
+                         ids=["phone", "phone on its side", "tablet", "Surface", "Chromebook"])
+def testEverythingToTapIsLargeEnoughAndNothingRunsOffTheScreen(site, browser, browserName, width, height):
+  if browserName == "firefox":
+    pytest.skip("Playwright's Firefox has no touch screens")
+  context = browser.new_context(viewport={"width": width, "height": height}, has_touch=True, is_mobile=True)
+  page, faults = context.new_page(), {}
+  for address in fieldPages:
+    page.goto(f"{site.base}{address}")
+    page.wait_for_load_state("networkidle")
+    page.evaluate("document.querySelectorAll('details').forEach((one) => { one.open = true; })")
+    small = page.evaluate("""() => [...document.querySelectorAll("button, .button, summary, select, header a, input:not([type=checkbox]):not([type=radio]):not([type=file]), label.choice")]
+      .filter((one) => one.offsetParent && !one.closest(".visually-hidden")).map((one) => [(one.textContent.trim() || one.name).slice(0, 24), one.getBoundingClientRect()])
+      .filter(([, box]) => box.width < 43.5 || box.height < 43.5).map(([text, box]) => `${text} ${Math.round(box.width)}x${Math.round(box.height)}`)""")
+    wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    if small or wide > 0:
+      faults[address] = small[:8] + ([f"{wide} px too wide"] if wide > 0 else [])
+  context.close()
+  assert not faults, json.dumps(faults, indent=1, ensure_ascii=False)
+
+
+def testWithTheKeyboardOverHalfTheScreenThePlotAndItsFieldAreStillSeen(site, phone):
+  phone.set_viewport_size({"width": 360, "height": 300})
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  for expected in (102, 103):
+    give(phone, "5")
+    waitUntil(phone, "plot", expected)
+    for one in (part(phone, "plot"), phone.locator('[data-part="fields"] input')):
+      box = one.bounding_box()
+      assert box["y"] >= 0 and box["y"] + box["height"] <= 300, box

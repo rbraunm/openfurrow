@@ -535,3 +535,18 @@ fieldset { min-width: 0; }
 .qr-code { width: 6.4rem; height: 6.4rem; }
 @media print { .no-print { display: none; } }
 .invite-start { min-height: 3.4rem; font-size: 1.15rem; padding-inline: 2rem; }
+
+@media (max-width: 40rem) {
+  .masthead-inner { padding: 0.4rem 1rem; gap: 0; }
+  .brand-tagline { display: none; }
+  .masthead-nav { position: relative; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; white-space: nowrap; }
+  .content { padding: 1.2rem 1rem 2rem; }
+}
+
+@media (pointer: coarse) {
+  button, .button, .nav-action, select, summary, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-height: 44px; }
+  .button, .nav-action, .masthead-nav a, .pager a, .trials a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+  .masthead-nav a, .trials a { justify-content: start; min-width: 44px; }
+  .choice, .brand { min-height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 1.4rem; height: 1.4rem; }
+}
