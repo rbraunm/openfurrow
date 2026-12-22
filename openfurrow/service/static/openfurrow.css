@@ -123,7 +123,7 @@ h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin: 2.2
 .button-danger:hover { background: #7f2222; color: #fff; }
 
 .manage { margin-block-start: 2.4rem; }
-.manage-actions { display: flex; align-items: center; gap: 1.4rem; margin-block-start: 0.8rem; }
+.manage-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-block-start: 0.8rem; }
 .delete-link { color: var(--error); font-size: 0.92rem; }
 .delete-link:hover { color: #7f2222; }
 .verify-hash { margin: 0.3rem 0 0; font-size: 0.8rem; overflow-wrap: anywhere; }
@@ -541,6 +541,14 @@ fieldset { min-width: 0; }
 .qr-code { width: 6.4rem; height: 6.4rem; }
 @media print { .no-print { display: none; } }
 .invite-start { min-height: 3.4rem; font-size: 1.15rem; padding-inline: 2rem; }
+
+.sheet-line { margin-block: 1rem; }
+.sheet-blank { display: inline-block; min-width: 11rem; border-block-end: 1px solid var(--ink); }
+.sheet-table { width: 100%; border-collapse: collapse; }
+.sheet-table th, .sheet-table td { border: 1px solid var(--furrow); padding: 0.35rem 0.5rem; text-align: start; min-width: 4rem; height: 2.1rem; }
+.sheet-table .sheet-tall { height: 4.2rem; }
+.sheet-table tr { break-inside: avoid; }
+@media print { .sheet .table-scroll { overflow: visible; } .sheet-table thead { display: table-header-group; } .sheet { font-size: 0.85rem; } }
 
 @media (max-width: 40rem) {
   .masthead-inner { padding: 0.4rem 1rem; gap: 0; }

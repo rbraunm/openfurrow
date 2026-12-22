@@ -7089,6 +7089,106 @@
       "text": "Not complete or not right: {fields}.",
       "status": "source"
     },
+    "web.quality.heading": {
+      "text": "Look over the values",
+      "status": "source"
+    },
+    "web.quality.intro": {
+      "text": "What is missing and why, what to look at again, and who rated what. Nothing here changes a value.",
+      "status": "source"
+    },
+    "web.quality.between": {
+      "text": "rated from {first} to {last}",
+      "status": "source"
+    },
+    "web.quality.raters": {
+      "text": "Values by:",
+      "status": "source"
+    },
+    "web.quality.unnamed": {
+      "text": "without a name",
+      "status": "source"
+    },
+    "web.quality.missing": {
+      "text": "Plots without a value",
+      "status": "source"
+    },
+    "web.quality.lacking": {
+      "text": "Values lacking",
+      "status": "source"
+    },
+    "web.quality.why": {
+      "text": "Why",
+      "status": "source"
+    },
+    "web.quality.deviations": {
+      "text": "Deviation {numbers}",
+      "status": "source"
+    },
+    "web.quality.notExplained": {
+      "text": "Not explained",
+      "status": "source"
+    },
+    "web.quality.rate": {
+      "text": "Rate it",
+      "status": "source"
+    },
+    "web.quality.more": {
+      "text": "And {count} more.",
+      "status": "source"
+    },
+    "web.quality.unusual": {
+      "text": "Values to look at again",
+      "status": "source"
+    },
+    "web.quality.unusualHelp": {
+      "text": "These lie far from what the other plots lead one to expect there. P is the chance that the farthest value of a sound trial lies so far off. A slip of the pen is corrected; a true value stays.",
+      "status": "source"
+    },
+    "web.quality.expected": {
+      "text": "Expected",
+      "status": "source"
+    },
+    "web.quality.look": {
+      "text": "Its history",
+      "status": "source"
+    },
+    "web.quality.nothingUnusual": {
+      "text": "No value lies unusually far from what the others lead one to expect.",
+      "status": "source"
+    },
+    "web.quality.notComputed": {
+      "text": "Unusual values were not looked for: {reason}",
+      "status": "source"
+    },
+    "web.quality.good": {
+      "text": "Complete",
+      "status": "source"
+    },
+    "web.sheet.heading": {
+      "text": "Field sheet",
+      "status": "source"
+    },
+    "web.sheet.intro": {
+      "text": "To rate on paper: the plots in walking order with room for each value. The treatments are left out, so that nobody rates what they expect to see.",
+      "status": "source"
+    },
+    "web.sheet.ratedBy": {
+      "text": "Rated by",
+      "status": "source"
+    },
+    "web.sheet.date": {
+      "text": "Date",
+      "status": "source"
+    },
+    "web.sheet.place": {
+      "text": "Where",
+      "status": "source"
+    },
+    "web.sheet.subsamples": {
+      "text": "{count} in each plot",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

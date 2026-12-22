@@ -7089,6 +7089,106 @@
       "text": "Incompleto o incorrecto: {fields}.",
       "status": "machineDraft"
     },
+    "web.quality.heading": {
+      "text": "Revisar los valores",
+      "status": "machineDraft"
+    },
+    "web.quality.intro": {
+      "text": "Qué falta y por qué, qué conviene volver a mirar y quién evaluó qué. Nada de esto cambia un valor.",
+      "status": "machineDraft"
+    },
+    "web.quality.between": {
+      "text": "evaluado del {first} al {last}",
+      "status": "machineDraft"
+    },
+    "web.quality.raters": {
+      "text": "Valores de:",
+      "status": "machineDraft"
+    },
+    "web.quality.unnamed": {
+      "text": "sin nombre",
+      "status": "machineDraft"
+    },
+    "web.quality.missing": {
+      "text": "Parcelas sin valor",
+      "status": "machineDraft"
+    },
+    "web.quality.lacking": {
+      "text": "Valores que faltan",
+      "status": "machineDraft"
+    },
+    "web.quality.why": {
+      "text": "Por qué",
+      "status": "machineDraft"
+    },
+    "web.quality.deviations": {
+      "text": "Desviación {numbers}",
+      "status": "machineDraft"
+    },
+    "web.quality.notExplained": {
+      "text": "Sin explicación",
+      "status": "machineDraft"
+    },
+    "web.quality.rate": {
+      "text": "Evaluar",
+      "status": "machineDraft"
+    },
+    "web.quality.more": {
+      "text": "Y {count} más.",
+      "status": "machineDraft"
+    },
+    "web.quality.unusual": {
+      "text": "Valores para volver a mirar",
+      "status": "machineDraft"
+    },
+    "web.quality.unusualHelp": {
+      "text": "Están lejos de lo que las demás parcelas hacen esperar allí. P es la probabilidad de que el valor más alejado de un ensayo correcto esté tan lejos. Un error al anotar se corrige; un valor verdadero se queda.",
+      "status": "machineDraft"
+    },
+    "web.quality.expected": {
+      "text": "Esperado",
+      "status": "machineDraft"
+    },
+    "web.quality.look": {
+      "text": "Su historia",
+      "status": "machineDraft"
+    },
+    "web.quality.nothingUnusual": {
+      "text": "Ningún valor está inusualmente lejos de lo que los demás hacen esperar.",
+      "status": "machineDraft"
+    },
+    "web.quality.notComputed": {
+      "text": "No se buscaron valores inusuales: {reason}",
+      "status": "machineDraft"
+    },
+    "web.quality.good": {
+      "text": "Completo",
+      "status": "machineDraft"
+    },
+    "web.sheet.heading": {
+      "text": "Hoja de campo",
+      "status": "machineDraft"
+    },
+    "web.sheet.intro": {
+      "text": "Para evaluar en papel: las parcelas en el orden de recorrido, con espacio para cada valor. Los tratamientos se omiten, para que nadie evalúe lo que espera ver.",
+      "status": "machineDraft"
+    },
+    "web.sheet.ratedBy": {
+      "text": "Evaluado por",
+      "status": "machineDraft"
+    },
+    "web.sheet.date": {
+      "text": "Fecha",
+      "status": "machineDraft"
+    },
+    "web.sheet.place": {
+      "text": "Dónde",
+      "status": "machineDraft"
+    },
+    "web.sheet.subsamples": {
+      "text": "{count} en cada parcela",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "El almacén responde y es de la versión {version}.",
       "status": "machineDraft"

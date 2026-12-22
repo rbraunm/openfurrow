@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.quality.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.quality.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.quality.intro') }}</p>
+{% for one in found %}
+{% set assessment = package.assessmentFor(one.assessmentCode) %}
+{% set rating = package.ratingFor(one.assessmentCode) %}
+<section aria-labelledby="quality-{{ loop.index }}">
+  <h2 id="quality-{{ loop.index }}">{{ rating.name }}{% if assessment.timing %}, {{ assessment.timing }}{% endif %} <span class="code">{{ one.assessmentCode }}</span></h2>
+  <p>{{ t.text('web.collect.progress', done=t.integer(one.complete), all=t.integer(one.plots)) }}{% if one.firstAt %}; {{ t.text('web.quality.between', first=moment(one.firstAt), last=moment(one.lastAt)) }}{% endif %}</p>
+  {% if one.raters or one.unnamed %}
+  <p>{{ t.text('web.quality.raters') }} {% for name, count in one.raters.items() %}<bdi>{{ name }}</bdi> ({{ t.integer(count) }}){% if not loop.last or one.unnamed %}, {% endif %}{% endfor %}{% if one.unnamed %}{{ t.text('web.quality.unnamed') }} ({{ t.integer(one.unnamed) }}){% endif %}</p>
+  {% endif %}
+  {% if one.missing %}
+  <h3>{{ t.text('web.quality.missing') }}</h3>
+  <div class="table-scroll"><table class="trials">
+    <thead><tr><th scope="col">{{ t.text('web.entry.column.plot') }}</th><th scope="col" class="num">{{ t.text('web.quality.lacking') }}</th><th scope="col">{{ t.text('web.quality.why') }}</th><th scope="col"><span class="visually-hidden">{{ t.text('web.quality.rate') }}</span></th></tr></thead>
+    <tbody>
+      {% for plot in one.missing[:60] %}
+      <tr><td class="code">{{ plot.plotNumber }}</td><td class="num">{{ t.integer(plot.lacking) }}</td>
+        <td>{% if plot.deviations %}<a href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.quality.deviations', numbers=plot.deviations | join(', ')) }}</a>{% else %}{{ t.text('web.quality.notExplained') }}{% endif %}</td>
+        <td><a href="{{ url_for('web.collect', trialCode=package.trial.trialCode, assessment=one.assessmentCode, plot=plot.plotNumber, locale=localeArgument) }}">{{ t.text('web.quality.rate') }}</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% if one.missing | length > 60 %}<p class="help">{{ t.text('web.quality.more', count=t.integer(one.missing | length - 60)) }}</p>{% endif %}
+  {% endif %}
+  {% if one.unusual %}
+  <h3>{{ t.text('web.quality.unusual') }}</h3>
+  <p class="help">{{ t.text('web.quality.unusualHelp') }}</p>
+  <div class="table-scroll"><table class="trials">
+    <thead><tr><th scope="col">{{ t.text('web.entry.column.plot') }}</th><th scope="col">{{ t.text('report.means.column.treatment') }}</th><th scope="col" class="num">{{ t.text('web.entry.column.value') }}</th><th scope="col" class="num">{{ t.text('web.quality.expected') }}</th><th scope="col" class="num">P</th><th scope="col"><span class="visually-hidden">{{ t.text('web.quality.look') }}</span></th></tr></thead>
+    <tbody>
+      {% for value in one.unusual %}
+      <tr><td class="code">{{ value.plotNumber }}</td><td class="code">{{ value.treatmentCode }}</td><td class="num">{{ t.number(value.value, decimals=2) }}</td><td class="num">{{ t.number(value.expected, decimals=2) }}</td>
+        <td class="num">{% if value.probability < 0.0001 %}&lt; {{ t.number(0.0001, decimals=4) }}{% else %}{{ t.number(value.probability, decimals=4) }}{% endif %}</td>
+        <td><a href="{{ url_for('web.valueHistory', trialCode=package.trial.trialCode, assessment=one.assessmentCode, plot=value.plotNumber, locale=localeArgument) }}">{{ t.text('web.quality.look') }}</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% elif one.notComputed %}
+  <p class="help">{{ t.text('web.quality.notComputed', reason=one.notComputed) }}</p>
+  {% elif rating.dataType.value == 'numeric' and one.complete %}
+  <p>{{ t.text('web.quality.nothingUnusual') }}</p>
+  {% endif %}
+  {% if not one.missing and not one.unusual %}<p class="level">{{ t.text('web.quality.good') }}</p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

@@ -7089,6 +7089,106 @@
       "text": "غير مكتمل أو غير صحيح: {fields}.",
       "status": "machineDraft"
     },
+    "web.quality.heading": {
+      "text": "مراجعة القيم",
+      "status": "machineDraft"
+    },
+    "web.quality.intro": {
+      "text": "ما ينقص ولماذا، وما يستحق نظرة أخرى، ومن قيّم ماذا. لا شيء هنا يغيّر قيمة.",
+      "status": "machineDraft"
+    },
+    "web.quality.between": {
+      "text": "قُيّم من {first} إلى {last}",
+      "status": "machineDraft"
+    },
+    "web.quality.raters": {
+      "text": "القيم بواسطة:",
+      "status": "machineDraft"
+    },
+    "web.quality.unnamed": {
+      "text": "دون اسم",
+      "status": "machineDraft"
+    },
+    "web.quality.missing": {
+      "text": "قطع دون قيمة",
+      "status": "machineDraft"
+    },
+    "web.quality.lacking": {
+      "text": "القيم الناقصة",
+      "status": "machineDraft"
+    },
+    "web.quality.why": {
+      "text": "السبب",
+      "status": "machineDraft"
+    },
+    "web.quality.deviations": {
+      "text": "الانحراف {numbers}",
+      "status": "machineDraft"
+    },
+    "web.quality.notExplained": {
+      "text": "دون تفسير",
+      "status": "machineDraft"
+    },
+    "web.quality.rate": {
+      "text": "قيّمها",
+      "status": "machineDraft"
+    },
+    "web.quality.more": {
+      "text": "و{count} أخرى.",
+      "status": "machineDraft"
+    },
+    "web.quality.unusual": {
+      "text": "قيم تستحق نظرة أخرى",
+      "status": "machineDraft"
+    },
+    "web.quality.unusualHelp": {
+      "text": "تبعد هذه القيم كثيرًا عمّا تدل عليه القطع الأخرى هناك. P هو احتمال أن تبعد أبعد قيمة في تجربة سليمة إلى هذا الحد. يُصحَّح خطأ الكتابة، وتبقى القيمة الصحيحة.",
+      "status": "machineDraft"
+    },
+    "web.quality.expected": {
+      "text": "المتوقع",
+      "status": "machineDraft"
+    },
+    "web.quality.look": {
+      "text": "سجلها",
+      "status": "machineDraft"
+    },
+    "web.quality.nothingUnusual": {
+      "text": "لا توجد قيمة بعيدة على نحو غير معتاد عمّا تدل عليه القيم الأخرى.",
+      "status": "machineDraft"
+    },
+    "web.quality.notComputed": {
+      "text": "لم يُبحث عن قيم غير معتادة: {reason}",
+      "status": "machineDraft"
+    },
+    "web.quality.good": {
+      "text": "مكتمل",
+      "status": "machineDraft"
+    },
+    "web.sheet.heading": {
+      "text": "ورقة الحقل",
+      "status": "machineDraft"
+    },
+    "web.sheet.intro": {
+      "text": "للتقييم على الورق: القطع بترتيب السير مع مكان لكل قيمة. تُحذف المعاملات كي لا يقيّم أحد ما يتوقع رؤيته.",
+      "status": "machineDraft"
+    },
+    "web.sheet.ratedBy": {
+      "text": "قيّمه",
+      "status": "machineDraft"
+    },
+    "web.sheet.date": {
+      "text": "التاريخ",
+      "status": "machineDraft"
+    },
+    "web.sheet.place": {
+      "text": "المكان",
+      "status": "machineDraft"
+    },
+    "web.sheet.subsamples": {
+      "text": "{count} في كل قطعة",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

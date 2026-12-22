@@ -257,6 +257,7 @@ from openfurrow.operations.analysisRuns import AnalysisRunOperations
 from openfurrow.operations.attachments import AttachmentOperations
 from openfurrow.operations.health import HealthOperations
 from openfurrow.operations.invitations import InvitationOperations
+from openfurrow.operations.quality import QualityOperations
 from openfurrow.operations.registry import RegistryOperations
 from openfurrow.store.stagedUploads import discard as _discardUpload, stage as _stage, staged as _staged
 from openfurrow.importers.reconciliation import ReconciledRow, reconcile as _reconcile, sameColumns as _sameColumns
@@ -444,7 +445,8 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, HealthOperations, InvitationOperations, RegistryOperations):
+class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, HealthOperations, InvitationOperations, QualityOperations,
+                RegistryOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,

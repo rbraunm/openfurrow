@@ -7089,6 +7089,106 @@
       "text": "Incomplet ou incorrect : {fields}.",
       "status": "machineDraft"
     },
+    "web.quality.heading": {
+      "text": "Vérifier les valeurs",
+      "status": "machineDraft"
+    },
+    "web.quality.intro": {
+      "text": "Ce qui manque et pourquoi, ce qu'il faut regarder de nouveau, et qui a noté quoi. Rien ici ne change une valeur.",
+      "status": "machineDraft"
+    },
+    "web.quality.between": {
+      "text": "noté du {first} au {last}",
+      "status": "machineDraft"
+    },
+    "web.quality.raters": {
+      "text": "Valeurs de :",
+      "status": "machineDraft"
+    },
+    "web.quality.unnamed": {
+      "text": "sans nom",
+      "status": "machineDraft"
+    },
+    "web.quality.missing": {
+      "text": "Parcelles sans valeur",
+      "status": "machineDraft"
+    },
+    "web.quality.lacking": {
+      "text": "Valeurs manquantes",
+      "status": "machineDraft"
+    },
+    "web.quality.why": {
+      "text": "Pourquoi",
+      "status": "machineDraft"
+    },
+    "web.quality.deviations": {
+      "text": "Écart {numbers}",
+      "status": "machineDraft"
+    },
+    "web.quality.notExplained": {
+      "text": "Sans explication",
+      "status": "machineDraft"
+    },
+    "web.quality.rate": {
+      "text": "Noter",
+      "status": "machineDraft"
+    },
+    "web.quality.more": {
+      "text": "Et {count} de plus.",
+      "status": "machineDraft"
+    },
+    "web.quality.unusual": {
+      "text": "Valeurs à regarder de nouveau",
+      "status": "machineDraft"
+    },
+    "web.quality.unusualHelp": {
+      "text": "Elles sont loin de ce que les autres parcelles laissent attendre à cet endroit. P est la probabilité que la valeur la plus éloignée d'un essai sain soit aussi loin. Une faute de saisie se corrige ; une vraie valeur reste.",
+      "status": "machineDraft"
+    },
+    "web.quality.expected": {
+      "text": "Attendu",
+      "status": "machineDraft"
+    },
+    "web.quality.look": {
+      "text": "Son historique",
+      "status": "machineDraft"
+    },
+    "web.quality.nothingUnusual": {
+      "text": "Aucune valeur n'est anormalement loin de ce que les autres laissent attendre.",
+      "status": "machineDraft"
+    },
+    "web.quality.notComputed": {
+      "text": "Les valeurs inhabituelles n'ont pas été cherchées : {reason}",
+      "status": "machineDraft"
+    },
+    "web.quality.good": {
+      "text": "Complet",
+      "status": "machineDraft"
+    },
+    "web.sheet.heading": {
+      "text": "Feuille de terrain",
+      "status": "machineDraft"
+    },
+    "web.sheet.intro": {
+      "text": "Pour noter sur papier : les parcelles dans l'ordre de marche, avec la place pour chaque valeur. Les traitements n'y sont pas, pour que personne ne note ce qu'il s'attend à voir.",
+      "status": "machineDraft"
+    },
+    "web.sheet.ratedBy": {
+      "text": "Noté par",
+      "status": "machineDraft"
+    },
+    "web.sheet.date": {
+      "text": "Date",
+      "status": "machineDraft"
+    },
+    "web.sheet.place": {
+      "text": "Où",
+      "status": "machineDraft"
+    },
+    "web.sheet.subsamples": {
+      "text": "{count} par parcelle",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

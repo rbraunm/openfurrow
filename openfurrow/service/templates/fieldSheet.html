@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.sheet.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="no-print">
+  <p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+  <div class="page-head">
+    <h1>{{ t.text('web.sheet.heading') }}</h1>
+    <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
+  </div>
+  <p class="intro">{{ t.text('web.sheet.intro') }}</p>
+  <form method="get" class="trial-filter">
+    {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+    <fieldset><legend>{{ t.text('web.collect.whatToRate') }}</legend>
+      {% for one in package.assessments %}<label class="choice"><input type="checkbox" name="assessment" value="{{ one.assessmentCode }}"{% if one.assessmentCode in codes %} checked{% endif %}> {{ package.ratingFor(one.assessmentCode).name }}{% if one.timing %}, {{ one.timing }}{% endif %} <span class="code">{{ one.assessmentCode }}</span></label>{% endfor %}
+    </fieldset>
+    <button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button>
+  </form>
+</div>
+<div class="sheet">
+  <h2>{{ package.trial.title }} <span class="code">{{ package.trial.trialCode }}</span></h2>
+  <p class="sheet-line">{{ t.text('web.sheet.ratedBy') }} <span class="sheet-blank"></span> {{ t.text('web.sheet.date') }} <span class="sheet-blank"></span></p>
+  <ul>
+    {% for column in columns %}
+    <li><strong>{{ column.rating.name }}</strong>{% if column.rating.unit %} ({{ column.rating.unit }}){% endif %}{% if column.assessment.timing %}, {{ column.assessment.timing }}{% endif %}{% if column.rating.scores %}: {% for score, meaning in column.rating.scores.items() %}{{ t.integer(score) }} = {{ meaning }}{% if not loop.last %}; {% endif %}{% endfor %}{% elif column.rating.allowedValues %}: {{ column.rating.allowedValues | join(' / ') }}{% elif column.limits %}: {{ column.limits }}{% endif %}{% if column.assessment.subsamples %}. {{ t.text('web.sheet.subsamples', count=t.integer(column.assessment.subsamples.count)) }}{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <div class="table-scroll">
+  <table class="sheet-table">
+    <thead><tr><th scope="col">{{ t.text('web.entry.column.plot') }}</th><th scope="col">{{ t.text('web.sheet.place') }}</th>{% for column in columns %}<th scope="col">{{ column.rating.name }}</th>{% endfor %}<th scope="col">{{ t.text('report.assessments.column.notes') }}</th></tr></thead>
+    <tbody>
+      {% for plot in plots %}
+      <tr><th scope="row" class="code">{{ plot.plot }}</th><td>{{ t.text('web.collect.block', block=t.integer(plot.block)) }}{% if plot.row %}, {{ t.text('web.collect.place', row=t.integer(plot.row), column=t.integer(plot.column)) }}{% endif %}</td>{% for column in columns %}<td{% if column.assessment.subsamples %} class="sheet-tall"{% endif %}></td>{% endfor %}<td></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

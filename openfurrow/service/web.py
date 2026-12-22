@@ -36,6 +36,7 @@ from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
+from openfurrow.service.qualityPages import registerQualityPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.registryPages import registerRegistryPages
 from openfurrow.service.refusalPages import registerRefusalPages
@@ -490,6 +491,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)
   registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, _reportHTML)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
+  registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
