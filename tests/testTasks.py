@@ -97,7 +97,7 @@ def processOf(location, runID):
 def testATaskTakesItsKindsDefaultsAndIsCheckedWhenSaved(location):
   operator = Workspace.open(location)
   task = operator.createTask("echo", "testEcho", {"message": "hello"})
-  assert (task.schedule, task.timeLimitSeconds, task.enabled, task.timeZone) == ("*/10 * * * *", 60, True, "UTC")
+  assert (task.schedule, task.timeLimitSeconds, task.enabled, task.timeZone) == ("0 0 1 1 *", 60, True, "UTC")
   assert task.nextRunAt.minute % 10 == 0 and task.nextRunAt.second == 0
   assert 0 < (task.nextRunAt - datetime.datetime.now(datetime.UTC)).total_seconds() <= 600
   with pytest.raises(TaskError, match="does not take"):
@@ -112,7 +112,7 @@ def testATaskTakesItsKindsDefaultsAndIsCheckedWhenSaved(location):
     operator.setTask("echo", schedule="every hour")
   with pytest.raises(TaskError, match="not 0 seconds"):
     operator.setTask("echo", timeLimitSeconds=0)
-  assert operator.task("echo").schedule == "*/10 * * * *"
+  assert operator.task("echo").schedule == "0 0 1 1 *"
 
 
 def testSchedulesAreReadInTheServersTimeZone(location):
@@ -143,7 +143,7 @@ def testADueTaskRunsOnceAndTimesMissedWhileStoppedRunOnce(location, schedulers):
   runs = untilSettled(scheduler, operator, "echo")
   assert [(run.state, run.requestedBy, run.summary) for run in runs] == [(RunState.succeeded, "schedule", "said hello")]
   assert "echo says hello" in runs[0].output
-  assert operator.task("echo").nextRunAt == later + datetime.timedelta(minutes=10 - later.minute % 10)
+  assert operator.task("echo").nextRunAt == due.replace(year=due.year + 1)
   scheduler.tick()
   assert len(operator.taskRuns("echo")) == 1
 
@@ -603,7 +603,7 @@ def testEveryChangeToATaskIsAudited(accounts):
   assert events == [
     ("admin", "task.run", {"task": "echo", "runID": runID}),
     ("admin", "task.enable", {"task": "echo", "enabled": False}),
-    ("admin", "task.set", {"task": "echo", "before": {"schedule": "*/10 * * * *", "timeLimitSeconds": 60},
+    ("admin", "task.set", {"task": "echo", "before": {"schedule": "0 0 1 1 *", "timeLimitSeconds": 60},
                            "after": {"schedule": "15 3 * * *", "timeLimitSeconds": 120}}),
     (None, "task.create", {"task": "echo", "kind": "testEcho", "parameters": {"message": "hello"}}),
   ]
@@ -643,7 +643,7 @@ def signedInClient(location, userName):
 def testTheTasksPageShowsTasksAndTheScheduler(accounts, location, schedulers):
   client = signedInClient(location, "admin")
   page = client.get("/tasks").get_data(as_text=True)
-  assert 'href="/tasks"' in page and 'href="/tasks/echo"' in page and "*/10 * * * *" in page
+  assert 'href="/tasks"' in page and 'href="/tasks/echo"' in page and "0 0 1 1 *" in page
   assert "No scheduler has checked in" in page and "not run yet" in page
   schedulers().tick()
   page = client.get("/tasks").get_data(as_text=True)

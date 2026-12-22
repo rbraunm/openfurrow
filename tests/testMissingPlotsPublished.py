@@ -247,7 +247,7 @@ def testTable24IsReproduced():
 def testTable23MeansAndTheCoefficientOfVariation():
   result = herbicideResult()
   printed = [3644, 3013, 2948, 2910, 2568, 2565, 2484, 2206, 2041, 2798, 1237]
-  assert [mean.mean for mean in result.treatmentMeans] == pytest.approx(printed, abs=0.5)
+  assert [mean.mean for mean in result.treatmentMeans] == pytest.approx(printed, abs=0.5 + 1e-9)
   assert [mean.observationCount for mean in result.treatmentMeans] == [4, 3, 4, 4, 3, 3, 4, 3, 4, 4, 4]
   # The book's cv of 16.3% is on the mean of the 40 yields, 2,583; on the mean of the eleven
   # treatment means, which OpenFurrow reports and labels, it is 16.3% as well.

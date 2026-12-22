@@ -93,7 +93,8 @@ def testEveryEffectAgreesWithStatsmodelsTypeIII(designType, lost):
 
 def _designOf(fit, grid):
   patsy = pytest.importorskip("patsy")
-  return numpy.asarray(patsy.dmatrix(fit.model.data.model_spec, grid))
+  data = fit.model.data
+  return numpy.asarray(patsy.dmatrix(data.model_spec if hasattr(data, "model_spec") else data.design_info, grid))
 
 
 def testLeastSquaresMeansAndTheirErrorsAgreeWithStatsmodels():

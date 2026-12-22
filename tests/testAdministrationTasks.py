@@ -56,7 +56,7 @@ def testATaskOfAKindIsAddedWithTheFormItsParametersMake(location):
   assert added.status_code == 302 and added.headers["Location"] == "/tasks/greeting"
   task = operator.task("greeting")
   assert (task.kind, task.parameters, task.schedule, task.enabled, task.ownerProvider) == (
-    "testEcho", {"message": "hello"}, "*/10 * * * *", True, None)
+    "testEcho", {"message": "hello"}, "0 0 1 1 *", True, None)
   assert audited(operator, "task.") == [("admin", "task.create", {"task": "greeting", "kind": "testEcho",
                                                                  "parameters": {"message": "hello"}})]
   again = admin.post(address, data={"name": "greeting", "message": "hello"}, headers=origin)

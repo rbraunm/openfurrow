@@ -60,7 +60,7 @@ def throwaway(request, tmp_path):
     if manage.status(suffix).deployment is not None:
       manage.uninstall(suffix)
   finally:
-    for log in sorted((folder / "logs").glob("*")):
+    for log in sorted((folder / "logs").glob("*.log*")):
       print(f"----- {log.name}\n{log.read_text(encoding='utf-8', errors='replace')[-6000:]}")
     if sys.platform in dataRoots:
       shutil.rmtree(folder)

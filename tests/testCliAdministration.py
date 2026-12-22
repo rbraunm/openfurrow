@@ -55,12 +55,12 @@ def refused(result) -> str:
 
 def testTasksAreAddedOfAKindAndDeleted(database, run):
   kinds = {line.split("\t")[0]: line.split("\t")[1:] for line in done(run("task", "kinds", database)).splitlines()}
-  assert kinds["testEcho"] == ["*/10 * * * *", "60 seconds", "message"]
+  assert kinds["testEcho"] == ["0 0 1 1 *", "60 seconds", "message"]
   assert kinds["retentionPrune"] == ["15 3 * * *", "1800 seconds", "-"]
   assert kinds["federationRefresh"][2] == "provider"
 
   added = done(run("task", "add", database, "echo", "testEcho", "message=hello"))
-  assert added.startswith("Added task 'echo' of kind testEcho: */10 * * * * (UTC), time limit 60 seconds, next run 20")
+  assert added.startswith("Added task 'echo' of kind testEcho: 0 0 1 1 * (UTC), time limit 60 seconds, next run 20")
   operator = Workspace.open(database)
   assert operator.task("echo").parameters == {"message": "hello"}
   assert done(run("task", "add", database, "nap", "testSleep", "seconds=1.5")) != ""

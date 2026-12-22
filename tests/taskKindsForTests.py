@@ -70,7 +70,7 @@ def loud(context, parameters):
   return "wrote 4000 lines"
 
 
-for kind in (TaskKind("testEcho", Message, "*/10 * * * *", 60, echo),
+for kind in (TaskKind("testEcho", Message, "0 0 1 1 *", 60, echo),
              TaskKind("testSleep", Seconds, "0 0 29 2 *", 3600, sleep),
              TaskKind("testSleepOnceStarted", SecondsOnceStarted, "0 0 29 2 *", 3600, sleepOnceStarted),
              TaskKind("testFail", Nothing, "0 0 * * *", 60, fail),
