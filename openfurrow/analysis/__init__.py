@@ -39,6 +39,7 @@ from openfurrow.analysis.diagnostics import (
   assessAssumptions,
 )
 from openfurrow.analysis.missingPlots import (
+  ExcludingDeviation,
   MissingCell,
   MissingHandling,
   MissingPlotEstimation,
@@ -78,6 +79,7 @@ __all__ = [
   "CheckPair",
   "DiagnosticOutcome",
   "DunnettResult",
+  "ExcludingDeviation",
   "FactorialResult",
   "InteractionComparisons",
   "LeastSignificantDifference",

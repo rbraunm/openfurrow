@@ -525,6 +525,110 @@
       "text": "المعاملات",
       "status": "machineDraft"
     },
+    "report.deviations.application": {
+      "text": "التطبيق {code}",
+      "status": "machineDraft"
+    },
+    "report.deviations.applied": {
+      "text": "تلقّت المعاملة {treatment}",
+      "status": "machineDraft"
+    },
+    "report.deviations.assessment": {
+      "text": "التقييم {code}",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.concerns": {
+      "text": "يخص",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.consequence": {
+      "text": "الأثر على التحليل",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.description": {
+      "text": "ما حدث",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.kind": {
+      "text": "النوع",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.noticed": {
+      "text": "لوحظ",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.number": {
+      "text": "الرقم",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.status": {
+      "text": "الحالة",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.excludedAssessments": {
+      "text": "قيم مستبعدة من {assessments}",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.excludedFrom": {
+      "text": "قيم مستبعدة من كل تقييم ابتداءً من {date}",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.none": {
+      "text": "لا أثر: تُحلَّل كل القيم كما سُجّلت",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.blocks": {
+      "text": "القطاعات {blocks}",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.plots": {
+      "text": "القطع {plots}",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.trial": {
+      "text": "التجربة كلها",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.assessmentNotAsPlanned": {
+      "text": "تقييم مخالف للخطة",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.other": {
+      "text": "غير ذلك",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.plantingNotAsPlanned": {
+      "text": "زراعة مخالفة للخطة",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.plotLostOrDamaged": {
+      "text": "قطعة مفقودة أو متضررة",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.treatmentMisapplied": {
+      "text": "معاملة طُبّقت خطأً",
+      "status": "machineDraft"
+    },
+    "report.deviations.none": {
+      "text": "لم يُسجَّل أي انحراف عن الخطة.",
+      "status": "machineDraft"
+    },
+    "report.deviations.note": {
+      "text": "الانحراف لا يغيّر أي قيمة مسجلة. وإذا استبعد قيمًا من التحليل فإنها تبقى في سجل التجربة وتُحلَّل قطعها كقطع مفقودة وفق سياسة القطع المفقودة.",
+      "status": "machineDraft"
+    },
+    "report.deviations.noticed": {
+      "text": "{date}، {by}",
+      "status": "machineDraft"
+    },
+    "report.deviations.status.inForce": {
+      "text": "سارٍ",
+      "status": "machineDraft"
+    },
+    "report.deviations.status.withdrawn": {
+      "text": "سُحب في {date} بواسطة {by}: {reason}",
+      "status": "machineDraft"
+    },
     "report.draftNotice": {
       "text": "ترجمة مسودة (آلية، لم تُراجع بعد): قد تكون الصياغة غير دقيقة. الأرقام والمعرفات وبصمة المحتوى غير متأثرة.",
       "status": "machineDraft"
@@ -547,6 +651,26 @@
     },
     "report.dunnett.separation": {
       "text": "كل معاملة مقابل {check} باختبار دانيت ثنائي الطرف (ألفا = {alpha}). تأثير المعاملة {significance} (P {probability}).",
+      "status": "machineDraft"
+    },
+    "report.excluded.column.deviation": {
+      "text": "الانحراف",
+      "status": "machineDraft"
+    },
+    "report.excluded.column.recorded": {
+      "text": "القيمة المسجلة",
+      "status": "machineDraft"
+    },
+    "report.excluded.deviation": {
+      "text": "{number} ({kind})",
+      "status": "machineDraft"
+    },
+    "report.excluded.note": {
+      "text": "يستبعد انحرافٌ هذه القيم من هذا التحليل. تبقى في سجل التجربة كما سُجّلت، وتُحلَّل قطعها كقطع مفقودة.",
+      "status": "machineDraft"
+    },
+    "report.excluded.untreatedCheck": {
+      "text": "شاهد غير معامل",
       "status": "machineDraft"
     },
     "report.factorial.heading": {
@@ -603,6 +727,10 @@
     },
     "report.heading.design": {
       "text": "التصميم",
+      "status": "machineDraft"
+    },
+    "report.heading.deviations": {
+      "text": "الانحرافات",
       "status": "machineDraft"
     },
     "report.heading.pairs": {
@@ -759,6 +887,10 @@
     },
     "report.missing.cellEstimated": {
       "text": "{cell} قُدِّرت بـ {estimate}",
+      "status": "machineDraft"
+    },
+    "report.missing.cellExcluded": {
+      "text": "{cell}، مستبعدة بالانحراف {deviations}",
       "status": "machineDraft"
     },
     "report.missing.cellNoBlock": {
@@ -957,6 +1089,22 @@
       "text": "تحليل تباين أحادي (عشوائي كامل)؛ {test} (ألفا = {alpha})",
       "status": "machineDraft"
     },
+    "report.reproducibility.excludedInAssessment": {
+      "text": "{assessment}: {plots}",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedPlot": {
+      "text": "القطعة {plot} (الانحراف {deviations})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedUndetermined": {
+      "text": "{assessment}: غير محدد، لأن التقييم بلا تاريخ ويوجد انحراف يستبعد القيم ابتداءً من يوم معيّن",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedValues": {
+      "text": "القيم المستبعدة بالانحرافات",
+      "status": "machineDraft"
+    },
     "report.reproducibility.inputHash": {
       "text": "بصمة المدخلات (SHA-256)",
       "status": "machineDraft"
@@ -983,6 +1131,10 @@
     },
     "report.reproducibility.missingPolicy": {
       "text": "السياسة {policy}",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.noneExcluded": {
+      "text": "لا شيء",
       "status": "machineDraft"
     },
     "report.reproducibility.randomizationMethod": {
@@ -3117,6 +3269,202 @@
       "text": "سيؤدي هذا إلى إزالة التجربة وجميع مشاهداتها نهائيًا. لا يمكن التراجع.",
       "status": "machineDraft"
     },
+    "web.deviations.action.open": {
+      "text": "فتح الانحراف {number}",
+      "status": "machineDraft"
+    },
+    "web.deviations.backToList": {
+      "text": "العودة إلى الانحرافات",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.heading": {
+      "text": "تغيير هذا الانحراف",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.intro": {
+      "text": "ما كان الانحراف ينص عليه من قبل يبقى في سجل التدقيق.",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.submit": {
+      "text": "حفظ التغييرات",
+      "status": "machineDraft"
+    },
+    "web.deviations.choice.choose": {
+      "text": "اختر",
+      "status": "machineDraft"
+    },
+    "web.deviations.choice.none": {
+      "text": "بلا",
+      "status": "machineDraft"
+    },
+    "web.deviations.consequence.none": {
+      "text": "لا أثر: تُحلَّل كل القيم كما سُجّلت",
+      "status": "machineDraft"
+    },
+    "web.deviations.consequence.valuesExcluded": {
+      "text": "تُستبعد من التحليل قيم القطع التي يخصها",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.changed": {
+      "text": "غُيّر الانحراف.",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.recorded": {
+      "text": "سُجّل الانحراف.",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.withdrawn": {
+      "text": "سُحب الانحراف. يبقى في السجل.",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.blocks": {
+      "text": "القطاعات المرقّمة أدناه",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.plots": {
+      "text": "القطع المرقّمة أدناه",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.trial": {
+      "text": "التجربة كلها",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.application": {
+      "text": "التطبيق الذي يخصه",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.appliedTreatment": {
+      "text": "المعاملة التي تلقّتها القطع فعلًا",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.assessment": {
+      "text": "التقييم الذي يخصه",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.consequence": {
+      "text": "الأثر على التحليل",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.description": {
+      "text": "ما حدث",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.excludedAssessments": {
+      "text": "أو من هذه التقييمات",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.excludedFrom": {
+      "text": "من كل تقييم مؤرخ في هذا اليوم أو بعده",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.extent": {
+      "text": "ما يخصه",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.kind": {
+      "text": "النوع",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.noticedBy": {
+      "text": "لاحظه",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.noticedOn": {
+      "text": "تاريخ الملاحظة",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.numbers": {
+      "text": "أرقام القطاعات أو القطع",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.reason": {
+      "text": "السبب",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.withdrawnBy": {
+      "text": "سحبه",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.withdrawnOn": {
+      "text": "تاريخ السحب",
+      "status": "machineDraft"
+    },
+    "web.deviations.heading": {
+      "text": "الانحرافات",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.appliedTreatment": {
+      "text": "للمعاملة المطبّقة خطأً، حين تتلقى القطع معاملة أخرى من معاملات التجربة. تبقى القطعة على المعاملة التي يعطيها لها التخطيط ولا تُحلَّل أبدًا على المعاملة التي تلقّتها؛ استبعد قيمها بدلًا من ذلك.",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.exclusion": {
+      "text": "القيم المستبعدة تبقى في السجل وتُعرض على أنها مستبعدة. يعامل التحليل قطعها كقطع مفقودة وفق سياسة القطع المفقودة للتجربة. اذكر اليوم أو التقييمات، لا كليهما.",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.numbers": {
+      "text": "أرقام تفصل بينها فواصل أو مسافات. اتركه فارغًا للتجربة كلها. تُذكر قطعة الشاهد برقمها الخاص.",
+      "status": "machineDraft"
+    },
+    "web.deviations.intro": {
+      "text": "ما حدث ولم تتوقعه الخطة: قطعة مفقودة أو متضررة، معاملة طُبّقت خطأً، زراعة أو تقييم خالف الخطة. الانحراف لا يغيّر أي قيمة مسجلة. يمكنه أن يستبعد من التحليل قيم القطع التي يخصها، وتبقى هذه القيم في السجل.",
+      "status": "machineDraft"
+    },
+    "web.deviations.manage": {
+      "text": "تسجيل الانحرافات أو تغييرها",
+      "status": "machineDraft"
+    },
+    "web.deviations.mapNote": {
+      "text": "القطعة الموسومة بكلمة «انحراف» عليها انحراف سارٍ يُذكر برقمه. القطعة المظلَّلة بخطوط لها قيم يستبعدها انحراف من التحليل.",
+      "status": "machineDraft"
+    },
+    "web.deviations.one.heading": {
+      "text": "الانحراف {number}",
+      "status": "machineDraft"
+    },
+    "web.deviations.plotMark": {
+      "text": "انحراف {numbers}",
+      "status": "machineDraft"
+    },
+    "web.deviations.plotMarkExcluded": {
+      "text": "انحراف {numbers}: مستبعدة",
+      "status": "machineDraft"
+    },
+    "web.deviations.problem": {
+      "text": "لم يُحفظ: {reason}",
+      "status": "machineDraft"
+    },
+    "web.deviations.problem.numbers": {
+      "text": "«{text}» ليست قائمة بأرقام قطاعات أو قطع",
+      "status": "machineDraft"
+    },
+    "web.deviations.record.heading": {
+      "text": "تسجيل انحراف",
+      "status": "machineDraft"
+    },
+    "web.deviations.record.submit": {
+      "text": "تسجيل الانحراف",
+      "status": "machineDraft"
+    },
+    "web.deviations.review": {
+      "text": "عرض الانحرافات",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.heading": {
+      "text": "سحب هذا الانحراف",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.intro": {
+      "text": "الانحراف المسجَّل خطأً يُسحب ولا يُحذف أبدًا. يبقى في السجل موسومًا بأنه مسحوب، ولا يستبعد شيئًا بعد ذلك.",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.submit": {
+      "text": "سحب الانحراف",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdrawn.notice": {
+      "text": "سُحب هذا الانحراف. يُحفظ كما كان ولم يعد يُغيَّر.",
+      "status": "machineDraft"
+    },
     "web.entry.back": {
       "text": "العودة إلى التجربة",
       "status": "machineDraft"
@@ -3155,6 +3503,14 @@
     },
     "web.entry.confirmHeading": {
       "text": "لم يُحفظ شيء بعد: القيم المعلَّمة خارج القيم المتوقعة. ضع علامة على كل قيمة تريد الاحتفاظ بها ثم احفظ مرة أخرى.",
+      "status": "machineDraft"
+    },
+    "web.entry.excluded": {
+      "text": "مستبعدة من التحليل بالانحراف {numbers}. تبقى القيمة في السجل.",
+      "status": "machineDraft"
+    },
+    "web.entry.exclusionUnknown": {
+      "text": "لا يمكن بعدُ معرفة ما إذا كان انحراف يستبعد من التحليل قيمًا من هذا التقييم.",
       "status": "machineDraft"
     },
     "web.entry.heading": {
@@ -4643,6 +4999,14 @@
     },
     "editing.refused.plotsHoldValues": {
       "text": "هذا التغيير يعيد سحب التخطيط، والقطع ⁦{plots}⁩ تحتوي على قيم. القيم تُحفظ بحسب القطعة، فلا يُعاد سحب التخطيط تحتها، مهما كانت إعدادات التعديل.",
+      "status": "machineDraft"
+    },
+    "editing.refused.deviations": {
+      "text": "انحراف مسجَّل لم يعد يوافق التجربة بعد هذا التغيير: ⁦{reason}⁩. غيِّر الانحراف أولًا؛ إعدادات التعديل لا ترفع هذا المنع.",
+      "status": "machineDraft"
+    },
+    "editing.refused.redrawnUnderDeviations": {
+      "text": "هذا التغيير يعيد سحب التخطيط، والانحرافات ⁦{deviations}⁩ تسمّي قطعًا أو مكررات من التخطيط الحالي. ما حدث لقطعة يبقى معها، مهما كانت إعدادات التعديل.",
       "status": "machineDraft"
     },
     "editing.consequence.layoutRedrawn": {

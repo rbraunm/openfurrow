@@ -297,6 +297,7 @@ def recommendTransform(outcomes, measurementKind, currentTransform, significance
 
 def assessAssumptions(
   assessmentCode, package, layout, observations, significanceLevel=0.05, missingPlots=MissingPlotPolicy.refuse,
+  deviations=(),
 ):
   """Compute the report-only ANOVA assumption diagnostics for one assessment."""
   if not 0.0 < significanceLevel < 1.0:
@@ -306,20 +307,20 @@ def assessAssumptions(
   nonAdditivity = None
   mainPlotNormality = None
   if designType is DesignType.splitPlot:
-    values, _, _, matrix, _, _ = buildSplitPlotValues(assessmentCode, package, layout, observations)
+    values, _, _, matrix, _, _ = buildSplitPlotValues(assessmentCode, package, layout, observations, deviations)
     mainResiduals, subResiduals = splitPlotResiduals(values)
     mainPlotNormality = shapiroWilkResiduals(mainResiduals, significanceLevel, "diagnostic.mainPlotNormality.name")
     normality = shapiroWilkResiduals(subResiduals, significanceLevel, "diagnostic.subPlotNormality.name")
     equalVariance = brownForsythe(matrix, significanceLevel)
   elif designType is DesignType.crd:
-    groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots)
+    groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
     if groups.missing:
       normality = shapiroWilkResiduals(fitCRDGroups(groups).residuals, significanceLevel)
     else:
       normality = shapiroWilkResiduals(crdResiduals(numpy.array(groups.values, dtype=float).T), significanceLevel)
     equalVariance = brownForsytheGroups(groups.values, significanceLevel)
   else:
-    cells = collectRCBDCells(assessmentCode, package, layout, observations, missingPlots)
+    cells = collectRCBDCells(assessmentCode, package, layout, observations, missingPlots, deviations)
     if cells.missing:
       fit = fitRCBDCells(cells)
       blockIndex, treatmentIndex = numpy.nonzero(~numpy.isnan(cells.values))

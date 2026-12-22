@@ -14,6 +14,15 @@ from openfurrow.schema.assessment import (
   Subsamples,
   UntreatedCheck,
 )
+from openfurrow.schema.deviation import (
+  AnalysisConsequence,
+  Deviation,
+  DeviationError,
+  DeviationExtent,
+  DeviationFacts,
+  DeviationKind,
+  Withdrawal,
+)
 from openfurrow.schema.document import (
   TrialDocument,
   canonicalBytes,
@@ -49,6 +58,7 @@ from openfurrow.schema.trialPackage import (
 
 __all__ = [
   "ActiveSubstance",
+  "AnalysisConsequence",
   "Application",
   "Assessment",
   "AssessmentDataType",
@@ -58,6 +68,11 @@ __all__ = [
   "EfficacyMethod",
   "DesignSpecification",
   "DesignType",
+  "Deviation",
+  "DeviationError",
+  "DeviationExtent",
+  "DeviationFacts",
+  "DeviationKind",
   "Factor",
   "FactorLevel",
   "MeasurementKind",
@@ -88,6 +103,7 @@ __all__ = [
   "TrialMetadata",
   "TrialPackage",
   "WeatherRecord",
+  "Withdrawal",
   "canonicalBytes",
   "contentHash",
 ]

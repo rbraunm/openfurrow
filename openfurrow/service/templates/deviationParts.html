@@ -1,0 +1,48 @@
+{# What the pages of a trial say about its deviations; the words are the report's. #}
+{% macro concerns(deviation) -%}
+{% if deviation.extent.value == 'blocks' %}{{ t.text('report.deviations.extent.blocks', blocks=deviation.blocks | map('string') | join(', ')) }}{% elif deviation.extent.value == 'plots' %}{{ t.text('report.deviations.extent.plots', plots=deviation.plotNumbers | map('string') | join(', ')) }}{% else %}{{ t.text('report.deviations.extent.trial') }}{% endif %}
+{%- if deviation.applicationCode %}; <span dir="auto">{{ t.text('report.deviations.application', code=deviation.applicationCode) }}</span>{% endif %}
+{%- if deviation.assessmentCode %}; <span dir="auto">{{ t.text('report.deviations.assessment', code=deviation.assessmentCode) }}</span>{% endif %}
+{%- if deviation.appliedTreatmentCode %}; <span dir="auto">{{ t.text('report.deviations.applied', treatment=deviation.appliedTreatmentCode) }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro consequence(deviation) -%}
+{% if deviation.consequence.value == 'none' %}{{ t.text('report.deviations.consequence.none') }}{% elif deviation.excludedFrom %}{{ t.text('report.deviations.consequence.excludedFrom', date=t.date(deviation.excludedFrom)) }}{% else %}{{ t.text('report.deviations.consequence.excludedAssessments', assessments=deviation.excludedAssessmentCodes | join(', ')) }}{% endif %}
+{%- endmacro %}
+
+{% macro status(deviation) -%}
+{% if deviation.inForce %}{{ t.text('report.deviations.status.inForce') }}{% else %}<span dir="auto">{{ t.text('report.deviations.status.withdrawn', date=t.date(deviation.withdrawal.withdrawnOn), by=deviation.withdrawal.withdrawnBy, reason=deviation.withdrawal.reason) }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro table(deviations, trialCode) %}
+<div class="table-scroll">
+  <table class="trials deviations-table">
+    <thead>
+      <tr>
+        <th scope="col" class="num">{{ t.text('report.deviations.column.number') }}</th>
+        <th scope="col">{{ t.text('report.deviations.column.kind') }}</th>
+        <th scope="col">{{ t.text('report.deviations.column.noticed') }}</th>
+        <th scope="col">{{ t.text('report.deviations.column.concerns') }}</th>
+        <th scope="col">{{ t.text('report.deviations.column.description') }}</th>
+        <th scope="col">{{ t.text('report.deviations.column.consequence') }}</th>
+        <th scope="col">{{ t.text('report.deviations.column.status') }}</th>
+        <th scope="col"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for deviation in deviations %}
+      <tr class="{{ '' if deviation.inForce else 'deviation-withdrawn' }}">
+        <td class="num code">{{ t.integer(deviation.number) }}</td>
+        <td>{{ t.text('report.deviations.kind.' ~ deviation.kind.value) }}</td>
+        <td><span dir="auto">{{ t.text('report.deviations.noticed', date=t.date(deviation.noticedOn), by=deviation.noticedBy) }}</span></td>
+        <td>{{ concerns(deviation) }}</td>
+        <td><span dir="auto">{{ deviation.description }}</span></td>
+        <td>{{ consequence(deviation) }}</td>
+        <td>{{ status(deviation) }}</td>
+        <td class="row-action"><a href="{{ url_for('web.deviation', trialCode=trialCode, number=deviation.number, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.deviations.action.open', number=t.integer(deviation.number)) }}</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

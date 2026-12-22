@@ -95,6 +95,16 @@ from openfurrow.schema import (
   TrialPackage,
   contentHash as _contentHash,
 )
+from openfurrow.schema.deviation import (
+  Deviation,
+  DeviationError,
+  DeviationFacts,
+  Withdrawal,
+  checkDeviations as _checkDeviations,
+  deviationsByPlot as _deviationsByPlot,
+  excludedPlots as _excludedPlots,
+  numbered as _numbered,
+)
 from openfurrow.schema.document import checkObservationValues as _checkObservationValues
 from openfurrow.identity.model import (
   APIToken,
@@ -204,6 +214,11 @@ from openfurrow.store.workloads import (
   rule as _workloadRuleNamed,
   setRuleEnabled as _setWorkloadRuleEnabled,
 )
+from openfurrow.store.deviations import (
+  loadDeviations as _loadDeviations,
+  replaceDeviation as _replaceDeviation,
+  saveDeviations as _saveDeviations,
+)
 from openfurrow.store.discovery import (
   discoveryList as _discoveryList,
   forgetDiscovery as _forgetDiscovery,
@@ -285,6 +300,7 @@ from openfurrow.store import (
 __all__ = [
   "AnalysisError",
   "ConfirmationNeeded",
+  "DeviationError",
   "EditRefused",
   "EventFilter",
   "ExchangeError",
@@ -1357,15 +1373,16 @@ class Workspace:
       before = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, before)
       observations = _loadObservations(session, trialCode)
+      deviations = _loadDeviations(session, trialCode)
       documentBefore = TrialDocument(package=before, layout=layout.plots, checkPlots=layout.checkPlots,
-                                     observations=observations)
+                                     observations=observations, deviations=deviations)
       hashBefore = _contentHash(documentBefore)
       areas = _areasChanged(before, package)
       if not areas:
         return EditOutcome([], hashBefore, hashBefore, False)
       for area in areas:
         self._require(session, _editPermissionOf[area], scope)
-      plan = _planEdit(before, package, layout.plots, layout.checkPlots, observations)
+      plan = _planEdit(before, package, layout.plots, layout.checkPlots, observations, deviations)
       rules = self._editRules(session, trialCode)
       state = _TrialState.of(_closedOn(session, trialCode), observations)
       touched = _touchedAssessments(before, package)
@@ -1373,7 +1390,8 @@ class Workspace:
         lock = _lockOn(area, rules[area].value, rules[area].source, state, touched)
         if lock is not None:
           raise EditRefused(lock)
-      document = TrialDocument(package=package, layout=plan.plots, checkPlots=plan.checkPlots, observations=observations)
+      document = TrialDocument(package=package, layout=plan.plots, checkPlots=plan.checkPlots, observations=observations,
+                               deviations=deviations)
       if any(consequence.token not in confirmed for consequence in plan.consequences):
         raise ConfirmationNeeded(plan.consequences)
       _replacePackage(session, package)
@@ -1475,12 +1493,12 @@ class Workspace:
   def analyze(self, trialCode: str, assessmentCode: str) -> AnovaResult | SplitPlotResult:
     """Run the ANOVA the trial's design calls for, for one numeric assessment, by the trial's settings."""
     missingPlots = self._analysisSettings(trialCode).missingPlots
-    package, layout, observations = self._loadContext(trialCode)
+    package, layout, observations, deviations = self._loadContext(trialCode)
     if package.design.designType is DesignType.splitPlot:
-      return _analyzeSplitPlot(assessmentCode, package, layout, observations)
+      return _analyzeSplitPlot(assessmentCode, package, layout, observations, deviations)
     if package.design.designType is DesignType.crd:
-      return _analyzeCrd(assessmentCode, package, layout, observations, missingPlots)
-    return _analyzeRcbd(assessmentCode, package, layout, observations, missingPlots)
+      return _analyzeCrd(assessmentCode, package, layout, observations, missingPlots, deviations)
+    return _analyzeRcbd(assessmentCode, package, layout, observations, missingPlots, deviations)
 
   def separateFactorMeans(self, trialCode: str, assessmentCode: str, factor: str) -> FactorSeparation:
     """Separate the level means of one factor of a split plot or a two-factor RCBD, by the trial's settings."""
@@ -1490,10 +1508,10 @@ class Workspace:
       return _separateFactorMeans(
         result, factor, significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison,
       )
-    package, layout, observations = self._loadContext(trialCode)
+    package, layout, observations, deviations = self._loadContext(trialCode)
     if not package.factors:
       raise AnalysisError(f"trial '{trialCode}' has no factors to separate")
-    factorial = _analyzeFactorialRcbd(assessmentCode, package, layout, observations)
+    factorial = _analyzeFactorialRcbd(assessmentCode, package, layout, observations, deviations)
     return _separateFactorialMeans(
       factorial, factor, significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison,
     )
@@ -1508,8 +1526,8 @@ class Workspace:
 
   def analyzeFactorial(self, trialCode: str, assessmentCode: str) -> FactorialResult:
     """The factorial ANOVA of a two-factor RCBD."""
-    package, layout, observations = self._loadContext(trialCode)
-    return _analyzeFactorialRcbd(assessmentCode, package, layout, observations)
+    package, layout, observations, deviations = self._loadContext(trialCode)
+    return _analyzeFactorialRcbd(assessmentCode, package, layout, observations, deviations)
 
   def separateMeans(self, trialCode: str, assessmentCode: str) -> MeanSeparation:
     """Separate treatment means for one assessment, by the trial's settings."""
@@ -1524,33 +1542,33 @@ class Workspace:
   def assessAssumptions(self, trialCode: str, assessmentCode: str) -> Assumptions:
     """Compute the report-only ANOVA assumption diagnostics for one assessment."""
     settings = self._analysisSettings(trialCode)
-    package, layout, observations = self._loadContext(trialCode)
+    package, layout, observations, deviations = self._loadContext(trialCode)
     return _assessAssumptions(
-      assessmentCode, package, layout, observations, settings.significanceLevel, settings.missingPlots,
+      assessmentCode, package, layout, observations, settings.significanceLevel, settings.missingPlots, deviations,
     )
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:
     """Build the full Markdown trial report (the AOV Means Table and provenance), by the trial's settings."""
     settings = self._analysisSettings(trialCode)
-    package, layout, observations = self._loadContext(trialCode)
+    package, layout, observations, deviations = self._loadContext(trialCode)
     return _buildReport(
       package, layout, observations,
       significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison, locale=locale,
-      settingsUsed=settings.effective, missingPlots=settings.missingPlots,
+      settingsUsed=settings.effective, missingPlots=settings.missingPlots, deviations=deviations,
     )
 
   def buildReportWithCharts(self, trialCode: str, marker: str, locale: str = sourceLocale) -> ReportWithCharts:
     """The report with a marker line where each chart of means goes, and the charts."""
     settings = self._analysisSettings(trialCode)
-    package, layout, observations = self._loadContext(trialCode)
+    package, layout, observations, deviations = self._loadContext(trialCode)
     return _buildReportWithCharts(
       package, layout, observations, marker,
       significanceLevel=settings.significanceLevel, meanComparison=settings.meanComparison, locale=locale,
-      settingsUsed=settings.effective, missingPlots=settings.missingPlots,
+      settingsUsed=settings.effective, missingPlots=settings.missingPlots, deviations=deviations,
     )
 
   def contentHashFor(self, trialCode: str) -> str:
-    """The canonical content hash of the trial (package plus observations)."""
+    """The canonical content hash of the trial: its package, layout, observations and deviations."""
     return _contentHash(self._documentFor(trialCode))
 
   def exportDocument(self, trialCode: str, jsonPath: str) -> None:
@@ -1566,12 +1584,14 @@ class Workspace:
     return self.addDocument(_importJson(jsonPath), place)
 
   def addDocument(self, document: TrialDocument, place: str | None) -> str:
-    """Store a validated trial document (its package, plots, checks and values) in `place`; return its trialCode."""
+    """Store a validated trial document (its package, plots, checks, values and deviations) in `place`."""
     trialCode = document.package.trial.trialCode
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
       _savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
-      self._audit(session, "trial.add", f"trial:{trialCode}", {"place": place, "values": len(document.observations)})
+      _saveDeviations(session, trialCode, document.deviations)
+      self._audit(session, "trial.add", f"trial:{trialCode}", {
+        "place": place, "values": len(document.observations), "deviations": len(document.deviations)})
     return trialCode
 
   def bundleFor(self, trialCode: str) -> bytes:
@@ -1596,10 +1616,12 @@ class Workspace:
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
       _savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
+      _saveDeviations(session, trialCode, document.deviations)
       for record, content in files:
         _restoreFile(session, trialCode, record, content)
       self._audit(session, "trial.add", f"trial:{trialCode}", {
-        "place": place, "values": len(document.observations), "receivedFiles": len(files)})
+        "place": place, "values": len(document.observations), "deviations": len(document.deviations),
+        "receivedFiles": len(files)})
     return trialCode
 
   def verifyRoundTrip(self, trialCode: str) -> RoundTripCheck:
@@ -1619,8 +1641,8 @@ class Workspace:
 
   def exportFieldBook(self, trialCode: str, fieldPath: str, traitPath: str) -> None:
     """Write the trial's Field Book field-import CSV and legacy `.trt` trait file."""
-    package, layout, _ = self._loadContext(trialCode)
-    _writeFieldImport(package, layout, fieldPath)
+    package, layout, _, deviations = self._loadContext(trialCode)
+    _writeFieldImport(package, layout, fieldPath, deviations)
     _writeTraitFile(package, traitPath)
 
   def recordValues(self, trialCode: str, assessmentCode: str, observations: list[Observation]) -> None:
@@ -1679,6 +1701,83 @@ class Workspace:
   def importFieldBook(self, trialCode: str, databaseCsvPath: str) -> ImportResult:
     """Ingest a Field Book database (long) export into the trial's observations."""
     return self.importObservations(trialCode, databaseCsvPath, _fieldBookImportProfile())
+
+  def deviations(self, trialCode: str) -> list[Deviation]:
+    """The trial's deviations in the order they were recorded, the withdrawn ones among them."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return _loadDeviations(session, trialCode)
+
+  def plotDeviations(self, trialCode: str) -> dict[int, list[Deviation]]:
+    """The deviations in force that concern each plot and check plot of the trial."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      layout = self._layoutIn(session, _loadPackage(session, trialCode))
+      return _deviationsByPlot(layout, _loadDeviations(session, trialCode))
+
+  def excludedPlots(self, trialCode: str, assessmentCode: str) -> dict[int, list[Deviation]]:
+    """The plots whose values the deviations in force exclude from one assessment's analysis."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      package = _loadPackage(session, trialCode)
+      return _excludedPlots(assessmentCode, package, self._layoutIn(session, package), _loadDeviations(session, trialCode))
+
+  def recordDeviation(self, trialCode: str, facts: DeviationFacts) -> Deviation:
+    """Record a deviation; it takes the next number."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.editRecord, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      recorded = _loadDeviations(session, trialCode)
+      deviation = _numbered(len(recorded) + 1, facts)
+      _checkDeviations(package, self._layoutIn(session, package), recorded + [deviation])
+      _saveDeviations(session, trialCode, [deviation])
+      self._audit(session, "deviation.record", scope, {"deviation": deviation.model_dump(mode="json")})
+      return deviation
+
+  def changeDeviation(self, trialCode: str, number: int, facts: DeviationFacts) -> Deviation:
+    """State a deviation in force anew."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.editRecord, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      recorded = _loadDeviations(session, trialCode)
+      current = self._deviationInForce(recorded, trialCode, number)
+      changed = _numbered(number, facts)
+      before, after = current.model_dump(mode="json"), changed.model_dump(mode="json")
+      differing = [name for name in after if before[name] != after[name]]
+      if not differing:
+        raise DeviationError(f"deviation {number} of trial '{trialCode}' already says exactly that")
+      _checkDeviations(
+        package, self._layoutIn(session, package),
+        [changed if deviation.number == number else deviation for deviation in recorded],
+      )
+      _replaceDeviation(session, trialCode, changed)
+      self._audit(session, "deviation.change", scope, {
+        "number": number, "before": {name: before[name] for name in differing},
+        "after": {name: after[name] for name in differing}})
+      return changed
+
+  def withdrawDeviation(self, trialCode: str, number: int, withdrawal: Withdrawal) -> Deviation:
+    """Withdraw a deviation recorded in error."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.editRecord, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      current = self._deviationInForce(_loadDeviations(session, trialCode), trialCode, number)
+      withdrawn = _numbered(number, current.facts(), withdrawal)
+      _replaceDeviation(session, trialCode, withdrawn)
+      self._audit(session, "deviation.withdraw", scope, {
+        "number": number, "withdrawal": withdrawal.model_dump(mode="json"), "consequence": current.consequence.value})
+      return withdrawn
+
+  @staticmethod
+  def _deviationInForce(recorded: list[Deviation], trialCode: str, number: int) -> Deviation:
+    current = next((deviation for deviation in recorded if deviation.number == number), None)
+    if current is None:
+      raise NotFoundError(f"trial '{trialCode}' has no deviation {number}")
+    if not current.inForce:
+      raise DeviationError(
+        f"deviation {number} of trial '{trialCode}' was withdrawn on {current.withdrawal.withdrawnOn} and is no "
+        f"longer changed; record what happened as a new deviation"
+      )
+    return current
 
   def receivedFiles(self, trialCode: str) -> list[ReceivedFile]:
     """What the trial keeps of the files its imports received, in the order they came, without their bytes."""
@@ -1772,16 +1871,18 @@ class Workspace:
     trialCode = package.trial.trialCode
     return TrialLayout.forPackage(package, _loadLayout(session, trialCode), _loadCheckPlots(session, trialCode))
 
-  def _loadContext(self, trialCode: str) -> tuple[TrialPackage, TrialLayout, list[Observation]]:
-    """Load the package, the layout and the observations in one session."""
+  def _loadContext(self, trialCode: str) -> tuple[TrialPackage, TrialLayout, list[Observation], list[Deviation]]:
+    """Load the package, the layout, the observations and the deviations in one session."""
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
       observations = _loadObservations(session, trialCode)
-    return package, layout, observations
+      deviations = _loadDeviations(session, trialCode)
+    return package, layout, observations, deviations
 
   def _documentFor(self, trialCode: str) -> TrialDocument:
-    package, layout, observations = self._loadContext(trialCode)
+    package, layout, observations, deviations = self._loadContext(trialCode)
     return TrialDocument(
       package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=observations,
+      deviations=deviations,
     )

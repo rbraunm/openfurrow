@@ -12,6 +12,7 @@ import sys
 import time
 from pathlib import Path
 
+from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.schema import AssessmentDataType, TrialPackage
 from openfurrow.schema.hierarchy import HierarchyLevel
@@ -25,6 +26,7 @@ from openfurrow.osService.deployment import DeploymentError, Role, ServiceState,
 from openfurrow.retention import RetentionError, summaryOf
 from openfurrow.workspace import (
   AnalysisError,
+  DeviationError,
   EditRefused,
   EventFilter,
   ExchangeError,
@@ -54,7 +56,7 @@ def main(argv: list[str] | None = None) -> int:
   except (
     StoreError, ExchangeError, ObservationImportError, AnalysisError, MessageError,
     ValidationError, OSError, json.JSONDecodeError, WeatherFileError, SettingError, ScopeError, IdentityError,
-    NotPermitted, TaskError, DeploymentError, RetentionError, EditRefused,
+    NotPermitted, TaskError, DeploymentError, RetentionError, EditRefused, DeviationError,
   ) as error:
     print(f"error: {error}", file=sys.stderr)
     return 1
@@ -241,6 +243,8 @@ def _buildParser() -> argparse.ArgumentParser:
   retentionRelease.add_argument("trialCode")
   retentionRelease.add_argument("reason")
   retentionRelease.set_defaults(handler=_commandRetentionRelease)
+
+  addDeviationCommands(sub)
 
   verifyParser = sub.add_parser("verify", help="check a trial round-trips to the same content hash")
   verifyParser.add_argument("database")
@@ -1150,6 +1154,11 @@ def _commandInfo(args) -> int:
   for assessment in package.assessments:
     print(f"  {_assessmentLine(package, assessment)}")
   print(f"Observations: {len(observations)}")
+  deviations = deviationLines(workspace, args.trialCode)
+  if deviations:
+    print("Deviations:")
+    for line in deviations:
+      print(f"  {line}")
   print(f"Content hash: {workspace.contentHashFor(args.trialCode)}")
   return 0
 

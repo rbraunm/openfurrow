@@ -2,6 +2,7 @@
 {% block title %}{{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
 {% block content %}
 {% from "actor.html" import actor with context %}
+{% import "deviationParts.html" as deviationParts with context %}
 <p class="back"><a href="{{ url_for('web.index', locale=locale if locale != 'en-US' else none) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.trial.back') }}</a></p>
 
 <div class="page-head">
@@ -137,16 +138,19 @@
           <ol class="plots">
         {% endif %}
         {% for cell in group.cells %}
+        {% set mark = plotDeviations.get(cell.plotNumber) %}
         {% if cell.isCheck %}
-        <li class="plot plot-check">
+        <li class="plot plot-check{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %}">
           <span class="plot-number code">{{ cell.plotNumber }}</span>
           <span class="plot-treatment">{{ t.text('web.trial.untreated') }}</span>
+          {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
         </li>
         {% else %}
         {% set color = (legend | selectattr('code', 'equalto', cell.treatmentCode) | first).color %}
-        <li class="plot" style="--treatment: {{ color }}">
+        <li class="plot{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %}" style="--treatment: {{ color }}">
           <span class="plot-number code">{{ cell.plotNumber }}</span>
           <span class="plot-treatment code">{{ cell.treatmentCode }}</span>
+          {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
         </li>
         {% endif %}
         {% endfor %}
@@ -159,6 +163,18 @@
     </div>
     {% endfor %}
   </div>
+  {% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
+</section>
+
+<section class="deviations" id="deviations" aria-label="{{ t.text('web.deviations.heading') }}">
+  <h2>{{ t.text('web.deviations.heading') }}</h2>
+  <p class="intro">{{ t.text('web.deviations.intro') }}</p>
+  {% if deviations %}
+  {{ deviationParts.table(deviations, package.trial.trialCode) }}
+  {% else %}
+  <p class="notice">{{ t.text('report.deviations.none') }}</p>
+  {% endif %}
+  <p><a class="button button-quiet" href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.deviations.manage' if mayRecordDeviations else 'web.deviations.review') }}</a></p>
 </section>
 
 {% include "trialRecord.html" %}

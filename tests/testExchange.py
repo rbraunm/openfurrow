@@ -213,7 +213,9 @@ def testObservationsCsvCarriesLayoutAndValues(tmp_path):
 
   with path.open() as handle:
     rows = list(csv.DictReader(handle))
-  assert list(rows[0].keys()) == ["plotNumber", "block", "treatment", "checkFor", "assessmentCode", "subsample", "value"]
+  assert list(rows[0].keys()) == [
+    "plotNumber", "block", "treatment", "checkFor", "assessmentCode", "subsample", "value", "excludedBy",
+  ]
   assert len(rows) == len(document.observations)
   for row in rows:
     expectedBlock, expectedTreatment = plotInfo[int(row["plotNumber"])]

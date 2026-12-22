@@ -49,7 +49,7 @@ def testFieldImportHeaderAndRowCount(package, tmp_path):
   path = tmp_path / "field.csv"
   writeFieldImport(package, generateRcbdLayout(package), path)
   rows = _readCsv(path)
-  assert rows[0] == ["plotNumber", "block", "positionInBlock", "treatment"]
+  assert rows[0] == ["plotNumber", "block", "positionInBlock", "treatment", "deviations"]
   assert len(rows) - 1 == package.plotCount
 
 

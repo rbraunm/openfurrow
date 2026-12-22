@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.deviations.one.heading', number=t.integer(deviation.number)) }} - {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% import "deviationParts.html" as parts with context %}
+{% set here = url_for('web.deviation', trialCode=package.trial.trialCode, number=deviation.number, locale=locale if locale != 'en-US' else none) %}
+<p class="back"><a href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.deviations.backToList') }}</a></p>
+
+<div class="page-head">
+  <h1>{{ t.text('web.deviations.one.heading', number=t.integer(deviation.number)) }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+
+<section class="summary" aria-label="{{ t.text('web.deviations.one.heading', number=t.integer(deviation.number)) }}">
+  <dl>
+    <div><dt>{{ t.text('report.deviations.column.kind') }}</dt><dd>{{ t.text('report.deviations.kind.' ~ deviation.kind.value) }}</dd></div>
+    <div><dt>{{ t.text('report.deviations.column.noticed') }}</dt><dd><span dir="auto">{{ t.text('report.deviations.noticed', date=t.date(deviation.noticedOn), by=deviation.noticedBy) }}</span></dd></div>
+    <div><dt>{{ t.text('report.deviations.column.concerns') }}</dt><dd>{{ parts.concerns(deviation) }}</dd></div>
+    <div><dt>{{ t.text('report.deviations.column.consequence') }}</dt><dd>{{ parts.consequence(deviation) }}</dd></div>
+    <div><dt>{{ t.text('report.deviations.column.status') }}</dt><dd>{{ parts.status(deviation) }}</dd></div>
+  </dl>
+  <p><span dir="auto">{{ deviation.description }}</span></p>
+</section>
+
+{% if problem %}<div class="error" role="alert"><span dir="auto">{{ problem }}</span></div>{% endif %}
+
+{% if not deviation.inForce %}
+<p class="notice">{{ t.text('web.deviations.withdrawn.notice') }}</p>
+{% elif mayRecordDeviations %}
+<section class="deviation-record" aria-label="{{ t.text('web.deviations.change.heading') }}">
+  <h2>{{ t.text('web.deviations.change.heading') }}</h2>
+  <p class="intro">{{ t.text('web.deviations.change.intro') }}</p>
+  <form class="import-form" method="post" action="{{ here }}">
+    <input type="hidden" name="action" value="change">
+    {% include "deviationFields.html" %}
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.deviations.change.submit') }}</button></div>
+  </form>
+</section>
+
+<section class="deviation-record" aria-label="{{ t.text('web.deviations.withdraw.heading') }}">
+  <h2>{{ t.text('web.deviations.withdraw.heading') }}</h2>
+  <p class="intro">{{ t.text('web.deviations.withdraw.intro') }}</p>
+  <form class="import-form" method="post" action="{{ here }}">
+    <input type="hidden" name="action" value="withdraw">
+    <div class="field-row">
+      <label class="field-label" for="withdrawnOn">{{ t.text('web.deviations.field.withdrawnOn') }}</label>
+      <input type="date" id="withdrawnOn" name="withdrawnOn" dir="ltr" value="{{ withdrawal.withdrawnOn }}">
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="withdrawnBy">{{ t.text('web.deviations.field.withdrawnBy') }}</label>
+      <input type="text" id="withdrawnBy" name="withdrawnBy" dir="auto" size="32" value="{{ withdrawal.withdrawnBy }}">
+    </div>
+    <div class="field-row">
+      <label class="field-label" for="withdrawalReason">{{ t.text('web.deviations.field.reason') }}</label>
+      <input type="text" id="withdrawalReason" name="reason" dir="auto" size="48" value="{{ withdrawal.reason }}">
+    </div>
+    <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.deviations.withdraw.submit') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

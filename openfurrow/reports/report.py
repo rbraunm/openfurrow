@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import platform
+from collections.abc import Sequence
 from contextvars import ContextVar
+from dataclasses import dataclass
 from decimal import Decimal
 
 import numpy
@@ -29,13 +31,14 @@ from openfurrow.analysis import (
   methodKeyFor,
   separateMeans,
 )
-from openfurrow.analysis.anova import AnovaResult
+from openfurrow.analysis.anova import AnovaResult, exclusionsFor, withoutExcluded
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue
-from openfurrow.analysis.missingPlots import MissingPlotPolicy, SumsOfSquares
+from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.subsamples import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
+from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
 from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
@@ -83,6 +86,7 @@ def buildReportWithCharts(
   locale: str = sourceLocale,
   settingsUsed: list | None = None,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
+  deviations: Sequence[Deviation] = (),
 ) -> ReportWithCharts:
   """The report with a chart under each table of means; `marker` must not occur in the trial."""
   if not marker.isalnum():
@@ -91,7 +95,7 @@ def buildReportWithCharts(
   token = _chartSink.set((marker, charts))
   try:
     markdown = buildReport(
-      package, layout, observations, significanceLevel, meanComparison, locale, settingsUsed, missingPlots,
+      package, layout, observations, significanceLevel, meanComparison, locale, settingsUsed, missingPlots, deviations,
     )
   finally:
     _chartSink.reset(token)
@@ -145,6 +149,7 @@ def buildReport(
   locale: str = sourceLocale,
   settingsUsed: list | None = None,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
+  deviations: Sequence[Deviation] = (),
 ) -> str:
   """Build the full Markdown trial report, rendered in `locale`."""
   if layout.trialCode != package.trial.trialCode:
@@ -164,28 +169,152 @@ def buildReport(
   lines += _weatherSection(package, translator)
   lines += _ratingsSection(package, translator)
   lines += _assessmentsSection(package, translator)
+  lines += _deviationsSection(deviations, translator)
   withMissingPlots: list[AnovaResult] = []
+  excludedValues: dict[str, _Exclusions] = {}
   for assessment in package.assessments:
+    exclusions = _exclusionsOf(assessment.assessmentCode, package, layout, deviations)
+    if package.ratingFor(assessment.assessmentCode).dataType is AssessmentDataType.numeric:
+      excludedValues[assessment.assessmentCode] = exclusions
     section, result = _assessmentSection(
-      assessment, package, layout, observations, significanceLevel, meanComparison, missingPlots, translator,
+      assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
+      missingPlots, translator,
     )
     lines += section
     if result is not None and result.missingCells:
       withMissingPlots.append(result)
   lines += _reproducibilitySection(
-    package, layout, observations, significanceLevel, meanComparison, translator, settingsUsed or [],
-    missingPlots, withMissingPlots,
+    package, layout, observations, deviations, significanceLevel, meanComparison, translator, settingsUsed or [],
+    missingPlots, withMissingPlots, excludedValues,
   )
   return "\n".join(lines).rstrip() + "\n"
 
 
-def inputHash(package: TrialPackage, layout: TrialLayout, observations: list[Observation]) -> str:
-  """A stable SHA-256 over the canonical inputs (package, layout and observations)."""
+def inputHash(
+  package: TrialPackage, layout: TrialLayout, observations: list[Observation], deviations: Sequence[Deviation] = (),
+) -> str:
+  """A stable SHA-256 over the canonical inputs (package, layout, observations and deviations)."""
   return contentHash(
     TrialDocument(
       package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=list(observations),
+      deviations=list(deviations),
     )
   )
+
+
+@dataclass(frozen=True)
+class _Exclusions:
+  """One assessment's plots whose values a deviation excludes; or, when that cannot be told, why not."""
+
+  byPlot: dict[int, list[ExcludingDeviation]]
+  undetermined: str | None = None
+
+
+def _exclusionsOf(assessmentCode: str, package, layout, deviations) -> _Exclusions:
+  try:
+    return _Exclusions(exclusionsFor(assessmentCode, package, layout, deviations))
+  except AnalysisError as error:
+    return _Exclusions({}, str(error))
+
+
+def _deviationsSection(deviations: Sequence[Deviation], translator: Translator) -> list[str]:
+  """Every deviation recorded, the withdrawn ones marked so."""
+  lines = [f"## {translator.text('report.heading.deviations')}", ""]
+  if not deviations:
+    return lines + [translator.text("report.deviations.none"), ""]
+  header = [
+    translator.text(f"report.deviations.column.{column}")
+    for column in ("number", "kind", "noticed", "concerns", "description", "consequence", "status")
+  ]
+  rows = [
+    [
+      translator.integer(deviation.number),
+      translator.text(f"report.deviations.kind.{deviation.kind.value}"),
+      translator.text("report.deviations.noticed", date=translator.date(deviation.noticedOn), by=deviation.noticedBy),
+      _deviationConcerns(deviation, translator),
+      deviation.description,
+      _deviationConsequence(deviation, translator),
+      translator.text("report.deviations.status.inForce") if deviation.inForce else translator.text(
+        "report.deviations.status.withdrawn", date=translator.date(deviation.withdrawal.withdrawnOn),
+        by=deviation.withdrawal.withdrawnBy, reason=deviation.withdrawal.reason,
+      ),
+    ]
+    for deviation in sorted(deviations, key=lambda deviation: deviation.number)
+  ]
+  return lines + [translator.text("report.deviations.note"), "", *_table(header, rows, translator), ""]
+
+
+def _deviationConcerns(deviation: Deviation, translator: Translator) -> str:
+  """What a deviation concerns: the trial, blocks or plots, then the application."""
+  if deviation.extent is DeviationExtent.blocks:
+    parts = [translator.text(
+      "report.deviations.extent.blocks", blocks=", ".join(translator.integer(block) for block in deviation.blocks),
+    )]
+  elif deviation.extent is DeviationExtent.plots:
+    parts = [translator.text(
+      "report.deviations.extent.plots", plots=", ".join(str(number) for number in deviation.plotNumbers),
+    )]
+  else:
+    parts = [translator.text("report.deviations.extent.trial")]
+  if deviation.applicationCode is not None:
+    parts.append(translator.text("report.deviations.application", code=deviation.applicationCode))
+  if deviation.assessmentCode is not None:
+    parts.append(translator.text("report.deviations.assessment", code=deviation.assessmentCode))
+  if deviation.appliedTreatmentCode is not None:
+    parts.append(translator.text("report.deviations.applied", treatment=deviation.appliedTreatmentCode))
+  return "; ".join(parts)
+
+
+def _deviationConsequence(deviation: Deviation, translator: Translator) -> str:
+  if deviation.consequence is AnalysisConsequence.none:
+    return translator.text("report.deviations.consequence.none")
+  if deviation.excludedFrom is not None:
+    return translator.text("report.deviations.consequence.excludedFrom", date=translator.date(deviation.excludedFrom))
+  return translator.text(
+    "report.deviations.consequence.excludedAssessments", assessments=", ".join(deviation.excludedAssessmentCodes),
+  )
+
+
+def _deviationNumbers(excluding: list[ExcludingDeviation], translator: Translator) -> str:
+  return ", ".join(translator.integer(deviation.number) for deviation in excluding)
+
+
+def _excludedValueLines(
+  assessment, package, layout, observations, exclusions: _Exclusions, translator: Translator,
+) -> list[str]:
+  """The values a deviation leaves out of an assessment's analysis, as recorded, with the deviation."""
+  if not exclusions.byPlot:
+    return []
+  recorded: dict[int, list[Observation]] = {}
+  for observation in observations:
+    if observation.assessmentCode == assessment.assessmentCode and observation.value is not None:
+      recorded.setdefault(observation.plotNumber, []).append(observation)
+  plots = {plot.plotNumber: (plot.treatmentCode, plot.block) for plot in layout.plots} | {
+    check.plotNumber: (translator.text("report.excluded.untreatedCheck"), check.block) for check in layout.checkPlots
+  }
+  blocked = package.design.designType is not DesignType.crd
+  header = [
+    translator.text("report.missing.column.plot"), translator.text("report.means.column.treatment"),
+    *([translator.text("report.anova.source.block")] if blocked else []),
+    translator.text("report.excluded.column.recorded"), translator.text("report.excluded.column.deviation"),
+  ]
+  rows = []
+  for plotNumber in sorted(exclusions.byPlot):
+    treatment, block = plots[plotNumber]
+    values = sorted(recorded.get(plotNumber, []), key=lambda observation: observation.subsample or 0)
+    rows.append([
+      str(plotNumber), treatment, *([translator.integer(block)] if blocked else []),
+      "; ".join(translator.number(observation.value, decimals=_authoredDecimals(observation.value)) for observation in values)
+      or None,
+      ", ".join(
+        translator.text(
+          "report.excluded.deviation", number=translator.integer(deviation.number),
+          kind=translator.text(f"report.deviations.kind.{deviation.kind.value}"),
+        )
+        for deviation in exclusions.byPlot[plotNumber]
+      ),
+    ])
+  return [translator.text("report.excluded.note"), "", *_table(header, rows, translator), ""]
 
 
 def _field(translator: Translator, key: str, value: object, /, **labelPlaceholders) -> str:
@@ -621,7 +750,8 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
 
 
 def _assessmentSection(
-  assessment, package, layout, observations, significanceLevel, meanComparison, missingPlots, translator: Translator,
+  assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
+  missingPlots, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   rating = package.ratingFor(assessment.assessmentCode)
@@ -633,14 +763,21 @@ def _assessmentSection(
     lines.append(translator.text("report.assessment.notNumeric", dataType=rating.dataType.value))
     lines.append("")
     return lines, None
-  lines += _subsampleLines(assessment, package, observations, translator)
+  if exclusions.undetermined is not None:
+    lines.append(translator.text("report.assessment.notAnalyzed", reason=exclusions.undetermined))
+    lines.append("")
+    return lines, None
+  analysed = withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
+  lines += _excludedValueLines(assessment, package, layout, observations, exclusions, translator)
+  lines += _subsampleLines(assessment, package, analysed, translator)
   if package.design.designType is DesignType.splitPlot:
     return lines + _splitPlotSubsections(
-      assessment.assessmentCode, rating, package, layout, observations, significanceLevel, meanComparison, translator,
+      assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
+      translator,
     ), None
   try:
     analyze = analyzeCrd if package.design.designType is DesignType.crd else analyzeRcbd
-    result = analyze(assessment.assessmentCode, package, layout, observations, missingPlots)
+    result = analyze(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
     lines.append(translator.text("report.assessment.notAnalyzed", reason=str(error)))
     lines.append("")
@@ -650,7 +787,7 @@ def _assessmentSection(
 
   lines.append(f"### {translator.text('report.heading.anova')}")
   lines.append("")
-  lines += _excludedCheckLines(assessment, package, layout, observations, translator)
+  lines += _excludedCheckLines(assessment, package, layout, analysed, translator)
   lines += _missingPlotLines(result, translator)
   if result.transform is not Transform.none:
     lines.append(
@@ -701,14 +838,16 @@ def _assessmentSection(
 
   if package.factors:
     lines += _factorialSubsections(
-      assessment.assessmentCode, rating, package, layout, observations, significanceLevel, meanComparison, translator,
+      assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
+      translator,
     )
   lines += _assumptionsSubsection(
-    assessment.assessmentCode, package, layout, observations, significanceLevel, translator, missingPlots,
+    assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, translator, missingPlots,
   )
   if package.design.checkArrangement is not CheckArrangement.none:
     lines += _checksSubsections(
-      assessment, package, layout, observations, significanceLevel, meanComparison, missingPlots, translator,
+      assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
+      translator,
     )
   return lines, result
 
@@ -716,9 +855,16 @@ def _assessmentSection(
 def _missingCellText(cell, designType: DesignType, translator: Translator) -> str:
   """One missing plot by number, treatment and, in blocks, block."""
   if designType is DesignType.crd:
-    return translator.text("report.missing.cellNoBlock", plot=str(cell.plotNumber), treatment=cell.treatmentCode)
+    text = translator.text("report.missing.cellNoBlock", plot=str(cell.plotNumber), treatment=cell.treatmentCode)
+  else:
+    text = translator.text(
+      "report.missing.cell", plot=str(cell.plotNumber), treatment=cell.treatmentCode,
+      block=translator.integer(cell.block),
+    )
+  if not cell.excludedBy:
+    return text
   return translator.text(
-    "report.missing.cell", plot=str(cell.plotNumber), treatment=cell.treatmentCode, block=translator.integer(cell.block),
+    "report.missing.cellExcluded", cell=text, deviations=_deviationNumbers(cell.excludedBy, translator),
   )
 
 
@@ -778,14 +924,15 @@ def _sumsOfSquaresLines(result: AnovaResult, translator: Translator) -> list[str
 
 
 def _checksSubsections(
-  assessment, package, layout, observations, significanceLevel, meanComparison, missingPlots, translator: Translator,
+  assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
+  translator: Translator,
 ) -> list[str]:
   """The untreated checks beside the plots: their level, and the comparisons the arrangement calls for."""
   code = assessment.assessmentCode
   arrangement = package.design.checkArrangement
   lines = [f"### {translator.text('report.checks.heading')}", ""]
   try:
-    pairs = checkPairs(code, package, layout, observations)
+    pairs = checkPairs(code, package, layout, observations, deviations)
   except AnalysisError as error:
     return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   lines += [
@@ -799,7 +946,7 @@ def _checksSubsections(
   ]
   if arrangement is CheckArrangement.adjacent:
     try:
-      halves = analyzeHalves(code, package, layout, observations)
+      halves = analyzeHalves(code, package, layout, observations, deviations)
       sourceNames = {
         "block": translator.text("report.anova.source.block"),
         "mainPlot": translator.text("report.anova.source.treatment"),
@@ -815,7 +962,7 @@ def _checksSubsections(
       lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   if arrangement is CheckArrangement.paired:
     try:
-      comparisons = compareWithChecks(code, package, layout, observations)
+      comparisons = compareWithChecks(code, package, layout, observations, deviations)
       header = " | ".join(
         translator.text(f"report.checks.column.{column}")
         for column in ("treatment", "treated", "check", "difference", "t", "degreesOfFreedom", "probability")
@@ -835,18 +982,20 @@ def _checksSubsections(
       lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   if assessment.efficacy is not None:
     lines += _efficacySubsection(
-      assessment, package, layout, observations, significanceLevel, meanComparison, missingPlots, translator,
+      assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
+      translator,
     )
   return lines
 
 
 def _efficacySubsection(
-  assessment, package, layout, observations, significanceLevel, meanComparison, missingPlots, translator: Translator,
+  assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
+  translator: Translator,
 ) -> list[str]:
   method = translator.text(f"report.checks.efficacyMethod.{assessment.efficacy.method.value}")
   lines = [f"#### {translator.text('report.checks.heading.efficacy', method=method)}", ""]
   try:
-    result = analyzeEfficacy(assessment.assessmentCode, package, layout, observations, missingPlots)
+    result = analyzeEfficacy(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
     return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   sourceNames = {
@@ -861,11 +1010,12 @@ def _efficacySubsection(
 
 
 def _splitPlotSubsections(
-  assessmentCode, rating, package, layout, observations, significanceLevel, meanComparison, translator: Translator,
+  assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
+  translator: Translator,
 ) -> list[str]:
   """The split-plot ANOVA, each factor's separated means, and the cell means."""
   try:
-    result = analyzeSplitPlot(assessmentCode, package, layout, observations)
+    result = analyzeSplitPlot(assessmentCode, package, layout, observations, deviations)
   except AnalysisError as error:
     return [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   factors = {factor.factorCode: factor for factor in package.factors}
@@ -902,7 +1052,9 @@ def _splitPlotSubsections(
     ),
     splitPlotInteractionComparisons(result, significanceLevel), meanComparison, unit, alpha, translator,
   )
-  lines += _assumptionsSubsection(assessmentCode, package, layout, observations, significanceLevel, translator)
+  lines += _assumptionsSubsection(
+    assessmentCode, package, layout, observations, deviations, significanceLevel, translator,
+  )
   return lines
 
 
@@ -992,11 +1144,12 @@ def _twoFactorMeans(
 
 
 def _factorialSubsections(
-  assessmentCode, rating, package, layout, observations, significanceLevel, meanComparison, translator: Translator,
+  assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
+  translator: Translator,
 ) -> list[str]:
   """The treatment line of a two-factor RCBD split into its factors."""
   try:
-    result = analyzeFactorialRcbd(assessmentCode, package, layout, observations)
+    result = analyzeFactorialRcbd(assessmentCode, package, layout, observations, deviations)
   except AnalysisError as error:
     return [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   factors = {factor.factorCode: factor for factor in package.factors}
@@ -1043,10 +1196,12 @@ def _anovaTable(table, sourceNames: dict[str, str], translator: Translator) -> l
 
 
 def _assumptionsSubsection(
-  assessmentCode, package, layout, observations, significanceLevel, translator: Translator,
+  assessmentCode, package, layout, observations, deviations, significanceLevel, translator: Translator,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
 ) -> list[str]:
-  assumptions = assessAssumptions(assessmentCode, package, layout, observations, significanceLevel, missingPlots)
+  assumptions = assessAssumptions(
+    assessmentCode, package, layout, observations, significanceLevel, missingPlots, deviations,
+  )
   lines = [
     f"### {translator.text('report.heading.assumptions')}",
     "",
@@ -1121,9 +1276,28 @@ def _missingPlotRecord(result: AnovaResult, translator: Translator) -> str:
   )
 
 
+def _excludedValuesRecord(excludedValues: dict[str, _Exclusions], translator: Translator) -> str:
+  """Which plots' values the deviations in force kept out of each assessment's analysis."""
+  records = []
+  for assessmentCode, exclusions in excludedValues.items():
+    if exclusions.undetermined is not None:
+      records.append(translator.text("report.reproducibility.excludedUndetermined", assessment=assessmentCode))
+    elif exclusions.byPlot:
+      records.append(translator.text(
+        "report.reproducibility.excludedInAssessment", assessment=assessmentCode, plots=", ".join(
+          translator.text(
+            "report.reproducibility.excludedPlot", plot=str(plotNumber),
+            deviations=_deviationNumbers(exclusions.byPlot[plotNumber], translator),
+          )
+          for plotNumber in sorted(exclusions.byPlot)
+        ),
+      ))
+  return "; ".join(records) or translator.text("report.reproducibility.noneExcluded")
+
+
 def _reproducibilitySection(
-  package, layout, observations, significanceLevel, meanComparison, translator: Translator, settingsUsed,
-  missingPlots: MissingPlotPolicy, withMissingPlots: list[AnovaResult],
+  package, layout, observations, deviations, significanceLevel, meanComparison, translator: Translator, settingsUsed,
+  missingPlots: MissingPlotPolicy, withMissingPlots: list[AnovaResult], excludedValues: dict[str, _Exclusions],
 ) -> list[str]:
   test = translator.text(methodKeyFor(meanComparison))
   methodKey = {
@@ -1161,6 +1335,9 @@ def _reproducibilitySection(
     [translator.text("report.reproducibility.missingPolicy", policy=missingPlots.value)]
     + [_missingPlotRecord(result, translator) for result in withMissingPlots]
   )))
+  lines.append(_field(
+    translator, "report.reproducibility.excludedValues", _excludedValuesRecord(excludedValues, translator),
+  ))
   if settingsUsed:
     lines.append(_field(translator, "report.reproducibility.settings", "; ".join(
       f"{setting.key} = {jsonValue(setting.key, setting.value)} "
@@ -1169,7 +1346,7 @@ def _reproducibilitySection(
     )))
   lines.append(
     _field(
-      translator, "report.reproducibility.inputHash", inputHash(package, layout, observations)
+      translator, "report.reproducibility.inputHash", inputHash(package, layout, observations, deviations)
     )
   )
   lines.append(

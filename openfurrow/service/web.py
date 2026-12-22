@@ -31,6 +31,7 @@ from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
+from openfurrow.service.deviationPages import deviationContext, entryExclusions, registerDeviationPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.retentionWords import ruleText, sizeText
@@ -135,7 +136,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "retentionRules": [(area, rules[settingKey(area)]) for area in trialBoundAreas],
       "retentionProblem": None,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
-    } | _retentionWords(translator)
+    } | _retentionWords(translator) | deviationContext(workspace, trialCode)
 
   def _trialPage(trialCode: str, translator, status: int = 200, **changed) -> Response:
     context = _trialContext(trialCode, translator) | changed
@@ -422,6 +423,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     return {"schedulers": rows, "schedulerZone": zone, "heartbeatAge": age, "schedulerLate": age > schedulerLateSeconds}
 
   registerRefusalPages(blueprint, _translator, _localeContext)
+  registerDeviationPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
@@ -641,6 +643,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
           "confirmed": bool(observation and observation.outOfRangeConfirmed),
           "problem": None, "flagged": False,
         })
+    excludedBy, exclusionUnknown = entryExclusions(workspace, trialCode, assessmentCode)
+    for row in rows:
+      row["excludedBy"] = excludedBy.get(row["plotNumber"])
 
     saved = request.args.get("saved") == "1"
     refused = flagged = False
@@ -681,6 +686,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "saved": saved and request.method == "GET",
       "refused": refused,
       "flagged": flagged,
+      "exclusionUnknown": exclusionUnknown,
     }
     status = 400 if refused else 200
     return Response(render_template("entry.html", **context, **_localeContext(translator)), status=status)

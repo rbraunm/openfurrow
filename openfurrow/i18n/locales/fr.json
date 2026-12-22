@@ -525,6 +525,110 @@
       "text": "Traitements",
       "status": "machineDraft"
     },
+    "report.deviations.application": {
+      "text": "application {code}",
+      "status": "machineDraft"
+    },
+    "report.deviations.applied": {
+      "text": "a reçu le traitement {treatment}",
+      "status": "machineDraft"
+    },
+    "report.deviations.assessment": {
+      "text": "évaluation {code}",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.concerns": {
+      "text": "Concerne",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.consequence": {
+      "text": "Conséquence pour l'analyse",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.description": {
+      "text": "Ce qui s'est passé",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.kind": {
+      "text": "Nature",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.noticed": {
+      "text": "Constaté",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.number": {
+      "text": "N°",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.status": {
+      "text": "État",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.excludedAssessments": {
+      "text": "Valeurs exclues de {assessments}",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.excludedFrom": {
+      "text": "Valeurs exclues de toutes les évaluations à partir du {date}",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.none": {
+      "text": "Aucune : chaque valeur est analysée telle qu'enregistrée",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.blocks": {
+      "text": "blocs {blocks}",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.plots": {
+      "text": "parcelles {plots}",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.trial": {
+      "text": "tout l'essai",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.assessmentNotAsPlanned": {
+      "text": "Évaluation différente du plan",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.other": {
+      "text": "Autre",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.plantingNotAsPlanned": {
+      "text": "Implantation différente du plan",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.plotLostOrDamaged": {
+      "text": "Parcelle perdue ou endommagée",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.treatmentMisapplied": {
+      "text": "Traitement mal appliqué",
+      "status": "machineDraft"
+    },
+    "report.deviations.none": {
+      "text": "Aucun écart par rapport au plan n'est enregistré.",
+      "status": "machineDraft"
+    },
+    "report.deviations.note": {
+      "text": "Un écart ne modifie jamais une valeur enregistrée. Lorsqu'il exclut des valeurs de l'analyse, elles restent dans le dossier de l'essai et leurs parcelles sont analysées comme manquantes, selon la politique des parcelles manquantes.",
+      "status": "machineDraft"
+    },
+    "report.deviations.noticed": {
+      "text": "{date}, {by}",
+      "status": "machineDraft"
+    },
+    "report.deviations.status.inForce": {
+      "text": "En vigueur",
+      "status": "machineDraft"
+    },
+    "report.deviations.status.withdrawn": {
+      "text": "Retiré le {date} par {by} : {reason}",
+      "status": "machineDraft"
+    },
     "report.draftNotice": {
       "text": "Traduction provisoire (générée automatiquement, non relue): la formulation peut être imprécise. Les nombres, les identifiants et l'empreinte du contenu ne sont pas affectés.",
       "status": "machineDraft"
@@ -547,6 +651,26 @@
     },
     "report.dunnett.separation": {
       "text": "Chaque traitement face à {check} par le test bilatéral de Dunnett (alpha = {alpha}). Effet traitement {significance} (P {probability}).",
+      "status": "machineDraft"
+    },
+    "report.excluded.column.deviation": {
+      "text": "Écart",
+      "status": "machineDraft"
+    },
+    "report.excluded.column.recorded": {
+      "text": "Valeur enregistrée",
+      "status": "machineDraft"
+    },
+    "report.excluded.deviation": {
+      "text": "{number} ({kind})",
+      "status": "machineDraft"
+    },
+    "report.excluded.note": {
+      "text": "Un écart laisse ces valeurs en dehors de cette analyse. Elles restent dans le dossier de l'essai telles qu'enregistrées, et leurs parcelles sont analysées comme manquantes.",
+      "status": "machineDraft"
+    },
+    "report.excluded.untreatedCheck": {
+      "text": "témoin non traité",
       "status": "machineDraft"
     },
     "report.factorial.heading": {
@@ -603,6 +727,10 @@
     },
     "report.heading.design": {
       "text": "Dispositif",
+      "status": "machineDraft"
+    },
+    "report.heading.deviations": {
+      "text": "Écarts",
       "status": "machineDraft"
     },
     "report.heading.pairs": {
@@ -759,6 +887,10 @@
     },
     "report.missing.cellEstimated": {
       "text": "{cell} estimée à {estimate}",
+      "status": "machineDraft"
+    },
+    "report.missing.cellExcluded": {
+      "text": "{cell}, exclue par l'écart {deviations}",
       "status": "machineDraft"
     },
     "report.missing.cellNoBlock": {
@@ -957,6 +1089,22 @@
       "text": "ANOVA à un facteur (complètement randomisé); {test} (alpha = {alpha})",
       "status": "machineDraft"
     },
+    "report.reproducibility.excludedInAssessment": {
+      "text": "{assessment}: {plots}",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedPlot": {
+      "text": "parcelle {plot} (écart {deviations})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedUndetermined": {
+      "text": "{assessment}: non déterminé, car l'évaluation n'a pas de date et un écart exclut des valeurs à partir d'un jour",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedValues": {
+      "text": "Valeurs exclues par des écarts",
+      "status": "machineDraft"
+    },
     "report.reproducibility.inputHash": {
       "text": "Empreinte des entrées (SHA-256)",
       "status": "machineDraft"
@@ -983,6 +1131,10 @@
     },
     "report.reproducibility.missingPolicy": {
       "text": "politique {policy}",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.noneExcluded": {
+      "text": "aucune",
       "status": "machineDraft"
     },
     "report.reproducibility.randomizationMethod": {
@@ -3117,6 +3269,202 @@
       "text": "Ceci supprime définitivement l'essai et toutes ses observations. Irréversible.",
       "status": "machineDraft"
     },
+    "web.deviations.action.open": {
+      "text": "Ouvrir l'écart {number}",
+      "status": "machineDraft"
+    },
+    "web.deviations.backToList": {
+      "text": "Retour aux écarts",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.heading": {
+      "text": "Modifier cet écart",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.intro": {
+      "text": "Ce que l'écart disait auparavant reste dans le journal d'audit.",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.submit": {
+      "text": "Enregistrer les modifications",
+      "status": "machineDraft"
+    },
+    "web.deviations.choice.choose": {
+      "text": "Choisir",
+      "status": "machineDraft"
+    },
+    "web.deviations.choice.none": {
+      "text": "Non précisé",
+      "status": "machineDraft"
+    },
+    "web.deviations.consequence.none": {
+      "text": "Aucune : chaque valeur est analysée telle qu'enregistrée",
+      "status": "machineDraft"
+    },
+    "web.deviations.consequence.valuesExcluded": {
+      "text": "Les valeurs des parcelles concernées sont exclues de l'analyse",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.changed": {
+      "text": "L'écart est modifié.",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.recorded": {
+      "text": "L'écart est enregistré.",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.withdrawn": {
+      "text": "L'écart est retiré. Il reste dans le dossier.",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.blocks": {
+      "text": "Les blocs numérotés ci-dessous",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.plots": {
+      "text": "Les parcelles numérotées ci-dessous",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.trial": {
+      "text": "Tout l'essai",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.application": {
+      "text": "Application concernée",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.appliedTreatment": {
+      "text": "Traitement réellement reçu par les parcelles",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.assessment": {
+      "text": "Évaluation concernée",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.consequence": {
+      "text": "Conséquence pour l'analyse",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.description": {
+      "text": "Ce qui s'est passé",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.excludedAssessments": {
+      "text": "Ou de ces évaluations",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.excludedFrom": {
+      "text": "De toutes les évaluations datées de ce jour ou d'après",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.extent": {
+      "text": "Ce qu'il concerne",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.kind": {
+      "text": "Nature",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.noticedBy": {
+      "text": "Constaté par",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.noticedOn": {
+      "text": "Constaté le",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.numbers": {
+      "text": "Numéros de bloc ou de parcelle",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.reason": {
+      "text": "Motif",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.withdrawnBy": {
+      "text": "Retiré par",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.withdrawnOn": {
+      "text": "Retiré le",
+      "status": "machineDraft"
+    },
+    "web.deviations.heading": {
+      "text": "Écarts",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.appliedTreatment": {
+      "text": "Pour un traitement mal appliqué, lorsque les parcelles ont reçu un autre traitement de l'essai. Une parcelle garde le traitement que lui donne le plan et n'est jamais analysée sous celui qu'elle a reçu ; excluez plutôt ses valeurs.",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.exclusion": {
+      "text": "Les valeurs exclues restent dans le dossier et sont affichées comme exclues. L'analyse traite leurs parcelles comme manquantes, selon la politique des parcelles manquantes de l'essai. Indiquez soit le jour, soit les évaluations, pas les deux.",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.numbers": {
+      "text": "Des numéros séparés par des virgules ou des espaces. Laissez vide pour tout l'essai. Une parcelle témoin est désignée par son propre numéro de parcelle.",
+      "status": "machineDraft"
+    },
+    "web.deviations.intro": {
+      "text": "Ce qui s'est passé et que le plan ne prévoyait pas : une parcelle perdue ou endommagée, un traitement mal appliqué, une implantation ou une évaluation différentes du plan. Un écart ne modifie jamais une valeur enregistrée. Il peut exclure de l'analyse les valeurs des parcelles qu'il concerne ; elles restent dans le dossier.",
+      "status": "machineDraft"
+    },
+    "web.deviations.manage": {
+      "text": "Enregistrer ou modifier des écarts",
+      "status": "machineDraft"
+    },
+    "web.deviations.mapNote": {
+      "text": "Une parcelle marquée « écart » a un écart en vigueur, désigné par son numéro. Une parcelle hachurée a des valeurs qu'un écart exclut de l'analyse.",
+      "status": "machineDraft"
+    },
+    "web.deviations.one.heading": {
+      "text": "Écart {number}",
+      "status": "machineDraft"
+    },
+    "web.deviations.plotMark": {
+      "text": "écart {numbers}",
+      "status": "machineDraft"
+    },
+    "web.deviations.plotMarkExcluded": {
+      "text": "écart {numbers} : exclue",
+      "status": "machineDraft"
+    },
+    "web.deviations.problem": {
+      "text": "Non enregistré : {reason}",
+      "status": "machineDraft"
+    },
+    "web.deviations.problem.numbers": {
+      "text": "« {text} » n'est pas une liste de numéros de bloc ou de parcelle",
+      "status": "machineDraft"
+    },
+    "web.deviations.record.heading": {
+      "text": "Enregistrer un écart",
+      "status": "machineDraft"
+    },
+    "web.deviations.record.submit": {
+      "text": "Enregistrer l'écart",
+      "status": "machineDraft"
+    },
+    "web.deviations.review": {
+      "text": "Voir les écarts",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.heading": {
+      "text": "Retirer cet écart",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.intro": {
+      "text": "Un écart enregistré par erreur est retiré, jamais supprimé. Il reste dans le dossier, marqué comme retiré, et n'exclut plus rien à partir de là.",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.submit": {
+      "text": "Retirer l'écart",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdrawn.notice": {
+      "text": "Cet écart a été retiré. Il est conservé tel quel et n'est plus modifié.",
+      "status": "machineDraft"
+    },
     "web.entry.back": {
       "text": "Retour à l'essai",
       "status": "machineDraft"
@@ -3155,6 +3503,14 @@
     },
     "web.entry.confirmHeading": {
       "text": "Rien n'a encore été enregistré: les valeurs signalées sortent des valeurs attendues. Cochez chacune de celles à conserver, puis enregistrez à nouveau.",
+      "status": "machineDraft"
+    },
+    "web.entry.excluded": {
+      "text": "Exclue de l'analyse par l'écart {numbers}. La valeur reste dans le dossier.",
+      "status": "machineDraft"
+    },
+    "web.entry.exclusionUnknown": {
+      "text": "On ne peut pas encore dire si un écart exclut de l'analyse des valeurs de cette évaluation.",
       "status": "machineDraft"
     },
     "web.entry.heading": {
@@ -4643,6 +4999,14 @@
     },
     "editing.refused.plotsHoldValues": {
       "text": "Cette modification retire le plan, et les parcelles {plots} contiennent des valeurs. Les valeurs sont conservées par parcelle ; le plan sous elles n'est donc pas retiré, quels que soient les paramètres de modification.",
+      "status": "machineDraft"
+    },
+    "editing.refused.deviations": {
+      "text": "Un écart enregistré ne correspond plus à l'essai après cette modification : {reason}. Modifiez d'abord l'écart ; les réglages de modification n'y changent rien.",
+      "status": "machineDraft"
+    },
+    "editing.refused.redrawnUnderDeviations": {
+      "text": "Cette modification tire un nouveau plan, et les écarts {deviations} nomment des parcelles ou des blocs du plan actuel. Ce qui est arrivé à une parcelle reste avec elle, quels que soient les réglages de modification.",
       "status": "machineDraft"
     },
     "editing.consequence.layoutRedrawn": {

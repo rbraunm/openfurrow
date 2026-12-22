@@ -17,6 +17,7 @@ from openfurrow.interop.fieldbook import fieldBookImportProfile
 from openfurrow.retention import RetentionError
 from openfurrow.schema import TrialPackage
 from openfurrow.identity.model import Actor
+from openfurrow.service.deviationRoutes import registerDeviationRoutes
 from openfurrow.service.providerRoutes import installProvisioning
 from openfurrow.service.signIn import RequestWorkspace, installSignIn
 from openfurrow.service.web import createWebBlueprint
@@ -27,6 +28,7 @@ from openfurrow.workspace import (
   IdentityError,
   NotPermitted,
   AnalysisError,
+  DeviationError,
   EditRefused,
   ExchangeError,
   ObservationImportError,
@@ -50,6 +52,7 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
 
   _registerErrorHandlers(application)
   _registerRoutes(application, workspace, settings)
+  registerDeviationRoutes(application, workspace, _json)
   application.register_blueprint(createWebBlueprint(workspace, settings))
   return application
 
@@ -128,6 +131,10 @@ def _registerErrorHandlers(application: Flask) -> None:
 
   @application.errorhandler(ExchangeError)
   def exchangeFailure(error: ExchangeError) -> Response:
+    return _error(str(error), 400)
+
+  @application.errorhandler(DeviationError)
+  def deviationFailure(error: DeviationError) -> Response:
     return _error(str(error), 400)
 
   @application.errorhandler(MessageError)

@@ -11,7 +11,9 @@ import zipfile
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from openfurrow.received import ReceivedFileRecord, sha256Of
+from openfurrow.schema.deviation import DeviationError, excludedPlots
 from openfurrow.schema.document import TrialDocument, contentHash
+from openfurrow.schema.layout import TrialLayout
 
 bundleVersion = 1
 documentMember = "trial.json"
@@ -144,6 +146,14 @@ def readBundle(data: bytes, maximumMemberBytes: int) -> tuple[TrialDocument, lis
 
 def exportObservationsCsv(document: TrialDocument, path: str) -> None:
   """Write observations as long-format CSV, annotated with block and treatment."""
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  try:
+    excludedBy = {
+      assessmentCode: excludedPlots(assessmentCode, document.package, layout, document.deviations)
+      for assessmentCode in sorted({observation.assessmentCode for observation in document.observations})
+    }
+  except DeviationError as error:
+    raise ExchangeError(f"the observations cannot be written with what excludes them: {error}") from error
   plotInfo = {plot.plotNumber: (plot.block, plot.treatmentCode, "") for plot in document.layout}
   plotInfo |= {
     check.plotNumber: (check.block, "", " ".join(str(number) for number in check.pairedPlots))
@@ -155,9 +165,15 @@ def exportObservationsCsv(document: TrialDocument, path: str) -> None:
 
   with open(path, "w", encoding="utf-8", newline="") as handle:
     writer = csv.writer(handle)
-    writer.writerow(["plotNumber", "block", "treatment", "checkFor", "assessmentCode", "subsample", "value"])
+    writer.writerow([
+      "plotNumber", "block", "treatment", "checkFor", "assessmentCode", "subsample", "value", "excludedBy",
+    ])
     for observation in orderedObservations:
       block, treatment, checkFor = plotInfo[observation.plotNumber]
       value = "" if observation.value is None else observation.value
       subsample = "" if observation.subsample is None else observation.subsample
-      writer.writerow([observation.plotNumber, block, treatment, checkFor, observation.assessmentCode, subsample, value])
+      excluding = excludedBy[observation.assessmentCode].get(observation.plotNumber, [])
+      writer.writerow([
+        observation.plotNumber, block, treatment, checkFor, observation.assessmentCode, subsample, value,
+        " ".join(str(deviation.number) for deviation in excluding),
+      ])

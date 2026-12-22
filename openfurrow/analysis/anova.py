@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy
@@ -11,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.distributions import fDistributionSurvival
 from openfurrow.analysis.missingPlots import (
+  ExcludingDeviation,
   MissingCell,
   MissingPlotEstimation,
   MissingPlotPolicy,
@@ -18,6 +20,7 @@ from openfurrow.analysis.missingPlots import (
   coveredDesigns,
 )
 from openfurrow.analysis.transforms import TransformError, applyTransform, checkTransformKind
+from openfurrow.schema.deviation import Deviation, DeviationError, excludedPlots
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.assessment import AssessmentDataType, Transform
@@ -99,15 +102,60 @@ class BlockTreatmentCells:
   transform: Transform
   transformOffset: float
   missing: list[tuple[int, str, int]]
+  excludedBy: dict[int, list[ExcludingDeviation]]
 
 
-def missingValuesError(assessmentCode: str, missing: list[tuple[int, str, int | None]], why: str) -> AnalysisError:
-  """The refusal of a table with missing plots: why, and every missing plot by number, treatment and block."""
+def exclusionsFor(
+  assessmentCode: str, package: TrialPackage, layout: TrialLayout, deviations: Sequence[Deviation],
+) -> dict[int, list[ExcludingDeviation]]:
+  """The plots whose values the deviations in force exclude from one assessment's analysis."""
+  try:
+    excluded = excludedPlots(assessmentCode, package, layout, deviations)
+  except DeviationError as error:
+    raise AnalysisError(str(error)) from error
+  return {
+    plotNumber: [
+      ExcludingDeviation(number=deviation.number, kind=deviation.kind, description=deviation.description)
+      for deviation in found
+    ]
+    for plotNumber, found in excluded.items()
+  }
+
+
+def withoutExcluded(
+  assessmentCode: str, observations: list[Observation], excludedBy: dict[int, list[ExcludingDeviation]],
+) -> list[Observation]:
+  """The observations an assessment's analysis takes in."""
+  return [
+    observation for observation in observations
+    if not (observation.assessmentCode == assessmentCode and observation.plotNumber in excludedBy)
+  ]
+
+
+def deviationsExplained(plotNumbers: list[int], excludedBy: dict[int, list[ExcludingDeviation]]) -> str:
+  """For a refusal: each deviation that excludes one of the plots, once, with its kind and what happened."""
+  found = {deviation.number: deviation for number in plotNumbers for deviation in excludedBy.get(number, [])}
+  return "".join(
+    f". Deviation {number} ({deviation.kind.value}): {deviation.description}" for number, deviation in sorted(found.items())
+  )
+
+
+def missingValuesError(
+  assessmentCode: str, missing: list[tuple[int, str, int | None]], why: str,
+  excludedBy: dict[int, list[ExcludingDeviation]],
+) -> AnalysisError:
+  """The refusal of a table with missing plots."""
+  def excluding(plotNumber: int) -> str:
+    numbers = ", ".join(str(deviation.number) for deviation in excludedBy.get(plotNumber, []))
+    return f"; excluded by deviation {numbers}" if numbers else ""
+
   named = ", ".join(
-    f"plot {plotNumber} (treatment {treatmentCode}" + ("" if block is None else f", block {block}") + ")"
+    f"plot {plotNumber} (treatment {treatmentCode}" + ("" if block is None else f", block {block}")
+    + excluding(plotNumber) + ")"
     for plotNumber, treatmentCode, block in missing
   )
-  return AnalysisError(f"assessment '{assessmentCode}' has missing values; {why}. Missing: {named}")
+  explained = deviationsExplained([plotNumber for plotNumber, _, _ in missing], excludedBy)
+  return AnalysisError(f"assessment '{assessmentCode}' has missing values; {why}. Missing: {named}{explained}")
 
 
 def numericRating(assessmentCode: str, package: TrialPackage, analysis: str):
@@ -139,6 +187,7 @@ def collectBlockTreatmentCells(
   package: TrialPackage,
   layout: TrialLayout,
   observations: list[Observation],
+  deviations: Sequence[Deviation] = (),
 ) -> BlockTreatmentCells:
   """Validate inputs and lay one assessment's plot values out by block and treatment."""
   rating = numericRating(assessmentCode, package, "RCBD ANOVA")
@@ -154,9 +203,12 @@ def collectBlockTreatmentCells(
 
   from openfurrow.analysis.subsamples import plotValues
 
+  excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   checkNumbers = {check.plotNumber for check in layout.checkPlots}
   cellValue: dict[tuple[str, int], float] = {}
-  for plotNumber, value in plotValues(assessmentCode, package, observations).items():
+  for plotNumber, value in plotValues(
+    assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy),
+  ).items():
     if plotNumber in checkNumbers:
       continue
     cell = plotCellByNumber.get(plotNumber)
@@ -185,6 +237,7 @@ def collectBlockTreatmentCells(
       (plotNumberByCell[(treatmentCode, block)], treatmentCode, block)
       for block, treatmentCode in cells if (treatmentCode, block) not in cellValue
     ],
+    excludedBy=excludedBy,
   )
 
 
@@ -193,12 +246,14 @@ def buildBlockTreatmentMatrix(
   package: TrialPackage,
   layout: TrialLayout,
   observations: list[Observation],
+  deviations: Sequence[Deviation] = (),
 ) -> tuple[numpy.ndarray, list[str], list[int], Transform]:
   """The complete block-by-treatment matrix an analysis without a missing-plot method needs."""
-  cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations)
+  cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations, deviations)
   if cells.missing:
     raise missingValuesError(
       assessmentCode, cells.missing, f"this analysis requires a complete table under every policy: {coveredDesigns}",
+      cells.excludedBy,
     )
   return cells.values, cells.treatmentCodes, cells.blocks, cells.transform
 

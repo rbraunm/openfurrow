@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 import numpy
 from pydantic import BaseModel, ConfigDict
@@ -12,6 +13,7 @@ from openfurrow.analysis.anova import AnalysisError, AnovaSource, TreatmentMean,
 from openfurrow.analysis.distributions import fDistributionSurvival, tCriticalValue
 from openfurrow.analysis.meanSeparation import MeanComparison, criticalDifference, letterGroups, methodKeyFor
 from openfurrow.schema.assessment import Transform
+from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
@@ -81,13 +83,14 @@ def buildSplitPlotValues(
   package: TrialPackage,
   layout: TrialLayout,
   observations: list[Observation],
+  deviations: Sequence[Deviation] = (),
 ) -> tuple[numpy.ndarray, list[str], list[str], numpy.ndarray, list[str], Transform]:
   """The values indexed [block, main-plot level, subplot level]."""
   if layout.designType is not DesignType.splitPlot:
     raise AnalysisError(f"analyzeSplitPlot requires a split-plot layout, got {layout.designType.value}")
   design = package.design
   matrix, treatmentCodes, blocks, transform = buildBlockTreatmentMatrix(
-    assessmentCode, package, layout, observations,
+    assessmentCode, package, layout, observations, deviations,
   )
   factors = {factor.factorCode: factor for factor in package.factors}
   mainLevels = [level.levelCode for level in factors[design.mainPlotFactor].levels]
@@ -108,11 +111,12 @@ def analyzeSplitPlot(
   package: TrialPackage,
   layout: TrialLayout,
   observations: list[Observation],
+  deviations: Sequence[Deviation] = (),
 ) -> SplitPlotResult:
-  """Run the split-plot ANOVA for one numeric assessment."""
+  """Run the split-plot ANOVA for one numeric assessment; a plot a deviation excludes is missing, and refused."""
   design = package.design
   values, mainLevels, subLevels, matrix, treatmentCodes, transform = buildSplitPlotValues(
-    assessmentCode, package, layout, observations,
+    assessmentCode, package, layout, observations, deviations,
   )
   blockCount = values.shape[0]
   treatmentMeans = [

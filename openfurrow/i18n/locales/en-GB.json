@@ -4645,6 +4645,14 @@
       "text": "This change draws the layout again, and plots {plots} hold values. Values are kept by plot, so the layout under them is not redrawn, whatever the edit settings say.",
       "status": "humanApproved"
     },
+    "editing.refused.deviations": {
+      "text": "A recorded deviation no longer fits the trial after this change: {reason}. Change the deviation first; edit settings do not lift this.",
+      "status": "humanApproved"
+    },
+    "editing.refused.redrawnUnderDeviations": {
+      "text": "This change draws the layout anew, and deviations {deviations} name plots or blocks of the present one. What happened to a plot stays with that plot, whatever the edit settings.",
+      "status": "humanApproved"
+    },
     "editing.consequence.layoutRedrawn": {
       "text": "The layout is drawn again: {changed} plots change, are added or are removed, and the trial then has {plots}. The layout recorded until now is replaced.",
       "status": "humanApproved"
@@ -5167,6 +5175,362 @@
     },
     "web.record.problem.levelWithoutFactor": {
       "text": "A level is given for a factor that has no code.",
+      "status": "humanApproved"
+    },
+    "report.heading.deviations": {
+      "text": "Deviations",
+      "status": "humanApproved"
+    },
+    "report.deviations.none": {
+      "text": "No deviation from the plan is recorded.",
+      "status": "humanApproved"
+    },
+    "report.deviations.note": {
+      "text": "A deviation never changes a recorded value. Where one excludes values from analysis, they stay in the trial's record and their plots are analysed as missing, under the missing-plot policy.",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.number": {
+      "text": "No.",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.kind": {
+      "text": "Kind",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.noticed": {
+      "text": "Noticed",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.concerns": {
+      "text": "Concerns",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.description": {
+      "text": "What happened",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.consequence": {
+      "text": "Consequence for the analysis",
+      "status": "humanApproved"
+    },
+    "report.deviations.column.status": {
+      "text": "Status",
+      "status": "humanApproved"
+    },
+    "report.deviations.kind.plotLostOrDamaged": {
+      "text": "Plot lost or damaged",
+      "status": "humanApproved"
+    },
+    "report.deviations.kind.treatmentMisapplied": {
+      "text": "Treatment misapplied",
+      "status": "humanApproved"
+    },
+    "report.deviations.kind.plantingNotAsPlanned": {
+      "text": "Planting not as planned",
+      "status": "humanApproved"
+    },
+    "report.deviations.kind.assessmentNotAsPlanned": {
+      "text": "Assessment not as planned",
+      "status": "humanApproved"
+    },
+    "report.deviations.kind.other": {
+      "text": "Other",
+      "status": "humanApproved"
+    },
+    "report.deviations.noticed": {
+      "text": "{date}, {by}",
+      "status": "humanApproved"
+    },
+    "report.deviations.extent.trial": {
+      "text": "the whole trial",
+      "status": "humanApproved"
+    },
+    "report.deviations.extent.blocks": {
+      "text": "blocks {blocks}",
+      "status": "humanApproved"
+    },
+    "report.deviations.extent.plots": {
+      "text": "plots {plots}",
+      "status": "humanApproved"
+    },
+    "report.deviations.application": {
+      "text": "application {code}",
+      "status": "humanApproved"
+    },
+    "report.deviations.assessment": {
+      "text": "assessment {code}",
+      "status": "humanApproved"
+    },
+    "report.deviations.applied": {
+      "text": "received treatment {treatment}",
+      "status": "humanApproved"
+    },
+    "report.deviations.consequence.none": {
+      "text": "None: every value is analysed as recorded",
+      "status": "humanApproved"
+    },
+    "report.deviations.consequence.excludedFrom": {
+      "text": "Values excluded from every assessment from {date} on",
+      "status": "humanApproved"
+    },
+    "report.deviations.consequence.excludedAssessments": {
+      "text": "Values excluded from {assessments}",
+      "status": "humanApproved"
+    },
+    "report.deviations.status.inForce": {
+      "text": "In force",
+      "status": "humanApproved"
+    },
+    "report.deviations.status.withdrawn": {
+      "text": "Withdrawn {date} by {by}: {reason}",
+      "status": "humanApproved"
+    },
+    "report.excluded.note": {
+      "text": "A deviation leaves these values out of this analysis. They stay in the trial's record as recorded, and their plots are analysed as missing.",
+      "status": "humanApproved"
+    },
+    "report.excluded.column.recorded": {
+      "text": "Recorded value",
+      "status": "humanApproved"
+    },
+    "report.excluded.column.deviation": {
+      "text": "Deviation",
+      "status": "humanApproved"
+    },
+    "report.excluded.untreatedCheck": {
+      "text": "untreated check",
+      "status": "humanApproved"
+    },
+    "report.excluded.deviation": {
+      "text": "{number} ({kind})",
+      "status": "humanApproved"
+    },
+    "report.missing.cellExcluded": {
+      "text": "{cell}, excluded by deviation {deviations}",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.excludedValues": {
+      "text": "Values excluded by deviations",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.noneExcluded": {
+      "text": "none",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.excludedInAssessment": {
+      "text": "{assessment}: {plots}",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.excludedPlot": {
+      "text": "plot {plot} (deviation {deviations})",
+      "status": "humanApproved"
+    },
+    "report.reproducibility.excludedUndetermined": {
+      "text": "{assessment}: not determined, because the assessment has no date and a deviation excludes values from a day on",
+      "status": "humanApproved"
+    },
+    "web.deviations.heading": {
+      "text": "Deviations",
+      "status": "humanApproved"
+    },
+    "web.deviations.intro": {
+      "text": "What happened that the plan did not foresee: a plot lost or damaged, a treatment misapplied, planting or an assessment that differed from the plan. A deviation never changes a recorded value. It can exclude the values of the plots it concerns from analysis; they stay in the record.",
+      "status": "humanApproved"
+    },
+    "web.deviations.manage": {
+      "text": "Record or change deviations",
+      "status": "humanApproved"
+    },
+    "web.deviations.review": {
+      "text": "See the deviations",
+      "status": "humanApproved"
+    },
+    "web.deviations.backToList": {
+      "text": "Back to the deviations",
+      "status": "humanApproved"
+    },
+    "web.deviations.action.open": {
+      "text": "Open deviation {number}",
+      "status": "humanApproved"
+    },
+    "web.deviations.record.heading": {
+      "text": "Record a deviation",
+      "status": "humanApproved"
+    },
+    "web.deviations.record.submit": {
+      "text": "Record the deviation",
+      "status": "humanApproved"
+    },
+    "web.deviations.one.heading": {
+      "text": "Deviation {number}",
+      "status": "humanApproved"
+    },
+    "web.deviations.change.heading": {
+      "text": "Change this deviation",
+      "status": "humanApproved"
+    },
+    "web.deviations.change.intro": {
+      "text": "What the deviation said before stays in the audit log.",
+      "status": "humanApproved"
+    },
+    "web.deviations.change.submit": {
+      "text": "Save the changes",
+      "status": "humanApproved"
+    },
+    "web.deviations.withdraw.heading": {
+      "text": "Withdraw this deviation",
+      "status": "humanApproved"
+    },
+    "web.deviations.withdraw.intro": {
+      "text": "A deviation recorded in error is withdrawn, never deleted. It stays in the record, marked withdrawn, and from then on excludes nothing.",
+      "status": "humanApproved"
+    },
+    "web.deviations.withdraw.submit": {
+      "text": "Withdraw the deviation",
+      "status": "humanApproved"
+    },
+    "web.deviations.withdrawn.notice": {
+      "text": "This deviation was withdrawn. It is kept as it was and is no longer changed.",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.kind": {
+      "text": "Kind",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.noticedOn": {
+      "text": "Noticed on",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.noticedBy": {
+      "text": "Noticed by",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.description": {
+      "text": "What happened",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.extent": {
+      "text": "What it concerns",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.numbers": {
+      "text": "Block or plot numbers",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.application": {
+      "text": "Application it concerns",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.assessment": {
+      "text": "Assessment it concerns",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.appliedTreatment": {
+      "text": "Treatment the plots actually received",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.consequence": {
+      "text": "Consequence for the analysis",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.excludedFrom": {
+      "text": "From every assessment dated on this day or later",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.excludedAssessments": {
+      "text": "Or from these assessments",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.withdrawnOn": {
+      "text": "Withdrawn on",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.withdrawnBy": {
+      "text": "Withdrawn by",
+      "status": "humanApproved"
+    },
+    "web.deviations.field.reason": {
+      "text": "Reason",
+      "status": "humanApproved"
+    },
+    "web.deviations.extent.trial": {
+      "text": "The whole trial",
+      "status": "humanApproved"
+    },
+    "web.deviations.extent.blocks": {
+      "text": "The blocks numbered below",
+      "status": "humanApproved"
+    },
+    "web.deviations.extent.plots": {
+      "text": "The plots numbered below",
+      "status": "humanApproved"
+    },
+    "web.deviations.consequence.none": {
+      "text": "None: every value is analysed as recorded",
+      "status": "humanApproved"
+    },
+    "web.deviations.consequence.valuesExcluded": {
+      "text": "The values of the plots it concerns are excluded from analysis",
+      "status": "humanApproved"
+    },
+    "web.deviations.choice.choose": {
+      "text": "Choose",
+      "status": "humanApproved"
+    },
+    "web.deviations.choice.none": {
+      "text": "None",
+      "status": "humanApproved"
+    },
+    "web.deviations.help.numbers": {
+      "text": "Numbers separated by commas or spaces. Leave empty for the whole trial. A check plot is named by its own plot number.",
+      "status": "humanApproved"
+    },
+    "web.deviations.help.appliedTreatment": {
+      "text": "For a misapplied treatment, when the plots received another of the trial's treatments. A plot stays with the treatment the layout gives it and is never analysed under the one it received; exclude its values instead.",
+      "status": "humanApproved"
+    },
+    "web.deviations.help.exclusion": {
+      "text": "Excluded values stay in the record and are shown as excluded. The analysis treats their plots as missing, under the trial's missing-plot policy. State either the day or the assessments, not both.",
+      "status": "humanApproved"
+    },
+    "web.deviations.problem": {
+      "text": "Not saved: {reason}",
+      "status": "humanApproved"
+    },
+    "web.deviations.problem.numbers": {
+      "text": "'{text}' is not a list of block or plot numbers",
+      "status": "humanApproved"
+    },
+    "web.deviations.done.recorded": {
+      "text": "The deviation is recorded.",
+      "status": "humanApproved"
+    },
+    "web.deviations.done.changed": {
+      "text": "The deviation is changed.",
+      "status": "humanApproved"
+    },
+    "web.deviations.done.withdrawn": {
+      "text": "The deviation is withdrawn. It stays in the record.",
+      "status": "humanApproved"
+    },
+    "web.deviations.plotMark": {
+      "text": "dev. {numbers}",
+      "status": "humanApproved"
+    },
+    "web.deviations.plotMarkExcluded": {
+      "text": "dev. {numbers}: excluded",
+      "status": "humanApproved"
+    },
+    "web.deviations.mapNote": {
+      "text": "A plot marked \"dev.\" has a deviation in force, named by its number. A hatched plot has values that a deviation excludes from analysis.",
+      "status": "humanApproved"
+    },
+    "web.entry.excluded": {
+      "text": "Excluded from analysis by deviation {numbers}. The value stays in the record.",
+      "status": "humanApproved"
+    },
+    "web.entry.exclusionUnknown": {
+      "text": "Whether a deviation excludes values of this assessment from analysis cannot be told yet.",
       "status": "humanApproved"
     }
   }

@@ -1,0 +1,82 @@
+{# The facts of a deviation as a form states them; `typed` holds what the boxes show. #}
+<div class="field-row">
+  <label class="field-label" for="deviation-kind">{{ t.text('web.deviations.field.kind') }}</label>
+  <select id="deviation-kind" name="kind">
+    <option value="" {% if not typed.kind %}selected{% endif %}>{{ t.text('web.deviations.choice.choose') }}</option>
+    {% for kind in kinds %}
+    <option value="{{ kind }}" {% if typed.kind == kind %}selected{% endif %}>{{ t.text('report.deviations.kind.' ~ kind) }}</option>
+    {% endfor %}
+  </select>
+</div>
+<div class="field-row">
+  <label class="field-label" for="deviation-noticedOn">{{ t.text('web.deviations.field.noticedOn') }}</label>
+  <input type="date" id="deviation-noticedOn" name="noticedOn" dir="ltr" value="{{ typed.noticedOn }}">
+</div>
+<div class="field-row">
+  <label class="field-label" for="deviation-noticedBy">{{ t.text('web.deviations.field.noticedBy') }}</label>
+  <input type="text" id="deviation-noticedBy" name="noticedBy" dir="auto" size="32" value="{{ typed.noticedBy }}">
+</div>
+<div class="field-row">
+  <label class="field-label" for="deviation-description">{{ t.text('web.deviations.field.description') }}</label>
+  <textarea id="deviation-description" class="deviation-description" name="description" dir="auto" rows="3">{{ typed.description }}</textarea>
+</div>
+
+<fieldset class="format">
+  <legend>{{ t.text('web.deviations.field.extent') }}</legend>
+  {% for extent in extents %}
+  <label><input type="radio" name="extent" value="{{ extent }}" {% if typed.extent == extent %}checked{% endif %}> {{ t.text('web.deviations.extent.' ~ extent) }}</label>
+  {% endfor %}
+  <div class="field-row">
+    <label class="field-label" for="deviation-numbers">{{ t.text('web.deviations.field.numbers') }}</label>
+    <input type="text" id="deviation-numbers" name="numbers" dir="ltr" size="40" value="{{ typed.numbers }}">
+    <p class="help">{{ t.text('web.deviations.help.numbers') }}</p>
+  </div>
+  {% if package.applications %}
+  <div class="field-row">
+    <label class="field-label" for="deviation-application">{{ t.text('web.deviations.field.application') }}</label>
+    <select id="deviation-application" name="applicationCode">
+      <option value="" {% if not typed.applicationCode %}selected{% endif %}>{{ t.text('web.deviations.choice.none') }}</option>
+      {% for application in package.applications %}
+      <option value="{{ application.applicationCode }}" {% if typed.applicationCode == application.applicationCode %}selected{% endif %}>{{ application.applicationCode }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="field-row">
+    <label class="field-label" for="deviation-assessment">{{ t.text('web.deviations.field.assessment') }}</label>
+    <select id="deviation-assessment" name="assessmentCode">
+      <option value="" {% if not typed.assessmentCode %}selected{% endif %}>{{ t.text('web.deviations.choice.none') }}</option>
+      {% for assessment in package.assessments %}
+      <option value="{{ assessment.assessmentCode }}" {% if typed.assessmentCode == assessment.assessmentCode %}selected{% endif %}>{{ assessment.assessmentCode }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field-row">
+    <label class="field-label" for="deviation-applied">{{ t.text('web.deviations.field.appliedTreatment') }}</label>
+    <select id="deviation-applied" name="appliedTreatmentCode">
+      <option value="" {% if not typed.appliedTreatmentCode %}selected{% endif %}>{{ t.text('web.deviations.choice.none') }}</option>
+      {% for treatment in package.treatments %}
+      <option value="{{ treatment.treatmentCode }}" {% if typed.appliedTreatmentCode == treatment.treatmentCode %}selected{% endif %}>{{ treatment.treatmentCode }} {{ treatment.name }}</option>
+      {% endfor %}
+    </select>
+    <p class="help">{{ t.text('web.deviations.help.appliedTreatment') }}</p>
+  </div>
+</fieldset>
+
+<fieldset class="format">
+  <legend>{{ t.text('web.deviations.field.consequence') }}</legend>
+  {% for consequence in consequences %}
+  <label><input type="radio" name="consequence" value="{{ consequence }}" {% if typed.consequence == consequence %}checked{% endif %}> {{ t.text('web.deviations.consequence.' ~ consequence) }}</label>
+  {% endfor %}
+  <p class="help">{{ t.text('web.deviations.help.exclusion') }}</p>
+  <div class="field-row">
+    <label class="field-label" for="deviation-excludedFrom">{{ t.text('web.deviations.field.excludedFrom') }}</label>
+    <input type="date" id="deviation-excludedFrom" name="excludedFrom" dir="ltr" value="{{ typed.excludedFrom }}">
+  </div>
+  <div class="field-row">
+    <span class="field-label">{{ t.text('web.deviations.field.excludedAssessments') }}</span>
+    {% for assessment in package.assessments %}
+    <label><input type="checkbox" name="excludedAssessmentCodes" value="{{ assessment.assessmentCode }}" {% if assessment.assessmentCode in typed.excludedAssessmentCodes %}checked{% endif %}> <span class="code">{{ assessment.assessmentCode }}</span>{% if assessment.date %} <span dir="ltr">{{ t.date(assessment.date) }}</span>{% endif %}</label>
+    {% endfor %}
+  </div>
+</fieldset>

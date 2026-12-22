@@ -26,7 +26,7 @@ from openfurrow.store.database import (
   PlotDimensionsRow,
   SiteRow,
   SoilRow,
-  NotFoundError,
+  TrialNotFoundError,
   StoreError,
   TargetRow,
   TreatmentLineRow,
@@ -34,6 +34,7 @@ from openfurrow.store.database import (
   TrialRow,
   WeatherRow,
 )
+from openfurrow.store.deviations import loadDeviations
 from openfurrow.schema.application import Application, SoilMoisture
 from openfurrow.schema.assessment import (
   AssessmentDataType,
@@ -71,10 +72,6 @@ from openfurrow.schema.trialPackage import (
   TrialMetadata,
   TrialPackage,
 )
-
-
-class TrialNotFoundError(NotFoundError):
-  """The named trial is not in the store."""
 
 
 class TrialExistsError(StoreError):
@@ -711,7 +708,8 @@ def storedDocument(session: Session, trialCode: str) -> TrialDocument:
   package = loadPackage(session, trialCode)
   layout = TrialLayout.forPackage(package, loadLayout(session, trialCode), loadCheckPlots(session, trialCode))
   return TrialDocument.model_construct(package=package, layout=layout.plots, checkPlots=layout.checkPlots,
-                                       observations=loadObservations(session, trialCode))
+                                       observations=loadObservations(session, trialCode),
+                                       deviations=loadDeviations(session, trialCode))
 
 
 def weighedBytes(session: Session, trialCode: str) -> int:

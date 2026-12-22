@@ -5,7 +5,9 @@ from __future__ import annotations
 
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
+
+from openfurrow.schema.deviation import DeviationKind
 
 coveredDesigns = (
   "missing plots are handled (setting analysis.missingPlots) only for a single-factor RCBD and a completely "
@@ -28,6 +30,16 @@ class MissingHandling(str, Enum):
   estimated = "estimated"
 
 
+class ExcludingDeviation(BaseModel):
+  """A deviation in force that excludes a plot's values from an analysis."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  number: int
+  kind: DeviationKind
+  description: str
+
+
 class MissingCell(BaseModel):
   """One plot without a value on the analysed scale, and what the analysis did about it."""
 
@@ -38,6 +50,7 @@ class MissingCell(BaseModel):
   block: int
   handling: MissingHandling
   estimate: float | None = None
+  excludedBy: list[ExcludingDeviation] = Field(default_factory=list)
 
 
 class SumsOfSquares(str, Enum):

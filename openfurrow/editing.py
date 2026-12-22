@@ -13,7 +13,8 @@ from pydantic import ValidationError
 from openfurrow.design import generateLayout
 from openfurrow.i18n import sourceLocale, translatorFor
 from openfurrow.identity.model import Permission
-from openfurrow.schema import CheckPlot, Observation, PlotAssignment, RandomizationMethod, TrialLayout, TrialPackage
+from openfurrow.schema import CheckPlot, Deviation, Observation, PlotAssignment, RandomizationMethod, TrialLayout, TrialPackage
+from openfurrow.schema.deviation import DeviationError, checkDeviations
 
 
 class EditArea(str, Enum):
@@ -267,7 +268,7 @@ def _ruleWords(error: ValueError) -> str:
 
 
 def planEdit(before: TrialPackage, after: TrialPackage, plots: list[PlotAssignment], checkPlots: list[CheckPlot],
-             observations: list[Observation]) -> EditPlan:
+             observations: list[Observation], deviations: list[Deviation]) -> EditPlan:
   """What replacing a stored trial's package does to its layout and to the reading of its values."""
   if after.trial.trialCode != before.trial.trialCode:
     raise EditRefused(Phrase("editing.refused.trialCode", {"before": before.trial.trialCode, "after": after.trial.trialCode}))
@@ -314,6 +315,9 @@ def planEdit(before: TrialPackage, after: TrialPackage, plots: list[PlotAssignme
       holding = sorted({observation.plotNumber for observation in observations} & set(moved))
       if holding:
         raise EditRefused(Phrase("editing.refused.plotsHoldValues", {"plots": holding}))
+      placed = [deviation.number for deviation in deviations if deviation.plotNumbers or deviation.blocks]
+      if placed:
+        raise EditRefused(Phrase("editing.refused.redrawnUnderDeviations", {"deviations": placed}))
       redrawn = True
       plots, checkPlots = drawn.plots, drawn.checkPlots
       consequences.append(Consequence("layoutRedrawn", Phrase(
@@ -327,6 +331,10 @@ def planEdit(before: TrialPackage, after: TrialPackage, plots: list[PlotAssignme
       consequences.append(Consequence("roles", Phrase("editing.consequence.roles", {"treatments": recast})))
     if (before.factors, _structure(before)) != (after.factors, _structure(after)):
       consequences.append(Consequence("factors", Phrase("editing.consequence.factors")))
+  try:
+    checkDeviations(after, TrialLayout.forPackage(after, plots, checkPlots), deviations)
+  except DeviationError as error:
+    raise EditRefused(Phrase("editing.refused.deviations", {"reason": str(error)})) from error
   return EditPlan(plots, checkPlots, redrawn, consequences)
 
 

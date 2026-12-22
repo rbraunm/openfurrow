@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import csv
+from collections.abc import Sequence
 from pathlib import Path
 
 from openfurrow.config.profile import ImportFormat, ImportProfile
 from openfurrow.schema.assessment import AssessmentDataType, Rating
+from openfurrow.schema.deviation import Deviation, deviationsByPlot
 from openfurrow.schema.trialPackage import TrialPackage
 from openfurrow.schema.layout import TrialLayout
 
@@ -15,6 +17,7 @@ fieldUniqueIDColumn = "plotNumber"
 fieldPrimaryColumn = "block"
 fieldSecondaryColumn = "positionInBlock"
 fieldTreatmentColumn = "treatment"
+fieldDeviationsColumn = "deviations"
 
 fieldBookTraitColumn = "trait"
 fieldBookValueColumn = "value"
@@ -27,10 +30,13 @@ _traitHeader = [
 _forbiddenHeaderChars = set('/?<>\\*|"')
 
 
-def writeFieldImport(package: TrialPackage, layout: TrialLayout, path: str | Path) -> None:
+def writeFieldImport(
+  package: TrialPackage, layout: TrialLayout, path: str | Path, deviations: Sequence[Deviation] = (),
+) -> None:
   """Write the Field Book field-import CSV: one row per plot and per check plot, by plot number."""
-  header = [fieldUniqueIDColumn, fieldPrimaryColumn, fieldSecondaryColumn, fieldTreatmentColumn]
+  header = [fieldUniqueIDColumn, fieldPrimaryColumn, fieldSecondaryColumn, fieldTreatmentColumn, fieldDeviationsColumn]
   _rejectForbiddenHeaders(header)
+  concerning = deviationsByPlot(layout, deviations)
   with open(path, "w", encoding="utf-8", newline="") as handle:
     writer = csv.writer(handle)
     writer.writerow(header)
@@ -42,7 +48,7 @@ def writeFieldImport(package: TrialPackage, layout: TrialLayout, path: str | Pat
       for check in layout.checkPlots
     ]
     for row in sorted(rows, key=lambda row: row[0]):
-      writer.writerow(row)
+      writer.writerow(row + [" ".join(str(deviation.number) for deviation in concerning.get(row[0], []))])
 
 
 def writeTraitFile(package: TrialPackage, path: str | Path) -> None:

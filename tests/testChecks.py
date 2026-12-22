@@ -231,7 +231,7 @@ def testChecksAreInTheFieldBookFile(tmp_path):
   plot = layout.plots[0]
   checkRow = next(row for row in rows if row[0] == str(10000 + plot.plotNumber))
   assert checkRow == [str(10000 + plot.plotNumber), str(plot.block), str(plot.positionInBlock),
-                      f"untreated check of {plot.plotNumber}"]
+                      f"untreated check of {plot.plotNumber}", ""]
   assert len(rows) == 2 * len(layout.plots)
 
 

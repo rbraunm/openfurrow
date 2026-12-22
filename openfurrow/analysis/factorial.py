@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 import numpy
 from pydantic import BaseModel, ConfigDict
@@ -20,6 +21,7 @@ from openfurrow.analysis.splitPlot import (
   separateLevels,
 )
 from openfurrow.schema.assessment import Transform
+from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
@@ -52,13 +54,16 @@ def analyzeFactorialRcbd(
   package: TrialPackage,
   layout: TrialLayout,
   observations: list[Observation],
+  deviations: Sequence[Deviation] = (),
 ) -> FactorialResult:
   """Run the two-factor ANOVA of an RCBD whose treatments are the combinations of two factors."""
   if len(package.factors) != 2:
     raise AnalysisError(f"trial '{package.trial.trialCode}' is not a two-factor trial")
   if layout.designType is not DesignType.rcbd:
     raise AnalysisError(f"analyzeFactorialRcbd requires an RCBD layout, got {layout.designType.value}")
-  matrix, treatmentCodes, blocks, transform = buildBlockTreatmentMatrix(assessmentCode, package, layout, observations)
+  matrix, treatmentCodes, blocks, transform = buildBlockTreatmentMatrix(
+    assessmentCode, package, layout, observations, deviations,
+  )
   first, second = package.factors
   firstLevels = [level.levelCode for level in first.levels]
   secondLevels = [level.levelCode for level in second.levels]

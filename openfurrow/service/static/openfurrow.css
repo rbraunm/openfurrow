@@ -412,3 +412,16 @@ table.audit td { vertical-align: top; font-size: 0.9rem; }
   .report thead { display: table-header-group; }
   a { color: inherit; text-decoration: none; }
 }
+
+.plot-deviation { outline: 2px dashed var(--ink); outline-offset: -3px; }
+.plot-excluded {
+  background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ink) 14%, transparent) 6px 8px);
+}
+.plot-mark { font-size: 0.68rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.deviations { margin-block-start: 2.4rem; }
+.deviations-table tr.deviation-withdrawn td { color: var(--furrow); }
+.deviation-record { margin-block-start: 2rem; }
+.deviation-record select, .deviation-record input[type="text"], .deviation-record input[type="date"] { font: inherit; max-width: 100%; }
+textarea.deviation-description { font-family: var(--sans); font-size: 1rem; }
+.entry-table tr.excluded { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.entry-excluded { display: block; font-weight: 600; }

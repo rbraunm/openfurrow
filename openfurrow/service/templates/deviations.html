@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.deviations.heading') }} - {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% import "deviationParts.html" as parts with context %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+
+<div class="page-head">
+  <h1>{{ t.text('web.deviations.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.deviations.intro') }}</p>
+
+{% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+
+<section class="deviations" aria-label="{{ t.text('web.deviations.heading') }}">
+  {% if deviations %}
+  {{ parts.table(deviations, package.trial.trialCode) }}
+  {% else %}
+  <p class="notice">{{ t.text('report.deviations.none') }}</p>
+  {% endif %}
+</section>
+
+{% if mayRecordDeviations %}
+<section class="deviation-record" aria-label="{{ t.text('web.deviations.record.heading') }}">
+  <h2>{{ t.text('web.deviations.record.heading') }}</h2>
+  {% if problem %}<div class="error" role="alert"><span dir="auto">{{ problem }}</span></div>{% endif %}
+  <form class="import-form" method="post" action="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">
+    {% include "deviationFields.html" %}
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.deviations.record.submit') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

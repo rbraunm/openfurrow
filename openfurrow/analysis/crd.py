@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy
@@ -13,15 +14,19 @@ from openfurrow.analysis.anova import (
   AnovaResult,
   AnovaSource,
   TreatmentMean,
+  deviationsExplained,
   equalReplicationCovariance,
+  exclusionsFor,
   missingValuesError,
   numericRating,
   onAnalysedScale,
   requireErrorAndMean,
   tested,
+  withoutExcluded,
 )
 from openfurrow.analysis.leastSquares import TreatmentFit, fitTreatments, requireEstimableGroups
 from openfurrow.analysis.missingPlots import (
+  ExcludingDeviation,
   MissingCell,
   MissingHandling,
   MissingPlotPolicy,
@@ -30,6 +35,7 @@ from openfurrow.analysis.missingPlots import (
 )
 from openfurrow.analysis.subsamples import plotValues
 from openfurrow.schema.assessment import Transform
+from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
@@ -45,11 +51,12 @@ class CRDGroups:
   transform: Transform
   transformOffset: float
   missing: list[tuple[int, str, None]]
+  excludedBy: dict[int, list[ExcludingDeviation]]
 
 
 def collectCRDGroups(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
-  missingPlots: MissingPlotPolicy,
+  missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation] = (),
 ) -> CRDGroups:
   """A CRD assessment's values by treatment, refused unless complete or its missing plots can be handled."""
   if layout.designType is not DesignType.crd:
@@ -59,8 +66,12 @@ def collectCRDGroups(
   plotNumbers = [
     sorted(plot.plotNumber for plot in layout.plots if plot.treatmentCode == code) for code in treatmentCodes
   ]
+  excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   recorded = {
-    plotNumber: float(value) for plotNumber, value in plotValues(assessmentCode, package, observations).items()
+    plotNumber: float(value)
+    for plotNumber, value in plotValues(
+      assessmentCode, package, withoutExcluded(assessmentCode, observations, excludedBy),
+    ).items()
     if value is not None
   }
   present = [[number for number in numbers if number in recorded] for numbers in plotNumbers]
@@ -75,6 +86,7 @@ def collectCRDGroups(
       (number, code, None) for code, numbers in zip(treatmentCodes, plotNumbers) for number in numbers
       if number not in recorded
     ],
+    excludedBy=excludedBy,
   )
   if not groups.missing:
     return groups
@@ -82,11 +94,13 @@ def collectCRDGroups(
     raise missingValuesError(
       assessmentCode, groups.missing,
       f"an assessment that takes subsamples requires every plot under every policy: {coveredDesigns}",
+      excludedBy,
     )
   if missingPlots is MissingPlotPolicy.refuse:
     raise missingValuesError(
       assessmentCode, groups.missing,
       "the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'",
+      excludedBy,
     )
   if missingPlots is MissingPlotPolicy.estimate:
     raise missingValuesError(
@@ -94,8 +108,12 @@ def collectCRDGroups(
       "the setting analysis.missingPlots is 'estimate', and Yates' estimates complete a table of blocks and "
       "treatments, which a completely randomized design does not have; its missing plots are unequal replication, "
       "which 'leastSquares' analyses",
+      excludedBy,
     )
-  requireEstimableGroups(assessmentCode, [values.size for values in groups.values], treatmentCodes, plotNumbers)
+  requireEstimableGroups(
+    assessmentCode, [values.size for values in groups.values], treatmentCodes, plotNumbers,
+    deviationsExplained([plotNumber for plotNumber, _, _ in groups.missing], excludedBy),
+  )
   return groups
 
 
@@ -107,10 +125,10 @@ def fitCRDGroups(groups: CRDGroups) -> TreatmentFit:
 
 def analyzeCrd(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
-  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
+  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> AnovaResult:
   """Run the one-way ANOVA of a completely randomized design for one numeric assessment."""
-  groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots)
+  groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
   if groups.missing:
     return _leastSquaresResult(assessmentCode, groups, layout.replications)
   matrix = numpy.array(groups.values, dtype=float).T
@@ -183,7 +201,10 @@ def _leastSquaresResult(assessmentCode: str, groups: CRDGroups, replicates: int)
     meanCovariance=fit.meanCovariance.tolist(),
     missingPlotPolicy=MissingPlotPolicy.leastSquares,
     missingCells=[
-      MissingCell(plotNumber=plotNumber, treatmentCode=code, block=1, handling=MissingHandling.leftOut)
+      MissingCell(
+        plotNumber=plotNumber, treatmentCode=code, block=1, handling=MissingHandling.leftOut,
+        excludedBy=groups.excludedBy.get(plotNumber, []),
+      )
       for plotNumber, code, _ in groups.missing
     ],
   )

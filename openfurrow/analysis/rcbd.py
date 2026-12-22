@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 import numpy
 
@@ -17,6 +18,7 @@ from openfurrow.analysis.anova import (
   anovaFromMatrix,
   collectBlockTreatmentCells,
   completeTableSums,
+  deviationsExplained,
   missingValuesError,
   requireErrorAndMean,
   tested,
@@ -37,6 +39,7 @@ from openfurrow.analysis.missingPlots import (
   coveredDesigns,
 )
 from openfurrow.analysis.yates import estimateMissingValues, sumOfSquaresWithinBlocks, tolerance
+from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, TrialPackage
@@ -48,11 +51,12 @@ def collectRCBDCells(
   layout: TrialLayout,
   observations: list[Observation],
   missingPlots: MissingPlotPolicy,
+  deviations: Sequence[Deviation] = (),
 ) -> BlockTreatmentCells:
   """An RCBD assessment's table of values, refused unless it is complete or its missing plots can be handled."""
   if layout.designType is not DesignType.rcbd:
     raise AnalysisError(f"analyzeRcbd requires an RCBD layout, got {layout.designType.value}")
-  cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations)
+  cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations, deviations)
   if not cells.missing:
     return cells
   if package.factors:
@@ -66,14 +70,17 @@ def collectRCBDCells(
   if uncovered is not None:
     raise missingValuesError(
       assessmentCode, cells.missing, f"{uncovered} requires a complete table under every policy: {coveredDesigns}",
+      cells.excludedBy,
     )
   if missingPlots is MissingPlotPolicy.refuse:
     raise missingValuesError(
       assessmentCode, cells.missing,
       "RCBD ANOVA requires a complete table while the setting analysis.missingPlots is 'refuse'",
+      cells.excludedBy,
     )
   requireEstimableBlocks(
     assessmentCode, ~numpy.isnan(cells.values), cells.treatmentCodes, cells.blocks, cells.plotNumbers,
+    deviationsExplained([plotNumber for plotNumber, _, _ in cells.missing], cells.excludedBy),
   )
   return cells
 
@@ -92,9 +99,10 @@ def analyzeRcbd(
   layout: TrialLayout,
   observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
+  deviations: Sequence[Deviation] = (),
 ) -> AnovaResult:
   """Run the RCBD ANOVA for one numeric assessment, under the missing-plot policy given."""
-  cells = collectRCBDCells(assessmentCode, package, layout, observations, missingPlots)
+  cells = collectRCBDCells(assessmentCode, package, layout, observations, missingPlots, deviations)
   if not cells.missing:
     return anovaFromMatrix(
       assessmentCode, cells.values, cells.treatmentCodes, cells.transform, cells.transformOffset, missingPlots,
@@ -149,7 +157,10 @@ def _leastSquaresResult(assessmentCode: str, cells: BlockTreatmentCells) -> Anov
     AnovaSource(source="total", degreesOfFreedom=valueCount - 1, sumOfSquares=fit.totalSumOfSquares),
   ]
   missingCells = [
-    MissingCell(plotNumber=plotNumber, treatmentCode=treatmentCode, block=block, handling=MissingHandling.leftOut)
+    MissingCell(
+      plotNumber=plotNumber, treatmentCode=treatmentCode, block=block, handling=MissingHandling.leftOut,
+      excludedBy=cells.excludedBy.get(plotNumber, []),
+    )
     for plotNumber, treatmentCode, block in cells.missing
   ]
   return _result(
@@ -183,6 +194,7 @@ def _estimatedResult(assessmentCode: str, cells: BlockTreatmentCells) -> AnovaRe
     MissingCell(
       plotNumber=plotNumber, treatmentCode=treatmentCode, block=block, handling=MissingHandling.estimated,
       estimate=float(completed[cells.blocks.index(block), cells.treatmentCodes.index(treatmentCode)]),
+      excludedBy=cells.excludedBy.get(plotNumber, []),
     )
     for plotNumber, treatmentCode, block in cells.missing
   ]

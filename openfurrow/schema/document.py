@@ -11,13 +11,14 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from openfurrow.schema.assessment import AssessmentDataType, Rating
+from openfurrow.schema.deviation import Deviation, checkDeviations
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import RandomizationMethod, TrialPackage
 
 
 class TrialDocument(BaseModel):
-  """A trial package, its layout and its observations: the exportable, hashable trial."""
+  """A trial package, its layout, its observations and its deviations: the exportable, hashable trial."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -25,11 +26,12 @@ class TrialDocument(BaseModel):
   layout: list[PlotAssignment]
   checkPlots: list[CheckPlot] = Field(default_factory=list, description="Untreated checks beside the plots.")
   observations: list[Observation] = Field(default_factory=list)
+  deviations: list[Deviation] = Field(default_factory=list, description="What happened that the plan did not foresee.")
 
   @model_validator(mode="after")
   def layoutBelongsToThePackage(self) -> TrialDocument:
     design = self.package.design
-    TrialLayout.forPackage(self.package, self.layout, self.checkPlots)
+    layout = TrialLayout.forPackage(self.package, self.layout, self.checkPlots)
 
     if design.randomizationMethod is not RandomizationMethod.imported:
       # Imported here, not at the top: the design package builds on this schema
@@ -50,10 +52,11 @@ class TrialDocument(BaseModel):
     stray = sorted({observation.plotNumber for observation in self.observations} - plotNumbers)
     if stray:
       raise ValueError(f"observations reference plots that are not in the layout: {stray}")
+    checkDeviations(self.package, layout, self.deviations)
     return self
 
   def canonicalDict(self) -> dict:
-    """A deterministic dict of the document: plots and observations sorted, JSON-mode values."""
+    """A deterministic dict of the document: plots, observations and deviations sorted, JSON-mode values."""
     return {
       "package": self.package.model_dump(mode="json"),
       "layout": sorted(
@@ -67,6 +70,10 @@ class TrialDocument(BaseModel):
       "observations": sorted(
         (observation.model_dump(mode="json") for observation in self.observations),
         key=lambda row: (row["plotNumber"], row["assessmentCode"], row["subsample"] or 0),
+      ),
+      "deviations": sorted(
+        (deviation.model_dump(mode="json") for deviation in self.deviations),
+        key=lambda row: row["number"],
       ),
     }
 

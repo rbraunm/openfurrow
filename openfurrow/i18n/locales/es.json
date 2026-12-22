@@ -525,6 +525,110 @@
       "text": "Tratamientos",
       "status": "machineDraft"
     },
+    "report.deviations.application": {
+      "text": "aplicación {code}",
+      "status": "machineDraft"
+    },
+    "report.deviations.applied": {
+      "text": "recibió el tratamiento {treatment}",
+      "status": "machineDraft"
+    },
+    "report.deviations.assessment": {
+      "text": "evaluación {code}",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.concerns": {
+      "text": "Afecta a",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.consequence": {
+      "text": "Consecuencia para el análisis",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.description": {
+      "text": "Qué ocurrió",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.kind": {
+      "text": "Tipo",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.noticed": {
+      "text": "Detectada",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.number": {
+      "text": "N.º",
+      "status": "machineDraft"
+    },
+    "report.deviations.column.status": {
+      "text": "Estado",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.excludedAssessments": {
+      "text": "Valores excluidos de {assessments}",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.excludedFrom": {
+      "text": "Valores excluidos de todas las evaluaciones a partir del {date}",
+      "status": "machineDraft"
+    },
+    "report.deviations.consequence.none": {
+      "text": "Ninguna: todos los valores se analizan tal como se registraron",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.blocks": {
+      "text": "bloques {blocks}",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.plots": {
+      "text": "parcelas {plots}",
+      "status": "machineDraft"
+    },
+    "report.deviations.extent.trial": {
+      "text": "todo el ensayo",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.assessmentNotAsPlanned": {
+      "text": "Evaluación distinta de la planificada",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.other": {
+      "text": "Otra",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.plantingNotAsPlanned": {
+      "text": "Siembra distinta de la planificada",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.plotLostOrDamaged": {
+      "text": "Parcela perdida o dañada",
+      "status": "machineDraft"
+    },
+    "report.deviations.kind.treatmentMisapplied": {
+      "text": "Tratamiento mal aplicado",
+      "status": "machineDraft"
+    },
+    "report.deviations.none": {
+      "text": "No se ha registrado ninguna desviación respecto del plan.",
+      "status": "machineDraft"
+    },
+    "report.deviations.note": {
+      "text": "Una desviación nunca cambia un valor registrado. Cuando excluye valores del análisis, estos permanecen en el registro del ensayo y sus parcelas se analizan como faltantes, según la política de parcelas faltantes.",
+      "status": "machineDraft"
+    },
+    "report.deviations.noticed": {
+      "text": "{date}, {by}",
+      "status": "machineDraft"
+    },
+    "report.deviations.status.inForce": {
+      "text": "Vigente",
+      "status": "machineDraft"
+    },
+    "report.deviations.status.withdrawn": {
+      "text": "Retirada el {date} por {by}: {reason}",
+      "status": "machineDraft"
+    },
     "report.draftNotice": {
       "text": "Traducción preliminar (generada automáticamente, sin revisión): la redacción puede ser imprecisa. Los números, los identificadores y el hash de contenido no se ven afectados.",
       "status": "machineDraft"
@@ -547,6 +651,26 @@
     },
     "report.dunnett.separation": {
       "text": "Cada tratamiento frente a {check} con la prueba bilateral de Dunnett (alfa = {alpha}). Efecto del tratamiento {significance} (P {probability}).",
+      "status": "machineDraft"
+    },
+    "report.excluded.column.deviation": {
+      "text": "Desviación",
+      "status": "machineDraft"
+    },
+    "report.excluded.column.recorded": {
+      "text": "Valor registrado",
+      "status": "machineDraft"
+    },
+    "report.excluded.deviation": {
+      "text": "{number} ({kind})",
+      "status": "machineDraft"
+    },
+    "report.excluded.note": {
+      "text": "Una desviación deja estos valores fuera de este análisis. Permanecen en el registro del ensayo tal como se registraron, y sus parcelas se analizan como faltantes.",
+      "status": "machineDraft"
+    },
+    "report.excluded.untreatedCheck": {
+      "text": "testigo sin tratar",
       "status": "machineDraft"
     },
     "report.factorial.heading": {
@@ -603,6 +727,10 @@
     },
     "report.heading.design": {
       "text": "Diseño",
+      "status": "machineDraft"
+    },
+    "report.heading.deviations": {
+      "text": "Desviaciones",
       "status": "machineDraft"
     },
     "report.heading.pairs": {
@@ -759,6 +887,10 @@
     },
     "report.missing.cellEstimated": {
       "text": "{cell} estimada en {estimate}",
+      "status": "machineDraft"
+    },
+    "report.missing.cellExcluded": {
+      "text": "{cell}, excluida por la desviación {deviations}",
       "status": "machineDraft"
     },
     "report.missing.cellNoBlock": {
@@ -957,6 +1089,22 @@
       "text": "ANOVA de un factor (completamente al azar); {test} (alfa = {alpha})",
       "status": "machineDraft"
     },
+    "report.reproducibility.excludedInAssessment": {
+      "text": "{assessment}: {plots}",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedPlot": {
+      "text": "parcela {plot} (desviación {deviations})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedUndetermined": {
+      "text": "{assessment}: sin determinar, porque la evaluación no tiene fecha y una desviación excluye valores a partir de un día",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.excludedValues": {
+      "text": "Valores excluidos por desviaciones",
+      "status": "machineDraft"
+    },
     "report.reproducibility.inputHash": {
       "text": "Hash de entrada (SHA-256)",
       "status": "machineDraft"
@@ -983,6 +1131,10 @@
     },
     "report.reproducibility.missingPolicy": {
       "text": "política {policy}",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.noneExcluded": {
+      "text": "ninguno",
       "status": "machineDraft"
     },
     "report.reproducibility.randomizationMethod": {
@@ -3117,6 +3269,202 @@
       "text": "Esto elimina permanentemente el ensayo y todas sus observaciones. No se puede deshacer.",
       "status": "machineDraft"
     },
+    "web.deviations.action.open": {
+      "text": "Abrir la desviación {number}",
+      "status": "machineDraft"
+    },
+    "web.deviations.backToList": {
+      "text": "Volver a las desviaciones",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.heading": {
+      "text": "Cambiar esta desviación",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.intro": {
+      "text": "Lo que la desviación decía antes queda en el registro de auditoría.",
+      "status": "machineDraft"
+    },
+    "web.deviations.change.submit": {
+      "text": "Guardar los cambios",
+      "status": "machineDraft"
+    },
+    "web.deviations.choice.choose": {
+      "text": "Elija",
+      "status": "machineDraft"
+    },
+    "web.deviations.choice.none": {
+      "text": "Sin indicar",
+      "status": "machineDraft"
+    },
+    "web.deviations.consequence.none": {
+      "text": "Ninguna: todos los valores se analizan tal como se registraron",
+      "status": "machineDraft"
+    },
+    "web.deviations.consequence.valuesExcluded": {
+      "text": "Los valores de las parcelas a las que afecta se excluyen del análisis",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.changed": {
+      "text": "La desviación quedó cambiada.",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.recorded": {
+      "text": "La desviación quedó registrada.",
+      "status": "machineDraft"
+    },
+    "web.deviations.done.withdrawn": {
+      "text": "La desviación quedó retirada. Permanece en el registro.",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.blocks": {
+      "text": "Los bloques numerados abajo",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.plots": {
+      "text": "Las parcelas numeradas abajo",
+      "status": "machineDraft"
+    },
+    "web.deviations.extent.trial": {
+      "text": "Todo el ensayo",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.application": {
+      "text": "Aplicación a la que afecta",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.appliedTreatment": {
+      "text": "Tratamiento que las parcelas recibieron en realidad",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.assessment": {
+      "text": "Evaluación a la que afecta",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.consequence": {
+      "text": "Consecuencia para el análisis",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.description": {
+      "text": "Qué ocurrió",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.excludedAssessments": {
+      "text": "O de estas evaluaciones",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.excludedFrom": {
+      "text": "De todas las evaluaciones fechadas en este día o después",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.extent": {
+      "text": "A qué afecta",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.kind": {
+      "text": "Tipo",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.noticedBy": {
+      "text": "Detectada por",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.noticedOn": {
+      "text": "Detectada el",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.numbers": {
+      "text": "Números de bloque o de parcela",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.reason": {
+      "text": "Motivo",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.withdrawnBy": {
+      "text": "Retirada por",
+      "status": "machineDraft"
+    },
+    "web.deviations.field.withdrawnOn": {
+      "text": "Retirada el",
+      "status": "machineDraft"
+    },
+    "web.deviations.heading": {
+      "text": "Desviaciones",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.appliedTreatment": {
+      "text": "Para un tratamiento mal aplicado, cuando las parcelas recibieron otro de los tratamientos del ensayo. Una parcela conserva el tratamiento que le asigna la disposición y nunca se analiza con el que recibió; excluya sus valores.",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.exclusion": {
+      "text": "Los valores excluidos permanecen en el registro y se muestran como excluidos. El análisis trata sus parcelas como faltantes, según la política de parcelas faltantes del ensayo. Indique el día o las evaluaciones, no ambos.",
+      "status": "machineDraft"
+    },
+    "web.deviations.help.numbers": {
+      "text": "Números separados por comas o espacios. Déjelo vacío para todo el ensayo. Una parcela testigo se indica con su propio número de parcela.",
+      "status": "machineDraft"
+    },
+    "web.deviations.intro": {
+      "text": "Lo que ocurrió y el plan no preveía: una parcela perdida o dañada, un tratamiento mal aplicado, una siembra o una evaluación distintas de lo planificado. Una desviación nunca cambia un valor registrado. Puede excluir del análisis los valores de las parcelas a las que afecta; estos permanecen en el registro.",
+      "status": "machineDraft"
+    },
+    "web.deviations.manage": {
+      "text": "Registrar o cambiar desviaciones",
+      "status": "machineDraft"
+    },
+    "web.deviations.mapNote": {
+      "text": "Una parcela marcada «desv.» tiene una desviación vigente, indicada por su número. Una parcela rayada tiene valores que una desviación excluye del análisis.",
+      "status": "machineDraft"
+    },
+    "web.deviations.one.heading": {
+      "text": "Desviación {number}",
+      "status": "machineDraft"
+    },
+    "web.deviations.plotMark": {
+      "text": "desv. {numbers}",
+      "status": "machineDraft"
+    },
+    "web.deviations.plotMarkExcluded": {
+      "text": "desv. {numbers}: excluida",
+      "status": "machineDraft"
+    },
+    "web.deviations.problem": {
+      "text": "No se guardó: {reason}",
+      "status": "machineDraft"
+    },
+    "web.deviations.problem.numbers": {
+      "text": "«{text}» no es una lista de números de bloque o de parcela",
+      "status": "machineDraft"
+    },
+    "web.deviations.record.heading": {
+      "text": "Registrar una desviación",
+      "status": "machineDraft"
+    },
+    "web.deviations.record.submit": {
+      "text": "Registrar la desviación",
+      "status": "machineDraft"
+    },
+    "web.deviations.review": {
+      "text": "Ver las desviaciones",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.heading": {
+      "text": "Retirar esta desviación",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.intro": {
+      "text": "Una desviación registrada por error se retira, nunca se elimina. Permanece en el registro, marcada como retirada, y desde entonces no excluye nada.",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdraw.submit": {
+      "text": "Retirar la desviación",
+      "status": "machineDraft"
+    },
+    "web.deviations.withdrawn.notice": {
+      "text": "Esta desviación fue retirada. Se conserva tal como estaba y ya no se cambia.",
+      "status": "machineDraft"
+    },
     "web.entry.back": {
       "text": "Volver al ensayo",
       "status": "machineDraft"
@@ -3155,6 +3503,14 @@
     },
     "web.entry.confirmHeading": {
       "text": "Aún no se guardó nada: los valores marcados están fuera de los valores esperados. Marque cada uno que quiera conservar y guarde de nuevo.",
+      "status": "machineDraft"
+    },
+    "web.entry.excluded": {
+      "text": "Excluido del análisis por la desviación {numbers}. El valor permanece en el registro.",
+      "status": "machineDraft"
+    },
+    "web.entry.exclusionUnknown": {
+      "text": "Todavía no se puede saber si una desviación excluye del análisis valores de esta evaluación.",
       "status": "machineDraft"
     },
     "web.entry.heading": {
@@ -4643,6 +4999,14 @@
     },
     "editing.refused.plotsHoldValues": {
       "text": "Este cambio vuelve a sortear la disposición, y las parcelas {plots} contienen valores. Los valores se guardan por parcela, así que la disposición bajo ellos no se vuelve a sortear, digan lo que digan los ajustes de edición.",
+      "status": "machineDraft"
+    },
+    "editing.refused.deviations": {
+      "text": "Una desviación registrada ya no encaja en el ensayo tras este cambio: {reason}. Modifique antes la desviación; los ajustes de edición no levantan esto.",
+      "status": "machineDraft"
+    },
+    "editing.refused.redrawnUnderDeviations": {
+      "text": "Este cambio vuelve a sortear la disposición, y las desviaciones {deviations} nombran parcelas o bloques de la actual. Lo que le ocurrió a una parcela queda con esa parcela, sean cuales sean los ajustes de edición.",
       "status": "machineDraft"
     },
     "editing.consequence.layoutRedrawn": {

@@ -13,7 +13,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 22
+storeVersion = 23
 
 
 class StoreError(RuntimeError):
@@ -22,6 +22,10 @@ class StoreError(RuntimeError):
 
 class NotFoundError(StoreError):
   """A trial, place or other named thing is not in the store, or not visible to whoever asks."""
+
+
+class TrialNotFoundError(NotFoundError):
+  """The named trial is not in the store."""
 
 
 class Base(DeclarativeBase):
@@ -392,6 +396,9 @@ class TrialRow(Base):
   observations: Mapped[list[ObservationRow]] = relationship(
     back_populates="trial", cascade="all, delete-orphan"
   )
+  deviations: Mapped[list[DeviationRow]] = relationship(
+    back_populates="trial", cascade="all, delete-orphan"
+  )
 
 
 class SiteRow(Base):
@@ -741,6 +748,39 @@ class ObservationRow(Base):
   outOfRangeConfirmed: Mapped[bool]
 
   trial: Mapped[TrialRow] = relationship(back_populates="observations")
+
+
+class DeviationRow(Base):
+  """One deviation of a trial, part of its document and its content hash."""
+
+  __tablename__ = "deviation"
+  __table_args__ = (CheckConstraint(
+    (_named("withdrawnOn") + _named("withdrawnBy") + _named("withdrawalReason")).in_((0, 3)),
+    name="deviationWithdrawalWhole",
+  ),)
+
+  trialCode: Mapped[str] = mapped_column(
+    ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True
+  )
+  number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+  kind: Mapped[str]
+  noticedOn: Mapped[datetime.date]
+  noticedBy: Mapped[str]
+  description: Mapped[str] = mapped_column(Text)
+  extent: Mapped[str]
+  blocks: Mapped[str] = mapped_column(Text)
+  plotNumbers: Mapped[str] = mapped_column(Text)
+  applicationCode: Mapped[str | None]
+  assessmentCode: Mapped[str | None]
+  appliedTreatmentCode: Mapped[str | None]
+  consequence: Mapped[str]
+  excludedFrom: Mapped[datetime.date | None]
+  excludedAssessmentCodes: Mapped[str] = mapped_column(Text)
+  withdrawnOn: Mapped[datetime.date | None]
+  withdrawnBy: Mapped[str | None]
+  withdrawalReason: Mapped[str | None] = mapped_column(Text)
+
+  trial: Mapped[TrialRow] = relationship(back_populates="deviations")
 
 
 class ReceivedFileRow(Base):

@@ -104,7 +104,7 @@ def connectedSets(present: numpy.ndarray) -> list[tuple[list[int], list[int]]]:
 
 def requireEstimableBlocks(
   assessmentCode: str, present: numpy.ndarray, treatmentCodes: list[str], blocks: list[int],
-  plotNumbers: numpy.ndarray,
+  plotNumbers: numpy.ndarray, explained: str = "",
 ) -> None:
   """Refuse a block design whose missing plots leave something that cannot be estimated, saying what and where."""
   blockCount, treatmentCount = present.shape
@@ -145,11 +145,14 @@ def requireEstimableBlocks(
         f"treatments take {rank} of them"
       )
   if reasons:
-    raise AnalysisError(f"assessment '{assessmentCode}' is not estimable with its missing plots: " + "; ".join(reasons))
+    raise AnalysisError(
+      f"assessment '{assessmentCode}' is not estimable with its missing plots: " + "; ".join(reasons) + explained
+    )
 
 
 def requireEstimableGroups(
   assessmentCode: str, counts: list[int], treatmentCodes: list[str], plotNumbers: list[list[int]],
+  explained: str = "",
 ) -> None:
   """Refuse a design without blocks whose missing plots leave a treatment or the error without a value."""
   reasons = [
@@ -162,7 +165,9 @@ def requireEstimableGroups(
       f"{len(counts)} of them"
     )
   if reasons:
-    raise AnalysisError(f"assessment '{assessmentCode}' is not estimable with its missing plots: " + "; ".join(reasons))
+    raise AnalysisError(
+      f"assessment '{assessmentCode}' is not estimable with its missing plots: " + "; ".join(reasons) + explained
+    )
 
 
 def meanCovariance(
