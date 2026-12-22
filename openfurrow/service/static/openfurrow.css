@@ -6,6 +6,7 @@
   --ink: #17231D;
   --furrow: #56655B;
   --line: #E4E0D6;
+  --control: #75827A;
   --accent: #2F6E7E;
   --accent-ink: #21525E;
   --error: #9B2C2C;
@@ -21,6 +22,9 @@
 
 * { box-sizing: border-box; }
 
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"])), :where(select, textarea) {
+  font: inherit; color: var(--ink); background-color: var(--panel); border: 1px solid var(--control); border-radius: var(--radius); padding: 0.35rem 0.5rem;
+}
 input, select, textarea { max-width: 100%; }
 
 html { font-size: 17px; }
@@ -91,13 +95,13 @@ a:hover { color: var(--accent); }
 .masthead-nav { display: flex; align-items: center; gap: 0.4rem 1.1rem; flex-wrap: wrap; }
 .masthead-nav a { text-decoration: none; font-size: 0.92rem; }
 .nav-action {
-  border: 1px solid var(--line); border-radius: var(--radius);
+  border: 1px solid var(--control); border-radius: var(--radius);
   padding: 0.35rem 0.8rem; color: var(--ink);
 }
 .nav-action:hover { border-color: var(--accent); color: var(--accent); }
 .locale-switch select {
   font: inherit; font-size: 0.85rem; color: var(--ink);
-  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--panel); border: 1px solid var(--control); border-radius: var(--radius);
   padding: 0.3rem 0.5rem;
 }
 
@@ -116,7 +120,7 @@ h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin: 2.2
 }
 .button:hover { background: var(--accent-ink); color: #fff; }
 .button-quiet {
-  background: var(--panel); color: var(--ink); border-color: var(--line);
+  background: var(--panel); color: var(--ink); border-color: var(--control);
 }
 .button-quiet:hover { background: var(--paper); color: var(--accent-ink); border-color: var(--accent); }
 .button-danger { background: var(--error); border-color: var(--error); }
@@ -158,7 +162,7 @@ textarea, input[type="file"] { font: inherit; }
 textarea {
   width: 100%; font-family: var(--mono); font-size: 0.85rem; line-height: 1.5;
   color: var(--ink); background: var(--panel);
-  border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem;
+  border: 1px solid var(--control); border-radius: var(--radius); padding: 0.8rem;
   resize: vertical;
 }
 .file-row { margin-block-start: 1.1rem; }
@@ -299,7 +303,7 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
 }
 
 .entry-assessments ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.entry-assessments a { display: inline-block; padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: var(--radius); }
+.entry-assessments a { display: inline-block; padding: 0.3rem 0.7rem; border: 1px solid var(--control); border-radius: var(--radius); }
 .entry-assessments a[aria-current="page"] { border-color: var(--accent); font-weight: 600; }
 .entry-table { border-collapse: collapse; width: 100%; max-width: 48rem; margin-block: 1rem; }
 .entry-table th, .entry-table td { text-align: start; padding: 0.35rem 0.6rem; border-block-end: 1px solid var(--line); }
@@ -553,6 +557,7 @@ fieldset { min-width: 0; }
 @media (max-width: 40rem) {
   .masthead-inner { padding: 0.4rem 1rem; gap: 0; }
   .brand-tagline { display: none; }
+  .masthead-nav > * { flex: none; }
   .masthead-nav { position: relative; flex-wrap: nowrap; overflow-x: auto; max-width: 100%; white-space: nowrap; }
   .content { padding: 1.2rem 1rem 2rem; }
 }

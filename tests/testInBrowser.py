@@ -309,6 +309,22 @@ def axe():
   return text.decode("utf-8")
 
 
+# WCAG 1.4.11, which axe leaves to people: the edge of a field or a button stands out from what is behind it, 3 to 1.
+faintControls = """() => {
+  const light = (color) => { const [r, g, b] = color.match(/[\d.]+/g).map(Number).map((one) => one / 255).map((one) => (one <= 0.04045 ? one / 12.92 : ((one + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const behind = (one) => { for (let at = one; at; at = at.parentElement) { const color = getComputedStyle(at).backgroundColor; if (!/, 0\)$/.test(color) && color !== "transparent") return color; } return "rgb(255, 255, 255)"; };
+  const contrast = (first, second) => { const [low, high] = [light(first), light(second)].sort((a, b) => a - b); return (high + 0.05) / (low + 0.05); };
+  return [...document.querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]), select, textarea, button, .button")]
+    .filter((one) => one.offsetParent && !one.disabled && !one.closest(".visually-hidden")).filter((one) => {
+      const style = getComputedStyle(one), back = behind(one.parentElement);
+      return Math.max(contrast(style.borderTopColor, back), contrast(behind(one), back)) < 3; })
+    .map((one) => `faint edge: ${one.tagName} ${one.name || one.textContent.trim().slice(0, 20)}`);
+}"""
+axeRun = """() => axe.run(document, {runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]}).then(({violations}) => violations.map((one) =>
+  `${one.id}: ${one.nodes.slice(0, 3).map((node) => node.target.join(" ")).join(" | ")}`))"""
+
+
 @pytest.mark.parametrize("locale", ["en-US", "ar"])
 def testNoPageBreaksARuleOfWCAG(site, phone, axe, locale):
   problems = {}
@@ -317,12 +333,85 @@ def testNoPageBreaksARuleOfWCAG(site, phone, axe, locale):
     assert answer.status == 200, (address, answer.status)
     phone.wait_for_load_state("networkidle")
     phone.evaluate(axe)
-    found = phone.evaluate("""() => axe.run(document, {runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]}).then(({violations}) => violations.map((one) =>
-      `${one.id}: ${one.nodes.slice(0, 3).map((node) => node.target.join(" ")).join(" | ")}`))""")
+    found = phone.evaluate(axeRun) + phone.evaluate(faintControls)
     wide = phone.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     if found or wide > 0:
       problems[address] = found + ([f"{wide} px wider than the screen"] if wide > 0 else [])
   assert not problems, json.dumps(problems, indent=1)
+
+
+administration = ["accounts", "groups", "roles", "assignments", "settings", "sign-in-mode", "providers", "workloads", "tasks", "retention", "audit", "status"]
+
+
+def testTheAdministrationBreaksNoRuleEither(site, phone, axe):
+  problems, seen = {}, 0
+  for name in administration:
+    answer = phone.goto(f"{site.base}/administration/{name}")
+    if answer.status == 404:
+      continue
+    seen += 1
+    phone.wait_for_load_state("networkidle")
+    phone.evaluate(axe)
+    found = phone.evaluate(axeRun)
+    if found or answer.status != 200:
+      problems[name] = [answer.status, *found]
+  assert not problems, json.dumps(problems, indent=1)
+  assert seen >= 9
+
+
+# WCAG 1.4.10 and 1.4.12: at 400 % on a 1280 px screen a page is 320 px wide; and readers may widen the spacing of the text.
+def testPagesReflowAndTakeWiderSpacing(site, browser):
+  context = browser.new_context(viewport={"width": 320, "height": 640})
+  page, faults = context.new_page(), {}
+  for address in pages:
+    page.goto(f"{site.base}{address}")
+    page.wait_for_load_state("networkidle")
+    page.evaluate("""() => { for (const one of document.querySelectorAll("body *")) {
+      one.style.lineHeight = "1.5"; one.style.letterSpacing = "0.12em"; one.style.wordSpacing = "0.16em"; } }""")
+    wide = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    cut = page.evaluate("""() => [...document.querySelectorAll("button, .button, a, label, th, legend, h1, h2")].filter((one) => one.offsetParent && one.scrollWidth > one.clientWidth + 2
+      && getComputedStyle(one).overflowX === "hidden" && !one.closest(".visually-hidden") && !one.classList.contains("visually-hidden")).map((one) => one.textContent.trim().slice(0, 30))""")
+    if wide > 0 or cut:
+      faults[address] = [wide, *cut]
+  context.close()
+  assert not faults, json.dumps(faults, indent=1)
+
+
+def testAllCanBeDoneWithTheKeyboardAlone(site, browser):
+  context = browser.new_context(viewport={"width": 1280, "height": 800})
+  page = context.new_page()
+  page.goto(f"{site.base}/trials/FIELD-1")
+  page.keyboard.press("Tab")
+  assert page.evaluate("document.activeElement.className") == "skip-link" and page.evaluate("document.activeElement.getBoundingClientRect().top") >= 0
+  page.keyboard.press("Enter")
+  reached, last = [], None
+  for _ in range(200):
+    page.keyboard.press("Tab")
+    told = page.evaluate("""() => { const one = document.activeElement, style = getComputedStyle(one), box = one.getBoundingClientRect();
+      return [one.tagName, (one.getAttribute("href") || one.name || one.textContent.trim()).slice(0, 60), style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 1, box.width > 0]; }""")
+    if told[0] == "BODY":
+      break
+    assert told[1] != last or told[0] == "INPUT", f"the focus stays on {told}"
+    last = told[1]
+    reached.append(told)
+  assert [one for one in reached if one[3] and not one[2] and one[0] != "INPUT"] == [], "focus is not shown"
+  assert any("/collect" in one[1] for one in reached) and any("/delete" in one[1] for one in reached)
+
+  page.goto(f"{site.base}/trials/FIELD-1/collect?{both}")
+  waitUntil(page, "plot", 101)
+  page.keyboard.type("7")
+  for _ in range(2):
+    page.keyboard.press("Tab")
+  page.keyboard.press("Space")
+  page.wait_for_function("() => document.querySelector('.collect-choices button[aria-pressed=\"true\"]')")
+  while page.evaluate("document.activeElement.dataset.part") != "next":
+    page.keyboard.press("Tab")
+  page.keyboard.press("Enter")
+  waitUntil(page, "plot", 102)
+  waitUntil(page, "progress", "1 of 12")
+  waitUntil(page, "status", "Everything is saved")
+  assert (held(site), held(site, "VIG")) == ({101: 7.0}, {101: "fair"})
+  context.close()
 
 
 fieldPages = [f"/trials/FIELD-1/collect?{both}", "/trials/FIELD-1/entry", "/trials/FIELD-1", "/"]
