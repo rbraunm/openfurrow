@@ -8133,6 +8133,10 @@
       "text": "{count} في كل قطعة",
       "status": "machineDraft"
     },
+    "web.sheet.stop": {
+      "text": "المحطة",
+      "status": "machineDraft"
+    },
     "web.api.heading": {
       "text": "واجهة HTTP البرمجية",
       "status": "machineDraft"
@@ -8719,6 +8723,38 @@
     },
     "web.calendar.timing": {
       "text": "التوقيت: {timing}",
+      "status": "machineDraft"
+    },
+    "web.signs.heading": {
+      "text": "لافتات القطع",
+      "status": "machineDraft"
+    },
+    "web.signs.intro": {
+      "text": "لافتة لكل قطعة، تُطبع وتوضع قبل يوم حقلي. اطبعها بالعرض لتكبر الكلمات أكثر.",
+      "status": "machineDraft"
+    },
+    "web.signs.perPage": {
+      "text": "{count} في الصفحة",
+      "status": "machineDraft"
+    },
+    "web.signs.line": {
+      "text": "{product}، {rate}",
+      "status": "machineDraft"
+    },
+    "web.tour.heading": {
+      "text": "قائمة الجولة",
+      "status": "machineDraft"
+    },
+    "web.tour.intro": {
+      "text": "القطع بترتيب السير فيها، مع ما في كل منها؛ ورقة واحدة تُحمل في التجربة.",
+      "status": "machineDraft"
+    },
+    "web.tour.column.what": {
+      "text": "المنتجات والجرعات",
+      "status": "machineDraft"
+    },
+    "web.tour.hidden": {
+      "text": "غير معروض",
       "status": "machineDraft"
     },
     "health.store.ok": {

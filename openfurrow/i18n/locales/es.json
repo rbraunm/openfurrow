@@ -8133,6 +8133,10 @@
       "text": "{count} en cada parcela",
       "status": "machineDraft"
     },
+    "web.sheet.stop": {
+      "text": "Parada",
+      "status": "machineDraft"
+    },
     "web.api.heading": {
       "text": "API HTTP",
       "status": "machineDraft"
@@ -8719,6 +8723,38 @@
     },
     "web.calendar.timing": {
       "text": "Momento: {timing}",
+      "status": "machineDraft"
+    },
+    "web.signs.heading": {
+      "text": "Carteles de parcela",
+      "status": "machineDraft"
+    },
+    "web.signs.intro": {
+      "text": "Un cartel para cada parcela, para imprimir y colocar antes de un día de campo. Imprímalo apaisado para que las palabras se vean aún más grandes.",
+      "status": "machineDraft"
+    },
+    "web.signs.perPage": {
+      "text": "{count} por página",
+      "status": "machineDraft"
+    },
+    "web.signs.line": {
+      "text": "{product}, {rate}",
+      "status": "machineDraft"
+    },
+    "web.tour.heading": {
+      "text": "Lista de recorrido",
+      "status": "machineDraft"
+    },
+    "web.tour.intro": {
+      "text": "Las parcelas en el orden en que se recorren, con lo que hay en cada una; una hoja para llevar por el ensayo.",
+      "status": "machineDraft"
+    },
+    "web.tour.column.what": {
+      "text": "Productos y dosis",
+      "status": "machineDraft"
+    },
+    "web.tour.hidden": {
+      "text": "no se muestra",
       "status": "machineDraft"
     },
     "health.store.ok": {

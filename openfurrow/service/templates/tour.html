@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.tour.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="no-print">
+  <p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+  <div class="page-head">
+    <h1>{{ t.text('web.tour.heading') }}</h1>
+    <p class="code trial-code">{{ package.trial.trialCode }}</p>
+    <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
+  </div>
+  <p class="intro">{{ t.text('web.tour.intro') }}</p>
+  <p>{% if blind %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% else %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, blind='yes', locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% endif %}
+  <a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.signs.heading') }}</a></p>
+</div>
+<h2 dir="auto">{{ package.trial.title }}</h2>
+<p>{{ t.text('report.field.site') }}: <bdi>{{ package.trial.site }}</bdi>{% if package.trial.season %} &middot; {{ package.trial.season }}{% endif %}</p>
+<div class="table-scroll"><table class="trials tour-table">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.sheet.stop') }}</th><th scope="col">{{ t.text('web.entry.column.plot') }}</th><th scope="col">{{ t.text('web.sheet.place') }}</th>
+    <th scope="col">{{ t.text('report.means.column.treatment') }}</th><th scope="col">{{ t.text('web.tour.column.what') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for plot in plots %}
+    <tr>
+      <td class="num">{{ t.integer(loop.index) }}</td>
+      <th scope="row" class="code">{{ plot.plot }}</th>
+      <td>{{ t.text('web.collect.block', block=t.integer(plot.block)) }}{% if plot.row %}, {{ t.text('web.collect.place', row=t.integer(plot.row), column=t.integer(plot.column)) }}{% endif %}</td>
+      <td dir="auto">{% if blind %}{{ t.text('web.tour.hidden') }}{% else %}{{ t.text('web.collect.check') if plot.check else plot.treatmentName or plot.treatment }}{% if not plot.check %} <span class="code">{{ plot.treatment }}</span>{% endif %}{% endif %}</td>
+      <td dir="auto">{% if not blind and not plot.check %}{{ lines.get(plot.treatment, []) | join('; ') }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

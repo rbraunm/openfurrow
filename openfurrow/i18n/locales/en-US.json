@@ -8133,6 +8133,10 @@
       "text": "{count} in each plot",
       "status": "source"
     },
+    "web.sheet.stop": {
+      "text": "Stop",
+      "status": "source"
+    },
     "web.api.heading": {
       "text": "HTTP API",
       "status": "source"
@@ -8719,6 +8723,38 @@
     },
     "web.calendar.timing": {
       "text": "Timing: {timing}",
+      "status": "source"
+    },
+    "web.signs.heading": {
+      "text": "Plot signs",
+      "status": "source"
+    },
+    "web.signs.intro": {
+      "text": "A sign for every plot, to print and set out before a field day. Print it in landscape to make the words larger still.",
+      "status": "source"
+    },
+    "web.signs.perPage": {
+      "text": "{count} to a page",
+      "status": "source"
+    },
+    "web.signs.line": {
+      "text": "{product}, {rate}",
+      "status": "source"
+    },
+    "web.tour.heading": {
+      "text": "Tour list",
+      "status": "source"
+    },
+    "web.tour.intro": {
+      "text": "The plots in the order someone walks them, with what is on each; one page to carry through the trial.",
+      "status": "source"
+    },
+    "web.tour.column.what": {
+      "text": "Products and rates",
+      "status": "source"
+    },
+    "web.tour.hidden": {
+      "text": "not shown",
       "status": "source"
     },
     "health.store.ok": {

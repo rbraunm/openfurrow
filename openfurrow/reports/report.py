@@ -948,7 +948,7 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
   if other is None:
     return text
   value, unit = other
-  return translator.text("report.value.alsoInUnits", amount=text, other=_plainQuantity(value, unit, translator, _significant(value, 4, translator)))
+  return translator.text("report.value.alsoInUnits", amount=text, other=_plainQuantity(value, unit, translator, translator.significant(value)))
 
 
 def _plainQuantity(value: float, unit: str, translator: Translator, written: str | None = None) -> str:
@@ -1123,7 +1123,7 @@ def _doseResponseLines(assessmentCode: str, package: TrialPackage, layout, obser
     result = analyzeDoseResponse(assessmentCode, package, layout, observations, model, missingPlots, deviations, significanceLevel)
   except AnalysisError as error:
     return [heading, "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
-  number, level = lambda value: _significant(value, 4, translator), translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
+  number, level = lambda value: translator.significant(value), translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
   lines = [heading, "", text(f"note.{model.value}"), ""]
   for curve in result.curves:
     rows = [(text("slope"), curve.slope.value, curve.slope), *([(text("lowerLimit"), curve.lowerLimit.value, curve.lowerLimit)] if curve.lowerLimit is not None else []),
@@ -1140,11 +1140,6 @@ def _doseResponseLines(assessmentCode: str, package: TrialPackage, layout, obser
   return lines + [line for name, reason in result.leftOut.items() for line in (text("leftOut", product=name, reason=reason), "")]
 
 
-def _significant(value: float, digits: int, translator: Translator) -> str:
-  """A number to so many significant digits, for parameters of any size."""
-  return translator.number(value, decimals=0 if value == 0.0 else max(0, digits - 1 - math.floor(math.log10(abs(value)))))
-
-
 def _curveChartOf(assessmentCode: str, package: TrialPackage, curve: DoseCurve, translator: Translator) -> CurveChart:
   rating, given = package.ratingFor(assessmentCode), [dose for dose in curve.doses if dose > 0.0]
   low, high = math.log(given[0]), math.log(given[-1])
@@ -1154,7 +1149,7 @@ def _curveChartOf(assessmentCode: str, package: TrialPackage, curve: DoseCurve, 
     title=translator.text("report.dose.title", name=rating.name, product=curve.product), axisTitle=f"{rating.name}{f' ({rating.unit})' if rating.unit else ''}",
     doseTitle=f"{curve.product} ({curve.unit})", caption=translator.text("report.dose.caption"), decimals=3, means=[CurvePoint(dose=dose, value=mean) for dose, mean in zip(curve.doses, curve.means)],
     curve=[CurvePoint(dose=dose, value=valueOn(curve, dose)) for dose in along], half=CurvePoint(dose=half.dose, value=valueOn(curve, half.dose)) if half.withinRates else None,
-    halfLabel=f"ED50 {_significant(half.dose, 3, translator)}")
+    halfLabel=f"ED50 {translator.significant(half.dose, 3)}")
 
 
 def boxChartOf(assessmentCode: str, package: TrialPackage, found: ValueSummary, translator: Translator) -> BoxChart:

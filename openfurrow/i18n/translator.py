@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import math
+
 from datetime import date, datetime, time
 
 from openfurrow.i18n.catalog import (
@@ -82,6 +84,10 @@ class Translator:
   ) -> str:
     """Format a number for display in this locale."""
     return formatNumber(value, self.locale, decimals, useGrouping=useGrouping, absent=absent)
+
+  def significant(self, value: float, digits: int = 4) -> str:
+    """A number to so many significant digits, for a figure of any size."""
+    return self.number(value, decimals=0 if value == 0.0 else max(0, digits - 1 - math.floor(math.log10(abs(value)))))
 
   def integer(self, value: int, useGrouping: bool = False) -> str:
     """Format an integer for display in this locale."""

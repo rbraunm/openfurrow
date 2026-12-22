@@ -8133,6 +8133,10 @@
       "text": "{count} in each plot",
       "status": "humanApproved"
     },
+    "web.sheet.stop": {
+      "text": "Stop",
+      "status": "humanApproved"
+    },
     "web.api.heading": {
       "text": "HTTP API",
       "status": "humanApproved"
@@ -8719,6 +8723,38 @@
     },
     "web.calendar.timing": {
       "text": "Timing: {timing}",
+      "status": "humanApproved"
+    },
+    "web.signs.heading": {
+      "text": "Plot signs",
+      "status": "humanApproved"
+    },
+    "web.signs.intro": {
+      "text": "A sign for every plot, to print and set out before a field day. Print it in landscape to make the words larger still.",
+      "status": "humanApproved"
+    },
+    "web.signs.perPage": {
+      "text": "{count} to a page",
+      "status": "humanApproved"
+    },
+    "web.signs.line": {
+      "text": "{product}, {rate}",
+      "status": "humanApproved"
+    },
+    "web.tour.heading": {
+      "text": "Tour list",
+      "status": "humanApproved"
+    },
+    "web.tour.intro": {
+      "text": "The plots in the order someone walks them, with what is on each; one page to carry through the trial.",
+      "status": "humanApproved"
+    },
+    "web.tour.column.what": {
+      "text": "Products and rates",
+      "status": "humanApproved"
+    },
+    "web.tour.hidden": {
+      "text": "not shown",
       "status": "humanApproved"
     },
     "health.store.ok": {

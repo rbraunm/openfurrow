@@ -8133,6 +8133,10 @@
       "text": "{count} par parcelle",
       "status": "machineDraft"
     },
+    "web.sheet.stop": {
+      "text": "Arrêt",
+      "status": "machineDraft"
+    },
     "web.api.heading": {
       "text": "API HTTP",
       "status": "machineDraft"
@@ -8719,6 +8723,38 @@
     },
     "web.calendar.timing": {
       "text": "Moment : {timing}",
+      "status": "machineDraft"
+    },
+    "web.signs.heading": {
+      "text": "Panneaux de parcelle",
+      "status": "machineDraft"
+    },
+    "web.signs.intro": {
+      "text": "Un panneau par parcelle, à imprimer et à poser avant une journée au champ. Imprimez-le en paysage pour agrandir encore les mots.",
+      "status": "machineDraft"
+    },
+    "web.signs.perPage": {
+      "text": "{count} par page",
+      "status": "machineDraft"
+    },
+    "web.signs.line": {
+      "text": "{product}, {rate}",
+      "status": "machineDraft"
+    },
+    "web.tour.heading": {
+      "text": "Liste de visite",
+      "status": "machineDraft"
+    },
+    "web.tour.intro": {
+      "text": "Les parcelles dans l’ordre où on les parcourt, avec ce qui est sur chacune ; une feuille à emporter dans l’essai.",
+      "status": "machineDraft"
+    },
+    "web.tour.column.what": {
+      "text": "Produits et doses",
+      "status": "machineDraft"
+    },
+    "web.tour.hidden": {
+      "text": "non montré",
       "status": "machineDraft"
     },
     "health.store.ok": {

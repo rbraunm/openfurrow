@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.signs.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="no-print">
+  <p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+  <div class="page-head">
+    <h1>{{ t.text('web.signs.heading') }}</h1>
+    <p class="code trial-code">{{ package.trial.trialCode }}</p>
+    <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
+  </div>
+  <p class="intro">{{ t.text('web.signs.intro') }}</p>
+  <p>{% for choice in choices %}{% if choice == perPage %}<strong>{{ t.text('web.signs.perPage', count=t.integer(choice)) }}</strong>{% else %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=choice, blind='yes' if blind else none, locale=localeArgument) }}">{{ t.text('web.signs.perPage', count=t.integer(choice)) }}</a>{% endif %} {% endfor %}</p>
+  <p>{% if blind %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=perPage, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% else %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=perPage, blind='yes', locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% endif %}
+  <a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.tour.heading') }}</a></p>
+</div>
+<ol class="signs signs-{{ perPage }}">
+  {% for plot in plots %}
+  <li>
+    <p class="sign-plot code">{{ plot.plot }}</p>
+    {% if not blind %}
+    <p class="sign-treatment" dir="auto">{{ t.text('web.collect.check') if plot.check else plot.treatmentName or plot.treatment }}</p>
+    {% if not plot.check %}<ul class="sign-lines">{% for line in lines.get(plot.treatment, []) %}<li dir="auto">{{ line }}</li>{% endfor %}</ul>{% endif %}
+    {% endif %}
+    <p class="sign-trial"><bdi>{{ package.trial.trialCode }}</bdi> &middot; {{ t.text('web.collect.block', block=t.integer(plot.block)) }}{% if not blind and not plot.check %} &middot; <span class="code">{{ plot.treatment }}</span>{% endif %}</p>
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

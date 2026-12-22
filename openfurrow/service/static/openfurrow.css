@@ -599,3 +599,26 @@ pre { overflow-x: auto; background: var(--panel); border: 1px solid var(--line);
 details.record-group { grid-column: 1 / -1; }
 details.record-group > summary { cursor: pointer; font-weight: 600; padding-block: 0.3rem; }
 .curve-chart .chart-half { stroke: var(--furrow); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+.signs { list-style: none; padding: 0; margin: 0; }
+.signs > li {
+  break-inside: avoid; border: 2px solid var(--line); border-radius: var(--radius); background: var(--panel);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  padding: 1.2rem; margin-block-end: 1rem; min-height: 22vh;
+}
+.signs > li > p { margin: 0.2rem 0; }
+.sign-plot { font-size: 4rem; font-weight: 700; line-height: 1; }
+.sign-treatment { font-size: 2rem; font-weight: 600; max-width: 100%; overflow-wrap: anywhere; }
+.sign-lines { list-style: none; padding: 0; margin: 0.3rem 0 0; font-size: 1.1rem; color: var(--furrow); }
+.sign-trial { font-size: 0.9rem; color: var(--furrow); }
+.signs-1 > li { min-height: 40vh; }
+.signs-1 .sign-plot { font-size: 6rem; }
+.signs-4 > li { min-height: 15vh; }
+.signs-4 .sign-plot { font-size: 3rem; }
+.signs-4 .sign-treatment { font-size: 1.4rem; }
+.tour-table th[scope="row"] { font-size: 1.05rem; }
+@media print {
+  .signs > li { page-break-inside: avoid; break-inside: avoid; min-height: calc((100vh - 4rem) / var(--per-page, 2)); margin-block-end: 0; border-style: dashed; }
+  .signs-1 > li, .signs-2 > li, .signs-4 > li { min-height: 0; height: calc((100vh - 3rem) / var(--per-page, 2)); }
+  .signs-1 { --per-page: 1; } .signs-2 { --per-page: 2; } .signs-4 { --per-page: 4; }
+  .tour-table { font-size: 0.9rem; } .tour-table thead { display: table-header-group; }
+}
