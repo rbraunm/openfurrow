@@ -410,8 +410,8 @@ def testRatingsAndAssessmentsAreAddedChangedAndRemoved(setup):
   assert edits(workspace)[0]["areas"] == ["assessments"]
 
   page = refused(pages, "assessments", {
-    "assessments.2.assessmentCode": "CT7", "assessments.2.ratingCode": "CT", "assessments.2.efficacy.method": "abbott"})
-  assert "assessment &#39;CT7&#39;: percent control needs untreated checks (design.checkArrangement)" in page
+    "assessments.2.assessmentCode": "CT7", "assessments.2.ratingCode": "SEV", "assessments.2.efficacy.method": "abbott"})
+  assert "assessment &#39;CT7&#39;: percent control needs a numeric rating" in page
   page = refused(pages, "assessments", {
     "assessments.2.assessmentCode": "CT7", "assessments.2.ratingCode": "CT", "assessments.2.subsamples.count": "1",
     "assessments.2.subsamples.rule": "mean", "assessments.2.efficacy.baselineAssessmentCode": "YIELD"})

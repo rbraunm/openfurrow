@@ -19,7 +19,7 @@ from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.analysis.subsamples import plotValues
 from openfurrow.interop.workbook import Sheet, workbookBytes
-from openfurrow.schema.assessment import Assessment, AssessmentDataType, Rating, Transform, UntreatedCheck
+from openfurrow.schema.assessment import Assessment, AssessmentDataType, EfficacyMethod, Rating, Transform, UntreatedCheck
 from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.treatment import TreatmentRole
@@ -98,24 +98,26 @@ class PlotTable:
     excludedBy = exclusionsFor(code, package, self.layout, self.document.deviations)
     values = plotValues(code, package, withoutExcluded(code, self.document.observations, excludedBy))
     self._add(Column(name, _labelOf(assessment, rating), rating.unit or "", assessment, rating, "value"), values)
-    if rating.dataType is not AssessmentDataType.numeric or package.design.checkArrangement is CheckArrangement.none:
+    if rating.dataType is not AssessmentDataType.numeric:
       return
     held = (code, package, self.layout, self.document.observations, MissingPlotPolicy.leastSquares, self.document.deviations)
-    try:
-      checks = {pair.plotNumber: pair.check for pair in checkPairs(*held)}
-    except AnalysisError:
-      return
-    self._add(Column(safeName(f"{name}_check", taken), f"{_labelOf(assessment, rating)}: the plot's untreated check", rating.unit or "",
-                     assessment, rating, "check"), checks)
+    if package.design.checkArrangement is not CheckArrangement.none:
+      try:
+        checks = {pair.plotNumber: pair.check for pair in checkPairs(*held)}
+      except AnalysisError:
+        return
+      self._add(Column(safeName(f"{name}_check", taken), f"{_labelOf(assessment, rating)}: the plot's untreated check", rating.unit or "",
+                       assessment, rating, "check"), checks)
     if assessment.efficacy is None:
       return
     try:
       controls = {plot.plotNumber: plot.efficacy for plot in plotEfficacies(*held)}
     except AnalysisError:
       return
+    method = assessment.efficacy.method
     self.controlNames[code] = safeName(f"{name}_control", taken)
-    self._add(Column(self.controlNames[code], f"{_labelOf(assessment, rating)}: percent control by {assessment.efficacy.method.value}", "%",
-                     assessment, rating, "percentControl"), controls)
+    self._add(Column(self.controlNames[code], f"{_labelOf(assessment, rating)}: " + (
+      "percent of the untreated" if method is EfficacyMethod.percentOfUntreated else f"percent control by {method.value}"), "%", assessment, rating, "percentControl"), controls)
 
   def _add(self, column: Column, values: dict[int, Any]) -> None:
     self.columns.append(column)

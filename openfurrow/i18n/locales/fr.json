@@ -537,12 +537,20 @@
       "text": "Traitement",
       "status": "machineDraft"
     },
+    "report.checks.column.percentOfUntreated": {
+      "text": "% du témoin non traité",
+      "status": "machineDraft"
+    },
     "report.checks.efficacyMethod.abbott": {
       "text": "Abbott",
       "status": "machineDraft"
     },
     "report.checks.efficacyMethod.hendersonTilton": {
       "text": "Henderson-Tilton",
+      "status": "machineDraft"
+    },
+    "report.checks.efficacyMethod.percentOfUntreated": {
+      "text": "Pourcentage du témoin non traité",
       "status": "machineDraft"
     },
     "report.checks.heading": {
@@ -571,6 +579,14 @@
     },
     "report.checks.treatedMean": {
       "text": "Moyenne des parcelles traitées",
+      "status": "machineDraft"
+    },
+    "report.checks.againstTreatmentInBlock": {
+      "text": "Chaque parcelle est comparée à la parcelle de {treatment} de son bloc ; {treatment} même est écarté.",
+      "status": "machineDraft"
+    },
+    "report.checks.againstTreatmentOverall": {
+      "text": "Chaque parcelle est comparée à la moyenne de {treatment} sur l’essai ; {treatment} même est écarté.",
       "status": "machineDraft"
     },
     "report.design.arrangement": {

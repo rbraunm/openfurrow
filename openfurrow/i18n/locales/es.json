@@ -537,12 +537,20 @@
       "text": "Tratamiento",
       "status": "machineDraft"
     },
+    "report.checks.column.percentOfUntreated": {
+      "text": "% del no tratado",
+      "status": "machineDraft"
+    },
     "report.checks.efficacyMethod.abbott": {
       "text": "Abbott",
       "status": "machineDraft"
     },
     "report.checks.efficacyMethod.hendersonTilton": {
       "text": "Henderson-Tilton",
+      "status": "machineDraft"
+    },
+    "report.checks.efficacyMethod.percentOfUntreated": {
+      "text": "Porcentaje del no tratado",
       "status": "machineDraft"
     },
     "report.checks.heading": {
@@ -571,6 +579,14 @@
     },
     "report.checks.treatedMean": {
       "text": "Media de las parcelas tratadas",
+      "status": "machineDraft"
+    },
+    "report.checks.againstTreatmentInBlock": {
+      "text": "Cada parcela frente a la parcela de {treatment} de su bloque; {treatment} queda fuera.",
+      "status": "machineDraft"
+    },
+    "report.checks.againstTreatmentOverall": {
+      "text": "Cada parcela frente a la media de {treatment} en el ensayo; {treatment} queda fuera.",
       "status": "machineDraft"
     },
     "report.design.arrangement": {

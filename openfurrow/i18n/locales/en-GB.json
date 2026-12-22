@@ -189,6 +189,10 @@
       "text": "Percent control",
       "status": "humanApproved"
     },
+    "report.checks.column.percentOfUntreated": {
+      "text": "% of the untreated",
+      "status": "humanApproved"
+    },
     "report.checks.heading.efficacy": {
       "text": "Percent control ({method})",
       "status": "humanApproved"
@@ -199,6 +203,18 @@
     },
     "report.checks.efficacyMethod.hendersonTilton": {
       "text": "Henderson-Tilton",
+      "status": "humanApproved"
+    },
+    "report.checks.efficacyMethod.percentOfUntreated": {
+      "text": "Percent of the untreated",
+      "status": "humanApproved"
+    },
+    "report.checks.againstTreatmentInBlock": {
+      "text": "Each plot against the plot of {treatment} in its block; {treatment} itself is left out.",
+      "status": "humanApproved"
+    },
+    "report.checks.againstTreatmentOverall": {
+      "text": "Each plot against the mean of {treatment} over the trial; {treatment} itself is left out.",
       "status": "humanApproved"
     },
     "report.design.splitPlot": {

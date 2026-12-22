@@ -69,6 +69,11 @@ kinds = {
   "alpha-lattice with missing plots": lambda: documentOf(lattice, treatments=entries, without=(0, 14)),
   "augmented blocks": lambda: documentOf(augmented, treatments=newLines),
   "augmented blocks with missing plots": lambda: documentOf(augmented, treatments=newLines, without=(2, 11)),
+  "percent of the untreated in each block": lambda: documentOf(
+    {"designType": "rcbd", "replications": 4}, treatments=codes, assessments=[{"assessmentCode": "YIELD", "ratingCode": "YIELD", "efficacy": {"method": "percentOfUntreated"}}]),
+  "percent control against the untreated of a square": lambda: documentOf(
+    {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}],
+    assessments=[{"assessmentCode": "YIELD", "ratingCode": "YIELD", "efficacy": {"method": "abbott"}}]),
   "Latin square": lambda: documentOf({"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}]),
   "Latin square with missing plots": lambda: documentOf(
     {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}], without=(0, 13)),

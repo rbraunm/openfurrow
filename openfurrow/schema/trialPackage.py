@@ -434,7 +434,12 @@ class TrialPackage(BaseModel):
   def _checkEfficacy(self, assessment: Assessment) -> None:
     code = assessment.assessmentCode
     if self.design.checkArrangement is CheckArrangement.none:
-      raise ValueError(f"assessment '{code}': percent control needs untreated checks (design.checkArrangement)")
+      controls = [treatment.treatmentCode for treatment in self.treatments if treatment.role is TreatmentRole.untreatedControl]
+      if len(controls) != 1:
+        raise ValueError(f"assessment '{code}': percent control needs untreated checks beside the plots (design.checkArrangement) or one treatment whose role is untreatedControl, "
+                         f"got {controls}")
+      if self.factors:
+        raise ValueError(f"assessment '{code}': percent control against a treatment is not worked out in a factorial trial, whose treatments are analysed by factors")
     ratings = {rating.ratingCode: rating for rating in self.ratings}
     if ratings[assessment.ratingCode].dataType is not AssessmentDataType.numeric:
       raise ValueError(f"assessment '{code}': percent control needs a numeric rating")

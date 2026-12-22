@@ -58,7 +58,7 @@ from openfurrow.schema.observation import Observation
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
-from openfurrow.schema.assessment import AssessmentDataType, Rating, SubsampleRule, Transform, UntreatedCheck
+from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Rating, SubsampleRule, Transform, UntreatedCheck
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
 from openfurrow.reports.cells import cellText
 from openfurrow.reports.charts import ChartBar, MeansChart
@@ -234,8 +234,8 @@ def buildReport(
 def planMarkdown(package: TrialPackage, locale: str = sourceLocale) -> str:
   """What a package plans, as the report words it."""
   translator = translatorFor(locale)
-  sections = (_designSection, _targetsSection, _treatmentsSection, _applicationsSection, _ratingsSection, _assessmentsSection, _contrastsSection)
-  return "\n".join(line for section in sections for line in section(package, translator)).rstrip() + "\n"
+  sections = (_targetsSection, _treatmentsSection, _applicationsSection, _ratingsSection, _assessmentsSection, _contrastsSection)
+  return "\n".join([*_designSection(package, None, translator), *(line for section in sections for line in section(package, translator))]).rstrip() + "\n"
 
 
 def _protocolSection(package: TrialPackage, differences: list[str] | None, translator: Translator) -> list[str]:
@@ -556,8 +556,15 @@ def _weatherSection(package: TrialPackage, translator: Translator) -> list[str]:
   ]
 
 
-def _designSection(package: TrialPackage, layout: TrialLayout, translator: Translator) -> list[str]:
+def _designSection(package: TrialPackage, layout: TrialLayout | None, translator: Translator) -> list[str]:
+  """The design; of a plan, which has no layout yet, only what follows from it."""
   design = package.design
+  if layout is not None:
+    plotCount = len(layout.plots)
+  elif design.designType is DesignType.augmentedBlocks:
+    plotCount = len(package.checkCodes) * (design.replications - 1) + len(package.treatments)
+  else:
+    plotCount = len(package.treatments) * design.replications
   lines = [
     f"## {translator.text('report.heading.design')}",
     "",
@@ -565,7 +572,7 @@ def _designSection(package: TrialPackage, layout: TrialLayout, translator: Trans
     _field(translator, "report.design.treatments", translator.integer(len(package.treatments))),
     _field(translator, "report.design.rowsAndColumns" if design.designType is DesignType.latinSquare else "report.design.blocks",
            translator.integer(design.replications)),
-    _field(translator, "report.design.plots", translator.integer(len(layout.plots))),
+    _field(translator, "report.design.plots", translator.integer(plotCount)),
   ]
   if design.plotDimensions is not None:
     dimensions = design.plotDimensions
@@ -584,8 +591,9 @@ def _designSection(package: TrialPackage, layout: TrialLayout, translator: Trans
     lines.append(_field(translator, "report.design.checks", ", ".join(package.checkCodes)))
     lines.append(_field(translator, "report.design.entries", translator.integer(len(package.treatments) - len(package.checkCodes))))
   if design.designType is DesignType.alphaLattice:
-    sizes = Counter((plot.block, plot.incompleteBlock) for plot in layout.plots).values()
     lines.append(_field(translator, "report.design.incompleteBlocks", translator.integer(design.incompleteBlocks)))
+  if design.designType is DesignType.alphaLattice and layout is not None:
+    sizes = Counter((plot.block, plot.incompleteBlock) for plot in layout.plots).values()
     lines.append(_field(translator, "report.design.blockSize", translator.integer(max(sizes)) if min(sizes) == max(sizes) else translator.text(
       "report.value.range", low=translator.integer(min(sizes)), high=translator.integer(max(sizes)))))
     lines.append(_field(translator, "report.design.efficiency", translator.number(averageEfficiency(blocksOf(layout)), decimals=3)))
@@ -1029,6 +1037,8 @@ def _assessmentSection(
       assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
       translator,
     )
+  elif assessment.efficacy is not None:
+    lines += _efficacySubsection(assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator, "###")
   return lines + withRandomBlocks(), result
 
 
@@ -1299,21 +1309,26 @@ def _checksSubsections(
 
 def _efficacySubsection(
   assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
-  translator: Translator,
+  translator: Translator, heading: str = "####",
 ) -> list[str]:
   method = translator.text(f"report.checks.efficacyMethod.{assessment.efficacy.method.value}")
-  lines = [f"#### {translator.text('report.checks.heading.efficacy', method=method)}", ""]
+  ofUntreated = assessment.efficacy.method is EfficacyMethod.percentOfUntreated
+  lines = [f"{heading} {method if ofUntreated else translator.text('report.checks.heading.efficacy', method=method)}", ""]
+  if package.design.checkArrangement is CheckArrangement.none:
+    whole = package.design.designType in (DesignType.crd, DesignType.latinSquare)
+    lines += [translator.text("report.checks.againstTreatmentOverall" if whole else "report.checks.againstTreatmentInBlock", treatment=next(
+      treatment.treatmentCode for treatment in package.treatments if treatment.role is TreatmentRole.untreatedControl)), ""]
   try:
     result = analyzeEfficacy(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
     return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
   sourceNames = {
-    source: translator.text(f"report.anova.source.{source}") for source in ("block", "treatment", "error", "total")
+    row.source: translator.text(f"report.anova.source.{row.source}") for row in result.table
   }
   lines += _anovaTable(result.table, sourceNames, translator) + [""]
   lines += _treatmentMeansLines(
     result, package, significanceLevel, meanComparison, "", 1, translator,
-    meanLabel=translator.text("report.checks.column.efficacy"), heading="#####",
+    meanLabel=translator.text("report.checks.column.percentOfUntreated" if ofUntreated else "report.checks.column.efficacy"), heading=f"{heading}#",
   )
   return lines
 

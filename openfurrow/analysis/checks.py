@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Analyses against untreated checks beside the plots."""
+"""Analyses against the untreated: checks beside the plots, or a treatment of the trial."""
 
 from __future__ import annotations
 
@@ -13,21 +13,23 @@ from openfurrow.analysis.subsamples import plotValues
 from openfurrow.analysis.anova import (
   AnalysisError,
   AnovaResult,
-  BlockTreatmentCells,
   TreatmentMean,
   deviationsExplained,
   exclusionsFor,
+  numericRating,
   withoutExcluded,
 )
 from openfurrow.analysis.distributions import tDistributionSurvival
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
-from openfurrow.analysis.rcbd import analyzeCells, requireHandled
+from openfurrow.analysis.oneFactor import analyzeTreatments
+from openfurrow.analysis.plotsPresent import plotsPresent
 from openfurrow.analysis.splitPlot import SplitPlotResult, twoStrataAnova
 from openfurrow.analysis.transforms import TransformError, applyTransform
-from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Transform
+from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Transform, UntreatedCheck
 from openfurrow.schema.deviation import Deviation
-from openfurrow.schema.layout import TrialLayout
+from openfurrow.schema.layout import PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, TrialPackage
 
 treatedLevel = "treated"
@@ -119,39 +121,63 @@ def checkPairs(
   return pairs
 
 
+def _againstUntreatedTreatment(
+  assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation], missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation],
+) -> list[tuple[PlotAssignment, float, float]]:
+  """Every other plot with its value and the untreated treatment's: that of its block, or the mean of them all where a design has no complete blocks."""
+  rating = numericRating(assessmentCode, package, "percent control")
+  [control] = [treatment.treatmentCode for treatment in package.treatments if treatment.role is TreatmentRole.untreatedControl]
+  held = plotsPresent(assessmentCode, package.model_copy(update={
+    "ratings": [one.model_copy(update={"transform": Transform.none}) if one.ratingCode == rating.ratingCode else one for one in package.ratings],
+    "assessments": [one.model_copy(update={"untreatedCheck": UntreatedCheck.included}) for one in package.assessments]}), layout, observations, missingPlots, deviations, "the trial")
+  whole = layout.designType in (DesignType.crd, DesignType.latinSquare)
+  untreated: dict[int, list[float]] = {}
+  for plot, value in zip(held.plots, held.values):
+    if plot.treatmentCode == control:
+      untreated.setdefault(0 if whole else plot.block, []).append(float(value))
+  return [(plot, float(value), sum(own) / len(own)) for plot, value in zip(held.plots, held.values)
+          if plot.treatmentCode != control and (own := untreated.get(0 if whole else plot.block))]
+
+
+def _againstUntreated(
+  assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation], missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation],
+) -> dict[int, tuple[PlotAssignment, float, float]]:
+  if layout.checkArrangement is CheckArrangement.none:
+    found = _againstUntreatedTreatment(assessmentCode, package, layout, observations, missingPlots, deviations)
+  else:
+    plots = {plot.plotNumber: plot for plot in layout.plots}
+    found = [(plots[pair.plotNumber], pair.treated, pair.check) for pair in checkPairs(assessmentCode, package, layout, observations, missingPlots, deviations)]
+  return {plot.plotNumber: (plot, treated, untreated) for plot, treated, untreated in found}
+
+
 def plotEfficacies(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> list[PlotEfficacy]:
-  """Percent control on every treated plot whose values it needs are there, by the method the assessment declares."""
+  """Percent control, or percent of the untreated, on every treated plot whose values it needs are there, by the method the assessment declares."""
   efficacy = package.assessmentFor(assessmentCode).efficacy
   if efficacy is None:
     raise AnalysisError(f"assessment '{assessmentCode}' does not ask for percent control")
-  after = checkPairs(assessmentCode, package, layout, observations, missingPlots, deviations)
-  before = None
-  if efficacy.method is EfficacyMethod.hendersonTilton:
-    before = {
-      pair.plotNumber: pair
-      for pair in checkPairs(efficacy.baselineAssessmentCode, package, layout, observations, missingPlots, deviations)
-    }
+  held = (package, layout, observations, missingPlots, deviations)
+  after = _againstUntreated(assessmentCode, *held)
+  before = _againstUntreated(efficacy.baselineAssessmentCode, *held) if efficacy.method is EfficacyMethod.hendersonTilton else None
   results = []
-  for pair in after:
-    if efficacy.method is EfficacyMethod.abbott:
-      numerator, denominator = pair.treated, pair.check
-    elif pair.plotNumber not in before:
+  for plotNumber, (plot, treated, untreated) in after.items():
+    if before is None:
+      numerator, denominator = treated, untreated
+    elif plotNumber not in before:
       continue
     else:
-      baseline = before[pair.plotNumber]
-      numerator, denominator = pair.treated * baseline.check, baseline.treated * pair.check
+      _, treatedBefore, untreatedBefore = before[plotNumber]
+      numerator, denominator = treated * untreatedBefore, treatedBefore * untreated
     if denominator == 0.0:
       raise AnalysisError(
-        f"assessment '{assessmentCode}': plot {pair.plotNumber} has no percent control by "
+        f"assessment '{assessmentCode}': plot {plotNumber} has no percent control by "
         f"{efficacy.method.value}; its check gives nothing to compare against (a zero divisor)"
       )
+    percent = 100.0 * numerator / denominator
     results.append(PlotEfficacy(
-      plotNumber=pair.plotNumber, treatmentCode=pair.treatmentCode, block=pair.block,
-      efficacy=100.0 * (1.0 - numerator / denominator),
-    ))
+      plotNumber=plotNumber, treatmentCode=plot.treatmentCode, block=plot.block, efficacy=percent if efficacy.method is EfficacyMethod.percentOfUntreated else 100.0 - percent))
   return results
 
 
@@ -159,23 +185,15 @@ def analyzeEfficacy(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> AnovaResult:
-  """The RCBD ANOVA of percent control, plot by plot."""
-  treatmentCodes = package.analysedTreatmentCodes(assessmentCode)
-  blocks = list(range(1, layout.replications + 1))
-  plots = {(plot.block, plot.treatmentCode): plot.plotNumber for plot in layout.plots}
-  values = numpy.full((len(blocks), len(treatmentCodes)), numpy.nan)
-  for result in plotEfficacies(assessmentCode, package, layout, observations, missingPlots, deviations):
-    if result.treatmentCode in treatmentCodes:
-      values[result.block - 1, treatmentCodes.index(result.treatmentCode)] = result.efficacy
-  cells = BlockTreatmentCells(
-    values=values, plotNumbers=numpy.array([[plots[(block, code)] for code in treatmentCodes] for block in blocks]),
-    treatmentCodes=treatmentCodes, blocks=blocks, transform=Transform.none, transformOffset=0.0,
-    missing=[(plots[(block, code)], code, block) for row, block in enumerate(blocks) for column, code in enumerate(treatmentCodes)
-             if numpy.isnan(values[row, column])],
-    excludedBy=exclusionsFor(assessmentCode, package, layout, deviations),
-  )
-  requireHandled(assessmentCode, cells, missingPlots)
-  return analyzeCells(assessmentCode, cells, missingPlots)
+  """The trial's ANOVA of percent control, plot by plot; an untreated treatment, which it is measured by, has none and is left out."""
+  found = [Observation(plotNumber=one.plotNumber, assessmentCode=assessmentCode, value=one.efficacy)
+           for one in plotEfficacies(assessmentCode, package, layout, observations, missingPlots, deviations)]
+  assessment, rating = package.assessmentFor(assessmentCode), package.ratingFor(assessmentCode)
+  derived = package.model_copy(update={
+    "ratings": [rating.model_copy(update={"unit": "%", "minValue": None, "maxValue": None, "scoreMeanings": None, "transform": Transform.none, "transformOffset": 0.0})],
+    "assessments": [assessment.model_copy(update={"efficacy": None, "subsamples": None} | (
+      {"untreatedCheck": UntreatedCheck.excluded} if layout.checkArrangement is CheckArrangement.none else {}))]})
+  return analyzeTreatments(assessmentCode, derived, layout, found, missingPlots, deviations)
 
 
 def _onDeclaredScale(

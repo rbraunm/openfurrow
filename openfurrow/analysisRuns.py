@@ -156,9 +156,9 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
         own["halves"] = _attempt(lambda: analyzeHalves(code, *held, deviations))
       if arrangement is CheckArrangement.paired:
         own["against the checks"] = _attempt(lambda: compareWithChecks(code, *held, missing, deviations))
-      if assessment.efficacy is not None:
-        own["percent control"] = _attempt(lambda: analyzeEfficacy(code, *held, missing, deviations))
-        own["means of percent control"] = _attempt(lambda: means(analyzeEfficacy(code, *held, missing, deviations)))
+    if assessment.efficacy is not None:
+      own["percent control"] = _attempt(lambda: analyzeEfficacy(code, *held, missing, deviations))
+      own["means of percent control"] = _attempt(lambda: means(analyzeEfficacy(code, *held, missing, deviations)))
     if package.contrasts:
       own["contrasts"] = _attempt(lambda: estimateContrasts(
         analyzeSplitPlot(code, *held, deviations, missing) if package.design.designType.hasStrata else analyzeTreatments(code, *held, missing, deviations),

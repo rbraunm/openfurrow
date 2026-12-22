@@ -15,6 +15,7 @@ from openfurrow.analysis import (
   compareWithChecks,
   plotEfficacies,
 )
+from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.design import generateLayout
 from openfurrow.interop.fieldbook import writeFieldImport
 from openfurrow.reports import buildReport
@@ -210,9 +211,72 @@ def testCheckPlotsThatDoNotFitAreRefused(tmp_path, newStore, arrangement, checks
     Workspace.create(newStore("a")).importDocument(str(path), standardStudyAt(newStore("a")))
 
 
-def testPercentControlNeedsChecks():
-  with pytest.raises(ValidationError, match="percent control needs untreated checks"):
+def testPercentControlNeedsSomethingUntreated():
+  with pytest.raises(ValidationError, match=r"needs untreated checks beside the plots .* or one treatment whose role is untreatedControl, got \[\]"):
     TrialPackage.model_validate(packageDict("none", {"method": "abbott"}))
+
+
+def againstTreatment(design, efficacy, change=None):
+  """The same counts in a trial without checks beside its plots; UTC is the untreated treatment."""
+  given = packageDict("none", efficacy)
+  given["treatments"][2]["role"] = "untreatedControl"
+  given["design"] |= design
+  package = TrialPackage.model_validate(given)
+  layout, seen = generateLayout(package), {}
+  observations = []
+  for plot in layout.plots:
+    index = seen[plot.treatmentCode] = seen.get(plot.treatmentCode, -1) + 1
+    for code, counts in (("PRE", treatedBefore), ("D7", treatedAfter)):
+      observations.append(Observation(plotNumber=plot.plotNumber, assessmentCode=code, value=float(counts[plot.treatmentCode][index])))
+  return package, layout, change(observations, layout) if change else observations
+
+
+@pytest.mark.parametrize("efficacy, expected", [
+  # Worked by hand from the counts above: UTC has 21, 18, 25 and 22 after the application, 20, 19, 23 and 21 before it.
+  ({"method": "abbott"}, {("A", 1): 100 * (1 - 4 / 21), ("A", 4): 100 * (1 - 5 / 22), ("B", 2): 100 * (1 - 12 / 18)}),
+  ({"method": "percentOfUntreated"}, {("A", 1): 100 * 4 / 21, ("A", 4): 100 * 5 / 22, ("B", 2): 100 * 12 / 18}),
+  ({"method": "hendersonTilton", "baselineAssessmentCode": "PRE"}, {("A", 1): 100 * (1 - 4 * 20 / (18 * 21)), ("B", 3): 100 * (1 - 9 * 23 / (20 * 25))})])
+def testAPlotIsMeasuredByTheUntreatedTreatmentOfItsBlock(efficacy, expected):
+  package, layout, observations = againstTreatment({}, efficacy)
+  found = {(one.treatmentCode, one.block): one.efficacy for one in plotEfficacies("D7", package, layout, observations)}
+  assert len(found) == 8 and {key: found[key] for key in expected} == pytest.approx(expected)
+
+
+def testWithoutCompleteBlocksItIsMeasuredByTheMeanOfTheUntreated():
+  package, layout, observations = againstTreatment({"designType": "crd"}, {"method": "abbott"})
+  values = {one.plotNumber: one.value for one in observations if one.assessmentCode == "D7"}
+  assert {one.plotNumber: one.efficacy for one in plotEfficacies("D7", package, layout, observations)} == pytest.approx(
+    {plot.plotNumber: 100 * (1 - values[plot.plotNumber] / 21.5) for plot in layout.plots if plot.treatmentCode != "UTC"})
+
+
+def testPercentOfTheUntreatedIsAnalysedWithoutIt():
+  pandas, formula, anova = (pytest.importorskip(name) for name in ("pandas", "statsmodels.formula.api", "statsmodels.stats.anova"))
+  package, layout, observations = againstTreatment({}, {"method": "percentOfUntreated"})
+  result = analyzeEfficacy("D7", package, layout, observations)
+  frame = pandas.DataFrame([{"b": block, "t": code, "y": 100 * treatedAfter[code][block - 1] / treatedAfter["UTC"][block - 1]} for code in "AB" for block in range(1, 5)])
+  table = anova.anova_lm(formula.ols("y ~ C(b) + C(t)", data=frame).fit())
+  rows = {row.source: row for row in result.table}
+  assert (rows["treatment"].sumOfSquares, rows["error"].sumOfSquares, rows["treatment"].pValue) == pytest.approx(
+    (table.loc["C(t)", "sum_sq"], table.loc["Residual", "sum_sq"], table.loc["C(t)", "PR(>F)"]), rel=1e-9)
+  assert {mean.treatmentCode: mean.mean for mean in result.treatmentMeans} == pytest.approx(frame.groupby("t").y.mean().to_dict())
+
+
+def testABlockWithoutItsUntreatedPlotHasNoPercentControl():
+  lost = lambda observations, layout: [one for one in observations if (one.plotNumber, one.assessmentCode) != (
+    next(plot.plotNumber for plot in layout.plots if (plot.treatmentCode, plot.block) == ("UTC", 2)), "D7")]
+  package, layout, observations = againstTreatment({}, {"method": "abbott"}, lost)
+  with pytest.raises(AnalysisError, match="has missing values"):
+    plotEfficacies("D7", package, layout, observations)
+  assert {one.block for one in plotEfficacies("D7", package, layout, observations, MissingPlotPolicy.leastSquares)} == {1, 3, 4}
+
+
+def testTheReportGivesPercentControlAgainstTheTreatment():
+  package, layout, observations = againstTreatment({}, {"method": "abbott"})
+  report = buildReport(package, layout, observations)
+  assert "### Percent control (Abbott)" in report and "Each plot against the plot of UTC in its block; UTC itself is left out." in report
+  package, layout, observations = againstTreatment({"designType": "crd"}, {"method": "percentOfUntreated"})
+  report = buildReport(package, layout, observations)
+  assert "### Percent of the untreated\n\nEach plot against the mean of UTC over the trial; UTC itself is left out." in report and "% of the untreated" in report
 
 
 def testHendersonTiltonNeedsItsBaseline():

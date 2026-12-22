@@ -537,12 +537,20 @@
       "text": "المعاملة",
       "status": "machineDraft"
     },
+    "report.checks.column.percentOfUntreated": {
+      "text": "% من غير المعامل",
+      "status": "machineDraft"
+    },
     "report.checks.efficacyMethod.abbott": {
       "text": "Abbott",
       "status": "machineDraft"
     },
     "report.checks.efficacyMethod.hendersonTilton": {
       "text": "Henderson-Tilton",
+      "status": "machineDraft"
+    },
+    "report.checks.efficacyMethod.percentOfUntreated": {
+      "text": "النسبة المئوية من غير المعامل",
       "status": "machineDraft"
     },
     "report.checks.heading": {
@@ -571,6 +579,14 @@
     },
     "report.checks.treatedMean": {
       "text": "متوسط القطع المعاملة",
+      "status": "machineDraft"
+    },
+    "report.checks.againstTreatmentInBlock": {
+      "text": "كل قطعة مقابل قطعة {treatment} في قطاعها؛ أما {treatment} نفسه فمستبعد.",
+      "status": "machineDraft"
+    },
+    "report.checks.againstTreatmentOverall": {
+      "text": "كل قطعة مقابل متوسط {treatment} في التجربة؛ أما {treatment} نفسه فمستبعد.",
       "status": "machineDraft"
     },
     "report.design.arrangement": {

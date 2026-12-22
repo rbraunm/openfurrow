@@ -66,14 +66,15 @@ class Subsamples(BaseModel):
 
 
 class EfficacyMethod(str, Enum):
-  """How percent control is worked out, plot by plot, against the plot's own check."""
+  """How percent control is worked out, plot by plot, against the plot's own check or the untreated treatment of its block."""
 
   abbott = "abbott"
   hendersonTilton = "hendersonTilton"
+  percentOfUntreated = "percentOfUntreated"
 
 
 class Efficacy(BaseModel):
-  """Percent control for an assessment, against the untreated checks."""
+  """Percent control for an assessment, or its values as percent of the untreated."""
 
   model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
