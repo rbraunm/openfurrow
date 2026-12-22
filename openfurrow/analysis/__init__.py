@@ -54,6 +54,7 @@ from openfurrow.analysis.missingPlots import (
 )
 from openfurrow.analysis.overTime import OverTimeResult, analyzeOverTime, areaCode, areaUnderCurve, seriesOf
 from openfurrow.analysis.randomBlocks import BlockEffects, RandomBlocksResult, analyzeRandomBlocks
+from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
 from openfurrow.analysis.rcbd import analyzeRcbd
 from openfurrow.analysis.splitPlot import (
   FactorSeparation,
@@ -125,6 +126,9 @@ __all__ = [
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",
+  "RankResult",
+  "RankTests",
+  "analyzeRanks",
   "OverTimeResult",
   "analyzeOverTime",
   "areaCode",

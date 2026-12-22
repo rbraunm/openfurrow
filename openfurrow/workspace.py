@@ -43,9 +43,12 @@ from openfurrow.analysis import (
   analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   BlockEffects,
+  RankResult,
+  RankTests,
   ContrastResult,
   RandomBlocksResult,
   analyzeRandomBlocks as _analyzeRandomBlocks,
+  analyzeRanks as _analyzeRanks,
   estimateContrasts as _estimateContrasts,
   separateMeans as _separateMeans,
 )
@@ -414,6 +417,7 @@ class AnalysisSettings:
   meanComparison: MeanComparison
   missingPlots: MissingPlotPolicy
   blocks: BlockEffects
+  rankTests: RankTests
   sections: str
   letterhead: str | None
   effective: list[EffectiveSetting]
@@ -824,7 +828,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         package, self._layoutIn(session, package), _loadObservations(session, trialCode), _loadDeviations(session, trialCode),
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
-          missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"], sections=values["report.sections"], letterhead=values["report.letterhead"], effective=effective,
+          missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
+          rankTests=values["analysis.rankTests"], sections=values["report.sections"], letterhead=values["report.letterhead"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1802,6 +1807,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return _analyzeRandomBlocks(assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations,
                                 trial.settings.significanceLevel, trial.settings.meanComparison)
 
+  def analyzeRanks(self, trialCode: str, assessmentCode: str) -> RankResult:
+    """The treatments of one ordinal or numeric assessment compared by ranks, by the trial's settings."""
+    trial = self._analysed(trialCode)
+    return _analyzeRanks(assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
+
   def analyzeOverTime(self, trialCode: str, ratingCode: str) -> OverTimeResult:
     """A rating taken several times, analysed over time by the trial's settings."""
     trial = self._analysed(trialCode)
@@ -1820,7 +1830,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
-      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "deviations": trial.deviations,
+      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead,
     }

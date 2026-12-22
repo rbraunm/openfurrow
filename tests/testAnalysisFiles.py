@@ -37,7 +37,8 @@ def testRComputesTheSameTablesFromTheFiles(kind):
   if findRscript() is None:
     pytest.skip("R is not on this machine")
   compared = compareWithR(kinds[kind](), settings, findRscript())
-  assert {one.figure for one in compared} == {"degrees of freedom", "sum of squares", "F", "P"}
+  ordinal = any(rating.dataType.value == "ordinal" for rating in kinds[kind]().package.ratings)
+  assert {one.figure for one in compared} == {"degrees of freedom", "sum of squares", "F", "P"} | ({"chi-square"} if ordinal else set())
   assert [one for one in compared if one.relativeDifference > (1e-6 if one.figure == "P" else 1e-8)] == []
 
 

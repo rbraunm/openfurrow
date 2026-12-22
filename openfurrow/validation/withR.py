@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from openfurrow.analysis import AnalysisError, analyzeFactorial, analyzeSplitPlot, analyzeTreatments
+from openfurrow.analysis import AnalysisError, RankTests, analyzeFactorial, analyzeRanks, analyzeSplitPlot, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.interop.analysisFiles import PlotTable, analysisFiles
 from openfurrow.schema import TrialDocument, TrialLayout
@@ -75,8 +75,13 @@ def compareWithR(document: TrialDocument, settings: dict[str, Any], rscript: str
       figures += [("F", row.fStatistic, other["f"]), ("P", row.pValue, other["p"])]
     found.extend(RComparison(code, " ".join(key), name, float(own), float(theirs)) for name, own, theirs in figures)
 
+  ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
   for assessment in package.assessments:
     code = assessment.assessmentCode
+    if ranked.analysed(package.ratingFor(code).dataType) and package.design.designType in (DesignType.rcbd, DesignType.crd):
+      own, other = analyzeRanks(code, *held, *policy), told[(table.valueNames[code], "ranks", "chi-square")]
+      found.extend(RComparison(code, "ranks", figure, float(one), float(other[column])) for figure, one, column in (
+        ("degrees of freedom", own.degreesOfFreedom, "df"), ("chi-square", own.chiSquare, "f"), ("P", own.chiSquarePValue, "p")))
     if package.ratingFor(code).dataType is not AssessmentDataType.numeric:
       continue
     if package.design.designType.hasStrata:

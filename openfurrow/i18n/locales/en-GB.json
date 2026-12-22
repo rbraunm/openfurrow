@@ -1021,10 +1021,6 @@
       "text": "Assessment: {name} ({code})",
       "status": "humanApproved"
     },
-    "report.assessment.notNumeric": {
-      "text": "Not analysed: AOV requires a numeric assessment (this assessment is {dataType}).",
-      "status": "humanApproved"
-    },
     "report.assessment.notAnalyzed": {
       "text": "Not analysed: {reason}",
       "status": "humanApproved"
@@ -3885,6 +3881,10 @@
       "text": "Whether the report adds the analysis with random blocks to the analysis of variance. fixed: the analysis of variance alone. random: also a mixed model with blocks, and the whole plots of split and strip plots, as random effects; it says the same where no plot is missing, and uses the plots present better where some are.",
       "status": "humanApproved"
     },
+    "web.administration.setting.analysis.rankTests": {
+      "text": "Which ratings are compared by ranks, with Friedman's test in complete blocks and Kruskal and Wallis's in a completely randomized trial. ordinal: ratings on an ordered scale of words, which have no other test. everyRating: numeric ratings too, beside their analysis of variance.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "humanApproved"
@@ -6527,6 +6527,74 @@
     },
     "report.augmented.entriesOfTwoBlocks": {
       "text": "two entries of different blocks",
+      "status": "humanApproved"
+    },
+    "report.ranks.heading": {
+      "text": "Compared by ranks",
+      "status": "humanApproved"
+    },
+    "report.ranks.heading.friedman": {
+      "text": "Compared by ranks: Friedman's test",
+      "status": "humanApproved"
+    },
+    "report.ranks.heading.kruskalWallis": {
+      "text": "Compared by ranks: Kruskal and Wallis's test",
+      "status": "humanApproved"
+    },
+    "report.ranks.note.friedman": {
+      "text": "The plots of each block are ranked from the lowest value, 1, up; equal values share a rank. A treatment that often comes first in its block has a high mean rank. Treatments with a letter in common are not told apart (Conover, 1999); without a significant test all have the same letter.",
+      "status": "humanApproved"
+    },
+    "report.ranks.note.kruskalWallis": {
+      "text": "All plots of the trial are ranked together from the lowest value, 1, up; equal values share a rank. Treatments with a letter in common are not told apart (Conover, 1999); without a significant test all have the same letter.",
+      "status": "humanApproved"
+    },
+    "report.ranks.leftOutBlocks": {
+      "text": "Plots without a value: {plots}. Friedman's test ranks whole blocks, so block(s) {blocks} are left out.",
+      "status": "humanApproved"
+    },
+    "report.ranks.leftOut": {
+      "text": "Plots without a value are left out: {plots}.",
+      "status": "humanApproved"
+    },
+    "report.ranks.f": {
+      "text": "F of the ranks (Iman and Davenport), which decides",
+      "status": "humanApproved"
+    },
+    "report.ranks.fValue": {
+      "text": "{statistic} with {numerator} and {denominator} degrees of freedom, {probability}",
+      "status": "humanApproved"
+    },
+    "report.ranks.chiSquare": {
+      "text": "Chi-square, corrected for ties",
+      "status": "humanApproved"
+    },
+    "report.ranks.chiSquareValue": {
+      "text": "{statistic} with {freedom} degrees of freedom, {probability}",
+      "status": "humanApproved"
+    },
+    "report.ranks.median": {
+      "text": "Median",
+      "status": "humanApproved"
+    },
+    "report.ranks.meanRank": {
+      "text": "Mean rank",
+      "status": "humanApproved"
+    },
+    "report.ranks.leastDifference": {
+      "text": "Least significant difference between two mean ranks (alpha = {alpha})",
+      "status": "humanApproved"
+    },
+    "report.ranks.counts": {
+      "text": "Plots with each value",
+      "status": "humanApproved"
+    },
+    "report.ranks.noValues": {
+      "text": "No values recorded yet.",
+      "status": "humanApproved"
+    },
+    "report.ranks.alike": {
+      "text": "not defined, as every block ranks the treatments alike; {probability} by counting the orders",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

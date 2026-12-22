@@ -8,7 +8,7 @@ import json
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openfurrow.analysis import BlockEffects
+from openfurrow.analysis import BlockEffects, RankTests
 from openfurrow.analysisRuns import AnalysisRun, RunCheck, RunError, computeResults, differencesBetween, environment, hashOf, written
 from openfurrow.exchange import CarriedRun
 from openfurrow.i18n import sourceLocale
@@ -117,7 +117,8 @@ class AnalysisRunOperations:
     return buildReportWithCharts(
       document.package, layout, document.observations, marker, significanceLevel=values["analysis.significanceLevel"],
       meanComparison=values["analysis.meanComparison"], locale=locale, settingsUsed=effective,
-      missingPlots=values["analysis.missingPlots"], deviations=document.deviations, blocks=values.get("analysis.blocks", BlockEffects.fixed))
+      missingPlots=values["analysis.missingPlots"], deviations=document.deviations, blocks=values.get("analysis.blocks", BlockEffects.fixed),
+      rankTests=values.get("analysis.rankTests", RankTests.ordinal))
 
   def publishAnalysis(self, trialCode: str, number: int, published: bool) -> AnalysisRun:
     """Mark a kept run as the published one, or take the mark away; one run of a trial carries it at a time."""

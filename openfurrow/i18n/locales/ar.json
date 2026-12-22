@@ -349,10 +349,6 @@
       "text": "لم يُحلل: {reason}",
       "status": "machineDraft"
     },
-    "report.assessment.notNumeric": {
-      "text": "لم يُحلل: يتطلب تحليل التباين تقييمًا رقميًا (هذا التقييم من النوع {dataType}).",
-      "status": "machineDraft"
-    },
     "report.assessments.column.assessedBy": {
       "text": "قيّمه",
       "status": "machineDraft"
@@ -2405,6 +2401,74 @@
       "text": "مدخلين في قطاعين مختلفين",
       "status": "machineDraft"
     },
+    "report.ranks.heading": {
+      "text": "المقارنة بالرتب",
+      "status": "machineDraft"
+    },
+    "report.ranks.heading.friedman": {
+      "text": "المقارنة بالرتب: اختبار فريدمان",
+      "status": "machineDraft"
+    },
+    "report.ranks.heading.kruskalWallis": {
+      "text": "المقارنة بالرتب: اختبار كروسكال وواليس",
+      "status": "machineDraft"
+    },
+    "report.ranks.note.friedman": {
+      "text": "تُرتب قطع كل قطاع من أدنى قيمة، 1، صعودا؛ وتتقاسم القيم المتساوية الرتبة. المعاملة التي تتقدم كثيرا في قطاعها لها متوسط رتبة مرتفع. المعاملات المشتركة في حرف لا تتمايز (كونوفر، 1999)؛ وإن لم يكن الاختبار معنويا فللجميع الحرف نفسه.",
+      "status": "machineDraft"
+    },
+    "report.ranks.note.kruskalWallis": {
+      "text": "تُرتب قطع التجربة كلها معا من أدنى قيمة، 1، صعودا؛ وتتقاسم القيم المتساوية الرتبة. المعاملات المشتركة في حرف لا تتمايز (كونوفر، 1999)؛ وإن لم يكن الاختبار معنويا فللجميع الحرف نفسه.",
+      "status": "machineDraft"
+    },
+    "report.ranks.leftOutBlocks": {
+      "text": "قطع بلا قيمة: {plots}. يرتب اختبار فريدمان قطاعات كاملة، فتُستبعد القطاعات {blocks}.",
+      "status": "machineDraft"
+    },
+    "report.ranks.leftOut": {
+      "text": "تُستبعد القطع التي بلا قيمة: {plots}.",
+      "status": "machineDraft"
+    },
+    "report.ranks.f": {
+      "text": "قيمة ⁦F⁩ للرتب (إيمان ودافنبورت)، وعليها الحكم",
+      "status": "machineDraft"
+    },
+    "report.ranks.fValue": {
+      "text": "{statistic} بدرجتي حرية {numerator} و{denominator}، {probability}",
+      "status": "machineDraft"
+    },
+    "report.ranks.chiSquare": {
+      "text": "مربع كاي، مصححا للقيم المتساوية",
+      "status": "machineDraft"
+    },
+    "report.ranks.chiSquareValue": {
+      "text": "{statistic} بدرجات حرية {freedom}، {probability}",
+      "status": "machineDraft"
+    },
+    "report.ranks.median": {
+      "text": "الوسيط",
+      "status": "machineDraft"
+    },
+    "report.ranks.meanRank": {
+      "text": "متوسط الرتبة",
+      "status": "machineDraft"
+    },
+    "report.ranks.leastDifference": {
+      "text": "أقل فرق معنوي بين متوسطي رتبتين (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.ranks.counts": {
+      "text": "عدد القطع لكل قيمة",
+      "status": "machineDraft"
+    },
+    "report.ranks.noValues": {
+      "text": "لم تُسجل قيم بعد.",
+      "status": "machineDraft"
+    },
+    "report.ranks.alike": {
+      "text": "غير معرّف، لأن كل القطاعات ترتب المعاملات الترتيب نفسه؛ {probability} بعدّ الترتيبات",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -3867,6 +3931,10 @@
     },
     "web.administration.setting.analysis.blocks": {
       "text": "هل يضيف التقرير إلى تحليل التباين التحليلَ بقطاعات عشوائية. ⁦fixed⁩: تحليل التباين وحده. ⁦random⁩: يضاف نموذج مختلط تكون فيه القطاعات والقطع الكاملة في القطع المنشقة والشرائح تأثيرات عشوائية؛ وهو يقول الشيء نفسه إذا لم تنقص أي قطعة، ويستفيد من القطع الموجودة أفضل إذا نقص بعضها.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.rankTests": {
+      "text": "أي التقديرات تُقارن بالرتب، باختبار فريدمان في القطاعات الكاملة وكروسكال وواليس في التجربة العشوائية الكاملة. ⁦ordinal⁩: التقديرات على سلم مرتب من الكلمات، ولا اختبار آخر لها. ⁦everyRating⁩: التقديرات العددية أيضا إلى جانب تحليل تباينها.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

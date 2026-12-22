@@ -10,6 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from decimal import Decimal
 from itertools import combinations
+from typing import Any
 
 import numpy
 
@@ -28,8 +29,10 @@ from openfurrow.analysis import (
   compareWithControl,
   separateFactorMeans,
   BlockEffects,
+  RankTests,
   analyzeOverTime,
   analyzeRandomBlocks,
+  analyzeRanks,
   areaCode,
   areaUnderCurve,
   assessAssumptions,
@@ -94,33 +97,14 @@ _scaleKeys = {
 }
 
 
-def buildReportWithCharts(
-  package: TrialPackage,
-  layout: TrialLayout,
-  observations: list[Observation],
-  marker: str,
-  significanceLevel: float = 0.05,
-  meanComparison: MeanComparison = MeanComparison.protectedLSD,
-  locale: str = sourceLocale,
-  settingsUsed: list | None = None,
-  missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
-  deviations: Sequence[Deviation] = (),
-  attachments: Sequence[Attachment] = (),
-  protocolDifferences: list[str] | None = None,
-  sections: Sequence[str] = everySection,
-  letterhead: str | None = None,
-  blocks: BlockEffects = BlockEffects.fixed,
-) -> ReportWithCharts:
-  """The report with a chart under each table of means; `marker` must not occur in the trial."""
+def buildReportWithCharts(package: TrialPackage, layout: TrialLayout, observations: list[Observation], marker: str, **options: Any) -> ReportWithCharts:
+  """The report with a chart under each table of means, by the options `buildReport` takes; `marker` must not occur in the trial."""
   if not marker.isalnum():
     raise ValueError(f"a chart marker is letters and digits only, got {marker!r}")
   charts: list[MeansChart | LineChart] = []
   token = _chartSink.set((marker, charts))
   try:
-    markdown = buildReport(
-      package, layout, observations, significanceLevel, meanComparison, locale, settingsUsed, missingPlots, deviations,
-      attachments, protocolDifferences, sections, letterhead,
-    )
+    markdown = buildReport(package, layout, observations, **options)
   finally:
     _chartSink.reset(token)
   return ReportWithCharts(markdown, marker, charts)
@@ -179,6 +163,7 @@ def buildReport(
   sections: Sequence[str] = everySection,
   letterhead: str | None = None,
   blocks: BlockEffects = BlockEffects.fixed,
+  rankTests: RankTests = RankTests.ordinal,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -197,7 +182,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, blocks, translator,
+        missingPlots, blocks, rankTests, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -938,7 +923,7 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
 
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
-  missingPlots, blocks: BlockEffects, translator: Translator,
+  missingPlots, blocks: BlockEffects, rankTests: RankTests, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
@@ -948,14 +933,13 @@ def _assessmentSection(
     f"## {translator.text('report.heading.assessment', name=rating.name, code=assessment.assessmentCode)}",
     "",
   ]
-  if rating.dataType is not AssessmentDataType.numeric:
-    lines.append(translator.text("report.assessment.notNumeric", dataType=rating.dataType.value))
-    lines.append("")
-    return lines, None
   if exclusions.undetermined is not None:
     lines.append(translator.text("report.assessment.notAnalyzed", reason=exclusions.undetermined))
     lines.append("")
     return lines, None
+  byRanks = lambda: _rankLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, translator) if rankTests.analysed(rating.dataType) else []
+  if rating.dataType is not AssessmentDataType.numeric:
+    return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
   analysed = withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
   lines += _excludedValueLines(assessment, package, layout, observations, exclusions, translator)
   lines += _subsampleLines(assessment, package, analysed, translator)
@@ -964,13 +948,13 @@ def _assessmentSection(
       assessment.assessmentCode, rating, package, layout, observations, deviations, significanceLevel, meanComparison,
       missingPlots, translator,
     )
-    return lines + told + withRandomBlocks(), result
+    return lines + told + withRandomBlocks() + byRanks(), result
   try:
     result = analyzeTreatments(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
     lines.append(translator.text("report.assessment.notAnalyzed", reason=str(error)))
     lines.append("")
-    return lines, None
+    return lines + byRanks(), None
 
   unit = f" ({rating.unit})" if rating.unit else ""
 
@@ -1039,7 +1023,7 @@ def _assessmentSection(
     )
   elif assessment.efficacy is not None:
     lines += _efficacySubsection(assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator, "###")
-  return lines + withRandomBlocks(), result
+  return lines + withRandomBlocks() + byRanks(), result
 
 
 def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout: TrialLayout, significanceLevel: float, translator: Translator) -> list[str]:
@@ -1061,6 +1045,50 @@ def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout
     translator.text("report.augmented.leastDifference", alpha=_alphaText(significanceLevel, translator))]
   return [f"### {translator.text('report.augmented.heading')}", "", f"| {' | '.join(header)} |", "|---|---:|---:|", *(
     f"| {translator.text(f'report.augmented.{kind}')} | {shown(held)} | {shown([critical * value for value in held])} |" for kind, held in errors.items() if held), ""]
+
+
+def _valueCountLines(assessment, package: TrialPackage, layout: TrialLayout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:
+  """How many plots of each treatment had each value of a rating in words."""
+  allowed = package.ratingFor(assessment.assessmentCode).allowedValues
+  treatmentOf = {plot.plotNumber: plot.treatmentCode for plot in layout.plots}
+  counted = Counter((treatmentOf[one.plotNumber], one.value) for one in withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
+                    if one.assessmentCode == assessment.assessmentCode and one.value is not None and one.plotNumber in treatmentOf)
+  if not counted:
+    return [translator.text("report.ranks.noValues"), ""]
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  return [f"### {translator.text('report.ranks.counts')}", "", f"| {translator.text('report.means.column.treatment')} | {' | '.join(map(cellText, allowed))} |", "|---|" + "---:|" * len(allowed), *(
+    f"| {cellText(names[code])} | {' | '.join(translator.integer(counted[code, value]) for value in allowed)} |" for code in package.analysedTreatmentCodes(assessment.assessmentCode)), ""]
+
+
+def _rankLines(assessmentCode: str, package: TrialPackage, layout, observations, deviations, significanceLevel, missingPlots, translator: Translator) -> list[str]:
+  """Friedman's or Kruskal and Wallis's test, and the treatments by their mean ranks."""
+  try:
+    result = analyzeRanks(assessmentCode, package, layout, observations, missingPlots, deviations, significanceLevel)
+  except AnalysisError as error:
+    return [f"### {translator.text('report.ranks.heading')}", "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  number = lambda value, decimals=3: translator.number(value, decimals=decimals)
+  lettered = result.treatments[0].group is not None
+  lines = [f"### {translator.text(f'report.ranks.heading.{result.method}')}", "", translator.text(f"report.ranks.note.{result.method}"), ""]
+  if result.leftOutPlots:
+    lines += [translator.text("report.ranks.leftOut" if result.blockCount is None else "report.ranks.leftOutBlocks", plots=", ".join(map(str, result.leftOutPlots)), **(
+      {} if result.blockCount is None else {"blocks": ", ".join(map(translator.integer, result.leftOutBlocks))})), ""]
+  if result.method == "friedman":
+    probability = _probabilityStatement(result.pValue, translator)
+    lines.append(_field(translator, "report.ranks.f", translator.text("report.ranks.alike", probability=probability) if result.fStatistic is None else translator.text(
+      "report.ranks.fValue", statistic=number(result.fStatistic, 2), numerator=translator.integer(result.degreesOfFreedom), denominator=translator.integer(result.errorDegreesOfFreedom),
+      probability=probability)))
+  lines += [_field(translator, "report.ranks.chiSquare", translator.text("report.ranks.chiSquareValue", statistic=number(result.chiSquare, 2), freedom=translator.integer(result.degreesOfFreedom),
+                                                                         probability=_probabilityStatement(result.chiSquarePValue, translator))), ""]
+  header = [translator.text(key) for key in ("report.means.column.treatment", "report.means.column.plots", "report.ranks.median", "report.ranks.meanRank")] + (
+    [translator.text("report.means.column.group")] if lettered else [])
+  lines += [f"| {' | '.join(header)} |", "|---|---:|---:|---:|" + (":--:|" if lettered else ""), *(
+    f"| {cellText(names[one.treatmentCode])} | {translator.integer(one.plotCount)} | {cellText(one.median) if isinstance(one.median, str) else number(one.median)} | {number(one.meanRank, 2)} |"
+    + (f" {one.group} |" if lettered else "") for one in result.treatments), ""]
+  alpha = _alphaText(significanceLevel, translator)
+  if result.leastDifference is not None:
+    lines += [_field(translator, "report.ranks.leastDifference", number(result.leastDifference, 2), alpha=alpha), ""]
+  return lines
 
 
 def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator: Translator) -> list[str]:
@@ -1133,7 +1161,7 @@ def _overTimeSection(
     [own] = derived.ratings
     derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
     section, _ = _assessmentSection(
-      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, translator)
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, translator)
     lines += section
   return lines
 

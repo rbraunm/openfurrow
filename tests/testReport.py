@@ -455,13 +455,13 @@ def testReportNotesMissingAssessment():
   assert "### Analysis of variance" not in report
 
 
-def testReportNotesNonNumericAssessment():
+def testReportCountsTheValuesOfAnAssessmentInWords():
   report = buildReport(*yatesInputs(extraRatings=[
     {"ratingCode": "LODGE", "name": "Lodging", "dataType": "ordinal",
      "allowedValues": ["none", "slight", "severe"]},
   ]))
   assert "## Assessment: Lodging (LODGE)" in report
-  assert "Not analyzed: AOV requires a numeric assessment" in report
+  assert "No values recorded yet." in report
   assert "### Analysis of variance" in report
 
 

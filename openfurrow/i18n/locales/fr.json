@@ -349,10 +349,6 @@
       "text": "Non analysé : {reason}",
       "status": "machineDraft"
     },
-    "report.assessment.notNumeric": {
-      "text": "Non analysé : l’AOV requiert une évaluation numérique (cette évaluation est de type {dataType}).",
-      "status": "machineDraft"
-    },
     "report.assessments.column.assessedBy": {
       "text": "Évalué par",
       "status": "machineDraft"
@@ -2405,6 +2401,74 @@
       "text": "deux entrées de blocs différents",
       "status": "machineDraft"
     },
+    "report.ranks.heading": {
+      "text": "Comparaison par les rangs",
+      "status": "machineDraft"
+    },
+    "report.ranks.heading.friedman": {
+      "text": "Comparaison par les rangs : test de Friedman",
+      "status": "machineDraft"
+    },
+    "report.ranks.heading.kruskalWallis": {
+      "text": "Comparaison par les rangs : test de Kruskal et Wallis",
+      "status": "machineDraft"
+    },
+    "report.ranks.note.friedman": {
+      "text": "Les parcelles de chaque bloc sont classées à partir de la valeur la plus basse, 1 ; les valeurs égales partagent un rang. Un traitement souvent en tête de son bloc a un rang moyen élevé. Les traitements ayant une lettre en commun ne se distinguent pas (Conover, 1999) ; sans test significatif, tous ont la même lettre.",
+      "status": "machineDraft"
+    },
+    "report.ranks.note.kruskalWallis": {
+      "text": "Toutes les parcelles de l’essai sont classées ensemble à partir de la valeur la plus basse, 1 ; les valeurs égales partagent un rang. Les traitements ayant une lettre en commun ne se distinguent pas (Conover, 1999) ; sans test significatif, tous ont la même lettre.",
+      "status": "machineDraft"
+    },
+    "report.ranks.leftOutBlocks": {
+      "text": "Parcelles sans valeur : {plots}. Le test de Friedman classe des blocs entiers ; les blocs {blocks} sont donc écartés.",
+      "status": "machineDraft"
+    },
+    "report.ranks.leftOut": {
+      "text": "Les parcelles sans valeur sont écartées : {plots}.",
+      "status": "machineDraft"
+    },
+    "report.ranks.f": {
+      "text": "F des rangs (Iman et Davenport), qui décide",
+      "status": "machineDraft"
+    },
+    "report.ranks.fValue": {
+      "text": "{statistic} avec {numerator} et {denominator} degrés de liberté, {probability}",
+      "status": "machineDraft"
+    },
+    "report.ranks.chiSquare": {
+      "text": "Khi-deux, corrigé pour les ex aequo",
+      "status": "machineDraft"
+    },
+    "report.ranks.chiSquareValue": {
+      "text": "{statistic} avec {freedom} degrés de liberté, {probability}",
+      "status": "machineDraft"
+    },
+    "report.ranks.median": {
+      "text": "Médiane",
+      "status": "machineDraft"
+    },
+    "report.ranks.meanRank": {
+      "text": "Rang moyen",
+      "status": "machineDraft"
+    },
+    "report.ranks.leastDifference": {
+      "text": "Plus petite différence significative entre deux rangs moyens (alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.ranks.counts": {
+      "text": "Parcelles pour chaque valeur",
+      "status": "machineDraft"
+    },
+    "report.ranks.noValues": {
+      "text": "Aucune valeur enregistrée pour l’instant.",
+      "status": "machineDraft"
+    },
+    "report.ranks.alike": {
+      "text": "non défini, car tous les blocs classent les traitements de la même façon ; {probability} en comptant les ordres",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -3867,6 +3931,10 @@
     },
     "web.administration.setting.analysis.blocks": {
       "text": "Si le rapport ajoute à l’analyse de variance l’analyse à blocs aléatoires. fixed : l’analyse de variance seule. random : en plus un modèle mixte où les blocs, et les grandes parcelles des split-plots et strip-plots, sont des effets aléatoires ; il dit la même chose quand aucune parcelle ne manque et tire mieux parti des parcelles présentes quand il en manque.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.rankTests": {
+      "text": "Quelles notations sont comparées par les rangs, avec le test de Friedman en blocs complets et celui de Kruskal et Wallis dans un essai complètement randomisé. ordinal : celles sur une échelle ordonnée de mots, qui n’ont pas d’autre test. everyRating : aussi les notations numériques, à côté de leur analyse de variance.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

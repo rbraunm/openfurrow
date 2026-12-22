@@ -22,8 +22,10 @@ from openfurrow.analysis import (
   analyzeTreatments,
   analyzeHalves,
   BlockEffects,
+  RankTests,
   analyzeOverTime,
   analyzeRandomBlocks,
+  analyzeRanks,
   areaCode,
   areaUnderCurve,
   assessAssumptions,
@@ -114,8 +116,9 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   alpha = float(settings["analysis.significanceLevel"])
   comparison = MeanComparison(settings["analysis.meanComparison"])
   missing = MissingPlotPolicy(settings["analysis.missingPlots"])
-  # A run kept before blocks could be random does not have the setting.
+  # A run kept before one of these settings came does not have it.
   randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
+  ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
   held = (package, layout, document.observations)
   arrangement = package.design.checkArrangement
   factors = [factor.factorCode for factor in package.factors]
@@ -141,7 +144,10 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   results = {}
   for assessment in package.assessments:
     code = assessment.assessmentCode
+    byRanks = {"ranks": _attempt(lambda: analyzeRanks(code, *held, missing, deviations, alpha))} if ranked.analysed(package.ratingFor(code).dataType) else {}
     if package.ratingFor(code).dataType is not AssessmentDataType.numeric:
+      if byRanks:
+        results[code] = byRanks
       continue
     if package.design.designType.hasStrata:
       own = {"split plot": _attempt(lambda: splitPlot(code))}
@@ -165,6 +171,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
         package, alpha))
     if randomBlocks:
       own["random blocks"] = _attempt(lambda: analyzeRandomBlocks(code, *held, missing, deviations, alpha, comparison))
+    own |= byRanks
     own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations))
     results[code] = own
 

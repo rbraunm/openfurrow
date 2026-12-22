@@ -17,6 +17,7 @@ from openfurrow.analysis.checks import plotEfficacies
 from openfurrow.analysis.meanSeparation import multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
+from openfurrow.analysis.ranks import RankTests
 from openfurrow.analysis.subsamples import plotValues
 from openfurrow.interop.workbook import Sheet, workbookBytes
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, EfficacyMethod, Rating, Transform, UntreatedCheck
@@ -248,6 +249,9 @@ class _Scripts:
     self.randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
     self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
                      if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
+    ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
+    self.ranked = [column for column in table.columns if column.holds == "value" and ranked.analysed(column.rating.dataType)] if (
+      package.design.designType in (DesignType.rcbd, DesignType.crd)) else []
 
   def heading(self, column: Column) -> str:
     return _comment(f"{column.name}: {column.label}" + (f" ({column.unit})" if column.unit else ""))
@@ -344,10 +348,22 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     lines += mixed
     if control is not None:
       lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
+  lines += [line for column in shared.ranked for line in _ranksInR(shared, column)]
   if shared.package.contrasts:
     lines += ["", "# Planned contrasts of a split or strip plot compare over several errors; the report has them."] if table.strata else [
       "", "print(contrasts)", 'write.csv(contrasts, "r-contrasts.csv", row.names = FALSE)']
   return "\n".join(lines + ["", 'write.csv(results, "r-results.csv", row.names = FALSE)', ""])
+
+
+def _ranksInR(shared: _Scripts, column: Column) -> list[str]:
+  """Friedman's test over the blocks that have every plot, or Kruskal and Wallis's."""
+  rating = column.rating
+  value = f"d${column.name}" if rating.dataType is AssessmentDataType.numeric else f"as.integer(factor(d${column.name}, levels = c({', '.join(map(_r, rating.allowedValues))})))"
+  return ["", f"# {shared.heading(column)}, by ranks", f"d <- droplevels(subset(plots, treatment != {_r(shared.untreated)}))" if shared.leavesOutUntreated(column) else "d <- plots",
+          f"d$y <- {value}",
+          "d <- droplevels(subset(d, !(block %in% block[is.na(y)])))" if shared.blocked else "d <- subset(d, !is.na(y))",
+          "found <- " + ("friedman.test(y ~ treatment | block, data = d)" if shared.blocked else "kruskal.test(y ~ treatment, data = d)"), "print(found)", "print(tapply(d$y, d$treatment, median))",
+          f'record("{column.name}", "ranks", "chi-square", found$parameter, NA, found$statistic, found$p.value)']
 
 
 def _mixedInR(table: PlotTable, shared: _Scripts, column: Column) -> list[str]:
@@ -421,6 +437,17 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
       fixed = "treatment" if shared.leavesOutUntreated(column) or not shared.factors else "|".join(shared.factors)
       lines += ["proc mixed data=plots order=data;", *where, f"  class {classes}{fixed.replace('|', ' ')};", f"  model {value} = {fixed} / ddfm=satterthwaite;",
                 f"  random {block.strip()};", f"  lsmeans {fixed} / diff alpha={shared.alpha:g};", "run;"]
+  for column in shared.ranked:
+    rating, where = column.rating, [f"  where treatment ne {_sas(shared.untreated)};"] if shared.leavesOutUntreated(column) else []
+    given = column.name
+    if rating.dataType is not AssessmentDataType.numeric:
+      given = "score"
+      lines += ["", "data ranked;", "  set plots;", *(f"  {'else ' if place else ''}if {column.name} = {_sas(value)} then score = {place + 1};" for place, value in enumerate(rating.allowedValues)), "run;"]
+    data = "plots" if given == column.name else "ranked"
+    lines += ["", f"title {_sas(shared.heading(column) + ', by ranks')};"] + (
+      ["/* Friedman's test is the row Row Mean Scores Differ; it takes the blocks as they are, so leave out those with a plot missing. */", f"proc freq data={data};", *where,
+       f"  tables block*treatment*{given} / cmh2 scores=rank noprint;", "run;"] if shared.blocked else
+      [f"proc npar1way data={data} wilcoxon;", *where, "  class treatment;", f"  var {given};", "run;"])
   return "\n".join(lines + ["", "title;", ""])
 
 
