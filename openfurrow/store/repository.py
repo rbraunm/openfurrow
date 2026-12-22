@@ -4,8 +4,12 @@
 from __future__ import annotations
 
 import json
+import threading
+import uuid
+from collections import OrderedDict
+from collections.abc import Callable
 from contextlib import contextmanager
-from typing import Iterator
+from typing import Any, Iterator
 
 from sqlalchemy import event, func, inspect, select
 from sqlalchemy.engine import Engine
@@ -110,6 +114,7 @@ def savePackage(
   trial = TrialRow(trialCode=trialCode, placeID=trialPlaceID(session, placePath), **_trialColumns(package))
   _fillPackage(trial, package)
   _fillLayout(trial, layout, checkPlots)
+  trial.recordMark = uuid.uuid4().hex
   session.add(trial)
   session.flush()
 
@@ -383,6 +388,7 @@ def replacePackage(session: Session, package: TrialPackage) -> None:
   for column, value in _trialColumns(package).items():
     setattr(trial, column, value)
   _fillPackage(trial, package)
+  trial.recordMark = uuid.uuid4().hex
   session.flush()
 
 
@@ -395,14 +401,57 @@ def replaceLayout(session: Session, trialCode: str, layout: list[PlotAssignment]
   trial.checkPlots.clear()
   session.flush()
   _fillLayout(trial, layout, checkPlots)
+  trial.recordMark = uuid.uuid4().hex
   session.flush()
 
 
-def loadPackage(session: Session, trialCode: str) -> TrialPackage:
-  """Reconstruct a trial package."""
+class _Remembered:
+  """The packages and layouts read last, by the mark their trial's record had then. What is given out is shared: change a copy, never the thing itself."""
+
+  def __init__(self, most: int) -> None:
+    self._most, self._held, self._lock = most, OrderedDict(), threading.Lock()
+
+  def get(self, kind: str, mark: str | None, read: Callable[[], Any]) -> Any:
+    if mark is None:
+      return read()
+    with self._lock:
+      if (kind, mark) in self._held:
+        self._held.move_to_end((kind, mark))
+        return self._held[(kind, mark)]
+    found = read()
+    with self._lock:
+      self._held[(kind, mark)] = found
+      while len(self._held) > self._most:
+        self._held.popitem(last=False)
+    return found
+
+  def forget(self) -> None:
+    with self._lock:
+      self._held.clear()
+
+
+_remembered = _Remembered(300)
+
+
+def readAgain() -> None:
+  """Take every trial's record from the store the next time, not from memory: before checking it, or once rows were changed by hand."""
+  _remembered.forget()
+
+
+def _trialRow(session: Session, trialCode: str) -> TrialRow:
   trial = session.get(TrialRow, trialCode)
   if trial is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
+  return trial
+
+
+def loadPackage(session: Session, trialCode: str) -> TrialPackage:
+  """A trial's package."""
+  trial = _trialRow(session, trialCode)
+  return _remembered.get("package", trial.recordMark, lambda: _packageOf(trial))
+
+
+def _packageOf(trial: TrialRow) -> TrialPackage:
 
   linesByTreatment: dict[str, list[TreatmentLine]] = {}
   for row in sorted(trial.treatmentLines, key=lambda row: (row.treatmentCode, row.ordinal)):
@@ -596,8 +645,10 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
 
 def loadLayout(session: Session, trialCode: str) -> list[PlotAssignment]:
   """Load a trial's plots, ordered by plot number."""
-  if session.get(TrialRow, trialCode) is None:
-    raise TrialNotFoundError(f"trial '{trialCode}' not found")
+  return list(_remembered.get("plots", _trialRow(session, trialCode).recordMark, lambda: _plotsOf(session, trialCode)))
+
+
+def _plotsOf(session: Session, trialCode: str) -> list[PlotAssignment]:
   rows = session.execute(
     select(PlotRow).where(PlotRow.trialCode == trialCode).order_by(PlotRow.plotNumber)
   ).scalars().all()
@@ -617,13 +668,10 @@ def loadLayout(session: Session, trialCode: str) -> list[PlotAssignment]:
 
 def loadCheckPlots(session: Session, trialCode: str) -> list[CheckPlot]:
   """The stored check plots of a trial, by plot number."""
-  trial = session.get(TrialRow, trialCode)
-  if trial is None:
-    raise TrialNotFoundError(f"trial '{trialCode}' not found")
-  return [
+  trial = _trialRow(session, trialCode)
+  return list(_remembered.get("checkPlots", trial.recordMark, lambda: [
     CheckPlot(plotNumber=row.plotNumber, block=row.block, pairedPlots=json.loads(row.pairedPlots), row=row.fieldRow, column=row.fieldColumn)
-    for row in sorted(trial.checkPlots, key=lambda row: row.plotNumber)
-  ]
+    for row in sorted(trial.checkPlots, key=lambda row: row.plotNumber)]))
 
 
 def saveObservations(session: Session, trialCode: str, observations: list[Observation]) -> None:
@@ -740,6 +788,7 @@ def replaceWeather(session: Session, trialCode: str, weather: list[WeatherRecord
   trial.weather.clear()
   session.flush()
   trial.weather.extend(_weatherRows(trialCode, weather))
+  trial.recordMark = uuid.uuid4().hex
   session.flush()
 
 

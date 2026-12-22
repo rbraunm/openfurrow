@@ -15,6 +15,7 @@ from openfurrow.config import defaultConfig
 from openfurrow.design import generateRcbdLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import TrialDocument, TrialPackage, contentHash
+from openfurrow.store import readAgain
 from openfurrow.store.database import openEngine
 from openfurrow.workspace import (
   AnalysisError,
@@ -192,6 +193,8 @@ def testLayoutIsReadFromTheStoreNotRegenerated(trial):
     connection.execute(update, {"code": second.treatmentCode, "plot": first.plotNumber})
     connection.execute(update, {"code": first.treatmentCode, "plot": second.plotNumber})
   engine.dispose()
+  assert workspace.layoutFor("WS-1").plots == recorded, "a record is read once until OpenFurrow changes it"
+  readAgain()
   swapped = workspace.layoutFor("WS-1").plots
   assert (swapped[0].treatmentCode, swapped[1].treatmentCode) == (second.treatmentCode, first.treatmentCode)
   with pytest.raises(ValidationError, match="is not the one method"):

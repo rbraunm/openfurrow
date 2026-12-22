@@ -193,7 +193,12 @@ def _to31(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["contrast"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31}
+def _to32(connection: Connection) -> None:
+  """What tells one state of a trial's record from another."""
+  _addColumns(connection, "trial", {"recordMark": String})
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32}
 
 
 def versionOf(location: str) -> int:

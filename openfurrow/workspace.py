@@ -330,6 +330,7 @@ from openfurrow.store import (
   loadObservations as _loadObservations,
   valueCounts as _valueCounts,
   loadPackage as _loadPackage,
+  readAgain as _readAgain,
   savePackage as _savePackage,
   saveObservations as _saveObservations,
   sessionScope as _sessionScope,
@@ -1781,7 +1782,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return trialCode
 
   def verifyRoundTrip(self, trialCode: str) -> RoundTripCheck:
-    """Check the trial exports to JSON and re-imports to the same content hash."""
+    """Check the trial, as the store holds it, exports to JSON and re-imports to the same content hash."""
+    _readAgain()
     document = self._documentFor(trialCode)
     storedHash = _contentHash(document)
     with tempfile.TemporaryDirectory() as directory:

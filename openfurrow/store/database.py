@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 31
+storeVersion = 32
 
 
 class StoreError(RuntimeError):
@@ -348,6 +348,8 @@ class TrialRow(Base):
   placeID: Mapped[int | None] = mapped_column(ForeignKey("place.placeID"))
   closedOn: Mapped[datetime.date | None]
   documentBytes: Mapped[int] = mapped_column(BigInteger, default=0)
+  # Another one with every change to the trial's package or layout, so that both can be kept in memory.
+  recordMark: Mapped[str | None]
   title: Mapped[str]
   crop: Mapped[str]
   season: Mapped[str]
@@ -1109,6 +1111,13 @@ def transientFault(error: Exception) -> str | None:
   if error.connection_invalidated or any(words in said for words in _unreachableWords):
     return said
   return None
+
+
+@event.listens_for(Session, "loaded_as_persistent")
+def _keepWhatEverythingAsksFor(session: Session, instance) -> None:
+  """A session forgets rows nobody holds; the trial's and its places' are asked for again by every step of a change."""
+  if isinstance(instance, (TrialRow, PlaceRow)):
+    session.info.setdefault("kept", []).append(instance)
 
 
 @contextmanager

@@ -16,6 +16,7 @@ from openfurrow.reports import inputHash
 from openfurrow.schema import TrialLayout, TrialPackage
 from openfurrow.schema.observation import Observation
 from openfurrow.store import (
+  readAgain,
   StoreError,
   createDatabase,
   deleteTrial,
@@ -300,6 +301,7 @@ def testProductLinesOfATreatmentTheTrialLacksAreRefused(engine):
       formulationType=None, activeSubstances="[]", rateValue=1.0, rateUnit="L/ha",
       rateBasis="formulatedProduct", applicationCodes='["A"]',
     ))
+  readAgain()
   with sessionScope(engine) as session:
     with pytest.raises(StoreError, match=r"holds product lines for treatment\(s\) \['GHOST'\] it does not have"):
       loadPackage(session, "TRIAL-1")
@@ -311,6 +313,7 @@ def testHalfAQuantityInTheStoreIsRefused(engine):
     savePackage(session, package, generateRcbdLayout(package).plots, [], standardPath)
   with sessionScope(engine) as session:
     assert session.execute(update(ApplicationRow).values(pressureValue=250.0)).rowcount == 1
+  readAgain()
   with sessionScope(engine) as session:
     with pytest.raises(ValidationError) as excInfo:
       loadPackage(session, "TRIAL-1")
