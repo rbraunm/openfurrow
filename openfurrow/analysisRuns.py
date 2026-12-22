@@ -21,6 +21,9 @@ from openfurrow.analysis import (
   analyzeSplitPlot,
   analyzeTreatments,
   analyzeHalves,
+  analyzeOverTime,
+  areaCode,
+  areaUnderCurve,
   assessAssumptions,
   checkPairs,
   compareWithChecks,
@@ -30,6 +33,7 @@ from openfurrow.analysis import (
   separateFactorialMeans,
   separateFactorMeans,
   separateMeans,
+  seriesOf,
   splitPlotInteractionComparisons,
 )
 from openfurrow.analysis.meanSeparation import MeanComparison
@@ -157,6 +161,16 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
         package, alpha))
     own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations))
     results[code] = own
+
+  def area(ratingCode: str) -> Any:
+    derived, areas = areaUnderCurve(ratingCode, package, layout, document.observations, deviations)
+    if package.design.designType.hasStrata:
+      return analyzeSplitPlot(areaCode(ratingCode), derived, layout, areas, (), missing)
+    return analyzeTreatments(areaCode(ratingCode), derived, layout, areas, missing)
+
+  for ratingCode in seriesOf(package, document.observations):
+    results[f"{ratingCode} over time"] = {
+      "analysis": _attempt(lambda: analyzeOverTime(ratingCode, *held, missing, deviations)), "area under the curve": _attempt(lambda: area(ratingCode))}
   return results
 
 

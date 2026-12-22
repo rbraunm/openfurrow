@@ -2077,6 +2077,82 @@
       "text": "{contrast}: no calculado: {reason}",
       "status": "machineDraft"
     },
+    "report.overTime.heading": {
+      "text": "A lo largo del tiempo: {rating}",
+      "status": "machineDraft"
+    },
+    "report.overTime.means": {
+      "text": "Medias de los tratamientos en cada evaluación{unit}",
+      "status": "machineDraft"
+    },
+    "report.overTime.anova": {
+      "text": "Análisis de varianza a lo largo del tiempo",
+      "status": "machineDraft"
+    },
+    "report.overTime.adjusted": {
+      "text": "P ajustada",
+      "status": "machineDraft"
+    },
+    "report.overTime.caption": {
+      "text": "Cada punto es la media de un tratamiento en una evaluación; las evaluaciones están a distancias iguales.",
+      "status": "machineDraft"
+    },
+    "report.overTime.onScale": {
+      "text": "Analizado en la escala {scale}; las medias de arriba están retransformadas.",
+      "status": "machineDraft"
+    },
+    "report.overTime.leftOut": {
+      "text": "Las parcelas sin todas las evaluaciones quedan fuera aquí: {plots}.",
+      "status": "machineDraft"
+    },
+    "report.overTime.note": {
+      "text": "Las evaluaciones de una parcela se parecen entre sí; por eso los tratamientos se prueban con las diferencias entre parcelas, y el tiempo y su interacción con las diferencias dentro de ellas. La P ajustada tiene en cuenta que las evaluaciones no se parecen todas por igual (Greenhouse y Geisser, épsilon = {epsilon}); guíese por ella. Una interacción significativa indica que los tratamientos difieren en cómo cambian con el tiempo.",
+      "status": "machineDraft"
+    },
+    "report.overTime.noArea": {
+      "text": "Área bajo la curva: no calculada: {reason}",
+      "status": "machineDraft"
+    },
+    "report.overTime.areaName": {
+      "text": "{rating}, área bajo la curva",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.block": {
+      "text": "{block}",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.column": {
+      "text": "Columna",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.treatment": {
+      "text": "Tratamiento",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.plotError": {
+      "text": "Error entre parcelas",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.time": {
+      "text": "Tiempo",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.blockByTime": {
+      "text": "{block} x tiempo",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.columnByTime": {
+      "text": "Columna x tiempo",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.treatmentByTime": {
+      "text": "Tratamiento x tiempo",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.timeError": {
+      "text": "Error dentro de las parcelas",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"

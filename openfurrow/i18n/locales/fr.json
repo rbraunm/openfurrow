@@ -2077,6 +2077,82 @@
       "text": "{contrast} : non calculé : {reason}",
       "status": "machineDraft"
     },
+    "report.overTime.heading": {
+      "text": "Au cours du temps : {rating}",
+      "status": "machineDraft"
+    },
+    "report.overTime.means": {
+      "text": "Moyennes des traitements à chaque notation{unit}",
+      "status": "machineDraft"
+    },
+    "report.overTime.anova": {
+      "text": "Analyse de variance au cours du temps",
+      "status": "machineDraft"
+    },
+    "report.overTime.adjusted": {
+      "text": "P ajustée",
+      "status": "machineDraft"
+    },
+    "report.overTime.caption": {
+      "text": "Chaque point est la moyenne d'un traitement à une notation ; les notations sont placées à distances égales.",
+      "status": "machineDraft"
+    },
+    "report.overTime.onScale": {
+      "text": "Analysé sur l'échelle {scale} ; les moyennes ci-dessus sont rétrotransformées.",
+      "status": "machineDraft"
+    },
+    "report.overTime.leftOut": {
+      "text": "Les parcelles sans toutes les notations sont laissées de côté ici : {plots}.",
+      "status": "machineDraft"
+    },
+    "report.overTime.note": {
+      "text": "Les notations d'une parcelle se ressemblent ; les traitements sont donc testés sur les différences entre parcelles, le temps et son interaction sur les différences au sein des parcelles. La P ajustée tient compte de notations qui ne se ressemblent pas toutes également (Greenhouse et Geisser, epsilon = {epsilon}) ; fiez-vous à elle. Une interaction significative signifie que les traitements évoluent différemment dans le temps.",
+      "status": "machineDraft"
+    },
+    "report.overTime.noArea": {
+      "text": "Aire sous la courbe : non calculée : {reason}",
+      "status": "machineDraft"
+    },
+    "report.overTime.areaName": {
+      "text": "{rating}, aire sous la courbe",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.block": {
+      "text": "{block}",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.column": {
+      "text": "Colonne",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.treatment": {
+      "text": "Traitement",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.plotError": {
+      "text": "Erreur entre parcelles",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.time": {
+      "text": "Temps",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.blockByTime": {
+      "text": "{block} x temps",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.columnByTime": {
+      "text": "Colonne x temps",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.treatmentByTime": {
+      "text": "Traitement x temps",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.timeError": {
+      "text": "Erreur au sein des parcelles",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"

@@ -26,10 +26,14 @@ from openfurrow.analysis import (
   analyzeSplitPlot,
   compareWithControl,
   separateFactorMeans,
+  analyzeOverTime,
+  areaCode,
+  areaUnderCurve,
   assessAssumptions,
   estimateContrasts,
   methodKeyFor,
   separateMeans,
+  seriesOf,
 )
 from openfurrow.analysis.anova import AnovaResult, exclusionsFor, withoutExcluded
 from openfurrow.analysis.splitPlot import SplitPlotResult
@@ -208,6 +212,7 @@ def buildReport(
     "contrasts": _contrastsSection(package, translator),
     "deviations": _deviationsSection(deviations, translator),
     "results": results(),
+    "overTime": _overTimeSection(package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if "overTime" in sections else [],
     "attachments": _attachmentsSection(attachments, translator),
   }
   built["reproducibility"] = _reproducibilitySection(
@@ -1008,6 +1013,62 @@ def _assessmentSection(
       translator,
     )
   return lines, result
+
+
+def _overTimeSection(
+  package: TrialPackage, layout: TrialLayout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator: Translator,
+) -> list[str]:
+  """Each rating taken more than once: over time, and the area under its curve."""
+  lines = []
+  for ratingCode, taken in seriesOf(package, observations).items():
+    rating = package.ratingFor(taken[0].assessmentCode)
+    lines += [f"## {translator.text('report.overTime.heading', rating=rating.name)}", ""]
+    try:
+      lines += _overTimeLines(analyzeOverTime(ratingCode, package, layout, observations, missingPlots, deviations), rating, package, taken, translator)
+    except AnalysisError as error:
+      lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    try:
+      derived, areas = areaUnderCurve(ratingCode, package, layout, observations, deviations)
+    except AnalysisError as error:
+      lines += [translator.text("report.overTime.noArea", reason=str(error)), ""]
+      continue
+    [own] = derived.ratings
+    derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
+    section, _ = _assessmentSection(
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, translator)
+    lines += section
+  return lines
+
+
+def _overTimeLines(result, rating, package: TrialPackage, taken, translator: Translator) -> list[str]:
+  """The means of the treatments at each rating, as a table and as lines, and the analysis of variance over time."""
+  places = [assessment.timing or (translator.date(assessment.date) if assessment.date else assessment.assessmentCode) for assessment in taken]
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  unit = f" ({rating.unit})" if rating.unit else ""
+  shown = lambda value: value if result.transform is Transform.none else backTransformMean(result.transform, value, result.transformOffset)
+  means = [[shown(value) for value in one.means] for one in result.treatments]
+  lines = [f"### {translator.text('report.overTime.means', unit=unit)}", "", f"| {translator.text('report.means.column.treatment')} | {' | '.join(map(_cell, places))} |",
+           "|---|" + "---:|" * len(places)]
+  lines += [f"| {_cell(names[one.treatmentCode])} | {' | '.join(translator.number(value, decimals=3) for value in row)} |" for one, row in zip(result.treatments, means)]
+  lines.append("")
+  if len(means) <= mostSeries:
+    lines += _chartLines(LineChart(
+      title=translator.text("report.overTime.heading", rating=rating.name), axisTitle=f"{rating.name}{unit}", caption=translator.text("report.overTime.caption"), decimals=3,
+      places=places, series=[ChartSeries(label=one.treatmentCode, means=row) for one, row in zip(result.treatments, means)]))
+  lines += [f"### {translator.text('report.overTime.anova')}", ""]
+  if result.transform is not Transform.none:
+    lines += [translator.text("report.overTime.onScale", scale=_scaleName(result.transform, result.transformOffset, translator)), ""]
+  if result.leftOutPlots:
+    lines += [translator.text("report.overTime.leftOut", plots=", ".join(map(str, result.leftOutPlots))), ""]
+  header = [translator.text(f"report.anova.column.{column}") for column in ("source", "degreesOfFreedom", "sumOfSquares", "meanSquare", "fStatistic", "probability")]
+  lines += [f"| {' | '.join(header)} | {translator.text('report.overTime.adjusted')} |", "|---|---:|---:|---:|---:|---:|---:|"]
+  blocks = "row" if package.design.designType is DesignType.latinSquare else "block"
+  for row in result.table:
+    named = {"block": translator.text(f"report.anova.source.{blocks}")} if row.source.startswith("block") else {}
+    source = translator.text(f"report.overTime.source.{row.source}", **named)
+    lines.append(f"| {source} | {translator.integer(row.degreesOfFreedom)} | {translator.number(row.sumOfSquares, decimals=4)} | {translator.number(row.meanSquare, decimals=4)} "
+                 f"| {translator.number(row.fStatistic, decimals=2)} | {_probabilityCell(row.pValue, translator)} | {_probabilityCell(row.adjustedPValue, translator)} |")
+  return lines + ["", translator.text("report.overTime.note", epsilon=translator.number(result.epsilon, decimals=3)), ""]
 
 
 def _missingCellText(cell, designType: DesignType, translator: Translator) -> str:

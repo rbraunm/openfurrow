@@ -2077,6 +2077,82 @@
       "text": "{contrast}: لم يُحسب: {reason}",
       "status": "machineDraft"
     },
+    "report.overTime.heading": {
+      "text": "عبر الزمن: {rating}",
+      "status": "machineDraft"
+    },
+    "report.overTime.means": {
+      "text": "متوسطات المعاملات في كل تقييم{unit}",
+      "status": "machineDraft"
+    },
+    "report.overTime.anova": {
+      "text": "تحليل التباين عبر الزمن",
+      "status": "machineDraft"
+    },
+    "report.overTime.adjusted": {
+      "text": "P المعدلة",
+      "status": "machineDraft"
+    },
+    "report.overTime.caption": {
+      "text": "كل نقطة هي متوسط معاملة في تقييم واحد؛ والتقييمات على مسافات متساوية.",
+      "status": "machineDraft"
+    },
+    "report.overTime.onScale": {
+      "text": "حُلل على مقياس {scale}؛ والمتوسطات أعلاه محولة عكسيًا.",
+      "status": "machineDraft"
+    },
+    "report.overTime.leftOut": {
+      "text": "تُستبعد هنا القطع التي ينقصها أحد التقييمات: {plots}.",
+      "status": "machineDraft"
+    },
+    "report.overTime.note": {
+      "text": "تتشابه تقييمات القطعة الواحدة، ولذلك تُختبر المعاملات على الفروق بين القطع، ويُختبر الزمن وتداخله على الفروق داخلها. وتراعي P المعدلة أن التقييمات لا تتشابه كلها بالقدر نفسه (غرينهاوس وغايسر، إبسيلون = {epsilon})؛ فاعتمد عليها. والتداخل المعنوي يعني أن المعاملات تختلف في تغيرها مع الزمن.",
+      "status": "machineDraft"
+    },
+    "report.overTime.noArea": {
+      "text": "المساحة تحت المنحنى: لم تُحسب: {reason}",
+      "status": "machineDraft"
+    },
+    "report.overTime.areaName": {
+      "text": "{rating}، المساحة تحت المنحنى",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.block": {
+      "text": "{block}",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.column": {
+      "text": "العمود",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.treatment": {
+      "text": "المعاملة",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.plotError": {
+      "text": "الخطأ بين القطع",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.time": {
+      "text": "الزمن",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.blockByTime": {
+      "text": "{block} × الزمن",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.columnByTime": {
+      "text": "العمود × الزمن",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.treatmentByTime": {
+      "text": "المعاملة × الزمن",
+      "status": "machineDraft"
+    },
+    "report.overTime.source.timeError": {
+      "text": "الخطأ داخل القطع",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"

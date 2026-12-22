@@ -36,6 +36,8 @@ from openfurrow.analysis import (
   separateFactorialMeans as _separateFactorialMeans,
   analyzeSplitPlot as _analyzeSplitPlot,
   separateFactorMeans as _separateFactorMeans,
+  OverTimeResult,
+  analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   ContrastResult,
   estimateContrasts as _estimateContrasts,
@@ -1647,6 +1649,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """The trial's planned contrasts for one assessment, by the trial's settings."""
     trial = self._analysed(trialCode)
     return _estimateContrasts(self._analyzeIn(trial, assessmentCode), trial.package, trial.settings.significanceLevel)
+
+  def analyzeOverTime(self, trialCode: str, ratingCode: str) -> OverTimeResult:
+    """A rating taken several times, analysed over time by the trial's settings."""
+    trial = self._analysed(trialCode)
+    return _analyzeOverTime(ratingCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations)
 
   def assessAssumptions(self, trialCode: str, assessmentCode: str) -> Assumptions:
     """Compute the report-only ANOVA assumption diagnostics for one assessment."""

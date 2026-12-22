@@ -50,6 +50,7 @@ from openfurrow.analysis.missingPlots import (
   MissingPlotPolicy,
   SumsOfSquares,
 )
+from openfurrow.analysis.overTime import OverTimeResult, analyzeOverTime, areaCode, areaUnderCurve, seriesOf
 from openfurrow.analysis.rcbd import analyzeRcbd
 from openfurrow.analysis.splitPlot import (
   FactorSeparation,
@@ -116,6 +117,11 @@ __all__ = [
   "analyzeSplitPlot",
   "assessAssumptions",
   "ContrastResult",
+  "OverTimeResult",
+  "analyzeOverTime",
+  "areaCode",
+  "areaUnderCurve",
+  "seriesOf",
   "estimateContrasts",
   "checkPairs",
   "compareWithChecks",

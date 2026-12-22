@@ -6097,6 +6097,82 @@
       "text": "{contrast}: not computed: {reason}",
       "status": "source"
     },
+    "report.overTime.heading": {
+      "text": "Over time: {rating}",
+      "status": "source"
+    },
+    "report.overTime.means": {
+      "text": "Treatment means at each rating{unit}",
+      "status": "source"
+    },
+    "report.overTime.anova": {
+      "text": "Analysis of variance over time",
+      "status": "source"
+    },
+    "report.overTime.adjusted": {
+      "text": "P adjusted",
+      "status": "source"
+    },
+    "report.overTime.caption": {
+      "text": "Each point is a treatment's mean at one rating; the ratings stand at equal distances.",
+      "status": "source"
+    },
+    "report.overTime.onScale": {
+      "text": "Analysed on the {scale} scale; the means above are back-transformed.",
+      "status": "source"
+    },
+    "report.overTime.leftOut": {
+      "text": "Plots without every rating are left out here: {plots}.",
+      "status": "source"
+    },
+    "report.overTime.note": {
+      "text": "The ratings of a plot are alike, so the treatments are tested on the differences between plots, and time and its interaction on the differences within them. The adjusted P allows for ratings that are not all equally alike (Greenhouse and Geisser, epsilon = {epsilon}); go by it. A significant interaction means that the treatments differ in how they change over time.",
+      "status": "source"
+    },
+    "report.overTime.noArea": {
+      "text": "Area under the curve: not computed: {reason}",
+      "status": "source"
+    },
+    "report.overTime.areaName": {
+      "text": "{rating}, area under the curve",
+      "status": "source"
+    },
+    "report.overTime.source.block": {
+      "text": "{block}",
+      "status": "source"
+    },
+    "report.overTime.source.column": {
+      "text": "Column",
+      "status": "source"
+    },
+    "report.overTime.source.treatment": {
+      "text": "Treatment",
+      "status": "source"
+    },
+    "report.overTime.source.plotError": {
+      "text": "Error between plots",
+      "status": "source"
+    },
+    "report.overTime.source.time": {
+      "text": "Time",
+      "status": "source"
+    },
+    "report.overTime.source.blockByTime": {
+      "text": "{block} x time",
+      "status": "source"
+    },
+    "report.overTime.source.columnByTime": {
+      "text": "Column x time",
+      "status": "source"
+    },
+    "report.overTime.source.treatmentByTime": {
+      "text": "Treatment x time",
+      "status": "source"
+    },
+    "report.overTime.source.timeError": {
+      "text": "Error within plots",
+      "status": "source"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "source"
