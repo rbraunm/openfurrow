@@ -16,7 +16,7 @@ from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.keeping import addKeepingCommands
 from openfurrow.cli.registry import addRegistryCommands
-from openfurrow.cli.setup import addSetupCommand, passwordFromInput
+from openfurrow.cli.setup import addDesktopCommand, addSetupCommand, passwordFromInput
 from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.schema import AssessmentDataType, TrialPackage
 from openfurrow.schema.hierarchy import HierarchyLevel
@@ -91,6 +91,7 @@ def _buildParser() -> argparse.ArgumentParser:
   initParser.set_defaults(handler=_commandInit)
 
   addSetupCommand(sub)
+  addDesktopCommand(sub)
 
   addParser = sub.add_parser(
     "add", help="add a validated trial package from JSON",

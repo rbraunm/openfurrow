@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import getpass
 import sys
+from pathlib import Path
 
 from openfurrow.identity import Actor, IdentityError, RoleAssignment
 from openfurrow.store.database import displayLocation
@@ -21,6 +22,26 @@ def addSetupCommand(sub) -> None:
   setup.add_argument("--display-name", dest="displayName", help="the administrator's name as others see it (default: the user name)")
   setup.add_argument("--backups", metavar="FOLDER", help="where the nightly backup goes; 'backups' beside a SQLite store unless given")
   setup.set_defaults(handler=_commandSetup)
+
+
+def addDesktopCommand(sub) -> None:
+  desktop = sub.add_parser("desktop", help="open OpenFurrow for yourself: in the browser, on a store in your documents, until its pages are closed",
+                           epilog="Makes the store the first time, copies it once a day, and upgrades it after a new version is installed.")
+  desktop.add_argument("--store", help="another store than trials.db in the folder OpenFurrow of your documents")
+  desktop.add_argument("--no-page", dest="showPage", action="store_false", help="do not open the browser")
+  desktop.add_argument("--stop", action="store_true", help="stop the one that runs")
+  desktop.set_defaults(handler=_commandDesktop)
+
+
+def _commandDesktop(args) -> int:
+  from openfurrow.desktop import defaultStore, openDesktop, stateFolder, stopDesktop
+  if args.stop:
+    print("Stopped" if stopDesktop(stateFolder()) else "It was not running")
+    return 0
+  store = Path(args.store).resolve() if args.store else defaultStore()
+  print(f"OpenFurrow on {store}; Ctrl-C stops it")
+  openDesktop(store, stateFolder(), args.showPage)
+  return 0
 
 
 def passwordFromInput() -> str:

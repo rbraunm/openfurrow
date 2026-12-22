@@ -103,6 +103,20 @@ jobs:
       - name: Run the pages in them
         run: python -m pytest tests/testInBrowser.py -n0 --in-browser=chromium,firefox,webkit --durations=10
 
+  installer:
+    name: Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the project
+        run: python -m pip install --constraint constraints.txt --editable ".[service]"
+      - name: Build the installer, install, open, install over it, and uninstall
+        run: python scripts/windowsInstaller.py --try
+
   container:
     name: container
     runs-on: ubuntu-latest
@@ -284,7 +298,7 @@ jobs:
   validated:
     name: validated
     if: always()
-    needs: [test, oldest, postgresql, providers, service, r, browser, container]
+    needs: [test, oldest, postgresql, providers, service, r, browser, container, installer]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -298,4 +312,5 @@ jobs:
           rResult: ${{ needs.r.result }}
           browserResult: ${{ needs.browser.result }}
           containerResult: ${{ needs.container.result }}
-        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success" && test "$browserResult" = "success" && test "$containerResult" = "success"
+          installerResult: ${{ needs.installer.result }}
+        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success" && test "$browserResult" = "success" && test "$containerResult" = "success" && test "$installerResult" = "success"

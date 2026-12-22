@@ -13,7 +13,23 @@ permissions:
   attestations: write
 
 jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install --constraint constraints.txt --editable ".[service]"
+      - run: python scripts/windowsInstaller.py --try
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: dist/*-setup.exe
+
   release:
+    needs: installer
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -39,6 +55,10 @@ jobs:
           name="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "$token" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           for tag in "${GITHUB_REF_NAME#v}" latest; do docker tag openfurrow-smoke "$name:$tag" && docker push "$name:$tag"; done
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+          path: release
       - name: Write the checksums
         working-directory: release
         run: sha256sum * > SHA256SUMS

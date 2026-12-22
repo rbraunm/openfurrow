@@ -6,30 +6,37 @@ Every result carries its provenance: a trial is described by a package plus its 
 
 ## Status
 
-Before its first release, and looking for a first university pilot. What works today, from the command line, an HTTP API and a local web interface:
+Before its first release, and looking for a first university pilot. What works today, in the browser, from the command line and through an HTTP API:
 
-- **Designs:** randomized complete blocks, completely randomized, split plot, factorials of two to four factors, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
-- **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Dunnett against the check; transformations, percent control, subsamples, missing plots, assumption checks. Computed natively and checked against published tables and statsmodels.
-- **The trial record:** treatments and product lines, applications, targets, planting, soil, weather, ratings and assessments, after EPPO PP 1/181.
-- **Data entry:** typed on a page or imported from CSV and Excel with a preview; files kept as received; Field Book files both ways.
-- **Running it for a group:** SQLite or PostgreSQL, accounts and roles, sign-in through OpenID Connect, SAML federations and LDAP, SCIM provisioning, an audit log, retention rules, scheduled tasks, and operating-system services.
+- **Designs:** randomized complete blocks, completely randomized, Latin squares, split plots, strip plots, factorials of two to four factors, spatially balanced blocks, untreated checks beside the plots, and any layout made elsewhere, kept as planted.
+- **Analysis:** the ANOVA table with means, CV and letters; Fisher's LSD (protected or not), Tukey's HSD, Dunnett against the check; transformations, percent control, subsamples, missing plots, assumption checks, several trials together. Computed natively and checked against published tables, statsmodels and R ([VALIDATION.md](VALIDATION.md)).
+- **In the field:** rating on a phone, plot after plot, with or without a connection; a button for each score; several ratings at one stop; photographs; plot labels whose code opens the plot; an invitation by link.
+- **The trial record:** treatments and product lines, applications, targets, planting, soil, weather, ratings and assessments, after EPPO PP 1/181; protocols, a product catalog, deviations, attachments.
+- **Reports:** on the page, in print, as a Word file; data and programs for R, SAS and Excel; Field Book files both ways.
+- **Running it for a group:** SQLite or PostgreSQL, accounts and roles, sign-in through OpenID Connect, SAML federations and LDAP, SCIM provisioning, an audit log, retention rules, backups, operating-system services or containers.
 
 English is reviewed; Spanish, French and Arabic (right to left) are marked machine drafts.
 
 ## Install
 
-Requires Python 3.13 or newer. From a clone of this repository:
+**On your own Windows computer:** run `OpenFurrow-<version>-setup.exe` from the releases page. It needs no administrator and no
+Python, and adds OpenFurrow to the Start menu. Your trials are in the folder `OpenFurrow` of your documents, with a copy of each of
+the last days you used it. (There is no release yet: `python scripts/windowsInstaller.py` builds the file.)
+
+**For a group, in containers:** see [deploy/container](deploy/container/README.md).
+
+**With Python 3.13 or newer**, on any system, from a clone of this repository:
 
 ```bash
-pip install .            # the core library and the openfurrow command
-pip install ".[service]" # adds the web interface and HTTP API
+pip install ".[service]"   # the openfurrow command, the web interface and the HTTP API
+openfurrow desktop         # opens it for yourself, as the Windows menu entry does
 ```
 
-This installs the `openfurrow` command. (To run without installing, use the module
-form `python -m openfurrow.cli.main` in place of `openfurrow` below.) To get exactly the
-dependency versions the project is validated with, add `--constraint constraints.txt`.
+Add `--constraint constraints.txt` for exactly the versions the project is validated with.
 
-## The loop
+**To look around first**, make the demonstration store: [examples/lettuceFusarium](examples/lettuceFusarium/README.md).
+
+## The loop on the command line
 
 ```bash
 openfurrow init trials.db                        # create the store
