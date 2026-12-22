@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 import platform
 from collections import Counter
 from collections.abc import Callable, Sequence
@@ -30,7 +31,9 @@ from openfurrow.analysis import (
   separateFactorMeans,
   BlockEffects,
   CorrelationTables,
+  DoseResponse,
   ValueSummary,
+  analyzeDoseResponse,
   RankTests,
   analyzeCorrelations,
   summarizeValues,
@@ -51,6 +54,7 @@ from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, multipleRange, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
+from openfurrow.analysis.doseResponse import DoseCurve, valueOn
 from openfurrow.analysis.plotValues import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
 from openfurrow.attachments import Attachment
@@ -70,6 +74,7 @@ from openfurrow.schema.trialPackage import CheckArrangement, DesignType, Randomi
 from openfurrow.reports.cells import cellText
 from openfurrow.reports.charts import ChartBar, MeansChart
 from openfurrow.reports.boxCharts import BoxChart, BoxPoint, ChartBox
+from openfurrow.reports.curveCharts import CurveChart, CurvePoint
 from openfurrow.reports.figures import Chart
 from openfurrow.reports.lineCharts import ChartSeries, LineChart, mostSeries
 from openfurrow.settings import jsonValue
@@ -172,6 +177,7 @@ def buildReport(
   rankTests: RankTests = RankTests.ordinal,
   correlations: CorrelationTables = CorrelationTables.none,
   boxPlots: bool = False,
+  doseResponse: DoseResponse = DoseResponse.none,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -190,7 +196,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, blocks, rankTests, boxPlots, translator,
+        missingPlots, blocks, rankTests, boxPlots, doseResponse, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -935,7 +941,7 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
 
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
-  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, translator: Translator,
+  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
@@ -949,7 +955,9 @@ def _assessmentSection(
     lines.append(translator.text("report.assessment.notAnalyzed", reason=exclusions.undetermined))
     lines.append("")
     return lines, None
-  byRanks = lambda: _rankLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, translator) if rankTests.analysed(rating.dataType) else []
+  ranks = lambda: _rankLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, translator) if rankTests.analysed(rating.dataType) else []
+  byRanks = lambda: ranks() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
+    assessment.assessmentCode, package, layout, observations, deviations, doseResponse, significanceLevel, missingPlots, translator))
   if rating.dataType is not AssessmentDataType.numeric:
     return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
   if assessment.calculation is not None:
@@ -1060,6 +1068,48 @@ def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout
     translator.text("report.augmented.leastDifference", alpha=_alphaText(significanceLevel, translator))]
   return [f"### {translator.text('report.augmented.heading')}", "", f"| {' | '.join(header)} |", "|---|---:|---:|", *(
     f"| {translator.text(f'report.augmented.{kind}')} | {shown(held)} | {shown([critical * value for value in held])} |" for kind, held in errors.items() if held), ""]
+
+
+def _doseResponseLines(assessmentCode: str, package: TrialPackage, layout, observations, deviations, model: DoseResponse, significanceLevel, missingPlots, translator: Translator) -> list[str]:
+  """Each product's curve: its parameters, the rates with 10, 50 and 90 % of the effect, whether it fits, and the curve itself."""
+  text = lambda key, **values: translator.text(f"report.dose.{key}", **values)
+  heading = f"### {text('heading')}"
+  try:
+    result = analyzeDoseResponse(assessmentCode, package, layout, observations, model, missingPlots, deviations, significanceLevel)
+  except AnalysisError as error:
+    return [heading, "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  number, level = lambda value: _significant(value, 4, translator), translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
+  lines = [heading, "", text(f"note.{model.value}"), ""]
+  for curve in result.curves:
+    rows = [(text("slope"), curve.slope.value, curve.slope), *([(text("lowerLimit"), curve.lowerLimit.value, curve.lowerLimit)] if curve.lowerLimit is not None else []),
+            (text("upperLimit"), curve.upperLimit.value, curve.upperLimit),
+            *((text("effective", percent=translator.integer(one.effectPercent), unit=curve.unit) + ("" if one.withinRates else f", {text('beyond')}"), one.dose, one) for one in curve.effectiveDoses)]
+    lines += [f"#### {text('product', product=curve.product, unit=curve.unit)}", "",
+              f"| {text('parameter')} | {text('estimate')} | {translator.text('report.means.column.standardError')} | {translator.text('report.contrasts.column.interval', level=level)} |", "|---|---:|---:|---:|",
+              *(f"| {name} | {number(value)} | {number(one.standardError)} | {translator.text('report.contrasts.between', lower=number(one.low), upper=number(one.high))} |" for name, value, one in rows), ""]
+    lines.append(_field(translator, "report.dose.effect", text("test", statistic=translator.number(curve.effectFStatistic, decimals=2), probability=_probabilityStatement(curve.effectPValue, translator))))
+    if curve.lackOfFitPValue is not None:
+      lines += [_field(translator, "report.dose.lackOfFit", text("test", statistic=translator.number(curve.lackOfFitFStatistic, decimals=2), probability=_probabilityStatement(curve.lackOfFitPValue, translator))),
+                "", text("fits" if curve.lackOfFitPValue > significanceLevel else "fitsNot")]
+    lines += ["", *_chartLines(_curveChartOf(assessmentCode, package, curve, translator))]
+  return lines + [line for name, reason in result.leftOut.items() for line in (text("leftOut", product=name, reason=reason), "")]
+
+
+def _significant(value: float, digits: int, translator: Translator) -> str:
+  """A number to so many significant digits, for parameters of any size."""
+  return translator.number(value, decimals=0 if value == 0.0 else max(0, digits - 1 - math.floor(math.log10(abs(value)))))
+
+
+def _curveChartOf(assessmentCode: str, package: TrialPackage, curve: DoseCurve, translator: Translator) -> CurveChart:
+  rating, given = package.ratingFor(assessmentCode), [dose for dose in curve.doses if dose > 0.0]
+  low, high = math.log(given[0]), math.log(given[-1])
+  along = [0.0] * (curve.doses[0] == 0.0) + [math.exp(low + (high - low) * step / 80) for step in range(81)]
+  half = next(one for one in curve.effectiveDoses if one.effectPercent == 50)
+  return CurveChart(
+    title=translator.text("report.dose.title", name=rating.name, product=curve.product), axisTitle=f"{rating.name}{f' ({rating.unit})' if rating.unit else ''}",
+    doseTitle=f"{curve.product} ({curve.unit})", caption=translator.text("report.dose.caption"), decimals=3, means=[CurvePoint(dose=dose, value=mean) for dose, mean in zip(curve.doses, curve.means)],
+    curve=[CurvePoint(dose=dose, value=valueOn(curve, dose)) for dose in along], half=CurvePoint(dose=half.dose, value=valueOn(curve, half.dose)) if half.withinRates else None,
+    halfLabel=f"ED50 {_significant(half.dose, 3, translator)}")
 
 
 def boxChartOf(assessmentCode: str, package: TrialPackage, found: ValueSummary, translator: Translator) -> BoxChart:
@@ -1235,7 +1285,7 @@ def _overTimeSection(
     [own] = derived.ratings
     derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
     section, _ = _assessmentSection(
-      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, translator)
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, DoseResponse.none, translator)
     lines += section
   return lines
 

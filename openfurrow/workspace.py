@@ -43,6 +43,8 @@ from openfurrow.analysis import (
   analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   BlockEffects,
+  DoseResponse,
+  DoseResponseResult,
   PlannedDesign,
   ReplicationPlan,
   ReplicationQuestion,
@@ -55,6 +57,7 @@ from openfurrow.analysis import (
   RandomBlocksResult,
   analyzeRandomBlocks as _analyzeRandomBlocks,
   analyzeCorrelations as _analyzeCorrelations,
+  analyzeDoseResponse as _analyzeDoseResponse,
   planReplications as _planReplications,
   summarizeValues as _summarizeValues,
   analyzeRanks as _analyzeRanks,
@@ -439,6 +442,7 @@ class AnalysisSettings:
   blocks: BlockEffects
   rankTests: RankTests
   correlations: CorrelationTables
+  doseResponse: DoseResponse
   sections: str
   letterhead: str | None
   boxPlots: bool
@@ -851,7 +855,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1859,6 +1863,13 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     trial = self._analysed(trialCode)
     return _summarizeValues(assessmentCode, trial.package, trial.layout, trial.observations, trial.deviations)
 
+  def analyzeDoseResponse(self, trialCode: str, assessmentCode: str, model: DoseResponse | None = None) -> DoseResponseResult:
+    """The dose-response curves of one assessment; the trial's setting says which, or four parameters where it asks for none."""
+    trial = self._analysed(trialCode)
+    chosen = model or trial.settings.doseResponse
+    return _analyzeDoseResponse(assessmentCode, trial.package, trial.layout, trial.observations, DoseResponse.fourParameters if chosen is DoseResponse.none else chosen,
+                                trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
+
   def analyzeCorrelations(self, trialCode: str) -> CorrelationResult:
     """How every two numeric assessments of a trial go together."""
     trial = self._analysed(trialCode)
@@ -1882,7 +1893,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
-      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "deviations": trial.deviations,
+      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead, "boxPlots": settings.boxPlots,
     }

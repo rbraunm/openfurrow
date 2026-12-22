@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import io
+import math
 import zipfile
 from html.parser import HTMLParser
 from xml.sax.saxutils import escape
@@ -12,6 +13,7 @@ from openfurrow.i18n import Translator
 from openfurrow.interop.workbook import plainText
 from openfurrow.reports.boxCharts import BoxChart, boxAxisRange
 from openfurrow.reports.charts import MeansChart, axisRange, tickDecimals
+from openfurrow.reports.curveCharts import CurveChart, curveAxisRange, standIn
 from openfurrow.reports.figures import Chart
 from openfurrow.reports.lineCharts import LineChart, lineAxisRange
 
@@ -220,8 +222,33 @@ def _boxPlot(chart: BoxChart) -> str:
           + _axes(chart.axisTitle, *boxAxisRange(chart)))
 
 
+def _curvePlot(chart: CurveChart) -> str:
+  """The curve and the means over a logarithmic axis, on which rate 0 stands in for itself left of the others."""
+  zero = standIn(chart)
+  places = lambda points: [point.dose or zero for point in points]
+
+  def series(index: int, points, line: str, mark: str) -> str:
+    return (f'<c:ser><c:idx val="{index}"/><c:order val="{index}"/><c:tx><c:v> </c:v></c:tx><c:spPr>{line}</c:spPr><c:marker>{mark}</c:marker>'
+            f'<c:xVal>{_numbers(places(points))}</c:xVal><c:yVal>{_numbers([point.value for point in points])}</c:yVal><c:smooth val="0"/></c:ser>')
+
+  color = _seriesColors[0]
+  drawn = series(0, [point for point in chart.curve if point.dose > 0.0], _outline(color, 22225), '<c:symbol val="none"/>')
+  drawn += series(1, chart.means, _outline(None), f'<c:symbol val="circle"/><c:size val="7"/><c:spPr><a:solidFill><a:srgbClr val="{color}"/></a:solidFill>{_outline(color)}</c:spPr>')
+  decades = [math.floor(math.log10(zero)), math.ceil(math.log10(max(places(chart.means))) - 1e-9)]
+  bottom, top, step = curveAxisRange(chart)
+  title = lambda words, turned: (f'<c:title><c:tx><c:rich><a:bodyPr{" rot=" + chr(34) + "-5400000" + chr(34) + " vert=" + chr(34) + "horz" + chr(34) if turned else ""}/><a:p><a:r><a:rPr lang="en-US" sz="900" b="0"/>'
+                                 f'<a:t>{_t(words)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>')
+  shape = '<c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>'
+  return (f'<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>{drawn}<c:axId val="1"/><c:axId val="2"/></c:scatterChart>'
+          f'<c:valAx><c:axId val="1"/><c:scaling><c:logBase val="10"/><c:orientation val="minMax"/><c:max val="{10.0 ** decades[1]!r}"/><c:min val="{10.0 ** decades[0]!r}"/></c:scaling><c:delete val="0"/>'
+          f'<c:axPos val="b"/>{title(chart.doseTitle, False)}<c:numFmt formatCode="General" sourceLinked="0"/>{shape}<c:spPr>{_outline(_line)}</c:spPr><c:crossAx val="2"/><c:crosses val="min"/></c:valAx>'
+          f'<c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/><c:max val="{top!r}"/><c:min val="{bottom!r}"/></c:scaling><c:delete val="0"/><c:axPos val="l"/>'
+          f'<c:majorGridlines><c:spPr>{_outline("E4E0D6")}</c:spPr></c:majorGridlines>{title(chart.axisTitle, True)}<c:numFmt formatCode="General" sourceLinked="0"/>{shape}<c:spPr>{_outline(None)}</c:spPr>'
+          f'<c:crossAx val="1"/><c:crosses val="min"/><c:majorUnit val="{step!r}"/></c:valAx>')
+
+
 def _chartPart(chart: Chart) -> str:
-  plot = {MeansChart: _meansPlot, LineChart: _linePlot, BoxChart: _boxPlot}[type(chart)](chart)
+  plot = {MeansChart: _meansPlot, LineChart: _linePlot, BoxChart: _boxPlot, CurveChart: _curvePlot}[type(chart)](chart)
   legend = '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' if isinstance(chart, LineChart) else ""
   return (f'<c:chartSpace xmlns:c="{_drawing}/chart" xmlns:a="{_drawing}/main" xmlns:r="{_office}"><c:roundedCorners val="0"/><c:chart><c:autoTitleDeleted val="1"/>'
           f'<c:plotArea><c:layout/>{plot}</c:plotArea>{legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
@@ -229,7 +256,7 @@ def _chartPart(chart: Chart) -> str:
 
 
 def _chartInText(chart: Chart, number: int, isRightToLeft: bool) -> str:
-  places = len(chart.places if isinstance(chart, LineChart) else chart.boxes if isinstance(chart, BoxChart) else chart.bars)
+  places = 8 if isinstance(chart, CurveChart) else len(chart.places if isinstance(chart, LineChart) else chart.boxes if isinstance(chart, BoxChart) else chart.bars)
   width, height = int(min(6.4, max(3.4, 1.1 + 0.52 * places)) * _emuPerInch), int(2.9 * _emuPerInch)
   described = _t(f"{chart.title}. {chart.caption}").replace('"', "&quot;")
   name = _t(chart.title).replace('"', "&quot;")

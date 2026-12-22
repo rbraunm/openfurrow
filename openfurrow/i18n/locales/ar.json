@@ -2438,7 +2438,7 @@
       "status": "machineDraft"
     },
     "report.ranks.fValue": {
-      "text": "{statistic} بدرجتي حرية {numerator} و{denominator}، {probability}",
+      "text": "{statistic} بدرجتي حرية {numerator} و{denominator}، P {probability}",
       "status": "machineDraft"
     },
     "report.ranks.chiSquare": {
@@ -2446,7 +2446,7 @@
       "status": "machineDraft"
     },
     "report.ranks.chiSquareValue": {
-      "text": "{statistic} بدرجات حرية {freedom}، {probability}",
+      "text": "{statistic} بدرجات حرية {freedom}، P {probability}",
       "status": "machineDraft"
     },
     "report.ranks.median": {
@@ -2470,7 +2470,7 @@
       "status": "machineDraft"
     },
     "report.ranks.alike": {
-      "text": "غير معرّف، لأن كل القطاعات ترتب المعاملات الترتيب نفسه؛ {probability} بعدّ الترتيبات",
+      "text": "غير معرّف، لأن كل القطاعات ترتب المعاملات الترتيب نفسه؛ P {probability} بعدّ الترتيبات",
       "status": "machineDraft"
     },
     "report.correlations.heading": {
@@ -2539,6 +2539,82 @@
     },
     "report.spread.highest": {
       "text": "الأعلى",
+      "status": "machineDraft"
+    },
+    "report.dose.heading": {
+      "text": "الجرعة والاستجابة",
+      "status": "machineDraft"
+    },
+    "report.dose.product": {
+      "text": "{product} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.dose.note.fourParameters": {
+      "text": "يُطابق منحنى لوغاريتمي لوجستي بحدين أدنى وأعلى على القطع بطريقة المربعات الصغرى، مع استبعاد أثر القطاعات كما في تحليل التباين. وED50 هي الجرعة التي تعطي نصف الأثر الكلي. والقيم على المقياس الذي سُجلت به.",
+      "status": "machineDraft"
+    },
+    "report.dose.note.threeParameters": {
+      "text": "يُطابق منحنى لوغاريتمي لوجستي بين 0 وحد أعلى على القطع بطريقة المربعات الصغرى، مع استبعاد أثر القطاعات كما في تحليل التباين. وED50 هي الجرعة التي تعطي نصف الأثر الكلي. والقيم على المقياس الذي سُجلت به.",
+      "status": "machineDraft"
+    },
+    "report.dose.parameter": {
+      "text": "المعلمة",
+      "status": "machineDraft"
+    },
+    "report.dose.estimate": {
+      "text": "التقدير",
+      "status": "machineDraft"
+    },
+    "report.dose.slope": {
+      "text": "الميل (موجب إذا انخفض المنحنى)",
+      "status": "machineDraft"
+    },
+    "report.dose.lowerLimit": {
+      "text": "الحد الأدنى",
+      "status": "machineDraft"
+    },
+    "report.dose.upperLimit": {
+      "text": "الحد الأعلى",
+      "status": "machineDraft"
+    },
+    "report.dose.effective": {
+      "text": "ED{percent} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.dose.beyond": {
+      "text": "خارج الجرعات المعطاة",
+      "status": "machineDraft"
+    },
+    "report.dose.effect": {
+      "text": "أثر الجرعة",
+      "status": "machineDraft"
+    },
+    "report.dose.lackOfFit": {
+      "text": "نقص المطابقة",
+      "status": "machineDraft"
+    },
+    "report.dose.test": {
+      "text": "F = {statistic}، P {probability}",
+      "status": "machineDraft"
+    },
+    "report.dose.fits": {
+      "text": "متوسطات الجرعات لا تبعد عن المنحنى أكثر مما تفعله الصدفة.",
+      "status": "machineDraft"
+    },
+    "report.dose.fitsNot": {
+      "text": "متوسطات الجرعات أبعد عن المنحنى مما تفعله الصدفة، فقد يصفها منحنى آخر وصفًا أفضل، وينبغي قراءة هذه الجرعات بحذر.",
+      "status": "machineDraft"
+    },
+    "report.dose.leftOut": {
+      "text": "لا منحنى لـ {product}: {reason}",
+      "status": "machineDraft"
+    },
+    "report.dose.title": {
+      "text": "{name} حسب جرعة {product}",
+      "status": "machineDraft"
+    },
+    "report.dose.caption": {
+      "text": "كل نقطة متوسط جرعة؛ والجرعات على محور لوغاريتمي، والشاهد غير المعامل إن وُجد على اليسار.",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -4011,6 +4087,10 @@
     },
     "web.administration.setting.analysis.correlations": {
       "text": "هل يتضمن التقرير الارتباطات بين التقييمات الرقمية. none: لا يتضمنها. numericRatings: كل تقييمين منها، بين القطع، وبين متوسطات المعاملات، وبمعزل عن المعاملات والقطاعات.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.doseResponse": {
+      "text": "هل تحصل التقييمات الرقمية على منحنى جرعة واستجابة لكل منتج أُعطي بثلاث جرعات أو أكثر. none: لا. fourParameters: منحنى لوغاريتمي لوجستي يُستخرج حداه الأدنى والأعلى من القيم. threeParameters: مثله بحد أدنى 0.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

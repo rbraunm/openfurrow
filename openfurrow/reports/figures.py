@@ -6,12 +6,13 @@ from __future__ import annotations
 from openfurrow.i18n import Translator
 from openfurrow.reports.boxCharts import BoxChart, boxFigure
 from openfurrow.reports.charts import MeansChart, meansFigure
+from openfurrow.reports.curveCharts import CurveChart, curveFigure
 from openfurrow.reports.lineCharts import LineChart, lineFigure
 
-Chart = MeansChart | LineChart | BoxChart
+Chart = MeansChart | LineChart | BoxChart | CurveChart
 
 
 def figureOf(chart: Chart, translator: Translator) -> str:
   """A report's chart, of any kind, as a figure element."""
-  draw = {MeansChart: meansFigure, LineChart: lineFigure, BoxChart: boxFigure}[type(chart)]
+  draw = {MeansChart: meansFigure, LineChart: lineFigure, BoxChart: boxFigure, CurveChart: curveFigure}[type(chart)]
   return draw(chart, translator)

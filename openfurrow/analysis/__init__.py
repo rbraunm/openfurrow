@@ -33,6 +33,7 @@ from openfurrow.analysis.latinSquare import analyzeLatinSquare
 from openfurrow.analysis.contrasts import ContrastResult, estimateContrasts
 from openfurrow.analysis.correlations import CorrelationResult, CorrelationTables, analyzeCorrelations
 from openfurrow.analysis.crd import analyzeCrd
+from openfurrow.analysis.doseResponse import DoseResponse, DoseResponseResult, analyzeDoseResponse, doseSeriesOf
 from openfurrow.analysis.dunnett import (
   CheckComparison,
   DunnettResult,
@@ -129,6 +130,10 @@ __all__ = [
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",
+  "DoseResponse",
+  "DoseResponseResult",
+  "analyzeDoseResponse",
+  "doseSeriesOf",
   "PlannedDesign",
   "PlannedReplications",
   "ReplicationPlan",

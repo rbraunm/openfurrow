@@ -598,3 +598,4 @@ pre { overflow-x: auto; background: var(--panel); border: 1px solid var(--line);
 .chosen-row > * { background: color-mix(in srgb, var(--accent) 16%, var(--panel)); font-weight: 600; }
 details.record-group { grid-column: 1 / -1; }
 details.record-group > summary { cursor: pointer; font-weight: 600; padding-block: 0.3rem; }
+.curve-chart .chart-half { stroke: var(--furrow); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }

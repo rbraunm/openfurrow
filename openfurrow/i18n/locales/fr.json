@@ -2438,7 +2438,7 @@
       "status": "machineDraft"
     },
     "report.ranks.fValue": {
-      "text": "{statistic} avec {numerator} et {denominator} degrés de liberté, {probability}",
+      "text": "{statistic} avec {numerator} et {denominator} degrés de liberté, P {probability}",
       "status": "machineDraft"
     },
     "report.ranks.chiSquare": {
@@ -2446,7 +2446,7 @@
       "status": "machineDraft"
     },
     "report.ranks.chiSquareValue": {
-      "text": "{statistic} avec {freedom} degrés de liberté, {probability}",
+      "text": "{statistic} avec {freedom} degrés de liberté, P {probability}",
       "status": "machineDraft"
     },
     "report.ranks.median": {
@@ -2470,7 +2470,7 @@
       "status": "machineDraft"
     },
     "report.ranks.alike": {
-      "text": "non défini, car tous les blocs classent les traitements de la même façon ; {probability} en comptant les ordres",
+      "text": "non défini, car tous les blocs classent les traitements de la même façon ; P {probability} en comptant les ordres",
       "status": "machineDraft"
     },
     "report.correlations.heading": {
@@ -2539,6 +2539,82 @@
     },
     "report.spread.highest": {
       "text": "Maximum",
+      "status": "machineDraft"
+    },
+    "report.dose.heading": {
+      "text": "Dose-réponse",
+      "status": "machineDraft"
+    },
+    "report.dose.product": {
+      "text": "{product} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.dose.note.fourParameters": {
+      "text": "Une courbe log-logistique avec une limite inférieure et une limite supérieure est ajustée aux parcelles par les moindres carrés, les blocs étant retirés comme dans l’analyse de variance. La DE50 est la dose qui donne la moitié de l’effet total. Les valeurs sont à l’échelle où elles ont été notées.",
+      "status": "machineDraft"
+    },
+    "report.dose.note.threeParameters": {
+      "text": "Une courbe log-logistique entre 0 et une limite supérieure est ajustée aux parcelles par les moindres carrés, les blocs étant retirés comme dans l’analyse de variance. La DE50 est la dose qui donne la moitié de l’effet total. Les valeurs sont à l’échelle où elles ont été notées.",
+      "status": "machineDraft"
+    },
+    "report.dose.parameter": {
+      "text": "Paramètre",
+      "status": "machineDraft"
+    },
+    "report.dose.estimate": {
+      "text": "Estimation",
+      "status": "machineDraft"
+    },
+    "report.dose.slope": {
+      "text": "Pente (positive si la courbe descend)",
+      "status": "machineDraft"
+    },
+    "report.dose.lowerLimit": {
+      "text": "Limite inférieure",
+      "status": "machineDraft"
+    },
+    "report.dose.upperLimit": {
+      "text": "Limite supérieure",
+      "status": "machineDraft"
+    },
+    "report.dose.effective": {
+      "text": "DE{percent} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.dose.beyond": {
+      "text": "au-delà des doses données",
+      "status": "machineDraft"
+    },
+    "report.dose.effect": {
+      "text": "Effet de la dose",
+      "status": "machineDraft"
+    },
+    "report.dose.lackOfFit": {
+      "text": "Défaut d’ajustement",
+      "status": "machineDraft"
+    },
+    "report.dose.test": {
+      "text": "F = {statistic}, P {probability}",
+      "status": "machineDraft"
+    },
+    "report.dose.fits": {
+      "text": "Les moyennes des doses ne s’écartent pas de la courbe plus que par hasard.",
+      "status": "machineDraft"
+    },
+    "report.dose.fitsNot": {
+      "text": "Les moyennes des doses s’écartent de la courbe plus que par hasard : une autre courbe les décrirait mieux et ces doses sont à lire avec prudence.",
+      "status": "machineDraft"
+    },
+    "report.dose.leftOut": {
+      "text": "{product} n’a pas de courbe : {reason}",
+      "status": "machineDraft"
+    },
+    "report.dose.title": {
+      "text": "{name} selon la dose de {product}",
+      "status": "machineDraft"
+    },
+    "report.dose.caption": {
+      "text": "Chaque point est la moyenne d’une dose ; les doses sont sur un axe logarithmique, avec le témoin non traité, s’il y en a un, à gauche.",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -4011,6 +4087,10 @@
     },
     "web.administration.setting.analysis.correlations": {
       "text": "Si le rapport donne les corrélations entre les évaluations numériques. none : il ne les donne pas. numericRatings : pour chaque paire, entre parcelles, entre moyennes de traitements, et hors traitements et blocs.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.doseResponse": {
+      "text": "Si les évaluations numériques ont une courbe dose-réponse pour chaque produit donné à trois doses ou plus. none : elles n’en ont pas. fourParameters : une courbe log-logistique dont les deux limites sont tirées des valeurs. threeParameters : la même avec une limite inférieure de 0.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

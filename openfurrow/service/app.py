@@ -11,7 +11,7 @@ from flask import Flask, Response, request
 from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from openfurrow.analysis import Environments, ReplicationQuestion
+from openfurrow.analysis import DoseResponse, Environments, ReplicationQuestion
 from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
@@ -369,6 +369,13 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   @application.get("/api/v1/trials/<trialCode>/values/<assessmentCode>/summary")
   def summarizeValues(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.summarizeValues(trialCode, assessmentCode))
+
+  @application.get("/api/v1/trials/<trialCode>/dose-response/<assessmentCode>")
+  def analyzeDoseResponse(trialCode: str, assessmentCode: str) -> Response:
+    asked = request.args.get("model")
+    if asked is not None and asked not in (DoseResponse.fourParameters.value, DoseResponse.threeParameters.value):
+      raise AnalysisError("model is 'fourParameters' or 'threeParameters'")
+    return _json(workspace.analyzeDoseResponse(trialCode, assessmentCode, None if asked is None else DoseResponse(asked)))
 
   @application.get("/api/v1/trials/<trialCode>/correlations")
   def analyzeCorrelations(trialCode: str) -> Response:

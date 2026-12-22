@@ -2438,7 +2438,7 @@
       "status": "machineDraft"
     },
     "report.ranks.fValue": {
-      "text": "{statistic} con {numerator} y {denominator} grados de libertad, {probability}",
+      "text": "{statistic} con {numerator} y {denominator} grados de libertad, P {probability}",
       "status": "machineDraft"
     },
     "report.ranks.chiSquare": {
@@ -2446,7 +2446,7 @@
       "status": "machineDraft"
     },
     "report.ranks.chiSquareValue": {
-      "text": "{statistic} con {freedom} grados de libertad, {probability}",
+      "text": "{statistic} con {freedom} grados de libertad, P {probability}",
       "status": "machineDraft"
     },
     "report.ranks.median": {
@@ -2470,7 +2470,7 @@
       "status": "machineDraft"
     },
     "report.ranks.alike": {
-      "text": "no definida, porque todos los bloques ordenan los tratamientos igual; {probability} contando los ordenamientos",
+      "text": "no definida, porque todos los bloques ordenan los tratamientos igual; P {probability} contando los ordenamientos",
       "status": "machineDraft"
     },
     "report.correlations.heading": {
@@ -2539,6 +2539,82 @@
     },
     "report.spread.highest": {
       "text": "Máximo",
+      "status": "machineDraft"
+    },
+    "report.dose.heading": {
+      "text": "Dosis-respuesta",
+      "status": "machineDraft"
+    },
+    "report.dose.product": {
+      "text": "{product} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.dose.note.fourParameters": {
+      "text": "Se ajusta a las parcelas una curva log-logística con límite inferior y superior por mínimos cuadrados, descontando los bloques como en el análisis de varianza. La DE50 es la dosis con la mitad del efecto total. Los valores están en la escala en que se registraron.",
+      "status": "machineDraft"
+    },
+    "report.dose.note.threeParameters": {
+      "text": "Se ajusta a las parcelas una curva log-logística entre 0 y un límite superior por mínimos cuadrados, descontando los bloques como en el análisis de varianza. La DE50 es la dosis con la mitad del efecto total. Los valores están en la escala en que se registraron.",
+      "status": "machineDraft"
+    },
+    "report.dose.parameter": {
+      "text": "Parámetro",
+      "status": "machineDraft"
+    },
+    "report.dose.estimate": {
+      "text": "Estimación",
+      "status": "machineDraft"
+    },
+    "report.dose.slope": {
+      "text": "Pendiente (positiva si la curva baja)",
+      "status": "machineDraft"
+    },
+    "report.dose.lowerLimit": {
+      "text": "Límite inferior",
+      "status": "machineDraft"
+    },
+    "report.dose.upperLimit": {
+      "text": "Límite superior",
+      "status": "machineDraft"
+    },
+    "report.dose.effective": {
+      "text": "DE{percent} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.dose.beyond": {
+      "text": "fuera de las dosis dadas",
+      "status": "machineDraft"
+    },
+    "report.dose.effect": {
+      "text": "Efecto de la dosis",
+      "status": "machineDraft"
+    },
+    "report.dose.lackOfFit": {
+      "text": "Falta de ajuste",
+      "status": "machineDraft"
+    },
+    "report.dose.test": {
+      "text": "F = {statistic}, P {probability}",
+      "status": "machineDraft"
+    },
+    "report.dose.fits": {
+      "text": "Las medias de las dosis no se apartan de la curva más de lo que explica el azar.",
+      "status": "machineDraft"
+    },
+    "report.dose.fitsNot": {
+      "text": "Las medias de las dosis se apartan de la curva más de lo que explica el azar, así que otra curva las describiría mejor y estas dosis deben leerse con cautela.",
+      "status": "machineDraft"
+    },
+    "report.dose.leftOut": {
+      "text": "{product} no tiene curva: {reason}",
+      "status": "machineDraft"
+    },
+    "report.dose.title": {
+      "text": "{name} según la dosis de {product}",
+      "status": "machineDraft"
+    },
+    "report.dose.caption": {
+      "text": "Cada punto es la media de una dosis; las dosis van en un eje logarítmico, con el testigo sin tratar, si lo hay, a la izquierda.",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -4011,6 +4087,10 @@
     },
     "web.administration.setting.analysis.correlations": {
       "text": "Si el informe tiene las correlaciones entre las evaluaciones numéricas. none: no las tiene. numericRatings: cada dos de ellas, entre parcelas, entre medias de tratamientos, y aparte de tratamientos y bloques.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.doseResponse": {
+      "text": "Si las evaluaciones numéricas llevan una curva dosis-respuesta para cada producto dado en tres dosis o más. none: no la llevan. fourParameters: una curva log-logística cuyos límites inferior y superior salen de los valores. threeParameters: lo mismo con un límite inferior de 0.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

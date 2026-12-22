@@ -23,7 +23,9 @@ from openfurrow.analysis import (
   analyzeHalves,
   BlockEffects,
   CorrelationTables,
+  DoseResponse,
   RankTests,
+  analyzeDoseResponse,
   analyzeCorrelations,
   analyzeOverTime,
   analyzeRandomBlocks,
@@ -121,6 +123,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   # A run kept before one of these settings came does not have it.
   randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
   ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
+  curve = DoseResponse(settings.get("analysis.doseResponse", DoseResponse.none))
   held = (package, layout, document.observations)
   arrangement = package.design.checkArrangement
   factors = [factor.factorCode for factor in package.factors]
@@ -173,6 +176,8 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
         package, alpha))
     if randomBlocks:
       own["random blocks"] = _attempt(lambda: analyzeRandomBlocks(code, *held, missing, deviations, alpha, comparison))
+    if curve is not DoseResponse.none:
+      own["dose response"] = _attempt(lambda: analyzeDoseResponse(code, *held, curve, missing, deviations, alpha))
     own |= byRanks
     own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations))
     results[code] = own

@@ -3893,6 +3893,10 @@
       "text": "Whether the report has the correlations between the numeric assessments. none: it does not. numericRatings: every two of them, over plots, over treatment means, and beside treatments and blocks.",
       "status": "humanApproved"
     },
+    "web.administration.setting.analysis.doseResponse": {
+      "text": "Whether numeric assessments get a dose-response curve for every product given at three rates or more. none: they do not. fourParameters: a log-logistic curve whose lower and upper limits are both found from the values. threeParameters: the same with a lower limit of 0.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "humanApproved"
@@ -6342,7 +6346,7 @@
       "status": "humanApproved"
     },
     "report.contrasts.column.interval": {
-      "text": "{level} % interval",
+      "text": "{level}% interval",
       "status": "humanApproved"
     },
     "report.contrasts.between": {
@@ -6478,7 +6482,7 @@
       "status": "humanApproved"
     },
     "report.randomBlocks.incomplete": {
-      "text": "This is the analysis to report for an alpha-lattice: it also uses what the differences between the incomplete blocks tell of the treatments. Its comparisons are {efficiency} % as efficient as those of complete blocks on the same plots; above 100 % the small blocks were worth having.",
+      "text": "This is the analysis to report for an alpha-lattice: it also uses what the differences between the incomplete blocks tell of the treatments. Its comparisons are {efficiency}% as efficient as those of complete blocks on the same plots; above 100% the small blocks were worth having.",
       "status": "humanApproved"
     },
     "report.audit.title": {
@@ -6626,7 +6630,7 @@
       "status": "humanApproved"
     },
     "report.ranks.fValue": {
-      "text": "{statistic} with {numerator} and {denominator} degrees of freedom, {probability}",
+      "text": "{statistic} with {numerator} and {denominator} degrees of freedom, P {probability}",
       "status": "humanApproved"
     },
     "report.ranks.chiSquare": {
@@ -6634,7 +6638,7 @@
       "status": "humanApproved"
     },
     "report.ranks.chiSquareValue": {
-      "text": "{statistic} with {freedom} degrees of freedom, {probability}",
+      "text": "{statistic} with {freedom} degrees of freedom, P {probability}",
       "status": "humanApproved"
     },
     "report.ranks.median": {
@@ -6658,7 +6662,7 @@
       "status": "humanApproved"
     },
     "report.ranks.alike": {
-      "text": "not defined, as every block ranks the treatments alike; {probability} by counting the orders",
+      "text": "not defined, as every block ranks the treatments alike; P {probability} by counting the orders",
       "status": "humanApproved"
     },
     "report.correlations.heading": {
@@ -6727,6 +6731,82 @@
     },
     "report.spread.highest": {
       "text": "Highest",
+      "status": "humanApproved"
+    },
+    "report.dose.heading": {
+      "text": "Dose-response",
+      "status": "humanApproved"
+    },
+    "report.dose.product": {
+      "text": "{product} ({unit})",
+      "status": "humanApproved"
+    },
+    "report.dose.note.fourParameters": {
+      "text": "A log-logistic curve with a lower and an upper limit is fitted to the plots by least squares, with the blocks taken out as in the analysis of variance. ED50 is the rate with half of the whole effect. The values are on the scale they were recorded on.",
+      "status": "humanApproved"
+    },
+    "report.dose.note.threeParameters": {
+      "text": "A log-logistic curve between 0 and an upper limit is fitted to the plots by least squares, with the blocks taken out as in the analysis of variance. ED50 is the rate with half of the whole effect. The values are on the scale they were recorded on.",
+      "status": "humanApproved"
+    },
+    "report.dose.parameter": {
+      "text": "Parameter",
+      "status": "humanApproved"
+    },
+    "report.dose.estimate": {
+      "text": "Estimate",
+      "status": "humanApproved"
+    },
+    "report.dose.slope": {
+      "text": "Slope (positive where the curve falls)",
+      "status": "humanApproved"
+    },
+    "report.dose.lowerLimit": {
+      "text": "Lower limit",
+      "status": "humanApproved"
+    },
+    "report.dose.upperLimit": {
+      "text": "Upper limit",
+      "status": "humanApproved"
+    },
+    "report.dose.effective": {
+      "text": "ED{percent} ({unit})",
+      "status": "humanApproved"
+    },
+    "report.dose.beyond": {
+      "text": "beyond the rates given",
+      "status": "humanApproved"
+    },
+    "report.dose.effect": {
+      "text": "Effect of the rate",
+      "status": "humanApproved"
+    },
+    "report.dose.lackOfFit": {
+      "text": "Lack of fit",
+      "status": "humanApproved"
+    },
+    "report.dose.test": {
+      "text": "F = {statistic}, P {probability}",
+      "status": "humanApproved"
+    },
+    "report.dose.fits": {
+      "text": "The means of the rates lie no further from the curve than chance puts them.",
+      "status": "humanApproved"
+    },
+    "report.dose.fitsNot": {
+      "text": "The means of the rates lie further from the curve than chance puts them, so another curve would describe them better and these rates are to be read with care.",
+      "status": "humanApproved"
+    },
+    "report.dose.leftOut": {
+      "text": "{product} has no curve: {reason}",
+      "status": "humanApproved"
+    },
+    "report.dose.title": {
+      "text": "{name} over the rate of {product}",
+      "status": "humanApproved"
+    },
+    "report.dose.caption": {
+      "text": "Each dot is the mean of a rate; the rates are on a logarithmic axis, with the untreated, where there is one, at the left.",
       "status": "humanApproved"
     },
     "web.deviations.heading": {
