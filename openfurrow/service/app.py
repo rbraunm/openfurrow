@@ -304,6 +304,11 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def quality(trialCode: str) -> Response:
     return _json(workspace.quality(trialCode))
 
+  @application.post("/api/v1/trials/<trialCode>/sign-offs/<assessmentCode>")
+  def signOff(trialCode: str, assessmentCode: str) -> Response:
+    workspace.signOff(trialCode, assessmentCode, request.args.get("note", ""))
+    return _json(next(one for one in workspace.quality(trialCode) if one.assessmentCode == assessmentCode), 201)
+
   @application.get("/api/v1/trials/<trialCode>/received")
   def listReceivedFiles(trialCode: str) -> Response:
     return _json(workspace.receivedFiles(trialCode))

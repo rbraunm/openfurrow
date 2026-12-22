@@ -7173,6 +7173,22 @@
       "text": "مكتمل",
       "status": "machineDraft"
     },
+    "web.quality.signedOff": {
+      "text": "اعتمدها {who} في {at}",
+      "status": "machineDraft"
+    },
+    "web.quality.changedSince": {
+      "text": "تغيّرت قيم منذ ذلك الحين.",
+      "status": "machineDraft"
+    },
+    "web.quality.signOff": {
+      "text": "اعتمد",
+      "status": "machineDraft"
+    },
+    "web.quality.note": {
+      "text": "ملاحظة (اختيارية)",
+      "status": "machineDraft"
+    },
     "web.sheet.heading": {
       "text": "ورقة الحقل",
       "status": "machineDraft"

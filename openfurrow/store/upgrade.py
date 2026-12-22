@@ -160,7 +160,25 @@ def _to29(connection: Connection) -> None:
   connection.execute(text('ALTER TABLE rating ADD COLUMN "scoreMeanings" TEXT'))
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29}
+def _to30(connection: Connection) -> None:
+  """Sign-offs of assessments."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "signOff", tables,
+    Column("signOffID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("assessmentCode", String, nullable=False),
+    Column("signedAt", DateTime, nullable=False),
+    Column("signedByKind", String, nullable=False),
+    Column("signedByName", String),
+    Column("valuesDigest", String, nullable=False),
+    Column("note", Text, nullable=False),
+  )
+  tables.create_all(connection, tables=[tables.tables["signOff"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30}
 
 
 def versionOf(location: str) -> int:

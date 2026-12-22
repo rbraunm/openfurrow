@@ -96,6 +96,8 @@ operations: dict[str, Operation] = {
                             _facts(trialCode=_text, changed={"type": "integer"}, contentHash=_hash), takes=GivenValues),
   "valueHistory": Operation("Values", "Every state the values of an assessment have had, with who recorded it, when and why.", list[ValueRevision], query={"plot": (int, "One plot only.")}),
   "quality": Operation("Values", "What is missing and why, values far from what the others lead one to expect, and who rated what.", list[AssessmentQuality]),
+  "signOff": Operation("Values", "Say that an assessment's values, as they are now, were looked over and hold; a later change shows.", AssessmentQuality, 201,
+                       query={"note": (str, "What was looked at.")}),
   "listReceivedFiles": Operation("Values", "The files imports have read, kept as they came.", list[ReceivedFile]),
   "getReceivedFile": Operation("Values", "One of those files, byte for byte.", _file),
   "analyze": Operation("Analysis", "The analysis of variance of an assessment, under the trial's settings.", Union[AnovaResult, SplitPlotResult]),

@@ -318,7 +318,7 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
 .trial-form fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 0.8rem 1rem; margin: 0 0 1.2rem; }
 .trial-form legend { font-weight: 600; padding-inline: 0.3rem; }
 .trial-form input[type="text"] { font: inherit; width: 100%; box-sizing: border-box; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 0.6rem 1rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.6rem 1rem; }
 .form-grid label, .layout-source label { display: flex; flex-direction: column; gap: 0.2rem; }
 .form-table { border-collapse: collapse; width: 100%; margin-block: 0.4rem 0.8rem; }
 .form-table th { text-align: start; font-size: 0.82rem; color: var(--furrow); padding: 0.2rem 0.3rem; }
@@ -343,7 +343,7 @@ h3 { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; margin: 1.
 .administration-nav a[aria-current="page"] { border-color: var(--accent); color: var(--ink); font-weight: 600; }
 .administration-sections {
   list-style: none; padding: 0; margin-block: 1.2rem;
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.8rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.8rem;
 }
 .administration-sections li {
   display: flex; flex-direction: column; gap: 0.25rem; padding: 0.8rem 1rem;
@@ -444,7 +444,7 @@ textarea.deviation-description { font-family: var(--sans); font-size: 1rem; }
 .field-map td.plot { min-width: 4.2rem; vertical-align: top; }
 .field-map td.block-even { outline: 1px dashed var(--furrow); outline-offset: 1px; }
 
-.attachments { list-style: none; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.attachments { list-style: none; padding: 0; display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
 .attachments li { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); padding: 0.8rem; }
 .attachments img { width: 100%; height: 12rem; object-fit: cover; border-radius: var(--radius); }
 .attachments p { margin-block: 0.3rem; }
@@ -537,7 +537,7 @@ fieldset { min-width: 0; }
 .collect-plot[data-state="conflict"]::after { content: " !"; }
 .collect-plot[aria-current="true"] { outline: 3px solid var(--ink); outline-offset: 1px; }
 
-.labels { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.4rem; }
+.labels { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0.4rem; }
 .labels li { display: grid; grid-template-columns: 6.4rem 1fr; gap: 0.6rem; border: 1px dashed var(--furrow); padding: 0.5rem; break-inside: avoid; }
 .label-blocks > * { display: inline-block; padding: 0.4rem 0.6rem 0.4rem 0; }
 .labels p { margin: 0; font-size: 0.85rem; }

@@ -7173,6 +7173,22 @@
       "text": "Complete",
       "status": "humanApproved"
     },
+    "web.quality.signedOff": {
+      "text": "Signed off by {who} on {at}",
+      "status": "humanApproved"
+    },
+    "web.quality.changedSince": {
+      "text": "Values have changed since.",
+      "status": "humanApproved"
+    },
+    "web.quality.signOff": {
+      "text": "Sign off",
+      "status": "humanApproved"
+    },
+    "web.quality.note": {
+      "text": "Note (optional)",
+      "status": "humanApproved"
+    },
     "web.sheet.heading": {
       "text": "Field sheet",
       "status": "humanApproved"

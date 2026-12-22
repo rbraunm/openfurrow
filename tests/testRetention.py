@@ -817,7 +817,7 @@ def testATrialsSizeIsKeptWithItAndIsItsWeightAfterEveryKindOfChange(location, va
 
 
 def testEveryTableOfATrialIsWeighedWithItOrNamedAsStandingBesideItsDocument():
-  besideTheDocument = {"receivedFile", "trialHold", "observationRevision", "stagedUpload", "analysisRun", "attachment", "invitation"}
+  besideTheDocument = {"receivedFile", "trialHold", "observationRevision", "stagedUpload", "analysisRun", "attachment", "invitation", "signOff"}
   ofATrial = {table.name for table in Base.metadata.tables.values()
               if any(key.column.table.name == "trial" for key in table.foreign_keys)}
   assert ofATrial == {row.__tablename__ for row in documentRows if row is not TrialRow} | besideTheDocument

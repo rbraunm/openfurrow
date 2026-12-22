@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 29
+storeVersion = 30
 
 
 class StoreError(RuntimeError):
@@ -322,6 +322,21 @@ class AuditEventRow(Base):
   action: Mapped[str]
   scope: Mapped[str]
   detailJSON: Mapped[str]
+
+
+class SignOffRow(Base):
+  """That an assessment's values were looked over by someone answerable, and the digest they had then."""
+
+  __tablename__ = "signOff"
+
+  signOffID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  assessmentCode: Mapped[str]
+  signedAt: Mapped[datetime.datetime]
+  signedByKind: Mapped[str]
+  signedByName: Mapped[str | None]
+  valuesDigest: Mapped[str]
+  note: Mapped[str] = mapped_column(Text)
 
 
 class TrialRow(Base):

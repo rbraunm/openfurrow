@@ -251,6 +251,7 @@ from openfurrow.store.retention import (
   status as _retentionStatus,
   written as _written,
 )
+from openfurrow.store.signOffs import restoreSignOff as _restoreSignOff, signOffs as _signOffs
 from openfurrow.operations.acrossTrials import AcrossTrialsOperations
 from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
@@ -1708,7 +1709,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         closedOn=_closedOn(session, trialCode), holds=[hold.record() for hold in _holdsOn(session, trialCode)],
         settings=[_CarriedSetting(key=one.key, value=_jsonValue(one.key, one.value), source=one.source)
                   for one in _effectiveSettings(session, scope) if one.key.startswith(("analysis.", "editing."))],
-        valueHistory=_valueRevisions(session, trialCode), analysisRuns=self._carriedRuns(session, trialCode))
+        valueHistory=_valueRevisions(session, trialCode), analysisRuns=self._carriedRuns(session, trialCode), signOffs=_signOffs(session, trialCode))
     return _bundleBytes(document, [(file.record(), content) for file, content in kept], context,
                         [(attachment.record(), content) for attachment, content in attached])
 
@@ -1746,6 +1747,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       for hold in context.holds:
         _restoreHold(session, trialCode, hold)
       self._restoreRuns(session, trialCode, context.analysisRuns)
+      for signOff in context.signOffs:
+        _restoreSignOff(session, trialCode, signOff)
       self._audit(session, "trial.add", scope, {
         "place": place, "values": len(document.observations), "deviations": len(document.deviations),
         "receivedFiles": len(files), "revisions": len(context.valueHistory), "settings": own, "holds": len(context.holds),

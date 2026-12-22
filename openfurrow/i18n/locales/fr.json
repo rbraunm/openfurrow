@@ -7173,6 +7173,22 @@
       "text": "Complet",
       "status": "machineDraft"
     },
+    "web.quality.signedOff": {
+      "text": "Validé par {who} le {at}",
+      "status": "machineDraft"
+    },
+    "web.quality.changedSince": {
+      "text": "Des valeurs ont changé depuis.",
+      "status": "machineDraft"
+    },
+    "web.quality.signOff": {
+      "text": "Valider",
+      "status": "machineDraft"
+    },
+    "web.quality.note": {
+      "text": "Note (facultative)",
+      "status": "machineDraft"
+    },
     "web.sheet.heading": {
       "text": "Feuille de terrain",
       "status": "machineDraft"

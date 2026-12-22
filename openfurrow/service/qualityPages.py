@@ -6,24 +6,32 @@ from __future__ import annotations
 import datetime
 from collections.abc import Callable
 
-from flask import Blueprint, Response, render_template, request
+from flask import Blueprint, Response, redirect, render_template, request, url_for
 
+from openfurrow.identity.model import Permission
 from openfurrow.service.collectPages import dueNow, walkingOrder
 from openfurrow.service.entryPages import limitsText
-from openfurrow.workspace import NotFoundError, Workspace
+from openfurrow.workspace import NotFoundError, StoreError, Workspace
 
 
 def registerQualityPages(blueprint: Blueprint, workspace: Workspace, translatorOf: Callable, contextOf: Callable, momentOf: Callable, zoneOf: Callable) -> None:
-  @blueprint.get("/trials/<trialCode>/quality")
+  @blueprint.route("/trials/<trialCode>/quality", methods=["GET", "POST"])
   def quality(trialCode: str) -> Response:
     """What is missing and why, what to look at again, and who rated what."""
-    translator = translatorOf()
+    translator, problem = translatorOf(), None
     package = workspace.loadPackage(trialCode)
+    if request.method == "POST":
+      try:
+        workspace.signOff(trialCode, request.form.get("assessment", ""), request.form.get("note", ""))
+        return redirect(url_for("web.quality", trialCode=trialCode, locale=request.args.get("locale")))
+      except StoreError as error:
+        problem = str(error)
 
     def moment(text: str | None) -> str | None:
       return None if text is None else momentOf(datetime.datetime.fromisoformat(text), zoneOf(), translator)
 
-    return Response(render_template("quality.html", package=package, found=workspace.quality(trialCode), moment=moment, **contextOf(translator)))
+    return Response(render_template("quality.html", package=package, found=workspace.quality(trialCode), moment=moment, problem=problem,
+                                    maySignOff=Permission.manageTrials in workspace.permissionsAt(f"trial:{trialCode}"), **contextOf(translator)), 400 if problem else 200)
 
   @blueprint.get("/trials/<trialCode>/field-sheet")
   def fieldSheet(trialCode: str) -> Response:

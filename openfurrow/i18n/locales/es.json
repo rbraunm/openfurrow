@@ -7173,6 +7173,22 @@
       "text": "Completo",
       "status": "machineDraft"
     },
+    "web.quality.signedOff": {
+      "text": "Aprobado por {who} el {at}",
+      "status": "machineDraft"
+    },
+    "web.quality.changedSince": {
+      "text": "Hay valores cambiados desde entonces.",
+      "status": "machineDraft"
+    },
+    "web.quality.signOff": {
+      "text": "Aprobar",
+      "status": "machineDraft"
+    },
+    "web.quality.note": {
+      "text": "Nota (opcional)",
+      "status": "machineDraft"
+    },
     "web.sheet.heading": {
       "text": "Hoja de campo",
       "status": "machineDraft"

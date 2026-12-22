@@ -9,7 +9,11 @@ from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.anova import AnalysisError
 from openfurrow.analysis.unusual import UnusualValue, unusualValues
+from openfurrow.identity.model import Permission
 from openfurrow.schema.assessment import AssessmentDataType
+from openfurrow.store.database import NotFoundError, StoreError
+from openfurrow.store.repository import loadObservations, loadPackage
+from openfurrow.store.signOffs import SignOff, addSignOff, digestOf, signOffs
 
 
 class MissingPlot(BaseModel):
@@ -37,12 +41,16 @@ class AssessmentQuality(BaseModel):
   unnamed: int
   firstAt: str | None
   lastAt: str | None
+  signedOff: SignOff | None = None
+  changedSince: bool = False
 
 
 class QualityOperations:
   def quality(self, trialCode: str) -> list[AssessmentQuality]:
     """Every assessment of the trial, looked over."""
     trial = self._analysed(trialCode)
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      signed = {one.assessmentCode: one for one in signOffs(session, trialCode)}
     latest = {(one.assessmentCode, one.plotNumber, one.subsample): one for one in self.valueHistory(trialCode)}
     numbers = [plot.plotNumber for plot in (*trial.layout.plots, *trial.layout.checkPlots)]
     found = []
@@ -65,8 +73,22 @@ class QualityOperations:
       found.append(AssessmentQuality(
         assessmentCode=code, plots=len(numbers), complete=sum(1 for number in numbers if given[number] >= wanted),
         missing=[MissingPlot(plotNumber=number, lacking=wanted - given[number], deviations=why) for number, why in explained.items()], unusual=unusual,
-        notComputed=problem, raters=dict(raters.most_common()), unnamed=unnamed, firstAt=moments[0] if moments else None, lastAt=moments[-1] if moments else None))
+        notComputed=problem, raters=dict(raters.most_common()), unnamed=unnamed, firstAt=moments[0] if moments else None, lastAt=moments[-1] if moments else None,
+        signedOff=signed.get(code), changedSince=code in signed and signed[code].valuesDigest != digestOf(code, trial.observations)))
     return found
+
+  def signOff(self, trialCode: str, assessmentCode: str, note: str = "") -> None:
+    """Say that the assessment's values, as they are now, were looked over and hold."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.manageTrials, scope) as session:
+      if assessmentCode not in {one.assessmentCode for one in loadPackage(session, trialCode).assessments}:
+        raise NotFoundError(f"no assessment '{assessmentCode}' in trial '{trialCode}'")
+      own = [one for one in loadObservations(session, trialCode) if one.assessmentCode == assessmentCode]
+      if not own:
+        raise StoreError(f"assessment '{assessmentCode}' has no values to sign off")
+      digest = digestOf(assessmentCode, own)
+      addSignOff(session, trialCode, assessmentCode, digest, " ".join(note.split()), self.actor, self._clock())
+      self._audit(session, "assessment.signOff", scope, {"assessment": assessmentCode, "values": len(own), "valuesDigest": digest})
 
   @staticmethod
   def _concerns(deviation, trial, plotNumber: int) -> bool:

@@ -20,6 +20,7 @@ from openfurrow.schema.deviation import DeviationError, excludedPlots
 from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.valueRecord import ValueRevision
+from openfurrow.store.signOffs import SignOff
 
 bundleVersion = 2
 documentMember = "trial.json"
@@ -104,6 +105,7 @@ class BundleContext(BaseModel):
   settings: list[CarriedSetting] = []
   valueHistory: list[ValueRevision] = []
   analysisRuns: list[CarriedRun] = []
+  signOffs: list[SignOff] = []
 
 
 def _json(value: Any) -> bytes:

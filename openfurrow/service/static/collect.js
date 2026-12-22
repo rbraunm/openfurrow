@@ -472,10 +472,13 @@ async function showPhotos() {
 }
 
 async function takePhoto(event) {
+  const { plot } = trial.plots[at];
   for (const file of event.target.files) {
     const day = new Date();
     const takenOn = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-    await stored("photos", "readwrite", (store) => store.add({ address: addresses.photo, plot: trial.plots[at].plot, name: file.name, takenOn, content: file }));
+    // Safari keeps no files in a private window, but the bytes of one.
+    const content = await new Response(file).arrayBuffer();
+    await stored("photos", "readwrite", (store) => store.add({ address: addresses.photo, plot, name: file.name, takenOn, content }));
   }
   event.target.value = "";
   part("photoStatus").textContent = said("photoKept");

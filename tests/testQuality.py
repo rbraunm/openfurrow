@@ -18,7 +18,7 @@ from openfurrow.schema import Observation, TrialLayout
 from openfurrow.schema.deviation import DeviationFacts
 from openfurrow.schema.valueRecord import Circumstance
 from openfurrow.service import createApp
-from openfurrow.workspace import Workspace
+from openfurrow.workspace import StoreError, Workspace
 from storeHelpers import standardStudy
 
 
@@ -101,3 +101,24 @@ def testTheSheetHasThePlotsInWalkingOrderAndNoTreatment(store, newStore):
   assert re.findall(r'<th scope="row" class="code">(\d+)</th>', page) == ["101", "102", "103", "104", "201", "202", "203", "204", "301", "302", "303", "304"]
   assert "0 = none; 1 = some; 2 = dead" in page and "3 in each plot" in page and "UTC" not in page
   assert client.get("/trials/KIT-1/field-sheet?assessment=NOPE").status_code == 404
+
+
+def testASignOffHoldsForTheValuesItWasGivenForAndGoesAlongInABundle(store, newStore):
+  store.recordValues("KIT-1", "SEV", [Observation(plotNumber=101, assessmentCode="SEV", value=5.0), Observation(plotNumber=102, assessmentCode="SEV", value=6.0)])
+  with pytest.raises(StoreError, match="has no values to sign off"):
+    store.signOff("KIT-1", "WILT")
+  client, origin = createApp(newStore("quality")).test_client(), {"Origin": "http://localhost"}
+  assert client.post("/trials/KIT-1/quality", data={"assessment": "SEV", "note": " Checked  against photos "}, headers=origin).status_code == 302
+  signed = store.quality("KIT-1")[0]
+  assert signed.signedOff.note == "Checked against photos" and not signed.changedSince
+  page = client.get("/trials/KIT-1/quality").get_data(as_text=True)
+  assert "Signed off by" in page and "Values have changed since" not in page and page.count('type="submit">Sign off<') == 0
+  another = Workspace.create(newStore("another"), Actor.operator("test"))
+  another.addBundle(store.bundleFor("KIT-1"), standardStudy(another))
+  assert another.quality("KIT-1")[0].signedOff == signed.signedOff and not another.quality("KIT-1")[0].changedSince
+  another.close()
+  store.recordValues("KIT-1", "SEV", [Observation(plotNumber=102, assessmentCode="SEV", value=7.0)])
+  assert store.quality("KIT-1")[0].changedSince and "Values have changed since" in client.get("/trials/KIT-1/quality").get_data(as_text=True)
+  store.recordValues("KIT-1", "SEV", [Observation(plotNumber=102, assessmentCode="SEV", value=6.0)])
+  assert not store.quality("KIT-1")[0].changedSince
+  assert client.post("/api/v1/trials/KIT-1/sign-offs/SEV?note=Again").get_json()["signedOff"]["note"] == "Again"

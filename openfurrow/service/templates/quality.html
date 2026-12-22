@@ -8,6 +8,7 @@
   <p class="code trial-code">{{ package.trial.trialCode }}</p>
 </div>
 <p class="intro">{{ t.text('web.quality.intro') }}</p>
+{% if problem %}<div class="error" role="alert">{{ problem }}</div>{% endif %}
 {% for one in found %}
 {% set assessment = package.assessmentFor(one.assessmentCode) %}
 {% set rating = package.ratingFor(one.assessmentCode) %}
@@ -48,6 +49,16 @@
   <p class="help">{{ t.text('web.quality.notComputed', reason=one.notComputed) }}</p>
   {% elif rating.dataType.value == 'numeric' and one.complete %}
   <p>{{ t.text('web.quality.nothingUnusual') }}</p>
+  {% endif %}
+  {% if one.signedOff %}
+  <p class="{{ 'warning' if one.changedSince else 'level' }}">{{ t.text('web.quality.signedOff', who=one.signedOff.signedByName or t.text('web.quality.unnamed'), at=moment(one.signedOff.signedAt)) }}{% if one.signedOff.note %}: <bdi>{{ one.signedOff.note }}</bdi>{% endif %}{% if one.changedSince %} <strong>{{ t.text('web.quality.changedSince') }}</strong>{% endif %}</p>
+  {% endif %}
+  {% if maySignOff and one.firstAt and (not one.signedOff or one.changedSince) %}
+  <form method="post" class="administration-inline">
+    <input type="hidden" name="assessment" value="{{ one.assessmentCode }}">
+    <label><span class="field-label">{{ t.text('web.quality.note') }}</span><input type="text" name="note" dir="auto" maxlength="200"></label>
+    <button class="button button-quiet" type="submit">{{ t.text('web.quality.signOff') }}</button>
+  </form>
   {% endif %}
   {% if not one.missing and not one.unusual %}<p class="level">{{ t.text('web.quality.good') }}</p>{% endif %}
 </section>

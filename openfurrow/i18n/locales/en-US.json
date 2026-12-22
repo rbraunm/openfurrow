@@ -7173,6 +7173,22 @@
       "text": "Complete",
       "status": "source"
     },
+    "web.quality.signedOff": {
+      "text": "Signed off by {who} on {at}",
+      "status": "source"
+    },
+    "web.quality.changedSince": {
+      "text": "Values have changed since.",
+      "status": "source"
+    },
+    "web.quality.signOff": {
+      "text": "Sign off",
+      "status": "source"
+    },
+    "web.quality.note": {
+      "text": "Note (optional)",
+      "status": "source"
+    },
     "web.sheet.heading": {
       "text": "Field sheet",
       "status": "source"
