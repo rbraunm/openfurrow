@@ -57,6 +57,7 @@ from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
 from openfurrow.schema.assessment import AssessmentDataType, Rating, SubsampleRule, Transform, UntreatedCheck
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
+from openfurrow.reports.cells import cellText
 from openfurrow.reports.charts import ChartBar, MeansChart
 from openfurrow.reports.lineCharts import ChartSeries, LineChart, mostSeries
 from openfurrow.settings import jsonValue
@@ -240,7 +241,7 @@ def _protocolSection(package: TrialPackage, differences: list[str] | None, trans
     return []
   if not differences:
     return [translator.text("report.protocol.followed"), ""]
-  return [translator.text("report.protocol.differs"), "", *(f"- {_cell(difference)}" for difference in differences), ""]
+  return [translator.text("report.protocol.differs"), "", *(f"- {cellText(difference)}" for difference in differences), ""]
 
 
 def _attachmentsSection(attachments: Sequence[Attachment], translator: Translator) -> list[str]:
@@ -387,7 +388,7 @@ def _field(translator: Translator, key: str, value: object, /, **labelPlaceholde
 def _titleLines(package: TrialPackage, letterhead: str | None, translator: Translator) -> list[str]:
   lines = [f"# {translator.text('report.heading.trialReport', title=package.trial.title)}", ""]
   if letterhead is not None:
-    lines += [f"**{_cell(letterhead)}**", ""]
+    lines += [f"**{cellText(letterhead)}**", ""]
   if not translator.isAuthoritative:
     lines += [f"_{translator.text('report.draftNotice')}_", ""]
   return lines
@@ -723,7 +724,7 @@ def _contrastLines(result, package: TrialPackage, significanceLevel: float, unit
     lines += [f"| {' | '.join(header)} |", "|---|---:|---:|---:|---:|---:|---:|"]
     for one in computed:
       freedom = translator.integer(int(one.degreesOfFreedom)) if one.degreesOfFreedom.is_integer() else translator.number(one.degreesOfFreedom, decimals=1)
-      lines.append(f"| {_cell(names[one.contrastCode])} | {number(one.estimate)} | {number(one.standardError)} "
+      lines.append(f"| {cellText(names[one.contrastCode])} | {number(one.estimate)} | {number(one.standardError)} "
                    f"| {translator.text('report.contrasts.between', lower=number(one.lower), upper=number(one.upper))} | {freedom} "
                    f"| {translator.number(one.tStatistic, decimals=2)} | {_probabilityCell(one.pValue, translator)} |")
     lines.append("")
@@ -901,14 +902,9 @@ def _table(header: list[str], rows: list[list[str | None]], translator: Translat
   absent = translator.text("report.value.absent")
   lines = [f"| {' | '.join(header)} |", "|" + "---|" * len(header)]
   for row in rows:
-    cells = (absent if cell is None else _cell(cell) for cell in row)
+    cells = (absent if cell is None else cellText(cell) for cell in row)
     lines.append(f"| {' | '.join(cells)} |")
   return lines
-
-
-def _cell(text: str) -> str:
-  """Authored text as a table cell: a pipe or a line break in it would end the cell."""
-  return " ".join(text.split()).replace("|", "\\|")
 
 
 def _quantityText(quantity: Quantity, translator: Translator) -> str:
@@ -1048,7 +1044,7 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
   lines.append("")
   lines += [f"| {' | '.join(translator.text(f'report.{key}') for key in ('anova.column.source', 'randomBlocks.numerator', 'randomBlocks.denominator', 'anova.column.fStatistic', 'anova.column.probability'))} |",
             "|---|---:|---:|---:|---:|"]
-  lines += [f"| {_cell(named(one.factors))} | {translator.integer(one.numeratorDegreesOfFreedom)} | {freedom(one.denominatorDegreesOfFreedom)} | {number(one.fStatistic, 2)} "
+  lines += [f"| {cellText(named(one.factors))} | {translator.integer(one.numeratorDegreesOfFreedom)} | {freedom(one.denominatorDegreesOfFreedom)} | {number(one.fStatistic, 2)} "
             f"| {_probabilityCell(one.pValue, translator)} |" for one in result.tests]
   lines.append("")
   for held in result.means:
@@ -1056,13 +1052,13 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
     header = [translator.text(f"report.{key}") for key in ("means.column.treatment", "randomBlocks.mean", "contrasts.column.standardError", "anova.column.degreesOfFreedom")]
     if held.factors:
       header[0] = named(held.factors)
-    lines += [f"| {' | '.join(map(_cell, header))} |" + (f" {translator.text('report.means.column.group')} |" if lettered else ""), "|---|---:|---:|---:|" + (":--:|" if lettered else "")]
+    lines += [f"| {' | '.join(map(cellText, header))} |" + (f" {translator.text('report.means.column.group')} |" if lettered else ""), "|---|---:|---:|---:|" + (":--:|" if lettered else "")]
     for one in held.means:
       if held.factors:
         label = ", ".join(next(level.name for level in factors[factor].levels if level.levelCode == code) for factor, code in zip(held.factors, one.codes))
       else:
         label = names[one.codes[0]]
-      lines.append(f"| {_cell(label)} | {number(one.mean)} | {number(one.standardError)} | {freedom(one.degreesOfFreedom)} |" + (f" {one.group} |" if lettered else ""))
+      lines.append(f"| {cellText(label)} | {number(one.mean)} | {number(one.standardError)} | {freedom(one.degreesOfFreedom)} |" + (f" {one.group} |" if lettered else ""))
     lines.append("")
   if any(one.group is None for held in result.means for one in held.means):
     lines += [translator.text("report.randomBlocks.noLetters"), ""]
@@ -1101,9 +1097,9 @@ def _overTimeLines(result, rating, package: TrialPackage, taken, translator: Tra
   unit = f" ({rating.unit})" if rating.unit else ""
   shown = lambda value: value if result.transform is Transform.none else backTransformMean(result.transform, value, result.transformOffset)
   means = [[shown(value) for value in one.means] for one in result.treatments]
-  lines = [f"### {translator.text('report.overTime.means', unit=unit)}", "", f"| {translator.text('report.means.column.treatment')} | {' | '.join(map(_cell, places))} |",
+  lines = [f"### {translator.text('report.overTime.means', unit=unit)}", "", f"| {translator.text('report.means.column.treatment')} | {' | '.join(map(cellText, places))} |",
            "|---|" + "---:|" * len(places)]
-  lines += [f"| {_cell(names[one.treatmentCode])} | {' | '.join(translator.number(value, decimals=3) for value in row)} |" for one, row in zip(result.treatments, means)]
+  lines += [f"| {cellText(names[one.treatmentCode])} | {' | '.join(translator.number(value, decimals=3) for value in row)} |" for one, row in zip(result.treatments, means)]
   lines.append("")
   if len(means) <= mostSeries:
     lines += _chartLines(LineChart(
@@ -1369,7 +1365,7 @@ def _factorMeans(
     f"| {translator.text('report.splitPlot.column.level')} | {meanHeader} | {translator.text('report.means.column.group')} |",
     "|---|---:|:--:|",
     *(
-      f"| {_cell(names[group.levelCode])} "
+      f"| {cellText(names[group.levelCode])} "
       f"| {translator.number(backTransformMean(result.transform, group.mean, result.transformOffset), decimals=3)} | {group.group} |"
       for group in separation.groups
     ),
@@ -1393,7 +1389,7 @@ def _combinationMeans(
   lines = [
     f"### {translator.text('report.splitPlot.heading.cellMeans', main=first.name, sub=second.name)}",
     "",
-    f"| {first.factorCode} | " + " | ".join(_cell(level.name) for level in second.levels) + " |",
+    f"| {first.factorCode} | " + " | ".join(cellText(level.name) for level in second.levels) + " |",
     "|---|" + "---:|" * len(second.levels),
   ]
   for row in first.levels:
@@ -1403,7 +1399,7 @@ def _combinationMeans(
       + (f" {letters[level.levelCode]}" if letters else "")
       for level in second.levels
     )
-    lines.append(f"| {_cell(row.name)} | " + " | ".join(cells) + " |")
+    lines.append(f"| {cellText(row.name)} | " + " | ".join(cells) + " |")
   name = translator.text(
     "report.difference.hsd" if comparisons.methodKey == methodKeyFor(MeanComparison.tukeyHSD) else "report.difference.lsd")
   lines += [
@@ -1508,7 +1504,7 @@ def _anovaTable(
   lines = [f"| {header} |", "|---|---:|---:|---:|---:|---:|"]
   for row in table:
     lines.append(
-      f"| {_cell(nameOf(row) or sourceNames[row.source])} "
+      f"| {cellText(nameOf(row) or sourceNames[row.source])} "
       f"| {translator.integer(row.degreesOfFreedom)} "
       f"| {translator.number(row.sumOfSquares, decimals=4)} "
       f"| {translator.number(row.meanSquare, decimals=4)} "
@@ -1724,7 +1720,7 @@ def _treatmentMeansLines(
   named = any(name != code for code, name in names.items())
 
   def meanCells(treatmentCode: str, mean: float, standardError: float) -> str:
-    treatment = f"{treatmentCode} | {_cell(names[treatmentCode])}" if named else treatmentCode
+    treatment = f"{treatmentCode} | {cellText(names[treatmentCode])}" if named else treatmentCode
     if not adjusted:
       return f"| {treatment} | {shown(mean)} "
     return f"| {treatment} | {shown(mean)} | {translator.integer(plotsOf[treatmentCode])} | {figure(standardError)} "

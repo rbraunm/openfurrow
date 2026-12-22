@@ -4,7 +4,7 @@
 import csv
 import json
 import re
-from datetime import date
+from datetime import date, datetime, time
 from pathlib import Path
 
 import pytest
@@ -30,7 +30,10 @@ from openfurrow.i18n import (
   MessageStatus,
   availableLocales,
   formatDate,
+  formatInteger,
+  formatMoment,
   formatNumber,
+  formatTime,
   loadCatalog,
   placeholdersIn,
   sourceLocale,
@@ -249,10 +252,34 @@ def testBritishLocaleUsesBritishSpelling(workspace):
   assert american != british
 
 
-def testDateOrderDiffersBetweenEnglishLocales():
-  when = date(2025, 6, 1)
-  assert formatDate(when, "en-US") == "06/01/2025"
-  assert formatDate(when, "en-GB") == "01/06/2025"
+# What ICU 78.3 (CLDR 48, in Node 24's Intl) makes of the same values, but that Node writes a plain space before AM and PM.
+@pytest.mark.parametrize("locale, negative, large, small, day, morning, evening, precise, moment", [
+  ("en-US", "-1,234.50", "12,345", "1,234", "6/1/2025", "8:05\u202fAM", "8:30\u202fPM", "8:30:07\u202fPM", "6/1/2025, 8:30\u202fPM"),
+  ("en-GB", "-1,234.50", "12,345", "1,234", "01/06/2025", "08:05", "20:30", "20:30:07", "01/06/2025, 20:30"),
+  ("es", "-1234,50", "12.345", "1234", "1/6/2025", "8:05", "20:30", "20:30:07", "1/6/2025, 20:30"),
+  ("fr", "-1\u202f234,50", "12\u202f345", "1\u202f234", "01/06/2025", "08:05", "20:30", "20:30:07", "01/06/2025 20:30"),
+  ("ar", "\u200e-1,234.50", "12,345", "1,234", "1\u200f/6\u200f/2025", "8:05 \u0635", "8:30 \u0645", "8:30:07 \u0645", "1\u200f/6\u200f/2025\u060c 8:30 \u0645"),
+])
+def testNumbersAndMomentsAreWrittenAsUnicodesOwnLibraryWritesThem(locale, negative, large, small, day, morning, evening, precise, moment):
+  assert (formatNumber(-1234.5, locale, 2, useGrouping=True), formatInteger(12345, locale, True), formatInteger(1234, locale, True)) == (negative, large, small)
+  assert (formatDate(date(2025, 6, 1), locale), formatTime(time(8, 5), locale), formatTime(time(20, 30), locale), formatTime(time(20, 30, 7), locale)) == (day, morning, evening, precise)
+  assert formatMoment(datetime(2025, 6, 1, 20, 30), locale) == moment
+
+
+def testNoonAndMidnightAreTwelve():
+  assert [formatTime(time(hour), "en-US") for hour in (0, 12, 13)] == ["12:00\u202fAM", "12:00\u202fPM", "1:00\u202fPM"]
+
+
+def testEveryLocaleWithACatalogHasItsFormats():
+  assert all(formatInteger(1, locale) == "1" for locale in availableLocales())
+
+
+def testFrenchPunctuationIsSpacedAsFrenchHasIt():
+  wrong = {}
+  for key, message in json.loads((_localeDirectory / "fr.json").read_text(encoding="utf-8"))["messages"].items():
+    if re.search(r"[^\u202f][;!?](?=[\s*)]|$)|[^\u00a0\s:]:(?=[\s*]|$)| :|«[^\u00a0]|[^\u00a0]»|[^\W\d_]'[^\W\d_]", message["text"]):
+      wrong[key] = message["text"]
+  assert wrong == {}
 
 
 def testReportContainsNoUntranslatedSourceLeak(workspace):

@@ -104,7 +104,7 @@ def testTheDefaultsProtectAResult(setup):
   for change in (lambda data: data["treatments"][2].update(name="Program B, renamed"),
                  lambda data: data["applications"][0].update(method="Spray"),
                  lambda data: data["trial"].update(title="Renamed"), lambda data: data["assessments"][1].update(notes="Late")):
-    assert "and the trial was closed on 09/01/2025." in refusal(workspace, change)
+    assert "and the trial was closed on 9/1/2025." in refusal(workspace, change)
   with pytest.raises(EditRefused, match=r"editing\.values \(default\): the values may be edited until the trial is closed"):
     enterYield(workspace)
   with pytest.raises(EditRefused, match=r"editing\.siteAndConditions \(default\)"):
@@ -129,7 +129,7 @@ def testAnEditRuleIsSetAtTheServerAPlaceOrATrialAndTheRefusalSaysWhere(setup):
   assert said in text(pages.send("treatments", {"treatments.1.name": "Program A, renamed"}))
   french = text(RecordPages(client, trialCode, "?locale=fr").send("treatments", {"treatments.1.name": "Programme A"}))
   assert f"editing.treatments ({loadCatalog('fr').text('report.settings.source.trial')})" in french
-  assert "jusqu&#39;à la saisie de la première valeur" in french
+  assert "jusqu’à la saisie de la première valeur" in french
 
   workspace.setSetting(f"trial:{trialCode}", "editing.treatments", "always")
   workspace.closeTrial(trialCode, datetime.date(2025, 9, 1))

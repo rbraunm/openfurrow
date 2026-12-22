@@ -23,7 +23,7 @@ def registerPhonePages(blueprint: Blueprint, workspace: Workspace, translatorOf:
 
   def page(trialCode: str, translator, status: int = 200, problem: str | None = None) -> Response:
     held, link = phones(), phones().linkTo(trialCode)
-    said = lambda moment: None if moment is None else f"{translator.date(moment.astimezone().date())} {translator.time(moment.astimezone().time().replace(microsecond=0))}"
+    said = lambda moment: None if moment is None else translator.moment(moment.astimezone())
     ways = [] if link is None or held.problem else [
       {"address": address, "code": qrSVG(address, translator.text("web.phone.scan")), "hotspot": f"//{hotspotAddress}:" in address} for address in held.addressesOf(link)]
     return Response(render_template(

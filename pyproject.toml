@@ -65,6 +65,8 @@ version = {attr = "openfurrow.version.softwareVersion"}
 [tool.setuptools.package-data]
 openfurrow = [
   "i18n/locales/*.json",
+  "i18n/cldr.json",
+  "i18n/cldrLicence.txt",
   "service/templates/*.html",
   "service/static/*.css",
   "service/static/*.js",

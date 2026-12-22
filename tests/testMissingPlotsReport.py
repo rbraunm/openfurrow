@@ -224,7 +224,7 @@ def testEveryLocaleRendersTheMissingPlotReport(policy):
       assert f"- {english.text('report.reproducibility.missingPlots')}:" not in text, locale
   french = report(oneMissing, "leastSquares", locale="fr")
   assert "| R75 - R100 | 348,033 | 256,965 | 551,136 | non |" in french
-  assert "PPDS (alpha = 0,05), qui diff\u00e8re selon la paire: 503,116 \u00e0 551,136" in french
+  assert "PPDS (alpha = 0,05), qui diff\u00e8re selon la paire\u00a0: 503,116 \u00e0 551,136" in french
 
 
 def testTheReportPageAndTheStoredSettingAgree(newStore):

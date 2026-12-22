@@ -196,7 +196,8 @@ def _registerErrorHandlers(application: Flask) -> None:
 def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrowConfig) -> None:
   @application.get("/health")
   def health() -> Response:
-    return _json({"status": "ok", "locales": availableLocales()})
+    instance = application.config.get("openfurrowInstance")
+    return _json({"status": "ok", "locales": availableLocales()} | ({} if instance is None else {"instance": instance}))
 
   @application.get("/ready")
   def ready() -> Response:

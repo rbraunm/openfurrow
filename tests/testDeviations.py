@@ -523,11 +523,11 @@ def testTheReportListsEveryDeviationAndShowsExcludedValuesAsRecorded():
     "record and their plots are analyzed as missing, under the missing-plot policy.\n\n"
     "| No. | Kind | Noticed | Concerns | What happened | Consequence for the analysis | Status |\n"
     "|---|---|---|---|---|---|---|\n"
-    f"| 1 | Plot lost or damaged | 06/09/2026, Field lead | plots {plot} | {hail} | Values excluded from Y | In force |\n"
-    f"| 2 | Treatment misapplied | 05/02/2026, Sprayer | plots {other}; received treatment R50 "
+    f"| 1 | Plot lost or damaged | 6/9/2026, Field lead | plots {plot} | {hail} | Values excluded from Y | In force |\n"
+    f"| 2 | Treatment misapplied | 5/2/2026, Sprayer | plots {other}; received treatment R50 "
     "| Drift from \\| the next plot | None: every value is analyzed as recorded | In force |\n"
-    "| 3 | Plot lost or damaged | 06/09/2026, Field lead | blocks 3 | Hail on 8 June flattened the crop "
-    "| Values excluded from Y | Withdrawn 06/12/2026 by Lead: Block 3 was not hit |\n"
+    "| 3 | Plot lost or damaged | 6/9/2026, Field lead | blocks 3 | Hail on 8 June flattened the crop "
+    "| Values excluded from Y | Withdrawn 6/12/2026 by Lead: Block 3 was not hit |\n"
   ) in text
   assert (
     "A deviation leaves these values out of this analysis. They stay in the trial's record as recorded, and their "
@@ -568,7 +568,7 @@ def testTheReportDoesNotGuessForAnAssessmentWithoutADate():
   assert "Not analyzed: assessment 'Y' has no date, and deviation 1 excludes values from every assessment from 2026-06-10 on" in text
   assert ("- Values excluded by deviations: Y: not determined, because the assessment has no date and a deviation "
           "excludes values from a day on\n") in text
-  assert "Values excluded from every assessment from 06/10/2026 on" in text and "### Analysis of variance" not in text
+  assert "Values excluded from every assessment from 6/10/2026 on" in text and "### Analysis of variance" not in text
 
 
 @pytest.mark.parametrize("locale", availableLocales())
@@ -599,12 +599,13 @@ def testTheDeviationSectionsAreWrittenInEveryLocale(locale):
                       by="Lead", reason="No hail here") + " |\n"
   ) in text
   excludedPlot = translator.text("report.reproducibility.excludedPlot", plot=str(plot), deviations="1")
-  assert f"- {translator.text('report.reproducibility.excludedValues')}: Y: {excludedPlot}\n" in text
+  labelled = lambda value: "- " + translator.text("report.labelValue", label=translator.text("report.reproducibility.excludedValues"), value=value) + "\n"
+  assert labelled(translator.text("report.labelValue", label="Y", value=excludedPlot)) in text
   assert f"| {translator.text('report.excluded.column.recorded')} | {translator.text('report.excluded.column.deviation')} |" in text
   assert f"| 1 ({kind}) |\n" in text
   none = buildReport(package, layout, complete, locale=locale)
   assert f"## {translator.text('report.heading.deviations')}\n\n{translator.text('report.deviations.none')}\n" in none
-  assert f"- {translator.text('report.reproducibility.excludedValues')}: {translator.text('report.reproducibility.noneExcluded')}\n" in none
+  assert labelled(translator.text("report.reproducibility.noneExcluded")) in none
 
 
 def testEveryKindExtentAndConsequenceHasItsWordsInEveryLocale():
@@ -709,7 +710,7 @@ def testAWithdrawalRestoresTheOriginalAnalysisExactlyAndStaysInTheRecord(trial):
   workspace.clearSetting(f"trial:{trialCode}", "analysis.missingPlots")
   assert workspace.analyze(trialCode, "Y") == original
   restored = workspace.buildReport(trialCode)
-  assert "| Withdrawn 06/20/2026 by Trial lead: The wrong plot was named |" in restored
+  assert "| Withdrawn 6/20/2026 by Trial lead: The wrong plot was named |" in restored
   assert "- Values excluded by deviations: none\n" in restored
 
   def analysis(report):

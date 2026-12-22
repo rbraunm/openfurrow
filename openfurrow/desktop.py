@@ -10,6 +10,7 @@ import datetime
 import json
 import logging
 import os
+import secrets
 import sys
 import threading
 import time
@@ -60,7 +61,7 @@ def defaultStore() -> Path:
 
 
 class Running:
-  """The file that says where the running OpenFurrow answers; taking it away asks it to stop."""
+  """The file that says where the running OpenFurrow answers, and as which instance: a port it gave up may be another's by now. Taking the file away asks it to stop."""
 
   def __init__(self, folder: Path) -> None:
     self.path = folder / "running.json"
@@ -69,16 +70,32 @@ class Running:
     """What runs now; None when nothing does, or only a file is left of it."""
     try:
       told = json.loads(self.path.read_text(encoding="utf-8"))
-      with urllib.request.urlopen(f"http://127.0.0.1:{told['port']}/health", timeout=3) as answer:
-        return told if json.loads(answer.read()).get("status") == "ok" else None
+      return told if answers(told) else None
     except (OSError, ValueError, KeyError):
       return None
 
-  def write(self, port: int, store: Path) -> None:
-    self.path.write_text(json.dumps({"port": port, "store": str(store)}), encoding="utf-8")
+  def write(self, port: int, store: Path, instance: str) -> None:
+    self.path.write_text(json.dumps({"port": port, "store": str(store), "instance": instance}), encoding="utf-8")
+
+  def isOf(self, instance: str) -> bool:
+    try:
+      return json.loads(self.path.read_text(encoding="utf-8"))["instance"] == instance
+    except (OSError, ValueError, KeyError):
+      return False
 
   def remove(self) -> None:
-    self.path.unlink(missing_ok=True)
+    """Take the file away; Windows refuses for the moment another is reading it."""
+    for _ in range(50):
+      with contextlib.suppress(PermissionError):
+        return self.path.unlink(missing_ok=True)
+      time.sleep(0.02)
+    self.path.unlink()
+
+
+def answers(told: dict) -> bool:
+  """Whether the instance that wrote what is told still answers there."""
+  with urllib.request.urlopen(f"http://127.0.0.1:{told['port']}/health", timeout=3) as answer:
+    return json.loads(answer.read()).get("instance") == told["instance"]
 
 
 def makeReady(store: Path) -> None:
@@ -111,9 +128,9 @@ def makeReady(store: Path) -> None:
 class Watch(threading.Thread):
   """Stops the server when no page has asked for anything for a while and no phone may come, or when it is asked to."""
 
-  def __init__(self, server, running: Running, phones, idle: float, pause: float = 1.0) -> None:
+  def __init__(self, server, running: Running, instance: str, phones, idle: float, pause: float = 1.0) -> None:
     super().__init__(daemon=True)
-    self.server, self.running, self.phones, self.idle, self.pause = server, running, phones, idle, pause
+    self.server, self.running, self.instance, self.phones, self.idle, self.pause = server, running, instance, phones, idle, pause
     self.lastAsked = time.monotonic()
 
   def asked(self) -> None:
@@ -128,7 +145,7 @@ class Watch(threading.Thread):
         # After the computer slept, its pages have had no time to ask.
         self.asked()
       before = now
-      if not self.running.path.exists():
+      if not self.running.isOf(self.instance):
         log.info("asked to stop")
         break
       if now - self.lastAsked > self.idle:
@@ -185,13 +202,13 @@ def openDesktop(store: Path, folder: Path, showPage: bool = True, idle: float = 
     makeReady(store)
     from openfurrow.service import createApp
     from openfurrow.service.phones import Phones
-    application = createApp(str(store))
-    application.config["openfurrowDesktop"] = True
+    application, instance = createApp(str(store)), secrets.token_hex(8)
+    application.config |= {"openfurrowDesktop": True, "openfurrowInstance": instance}
     phones = application.extensions["openfurrowPhones"] = Phones(folder, application)
     server = _serverOn(application, port)
-    watch = Watch(server, running, phones, idle)
+    watch = Watch(server, running, instance, phones, idle)
     application.before_request(watch.asked)
-    running.write(server.port, store)
+    running.write(server.port, store, instance)
   phones.resume()
   watch.start()
   log.info("open on port %s", server.port)
@@ -201,7 +218,8 @@ def openDesktop(store: Path, folder: Path, showPage: bool = True, idle: float = 
     server.run()
   finally:
     phones.stop()
-    running.remove()
+    if running.isOf(instance):
+      running.remove()
     log.info("closed")
 
 
@@ -215,8 +233,9 @@ def stopDesktop(folder: Path, seconds: float = 20) -> bool:
   end = time.monotonic() + seconds
   while time.monotonic() < end:
     try:
-      urllib.request.urlopen(f"http://127.0.0.1:{told['port']}/health", timeout=1).close()
-    except OSError:
+      if not answers(told):
+        return True
+    except (OSError, ValueError):
       return True
     time.sleep(0.2)
   raise OSError(f"OpenFurrow did not stop within {seconds:.0f} seconds")

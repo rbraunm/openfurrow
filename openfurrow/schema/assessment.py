@@ -117,7 +117,7 @@ class Rating(BaseModel):
   )
   transform: Transform = Field(
     default=Transform.none,
-    description="Variance-stabilizing transform for a numeric rating; enters the content hash (0006).",
+    description="Variance-stabilizing transform for a numeric rating; part of the content hash.",
   )
   transformOffset: float = Field(
     default=0.0, ge=0.0, description="Added before a log or square-root transform, e.g. 1 for log10(x + 1).",

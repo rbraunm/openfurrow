@@ -8,12 +8,13 @@ import pytest
 from pydantic import ValidationError
 
 from openfurrow import TrialPackage, Workspace, schemaVersion
-from openfurrow.analysis import AnalysisError, analyzeRcbd
+from openfurrow.analysis import AnalysisError, analyzeFactorial, analyzeRcbd
 from openfurrow.analysis.subsamples import missingSubsamples, plotValues
 from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import TrialDocument
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 from storeHelpers import standardStudy, uploaded
 
 
@@ -58,6 +59,33 @@ def testPlotMeansGiveTheExperimentalErrorTest():
   treatment = next(row for row in result.table if row.source == "treatment")
   assert treatment.fStatistic == pytest.approx(table.loc["C(t)", "mean_sq"] / experimentalError, rel=1e-10)
   assert result.errorMeanSquare == pytest.approx(experimentalError / 3, rel=1e-10)
+
+
+@pytest.mark.parametrize("rule, scale", [("mean", 1), ("sum", 25)])
+def testBeallsWebwormsCountedInTwentyFiveUnitsAPlot(rule, scale):
+  """R 4.6.2: anova of the plots' means, y ~ block + spray * lead; for the plots' sums every sum of squares is 25 squared times it."""
+  with (dataFolder / "beallWebworms.csv").open(encoding="utf-8", newline="") as handle:
+    rows = list(csv.DictReader(handle))
+  given = packageDict(rule, 25)
+  levels = {"T1": ("N", "N"), "T2": ("Y", "N"), "T3": ("N", "Y"), "T4": ("Y", "Y")}
+  given["factors"] = [{"factorCode": name, "name": name, "levels": [{"levelCode": level, "name": level} for level in ("N", "Y")]} for name in ("SPRAY", "LEAD")]
+  given["treatments"] = [{"treatmentCode": code, "name": code, "factorLevels": {"SPRAY": spray, "LEAD": lead}} for code, (spray, lead) in levels.items()]
+  given["design"]["replications"] = 13
+  given["ratings"] = [{"ratingCode": "SEV", "name": "Webworms", "dataType": "numeric", "minValue": 0, "measurementKind": "count"}]
+  package = TrialPackage.model_validate(given)
+  layout = generateLayout(package)
+  counts = {(int(row["block"]), row["treatment"], int(row["unit"])): float(row["count"]) for row in rows}
+  observations = [Observation(plotNumber=plot.plotNumber, assessmentCode="SEV", subsample=unit, value=counts[plot.block, plot.treatmentCode, unit])
+                  for plot in layout.plots for unit in range(1, 26)]
+  result = analyzeFactorial("SEV", package, layout, observations)
+  byName = {row.source: row for row in result.table}
+  own = {"block": byName["block"], "SPRAY": result.rowOf("SPRAY"), "LEAD": result.rowOf("LEAD"), "both": result.rowOf("SPRAY", "LEAD"), "error": byName["error"]}
+  expected = {"block": (12, 3.839323076923), "SPRAY": (1, 5.795569230769), "LEAD": (1, 1.3312), "both": (1, 0.673969230769), "error": (36, 3.278461538462)}
+  for name, (df, squares) in expected.items():
+    row = own[name]
+    assert (row.degreesOfFreedom, row.sumOfSquares) == (df, pytest.approx(squares * scale ** 2, rel=1e-11)), name
+  assert [round(own[name].fStatistic, 5) for name in ("SPRAY", "LEAD", "both")] == [63.63976, 14.61759, 7.40069]
+  assert own["both"].pValue == pytest.approx(0.00997661, rel=1e-6)
 
 
 def testAMeanIsTakenOverTheSubsamplesRecordedAndTheReportSaysSo():

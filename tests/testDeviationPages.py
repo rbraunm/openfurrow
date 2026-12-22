@@ -118,7 +118,7 @@ def testADeviationIsRecordedChangedAndWithdrawnOnItsPages(served):
   assert withdrawn.status_code == 302 and withdrawn.headers["Location"] == f"{address}?done=withdrawn"
   listing = text(client.get(withdrawn.headers["Location"]))
   assert english.text("web.deviations.done.withdrawn") in listing
-  assert "Withdrawn 06/20/2026 by Trial lead: Wrong plot" in listing and '<tr class="deviation-withdrawn">' in listing
+  assert "Withdrawn 6/20/2026 by Trial lead: Wrong plot" in listing and '<tr class="deviation-withdrawn">' in listing
   assert workspace.deviations(trialCode)[0].withdrawal == withdrawalFrom(
     {"withdrawnOn": "2026-06-20", "withdrawnBy": "Trial lead", "reason": "Wrong plot"})
 
@@ -456,5 +456,5 @@ def testTheCommandLineRefusesByNameAndItsExportsCarryTheDeviations(served, capsy
   capsys.readouterr()
   assert main(["report", location, trialCode]) == 0
   report = capsys.readouterr().out
-  assert f"| 1 | Plot lost or damaged | 06/09/2026, Field lead | plots {plot} | {hail} | Values excluded from JULY | In force |" in report
+  assert f"| 1 | Plot lost or damaged | 6/9/2026, Field lead | plots {plot} | {hail} | Values excluded from JULY | In force |" in report
   assert f"- Values excluded by deviations: JULY: plot {plot} (deviation 1)\n" in report

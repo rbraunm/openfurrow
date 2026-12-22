@@ -7,6 +7,7 @@ import datetime
 from collections import Counter
 
 from openfurrow.i18n import Translator
+from openfurrow.reports.cells import cellText
 from openfurrow.store.audit import AuditEvent
 
 mostRows = 50
@@ -16,8 +17,7 @@ _signIns = ("signIn", "signIn.refused")
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
-  cell = lambda text: " ".join(text.split()).replace("|", "\\|")
-  return [f"| {' | '.join(header)} |", "|" + "---|" * len(header), *(f"| {' | '.join(map(cell, row))} |" for row in rows), ""]
+  return [f"| {' | '.join(header)} |", "|" + "---|" * len(header), *(f"| {' | '.join(map(cellText, row))} |" for row in rows), ""]
 
 
 def auditSummary(events: list[AuditEvent], since: datetime.datetime, until: datetime.datetime, translator: Translator) -> str:

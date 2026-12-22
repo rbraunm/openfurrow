@@ -229,8 +229,8 @@ def testReportTabulatesWhatIsRecordedOfEachApplication():
     "| Application | A | B |\n"
     "|---|---|---|\n"
     "| Timing | BBCH 31 | BBCH 39 |\n"
-    "| Date | 05/02/2025 | - |\n"
-    "| Time | 09:30 | - |\n"
+    "| Date | 5/2/2025 | - |\n"
+    "| Time | 9:30\u202fAM | - |\n"
     "| Method | Broadcast spray | - |\n"
     "| Placement | Foliar | - |\n"
     "| Equipment | Plot sprayer | - |\n"
@@ -270,8 +270,8 @@ def testReportLeavesOutAnApplicationRowNothingIsRecordedIn():
 def testReportShowsSecondsOfATimeOnlyWhenRecorded():
   def recordSeconds(data):
     data["applications"][0]["time"] = "09:30:15"
-  assert "| Time | 09:30:15 | - |" in recordedReport(recordSeconds)
-  assert "| Time | 09:30 | - |" in recordedReport()
+  assert "| Time | 9:30:15\u202fAM | - |" in recordedReport(recordSeconds)
+  assert "| Time | 9:30\u202fAM | - |" in recordedReport()
 
 
 def testRecordedTrialRendersInTheReadersLocale():
@@ -348,14 +348,14 @@ def testReportPlacesPlantingSoilAndWeatherWhereTheStandardDoes():
   package = recordedPackage(addConditions)
   report = buildReport(package, generateRcbdLayout(package), [])
   assert (
-    "## Planting\n\n- Cultivar: Laureate\n- Sowing date: 03/20/2025\n- Seeding rate: 350 seeds/m2\n\n## Design"
+    "## Planting\n\n- Cultivar: Laureate\n- Sowing date: 3/20/2025\n- Seeding rate: 350 seeds/m2\n\n## Design"
   ) in report
   assert (
     "## Soil\n\n- Texture: silty clay loam\n- pH: 6.8\n- pH method: water 1:2.5\n- Organic matter: 2.4%\n"
   ) in report
   assert (
     "## Weather\n\n| Date | Rainfall | Minimum temperature | Notes |\n|---|---|---|---|\n"
-    "| 05/01/2025 | 4.2 mm | - | - |\n| 05/02/2025 | - | -0.5 C | Ground frost |\n"
+    "| 5/1/2025 | 4.2 mm | - | - |\n| 5/2/2025 | - | -0.5 C | Ground frost |\n"
   ) in report
   order = [report.index(heading) for heading in
            ("## Planting", "## Design", "## Applications", "## Soil", "## Weather", "## Ratings")]
@@ -395,8 +395,8 @@ def testReportListsEachOccasionWithDaysAfterItsApplication():
     "## Assessments\n\n"
     "| Code | Rating | Timing | Date | Crop stage | Target stage | Days after application | Assessed by | Sample size |\n"
     "|---|---|---|---|---|---|---|---|---|\n"
-    "| SEV0 | SEV | - | 05/01/2025 | - | - | -1 DA-A | - | - |\n"
-    "| SEV14 | SEV | 14 DA-A | 05/16/2025 | BBCH 39 | Lesions on F-2 | 14 DA-A | Field team | 10 leaves |\n"
+    "| SEV0 | SEV | - | 5/1/2025 | - | - | -1 DA-A | - | - |\n"
+    "| SEV14 | SEV | 14 DA-A | 5/16/2025 | BBCH 39 | Lesions on F-2 | 14 DA-A | Field team | 10 leaves |\n"
     "| LODGE | LODGE | - | - | - | - | - | - | - |\n"
   ) in occasionsReport()
 

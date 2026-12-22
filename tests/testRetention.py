@@ -1121,7 +1121,7 @@ def testTheTrialPageClosesReopensHoldsAndReleases(aged, location):
   closed = post(action="close", closedOn="2026-01-05")
   assert closed.status_code == 302 and closed.headers["Location"].endswith("/trials/TRIAL-A?done=close")
   page = pageOf(client.get(closed.headers["Location"]))
-  assert "The closed date is recorded." in page and "This trial was closed on 01/05/2026." in page
+  assert "The closed date is recorded." in page and "This trial was closed on 1/5/2026." in page
   assert operator.closedOn("TRIAL-A") == datetime.date(2026, 1, 5)
 
   unreasoned = post(action="hold", reason=" ")

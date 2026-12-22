@@ -137,3 +137,20 @@ block design, in a dry and a wet season (`season, nitrogen, rep, yield`).
 
 - Source: Gomez & Gomez (1984), Statistical Procedures for Agricultural Research, page 318; via agridat
   1.27 (MIT), `gomez.wetdry`. The tests hold the combined analysis over the seasons against R's.
+
+## fisherBarley.csv
+
+Yields of five barley varieties at six stations in Minnesota in 1931 and 1932, each the total of three plots
+(`station, year, variety, yield`).
+
+- Source: Fisher (1935), The Design of Experiments, from Immer, Hayes & Powers (1934); via agridat 1.27 (MIT),
+  `fisher.barley`. R's MASS package holds the same yields as `immer`. The tests take each station as a trial with
+  its years as blocks and hold the analysis over the stations against R's.
+
+## beallWebworms.csv
+
+Webworms counted in 25 unit areas of each plot of a sugar beet field: 13 blocks, no treatment (T1), a contact spray
+(T2), lead arsenate (T3) and both (T4) (`block, treatment, unit, count`; the unit areas are numbered along the rows).
+
+- Source: Beall (1940), Ecology 21:460-474, Table 6; via agridat 1.27 (MIT), `beall.webworms`. The tests hold the
+  analysis of the plots' means and sums against R's.

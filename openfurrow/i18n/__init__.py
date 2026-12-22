@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Localization: keyed message catalogs and locale-aware display formatting (0007)."""
+"""Localization: keyed message catalogs and locale-aware display formatting."""
 
 from openfurrow.i18n.catalog import (
   Catalog,
@@ -10,7 +10,7 @@ from openfurrow.i18n.catalog import (
   placeholdersIn,
   sourceLocale,
 )
-from openfurrow.i18n.formatting import FormattingError, formatDate, formatInteger, formatNumber, textDirection
+from openfurrow.i18n.formatting import FormattingError, formatDate, formatInteger, formatMoment, formatNumber, formatTime, textDirection
 from openfurrow.i18n.translator import Translator, translatorFor
 
 __all__ = [
@@ -22,7 +22,9 @@ __all__ = [
   "availableLocales",
   "formatDate",
   "formatInteger",
+  "formatMoment",
   "formatNumber",
+  "formatTime",
   "textDirection",
   "loadCatalog",
   "placeholdersIn",

@@ -81,6 +81,20 @@ def testItClosesItselfWhenNoPageAsks(tmp_path):
   assert not thread.is_alive() and not (tmp_path / "state" / "running.json").exists()
 
 
+def testAnotherProgramOnThePortItGaveUpIsNotTakenForIt(tmp_path, pagesOpened):
+  thread, told = begin(tmp_path / "ours" / "trials.db", tmp_path / "ours", showPage=False)
+  gone = Running(tmp_path / "gone")
+  gone.path.parent.mkdir()
+  gone.path.write_text(json.dumps(told | {"instance": "of a crash"}), encoding="utf-8")
+  assert Running(tmp_path / "ours").read() == told and gone.read() is None
+  assert not stopDesktop(gone.path.parent) and thread.is_alive()
+  other, second = begin(tmp_path / "theirs" / "trials.db", gone.path.parent, showPage=False)
+  assert second["port"] != told["port"] and second["store"].endswith(str(Path("theirs") / "trials.db"))
+  assert stopDesktop(gone.path.parent) and stopDesktop(tmp_path / "ours")
+  thread.join(20), other.join(20)
+  assert not thread.is_alive() and not other.is_alive()
+
+
 def testAnOlderStoreIsCopiedAndUpgradedAndAStoreIsCopiedOnceADay(tmp_path):
   store = tmp_path / "trials.db"
   with closing(sqlite3.connect(store)) as old:

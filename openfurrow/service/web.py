@@ -487,8 +487,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   def _moment(moment, zone: str, translator) -> str | None:
     if moment is None:
       return None
-    local = moment.astimezone(ZoneInfo(zone))
-    return f"{translator.date(local.date())} {translator.time(local.time().replace(microsecond=0))}"
+    return translator.moment(moment.astimezone(ZoneInfo(zone)))
 
   def _heartbeatContext(translator) -> dict:
     """The schedulers that check in, the one seen last first, and whether that one still does."""

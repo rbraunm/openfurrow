@@ -1,91 +1,98 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Locale-aware formatting of numbers and dates for display."""
+"""Numbers, dates and times for display, as Unicode's CLDR has each locale write them (cldr.json, made by scripts/cldrFormats.py)."""
 
 from __future__ import annotations
 
-from datetime import date, time
-
-
-class LocaleFormat:
-  """How one locale renders numbers and dates for display."""
-
-  def __init__(
-    self,
-    decimalSeparator: str,
-    groupSeparator: str,
-    dateOrder: str,
-  ) -> None:
-    self.decimalSeparator = decimalSeparator
-    self.groupSeparator = groupSeparator
-    self.dateOrder = dateOrder
+import functools
+import json
+import re
+from dataclasses import dataclass
+from datetime import date, datetime, time
+from pathlib import Path
 
 
 class FormattingError(Exception):
   """A locale has no formatting rules, or a value cannot be formatted."""
 
 
-_localeFormats: dict[str, LocaleFormat] = {
-  "en-US": LocaleFormat(decimalSeparator=".", groupSeparator=",", dateOrder="MDY"),
-  "en-GB": LocaleFormat(decimalSeparator=".", groupSeparator=",", dateOrder="DMY"),
-  "es": LocaleFormat(decimalSeparator=",", groupSeparator=".", dateOrder="DMY"),
-  "fr": LocaleFormat(decimalSeparator=",", groupSeparator=" ", dateOrder="DMY"),
-  "ar": LocaleFormat(decimalSeparator=".", groupSeparator=",", dateOrder="DMY"),
-}
+@dataclass(frozen=True)
+class LocaleFormat:
+  """How one locale writes numbers and moments; dates and times as CLDR's patterns."""
+
+  decimalSeparator: str
+  groupSeparator: str
+  minusSign: str
+  leastGrouped: int
+  date: str
+  time: str
+  timeWithSeconds: str
+  moment: str
+  beforeNoon: str
+  afterNoon: str
+
+
+@functools.cache
+def _formats() -> dict[str, LocaleFormat]:
+  table = json.loads((Path(__file__).parent / "cldr.json").read_text(encoding="utf-8"))
+  return {locale: LocaleFormat(**rules) for locale, rules in table["locales"].items()}
 
 
 def formatFor(locale: str) -> LocaleFormat:
   """The formatting rules for `locale`; raises if there are none."""
-  if locale not in _localeFormats:
-    raise FormattingError(
-      f"no formatting rules for locale '{locale}'; known: {', '.join(sorted(_localeFormats))}"
-    )
-  return _localeFormats[locale]
+  if locale not in _formats():
+    raise FormattingError(f"no formatting rules for locale '{locale}'; known: {', '.join(sorted(_formats()))}")
+  return _formats()[locale]
 
 
-def formatNumber(
-  value: float | None,
-  locale: str,
-  decimals: int,
-  useGrouping: bool = False,
-  absent: str = "-",
-) -> str:
+def _localized(plain: str, rules: LocaleFormat, useGrouping: bool) -> str:
+  """A number Python wrote, with the locale's signs. A number is grouped once as many digits as the locale asks for stand before its first separator."""
+  sign, digits = (rules.minusSign, plain[1:]) if plain.startswith("-") else ("", plain)
+  whole, point, fraction = digits.partition(".")
+  if useGrouping and len(whole) >= 3 + rules.leastGrouped:
+    whole = f"{int(whole):,}".replace(",", rules.groupSeparator)
+  return sign + whole + (rules.decimalSeparator if point else "") + fraction
+
+
+def formatNumber(value: float | None, locale: str, decimals: int, useGrouping: bool = False, absent: str = "-") -> str:
   """Render a number for display in `locale` to a fixed number of decimals."""
-  if value is None:
-    return absent
-  rules = formatFor(locale)
-  rendered = f"{value:,.{decimals}f}" if useGrouping else f"{value:.{decimals}f}"
-
-  # Python formats with US conventions; swap in the locale's separators. The temporary
-  # placeholder avoids clobbering a locale whose group separator is the US decimal point.
-  rendered = rendered.replace(",", "\x00").replace(".", rules.decimalSeparator)
-  return rendered.replace("\x00", rules.groupSeparator if useGrouping else "")
+  return absent if value is None else _localized(f"{value:.{decimals}f}", formatFor(locale), useGrouping)
 
 
 def formatInteger(value: int, locale: str, useGrouping: bool = False) -> str:
   """Render an integer for display in `locale`."""
-  rules = formatFor(locale)
-  if not useGrouping:
-    return str(value)
-  return f"{value:,}".replace(",", rules.groupSeparator)
+  return _localized(str(value), formatFor(locale), useGrouping)
+
+
+def _byPattern(pattern: str, moment: date | time, rules: LocaleFormat) -> str:
+  def part(found: re.Match) -> str:
+    token = found[0]
+    if token.startswith("'"):
+      return token.strip("'") or "'"
+    value = {
+      "y": lambda: moment.year, "M": lambda: moment.month, "d": lambda: moment.day, "H": lambda: moment.hour, "h": lambda: moment.hour % 12 or 12,
+      "m": lambda: moment.minute, "s": lambda: moment.second, "a": lambda: rules.afterNoon if moment.hour >= 12 else rules.beforeNoon}.get(token[0])
+    if value is None or (token[0] == "M" and len(token) > 2):
+      raise FormattingError(f"the pattern '{pattern}' has a part '{token}' that is not known here")
+    return str(value()).zfill(len(token))
+
+  return re.sub(r"'[^']*'|([A-Za-z])\1*", part, pattern)
 
 
 def formatDate(value: date, locale: str) -> str:
   """Render a date for display in `locale`."""
   rules = formatFor(locale)
-  day, month, year = f"{value.day:02d}", f"{value.month:02d}", f"{value.year:04d}"
-  if rules.dateOrder == "MDY":
-    return f"{month}/{day}/{year}"
-  if rules.dateOrder == "DMY":
-    return f"{day}/{month}/{year}"
-  if rules.dateOrder == "YMD":
-    return f"{year}-{month}-{day}"
-  raise FormattingError(f"locale '{locale}' has an unknown date order '{rules.dateOrder}'")
+  return _byPattern(rules.date, value, rules)
 
 
 def formatTime(value: time, locale: str) -> str:
-  """Render a time of day for display in `locale`."""
-  formatFor(locale)
-  return value.isoformat(timespec="seconds" if value.second else "minutes")
+  """Render a time of day for display in `locale`, its seconds where it has any."""
+  rules = formatFor(locale)
+  return _byPattern(rules.timeWithSeconds if value.second else rules.time, value, rules)
+
+
+def formatMoment(value: datetime, locale: str) -> str:
+  """Render a date with its time for display in `locale`."""
+  return formatFor(locale).moment.format(formatTime(value.time(), locale), formatDate(value, locale))
 
 
 _rightToLeftLanguages = {"ar", "fa", "ur", "he", "ps", "sd", "ug", "yi"}

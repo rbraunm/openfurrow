@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import date, time
+from datetime import date, datetime, time
 
 from openfurrow.i18n.catalog import (
   Catalog,
@@ -16,6 +16,7 @@ from openfurrow.i18n.formatting import (
   formatDate,
   formatFor,
   formatInteger,
+  formatMoment,
   formatNumber,
   formatTime,
   textDirection,
@@ -93,6 +94,10 @@ class Translator:
   def time(self, value: time) -> str:
     """Format a time of day for display in this locale."""
     return formatTime(value, self.locale)
+
+  def moment(self, value: datetime) -> str:
+    """Format a date with its time for display in this locale."""
+    return formatMoment(value, self.locale)
 
 
 def translatorFor(locale: str) -> Translator:

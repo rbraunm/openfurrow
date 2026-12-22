@@ -110,7 +110,7 @@ def checkText(check: Check, translator) -> str:
     if name == "free":
       return translator.text("web.size.gigabytes", count=translator.number(value / 10 ** 9, decimals=1))
     if isinstance(value, datetime.datetime):
-      return f"{translator.date(value.date())} {translator.time(value.time().replace(microsecond=0))} UTC"
+      return f"{translator.moment(value)} UTC"
     if isinstance(value, datetime.date):
       return translator.date(value)
     return translator.integer(value) if isinstance(value, int) else str(value)

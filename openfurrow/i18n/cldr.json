@@ -1,0 +1,65 @@
+{
+  "version": "49.0.0",
+  "locales": {
+    "ar": {
+      "decimalSeparator": ".",
+      "groupSeparator": ",",
+      "minusSign": "\u200e-",
+      "leastGrouped": 1,
+      "date": "d\u200f/M\u200f/y",
+      "time": "h:mm a",
+      "timeWithSeconds": "h:mm:ss a",
+      "moment": "{1}\u060c {0}",
+      "beforeNoon": "\u0635",
+      "afterNoon": "\u0645"
+    },
+    "en-GB": {
+      "decimalSeparator": ".",
+      "groupSeparator": ",",
+      "minusSign": "-",
+      "leastGrouped": 1,
+      "date": "dd/MM/y",
+      "time": "HH:mm",
+      "timeWithSeconds": "HH:mm:ss",
+      "moment": "{1}, {0}",
+      "beforeNoon": "am",
+      "afterNoon": "pm"
+    },
+    "en-US": {
+      "decimalSeparator": ".",
+      "groupSeparator": ",",
+      "minusSign": "-",
+      "leastGrouped": 1,
+      "date": "M/d/y",
+      "time": "h:mm\u202fa",
+      "timeWithSeconds": "h:mm:ss\u202fa",
+      "moment": "{1}, {0}",
+      "beforeNoon": "AM",
+      "afterNoon": "PM"
+    },
+    "es": {
+      "decimalSeparator": ",",
+      "groupSeparator": ".",
+      "minusSign": "-",
+      "leastGrouped": 2,
+      "date": "d/M/y",
+      "time": "H:mm",
+      "timeWithSeconds": "H:mm:ss",
+      "moment": "{1}, {0}",
+      "beforeNoon": "a.\u202fm.",
+      "afterNoon": "p.\u202fm."
+    },
+    "fr": {
+      "decimalSeparator": ",",
+      "groupSeparator": "\u202f",
+      "minusSign": "-",
+      "leastGrouped": 1,
+      "date": "dd/MM/y",
+      "time": "HH:mm",
+      "timeWithSeconds": "HH:mm:ss",
+      "moment": "{1} {0}",
+      "beforeNoon": "AM",
+      "afterNoon": "PM"
+    }
+  }
+}

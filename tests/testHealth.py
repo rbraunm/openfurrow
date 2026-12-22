@@ -136,7 +136,7 @@ def testTheStatusCommandPrintsEachPartAndItsExitCodeIsTheWorst(tmp_path, capsys)
   (tmp_path / "config.json").write_text(json.dumps({"service": {"tls": {
     "enabled": True, "certificateFile": certificate(tmp_path / "old.pem", noon - datetime.timedelta(days=30)), "privateKeyFile": "key.pem"}}}))
   assert main(["status", location, "--config", str(tmp_path / "config.json")]) == 2
-  assert "certificate\tfailed\tThe certificate ended on 11/01/2026." in capsys.readouterr().out
+  assert "certificate\tfailed\tThe certificate ended on 11/1/2026." in capsys.readouterr().out
   (tmp_path / "notes.db").write_text("not a store")
   assert main(["status", str(tmp_path / "notes.db")]) == 2
   assert capsys.readouterr().out.startswith("store\tfailed\t")

@@ -129,6 +129,30 @@ def testGomezRiceOverTwoSeasonsAsRComputesIt():
   assert (round(own["treatment"].fStatistic, 4), round(own["treatmentByEnvironment"].fStatistic, 4)) == (10.6171, 5.4683)
 
 
+def testFishersBarleyOverSixStationsAsRComputesIt():
+  """R 4.6.2: anova of yield ~ station + station:year + variety + variety:station, and, for stations as a sample, summary(immer.aov) of the example of MASS's `immer`,
+  whose yields are the means of the two years, so that its sums of squares are half of these."""
+  with (dataFolder / "fisherBarley.csv").open(encoding="utf-8", newline="") as handle:
+    rows = list(csv.DictReader(handle))
+  varieties = [{"treatmentCode": name, "name": name} for name in ("Manchuria", "Peatland", "Svansota", "Trebi", "Velvet")]
+  trials = []
+  for station in sorted({row["station"] for row in rows}):
+    inputs = trial(station, 5, replications=2, treatments=varieties)
+    values = {(row["variety"], int(row["year"]) - 1930): float(row["yield"]) for row in rows if row["station"] == station}
+    where = {plot.plotNumber: (plot.treatmentCode, plot.block) for plot in inputs.layout.plots}
+    trials.append(TrialInputs(inputs.package, inputs.layout, [one.model_copy(update={"value": values[where[one.plotNumber]]}) for one in inputs.observations]))
+  fixed, sampled = (analyzeAcrossTrials("YIELD", trials, environments) for environments in (Environments.fixed, Environments.random))
+  own = rowsOf(fixed)
+  assert {source: (row.degreesOfFreedom, round(row.sumOfSquares, 6)) for source, row in own.items() if source != "total"} == {
+    "environment": (5, 21220.904), "blockInEnvironment": (6, 10692.414), "treatment": (4, 5309.972333), "treatmentByEnvironment": (20, 4433.017667), "error": (24, 3076.046)}
+  assert (round(own["treatment"].fStatistic, 4), round(own["treatmentByEnvironment"].fStatistic, 5)) == (10.3574, 1.72937)
+  assert own["treatmentByEnvironment"].pValue == pytest.approx(0.10018, abs=5e-6)
+  row = rowsOf(sampled)["treatment"]
+  assert (round(row.sumOfSquares / 2, 1), round(row.fStatistic, 4), round(row.pValue, 6)) == (2655.0, 5.9891, 0.002453)
+  assert {mean.treatmentCode: round(mean.mean, 4) for mean in fixed.anova.treatmentMeans} == {
+    "Manchuria": 94.3917, "Peatland": 102.5417, "Svansota": 91.1333, "Trebi": 118.2, "Velvet": 99.1833}
+
+
 def testOnlyTreatmentsEveryTrialHasAreCombinedAndTheOthersNamed():
   fewer = [*codes[:3], {"treatmentCode": "NEW", "name": "New"}]
   result = analyzeAcrossTrials("YIELD", [trial("N", 1), trial("S", 2, treatments=fewer)])
