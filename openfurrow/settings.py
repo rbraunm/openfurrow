@@ -13,6 +13,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, TypeAdapter, 
 
 from openfurrow.analysis.correlations import CorrelationTables
 from openfurrow.analysis.doseResponse import DoseResponse
+from openfurrow.analysis.generalized import CountModel
 from openfurrow.analysis.meanSeparation import MeanComparison
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
@@ -99,6 +100,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition("analysis.rankTests", TypeAdapter(RankTests), RankTests.ordinal, everyScope),
     SettingDefinition("analysis.correlations", TypeAdapter(CorrelationTables), CorrelationTables.none, everyScope),
     SettingDefinition("analysis.doseResponse", TypeAdapter(DoseResponse), DoseResponse.none, everyScope),
+    SettingDefinition("analysis.countModels", TypeAdapter(CountModel), CountModel.none, everyScope),
     SettingDefinition("report.sections", TypeAdapter(Annotated[str, AfterValidator(checkedSections)]), ", ".join(sections), everyScope),
     SettingDefinition("report.boxPlots", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),

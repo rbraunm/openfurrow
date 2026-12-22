@@ -66,6 +66,25 @@ class Subsamples(BaseModel):
   rule: SubsampleRule
 
 
+class Whole(BaseModel):
+  """What a count is a part of, such as the 10 plants looked at in every plot, or the plants another assessment counted there."""
+
+  model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+  number: int | None = Field(default=None, ge=1, description="The same whole on every plot, e.g. 10 plants.")
+  assessmentCode: str | None = Field(default=None, min_length=1, description="The assessment that counts the whole on each plot.")
+
+  @model_validator(mode="after")
+  def oneOfTheTwo(self) -> Whole:
+    if (self.number is None) == (self.assessmentCode is None):
+      raise ValueError("a count is out of a number that is the same everywhere or out of what another assessment counted: give one of the two")
+    return self
+
+  def told(self) -> str:
+    """The whole as a number, or the code of its assessment in square brackets."""
+    return str(self.number) if self.number is not None else f"[{self.assessmentCode}]"
+
+
 class EfficacyMethod(str, Enum):
   """How percent control is worked out, plot by plot, against the plot's own check or the untreated treatment of its block."""
 
@@ -200,6 +219,18 @@ class Assessment(BaseModel):
   calculation: Calculation | None = Field(
     default=None, description="How the values follow from other assessments of the trial; then none are recorded for this one.",
   )
+
+  outOf: Whole | None = Field(
+    default=None, description="For a count of some out of a known whole, e.g. diseased plants out of those looked at: that whole.",
+  )
+
+  @model_validator(mode="after")
+  def aPartOfAWholeIsACount(self) -> Assessment:
+    if self.outOf is not None and self.subsamples is not None and self.subsamples.rule is not SubsampleRule.sum:
+      raise ValueError(f"assessment '{self.assessmentCode}': a count out of a whole adds its subsamples up; a mean of them is no count")
+    if self.outOf is not None and self.outOf.assessmentCode == self.assessmentCode:
+      raise ValueError(f"assessment '{self.assessmentCode}': the whole it is out of is another assessment")
+    return self
 
   @model_validator(mode="after")
   def calculatedValuesHaveNoSubsamples(self) -> Assessment:

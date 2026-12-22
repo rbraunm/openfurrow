@@ -77,7 +77,7 @@ def testAKeptAnalysisIsNumberedAndHoldsTheReportAndItsInput(store):
   assert first.contentHash == inputHash and second.runHash == first.runHash and second.number == 2
   assert store.keptReport(oats, 1) == report
   assert [run.number for run in store.analysisRuns(oats)] == [2, 1] and store.analysisRuns(efficacy) == []
-  assert {one["key"] for one in first.settings} == {"analysis.significanceLevel", "analysis.meanComparison", "analysis.missingPlots", "analysis.blocks", "analysis.rankTests", "analysis.correlations", "analysis.doseResponse"}
+  assert {one["key"] for one in first.settings} == {"analysis.significanceLevel", "analysis.meanComparison", "analysis.missingPlots", "analysis.blocks", "analysis.rankTests", "analysis.correlations", "analysis.doseResponse", "analysis.countModels"}
   with pytest.raises(NotFoundError, match=f"trial '{oats}' keeps no analysis run 3"):
     store.analysisRun(oats, 3)
 

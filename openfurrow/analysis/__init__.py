@@ -27,6 +27,7 @@ from openfurrow.analysis.factorial import (
 )
 from openfurrow.analysis.acrossTrials import CombinedResult, Environments, TrialInputs, analyzeAcrossTrials
 from openfurrow.analysis.oneFactor import analyzeTreatments
+from openfurrow.analysis.generalized import CountModel, GeneralizedResult, analyzeGeneralized
 from openfurrow.analysis.alphaLattice import analyzeAlphaLattice
 from openfurrow.analysis.augmentedBlocks import analyzeAugmentedBlocks
 from openfurrow.analysis.latinSquare import analyzeLatinSquare
@@ -130,6 +131,9 @@ __all__ = [
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",
+  "CountModel",
+  "GeneralizedResult",
+  "analyzeGeneralized",
   "DoseResponse",
   "DoseResponseResult",
   "analyzeDoseResponse",

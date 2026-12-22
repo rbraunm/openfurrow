@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 38
+storeVersion = 39
 
 
 class StoreError(RuntimeError):
@@ -769,6 +769,8 @@ class AssessmentRow(Base):
   subsampleCount: Mapped[int | None]
   subsampleRule: Mapped[str | None]
   calculation: Mapped[str | None]
+  outOfNumber: Mapped[int | None]
+  outOfAssessmentCode: Mapped[str | None]
 
   trial: Mapped[TrialRow] = relationship(back_populates="assessments")
 

@@ -397,6 +397,10 @@
       "text": "{assessment} est calculé sur chaque parcelle : {formula}",
       "status": "machineDraft"
     },
+    "report.assessments.outOf": {
+      "text": "{assessment} est un comptage sur {whole} sur chaque parcelle.",
+      "status": "machineDraft"
+    },
     "report.assumptions.note": {
       "text": "À titre indicatif seulement ; ne modifie pas l’analyse ci-dessus (seuil de signification alpha = {alpha}).",
       "status": "machineDraft"
@@ -2641,6 +2645,50 @@
       "text": "Chaque point est la moyenne d’une dose ; les doses sont sur un axe logarithmique, avec le témoin non traité, s’il y en a un, à gauche.",
       "status": "machineDraft"
     },
+    "report.counts.heading": {
+      "text": "Par un modèle linéaire généralisé",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.poisson": {
+      "text": "Par un modèle linéaire généralisé : Poisson avec dispersion",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.negativeBinomial": {
+      "text": "Par un modèle linéaire généralisé : binomiale négative",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.binomial": {
+      "text": "Par un modèle linéaire généralisé : binomiale avec dispersion",
+      "status": "machineDraft"
+    },
+    "report.counts.note.poisson": {
+      "text": "Les comptages sont analysés comme des comptages, sur le logarithme de leurs moyennes, blocs et traitements étant fixes. La dispersion dit combien ils varient de plus que par le seul hasard, et les tests en tiennent compte.",
+      "status": "machineDraft"
+    },
+    "report.counts.note.negativeBinomial": {
+      "text": "Les comptages sont analysés comme des comptages, sur le logarithme de leurs moyennes, blocs et traitements étant fixes. Leur variance est prise égale à moyenne + moyenne² / thêta. Avec peu de parcelles, thêta est trop grand et les tests trouvent un peu trop facilement des différences.",
+      "status": "machineDraft"
+    },
+    "report.counts.note.binomial": {
+      "text": "Chaque parcelle a un comptage sur un total. Les proportions sont analysées à l’échelle logit, blocs et traitements étant fixes, et les parcelles au total plus grand pèsent davantage. La dispersion dit combien elles varient de plus que par le seul hasard, et les tests en tiennent compte.",
+      "status": "machineDraft"
+    },
+    "report.counts.deviance": {
+      "text": "Déviance",
+      "status": "machineDraft"
+    },
+    "report.counts.dispersion": {
+      "text": "Dispersion (1 : le seul hasard)",
+      "status": "machineDraft"
+    },
+    "report.counts.shape": {
+      "text": "Thêta",
+      "status": "machineDraft"
+    },
+    "report.counts.share": {
+      "text": "Proportion (0 à 1)",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -4115,6 +4163,10 @@
     },
     "web.administration.setting.analysis.doseResponse": {
       "text": "Si les évaluations numériques ont une courbe dose-réponse pour chaque produit donné à trois doses ou plus. none : elles n’en ont pas. fourParameters : une courbe log-logistique dont les deux limites sont tirées des valeurs. threeParameters : la même avec une limite inférieure de 0.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.countModels": {
+      "text": "Si les comptages sont aussi analysés comme des comptages, par des modèles linéaires généralisés : notations de type count et évaluations qui disent sur quel total elles portent. none : non. quasiLikelihood : Poisson, ou binomiale pour un comptage sur un total, avec dispersion ; le choix pour la plupart des essais. negativeBinomial : la binomiale négative pour les comptages sans total.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {
@@ -6837,6 +6889,10 @@
       "text": "Calculée à partir d’autres évaluations, sans rien enregistrer pour elle",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.outOf": {
+      "text": "Un comptage sur",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Évaluation avant l’application (Henderson-Tilton)",
       "status": "machineDraft"
@@ -6915,6 +6971,14 @@
     },
     "web.record.label.YieldFromPlot.bushelWeight": {
       "text": "Poids d’un boisseau, pour un rendement en boisseaux",
+      "status": "machineDraft"
+    },
+    "web.record.label.Whole.number": {
+      "text": "ce nombre sur chaque parcelle",
+      "status": "machineDraft"
+    },
+    "web.record.label.Whole.assessmentCode": {
+      "text": "ou ce que compte cette évaluation",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -7023,6 +7087,10 @@
     },
     "web.record.help.YieldFromPlot.bushelWeight": {
       "text": "Maïs 56 lb, soja et blé 60 lb.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Whole.number": {
+      "text": "Par exemple 20, si l’on regarde 20 plantes par parcelle et que l’on compte les malades.",
       "status": "machineDraft"
     },
     "web.record.problem.needsValue": {

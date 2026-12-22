@@ -397,6 +397,10 @@
       "text": "يُحسب {assessment} في كل قطعة: {formula}",
       "status": "machineDraft"
     },
+    "report.assessments.outOf": {
+      "text": "{assessment} عدد من أصل {whole} في كل قطعة.",
+      "status": "machineDraft"
+    },
     "report.assumptions.note": {
       "text": "للاطلاع فقط؛ لا يغير التحليل أعلاه (مستوى المعنوية ألفا = {alpha}).",
       "status": "machineDraft"
@@ -2641,6 +2645,50 @@
       "text": "كل نقطة متوسط جرعة؛ والجرعات على محور لوغاريتمي، والشاهد غير المعامل إن وُجد على اليسار.",
       "status": "machineDraft"
     },
+    "report.counts.heading": {
+      "text": "بنموذج خطي معمم",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.poisson": {
+      "text": "بنموذج خطي معمم: بواسون مع تشتت",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.negativeBinomial": {
+      "text": "بنموذج خطي معمم: ذو الحدين السالب",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.binomial": {
+      "text": "بنموذج خطي معمم: ذو الحدين مع تشتت",
+      "status": "machineDraft"
+    },
+    "report.counts.note.poisson": {
+      "text": "تُحلل الأعداد بوصفها أعدادًا، على لوغاريتم متوسطاتها، مع قطاعات ومعاملات ثابتة. ويبيّن التشتت كم تتباين زيادةً على ما تسمح به الصدفة وحدها، والاختبارات تراعيه.",
+      "status": "machineDraft"
+    },
+    "report.counts.note.negativeBinomial": {
+      "text": "تُحلل الأعداد بوصفها أعدادًا، على لوغاريتم متوسطاتها، مع قطاعات ومعاملات ثابتة. ويؤخذ تباينها على أنه المتوسط + مربع المتوسط / ثيتا. ومع قلة القطع تأتي ثيتا أكبر مما ينبغي، فتميل الاختبارات قليلًا إلى إيجاد فروق.",
+      "status": "machineDraft"
+    },
+    "report.counts.note.binomial": {
+      "text": "لكل قطعة عدد من مجموع. وتُحلل النسب على مقياس اللوجيت، مع قطاعات ومعاملات ثابتة، ويزيد وزن القطع ذات المجموع الأكبر. ويبيّن التشتت كم تتباين زيادةً على ما تسمح به الصدفة وحدها، والاختبارات تراعيه.",
+      "status": "machineDraft"
+    },
+    "report.counts.deviance": {
+      "text": "الانحراف",
+      "status": "machineDraft"
+    },
+    "report.counts.dispersion": {
+      "text": "التشتت (1 يعني الصدفة وحدها)",
+      "status": "machineDraft"
+    },
+    "report.counts.shape": {
+      "text": "ثيتا",
+      "status": "machineDraft"
+    },
+    "report.counts.share": {
+      "text": "النسبة (0 إلى 1)",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -4115,6 +4163,10 @@
     },
     "web.administration.setting.analysis.doseResponse": {
       "text": "هل تحصل التقييمات الرقمية على منحنى جرعة واستجابة لكل منتج أُعطي بثلاث جرعات أو أكثر. none: لا. fourParameters: منحنى لوغاريتمي لوجستي يُستخرج حداه الأدنى والأعلى من القيم. threeParameters: مثله بحد أدنى 0.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.countModels": {
+      "text": "هل تُحلل الأعداد أيضًا بوصفها أعدادًا، بنماذج خطية معممة: التقييمات التي نوعها count، والتي تذكر المجموع الذي هي منه. none: لا. quasiLikelihood: بواسون، أو ذو الحدين لعدد من مجموع، مع تشتت، وهو المناسب لمعظم التجارب. negativeBinomial: ذو الحدين السالب للأعداد التي لا مجموع لها.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {
@@ -6837,6 +6889,10 @@
       "text": "تُحسب من تقييمات أخرى، فلا يُسجل لها شيء",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.outOf": {
+      "text": "عدد من أصل",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "التقييم قبل التطبيق (⁦Henderson-Tilton⁩)",
       "status": "machineDraft"
@@ -6915,6 +6971,14 @@
     },
     "web.record.label.YieldFromPlot.bushelWeight": {
       "text": "وزن البوشل، لغلة بالبوشل",
+      "status": "machineDraft"
+    },
+    "web.record.label.Whole.number": {
+      "text": "هذا العدد في كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Whole.assessmentCode": {
+      "text": "أو ما يعدّه هذا التقييم",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -7023,6 +7087,10 @@
     },
     "web.record.help.YieldFromPlot.bushelWeight": {
       "text": "الذرة 56 lb، وفول الصويا والقمح 60 lb.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Whole.number": {
+      "text": "مثل 20، إذا فُحصت 20 نبتة في كل قطعة وعُدّت المريضة منها.",
       "status": "machineDraft"
     },
     "web.record.problem.needsValue": {

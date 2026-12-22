@@ -1021,6 +1021,10 @@
       "text": "{assessment} is worked out on every plot: {formula}",
       "status": "humanApproved"
     },
+    "report.assessments.outOf": {
+      "text": "{assessment} is a count out of {whole} on every plot.",
+      "status": "humanApproved"
+    },
     "report.heading.assessment": {
       "text": "Assessment: {name} ({code})",
       "status": "humanApproved"
@@ -3909,6 +3913,10 @@
       "text": "Whether numeric assessments get a dose-response curve for every product given at three rates or more. none: they do not. fourParameters: a log-logistic curve whose lower and upper limits are both found from the values. threeParameters: the same with a lower limit of 0.",
       "status": "humanApproved"
     },
+    "web.administration.setting.analysis.countModels": {
+      "text": "Whether counts are also analysed as counts, by generalized linear models: ratings whose kind is count, and assessments that say what they are out of. none: they are not. quasiLikelihood: Poisson, or binomial for a count out of a whole, with a dispersion; the choice for most trials. negativeBinomial: the negative binomial for counts that are out of no whole.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "humanApproved"
@@ -5697,6 +5705,10 @@
       "text": "Worked out from other assessments, so that nothing is recorded for it",
       "status": "humanApproved"
     },
+    "web.record.label.Assessment.outOf": {
+      "text": "A count out of",
+      "status": "humanApproved"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Assessment before application (Henderson-Tilton)",
       "status": "humanApproved"
@@ -5775,6 +5787,14 @@
     },
     "web.record.label.YieldFromPlot.bushelWeight": {
       "text": "Weight of a bushel, for a yield in bushels",
+      "status": "humanApproved"
+    },
+    "web.record.label.Whole.number": {
+      "text": "this many on every plot",
+      "status": "humanApproved"
+    },
+    "web.record.label.Whole.assessmentCode": {
+      "text": "or what this assessment counts",
       "status": "humanApproved"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -5883,6 +5903,10 @@
     },
     "web.record.help.YieldFromPlot.bushelWeight": {
       "text": "Corn 56 lb, soybean and wheat 60 lb.",
+      "status": "humanApproved"
+    },
+    "web.record.help.Whole.number": {
+      "text": "Such as 20, where 20 plants are looked at on every plot and the sick ones are counted.",
       "status": "humanApproved"
     },
     "web.record.problem.needsValue": {
@@ -6831,6 +6855,50 @@
     },
     "report.dose.caption": {
       "text": "Each dot is the mean of a rate; the rates are on a logarithmic axis, with the untreated, where there is one, at the left.",
+      "status": "humanApproved"
+    },
+    "report.counts.heading": {
+      "text": "By a generalized linear model",
+      "status": "humanApproved"
+    },
+    "report.counts.heading.poisson": {
+      "text": "By a generalized linear model: Poisson with a dispersion",
+      "status": "humanApproved"
+    },
+    "report.counts.heading.negativeBinomial": {
+      "text": "By a generalized linear model: negative binomial",
+      "status": "humanApproved"
+    },
+    "report.counts.heading.binomial": {
+      "text": "By a generalized linear model: binomial with a dispersion",
+      "status": "humanApproved"
+    },
+    "report.counts.note.poisson": {
+      "text": "The counts are analysed as counts, on the logarithm of their means, with blocks and treatments fixed. The dispersion says how much more they vary than chance alone lets them, and the tests allow for it.",
+      "status": "humanApproved"
+    },
+    "report.counts.note.negativeBinomial": {
+      "text": "The counts are analysed as counts, on the logarithm of their means, with blocks and treatments fixed. Their variance is taken as mean + mean² / theta. With few plots theta comes out too large, so the tests are a little too ready to find differences.",
+      "status": "humanApproved"
+    },
+    "report.counts.note.binomial": {
+      "text": "Each plot has a count out of a whole. The shares are analysed on the logit scale, with blocks and treatments fixed and plots with more behind them weighing more. The dispersion says how much more they vary than chance alone lets them, and the tests allow for it.",
+      "status": "humanApproved"
+    },
+    "report.counts.deviance": {
+      "text": "Deviance",
+      "status": "humanApproved"
+    },
+    "report.counts.dispersion": {
+      "text": "Dispersion (1 is chance alone)",
+      "status": "humanApproved"
+    },
+    "report.counts.shape": {
+      "text": "Theta",
+      "status": "humanApproved"
+    },
+    "report.counts.share": {
+      "text": "Share (0 to 1)",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

@@ -128,6 +128,9 @@ def checkObservationValues(package: TrialPackage, observations: list[Observation
       outside = isOutOfRange(rating, value)
     elif not isinstance(value, str) or value not in rating.allowedValues:
       raise ValueError(f"{where}: {value!r} is not one of {rating.allowedValues}")
+    whole = package.assessmentFor(observation.assessmentCode).outOf
+    if whole is not None and value is not None and (not float(value).is_integer() or value < 0 or (whole.number is not None and value > whole.number)):
+      raise ValueError(f"{where}: {value:g} is no count" + (f" out of {whole.number}" if whole.number is not None else ""))
     if outside and not observation.outOfRangeConfirmed:
       raise ValueError(f"{where}: {value} is outside the rating's limits and was not confirmed")
     if observation.outOfRangeConfirmed and not outside:

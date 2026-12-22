@@ -246,7 +246,12 @@ def _to38(connection: Connection) -> None:
   _addColumns(connection, "assessment", {"calculation": String})
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38}
+def _to39(connection: Connection) -> None:
+  """The whole a count is a part of."""
+  _addColumns(connection, "assessment", {"outOfNumber": Integer, "outOfAssessmentCode": String})
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39}
 
 
 def versionOf(location: str) -> int:

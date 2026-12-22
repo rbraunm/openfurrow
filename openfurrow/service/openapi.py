@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.attachments import Attachment
@@ -113,6 +113,7 @@ operations: dict[str, Operation] = {
     "difference": (float, "The difference worth finding, in percent of the mean."), "significanceLevel": (float, "Default: the server's setting analysis.significanceLevel."),
     "power": (float, "The chance of finding it, 0.5 to 0.99; default 0.8.")}, required=("treatments", "coefficientOfVariation", "difference")),
   "summarizeValues": Operation("Analysis", "An assessment's value on every plot with its distance from the treatment's mean, and each treatment's quartiles.", ValueSummary),
+  "analyzeGeneralized": Operation("Analysis", "A count by a generalized linear model: Poisson, negative binomial, or binomial for a count out of a whole.", GeneralizedResult),
   "analyzeDoseResponse": Operation("Analysis", "The log-logistic curve of an assessment over the rates of each product, with ED10, ED50 and ED90.", DoseResponseResult, query={
     "model": (str, "fourParameters or threeParameters (lower limit 0); default: the trial's setting, or four.")}),
   "analyzeCorrelations": Operation("Analysis", "How every two numeric assessments go together: over plots, over treatment means, and beside treatments and blocks.", CorrelationResult),

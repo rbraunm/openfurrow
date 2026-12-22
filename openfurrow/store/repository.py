@@ -52,6 +52,7 @@ from openfurrow.schema.assessment import (
   MeasurementKind,
   Rating,
   Transform,
+  Whole,
 )
 from openfurrow.schema.calculation import Calculation
 from openfurrow.schema.contrast import Contrast
@@ -372,6 +373,8 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       subsampleCount=None if assessment.subsamples is None else assessment.subsamples.count,
       subsampleRule=None if assessment.subsamples is None else assessment.subsamples.rule.value,
       calculation=None if assessment.calculation is None else assessment.calculation.model_dump_json(exclude_none=True),
+      outOfNumber=None if assessment.outOf is None else assessment.outOf.number,
+      outOfAssessmentCode=None if assessment.outOf is None else assessment.outOf.assessmentCode,
     ))
 
 
@@ -499,6 +502,7 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
         count=row.subsampleCount, rule=SubsampleRule(row.subsampleRule),
       ),
       calculation=None if row.calculation is None else Calculation.model_validate_json(row.calculation),
+      outOf=None if row.outOfNumber is None and row.outOfAssessmentCode is None else Whole(number=row.outOfNumber, assessmentCode=row.outOfAssessmentCode),
     )
     for row in sorted(trial.assessments, key=lambda row: row.ordinal)
   ]

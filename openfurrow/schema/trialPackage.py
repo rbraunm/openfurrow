@@ -458,6 +458,19 @@ class TrialPackage(BaseModel):
           raise ValueError(f"{where}: the rating of its moisture, assessment '{parts.moistureAssessmentCode}', is in % of the wet weight")
     return self
 
+  @model_validator(mode="after")
+  def wholesAreCounted(self) -> TrialPackage:
+    byCode, ratings = {assessment.assessmentCode: assessment for assessment in self.assessments}, {rating.ratingCode: rating for rating in self.ratings}
+    for code, assessment in byCode.items():
+      if assessment.outOf is None:
+        continue
+      if ratings[assessment.ratingCode].dataType is not AssessmentDataType.numeric:
+        raise ValueError(f"assessment '{code}': a count out of a whole is a number, and its rating is {ratings[assessment.ratingCode].dataType.value}")
+      whole = assessment.outOf.assessmentCode
+      if whole is not None and (whole not in byCode or ratings[byCode[whole].ratingCode].dataType is not AssessmentDataType.numeric):
+        raise ValueError(f"assessment '{code}': the whole it is out of, assessment '{whole}', is not a numeric assessment of the trial")
+    return self
+
   def sourcesOf(self, assessmentCode: str) -> list[str]:
     """The assessments a calculated one takes its values from, theirs among them; none for a recorded one."""
     found: list[str] = []

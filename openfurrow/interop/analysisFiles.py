@@ -16,6 +16,7 @@ from openfurrow.analysis import AnalysisError, MeanComparison, checkPairs
 from openfurrow.analysis.anova import exclusionsFor
 from openfurrow.analysis.checks import plotEfficacies
 from openfurrow.analysis.correlations import CorrelationTables
+from openfurrow.analysis.generalized import CountModel
 from openfurrow.analysis.meanSeparation import multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
@@ -134,7 +135,7 @@ class PlotTable:
   def dictionary(self) -> list[list[Any]]:
     """What each column of the plot table holds."""
     rows: list[list[Any]] = [["column", "holds", "assessmentCode", "label", "unit", "timing", "date", "cropStage", "dataType", "minimum",
-                              "maximum", "scores", "allowedValues", "transform", "transformOffset", "subsamples", "workedOutAs"]]
+                              "maximum", "scores", "allowedValues", "transform", "transformOffset", "subsamples", "workedOutAs", "outOf"]]
     for column in self.columns:
       assessment, rating = column.assessment, column.rating
       row = [column.name, column.holds, "" if assessment is None else assessment.assessmentCode, column.label, column.unit]
@@ -142,7 +143,7 @@ class PlotTable:
         subsamples = assessment.subsamples
         row += [assessment.timing, assessment.date, assessment.cropStage, rating.dataType.value, rating.minValue, rating.maxValue,
                 "; ".join(f"{score} = {meaning}" for score, meaning in rating.scores.items()), "; ".join(rating.allowedValues or []), rating.transform.value, rating.transformOffset,
-                f"{subsamples.rule.value} of {subsamples.count}" if subsamples is not None else "", "" if assessment.calculation is None else assessment.calculation.told()]
+                f"{subsamples.rule.value} of {subsamples.count}" if subsamples is not None else "", "" if assessment.calculation is None else assessment.calculation.told(), "" if assessment.outOf is None else assessment.outOf.told()]
       rows.append(row)
     return rows
 
@@ -252,6 +253,10 @@ class _Scripts:
     self.randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
     self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
                      if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
+    counted = CountModel(settings.get("analysis.countModels", CountModel.none))
+    self.counted = [] if table.strata else [(column, None if column.assessment.outOf is None else str(column.assessment.outOf.number or table.valueNames[column.assessment.outOf.assessmentCode]), (
+      "binomial" if column.assessment.outOf is not None else "negativeBinomial" if counted is CountModel.negativeBinomial else "poisson"))
+      for column, rating, _ in self.analysed if counted.analysed(column.assessment, rating)]
     self.correlated = list(combinations(self.analysed, 2)) if settings.get("analysis.correlations") == CorrelationTables.numericRatings else []
     ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
     self.ranked = [column for column in table.columns if column.holds == "value" and ranked.analysed(column.rating.dataType)] if (
@@ -355,6 +360,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     if control is not None:
       lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
   lines += [line for column in shared.ranked for line in _ranksInR(shared, column)]
+  lines += [line for one in shared.counted for line in _countsInR(table, shared, *one)]
   lines += _correlationsInR(table, shared) if shared.correlated else []
   if shared.package.contrasts:
     lines += ["", "# Planned contrasts of a split or strip plot compare over several errors; the report has them."] if table.strata else [
@@ -371,6 +377,21 @@ def _ranksInR(shared: _Scripts, column: Column) -> list[str]:
           "d <- droplevels(subset(d, !(block %in% block[is.na(y)])))" if shared.blocked else "d <- subset(d, !is.na(y))",
           "if (nrow(d) > 0) {", "  found <- " + ("friedman.test(y ~ treatment | block, data = d)" if shared.blocked else "kruskal.test(y ~ treatment, data = d)"), "  print(found)",
           "  print(tapply(d$y, d$treatment, median))", f'  record("{column.name}", "ranks", "chi-square", found$parameter, NA, found$statistic, found$p.value)', "}"]
+
+
+def _countsInR(table: PlotTable, shared: _Scripts, column: Column, whole: str | None, family: str) -> list[str]:
+  """The generalized linear model of a count, and the F test of its treatments."""
+  place = "block + position + " if table.square else "block:incompleteblock + " if table.lattice else "block + " if shared.blocked else ""
+  y = column.name if whole is None else f"cbind({column.name}, {whole} - {column.name})"
+  model = {"poisson": "quasipoisson", "binomial": "quasibinomial"}.get(family)
+  fit = lambda terms: f"glm({y} ~ {terms}, family = {model}, data = d, control = glm.control(1e-12, 100))"
+  lines = ["", f"# {shared.heading(column)}, by a generalized linear model",
+           f"d <- droplevels(subset(plots, !is.na({column.name}){f' & treatment != {_r(shared.untreated)}' if shared.leavesOutUntreated(column) else ''}))"]
+  if model is None:
+    return lines + [f"fit <- MASS::glm.nb({y} ~ {place}treatment, data = d, control = glm.control(1e-10, 200))", "print(summary(fit))", 'print(drop1(fit, . ~ treatment, test = "Chisq"))']
+  return lines + [f"fit <- {fit(place + 'treatment')}", f"tested <- anova({fit(place.removesuffix(' + ') or '1')}, fit, test = \"F\")", "print(tested)", "print(summary(fit))",
+                  f'record("{column.name}", "generalized", "treatment", tested$Df[2], tested$Deviance[2], tested$F[2], tested[["Pr(>F)"]][2])',
+                  f'record("{column.name}", "generalized", "error", df.residual(fit), deviance(fit), NA, NA)']
 
 
 def _correlationsInR(table: PlotTable, shared: _Scripts) -> list[str]:
@@ -471,6 +492,16 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
       ["/* Friedman's test is the row Row Mean Scores Differ; it takes the blocks as they are, so leave out those with a plot missing. */", f"proc freq data={data};", *where,
        f"  tables block*treatment*{given} / cmh2 scores=rank noprint;", "run;"] if shared.blocked else
       [f"proc npar1way data={data} wilcoxon;", *where, "  class treatment;", f"  var {given};", "run;"])
+  for column, whole, family in shared.counted:
+    where = [f"  where treatment ne {_sas(shared.untreated)};"] if shared.leavesOutUntreated(column) else []
+    given = column.name if whole is None else f"{column.name}/{whole if not whole.isdigit() else 'whole'}"
+    data = "plots"
+    if whole is not None and whole.isdigit():
+      data = "wholes"
+      lines += ["", "data wholes;", "  set plots;", f"  whole = {whole};", "run;"]
+    lines += ["", f"title {_sas(shared.heading(column) + ', by a generalized linear model')};", f"proc genmod data={data} order=data;", *where, f"  class {classes}treatment;",
+              f"  model {given} = {block}treatment / dist={'negbin' if family == 'negativeBinomial' else family} link={'logit' if family == 'binomial' else 'log'} type3{'' if family == 'negativeBinomial' else ' pscale'};",
+              "  lsmeans treatment / ilink diff cl;", "run;"]
   if shared.correlated:
     names = " ".join(transformed.get(column.name, column.name) for column, _, _ in shared.analysed)
     lines += ["", 'title "How the assessments go together, over plots";', "proc corr data=plots;", f"  var {names};", "run;"]

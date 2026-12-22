@@ -397,6 +397,10 @@
       "text": "{assessment} se calcula en cada parcela: {formula}",
       "status": "machineDraft"
     },
+    "report.assessments.outOf": {
+      "text": "{assessment} es un conteo sobre {whole} en cada parcela.",
+      "status": "machineDraft"
+    },
     "report.assumptions.note": {
       "text": "Solo informativo; no cambia el análisis anterior (nivel de significancia alfa = {alpha}).",
       "status": "machineDraft"
@@ -2641,6 +2645,50 @@
       "text": "Cada punto es la media de una dosis; las dosis van en un eje logarítmico, con el testigo sin tratar, si lo hay, a la izquierda.",
       "status": "machineDraft"
     },
+    "report.counts.heading": {
+      "text": "Con un modelo lineal generalizado",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.poisson": {
+      "text": "Con un modelo lineal generalizado: Poisson con dispersión",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.negativeBinomial": {
+      "text": "Con un modelo lineal generalizado: binomial negativa",
+      "status": "machineDraft"
+    },
+    "report.counts.heading.binomial": {
+      "text": "Con un modelo lineal generalizado: binomial con dispersión",
+      "status": "machineDraft"
+    },
+    "report.counts.note.poisson": {
+      "text": "Los conteos se analizan como conteos, sobre el logaritmo de sus medias, con bloques y tratamientos fijos. La dispersión dice cuánto más varían de lo que permite el azar solo, y las pruebas lo tienen en cuenta.",
+      "status": "machineDraft"
+    },
+    "report.counts.note.negativeBinomial": {
+      "text": "Los conteos se analizan como conteos, sobre el logaritmo de sus medias, con bloques y tratamientos fijos. Su varianza se toma como media + media² / theta. Con pocas parcelas theta sale demasiado grande, así que las pruebas hallan diferencias con algo de facilidad.",
+      "status": "machineDraft"
+    },
+    "report.counts.note.binomial": {
+      "text": "Cada parcela tiene un conteo sobre un total. Las proporciones se analizan en la escala logit, con bloques y tratamientos fijos, y pesan más las parcelas con un total mayor. La dispersión dice cuánto más varían de lo que permite el azar solo, y las pruebas lo tienen en cuenta.",
+      "status": "machineDraft"
+    },
+    "report.counts.deviance": {
+      "text": "Devianza",
+      "status": "machineDraft"
+    },
+    "report.counts.dispersion": {
+      "text": "Dispersión (1 es solo azar)",
+      "status": "machineDraft"
+    },
+    "report.counts.shape": {
+      "text": "Theta",
+      "status": "machineDraft"
+    },
+    "report.counts.share": {
+      "text": "Proporción (0 a 1)",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -4115,6 +4163,10 @@
     },
     "web.administration.setting.analysis.doseResponse": {
       "text": "Si las evaluaciones numéricas llevan una curva dosis-respuesta para cada producto dado en tres dosis o más. none: no la llevan. fourParameters: una curva log-logística cuyos límites inferior y superior salen de los valores. threeParameters: lo mismo con un límite inferior de 0.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.countModels": {
+      "text": "Si los conteos se analizan además como conteos, con modelos lineales generalizados: evaluaciones cuyo tipo es count y las que dicen sobre qué total son. none: no. quasiLikelihood: Poisson, o binomial para un conteo sobre un total, con dispersión; lo indicado para la mayoría de los ensayos. negativeBinomial: la binomial negativa para conteos sin total.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {
@@ -6837,6 +6889,10 @@
       "text": "Calculada a partir de otras evaluaciones, sin registrar nada para ella",
       "status": "machineDraft"
     },
+    "web.record.label.Assessment.outOf": {
+      "text": "Un conteo sobre",
+      "status": "machineDraft"
+    },
     "web.record.label.Efficacy.baselineAssessmentCode": {
       "text": "Evaluación antes de la aplicación (Henderson-Tilton)",
       "status": "machineDraft"
@@ -6915,6 +6971,14 @@
     },
     "web.record.label.YieldFromPlot.bushelWeight": {
       "text": "Peso de un bushel, para un rendimiento en bushels",
+      "status": "machineDraft"
+    },
+    "web.record.label.Whole.number": {
+      "text": "esta cantidad en cada parcela",
+      "status": "machineDraft"
+    },
+    "web.record.label.Whole.assessmentCode": {
+      "text": "o lo que cuenta esta evaluación",
       "status": "machineDraft"
     },
     "web.record.choice.RateBasis.formulatedProduct": {
@@ -7023,6 +7087,10 @@
     },
     "web.record.help.YieldFromPlot.bushelWeight": {
       "text": "Maíz 56 lb, soja y trigo 60 lb.",
+      "status": "machineDraft"
+    },
+    "web.record.help.Whole.number": {
+      "text": "Por ejemplo 20, si en cada parcela se miran 20 plantas y se cuentan las enfermas.",
       "status": "machineDraft"
     },
     "web.record.problem.needsValue": {

@@ -31,8 +31,10 @@ from openfurrow.analysis import (
   separateFactorMeans,
   BlockEffects,
   CorrelationTables,
+  CountModel,
   DoseResponse,
   ValueSummary,
+  analyzeGeneralized,
   analyzeDoseResponse,
   RankTests,
   analyzeCorrelations,
@@ -55,6 +57,7 @@ from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, mult
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.doseResponse import DoseCurve, valueOn
+from openfurrow.analysis.generalized import CountFamily
 from openfurrow.analysis.plotValues import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
 from openfurrow.attachments import Attachment
@@ -178,6 +181,7 @@ def buildReport(
   correlations: CorrelationTables = CorrelationTables.none,
   boxPlots: bool = False,
   doseResponse: DoseResponse = DoseResponse.none,
+  countModels: CountModel = CountModel.none,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -196,7 +200,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, blocks, rankTests, boxPlots, doseResponse, translator,
+        missingPlots, blocks, rankTests, boxPlots, doseResponse, countModels, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -844,6 +848,8 @@ def _assessmentsSection(package: TrialPackage, translator: Translator) -> list[s
     "",
     *_filledTable(header, rows, translator),
     "",
+    *(line for assessment in package.assessments if assessment.outOf is not None for line in (
+      translator.text("report.assessments.outOf", assessment=assessment.assessmentCode, whole=f"`{assessment.outOf.told()}`"), "")),
     *(line for assessment in package.assessments if assessment.calculation is not None for line in (
       translator.text("report.assessments.calculated", assessment=assessment.assessmentCode, formula=f"`{assessment.calculation.told()}`"), "")),
   ]
@@ -941,7 +947,7 @@ def _quantityText(quantity: Quantity, translator: Translator) -> str:
 
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
-  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, translator: Translator,
+  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, countModels: CountModel, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
@@ -956,7 +962,9 @@ def _assessmentSection(
     lines.append("")
     return lines, None
   ranks = lambda: _rankLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, translator) if rankTests.analysed(rating.dataType) else []
-  byRanks = lambda: ranks() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
+  counts = lambda: _countModelLines(assessment.assessmentCode, package, layout, observations, deviations, countModels, significanceLevel, meanComparison, missingPlots, translator) if (
+    countModels.analysed(assessment, rating)) else []
+  byRanks = lambda: ranks() + counts() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
     assessment.assessmentCode, package, layout, observations, deviations, doseResponse, significanceLevel, missingPlots, translator))
   if rating.dataType is not AssessmentDataType.numeric:
     return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
@@ -1068,6 +1076,32 @@ def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout
     translator.text("report.augmented.leastDifference", alpha=_alphaText(significanceLevel, translator))]
   return [f"### {translator.text('report.augmented.heading')}", "", f"| {' | '.join(header)} |", "|---|---:|---:|", *(
     f"| {translator.text(f'report.augmented.{kind}')} | {shown(held)} | {shown([critical * value for value in held])} |" for kind, held in errors.items() if held), ""]
+
+
+def _countModelLines(
+  assessmentCode: str, package: TrialPackage, layout, observations, deviations, model: CountModel, significanceLevel, meanComparison, missingPlots, translator: Translator,
+) -> list[str]:
+  """A count by its generalized linear model: the tests of deviance and the treatments' means."""
+  text = lambda key, **values: translator.text(f"report.counts.{key}", **values)
+  try:
+    result = analyzeGeneralized(assessmentCode, package, layout, observations, model, missingPlots, deviations)
+  except AnalysisError as error:
+    return [f"### {text('heading')}", "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  number = lambda value, decimals: translator.number(value, decimals=decimals)
+  square = package.design.designType is DesignType.latinSquare
+  source = lambda name: translator.text(f"report.anova.source.{'row' if square and name == 'block' else name}")
+  lines = [f"### {text(f'heading.{result.family.value}')}", "", text(f"note.{result.family.value}"), ""]
+  if result.leftOutPlots:
+    lines += [translator.text("report.ranks.leftOut", plots=", ".join(map(str, result.leftOutPlots))), ""]
+  columns = [translator.text("report.anova.column.source"), translator.text("report.anova.column.degreesOfFreedom"), text("deviance"), translator.text("report.anova.column.fStatistic"),
+             translator.text("report.anova.column.probability")]
+  lines += [f"| {' | '.join(columns)} |", "|---|---:|---:|---:|---:|", *(
+    f"| {source(row.source)} | {translator.integer(row.degreesOfFreedom)} | {number(row.sumOfSquares, 3)} | {number(row.fStatistic, 2)} | {_probabilityCell(row.pValue, translator)} |" for row in result.onLink.table), "",
+    _field(translator, "report.counts.dispersion", number(result.dispersion, 3))]
+  if result.shape is not None:
+    lines.append(_field(translator, "report.counts.shape", number(result.shape, 3)))
+  label = text("share") if result.family is CountFamily.binomial else None
+  return lines + ["", *_treatmentMeansLines(result.onLink, package, significanceLevel, meanComparison, "", 3, translator, meanLabel=label, heading="####")]
 
 
 def _doseResponseLines(assessmentCode: str, package: TrialPackage, layout, observations, deviations, model: DoseResponse, significanceLevel, missingPlots, translator: Translator) -> list[str]:
@@ -1285,7 +1319,7 @@ def _overTimeSection(
     [own] = derived.ratings
     derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
     section, _ = _assessmentSection(
-      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, DoseResponse.none, translator)
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, DoseResponse.none, CountModel.none, translator)
     lines += section
   return lines
 

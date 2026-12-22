@@ -13,6 +13,7 @@ from openfurrow.schema.assessment import (
   SubsampleRule,
   Subsamples,
   UntreatedCheck,
+  Whole,
 )
 from openfurrow.schema.calculation import Calculation, YieldFromPlot
 from openfurrow.schema.contrast import Contrast, ContrastTerm
@@ -108,6 +109,7 @@ __all__ = [
   "TrialMetadata",
   "TrialPackage",
   "WeatherRecord",
+  "Whole",
   "YieldFromPlot",
   "Withdrawal",
   "canonicalBytes",

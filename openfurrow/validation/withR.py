@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from openfurrow.analysis import AnalysisError, CorrelationTables, RankTests, analyzeCorrelations, analyzeFactorial, analyzeRanks, analyzeSplitPlot, analyzeTreatments
+from openfurrow.analysis import AnalysisError, CorrelationTables, CountModel, RankTests, analyzeCorrelations, analyzeFactorial, analyzeGeneralized, analyzeRanks, analyzeSplitPlot, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.interop.analysisFiles import PlotTable, analysisFiles
 from openfurrow.schema import TrialDocument, TrialLayout
@@ -84,6 +84,11 @@ def compareWithR(document: TrialDocument, settings: dict[str, Any], rscript: str
         ("degrees of freedom", own.degreesOfFreedom, "df"), ("chi-square", own.chiSquare, "f"), ("P", own.chiSquarePValue, "p")))
     if package.ratingFor(code).dataType is not AssessmentDataType.numeric:
       continue
+    counted = CountModel(settings.get("analysis.countModels", CountModel.none))
+    if counted.analysed(assessment, package.ratingFor(code)) and not package.design.designType.hasStrata and (assessment.outOf is not None or counted is CountModel.quasiLikelihood):
+      counts = {row.source: row for row in analyzeGeneralized(code, *held, counted, *policy).onLink.table}
+      compare(code, ("generalized", "treatment"), counts["treatment"])
+      compare(code, ("generalized", "error"), counts["error"])
     if package.design.designType.hasStrata:
       result = analyzeSplitPlot(code, *held, document.deviations)
       rows, main, sub = {row.source: row for row in result.table}, result.mainPlotFactor, result.subPlotFactor

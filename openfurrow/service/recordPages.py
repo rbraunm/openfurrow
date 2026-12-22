@@ -108,7 +108,8 @@ def references(package: TrialPackage) -> dict[str, tuple[str, ...]]:
     "assessments.ratingCode": tuple(rating.ratingCode for rating in package.ratings),
     "assessments.timedFromApplicationCode": applications,
     **{f"assessments.{path}": tuple(assessment.assessmentCode for assessment in package.assessments) for path in (
-      "efficacy.baselineAssessmentCode", "calculation.yieldFromPlot.weightAssessmentCode", "calculation.yieldFromPlot.moistureAssessmentCode")},
+      "efficacy.baselineAssessmentCode", "calculation.yieldFromPlot.weightAssessmentCode", "calculation.yieldFromPlot.moistureAssessmentCode",
+      "outOf.assessmentCode")},
     "treatments.lines.applicationCodes": applications,
     "applications.actualDoses.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments if treatment.lines),
     "applications.actualDoses.product": tuple(dict.fromkeys(line.product for treatment in package.treatments for line in treatment.lines)),
