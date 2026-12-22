@@ -16,10 +16,11 @@ sessionCookie = "openfurrowSession"
 localeCookie = "openfurrowLocale"
 pendingCookie = "openfurrowPending"
 _open = {"openAPIDocument", "brapiServerInfo", "web.static", "web.manifest", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
-         "web.providerSignOut", "web.backChannelLogout", "web.invite"}
+         "web.providerSignOut", "web.backChannelLogout", "web.invite", "web.fieldBookMetadata", "web.fieldBookKeys", "web.fieldBookToken"}
 # A provider's messages arrive from the provider's site (SAML by POST) or its server (back-channel and CAS logout); the
-# signature, or for CAS the ticket only its server and this one know, is their proof, not their origin.
-_crossSite = {"web.providerReturn", "web.providerSignOut", "web.backChannelLogout"}
+# signature, or for CAS the ticket only its server and this one know, is their proof, not their origin. An app that
+# trades its code for a token is no page at all; the code and the secret it was asked for with are its proof.
+_crossSite = {"web.providerReturn", "web.providerSignOut", "web.backChannelLogout", "web.fieldBookToken"}
 
 
 class RequestWorkspace:

@@ -29,9 +29,7 @@ def location(newStore):
   study = standardStudy(workspace)
   pages = json.loads((Path(__file__).parent / "fixtures" / "factorialEfficacyTrial.json").read_text(encoding="utf-8"))
   workspace.addPackage(TrialPackage.model_validate(pages), study)
-  maximal = json.loads(json.dumps(_maximalPackage))
-  maximal["trial"].pop("protocol")
-  workspace.addPackage(TrialPackage.model_validate(maximal), study)
+  workspace.addPackage(TrialPackage.model_validate(_maximalPackage), study)
   workspace.addPackage(_splitPlot(), study)
   workspace.recordDeviation("PAGES-1", DeviationFacts(kind="other", noticedOn="2025-05-20", noticedBy="X", description="Hail", extent="plots", plotNumbers=[102], consequence="none"))
   workspace.close()
@@ -176,6 +174,7 @@ def testAProgramLeadsToItsStudies(client, location):
   assert programs == {"Research station / Trials / Study": "station.trials.study", "Research station / Trials / Other / else": "station.trials.other"}
   assert [one["studyDbId"] for one in rows(client, "studies", programDbId="station.trials.other")] == ["MAX-1"]
   [trial] = rows(client, "trials", programDbId="station.trials.other")
+  assert (trial["trialDbId"], trial["trialName"]) == ("station.trials.other~P-7", "P-7"), "the trial came with a protocol this store does not hold"
   assert [one["studyDbId"] for one in rows(client, "studies", trialDbId=trial["trialDbId"])] == ["MAX-1"]
 
 

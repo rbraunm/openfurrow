@@ -31,7 +31,7 @@ class BrAPIOperations:
     def study(entry) -> Study:
       steps = [] if entry.place is None else entry.place.split("/")
       program = " / ".join(names["/".join(steps[:depth])] for depth in range(1, len(steps) + 1)) or "OpenFurrow"
-      return Study(entry, program, program if entry.protocolCode is None else f"{entry.protocolCode} {titles[entry.protocolCode]}")
+      return Study(entry, program, program if entry.protocolCode is None else " ".join(filter(None, (entry.protocolCode, titles.get(entry.protocolCode)))))
 
     return [study(entry) for entry in entries]
 

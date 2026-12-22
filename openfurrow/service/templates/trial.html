@@ -42,6 +42,7 @@
     {% if config.get('openfurrowDesktop') and not signedIn %}<a class="button" href="{{ url_for('web.phone', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.phone.heading') }}</a>{% endif %}
     <a class="button button-quiet" href="{{ url_for('web.labels', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.labels.heading') }}</a>
     <a class="button button-quiet" href="{{ url_for('web.fieldSheet', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.sheet.heading') }}</a>
+    {% if reachable %}<a class="button button-quiet" href="{{ url_for('web.fieldBook', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.fieldBook.heading') }}</a>{% endif %}
     <a class="button button-quiet" href="{{ url_for('web.quality', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.quality.heading') }}</a>
     {% if mayClose %}<a class="button button-quiet" href="{{ url_for('web.invitations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.invitations.heading') }}</a>{% endif %}</p>
 </section>

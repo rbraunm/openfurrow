@@ -7913,6 +7913,74 @@
       "text": "تنفيذ",
       "status": "machineDraft"
     },
+    "web.fieldBook.heading": {
+      "text": "⁦Field Book⁩",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.intro": {
+      "text": "يستطيع تطبيق ⁦Field Book⁩ لنظام أندرويد أخذ التجارب من هنا وإعادة قيمه إليها. تصل كل قيمة إلى قطعتها مع من أخذها ومتى، ولا تُستبدل قيمة موجودة هنا دون علمك.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepEnable": {
+      "text": "في ⁦Field Book⁩ افتح الإعدادات ثم ⁦BrAPI⁩ وفعّل ⁦BrAPI⁩.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepScan": {
+      "text": "اختر إضافة حساب ثم مسح رمز الإعداد، ووجّه الكاميرا إلى الرمز أدناه.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepAuthorize": {
+      "text": "اضغط على التفويض. سجّل الدخول هنا إن طُلب منك، ثم اسمح به.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepImport": {
+      "text": "من الحقول استورد من ⁦BrAPI⁩: اختر التجربة والمستوى قطعة (⁦plot⁩)، أو عينة (⁦sample⁩) حيث تؤخذ عدة قيم في القطعة.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepSync": {
+      "text": "بعد التقييم صدّر إلى ⁦BrAPI⁩ فتصبح القيم هنا.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.scan": {
+      "text": "إعدادات هذا الخادم لتطبيق ⁦Field Book⁩",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.byHand": {
+      "text": "كتابة الإعدادات يدويا",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.fileInstead": {
+      "text": "إن لم يكن بينهما اتصال فصدّر القيم من ⁦Field Book⁩ ملفا بصيغة قاعدة البيانات، واستورده في صفحة التجربة.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowHeading": {
+      "text": "هل تسمح لتطبيق ⁦Field Book⁩؟",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowIntro": {
+      "text": "يريد ⁦Field Book⁩ على هذا الجهاز رؤية التجارب التي يحق للمستخدم {userName} رؤيتها، وتسجيل القيم باسم {userName}. اسمح بذلك فقط إن كنت قد ضغطت للتو على التفويض في ⁦Field Book⁩.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowOpen": {
+      "text": "يريد ⁦Field Book⁩ على هذا الجهاز رؤية التجارب هنا وتسجيل القيم. اسمح بذلك فقط إن كنت قد ضغطت للتو على التفويض في ⁦Field Book⁩.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allow": {
+      "text": "السماح",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.refuse": {
+      "text": "عدم السماح",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.takeBack": {
+      "text": "يمكنك إنهاء ذلك في أي وقت من حسابك: ألغِ الرمز المسمى ⁦Field Book⁩.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.notUnderstood": {
+      "text": "لم يأت هذا الطلب من ⁦Field Book⁩، أو أن إصداره غير معروف لهذا الخادم. لم يُسمح بشيء.",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

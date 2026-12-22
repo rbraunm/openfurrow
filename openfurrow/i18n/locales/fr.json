@@ -7913,6 +7913,74 @@
       "text": "Appliquer",
       "status": "machineDraft"
     },
+    "web.fieldBook.heading": {
+      "text": "Field Book",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.intro": {
+      "text": "L’application Android Field Book peut prendre les essais d’ici et renvoyer ses valeurs. Chaque valeur rejoint sa parcelle avec la personne qui l’a relevée et le moment, et une valeur déjà présente n’est jamais remplacée à votre insu.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepEnable": {
+      "text": "Dans Field Book, ouvrez Paramètres, BrAPI, et activez BrAPI.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepScan": {
+      "text": "Choisissez d’ajouter un compte, puis de scanner le code de configuration, et visez le code ci-dessous.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepAuthorize": {
+      "text": "Appuyez sur autoriser. Connectez-vous ici si on vous le demande, et acceptez.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepImport": {
+      "text": "Dans les champs, importez depuis BrAPI : choisissez l’essai et le niveau parcelle (plot), ou échantillon (sample) si plusieurs valeurs sont relevées par parcelle.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepSync": {
+      "text": "Après la notation, exportez vers BrAPI : les valeurs sont ici.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.scan": {
+      "text": "Les réglages de ce serveur pour Field Book",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.byHand": {
+      "text": "Saisir les réglages à la main",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.fileInstead": {
+      "text": "Sans connexion entre les deux, exportez les valeurs de Field Book dans un fichier au format base de données, et importez-le sur la page de l’essai.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowHeading": {
+      "text": "Autoriser Field Book ?",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowIntro": {
+      "text": "Field Book sur cet appareil veut voir les essais que {userName} peut voir et enregistrer des valeurs au nom de {userName}. N’acceptez que si vous venez d’appuyer sur autoriser dans Field Book.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowOpen": {
+      "text": "Field Book sur cet appareil veut voir les essais d’ici et enregistrer des valeurs. N’acceptez que si vous venez d’appuyer sur autoriser dans Field Book.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allow": {
+      "text": "Autoriser",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.refuse": {
+      "text": "Refuser",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.takeBack": {
+      "text": "Vous pouvez y mettre fin à tout moment dans votre compte : révoquez le jeton nommé Field Book.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.notUnderstood": {
+      "text": "Cette demande ne vient pas de Field Book, ou sa version n’est pas connue de ce serveur. Rien n’a été autorisé.",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

@@ -34,6 +34,7 @@ from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
 from openfurrow.service.collectPages import registerCollectPages
+from openfurrow.service.fieldBookPages import registerFieldBookPages
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
@@ -181,6 +182,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "attachmentCount": len(workspace.attachments(trialCode)),
       "protocolDifferences": workspace.protocolDifferences(trialCode),
       "labelFindings": workspace.labelFindings(trialCode),
+      "reachable": current_app.extensions["openfurrowSite"].reachable,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator) | deviationContext(workspace, trialCode)
 
@@ -513,6 +515,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, _reportHTML)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
+  registerFieldBookPages(blueprint, workspace, _translator, _localeContext)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.fieldBook.allowHeading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ t.text('web.fieldBook.allowHeading') }}</h1></div>
+{% if problem %}
+<div class="error" role="alert">{{ problem }}</div>
+{% else %}
+<p class="intro">{% if signedIn %}{{ t.text('web.fieldBook.allowIntro', userName=signedIn.userName) }}{% else %}{{ t.text('web.fieldBook.allowOpen') }}{% endif %}</p>
+<form class="import-form" method="post">
+  <div class="form-actions">
+    <button class="button" type="submit" name="answer" value="allow">{{ t.text('web.fieldBook.allow') }}</button>
+    <button class="button button-quiet" type="submit" name="answer" value="refuse">{{ t.text('web.fieldBook.refuse') }}</button>
+  </div>
+</form>
+{% if signedIn %}<p class="help">{{ t.text('web.fieldBook.takeBack') }}</p>{% endif %}
+{% endif %}
+{% endblock %}

@@ -58,7 +58,7 @@
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.account.issueToken') }}</button></div>
   </form>
   {% import "administrationParts.html" as parts with context %}
-  <p><a href="{{ url_for('web.apiGuide', locale=localeArgument) }}">{{ t.text('web.api.heading') }}</a></p>
+  <p><a href="{{ url_for('web.apiGuide', locale=localeArgument) }}">{{ t.text('web.api.heading') }}</a>. <a href="{{ url_for('web.fieldBook', locale=localeArgument) }}">{{ t.text('web.fieldBook.heading') }}</a></p>
   {% if tokens %}
   {{ parts.tokenTable(tokens, url_for('web.account', locale=localeArgument)) }}
   {% else %}

@@ -8,7 +8,7 @@ import hashlib
 import json
 import secrets
 
-from sqlalchemy import or_, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import (
@@ -330,9 +330,9 @@ def _hashed(token: str) -> str:
 
 
 def issueToken(session: Session, userName: str, kind: str, lifetime: datetime.timedelta | None, name: str | None) -> str:
-  """A new session or API token for an account; only its hash is kept."""
-  if kind not in ("session", "api"):
-    raise IdentityError(f"a token is a session or an api token, not '{kind}'")
+  """A new session, API token or authorization code for an account; only its hash is kept."""
+  if kind not in ("session", "api", "code"):
+    raise IdentityError(f"a token is a session, an api token or a code, not '{kind}'")
   account = accountRow(session, userName)
   if not account.active:
     raise IdentityError(f"account '{userName}' is not active")
@@ -362,6 +362,22 @@ def actorForToken(session: Session, token: str, kind: str, surface: str) -> Acto
   if not account.active:
     raise IdentityError("the token's account is not active")
   return Actor(kind=ActorKind.account, accountID=account.accountID, userName=account.userName, surface=surface)
+
+
+def takeCode(session: Session, code: str) -> tuple[str, str]:
+  """The account an authorization code is for and the challenge it was asked for with; the code is gone, whatever comes of it."""
+  tokenHash = _hashed(code) if code.isascii() else ""
+  row = session.get(AuthTokenRow, tokenHash)
+  if row is None or row.kind != "code":
+    raise IdentityError("the code is not valid")
+  accountID, challenge, expiresAt = row.accountID, row.name, row.expiresAt
+  session.expunge(row)
+  if session.execute(delete(AuthTokenRow).where(AuthTokenRow.tokenHash == tokenHash)).rowcount != 1:
+    raise IdentityError("the code was used already")
+  account = session.get(AccountRow, accountID)
+  if expiresAt <= now() or not account.active:
+    raise IdentityError("the code is no longer good")
+  return account.userName, challenge
 
 
 def _apiToken(session: Session, accountID: int, name: str) -> AuthTokenRow | None:

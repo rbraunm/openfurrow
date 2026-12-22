@@ -7913,6 +7913,74 @@
       "text": "Change it",
       "status": "source"
     },
+    "web.fieldBook.heading": {
+      "text": "Field Book",
+      "status": "source"
+    },
+    "web.fieldBook.intro": {
+      "text": "The Android app Field Book can take trials from here and send its values back. Each value goes to its plot with who took it and when, and a value that is already here is never replaced without your knowing.",
+      "status": "source"
+    },
+    "web.fieldBook.stepEnable": {
+      "text": "In Field Book, open Settings, BrAPI, and switch BrAPI on.",
+      "status": "source"
+    },
+    "web.fieldBook.stepScan": {
+      "text": "Choose Add Account, then Scan Configuration Code, and point the camera at the code below.",
+      "status": "source"
+    },
+    "web.fieldBook.stepAuthorize": {
+      "text": "Press Authorize. Sign in here if you are asked to, and allow it.",
+      "status": "source"
+    },
+    "web.fieldBook.stepImport": {
+      "text": "Under Fields, import from BrAPI: choose the trial, and the level plot, or sample where several values are taken in a plot.",
+      "status": "source"
+    },
+    "web.fieldBook.stepSync": {
+      "text": "After rating, export to BrAPI, and the values are here.",
+      "status": "source"
+    },
+    "web.fieldBook.scan": {
+      "text": "The settings of this server for Field Book",
+      "status": "source"
+    },
+    "web.fieldBook.byHand": {
+      "text": "Type the settings instead",
+      "status": "source"
+    },
+    "web.fieldBook.fileInstead": {
+      "text": "Without a connection between the two, export the values from Field Book as a file in its database format, and import that on the trial's page.",
+      "status": "source"
+    },
+    "web.fieldBook.allowHeading": {
+      "text": "Let Field Book in?",
+      "status": "source"
+    },
+    "web.fieldBook.allowIntro": {
+      "text": "Field Book on this device wants to see the trials {userName} may see, and to record values as {userName}. Allow it only if you have just pressed Authorize in Field Book.",
+      "status": "source"
+    },
+    "web.fieldBook.allowOpen": {
+      "text": "Field Book on this device wants to see the trials here and to record values. Allow it only if you have just pressed Authorize in Field Book.",
+      "status": "source"
+    },
+    "web.fieldBook.allow": {
+      "text": "Allow",
+      "status": "source"
+    },
+    "web.fieldBook.refuse": {
+      "text": "Do not allow",
+      "status": "source"
+    },
+    "web.fieldBook.takeBack": {
+      "text": "You can end this at any time under your account: revoke the token named Field Book.",
+      "status": "source"
+    },
+    "web.fieldBook.notUnderstood": {
+      "text": "This request did not come from Field Book, or its version is not one this server knows. Nothing was allowed.",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

@@ -7913,6 +7913,74 @@
       "text": "Cambiarlo",
       "status": "machineDraft"
     },
+    "web.fieldBook.heading": {
+      "text": "Field Book",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.intro": {
+      "text": "La aplicación Field Book para Android puede tomar los ensayos de aquí y devolver sus valores. Cada valor llega a su parcela con quién lo tomó y cuándo, y un valor que ya está aquí nunca se sustituye sin que usted lo sepa.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepEnable": {
+      "text": "En Field Book, abra Ajustes, BrAPI, y active BrAPI.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepScan": {
+      "text": "Elija añadir cuenta, luego escanear el código de configuración, y apunte la cámara al código de abajo.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepAuthorize": {
+      "text": "Pulse autorizar. Inicie sesión aquí si se le pide y permítalo.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepImport": {
+      "text": "En campos, importe desde BrAPI: elija el ensayo y el nivel parcela (plot), o muestra (sample) donde se toman varios valores en una parcela.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.stepSync": {
+      "text": "Después de evaluar, exporte a BrAPI y los valores estarán aquí.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.scan": {
+      "text": "Los ajustes de este servidor para Field Book",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.byHand": {
+      "text": "Escribir los ajustes a mano",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.fileInstead": {
+      "text": "Sin conexión entre ambos, exporte los valores de Field Book como archivo en su formato de base de datos e impórtelo en la página del ensayo.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowHeading": {
+      "text": "¿Permitir el acceso a Field Book?",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowIntro": {
+      "text": "Field Book en este dispositivo quiere ver los ensayos que puede ver {userName} y registrar valores como {userName}. Permítalo solo si acaba de pulsar autorizar en Field Book.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allowOpen": {
+      "text": "Field Book en este dispositivo quiere ver los ensayos de aquí y registrar valores. Permítalo solo si acaba de pulsar autorizar en Field Book.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.allow": {
+      "text": "Permitir",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.refuse": {
+      "text": "No permitir",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.takeBack": {
+      "text": "Puede terminarlo en cualquier momento en su cuenta: revoque el token llamado Field Book.",
+      "status": "machineDraft"
+    },
+    "web.fieldBook.notUnderstood": {
+      "text": "Esta solicitud no vino de Field Book, o su versión no es una que este servidor conozca. No se permitió nada.",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "El almacén responde y es de la versión {version}.",
       "status": "machineDraft"

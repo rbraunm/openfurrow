@@ -3,9 +3,11 @@
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 import datetime
 import hashlib
+import hmac
 import json
 import tempfile
 import time
@@ -160,6 +162,7 @@ from openfurrow.store.identity import (
   permissionsAt as _permissionsAt,
   revokeAPIToken as _revokeAPIToken,
   revokeToken as _revokeToken,
+  takeCode as _takeCode,
   roles as _roles,
   scopesGranting as _scopesGranting,
   scopesWithAssignments as _scopesWithAssignments,
@@ -427,6 +430,9 @@ class AnalysedTrial:
   settings: AnalysisSettings
   attachments: list[Attachment]
   protocolDifferences: list[str] | None
+
+
+mostAppDays = 180
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1009,6 +1015,31 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       token = _issueToken(session, self.actor.userName, "api", datetime.timedelta(days=days), name)
       self._audit(session, "token.issue", "server", {"name": name.strip(), "days": days})
       return token
+
+  def authorizeApp(self, challenge: str) -> str:
+    """A code by which an app the account has allowed takes a token of its own within five minutes; the challenge is the SHA-256 of a secret only the app has."""
+    if self.actor.kind is not ActorKind.account:
+      raise IdentityError("an app acts for an account; sign in first")
+    with _sessionScope(self._engine) as session:
+      return _issueToken(session, self.actor.userName, "code", datetime.timedelta(minutes=5), challenge)
+
+  def tokenForApp(self, code: str, verifier: str, appName: str) -> tuple[str, int]:
+    """An API token for the app that shows the secret its code was asked for with, and the seconds it lives. A code serves once, also when the secret is wrong."""
+    with _sessionScope(self._engine) as session:
+      try:
+        userName, challenge = _takeCode(session, code)
+      except IdentityError:
+        session.commit()
+        raise
+      shown = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("utf-8")).digest()).decode("ascii").rstrip("=")
+      if not hmac.compare_digest(shown, challenge):
+        session.commit()
+        raise IdentityError("the app did not show the secret the code was asked for with")
+      days = min(mostAppDays, self._longestTokenDaysIn(session))
+      name = f"{appName} {self._clock():%Y-%m-%d %H:%M:%S}"
+      token = _issueToken(session, userName, "api", datetime.timedelta(days=days), name)
+      self._recordAs(session, _actorForToken(session, token, "api", "web"), "token.issue", "server", {"name": name, "days": days})
+      return token, days * 86400
 
   def apiTokens(self, userName: str) -> list[APIToken]:
     """An account's API tokens by name, with when each was made and when it expires; never a token itself."""
