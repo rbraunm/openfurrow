@@ -8,7 +8,7 @@ import pytest
 import statsmodels.formula.api as statsmodelsFormula
 from scipy import stats
 
-from openfurrow.analysis import AnalysisError, MissingPlotPolicy, analyzeCrd, analyzeRcbd, compareWithControl
+from openfurrow.analysis import MissingPlotPolicy, analyzeCrd, analyzeRcbd, compareWithControl
 from openfurrow.analysis.dunnett import dunnettCdf, dunnettQuantile, equalLoadings, productLoadings, sharedGrid
 
 from testMissingPlots import blockTrial, crdTrial, frameOf, meanContrast
@@ -111,18 +111,6 @@ def testOneMissingPlotInBlocksAgainstStatsmodelsAndTheMultivariateT(missing, pol
   inside = distribution.cdf(numpy.full(4, comparison.criticalValue), lower_limit=numpy.full(4, -comparison.criticalValue))
   assert inside == pytest.approx(0.95, abs=5e-4)
   assert comparison.criticalValue != pytest.approx(dunnettQuantile(0.95, equalLoadings(4), int(fit.df_resid)), abs=1e-4)
-
-
-def testAPatternWhoseCorrelationsAreNotProductsIsRefusedByName():
-  treatments, cells = checkValues(blockCount=4)
-  missing = {("UTC", 1), ("A", 1), ("B", 1), ("A", 4)}
-  package, layout, observations = blockTrial(treatments, 4, cells, missing, roles={"UTC": "untreatedControl"})
-  for policy in (MissingPlotPolicy.leastSquares, MissingPlotPolicy.estimate):
-    result = analyzeRcbd("Y", package, layout, observations, policy)
-    with pytest.raises(AnalysisError) as raised:
-      compareWithControl(result, package)
-    assert "the comparisons with the check 'UTC' are correlated in a way that is not one loading per treatment" in str(raised.value)
-    assert "it is not approximated" in str(raised.value)
 
 
 @pytest.mark.parametrize("sizes", [(4, 3, 4, 2), (2, 4, 4, 3, 4)])

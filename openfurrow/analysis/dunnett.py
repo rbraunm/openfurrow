@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict
 from openfurrow.analysis.anova import AnalysisError, AnovaResult, differenceStandardError, meanStandardError
 from openfurrow.analysis.distributions import normalCdf
 from openfurrow.analysis.meanSeparation import commonValue
+from openfurrow.analysis.multivariateT import cubeQuantile
 from openfurrow.analysis.studentizedRange import overErrorDegreesOfFreedom, quantileOf
 from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.schema.trialPackage import TrialPackage
@@ -164,14 +165,12 @@ def compareWithControl(
     for first in others
   ]
   loadings = productLoadings(correlation)
-  if loadings is None:
-    raise AnalysisError(
-      f"assessment '{anovaResult.assessmentCode}': with these missing plots the comparisons with the check "
-      f"'{checkCode}' are correlated in a way that is not one loading per treatment, the only form Dunnett's "
-      f"critical value is computed for so far; it is not approximated. Fisher's LSD and Tukey's test "
-      f"(setting analysis.meanComparison) compare every pair on its own standard error"
-    )
-  critical = dunnettQuantile(1.0 - significanceLevel, loadings, anovaResult.errorDegreesOfFreedom)
+  if loadings is not None:
+    critical = dunnettQuantile(1.0 - significanceLevel, loadings, anovaResult.errorDegreesOfFreedom)
+  else:
+    # Each mean's own error is that of its plots; the rest of a difference's variance is shared through the check and the blocks.
+    own = [1.0 / means[index].observationCount / shared(index, index) for index in others]
+    critical = cubeQuantile(1.0 - significanceLevel, correlation, own, anovaResult.errorDegreesOfFreedom)
   comparisons = []
   for index in others:
     difference = means[index].mean - means[check].mean
