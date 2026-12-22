@@ -341,6 +341,7 @@ async function keep(plot, slot, value, confirmed) {
   conflicts.delete(key);
   refusals.delete(key);
   noteDone(plot);
+  showStatus();
   if (navigator.vibrate) navigator.vibrate(15);
   send();
 }
@@ -398,7 +399,16 @@ async function settleBatch(batch, results) {
   const sent = [];
   for (const [index, result] of results.entries()) {
     const entry = batch[index];
-    if (waiting.get(entry.key) !== entry) continue;
+    const later = waiting.get(entry.key);
+    if (later !== entry) {
+      // Changed while it was on its way: the server now holds the value before the change.
+      if (later && result.status === "saved") {
+        applySent(entry);
+        later.opened = entry.value;
+        await stored("values", "readwrite", (store) => store.put(later));
+      }
+      continue;
+    }
     if (result.status === "saved") {
       applySent(entry);
       waiting.delete(entry.key);
@@ -413,17 +423,21 @@ async function settleBatch(batch, results) {
   if (sent.length) await stored("values", "readwrite", (store) => { sent.forEach((entry) => store.put({ ...entry, saved: true })); return store.count(); });
 }
 
+const toSend = () => [...waiting.values()].filter((entry) => !isUndecided(entry.key));
+
 async function send() {
   if (sending) return;
   sending = true;
+  let signedOut = false;
   try {
     for (;;) {
-      const open = [...waiting.values()].filter((entry) => !isUndecided(entry.key));
+      const open = toSend();
       if (open.length === 0) break;
       const batch = open.filter((entry) => entry.address === open[0].address).slice(0, 50);
       const results = await post(batch);
       part("signIn").hidden = results !== null;
-      if (results === null) return;
+      signedOut = results === null;
+      if (signedOut) return;
       offline = false;
       await settleBatch(batch, results);
       showStatus();
@@ -436,6 +450,8 @@ async function send() {
     showStatus();
     showList();
     showConflict(trial.plots[at]);
+    // What was given while the photographs went out found this busy.
+    if (!offline && !signedOut && toSend().length) send();
   }
 }
 

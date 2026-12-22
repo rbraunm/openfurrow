@@ -31,7 +31,7 @@ def testASponsorsTemplateHoldsForThePlaceAndATrialMayHaveItsOwn(store):
   store.setSetting(f"place:{standardPath}", "report.letterhead", "State University |  Plant Sciences")
   short = store.buildReport("KIT-1")
   assert headings(short) == ["Assessment: Grain yield (YIELD)", "Design", "Deviations", "Reproducibility"] and "Trial code" not in short
-  assert short.splitlines()[:3] == [whole.splitlines()[0], "", "**State University \| Plant Sciences**"]
+  assert short.splitlines()[:3] == [whole.splitlines()[0], "", r"**State University \| Plant Sciences**"]
   assert store.wordReport("KIT-1").startswith(b"PK")
   store.setSetting("trial:KIT-1", "report.sections", "details, deviations, results, reproducibility")
   assert headings(store.buildReport("KIT-1")) == ["Deviations", "Assessment: Grain yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in store.buildReport("KIT-1")

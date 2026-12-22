@@ -148,6 +148,7 @@ def testARatingSurvivesALostConnectionAndAClosedPage(site, phone):
   give(phone, "20")
   waitUntil(phone, "status", "No connection; kept on this phone: 1")
   give(phone, "21")
+  waitUntil(phone, "status", "kept on this phone: 2")
   address, context = phone.url, phone.context
   phone.close()
   again = context.new_page()
@@ -219,6 +220,40 @@ def testPlantAfterPlantIsScoredWithATapEachHoweverFast(site, phone):
   waitUntil(phone, "plot", 102)
   waitUntil(phone, "status", "Everything is saved")
   assert given()[(101, None)] == 0
+
+
+def testAValueChangedWhileItIsOnItsWayIsNoConflictWithItself(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=VIG")
+  waitUntil(phone, "plot", 101)
+  phone.evaluate("""() => { const own = window.fetch; window.fetch = async (address, options) => {
+    const answer = await own(address, options); if (options && options.method === "POST" && !window.held) { window.held = true; await new Promise((resolve) => { window.goOn = resolve; }); } return answer; }; }""")
+  phone.locator(".collect-choices button", has_text="fair").click()
+  waitUntil(phone, "plot", 102)
+  phone.wait_for_function("() => window.goOn")
+  part(phone, "previous").click()
+  waitUntil(phone, "plot", 101)
+  phone.locator(".collect-choices button", has_text="good").click()
+  waitUntil(phone, "plot", 102)
+  phone.evaluate("goOn()")
+  phone.wait_for_function("() => !waiting.size", timeout=5000)
+  assert held(site, "VIG") == {101: "good"}
+
+
+def testWhatIsGivenWhileSomethingIsBeingSentGoesOutToo(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  # The photographs take their time; the value comes when all values before it are gone and the photographs are not.
+  phone.evaluate("""() => { const own = window.fetch; window.fetch = (address, options) => (String(address).includes("/photo?")
+    ? new Promise((resolve) => { window.goOn = () => resolve(own(address, options)); }) : own(address, options)); }""")
+  part(phone, "photo").set_input_files(files=[{"name": "leaf.png", "mimeType": "image/png", "buffer": bytes([137]) + b"PNG" + bytes(50)}])
+  give(phone, "5")
+  waitUntil(phone, "plot", 102)
+  phone.wait_for_function("() => window.goOn && !waiting.size")
+  give(phone, "6")
+  waitUntil(phone, "plot", 103)
+  phone.evaluate("goOn()")
+  phone.wait_for_function("() => !waiting.size", timeout=5000)
+  assert held(site) == {101: 5.0, 102: 6.0} and len(site.workspace.attachments("FIELD-1")) == 1
 
 
 def testASilentConnectionDoesNotHoldThePageUp(site, phone):

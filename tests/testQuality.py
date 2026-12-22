@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import numpy
+import pandas
 import pytest
 from statsmodels.formula.api import ols
 
@@ -50,7 +51,7 @@ def testEachDesignsResidualsAreStatsmodels(kind, formula):
   value = {one.plotNumber: one.value for one in observations}
   data = {"y": [value[plot.plotNumber] for plot in plots], "t": [plot.treatmentCode for plot in plots], "b": [plot.block for plot in plots],
           "m": [plot.mainPlot or 0 for plot in plots], "p": [plot.positionInBlock for plot in plots]}
-  studentized = ols(formula, data).fit().get_influence().resid_studentized_external
+  studentized = ols(formula, pandas.DataFrame(data)).fit().get_influence().resid_studentized_external
   found = {one.plotNumber: one.studentizedResidual for one in unusualValues(code, document.package, layout, observations, probability=1.0)}
   expected = {plot.plotNumber: residual for plot, residual in zip(plots, studentized)}
   assert odd in found and all(found[number] == pytest.approx(expected[number], rel=1e-7) for number in found)
