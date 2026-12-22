@@ -1213,8 +1213,16 @@
       "text": "القيم",
       "status": "machineDraft"
     },
+    "report.ratings.column.scoreMeanings": {
+      "text": "معنى كل درجة",
+      "status": "machineDraft"
+    },
     "report.ratings.range": {
       "text": "{low} إلى {high}",
+      "status": "machineDraft"
+    },
+    "report.ratings.scores": {
+      "text": "درجات {rating}: {scores}.",
       "status": "machineDraft"
     },
     "report.reproducibility.crdMethodValue": {
@@ -6113,6 +6121,10 @@
       "text": "واحدة في كل سطر.",
       "status": "machineDraft"
     },
+    "web.record.help.Rating.scoreMeanings": {
+      "text": "سطر لكل درجة صحيحة، من الحد الأدنى إلى الأعلى، مثل: لا أعراض. وفي الحقل تصبح كل درجة زرًا.",
+      "status": "machineDraft"
+    },
     "web.record.help.Target.eppoCode": {
       "text": "خمسة أو ستة أحرف كبيرة وأرقام، مثل ⁦SEPTTR⁩.",
       "status": "machineDraft"
@@ -6819,6 +6831,18 @@
     },
     "web.collect.whatToRate": {
       "text": "ما يُقيَّم في كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.sample": {
+      "text": "رقم {number} من {all}",
+      "status": "machineDraft"
+    },
+    "web.collect.samplesDone": {
+      "text": "تم تقييم الكل: {all}",
+      "status": "machineDraft"
+    },
+    "web.collect.undo": {
+      "text": "تراجع عن الأخير",
       "status": "machineDraft"
     },
     "web.labels.heading": {

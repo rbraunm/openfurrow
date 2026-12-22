@@ -19,6 +19,7 @@ def _addsOnly(document: dict[str, Any]) -> None:
 # From each version to the next: its number, and what changes in a document, given with whichever parts are at hand.
 steps: dict[str, tuple[str, Callable[[dict[str, Any]], None]]] = {
   "0.15.0": ("0.16.0", _addsOnly),
+  "0.16.0": ("0.17.0", _addsOnly),
 }
 
 

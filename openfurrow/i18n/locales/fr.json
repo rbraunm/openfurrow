@@ -1213,8 +1213,16 @@
       "text": "Valeurs",
       "status": "machineDraft"
     },
+    "report.ratings.column.scoreMeanings": {
+      "text": "Ce que signifie chaque note",
+      "status": "machineDraft"
+    },
     "report.ratings.range": {
       "text": "{low} à {high}",
+      "status": "machineDraft"
+    },
+    "report.ratings.scores": {
+      "text": "Notes de {rating} : {scores}.",
       "status": "machineDraft"
     },
     "report.reproducibility.crdMethodValue": {
@@ -6113,6 +6121,10 @@
       "text": "Une par ligne.",
       "status": "machineDraft"
     },
+    "web.record.help.Rating.scoreMeanings": {
+      "text": "Une ligne pour chaque note entière, de la limite la plus basse à la plus haute, par exemple : aucun symptôme. Au champ, chaque note est alors un bouton.",
+      "status": "machineDraft"
+    },
     "web.record.help.Target.eppoCode": {
       "text": "Cinq ou six lettres majuscules et chiffres, par exemple SEPTTR.",
       "status": "machineDraft"
@@ -6819,6 +6831,18 @@
     },
     "web.collect.whatToRate": {
       "text": "Ce qu'il faut noter dans chaque parcelle",
+      "status": "machineDraft"
+    },
+    "web.collect.sample": {
+      "text": "Numéro {number} sur {all}",
+      "status": "machineDraft"
+    },
+    "web.collect.samplesDone": {
+      "text": "Les {all} sont notés",
+      "status": "machineDraft"
+    },
+    "web.collect.undo": {
+      "text": "Annuler le dernier",
       "status": "machineDraft"
     },
     "web.labels.heading": {

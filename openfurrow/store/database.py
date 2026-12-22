@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 28
+storeVersion = 29
 
 
 class StoreError(RuntimeError):
@@ -672,6 +672,7 @@ class RatingRow(Base):
   unit: Mapped[str | None]
   minValue: Mapped[float | None]
   maxValue: Mapped[float | None]
+  scoreMeanings: Mapped[str | None] = mapped_column(Text)
   allowedValues: Mapped[str | None] = mapped_column(Text)
   measurementKind: Mapped[str]
   transform: Mapped[str]

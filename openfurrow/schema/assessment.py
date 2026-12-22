@@ -11,6 +11,9 @@ from openfurrow.schema.dateAndTime import CalendarDate
 from openfurrow.schema.quantity import Quantity, requirePositive
 
 
+mostScores = 21
+
+
 class AssessmentDataType(str, Enum):
   """The kind of value a rating records."""
 
@@ -104,6 +107,9 @@ class Rating(BaseModel):
   unit: str | None = Field(default=None, min_length=1, description="Unit of a numeric rating, e.g. 'kg/ha'.")
   minValue: float | None = Field(default=None, description="Inclusive lower limit of a numeric value.")
   maxValue: float | None = Field(default=None, description="Inclusive upper limit of a numeric value.")
+  scoreMeanings: list[str] | None = Field(
+    default=None, description="What each whole score of a numeric rating means, from minValue to maxValue, e.g. 'no symptoms' for 0.",
+  )
   allowedValues: list[str] | None = Field(default=None, description="Permitted values of a categorical or ordinal rating.")
   measurementKind: MeasurementKind = Field(
     default=MeasurementKind.unspecified,
@@ -130,7 +136,11 @@ class Rating(BaseModel):
         raise ValueError(f"rating '{code}': numeric type cannot define allowedValues")
       if self.minValue is not None and self.maxValue is not None and self.minValue > self.maxValue:
         raise ValueError(f"rating '{code}': minValue {self.minValue} exceeds maxValue {self.maxValue}")
+      if self.scoreMeanings is not None:
+        self._requireAMeaningForEachScore()
     else:
+      if self.scoreMeanings is not None:
+        raise ValueError(f"rating '{code}': {self.dataType.value} type takes no scoreMeanings; its allowedValues say what they mean")
       if self.transform is not Transform.none:
         raise ValueError(f"rating '{code}': {self.dataType.value} type cannot declare a transform")
       if self.measurementKind is not MeasurementKind.unspecified:
@@ -144,6 +154,20 @@ class Rating(BaseModel):
       if len(set(self.allowedValues)) != len(self.allowedValues):
         raise ValueError(f"rating '{code}': allowedValues contains duplicates")
     return self
+
+  def _requireAMeaningForEachScore(self) -> None:
+    low, high = self.minValue, self.maxValue
+    if low is None or high is None or not low.is_integer() or not high.is_integer():
+      raise ValueError(f"rating '{self.ratingCode}': scoreMeanings go with a whole minValue and maxValue")
+    scores = int(high - low) + 1
+    if scores > mostScores or len(self.scoreMeanings) != scores or not all(meaning.strip() for meaning in self.scoreMeanings):
+      raise ValueError(f"rating '{self.ratingCode}': the scores {low:g} to {high:g} need {scores} meanings (at most {mostScores}), "
+                       f"got {len(self.scoreMeanings)}")
+
+  @property
+  def scores(self) -> dict[int, str]:
+    """Each score and what it means; empty for a rating that is not scored so."""
+    return {int(self.minValue) + step: meaning for step, meaning in enumerate(self.scoreMeanings or [])}
 
 
 class Assessment(BaseModel):

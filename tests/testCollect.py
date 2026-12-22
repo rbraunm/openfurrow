@@ -78,8 +78,8 @@ def testThePageCarriesTheTrialAlong(client):
   send(client, {"plot": 101, "subsample": 2, "value": 7}, {"plot": 101, "assessment": "VIG", "value": "good"}, assessment="SEV3")
   told = client.get("/trials/KIT-1/collect/data?assessment=SEV3&assessment=VIG&assessment=SEV3").get_json()
   assert told["assessments"] == [
-    {"code": "SEV3", "name": "Severity", "unit": "%", "allowedValues": None, "minimum": 0.0, "maximum": 100.0, "limits": "0 to 100", "how": "flag leaf. By eye", "subsamples": 3},
-    {"code": "VIG", "name": "Vigour", "unit": None, "allowedValues": ["poor", "good"], "minimum": None, "maximum": None, "limits": "", "how": "", "subsamples": None}]
+    {"code": "SEV3", "name": "Severity", "unit": "%", "allowedValues": None, "minimum": 0.0, "maximum": 100.0, "limits": "0 to 100", "how": "flag leaf. By eye", "scores": None, "subsamples": 3},
+    {"code": "VIG", "name": "Vigour", "unit": None, "allowedValues": ["poor", "good"], "minimum": None, "maximum": None, "limits": "", "how": "", "scores": None, "subsamples": None}]
   assert [plot["plot"] for plot in told["plots"]] == [101, 102, 103, 104, 201, 202, 203, 204]
   assert told["plots"][0]["values"] == [None, 7.0, None, "good"] and told["plots"][0]["treatment"] in ("UTC", "a-1", "a_1", 'B"2')
   blind = client.get("/trials/KIT-1/collect/data?assessment=VIG&blind=yes").get_json()

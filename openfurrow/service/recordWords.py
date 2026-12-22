@@ -93,6 +93,7 @@ _reportNames = {
   ("Rating", "unit"): _unit,
   ("Rating", "minValue"): "web.form.column.minValue",
   ("Rating", "maxValue"): "web.form.column.maxValue",
+  ("Rating", "scoreMeanings"): "report.ratings.column.scoreMeanings",
   ("Rating", "allowedValues"): "web.form.column.categories",
   ("Rating", "transform"): "report.ratings.column.transform",
   ("Assessment", "assessmentCode"): _code,
@@ -127,7 +128,7 @@ _reportChoiceNames = {
 }
 
 
-_helped = frozenset({("Rating", "allowedValues"), ("Target", "eppoCode"), ("Planting", "cropEPPOCode")})
+_helped = frozenset({("Rating", "allowedValues"), ("Rating", "scoreMeanings"), ("Target", "eppoCode"), ("Planting", "cropEPPOCode")})
 
 
 def helpKey(model: str, setting: str) -> str | None:

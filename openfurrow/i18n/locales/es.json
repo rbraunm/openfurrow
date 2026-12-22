@@ -1213,8 +1213,16 @@
       "text": "Valores",
       "status": "machineDraft"
     },
+    "report.ratings.column.scoreMeanings": {
+      "text": "Qué significa cada puntuación",
+      "status": "machineDraft"
+    },
     "report.ratings.range": {
       "text": "{low} a {high}",
+      "status": "machineDraft"
+    },
+    "report.ratings.scores": {
+      "text": "Puntuaciones de {rating}: {scores}.",
       "status": "machineDraft"
     },
     "report.reproducibility.crdMethodValue": {
@@ -6113,6 +6121,10 @@
       "text": "Una en cada línea.",
       "status": "machineDraft"
     },
+    "web.record.help.Rating.scoreMeanings": {
+      "text": "Una línea por cada puntuación entera, del límite más bajo al más alto, por ejemplo: sin síntomas. En el campo, cada puntuación es entonces un botón.",
+      "status": "machineDraft"
+    },
     "web.record.help.Target.eppoCode": {
       "text": "Cinco o seis letras mayúsculas y cifras, como SEPTTR.",
       "status": "machineDraft"
@@ -6819,6 +6831,18 @@
     },
     "web.collect.whatToRate": {
       "text": "Qué evaluar en cada parcela",
+      "status": "machineDraft"
+    },
+    "web.collect.sample": {
+      "text": "Número {number} de {all}",
+      "status": "machineDraft"
+    },
+    "web.collect.samplesDone": {
+      "text": "Los {all} están puntuados",
+      "status": "machineDraft"
+    },
+    "web.collect.undo": {
+      "text": "Deshacer el último",
       "status": "machineDraft"
     },
     "web.labels.heading": {

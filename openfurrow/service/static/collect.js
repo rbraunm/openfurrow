@@ -15,6 +15,9 @@ const made = (tag, className, text = "") => Object.assign(document.createElement
 
 let trial, newer, database, at = 0, sending = false, offline = false, touched = false;
 let slots = [];
+// Taps can come faster than a value is kept: each is dealt with when the one before it is done.
+let turn = Promise.resolve();
+const inTurn = (act) => { turn = turn.then(act, act); return turn; };
 const waiting = new Map();
 const conflicts = new Map();
 const refusals = new Map();
@@ -142,17 +145,70 @@ function choiceButtons(slot, label) {
   group.setAttribute("aria-label", label);
   for (const choice of slot.assessment.allowedValues) {
     const button = Object.assign(made("button", "", choice), { type: "button" });
-    button.addEventListener("click", async () => {
-      const plot = trial.plots[at];
-      const chosen = valueAt(plot, slot) === choice ? null : choice;
-      if (slots.length > 1 && !(await keepShown(false))) return;
-      await keep(plot, slot, chosen, false);
-      if (slots.length === 1 && chosen !== null) onward(1); else showValues(plot);
-    });
+    button.dataset.value = choice;
+    button.addEventListener("click", () => inTurn(() => choose(slot, choice)));
     group.append(button);
   }
   slot.group = group;
   return group;
+}
+
+// One plant after the other: each tap is the next one's score.
+function tally(own, label) {
+  const { scores, name } = own[0].assessment;
+  const box = made("div", "collect-tally"), where = made("p", "collect-sample"), counts = made("p", "help code");
+  const buttons = scoreButtons(scores, label, async (value) => {
+    const plot = trial.plots[at], next = own.find((slot) => valueAt(plot, slot) === null);
+    if (!next) return;
+    taken.push(next);
+    await keep(plot, next, value, false);
+    showValues(plot);
+  });
+  const undo = Object.assign(made("button", "button button-quiet", said("undo")), { type: "button" });
+  const taken = [];
+  undo.addEventListener("click", () => inTurn(async () => {
+    const plot = trial.plots[at], given = own.filter((slot) => valueAt(plot, slot) !== null);
+    const last = taken.pop() || given[given.length - 1];
+    if (last) await keep(plot, last, null, false);
+    showValues(plot);
+  }));
+  box.append(where, buttons, counts, undo);
+  own[0].refresh = (plot) => {
+    if (box.dataset.plot !== String(plot.plot)) { taken.length = 0; box.dataset.plot = plot.plot; }
+    const values = own.map((slot) => valueAt(plot, slot)), done = values.filter((value) => value !== null).length;
+    where.textContent = done < own.length ? said("sample", { number: done + 1, all: own.length }) : said("samplesDone", { all: own.length });
+    counts.textContent = scores.map(({ value }) => `${value}: ${values.filter((one) => one === value).length}`).join("   ");
+    for (const button of buttons.children) button.disabled = done === own.length;
+    undo.disabled = done === 0;
+  };
+  box.setAttribute("aria-label", name);
+  return box;
+}
+
+function scoreButtons(scores, label, chosen) {
+  const group = made("div", "collect-choices collect-scores");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", label);
+  for (const { value, meaning } of scores) {
+    const button = Object.assign(made("button"), { type: "button" });
+    button.append(made("strong", "code", value), made("span", "", meaning));
+    button.dataset.value = value;
+    button.addEventListener("click", () => inTurn(() => chosen(value)));
+    group.append(button);
+  }
+  return group;
+}
+
+function singleScore(slot, label) {
+  slot.group = scoreButtons(slot.assessment.scores, label, (value) => choose(slot, value));
+  return slot.group;
+}
+
+async function choose(slot, value) {
+  const plot = trial.plots[at], given = valueAt(plot, slot) === value ? null : value;
+  if (slots.length > 1 && !(await keepShown(false))) return;
+  await keep(plot, slot, given, false);
+  if (slots.length === 1 && given !== null) onward(1); else showValues(plot);
 }
 
 function numberField(slot, label) {
@@ -177,17 +233,19 @@ function buildFields() {
     const box = made("div", "collect-field");
     if (several) box.append(made("p", "collect-field-name", assessment.name));
     const numbers = assessment.subsamples === null ? [null] : Array.from({ length: assessment.subsamples }, (_, index) => index + 1);
-    const fields = made("div", numbers.length > 1 ? "collect-subsamples" : "");
-    for (const subsample of numbers) {
-      const slot = { index: slots.length, assessment, subsample };
-      slots.push(slot);
+    const fields = made("div", numbers.length > 1 && !assessment.scores ? "collect-subsamples" : "");
+    const own = numbers.map((subsample, index) => ({ index: slots.length + index, assessment, subsample }));
+    slots.push(...own);
+    if (assessment.scores && assessment.subsamples !== null) fields.append(tally(own, assessment.name));
+    else for (const slot of own) {
+      const { subsample } = slot;
       const label = subsample === null ? assessment.name : `${assessment.name}, ${said("subsample", { number: subsample })}`;
-      const field = assessment.allowedValues ? choiceButtons(slot, label) : numberField(slot, label);
+      const field = assessment.scores ? singleScore(slot, label) : assessment.allowedValues ? choiceButtons(slot, label) : numberField(slot, label);
       if (subsample !== null) field.prepend(made("span", "collect-subsample", subsample));
       fields.append(field);
     }
     box.append(fields);
-    for (const line of [assessment.limits, assessment.how]) if (line) box.append(made("p", "help", line));
+    for (const line of [assessment.scores ? "" : assessment.limits, assessment.how]) if (line) box.append(made("p", "help", line));
     return box;
   }));
   part("fields").classList.toggle("collect-many", slots.length > 1);
@@ -196,8 +254,9 @@ function buildFields() {
 function showValues(plot) {
   for (const slot of slots) {
     const value = valueAt(plot, slot);
+    if (slot.refresh) slot.refresh(plot);
     if (slot.input) slot.input.value = written(value);
-    else for (const button of slot.group.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.textContent === value));
+    else if (slot.group) for (const button of slot.group.children) button.setAttribute("aria-pressed", String(value !== null && button.dataset.value === String(value)));
   }
 }
 
@@ -313,9 +372,7 @@ function onward(by) {
   if (at + by >= trial.plots.length) { showFinished(); showStatus(); showList(); } else show(at + by);
 }
 
-async function step(by, confirmed = false) {
-  if (await keepShown(confirmed)) onward(by);
-}
+const step = (by, confirmed = false) => inTurn(async () => { if (await keepShown(confirmed)) onward(by); });
 
 // --- sending
 

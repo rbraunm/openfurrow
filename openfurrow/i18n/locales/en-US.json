@@ -897,6 +897,10 @@
       "text": "Analyzed on",
       "status": "source"
     },
+    "report.ratings.column.scoreMeanings": {
+      "text": "What each score means",
+      "status": "source"
+    },
     "report.ratings.range": {
       "text": "{low} to {high}",
       "status": "source"
@@ -907,6 +911,10 @@
     },
     "report.ratings.atMost": {
       "text": "at most {high}",
+      "status": "source"
+    },
+    "report.ratings.scores": {
+      "text": "Scores of {rating}: {scores}.",
       "status": "source"
     },
     "report.heading.assessments": {
@@ -5505,6 +5513,10 @@
       "text": "One on each line.",
       "status": "source"
     },
+    "web.record.help.Rating.scoreMeanings": {
+      "text": "One line for each whole score, from the lowest to the highest limit, such as: no symptoms. In the field, each score is then a button.",
+      "status": "source"
+    },
     "web.record.help.Target.eppoCode": {
       "text": "Five or six capital letters and digits, such as SEPTTR.",
       "status": "source"
@@ -6819,6 +6831,18 @@
     },
     "web.collect.whatToRate": {
       "text": "What to rate at each plot",
+      "status": "source"
+    },
+    "web.collect.sample": {
+      "text": "Number {number} of {all}",
+      "status": "source"
+    },
+    "web.collect.samplesDone": {
+      "text": "All {all} are scored",
+      "status": "source"
+    },
+    "web.collect.undo": {
+      "text": "Undo the last one",
       "status": "source"
     },
     "web.labels.heading": {

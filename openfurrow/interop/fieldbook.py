@@ -85,6 +85,8 @@ def _traitRow(assessmentCode: str, rating: Rating, position: int) -> list[str]:
   minimum = _number(rating.minValue) if numeric else ""
   maximum = _number(rating.maxValue) if numeric else ""
   details = (rating.unit or rating.name) if numeric else rating.name
+  if rating.scores:
+    details += ": " + ", ".join(f"{score} {meaning}" for score, meaning in rating.scores.items())
   categories = "/".join(rating.allowedValues) if rating.allowedValues else ""
   return [
     assessmentCode, traitFormat, "", minimum, maximum,

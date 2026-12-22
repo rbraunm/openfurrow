@@ -711,6 +711,8 @@ def _ratingsSection(package: TrialPackage, translator: Translator) -> list[str]:
     "",
     *_filledTable(header, rows, translator),
     "",
+    *(line for rating in package.ratings if rating.scores for line in (
+      translator.text("report.ratings.scores", rating=rating.name, scores=scoresText(rating, translator)), "")),
   ]
 
 
@@ -766,6 +768,11 @@ def _valuesText(rating: Rating, translator: Translator) -> str | None:
   if high is not None:
     return translator.text("report.ratings.atMost", high=number(high))
   return None
+
+
+def scoresText(rating: Rating, translator: Translator) -> str:
+  """A rating's scores in one line: 0 = no symptoms; 1 = ..."""
+  return "; ".join(f"{translator.integer(score)} = {meaning}" for score, meaning in rating.scores.items())
 
 
 def _filledTable(header: list[str], rows: list[list[str | None]], translator: Translator) -> list[str]:

@@ -25,7 +25,7 @@ from openfurrow.workspace import NotFoundError, ObservationImportError, ReasonNe
 mostAtOnce = 200
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused")
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo")
 
 
 class CollectedValue(BaseModel):
@@ -136,6 +136,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       rules.append({
         "code": assessment.assessmentCode, "name": rating.name, "unit": rating.unit, "allowedValues": rating.allowedValues, "minimum": rating.minValue,
         "maximum": rating.maxValue, "limits": limitsText(rating, translator) or "", "how": ". ".join(one for one in (rating.partRated, rating.method) if one),
+        "scores": [{"value": score, "meaning": meaning} for score, meaning in rating.scores.items()] or None,
         "subsamples": None if assessment.subsamples is None else assessment.subsamples.count})
     return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots}), mimetype="application/json")
 

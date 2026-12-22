@@ -508,6 +508,11 @@ fieldset { min-width: 0; }
 .collect-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 0.6rem; margin-top: 0.6rem; margin-bottom: 0.6rem; }
 .collect-choices button { font: inherit; font-size: 1.15rem; min-height: 3.4rem; border: 2px solid var(--furrow); border-radius: var(--radius); background: var(--panel); color: var(--ink); }
 .collect-choices button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.collect-scores { grid-template-columns: 1fr; gap: 0.4rem; }
+.collect-scores button { display: grid; grid-template-columns: 2.2rem 1fr; align-items: center; text-align: start; font-size: 1rem; padding: 0.3rem 0.8rem; min-height: 3.2rem; }
+.collect-scores strong { font-size: 1.6rem; }
+.collect-scores button:disabled { opacity: 0.45; }
+.collect-sample { font-size: 1.25rem; font-weight: 600; }
 .collect-steps { display: grid; grid-template-columns: 1fr 2fr; gap: 0.6rem; margin-top: 0.6rem; margin-bottom: 0.6rem; }
 .collect-steps .button { min-height: 3.4rem; font-size: 1.15rem; }
 .collect-photo { display: inline-block; cursor: pointer; padding-top: 0.7rem; padding-bottom: 0.7rem; }

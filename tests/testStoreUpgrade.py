@@ -24,9 +24,9 @@ hashesAt24 = {
 }
 
 
-addedIn26 = {
+addedSince24 = {
   "trial": ("year", "protocolCode", "protocolVersion", "plotsAcross", "walking"), "plot": ("fieldRow", "fieldColumn"),
-  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",),
+  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",), "rating": ("scoreMeanings",),
 }
 
 
@@ -132,7 +132,7 @@ def testTheStepsMakeTheSameTablesOnTheEngineTheStoreIsOn(newStore):
     connection.execute(text(
       'CREATE TABLE "retentionHold" ("trialCode" VARCHAR PRIMARY KEY REFERENCES trial ("trialCode"), "reason" TEXT NOT NULL, '
       '"heldByKind" VARCHAR NOT NULL, "heldByName" VARCHAR, "heldAt" TIMESTAMP NOT NULL)'))
-    for table, columns in addedIn26.items():
+    for table, columns in addedSince24.items():
       for column in columns:
         connection.execute(text(f'ALTER TABLE "{table}" DROP COLUMN "{column}"'))
     connection.execute(text('UPDATE "storeVersion" SET version = 24'))

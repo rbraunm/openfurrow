@@ -123,14 +123,14 @@ class PlotTable:
   def dictionary(self) -> list[list[Any]]:
     """What each column of the plot table holds."""
     rows: list[list[Any]] = [["column", "holds", "assessmentCode", "label", "unit", "timing", "date", "cropStage", "dataType", "minimum",
-                              "maximum", "allowedValues", "transform", "transformOffset", "subsamples"]]
+                              "maximum", "scores", "allowedValues", "transform", "transformOffset", "subsamples"]]
     for column in self.columns:
       assessment, rating = column.assessment, column.rating
       row = [column.name, column.holds, "" if assessment is None else assessment.assessmentCode, column.label, column.unit]
       if assessment is not None and rating is not None:
         subsamples = assessment.subsamples
         row += [assessment.timing, assessment.date, assessment.cropStage, rating.dataType.value, rating.minValue, rating.maxValue,
-                "; ".join(rating.allowedValues or []), rating.transform.value, rating.transformOffset,
+                "; ".join(f"{score} = {meaning}" for score, meaning in rating.scores.items()), "; ".join(rating.allowedValues or []), rating.transform.value, rating.transformOffset,
                 f"{subsamples.rule.value} of {subsamples.count}" if subsamples is not None else ""]
       rows.append(row)
     return rows

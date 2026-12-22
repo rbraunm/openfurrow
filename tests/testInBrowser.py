@@ -6,6 +6,7 @@ import dataclasses
 import hashlib
 import json
 import os
+import re
 import select
 import socket
 import threading
@@ -190,6 +191,34 @@ def testAValueOutsideItsLimitsIsAskedAboutAndTwoRatingsAreGivenAtOneStop(site, p
   phone.locator('[data-part="fields"] input').fill("1,250")
   part(phone, "next").click()
   assert part(phone, "problem").text_content() == "1,250 is not a number."
+
+
+def testPlantAfterPlantIsScoredWithATapEachHoweverFast(site, phone):
+  scored = documentOf(
+    {"designType": "rcbd", "replications": 2}, treatments=codes, without=range(10 ** 6), assessments=[
+      {"assessmentCode": "WILT", "ratingCode": "WILT", "subsamples": {"count": 5, "rule": "mean"}}, {"assessmentCode": "STAND", "ratingCode": "WILT"}],
+    ratings=[{"ratingCode": "WILT", "name": "Wilt", "dataType": "numeric", "minValue": 0, "maxValue": 2, "scoreMeanings": ["no symptoms", "yellow", "dead"]}])
+  site.workspace.addDocument(scored, site.place)
+  trialCode = scored.package.trial.trialCode
+  given = lambda: {(one.plotNumber, one.subsample): one.value for one in site.workspace.loadObservations(trialCode)}
+  phone.goto(f"{site.base}/trials/{trialCode}/collect?assessment=WILT")
+  waitUntil(phone, "plot", 101)
+  assert phone.locator(".collect-scores button").all_text_contents() == ["0no symptoms", "1yellow", "2dead"]
+  phone.evaluate("for (const score of [2, 0, 1, 1]) document.querySelector(`.collect-scores button[data-value='${score}']`).click()")
+  phone.wait_for_function("() => document.querySelector('.collect-sample').textContent === 'Number 5 of 5'")
+  phone.get_by_role("button", name="Undo the last one").click()
+  phone.wait_for_function("() => document.querySelector('.collect-sample').textContent === 'Number 4 of 5'")
+  phone.evaluate("for (const score of [2, 2, 2]) document.querySelector(`.collect-scores button[data-value='${score}']`).click()")
+  phone.wait_for_function("() => document.querySelector('.collect-sample').textContent === 'All 5 are scored'")
+  assert re.sub(r"\s+", " ", phone.locator(".collect-tally .code.help").text_content()) == "0: 1 1: 1 2: 3"
+  waitUntil(phone, "status", "Everything is saved")
+  assert given() == {(101, 1): 2, (101, 2): 0, (101, 3): 1, (101, 4): 2, (101, 5): 2}
+  phone.goto(f"{site.base}/trials/{trialCode}/collect?assessment=STAND")
+  waitUntil(phone, "plot", 101)
+  phone.locator(".collect-scores button", has_text="no symptoms").click()
+  waitUntil(phone, "plot", 102)
+  waitUntil(phone, "status", "Everything is saved")
+  assert given()[(101, None)] == 0
 
 
 def testASilentConnectionDoesNotHoldThePageUp(site, phone):

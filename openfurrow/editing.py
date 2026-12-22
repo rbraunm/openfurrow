@@ -164,7 +164,7 @@ _keyedLists = {
   "ratings": "ratingCode", "assessments": "assessmentCode", "weather": "date",
 }
 _blocks = ("trial", "siteDetails", "planting", "soil")
-_ratingRules = ("unit", "minValue", "maxValue", "allowedValues", "measurementKind", "transform", "transformOffset")
+_ratingRules = ("unit", "minValue", "maxValue", "scoreMeanings", "allowedValues", "measurementKind", "transform", "transformOffset")
 _assessmentRules = ("ratingCode", "efficacy", "untreatedCheck", "subsamples")
 
 

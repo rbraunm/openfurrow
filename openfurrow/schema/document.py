@@ -86,7 +86,9 @@ class TrialDocument(BaseModel):
 
 
 def isOutOfRange(rating: Rating, value: float) -> bool:
-  """True when a numeric value lies outside the rating's limits."""
+  """True when a numeric value lies outside the rating's limits, or between the scores of one that has scores."""
+  if rating.scoreMeanings is not None and not float(value).is_integer():
+    return True
   return (rating.minValue is not None and value < rating.minValue) or (
     rating.maxValue is not None and value > rating.maxValue
   )

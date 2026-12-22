@@ -155,7 +155,12 @@ def _to28(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["invitation"], tables.tables["invitationUse"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28}
+def _to29(connection: Connection) -> None:
+  """What each score of a rating means."""
+  connection.execute(text('ALTER TABLE rating ADD COLUMN "scoreMeanings" TEXT'))
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29}
 
 
 def versionOf(location: str) -> int:
