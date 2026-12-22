@@ -7,6 +7,7 @@ import logging
 import socket
 import ssl
 import sys
+import threading
 from pathlib import Path
 
 from cheroot.ssl.builtin import BuiltinSSLAdapter
@@ -62,6 +63,7 @@ class WebServer(Server):
     self.max_request_header_size = largestHeaderBytes
     self.ssl_adapter = certificate
     self._listener = listener
+    self._stopped = threading.Event()
 
   @property
   def port(self) -> int:
@@ -76,9 +78,16 @@ class WebServer(Server):
     serverLog.log(level, "%s", "a connection failed" if error is None else f"a connection failed: {error.__class__.__name__}")
 
   def run(self) -> None:
-    """Serve until `stop`, called from another thread."""
+    """Serve until `stop`, called from another thread, has answered what was under way."""
     self.prepare()
     self.serve()
+    self._stopped.wait()
+
+  def stop(self) -> None:
+    try:
+      super().stop()
+    finally:
+      self._stopped.set()
 
 
 def runService(application: Flask, config: OpenFurrowConfig | None = None) -> None:

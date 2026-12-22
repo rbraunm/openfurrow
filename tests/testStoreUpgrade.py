@@ -29,7 +29,7 @@ def structureOf(location):
     found = inspect(engine)
     return {
       table: {
-        "columns": {column["name"]: (str(column["type"]), column["nullable"]) for column in found.get_columns(table)},
+        "columns": {column["name"]: (str(column["type"]).replace("DOUBLE", "FLOAT"), column["nullable"]) for column in found.get_columns(table)},
         "primaryKey": found.get_pk_constraint(table)["constrained_columns"],
         "foreignKeys": sorted((tuple(key["constrained_columns"]), key["referred_table"], tuple(key["referred_columns"]),
                                str(key["options"].get("ondelete"))) for key in found.get_foreign_keys(table)),

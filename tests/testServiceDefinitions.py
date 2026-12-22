@@ -217,6 +217,7 @@ def testLaunchdsListingOfADaemonIsReadForItsState():
   assert launchd.stateIn(daemonListing) is ServiceState.running
   assert launchd.stateIn(daemonListing.replace("state = running", "state = not running")) is ServiceState.stopped
   assert launchd.stateIn(daemonListing.replace("state = running", "state = spawn scheduled")) is ServiceState.stopped
+  assert launchd._processIn(daemonListing) == 4242 and launchd._processIn(daemonListing.replace("pid = 4242", "")) is None
 
 
 def testTheWebDaemonsPropertyList():

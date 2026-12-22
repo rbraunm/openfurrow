@@ -7,6 +7,7 @@ import os
 import plistlib
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from openfurrow.osService.deployment import (
@@ -112,15 +113,35 @@ def start(name: str) -> None:
     run(["launchctl", "bootstrap", "system", str(daemonPath(name))])
 
 
+def _processIn(listing: str) -> int | None:
+  found = re.search(r"^\s*pid = (\d+)$", listing, re.MULTILINE)
+  return None if found is None else int(found.group(1))
+
+
+def _awaitEnd(processID: int) -> None:
+  """Wait until a process has ended: launchd stops listing a daemon before its process is gone."""
+  deadline = time.monotonic() + exitSeconds
+  while time.monotonic() < deadline:
+    try:
+      os.kill(processID, 0)
+    except ProcessLookupError:
+      return
+    time.sleep(0.1)
+
+
 def stop(name: str) -> None:
-  if _listed(name).returncode != 0:
+  listing = _listed(name)
+  if listing.returncode != 0:
     return
+  processID = _processIn(listing.stdout)
   # While the daemon is still ending launchctl answers "operation now in progress"; the daemon is unloaded
   # once launchd no longer lists it, which the caller waits for.
   unloading = subprocess.run(["launchctl", "bootout", f"system/{name}"], capture_output=True, text=True)
   if unloading.returncode not in (0, bootoutInProgress):
     raise DeploymentError(f"launchctl bootout system/{name} failed with exit code {unloading.returncode}: "
                           f"{unloading.stderr.strip()}")
+  if processID is not None:
+    _awaitEnd(processID)
 
 
 def numbersIn(listing: str) -> dict[str, int]:
