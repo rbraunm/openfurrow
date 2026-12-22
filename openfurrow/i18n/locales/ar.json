@@ -8661,6 +8661,66 @@
       "text": "كم مكررًا تحتاج التجربة التالية؟",
       "status": "machineDraft"
     },
+    "web.calendar.heading": {
+      "text": "الأعمال المستحقة",
+      "status": "machineDraft"
+    },
+    "web.calendar.intro": {
+      "text": "العمل الذي تنتظره التجارب المفتوحة: تقييمات لم تكتمل وتطبيقات بلا يوم. واليوم يأتي من السجل: يوم التقييم نفسه، أو يوم التطبيق الذي يُحسب منه وعدد الأيام بعده.",
+      "status": "machineDraft"
+    },
+    "web.calendar.nothing": {
+      "text": "لا شيء معلّق في التجارب التي يمكنك رؤيتها.",
+      "status": "machineDraft"
+    },
+    "web.calendar.subscribe": {
+      "text": "الاشتراك فيه (.ics)",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.overdue": {
+      "text": "تجاوز موعده",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.soon": {
+      "text": "خلال أسبوع",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.later": {
+      "text": "لاحقًا",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.undated": {
+      "text": "بلا يوم بعد",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.day": {
+      "text": "اليوم",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.work": {
+      "text": "العمل",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.done": {
+      "text": "ما قُيّم",
+      "status": "machineDraft"
+    },
+    "web.calendar.summary.assessment": {
+      "text": "تقييم {name} ({trial})",
+      "status": "machineDraft"
+    },
+    "web.calendar.summary.application": {
+      "text": "تطبيق {name} ({trial})",
+      "status": "machineDraft"
+    },
+    "web.calendar.code": {
+      "text": "الرمز: {code}",
+      "status": "machineDraft"
+    },
+    "web.calendar.timing": {
+      "text": "التوقيت: {timing}",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"

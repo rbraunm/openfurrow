@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.calendar.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t.text('web.calendar.heading') }}</h1>
+  <a class="download" href="{{ url_for('web.calendarFile', locale=localeArgument) }}">{{ t.text('web.calendar.subscribe') }}</a>
+</div>
+<p class="intro">{{ t.text('web.calendar.intro') }}</p>
+{% if not found %}<p class="notice">{{ t.text('web.calendar.nothing') }}</p>{% endif %}
+{% for part in parts %}
+{% if when[part] %}
+<section aria-labelledby="when-{{ part }}">
+  <h2 id="when-{{ part }}">{{ t.text('web.calendar.when.' ~ part) }}</h2>
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.calendar.column.day') }}</th><th scope="col">{{ t.text('web.trials.column.code') }}</th><th scope="col">{{ t.text('web.calendar.column.work') }}</th>
+      <th scope="col">{{ t.text('report.assessments.column.timing') }}</th><th scope="col">{{ t.text('report.field.site') }}</th><th scope="col" class="num">{{ t.text('web.calendar.column.done') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for item in when[part] %}
+      <tr>
+        <td>{% if item.dueOn %}{{ moment(item.dueOn) }}{% else %}{{ t.text('report.value.absent') }}{% endif %}</td>
+        <th scope="row"><a class="code" href="{{ url_for('web.trial', trialCode=item.trialCode, locale=localeArgument) }}">{{ item.trialCode }}</a></th>
+        <td><bdi>{{ t.text('web.calendar.summary.' ~ item.kind.value, name=item.name, trial=item.trialCode) }}</bdi> <span class="code">{{ item.code }}</span></td>
+        <td>{{ item.timing or '' }}</td><td dir="auto">{{ item.site }}</td>
+        <td class="num">{% if item.kind.value == 'assessment' %}<a href="{{ url_for('web.collect', trialCode=item.trialCode, assessment=item.code, locale=localeArgument) }}">{{ t.text('web.collect.progress', done=t.integer(item.done), all=t.integer(item.plots)) }}</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endfor %}
+{% endblock %}

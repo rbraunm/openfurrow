@@ -8661,6 +8661,66 @@
       "text": "Combien de répétitions faudrait-il au prochain essai ?",
       "status": "machineDraft"
     },
+    "web.calendar.heading": {
+      "text": "Travaux à faire",
+      "status": "machineDraft"
+    },
+    "web.calendar.intro": {
+      "text": "Le travail que les essais ouverts attendent : notations inachevées et applications sans date. La date vient du registre : celle de la notation, ou celle de l’application d’où elle se compte et les jours écoulés.",
+      "status": "machineDraft"
+    },
+    "web.calendar.nothing": {
+      "text": "Rien n’est en attente dans les essais que vous pouvez voir.",
+      "status": "machineDraft"
+    },
+    "web.calendar.subscribe": {
+      "text": "S’y abonner (.ics)",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.overdue": {
+      "text": "Date dépassée",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.soon": {
+      "text": "Dans la semaine",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.later": {
+      "text": "Plus tard",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.undated": {
+      "text": "Sans date encore",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.day": {
+      "text": "Date",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.work": {
+      "text": "À faire",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.done": {
+      "text": "Noté",
+      "status": "machineDraft"
+    },
+    "web.calendar.summary.assessment": {
+      "text": "Noter {name} ({trial})",
+      "status": "machineDraft"
+    },
+    "web.calendar.summary.application": {
+      "text": "Appliquer {name} ({trial})",
+      "status": "machineDraft"
+    },
+    "web.calendar.code": {
+      "text": "Code : {code}",
+      "status": "machineDraft"
+    },
+    "web.calendar.timing": {
+      "text": "Moment : {timing}",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"

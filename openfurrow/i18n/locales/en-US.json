@@ -8661,6 +8661,66 @@
       "text": "How many replications would the next trial need?",
       "status": "source"
     },
+    "web.calendar.heading": {
+      "text": "What is due",
+      "status": "source"
+    },
+    "web.calendar.intro": {
+      "text": "The work the open trials are waiting for: assessments that are not finished and applications without a day. A day comes from the record: the assessment's own, or the application it is timed from and the days after it.",
+      "status": "source"
+    },
+    "web.calendar.nothing": {
+      "text": "Nothing is outstanding in the trials you may see.",
+      "status": "source"
+    },
+    "web.calendar.subscribe": {
+      "text": "Subscribe to it (.ics)",
+      "status": "source"
+    },
+    "web.calendar.when.overdue": {
+      "text": "Past its day",
+      "status": "source"
+    },
+    "web.calendar.when.soon": {
+      "text": "Within a week",
+      "status": "source"
+    },
+    "web.calendar.when.later": {
+      "text": "Later",
+      "status": "source"
+    },
+    "web.calendar.when.undated": {
+      "text": "No day yet",
+      "status": "source"
+    },
+    "web.calendar.column.day": {
+      "text": "Day",
+      "status": "source"
+    },
+    "web.calendar.column.work": {
+      "text": "To do",
+      "status": "source"
+    },
+    "web.calendar.column.done": {
+      "text": "Rated",
+      "status": "source"
+    },
+    "web.calendar.summary.assessment": {
+      "text": "Rate {name} ({trial})",
+      "status": "source"
+    },
+    "web.calendar.summary.application": {
+      "text": "Apply {name} ({trial})",
+      "status": "source"
+    },
+    "web.calendar.code": {
+      "text": "Code: {code}",
+      "status": "source"
+    },
+    "web.calendar.timing": {
+      "text": "Timing: {timing}",
+      "status": "source"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "source"

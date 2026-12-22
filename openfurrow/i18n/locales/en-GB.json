@@ -8661,6 +8661,66 @@
       "text": "How many replications would the next trial need?",
       "status": "humanApproved"
     },
+    "web.calendar.heading": {
+      "text": "What is due",
+      "status": "humanApproved"
+    },
+    "web.calendar.intro": {
+      "text": "The work the open trials are waiting for: assessments that are not finished and applications without a day. A day comes from the record: the assessment's own, or the application it is timed from and the days after it.",
+      "status": "humanApproved"
+    },
+    "web.calendar.nothing": {
+      "text": "Nothing is outstanding in the trials you may see.",
+      "status": "humanApproved"
+    },
+    "web.calendar.subscribe": {
+      "text": "Subscribe to it (.ics)",
+      "status": "humanApproved"
+    },
+    "web.calendar.when.overdue": {
+      "text": "Past its day",
+      "status": "humanApproved"
+    },
+    "web.calendar.when.soon": {
+      "text": "Within a week",
+      "status": "humanApproved"
+    },
+    "web.calendar.when.later": {
+      "text": "Later",
+      "status": "humanApproved"
+    },
+    "web.calendar.when.undated": {
+      "text": "No day yet",
+      "status": "humanApproved"
+    },
+    "web.calendar.column.day": {
+      "text": "Day",
+      "status": "humanApproved"
+    },
+    "web.calendar.column.work": {
+      "text": "To do",
+      "status": "humanApproved"
+    },
+    "web.calendar.column.done": {
+      "text": "Rated",
+      "status": "humanApproved"
+    },
+    "web.calendar.summary.assessment": {
+      "text": "Rate {name} ({trial})",
+      "status": "humanApproved"
+    },
+    "web.calendar.summary.application": {
+      "text": "Apply {name} ({trial})",
+      "status": "humanApproved"
+    },
+    "web.calendar.code": {
+      "text": "Code: {code}",
+      "status": "humanApproved"
+    },
+    "web.calendar.timing": {
+      "text": "Timing: {timing}",
+      "status": "humanApproved"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "humanApproved"

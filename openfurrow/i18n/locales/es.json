@@ -8661,6 +8661,66 @@
       "text": "¿Cuántas repeticiones necesitaría el próximo ensayo?",
       "status": "machineDraft"
     },
+    "web.calendar.heading": {
+      "text": "Qué toca hacer",
+      "status": "machineDraft"
+    },
+    "web.calendar.intro": {
+      "text": "El trabajo que esperan los ensayos abiertos: evaluaciones sin terminar y aplicaciones sin fecha. La fecha sale del registro: la de la propia evaluación, o la de la aplicación desde la que se cuenta y los días posteriores.",
+      "status": "machineDraft"
+    },
+    "web.calendar.nothing": {
+      "text": "No queda nada pendiente en los ensayos que puede ver.",
+      "status": "machineDraft"
+    },
+    "web.calendar.subscribe": {
+      "text": "Suscribirse (.ics)",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.overdue": {
+      "text": "Pasada la fecha",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.soon": {
+      "text": "Dentro de una semana",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.later": {
+      "text": "Más adelante",
+      "status": "machineDraft"
+    },
+    "web.calendar.when.undated": {
+      "text": "Sin fecha aún",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.day": {
+      "text": "Fecha",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.work": {
+      "text": "Por hacer",
+      "status": "machineDraft"
+    },
+    "web.calendar.column.done": {
+      "text": "Evaluado",
+      "status": "machineDraft"
+    },
+    "web.calendar.summary.assessment": {
+      "text": "Evaluar {name} ({trial})",
+      "status": "machineDraft"
+    },
+    "web.calendar.summary.application": {
+      "text": "Aplicar {name} ({trial})",
+      "status": "machineDraft"
+    },
+    "web.calendar.code": {
+      "text": "Código: {code}",
+      "status": "machineDraft"
+    },
+    "web.calendar.timing": {
+      "text": "Momento: {timing}",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "El almacén responde y es de la versión {version}.",
       "status": "machineDraft"

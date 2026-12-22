@@ -33,6 +33,7 @@ from openfurrow.service.administration.pages import tokenRows
 from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
+from openfurrow.service.calendarPages import registerCalendarPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
 from openfurrow.service.fieldMap import fieldBlocks, fieldRows
@@ -520,6 +521,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)
   registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, _reportHTML)
   registerPlanningPages(blueprint, workspace, _translator, _localeContext)
+  registerCalendarPages(blueprint, workspace, _translator, _localeContext, _serverZone)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerFieldBookPages(blueprint, workspace, _translator, _localeContext)

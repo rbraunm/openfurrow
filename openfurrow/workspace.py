@@ -87,6 +87,7 @@ from openfurrow.editing import (
 from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _readLayoutCsv
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
+from openfurrow.fieldWork import WorkItem, workDue as _workDue
 from openfurrow.exchange import (
   BundleContext as _BundleContext,
   CarriedSetting as _CarriedSetting,
@@ -1689,6 +1690,16 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         "contentHash": {"before": hashBefore, "after": hashAfter},
       })
       return EditOutcome(areas, hashBefore, hashAfter, plan.redrawn)
+
+  def workDue(self) -> list[WorkItem]:
+    """What every open trial the actor may see is waiting for, the oldest day first and what has no day last."""
+    found = []
+    for entry in self.trialList():
+      if entry.closedOn is not None:
+        continue
+      package = self.loadPackage(entry.trialCode)
+      found += _workDue(package, self.layoutFor(entry.trialCode), self.loadObservations(entry.trialCode), entry.site)
+    return sorted(found, key=lambda one: (one.dueOn is None, one.dueOn or datetime.date.min, one.trialCode, one.code))
 
   def layoutFor(self, trialCode: str) -> TrialLayout:
     """The trial's recorded layout."""
