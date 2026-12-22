@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 27
+storeVersion = 28
 
 
 class StoreError(RuntimeError):
@@ -939,6 +939,36 @@ class ProductRow(Base):
   changedByKind: Mapped[str]
   changedByName: Mapped[str | None]
   changedAt: Mapped[datetime.datetime]
+
+
+class InvitationRow(Base):
+  """A link that gives a role on one trial; only the hash of its token is kept."""
+
+  __tablename__ = "invitation"
+
+  invitationID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  tokenHash: Mapped[str] = mapped_column(unique=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  roleCode: Mapped[str]
+  note: Mapped[str] = mapped_column(Text)
+  guests: Mapped[bool]
+  usesAllowed: Mapped[int]
+  createdByKind: Mapped[str]
+  createdByName: Mapped[str | None]
+  createdAt: Mapped[datetime.datetime]
+  expiresAt: Mapped[datetime.datetime]
+  withdrawnAt: Mapped[datetime.datetime | None]
+
+
+class InvitationUseRow(Base):
+  """An account that came by an invitation; a guest's was made for it."""
+
+  __tablename__ = "invitationUse"
+
+  invitationID: Mapped[int] = mapped_column(ForeignKey("invitation.invitationID", ondelete="CASCADE"), primary_key=True)
+  accountID: Mapped[int] = mapped_column(ForeignKey("account.accountID", ondelete="CASCADE"), primary_key=True)
+  usedAt: Mapped[datetime.datetime]
+  guest: Mapped[bool]
 
 
 postgresqlScheme = "postgresql+pg8000://"

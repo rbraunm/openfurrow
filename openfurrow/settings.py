@@ -95,6 +95,7 @@ definitions: dict[str, SettingDefinition] = {
       "identity.sessionHours", TypeAdapter(Annotated[int, Field(ge=1, le=720)]), 12, frozenset({SettingScope.server}),
     ),
     SettingDefinition("identity.longestTokenDays", TypeAdapter(Annotated[int, Field(ge=1, le=3650)]), 365, serverOnly),
+    SettingDefinition("identity.inviteGuests", TypeAdapter(bool), False, serverOnly),
     SettingDefinition(
       "identity.workloadAudience", TypeAdapter(Annotated[str, AfterValidator(_audience)] | None), None, serverOnly,
     ),

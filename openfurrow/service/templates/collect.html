@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ rating.name }} {{ package.trial.trialCode }} - {{ t.text('web.collect.heading') }}{% endblock %}
+{% block scripts %}<script src="{{ url_for('web.static', filename='collect.js') }}" defer></script>{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ rating.name }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+{% if package.assessments | length > 1 %}
+<form class="trial-filter" method="get" action="{{ url_for('web.collect', trialCode=package.trial.trialCode) }}">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  <label><span class="field-label">{{ t.text('report.attachments.column.assessment') }}</span>
+    <select name="assessment" data-submits>{% for one in package.assessments %}<option value="{{ one.assessmentCode }}"{% if one.assessmentCode == assessment.assessmentCode %} selected{% endif %}>{{ one.assessmentCode }}{% if one.timing %} ({{ one.timing }}){% endif %}</option>{% endfor %}</select></label>
+  <noscript><button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button></noscript>
+</form>
+{% endif %}
+<noscript><div class="error">{{ t.text('web.collect.needsScript') }} <a href="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, locale=localeArgument) }}">{{ t.text('web.collect.otherPage') }}</a></div></noscript>
+
+<div id="collect" class="collect" data-words="{{ words }}" data-data="{{ dataAddress }}" data-values="{{ valuesAddress }}" data-photo="{{ photoAddress }}"
+     data-worker="{{ url_for('web.collectWorker') }}" data-separator="{{ t.decimalSeparator }}" data-limits="{{ limits }}" data-plot="{{ plot or '' }}">
+  <div class="error" role="alert" data-part="cannot" hidden>{{ t.text('web.collect.cannot') }} <span class="code" data-part="cannotReason"></span>
+    <a href="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, locale=localeArgument) }}">{{ t.text('web.collect.otherPage') }}</a></div>
+  <div class="error" role="alert" data-part="signIn" hidden>{{ t.text('web.collect.signIn') }} <a href="{{ url_for('web.signIn') }}">{{ t.text('web.signIn.heading') }}</a></div>
+  <div data-part="work" hidden>
+    <div class="collect-state">
+      <span data-part="progress"></span>
+      <span class="level" role="status" aria-live="polite" data-part="status"></span>
+    </div>
+    <form data-part="form" novalidate>
+      <div class="collect-card">
+        <p class="collect-number-label">{{ t.text('web.entry.column.plot') }}</p>
+        <p class="collect-plot-number code" data-part="plot" aria-live="polite"></p>
+        <p class="help" data-part="where"></p>
+        <p class="collect-treatment code" data-part="treatment"></p>
+        <p class="help" data-part="excluded" hidden>{{ t.text('web.collect.excluded') }}</p>
+        <div data-part="fields"></div>
+        {% if limits %}<p class="help">{{ limits }}</p>{% endif %}
+        <p class="field-problem" role="alert" data-part="problem" hidden></p>
+        <div class="warning" role="alert" data-part="confirm" hidden>
+          <p data-part="confirmText"></p>
+          <button class="button" type="button" data-part="confirmYes">{{ t.text('web.collect.keepIt') }}</button>
+          <button class="button button-quiet" type="button" data-part="confirmNo">{{ t.text('web.collect.changeIt') }}</button>
+        </div>
+        <div class="warning" role="alert" data-part="conflict" hidden>
+          <p data-part="conflictText"></p>
+          <div class="field-row" data-part="reasonRow" hidden><label class="field-label" for="collect-reason">{{ t.text('web.entry.reason') }}</label><input type="text" id="collect-reason" data-part="reason" dir="auto"></div>
+          <button class="button" type="button" data-part="sendReason" hidden>{{ t.text('web.collect.send') }}</button>
+          <button class="button" type="button" data-part="keepOwn">{{ t.text('web.collect.keepOwn') }}</button>
+          <button class="button button-quiet" type="button" data-part="keepTheirs">{{ t.text('web.collect.keepTheirs') }}</button>
+        </div>
+      </div>
+      <div class="collect-steps">
+        <button class="button button-quiet" type="button" data-part="previous">{{ t.text('web.collect.previous') }}</button>
+        <button class="button" type="submit" data-part="next">{{ t.text('web.collect.next') }}</button>
+      </div>
+    </form>
+    <label class="collect-photo button button-quiet">{{ t.text('web.collect.photo') }}<input class="visually-hidden" type="file" accept="image/*" capture="environment" data-part="photo"></label>
+    <span class="help" role="status" data-part="photoStatus"></span>
+    <details data-part="plots">
+      <summary>{{ t.text('web.collect.allPlots') }}</summary>
+      <div class="collect-list" data-part="list"></div>
+    </details>
+    <details>
+      <summary>{{ t.text('web.collect.options') }}</summary>
+      <div class="field-row"><label class="field-label" for="collect-who">{{ t.text('web.collect.who') }}</label><input type="text" id="collect-who" data-part="who" dir="auto" autocomplete="name" value="{{ observer }}"></div>
+      <label class="choice"><input type="checkbox" data-part="showTreatments"> {{ t.text('web.collect.showTreatments') }}</label>
+    </details>
+    <p class="help" data-part="noWorker" hidden>{{ t.text('web.collect.noWorker') }}</p>
+  </div>
+</div>
+{% endblock %}

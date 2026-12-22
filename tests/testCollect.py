@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: Apache-2.0
+"""What the phone page is given and what becomes of what it sends; the labels and their codes."""
+
+import hashlib
+import html
+import json
+import re
+
+import pytest
+
+from analysisDocuments import codes, documentOf
+from openfurrow.identity import Actor, RoleAssignment
+from openfurrow.reports.qrCode import qrMatrix, qrSVG
+from openfurrow.service import createApp
+from openfurrow.service.collectPages import walkingOrder
+from openfurrow.workspace import Workspace
+from storeHelpers import standardStudy
+
+ratings = [{"ratingCode": "SEV", "name": "Severity", "dataType": "numeric", "unit": "%", "minValue": 0, "maxValue": 100},
+           {"ratingCode": "VIG", "name": "Vigour", "dataType": "ordinal", "allowedValues": ["poor", "good"]}]
+assessments = [{"assessmentCode": "SEV", "ratingCode": "SEV"}, {"assessmentCode": "VIG", "ratingCode": "VIG"},
+               {"assessmentCode": "SEV3", "ratingCode": "SEV", "subsamples": {"count": 3, "rule": "mean"}}]
+
+
+@pytest.fixture
+def location(newStore):
+  path = newStore("field")
+  workspace = Workspace.create(path, Actor.operator("test"))
+  document = documentOf({"designType": "rcbd", "replications": 2, "fieldMap": {"plotsAcross": 4}}, treatments=codes, without=range(99), ratings=ratings,
+                        assessments=assessments)
+  workspace.addDocument(document, standardStudy(workspace))
+  workspace.close()
+  return path
+
+
+@pytest.fixture
+def client(location):
+  return createApp(location).test_client()
+
+
+def send(client, *values, assessment="SEV", status=200):
+  answer = client.post(f"/trials/KIT-1/collect/values?assessment={assessment}", data=json.dumps({"values": [{"opened": None} | value for value in values]}))
+  assert answer.status_code == status, answer.get_data(as_text=True)
+  return answer.get_json()["results"] if status == 200 else answer.get_json()
+
+
+def testEachValueIsRecordedOnItsOwnWithWhoAndWhen(client, location):
+  results = send(client, {"plot": 101, "value": 12.5, "observedAt": "2026-06-01T09:30:00Z", "observedBy": "Ana"}, {"plot": 102, "value": 150},
+                 {"plot": 103, "value": 150, "confirmed": True}, {"plot": 999, "value": 3}, {"plot": 104, "value": "high"})
+  assert [one["status"] for one in results] == ["saved", "refused", "saved", "refused", "refused"]
+  assert "outside the rating's limits" in results[1]["message"] and "[999]" in results[3]["message"]
+  workspace = Workspace.open(location)
+  assert {one.plotNumber: (one.value, one.outOfRangeConfirmed) for one in workspace.loadObservations("KIT-1")} == {101: (12.5, False), 103: (150.0, True)}
+  first = workspace.valueHistory("KIT-1", "SEV", 101)[0]
+  assert (first.observedAt, first.observedBy, first.surface) == ("2026-06-01T09:30:00+00:00", "Ana", "web")
+  workspace.close()
+
+
+def testSendingAgainChangesNothingAndAnotherPersonsValueIsNotWrittenOver(client, location):
+  one = {"plot": 101, "value": 12}
+  assert send(client, one) == [{"status": "saved"}] and send(client, one) == [{"status": "saved"}]
+  workspace = Workspace.open(location, Actor.operator("test"))
+  assert len(workspace.valueHistory("KIT-1", "SEV", 101)) == 1
+  [refused] = send(client, {"plot": 101, "value": 20})
+  assert (refused["status"], refused["stored"], refused["who"]) == ("conflict", 12.0, "Someone else")
+  assert send(client, {"plot": 101, "value": 20, "opened": 12}) == [{"status": "saved"}]
+  workspace.setSetting("trial:KIT-1", "editing.changeReason", "required")
+  assert send(client, {"plot": 101, "value": 21, "opened": 20})[0]["status"] == "reason"
+  assert send(client, {"plot": 101, "value": 21, "opened": 20, "reason": "Misread"}) == [{"status": "saved"}]
+  workspace.closeTrial("KIT-1", workspace._clock().date())
+  [locked] = send(client, {"plot": 102, "value": 5})
+  assert locked["status"] == "refused" and "closed" in locked["message"]
+  workspace.close()
+
+
+def testThePageCarriesTheTrialAlong(client):
+  send(client, {"plot": 101, "subsample": 2, "value": 7}, assessment="SEV3")
+  told = client.get("/trials/KIT-1/collect/data?assessment=SEV3").get_json()
+  assert told["assessment"] == {"code": "SEV3", "name": "Severity", "unit": "%", "allowedValues": None, "minimum": 0.0, "maximum": 100.0, "subsamples": 3}
+  assert [plot["plot"] for plot in told["plots"]] == [101, 102, 103, 104, 201, 202, 203, 204]
+  assert told["plots"][0]["values"] == [None, 7.0, None] and told["plots"][0]["treatment"] in ("UTC", "a-1", "a_1", 'B"2')
+  blind = client.get("/trials/KIT-1/collect/data?assessment=VIG&blind=yes").get_json()
+  assert {plot["treatment"] for plot in blind["plots"]} == {None} and blind["assessment"]["allowedValues"] == ["poor", "good"]
+  page = client.get("/trials/KIT-1/collect?assessment=SEV&plot=103").get_data(as_text=True)
+  words = json.loads(html.unescape(re.search(r'data-words="([^"]*)"', page).group(1)))
+  assert words["progress"] == "{done} of {all} plots" and 'data-plot="103"' in page and 'data-limits="0 to 100"' in page
+  assert client.get("/trials/KIT-1/collect?assessment=NOPE").status_code == 404
+  for locale in ("en-GB", "es", "fr", "ar"):
+    assert client.get(f"/trials/KIT-1/collect?locale={locale}").status_code == 200 and client.get(f"/trials/KIT-1/labels?locale={locale}").status_code == 200
+
+
+def testTheWalkGoesUpOneRowAndDownTheNextOrByNumber():
+  def order(**design):
+    layout = documentOf({"designType": "rcbd", "replications": 2} | design, treatments=codes).layout
+    from openfurrow.schema import TrialLayout
+    package = documentOf({"designType": "rcbd", "replications": 2} | design, treatments=codes).package
+    return [(plot["row"], plot["column"], plot["plot"]) for plot in walkingOrder(TrialLayout.forPackage(package, layout, []))]
+  assert order(fieldMap={"plotsAcross": 2, "walking": "straight"})[:4] == [(1, 1, 101), (1, 2, 102), (2, 2, 104), (2, 1, 103)]
+  assert [plot for _, _, plot in order()] == [101, 102, 103, 104, 201, 202, 203, 204]
+
+
+def testTheWorkerMayServeTheWholeSiteAndOnlyKeepsTheCollectionPages(client):
+  worker = client.get("/collectWorker.js")
+  assert worker.mimetype == "text/javascript" and worker.headers["Cache-Control"] == "no-cache"
+  kept = re.search(r"/(\^\\/trials.*?\$)/\.test", worker.get_data(as_text=True)).group(1).replace("\\/", "/")
+  assert [bool(re.match(kept, path)) for path in ("/trials/A/collect", "/trials/A/collect/data", "/trials/A", "/trials/A/report", "/account")] == [
+    True, True, False, False, False]
+
+
+def testAPhotographOfAPlotIsKeptWithTheTrial(client):
+  sent = client.post("/trials/KIT-1/collect/photo?plot=101&name=leaf.jpg&takenOn=2026-06-01", data=b"\xff\xd8\xff leaf")
+  assert sent.status_code == 201
+  [kept] = client.get("/api/trials/KIT-1/attachments").get_json()
+  assert (kept["plotNumber"], kept["fileName"], kept["takenOn"], kept["mediaType"]) == (101, "leaf.jpg", "2026-06-01", "image/jpeg")
+
+
+def testOnlyWhoMayEnterValuesOpensIt(location):
+  workspace = Workspace.open(location, Actor.operator("test"))
+  for userName, role in (("vic", "viewer"), ("cal", "dataCollector")):
+    workspace.createAccount(userName, userName.title(), None, "a long enough password")
+    workspace.assignRole(RoleAssignment(roleCode=role, scope="trial:KIT-1", userName=userName))
+  workspace.createAccount("ada", "Ada", None, "a long enough password")
+  workspace.assignRole(RoleAssignment(roleCode="administrator", scope="server", userName="ada"))
+  workspace.setSetting("server", "identity.signInMode", "accounts")
+  answers = {}
+  for userName in ("vic", "cal"):
+    client = createApp(location).test_client()
+    client.post("/signin", data={"userName": userName, "password": "a long enough password"}, headers={"Origin": "http://localhost"})
+    answers[userName] = (client.get("/trials/KIT-1/collect").status_code, client.get("/trials/KIT-1/collect/data").status_code)
+  assert answers == {"vic": (403, 403), "cal": (200, 200)}
+  assert 'value="Cal"' in client.get("/trials/KIT-1/collect").get_data(as_text=True)
+  workspace.close()
+
+
+# The digests are of the codes python-qrcode 8 draws for the same texts, bytes at level M.
+@pytest.mark.parametrize("text, size, digest", [
+  ("A", 21, "bc9009ae87ca68f1d256b69eb26362086d73d9f0b95f1e9f3dccae752626c3b6"),
+  ("https://trials.example.edu/trials/ESV-2025-01/collect?plot=101", 33, "7aade93cc4cdb956bee1b42dc09ebf9e58e89f4c43f25aa8754994976d695fbb"),
+  ("parcela ñ 42", 21, "eb3b8f737fdd3cc9dffecc61e93fca9a0bc540d398bd4cd125e24308d147c4da"),
+  ("x" * 106, 41, "536f804ac066bd508901c3133f627c8fe275f79e23bcdf61ae9e1f3fa94dfb8c"),
+  ("y" * 107, 45, "daba2141536c0813eedf94db35957566bf44b187f7894b4057d1c91bd9c229cd"),
+  ("z" * 213, 57, "f6862dc828d614e511c1aea5f5a112d3daed5599ae635fd3e675eb5a0f04fc3a"),
+])
+def testACodeIsTheOneTheStandardMakes(text, size, digest):
+  matrix = qrMatrix(text)
+  assert len(matrix) == size
+  assert hashlib.sha256("\n".join("".join("1" if dark else "0" for dark in row) for row in matrix).encode()).hexdigest() == digest
+
+
+def testATextTooLongForALabelIsRefused():
+  with pytest.raises(ValueError, match="214 bytes are more than a label's code holds"):
+    qrMatrix("x" * 214)
+
+
+def testEachLabelLeadsToItsPlot(client):
+  page = client.get("/trials/KIT-1/labels").get_data(as_text=True)
+  assert qrSVG("http://localhost/trials/KIT-1/collect?plot=101", "Opens plot 101") in page and page.count('class="qr-code"') == 8
+  assert "a phone cannot open these codes" in page and "Treatment UTC" not in page
+  assert "Treatment UTC" in client.get("/trials/KIT-1/labels?treatments=shown").get_data(as_text=True)

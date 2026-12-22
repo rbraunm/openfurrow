@@ -30,8 +30,10 @@ from openfurrow.service.administration.pages import tokenRows
 from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
+from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
+from openfurrow.service.invitationPages import registerInvitationPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.registryPages import registerRegistryPages
 from openfurrow.service.refusalPages import registerRefusalPages
@@ -225,8 +227,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       return url_for("web.index")
     return target
 
-  def _withSession(response: Response, token: str) -> Response:
-    hours = {s.key: s.value for s in workspace.effectiveSettings("server")}["identity.sessionHours"]
+  def _withSession(response: Response, token: str, hours: int | None = None) -> Response:
+    hours = hours or {s.key: s.value for s in workspace.effectiveSettings("server")}["identity.sessionHours"]
     response.set_cookie(sessionCookie, token, max_age=hours * 3600, httponly=True, samesite="Strict",
                         secure=current_app.config["openfurrowSecureCookies"])
     return response
@@ -442,6 +444,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerRefusalPages(blueprint, _translator, _localeContext)
   registerDeviationPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerInvitationPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _withSession)
+  registerCollectPages(blueprint, workspace, _translator, _localeContext)
   registerImportPages(blueprint, workspace, settings.importProfile, _translator, _localeContext)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName,
                          settings.service.tls.certificateFile if settings.service.tls.enabled else None)

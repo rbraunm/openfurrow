@@ -3409,6 +3409,10 @@
       "text": "Durée de vie maximale d'un jeton d'API, en jours",
       "status": "machineDraft"
     },
+    "web.administration.setting.identity.inviteGuests": {
+      "text": "Les personnes invitées à un essai peuvent entrer avec un nom seulement, sans compte",
+      "status": "machineDraft"
+    },
     "web.administration.setting.retention.auditLog": {
       "text": "Combien de temps les événements d'audit sont conservés : keep, keepFor:<period> à compter de l'événement, ou keepUntilClosed:<period> à compter de la date de clôture de leur essai.",
       "status": "machineDraft"
@@ -6623,6 +6627,290 @@
     },
     "web.across.environments.fixed": {
       "text": "eux-mêmes seulement",
+      "status": "machineDraft"
+    },
+    "web.collect.heading": {
+      "text": "Noter sur le terrain",
+      "status": "machineDraft"
+    },
+    "web.collect.intro": {
+      "text": "Parcelle après parcelle sur un téléphone, dans l'ordre de marche. Continue sans connexion et envoie les valeurs dès qu'il y en a une.",
+      "status": "machineDraft"
+    },
+    "web.collect.allSaved": {
+      "text": "Tout est enregistré",
+      "status": "machineDraft"
+    },
+    "web.collect.waiting": {
+      "text": "Envoi en cours : {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.waitingOffline": {
+      "text": "Pas de connexion ; gardées sur ce téléphone : {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.progress": {
+      "text": "{done} parcelles sur {all}",
+      "status": "machineDraft"
+    },
+    "web.collect.subsample": {
+      "text": "Sous-échantillon {number}",
+      "status": "machineDraft"
+    },
+    "web.collect.block": {
+      "text": "Bloc {block}",
+      "status": "machineDraft"
+    },
+    "web.collect.place": {
+      "text": "rang {row}, place {column}",
+      "status": "machineDraft"
+    },
+    "web.collect.check": {
+      "text": "Témoin non traité",
+      "status": "machineDraft"
+    },
+    "web.collect.save": {
+      "text": "Enregistrer",
+      "status": "machineDraft"
+    },
+    "web.collect.next": {
+      "text": "Parcelle suivante",
+      "status": "machineDraft"
+    },
+    "web.collect.previous": {
+      "text": "Retour",
+      "status": "machineDraft"
+    },
+    "web.collect.conflict": {
+      "text": "{who} a entre-temps enregistré {stored} pour cette parcelle. Vous avez donné {own}.",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing": {
+      "text": "aucune valeur",
+      "status": "machineDraft"
+    },
+    "web.collect.keepOwn": {
+      "text": "Enregistrer la mienne",
+      "status": "machineDraft"
+    },
+    "web.collect.keepTheirs": {
+      "text": "Garder ce qui est enregistré",
+      "status": "machineDraft"
+    },
+    "web.collect.send": {
+      "text": "Envoyer",
+      "status": "machineDraft"
+    },
+    "web.collect.notNumber": {
+      "text": "{text} n'est pas un nombre.",
+      "status": "machineDraft"
+    },
+    "web.collect.outside": {
+      "text": "{value} est hors des limites ({limits}). Est-ce juste ?",
+      "status": "machineDraft"
+    },
+    "web.collect.keepIt": {
+      "text": "C'est juste",
+      "status": "machineDraft"
+    },
+    "web.collect.changeIt": {
+      "text": "La changer",
+      "status": "machineDraft"
+    },
+    "web.collect.photo": {
+      "text": "Photographier cette parcelle",
+      "status": "machineDraft"
+    },
+    "web.collect.photoKept": {
+      "text": "La photographie est gardée et en cours d'envoi.",
+      "status": "machineDraft"
+    },
+    "web.collect.photosWaiting": {
+      "text": "Photographies à envoyer : {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.allPlots": {
+      "text": "Toutes les parcelles",
+      "status": "machineDraft"
+    },
+    "web.collect.options": {
+      "text": "Qui note, et ce qui est montré",
+      "status": "machineDraft"
+    },
+    "web.collect.who": {
+      "text": "Votre nom, enregistré avec chaque valeur",
+      "status": "machineDraft"
+    },
+    "web.collect.showTreatments": {
+      "text": "Montrer les traitements (noter à l'aveugle est plus sûr)",
+      "status": "machineDraft"
+    },
+    "web.collect.excluded": {
+      "text": "Un écart laisse la valeur de cette parcelle hors de l'analyse ; elle est enregistrée quand même.",
+      "status": "machineDraft"
+    },
+    "web.collect.signIn": {
+      "text": "Votre session est terminée. Les valeurs restent sur ce téléphone et partent dès que vous vous reconnectez.",
+      "status": "machineDraft"
+    },
+    "web.collect.cannot": {
+      "text": "Ce navigateur ne peut pas garder les valeurs sur le téléphone ; certaines pourraient se perdre.",
+      "status": "machineDraft"
+    },
+    "web.collect.otherPage": {
+      "text": "Saisir les valeurs sur la page en tableau",
+      "status": "machineDraft"
+    },
+    "web.collect.needsScript": {
+      "text": "Cette page a besoin de JavaScript.",
+      "status": "machineDraft"
+    },
+    "web.collect.noWorker": {
+      "text": "Les valeurs restent sur ce téléphone, mais la page ne peut pas être rouverte sans connexion : laissez-la ouverte sur le terrain. (La rouvrir hors ligne demande HTTPS.)",
+      "status": "machineDraft"
+    },
+    "web.collect.undecided": {
+      "text": "À décider : {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.someone": {
+      "text": "Quelqu'un d'autre",
+      "status": "machineDraft"
+    },
+    "web.labels.heading": {
+      "text": "Étiquettes de parcelle",
+      "status": "machineDraft"
+    },
+    "web.labels.intro": {
+      "text": "Imprimez-les et posez-en une sur chaque parcelle. Le code ouvre la parcelle sur la page de notation sur le terrain.",
+      "status": "machineDraft"
+    },
+    "web.labels.opens": {
+      "text": "Ouvre la parcelle {plot}",
+      "status": "machineDraft"
+    },
+    "web.labels.notReachable": {
+      "text": "Cet OpenFurrow ne répond que sur cet ordinateur ; un téléphone ne peut pas ouvrir ces codes. Donnez à service.publicAddress l'adresse que les téléphones atteignent.",
+      "status": "machineDraft"
+    },
+    "web.labels.blind": {
+      "text": "Sans les traitements",
+      "status": "machineDraft"
+    },
+    "web.labels.withTreatments": {
+      "text": "Avec les traitements",
+      "status": "machineDraft"
+    },
+    "web.invitations.heading": {
+      "text": "Inviter des personnes",
+      "status": "machineDraft"
+    },
+    "web.invitations.intro": {
+      "text": "Créez un lien et envoyez-le. La personne qui l'ouvre peut faire le travail sur cet essai, et rien d'autre.",
+      "status": "machineDraft"
+    },
+    "web.invitations.openMode": {
+      "text": "Cet OpenFurrow est sans connexion : toute personne qui l'atteint peut tout faire ; aucune invitation n'est nécessaire. Partagez cette page :",
+      "status": "machineDraft"
+    },
+    "web.invitations.once": {
+      "text": "Envoyez ce lien, ou faites scanner le code. Il n'est montré que maintenant.",
+      "status": "machineDraft"
+    },
+    "web.invitations.scan": {
+      "text": "Code qui ouvre l'invitation",
+      "status": "machineDraft"
+    },
+    "web.invitations.new": {
+      "text": "Une nouvelle invitation",
+      "status": "machineDraft"
+    },
+    "web.invitations.role": {
+      "text": "Peut",
+      "status": "machineDraft"
+    },
+    "web.invitations.days": {
+      "text": "Ouverte combien de jours",
+      "status": "machineDraft"
+    },
+    "web.invitations.uses": {
+      "text": "Pour combien de personnes",
+      "status": "machineDraft"
+    },
+    "web.invitations.note": {
+      "text": "Message",
+      "status": "machineDraft"
+    },
+    "web.invitations.guests": {
+      "text": "Aucun compte requis : un nom suffit, et l'accès finit avec l'invitation",
+      "status": "machineDraft"
+    },
+    "web.invitations.noGuests": {
+      "text": "Les personnes invitées se connectent. Un administrateur peut permettre l'entrée avec un nom seulement (réglage identity.inviteGuests).",
+      "status": "machineDraft"
+    },
+    "web.invitations.make": {
+      "text": "Créer le lien",
+      "status": "machineDraft"
+    },
+    "web.invitations.made": {
+      "text": "Invitations créées",
+      "status": "machineDraft"
+    },
+    "web.invitations.ends": {
+      "text": "Se termine",
+      "status": "machineDraft"
+    },
+    "web.invitations.who": {
+      "text": "Qui est venu",
+      "status": "machineDraft"
+    },
+    "web.invitations.withdrawn": {
+      "text": "retirée",
+      "status": "machineDraft"
+    },
+    "web.invitations.withdraw": {
+      "text": "Retirer",
+      "status": "machineDraft"
+    },
+    "web.invitations.withdrawHelp": {
+      "text": "Retirer ferme le lien et reprend ce qu'il a donné à chacun. Ce qui a été enregistré reste.",
+      "status": "machineDraft"
+    },
+    "web.invitations.numbers": {
+      "text": "Les jours et le nombre de personnes sont des nombres entiers.",
+      "status": "machineDraft"
+    },
+    "web.invite.heading": {
+      "text": "Vous êtes invité",
+      "status": "machineDraft"
+    },
+    "web.invite.collect": {
+      "text": "On vous demande de noter les parcelles de cet essai. Cela marche sur un téléphone, même dans un champ sans connexion.",
+      "status": "machineDraft"
+    },
+    "web.invite.look": {
+      "text": "Vous pouvez consulter cet essai.",
+      "status": "machineDraft"
+    },
+    "web.invite.name": {
+      "text": "Votre nom",
+      "status": "machineDraft"
+    },
+    "web.invite.start": {
+      "text": "Commencer",
+      "status": "machineDraft"
+    },
+    "web.invite.signIn": {
+      "text": "Se connecter avec son compte",
+      "status": "machineDraft"
+    },
+    "web.invite.signedIn": {
+      "text": "Vous êtes connecté en tant que",
+      "status": "machineDraft"
+    },
+    "web.invite.closed": {
+      "text": "Cette invitation n'est plus ouverte. Demandez-en une nouvelle à la personne qui l'a envoyée.",
       "status": "machineDraft"
     },
     "health.store.ok": {

@@ -68,6 +68,10 @@ class Translator:
       )
     return template.format(**placeholders)
 
+  def template(self, key: str) -> str:
+    """A message with its placeholders still in it, for a page that fills them in itself."""
+    return self._catalog.text(key)
+
   def number(
     self,
     value: float | None,

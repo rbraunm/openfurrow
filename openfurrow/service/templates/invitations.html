@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.invitations.heading') }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% set here = url_for('web.invitations', trialCode=trialCode, locale=localeArgument) %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.invitations.heading') }}</h1>
+  <p class="code trial-code">{{ trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.invitations.intro') }}</p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if open %}
+<div class="notice">{{ t.text('web.invitations.openMode') }} <a href="{{ url_for('web.collect', trialCode=trialCode, locale=localeArgument) }}">{{ t.text('web.collect.heading') }}</a></div>
+{% else %}
+{% if not reachable %}<div class="warning" role="note">{{ t.text('web.labels.notReachable') }}</div>{% endif %}
+{% if link %}
+<div class="notice" role="status">
+  <p>{{ t.text('web.invitations.once') }}</p>
+  <p><a class="code" dir="ltr" href="{{ link }}">{{ link }}</a></p>
+  {{ code | safe }}
+</div>
+{% endif %}
+<section aria-labelledby="new">
+  <h2 id="new">{{ t.text('web.invitations.new') }}</h2>
+  <form class="import-form" method="post" action="{{ here }}">
+    <div class="field-row"><label class="field-label" for="role">{{ t.text('web.invitations.role') }}</label>
+      <select id="role" name="role">{% for role in roles %}<option value="{{ role }}">{{ t.text('web.administration.role.' ~ role) }}</option>{% endfor %}</select></div>
+    <div class="field-row"><label class="field-label" for="days">{{ t.text('web.invitations.days') }}</label><input type="text" class="number" inputmode="numeric" id="days" name="days" value="14"></div>
+    <div class="field-row"><label class="field-label" for="uses">{{ t.text('web.invitations.uses') }}</label><input type="text" class="number" inputmode="numeric" id="uses" name="uses" value="1"></div>
+    <div class="field-row"><label class="field-label" for="note">{{ t.text('web.invitations.note') }}</label><input type="text" id="note" name="note" dir="auto" size="40" value="{{ note }}"></div>
+    {% if guestsAllowed %}<label class="choice"><input type="checkbox" name="guests" value="yes"> {{ t.text('web.invitations.guests') }}</label>{% else %}<p class="help">{{ t.text('web.invitations.noGuests') }}</p>{% endif %}
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.invitations.make') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% if invitations %}
+<section aria-labelledby="made">
+  <h2 id="made">{{ t.text('web.invitations.made') }}</h2>
+  <div class="table-scroll">
+  <table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.invitations.note') }}</th><th scope="col">{{ t.text('web.invitations.role') }}</th><th scope="col">{{ t.text('web.invitations.ends') }}</th>
+      <th scope="col">{{ t.text('web.invitations.who') }}</th><th scope="col"></th>
+    </tr></thead>
+    <tbody>
+      {% for row in invitations %}
+      <tr>
+        <td dir="auto">{{ row.held.note or '-' }}</td>
+        <td>{{ t.text('web.administration.role.' ~ row.held.roleCode) if row.held.roleCode in roles else row.held.roleCode }}</td>
+        <td>{% if row.held.withdrawnAt %}{{ t.text('web.invitations.withdrawn') }}{% else %}<span dir="ltr">{{ row.ends }}</span> <span class="code">{{ zone }}</span>{% endif %}</td>
+        <td>{{ t.integer(row.held.uses | length) }} / {{ t.integer(row.held.usesAllowed) }}{% for use in row.held.uses %}<br><span dir="auto">{{ use.displayName }}</span> <span class="code">{{ use.userName }}</span>{% endfor %}</td>
+        <td class="row-action">{% if not row.held.withdrawnAt %}<form method="post" action="{{ here }}"><button class="button button-quiet" type="submit" name="withdraw" value="{{ row.held.invitationID }}">{{ t.text('web.invitations.withdraw') }}</button></form>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="help">{{ t.text('web.invitations.withdrawHelp') }}</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -4,6 +4,9 @@
 for (const field of document.querySelectorAll("[data-submits]")) {
   field.addEventListener("change", () => field.form.requestSubmit());
 }
+for (const form of document.querySelectorAll("form.sign-out")) {
+  form.addEventListener("submit", () => { if ("caches" in window) caches.delete("openfurrow-collect"); });
+}
 for (const button of document.querySelectorAll("[data-prints]")) {
   button.hidden = false;
   button.addEventListener("click", () => window.print());

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.invite.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="page-head"><h1>{{ t.text('web.invite.heading') }}</h1></div>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if invitation %}
+<p class="intro" dir="auto"><strong>{{ title }}</strong> <span class="code">{{ invitation.trialCode }}</span></p>
+<p>{{ t.text('web.invite.collect' if invitation.roleCode == 'dataCollector' else 'web.invite.look') }}</p>
+{% if invitation.note %}<p dir="auto">{{ invitation.note }}</p>{% endif %}
+{% if actor %}
+<form class="import-form" method="post" action="{{ url_for('web.invite', token=token, locale=localeArgument) }}">
+  <p>{{ t.text('web.invite.signedIn') }} <span class="code">{{ actor.userName }}</span></p>
+  <div class="form-actions"><button class="button invite-start" type="submit">{{ t.text('web.invite.start') }}</button></div>
+</form>
+{% else %}
+{% if invitation.guests %}
+<form class="import-form" method="post" action="{{ url_for('web.invite', token=token, locale=localeArgument) }}">
+  <div class="field-row"><label class="field-label" for="name">{{ t.text('web.invite.name') }}</label><input type="text" id="name" name="name" dir="auto" autocomplete="name" value="{{ name }}" required></div>
+  <div class="form-actions"><button class="button invite-start" type="submit">{{ t.text('web.invite.start') }}</button></div>
+</form>
+{% endif %}
+<p><a class="{{ '' if invitation.guests else 'button' }}" href="{{ url_for('web.signIn', next=url_for('web.invite', token=token), locale=localeArgument) }}">{{ t.text('web.invite.signIn') }}</a></p>
+{% endif %}
+{% endif %}
+{% endblock %}

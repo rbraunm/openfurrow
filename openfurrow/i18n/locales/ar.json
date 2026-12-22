@@ -3409,6 +3409,10 @@
       "text": "أقصى عدد من الأيام لصلاحية رمز API",
       "status": "machineDraft"
     },
+    "web.administration.setting.identity.inviteGuests": {
+      "text": "يمكن للمدعوين إلى تجربة الدخول بالاسم فقط دون حساب",
+      "status": "machineDraft"
+    },
     "web.administration.setting.retention.auditLog": {
       "text": "مدة الاحتفاظ بأحداث التدقيق: keep، أو ⁦keepFor:<period>⁩ محسوبة من الحدث، أو ⁦keepUntilClosed:<period>⁩ محسوبة من تاريخ إغلاق تجربتها.",
       "status": "machineDraft"
@@ -6623,6 +6627,290 @@
     },
     "web.across.environments.fixed": {
       "text": "نفسها فقط",
+      "status": "machineDraft"
+    },
+    "web.collect.heading": {
+      "text": "التقييم في الحقل",
+      "status": "machineDraft"
+    },
+    "web.collect.intro": {
+      "text": "قطعة بعد قطعة على الهاتف حسب ترتيب السير. يعمل دون اتصال ويرسل القيم عند توفره.",
+      "status": "machineDraft"
+    },
+    "web.collect.allSaved": {
+      "text": "كل شيء محفوظ",
+      "status": "machineDraft"
+    },
+    "web.collect.waiting": {
+      "text": "قيد الإرسال: {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.waitingOffline": {
+      "text": "لا اتصال؛ محفوظ على هذا الهاتف: {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.progress": {
+      "text": "{done} من {all} قطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.subsample": {
+      "text": "العينة الفرعية {number}",
+      "status": "machineDraft"
+    },
+    "web.collect.block": {
+      "text": "القطاع {block}",
+      "status": "machineDraft"
+    },
+    "web.collect.place": {
+      "text": "الصف {row}، الموضع {column}",
+      "status": "machineDraft"
+    },
+    "web.collect.check": {
+      "text": "شاهد غير معامل",
+      "status": "machineDraft"
+    },
+    "web.collect.save": {
+      "text": "حفظ",
+      "status": "machineDraft"
+    },
+    "web.collect.next": {
+      "text": "القطعة التالية",
+      "status": "machineDraft"
+    },
+    "web.collect.previous": {
+      "text": "رجوع",
+      "status": "machineDraft"
+    },
+    "web.collect.conflict": {
+      "text": "سجّل {who} في الأثناء {stored} لهذه القطعة. وأنت أعطيت {own}.",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing": {
+      "text": "بلا قيمة",
+      "status": "machineDraft"
+    },
+    "web.collect.keepOwn": {
+      "text": "سجّل قيمتي",
+      "status": "machineDraft"
+    },
+    "web.collect.keepTheirs": {
+      "text": "أبقِ المسجل",
+      "status": "machineDraft"
+    },
+    "web.collect.send": {
+      "text": "إرسال",
+      "status": "machineDraft"
+    },
+    "web.collect.notNumber": {
+      "text": "{text} ليس رقمًا.",
+      "status": "machineDraft"
+    },
+    "web.collect.outside": {
+      "text": "{value} خارج الحدود ({limits}). هل هو صحيح؟",
+      "status": "machineDraft"
+    },
+    "web.collect.keepIt": {
+      "text": "نعم، صحيح",
+      "status": "machineDraft"
+    },
+    "web.collect.changeIt": {
+      "text": "تغييره",
+      "status": "machineDraft"
+    },
+    "web.collect.photo": {
+      "text": "صوّر هذه القطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.photoKept": {
+      "text": "الصورة محفوظة ويجري إرسالها.",
+      "status": "machineDraft"
+    },
+    "web.collect.photosWaiting": {
+      "text": "صور بانتظار الإرسال: {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.allPlots": {
+      "text": "كل القطع",
+      "status": "machineDraft"
+    },
+    "web.collect.options": {
+      "text": "من يقيّم وما يُعرض",
+      "status": "machineDraft"
+    },
+    "web.collect.who": {
+      "text": "اسمك، ويُسجل مع كل قيمة",
+      "status": "machineDraft"
+    },
+    "web.collect.showTreatments": {
+      "text": "أظهر المعاملات (التقييم دون معرفتها أسلم)",
+      "status": "machineDraft"
+    },
+    "web.collect.excluded": {
+      "text": "انحراف مسجل يستبعد قيمة هذه القطعة من التحليل؛ وتُسجل رغم ذلك.",
+      "status": "machineDraft"
+    },
+    "web.collect.signIn": {
+      "text": "انتهت جلستك. القيم محفوظة على هذا الهاتف وتُرسل عند تسجيل دخولك من جديد.",
+      "status": "machineDraft"
+    },
+    "web.collect.cannot": {
+      "text": "لا يستطيع هذا المتصفح حفظ القيم على الهاتف، وقد يُفقد بعضها.",
+      "status": "machineDraft"
+    },
+    "web.collect.otherPage": {
+      "text": "أدخل القيم في صفحة الجدول",
+      "status": "machineDraft"
+    },
+    "web.collect.needsScript": {
+      "text": "تحتاج هذه الصفحة إلى JavaScript.",
+      "status": "machineDraft"
+    },
+    "web.collect.noWorker": {
+      "text": "القيم محفوظة على هذا الهاتف، لكن لا يمكن فتح الصفحة من جديد دون اتصال: اتركها مفتوحة في الحقل. (فتحها دون اتصال يتطلب HTTPS.)",
+      "status": "machineDraft"
+    },
+    "web.collect.undecided": {
+      "text": "تحتاج إلى قرار: {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.someone": {
+      "text": "شخص آخر",
+      "status": "machineDraft"
+    },
+    "web.labels.heading": {
+      "text": "ملصقات القطع",
+      "status": "machineDraft"
+    },
+    "web.labels.intro": {
+      "text": "اطبعها وضع واحدًا على كل قطعة. يفتح الرمز القطعة في صفحة التقييم في الحقل.",
+      "status": "machineDraft"
+    },
+    "web.labels.opens": {
+      "text": "يفتح القطعة {plot}",
+      "status": "machineDraft"
+    },
+    "web.labels.notReachable": {
+      "text": "يعمل OpenFurrow هذا على هذا الحاسوب فقط، فلا يستطيع الهاتف فتح هذه الرموز. اضبط service.publicAddress على العنوان الذي تصل إليه الهواتف.",
+      "status": "machineDraft"
+    },
+    "web.labels.blind": {
+      "text": "دون المعاملات",
+      "status": "machineDraft"
+    },
+    "web.labels.withTreatments": {
+      "text": "مع المعاملات",
+      "status": "machineDraft"
+    },
+    "web.invitations.heading": {
+      "text": "دعوة أشخاص",
+      "status": "machineDraft"
+    },
+    "web.invitations.intro": {
+      "text": "أنشئ رابطًا وأرسله. من يفتحه يستطيع أداء العمل في هذه التجربة ولا شيء غيرها.",
+      "status": "machineDraft"
+    },
+    "web.invitations.openMode": {
+      "text": "لا يتطلب OpenFurrow هذا تسجيل الدخول: من يصل إليه يستطيع فعل كل شيء، فلا حاجة إلى دعوة. شارك هذه الصفحة:",
+      "status": "machineDraft"
+    },
+    "web.invitations.once": {
+      "text": "أرسل هذا الرابط أو دع الشخص يمسح الرمز. لن يظهر إلا الآن.",
+      "status": "machineDraft"
+    },
+    "web.invitations.scan": {
+      "text": "رمز يفتح الدعوة",
+      "status": "machineDraft"
+    },
+    "web.invitations.new": {
+      "text": "دعوة جديدة",
+      "status": "machineDraft"
+    },
+    "web.invitations.role": {
+      "text": "يمكنه",
+      "status": "machineDraft"
+    },
+    "web.invitations.days": {
+      "text": "مفتوحة كم يومًا",
+      "status": "machineDraft"
+    },
+    "web.invitations.uses": {
+      "text": "لكم شخصًا",
+      "status": "machineDraft"
+    },
+    "web.invitations.note": {
+      "text": "رسالة",
+      "status": "machineDraft"
+    },
+    "web.invitations.guests": {
+      "text": "لا يحتاجون إلى حساب: يكفي الاسم، وينتهي دخولهم بانتهاء الدعوة",
+      "status": "machineDraft"
+    },
+    "web.invitations.noGuests": {
+      "text": "يسجل المدعوون الدخول. ويمكن للمسؤول السماح بالدخول بالاسم فقط (الإعداد identity.inviteGuests).",
+      "status": "machineDraft"
+    },
+    "web.invitations.make": {
+      "text": "أنشئ الرابط",
+      "status": "machineDraft"
+    },
+    "web.invitations.made": {
+      "text": "الدعوات المنشأة",
+      "status": "machineDraft"
+    },
+    "web.invitations.ends": {
+      "text": "تنتهي",
+      "status": "machineDraft"
+    },
+    "web.invitations.who": {
+      "text": "من دخل",
+      "status": "machineDraft"
+    },
+    "web.invitations.withdrawn": {
+      "text": "مسحوبة",
+      "status": "machineDraft"
+    },
+    "web.invitations.withdraw": {
+      "text": "سحب",
+      "status": "machineDraft"
+    },
+    "web.invitations.withdrawHelp": {
+      "text": "السحب يغلق الرابط ويسترد ما منحه لكل من دخل به. ويبقى ما سجلوه.",
+      "status": "machineDraft"
+    },
+    "web.invitations.numbers": {
+      "text": "عدد الأيام وعدد الأشخاص رقمان صحيحان.",
+      "status": "machineDraft"
+    },
+    "web.invite.heading": {
+      "text": "لديك دعوة",
+      "status": "machineDraft"
+    },
+    "web.invite.collect": {
+      "text": "يُطلب منك تقييم قطع هذه التجربة. يعمل ذلك على الهاتف وفي حقل بلا اتصال.",
+      "status": "machineDraft"
+    },
+    "web.invite.look": {
+      "text": "يمكنك الاطلاع على هذه التجربة.",
+      "status": "machineDraft"
+    },
+    "web.invite.name": {
+      "text": "اسمك",
+      "status": "machineDraft"
+    },
+    "web.invite.start": {
+      "text": "ابدأ",
+      "status": "machineDraft"
+    },
+    "web.invite.signIn": {
+      "text": "سجّل الدخول بحسابك",
+      "status": "machineDraft"
+    },
+    "web.invite.signedIn": {
+      "text": "أنت مسجل الدخول باسم",
+      "status": "machineDraft"
+    },
+    "web.invite.closed": {
+      "text": "لم تعد هذه الدعوة مفتوحة. اطلب واحدة جديدة ممن أرسلها.",
       "status": "machineDraft"
     },
     "health.store.ok": {

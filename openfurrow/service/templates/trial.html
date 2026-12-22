@@ -36,6 +36,10 @@
   <h2>{{ t.text('web.entry.heading') }}</h2>
   <p class="intro">{{ t.text('web.trial.enterIntro') }}</p>
   <p><a class="button" href="{{ url_for('web.entry', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.enterData') }}</a></p>
+  <p class="intro">{{ t.text('web.collect.intro') }}</p>
+  <p class="manage-actions"><a class="button" href="{{ url_for('web.collect', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.collect.heading') }}</a>
+    <a class="button button-quiet" href="{{ url_for('web.labels', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.labels.heading') }}</a>
+    {% if mayClose %}<a class="button button-quiet" href="{{ url_for('web.invitations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.invitations.heading') }}</a>{% endif %}</p>
 </section>
 
 <section class="import" aria-label="{{ t.text('web.import.heading') }}">

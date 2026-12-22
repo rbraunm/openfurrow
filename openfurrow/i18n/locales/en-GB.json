@@ -3721,6 +3721,10 @@
       "text": "How many days an API token may live at most",
       "status": "humanApproved"
     },
+    "web.administration.setting.identity.inviteGuests": {
+      "text": "People invited to a trial may come in with a name only, without an account",
+      "status": "humanApproved"
+    },
     "web.administration.setting.tasks.timeZone": {
       "text": "The time zone schedules are read in, an IANA name such as UTC or Africa/Nairobi.",
       "status": "humanApproved"
@@ -6623,6 +6627,290 @@
     },
     "web.across.environments.fixed": {
       "text": "themselves alone",
+      "status": "humanApproved"
+    },
+    "web.collect.heading": {
+      "text": "Rate in the field",
+      "status": "humanApproved"
+    },
+    "web.collect.intro": {
+      "text": "Plot after plot on a phone, in walking order. It goes on without a connection and sends the values when there is one.",
+      "status": "humanApproved"
+    },
+    "web.collect.allSaved": {
+      "text": "Everything is saved",
+      "status": "humanApproved"
+    },
+    "web.collect.waiting": {
+      "text": "Sending: {count}",
+      "status": "humanApproved"
+    },
+    "web.collect.waitingOffline": {
+      "text": "No connection; kept on this phone: {count}",
+      "status": "humanApproved"
+    },
+    "web.collect.progress": {
+      "text": "{done} of {all} plots",
+      "status": "humanApproved"
+    },
+    "web.collect.subsample": {
+      "text": "Subsample {number}",
+      "status": "humanApproved"
+    },
+    "web.collect.block": {
+      "text": "Block {block}",
+      "status": "humanApproved"
+    },
+    "web.collect.place": {
+      "text": "row {row}, place {column}",
+      "status": "humanApproved"
+    },
+    "web.collect.check": {
+      "text": "Untreated check",
+      "status": "humanApproved"
+    },
+    "web.collect.save": {
+      "text": "Save",
+      "status": "humanApproved"
+    },
+    "web.collect.next": {
+      "text": "Next plot",
+      "status": "humanApproved"
+    },
+    "web.collect.previous": {
+      "text": "Back",
+      "status": "humanApproved"
+    },
+    "web.collect.conflict": {
+      "text": "{who} has recorded {stored} for this plot meanwhile. You gave {own}.",
+      "status": "humanApproved"
+    },
+    "web.collect.nothing": {
+      "text": "no value",
+      "status": "humanApproved"
+    },
+    "web.collect.keepOwn": {
+      "text": "Record mine",
+      "status": "humanApproved"
+    },
+    "web.collect.keepTheirs": {
+      "text": "Keep what is recorded",
+      "status": "humanApproved"
+    },
+    "web.collect.send": {
+      "text": "Send",
+      "status": "humanApproved"
+    },
+    "web.collect.notNumber": {
+      "text": "{text} is not a number.",
+      "status": "humanApproved"
+    },
+    "web.collect.outside": {
+      "text": "{value} is outside the limits ({limits}). Is it right?",
+      "status": "humanApproved"
+    },
+    "web.collect.keepIt": {
+      "text": "It is right",
+      "status": "humanApproved"
+    },
+    "web.collect.changeIt": {
+      "text": "Change it",
+      "status": "humanApproved"
+    },
+    "web.collect.photo": {
+      "text": "Photograph this plot",
+      "status": "humanApproved"
+    },
+    "web.collect.photoKept": {
+      "text": "The photograph is kept and being sent.",
+      "status": "humanApproved"
+    },
+    "web.collect.photosWaiting": {
+      "text": "Photographs waiting to be sent: {count}",
+      "status": "humanApproved"
+    },
+    "web.collect.allPlots": {
+      "text": "All plots",
+      "status": "humanApproved"
+    },
+    "web.collect.options": {
+      "text": "Who rates, and what is shown",
+      "status": "humanApproved"
+    },
+    "web.collect.who": {
+      "text": "Your name, recorded with each value",
+      "status": "humanApproved"
+    },
+    "web.collect.showTreatments": {
+      "text": "Show the treatments (rating blind is the safer way)",
+      "status": "humanApproved"
+    },
+    "web.collect.excluded": {
+      "text": "A deviation leaves this plot's value out of the analysis; it is recorded all the same.",
+      "status": "humanApproved"
+    },
+    "web.collect.signIn": {
+      "text": "You are no longer signed in. The values are kept on this phone and are sent once you sign in again.",
+      "status": "humanApproved"
+    },
+    "web.collect.cannot": {
+      "text": "This browser cannot keep values on the phone, so rating here could lose some.",
+      "status": "humanApproved"
+    },
+    "web.collect.otherPage": {
+      "text": "Enter the values on the table page",
+      "status": "humanApproved"
+    },
+    "web.collect.needsScript": {
+      "text": "This page needs JavaScript.",
+      "status": "humanApproved"
+    },
+    "web.collect.noWorker": {
+      "text": "Values are kept on this phone, but the page itself cannot be opened again without a connection: leave it open in the field. (Opening it again offline needs HTTPS.)",
+      "status": "humanApproved"
+    },
+    "web.collect.undecided": {
+      "text": "Need a decision: {count}",
+      "status": "humanApproved"
+    },
+    "web.collect.someone": {
+      "text": "Someone else",
+      "status": "humanApproved"
+    },
+    "web.labels.heading": {
+      "text": "Plot labels",
+      "status": "humanApproved"
+    },
+    "web.labels.intro": {
+      "text": "Print them and put one on each plot. The code opens the plot on the page for rating in the field.",
+      "status": "humanApproved"
+    },
+    "web.labels.opens": {
+      "text": "Opens plot {plot}",
+      "status": "humanApproved"
+    },
+    "web.labels.notReachable": {
+      "text": "This OpenFurrow answers on this computer only, so a phone cannot open these codes. Set service.publicAddress to the address phones reach.",
+      "status": "humanApproved"
+    },
+    "web.labels.blind": {
+      "text": "Without the treatments",
+      "status": "humanApproved"
+    },
+    "web.labels.withTreatments": {
+      "text": "With the treatments",
+      "status": "humanApproved"
+    },
+    "web.invitations.heading": {
+      "text": "Invite people",
+      "status": "humanApproved"
+    },
+    "web.invitations.intro": {
+      "text": "Make a link and send it. Whoever opens it can do the work on this trial, and nothing else.",
+      "status": "humanApproved"
+    },
+    "web.invitations.openMode": {
+      "text": "This OpenFurrow has no sign-in: whoever reaches it can do everything, so no invitation is needed. Share this page:",
+      "status": "humanApproved"
+    },
+    "web.invitations.once": {
+      "text": "Send this link, or let the person scan the code. It is shown only now.",
+      "status": "humanApproved"
+    },
+    "web.invitations.scan": {
+      "text": "Code that opens the invitation",
+      "status": "humanApproved"
+    },
+    "web.invitations.new": {
+      "text": "A new invitation",
+      "status": "humanApproved"
+    },
+    "web.invitations.role": {
+      "text": "May",
+      "status": "humanApproved"
+    },
+    "web.invitations.days": {
+      "text": "Open for how many days",
+      "status": "humanApproved"
+    },
+    "web.invitations.uses": {
+      "text": "For how many people",
+      "status": "humanApproved"
+    },
+    "web.invitations.note": {
+      "text": "Message",
+      "status": "humanApproved"
+    },
+    "web.invitations.guests": {
+      "text": "They need no account: a name is enough, and their way in ends with the invitation",
+      "status": "humanApproved"
+    },
+    "web.invitations.noGuests": {
+      "text": "Whoever is invited signs in. An administrator can allow people to come in with a name only (setting identity.inviteGuests).",
+      "status": "humanApproved"
+    },
+    "web.invitations.make": {
+      "text": "Make the link",
+      "status": "humanApproved"
+    },
+    "web.invitations.made": {
+      "text": "Invitations made",
+      "status": "humanApproved"
+    },
+    "web.invitations.ends": {
+      "text": "Ends",
+      "status": "humanApproved"
+    },
+    "web.invitations.who": {
+      "text": "Who came",
+      "status": "humanApproved"
+    },
+    "web.invitations.withdrawn": {
+      "text": "withdrawn",
+      "status": "humanApproved"
+    },
+    "web.invitations.withdraw": {
+      "text": "Withdraw",
+      "status": "humanApproved"
+    },
+    "web.invitations.withdrawHelp": {
+      "text": "Withdrawing closes the link and takes back what it gave to everyone who came by it. What they recorded stays.",
+      "status": "humanApproved"
+    },
+    "web.invitations.numbers": {
+      "text": "The days and the number of people are whole numbers.",
+      "status": "humanApproved"
+    },
+    "web.invite.heading": {
+      "text": "You are invited",
+      "status": "humanApproved"
+    },
+    "web.invite.collect": {
+      "text": "You are asked to rate the plots of this trial. It works on a phone, and in a field without a connection.",
+      "status": "humanApproved"
+    },
+    "web.invite.look": {
+      "text": "You may look at this trial.",
+      "status": "humanApproved"
+    },
+    "web.invite.name": {
+      "text": "Your name",
+      "status": "humanApproved"
+    },
+    "web.invite.start": {
+      "text": "Start",
+      "status": "humanApproved"
+    },
+    "web.invite.signIn": {
+      "text": "Sign in with your account",
+      "status": "humanApproved"
+    },
+    "web.invite.signedIn": {
+      "text": "You are signed in as",
+      "status": "humanApproved"
+    },
+    "web.invite.closed": {
+      "text": "This invitation is not open any more. Ask whoever sent it for a new one.",
       "status": "humanApproved"
     },
     "health.store.ok": {

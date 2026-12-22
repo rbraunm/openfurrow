@@ -6,6 +6,7 @@
   <title>{% block title %}{{ t.text('web.app.name') }}{% endblock %}</title>
   {% block head %}{% endblock %}
   <script src="{{ url_for('web.static', filename='page.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
   <link rel="stylesheet" href="{{ url_for('web.static', filename='openfurrow.css') }}">
 </head>
 <body>

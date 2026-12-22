@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.labels.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="no-print">
+  <p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+  <div class="page-head">
+    <h1>{{ t.text('web.labels.heading') }}</h1>
+    <p class="code trial-code">{{ package.trial.trialCode }}</p>
+    <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
+  </div>
+  <p class="intro">{{ t.text('web.labels.intro') }}</p>
+  {% if not reachable %}<div class="warning" role="note">{{ t.text('web.labels.notReachable') }}</div>{% endif %}
+  <p>{% if shown %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% else %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, treatments='shown', locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% endif %}</p>
+</div>
+<ul class="labels">
+  {% for plot in plots %}
+  <li>
+    {{ plot.code | safe }}
+    <div>
+      <p class="label-plot code">{{ plot.plot }}</p>
+      <p>{{ package.trial.trialCode }}</p>
+      <p>{{ t.text('web.collect.block', block=t.integer(plot.block)) }}{% if plot.row %}, {{ t.text('web.collect.place', row=t.integer(plot.row), column=t.integer(plot.column)) }}{% endif %}</p>
+      {% if shown %}<p dir="auto"><strong class="code">{{ plot.treatment or t.text('web.collect.check') }}</strong> {{ plot.treatmentName if plot.treatmentName != plot.treatment }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

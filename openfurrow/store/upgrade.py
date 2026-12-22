@@ -125,7 +125,37 @@ def _to27(connection: Connection) -> None:
   tables.create_all(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27}
+def _to28(connection: Connection) -> None:
+  """Invitations to a trial."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table("account", tables, Column("accountID", Integer, primary_key=True))
+  Table(
+    "invitation", tables,
+    Column("invitationID", Integer, primary_key=True, autoincrement=True),
+    Column("tokenHash", String, nullable=False, unique=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("roleCode", String, nullable=False),
+    Column("note", Text, nullable=False),
+    Column("guests", Boolean, nullable=False),
+    Column("usesAllowed", Integer, nullable=False),
+    Column("createdByKind", String, nullable=False),
+    Column("createdByName", String),
+    Column("createdAt", DateTime, nullable=False),
+    Column("expiresAt", DateTime, nullable=False),
+    Column("withdrawnAt", DateTime),
+  )
+  Table(
+    "invitationUse", tables,
+    Column("invitationID", ForeignKey("invitation.invitationID", ondelete="CASCADE"), primary_key=True),
+    Column("accountID", ForeignKey("account.accountID", ondelete="CASCADE"), primary_key=True),
+    Column("usedAt", DateTime, nullable=False),
+    Column("guest", Boolean, nullable=False),
+  )
+  tables.create_all(connection, tables=[tables.tables["invitation"], tables.tables["invitationUse"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28}
 
 
 def versionOf(location: str) -> int:
