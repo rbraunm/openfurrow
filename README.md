@@ -140,7 +140,8 @@ any shipped locale. The same process exposes a JSON API under `/api` for scripti
 It answers on this machine only. Without sign-in (the default) a store is **not served to a network**: everyone who
 reached it could change everything. For a group:
 
-1. Switch on sign-in by accounts: `openfurrow setting set trials.db server identity.signInMode accounts` (an administrator's account first).
+1. Make it ready: `openfurrow setup trials.db --administrator ana` makes the administrator's account, switches on sign-in by
+   accounts, and has the scheduler back the store up every night.
 2. Say in the config file how it is reached, and serve with it (`serve --config`, or `service install --config`):
 
 ```yaml
@@ -165,6 +166,8 @@ settings at the server, a place or a trial with where each value comes from, the
 mode, identity providers, trusted workload rules, scheduled tasks, retention and the audit
 log. It works without JavaScript and on a phone, and a refusal is a page that says which
 permission is missing and where.
+
+In containers, with PostgreSQL and HTTPS, see [deploy/container](deploy/container/README.md).
 
 ### The scheduler
 

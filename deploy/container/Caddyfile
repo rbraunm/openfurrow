@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+{$OPENFURROW_HOST} {
+	{$OPENFURROW_TLS}
+	reverse_proxy web:8420
+}

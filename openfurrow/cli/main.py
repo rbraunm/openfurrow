@@ -16,10 +16,12 @@ from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.keeping import addKeepingCommands
 from openfurrow.cli.registry import addRegistryCommands
+from openfurrow.cli.setup import addSetupCommand, passwordFromInput
 from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.schema import AssessmentDataType, TrialPackage
 from openfurrow.schema.hierarchy import HierarchyLevel
 from openfurrow.settings import SettingError
+from openfurrow.store.environment import storeFromEnvironment, storeWord
 from openfurrow.store.hierarchy import ScopeError
 from openfurrow.identity import Actor, IdentityError, Permission, RoleAssignment, RoleDefinition
 from openfurrow.identity.model import foldedUserName
@@ -55,6 +57,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.print_help()
     return 2
   try:
+    if getattr(args, "database", None) == storeWord:
+      args.database = storeFromEnvironment()
     return handler(args)
   except (
     StoreError, ExchangeError, ObservationImportError, AnalysisError, MessageError,
@@ -75,12 +79,15 @@ def _useUTF8Streams() -> None:
 
 
 def _buildParser() -> argparse.ArgumentParser:
-  parser = argparse.ArgumentParser(prog="openfurrow", description="Reproducible agricultural trial management.")
+  parser = argparse.ArgumentParser(prog="openfurrow", description="Reproducible agricultural trial management.",
+                                   epilog=f"In place of a database, {storeWord} is the store that OPENFURROW_STORE names in the environment.")
   sub = parser.add_subparsers(dest="command")
 
   initParser = sub.add_parser("init", help="create a new trial database")
   initParser.add_argument("database")
   initParser.set_defaults(handler=_commandInit)
+
+  addSetupCommand(sub)
 
   addParser = sub.add_parser(
     "add", help="add a validated trial package from JSON",
@@ -667,22 +674,15 @@ def _importer(args, create: bool = False) -> Workspace:
   return start(args.database, Actor.operator("cli"), maximumFileBytes=_configFor(args).service.maxUploadBytes)
 
 
-def _passwordFromInput() -> str:
-  password = sys.stdin.readline().rstrip("\r\n")
-  if not password:
-    raise IdentityError("no password on standard input")
-  return password
-
-
 def _commandAccountAdd(args) -> int:
-  password = None if args.noPassword else _passwordFromInput()
+  password = None if args.noPassword else passwordFromInput()
   account = _operator(args.database).createAccount(args.userName, args.displayName, args.email, password)
   print(f"Added account '{account.userName}'")
   return 0
 
 
 def _commandAccountPassword(args) -> int:
-  _operator(args.database).setPassword(args.userName, _passwordFromInput())
+  _operator(args.database).setPassword(args.userName, passwordFromInput())
   print(f"Set the password of '{args.userName}'")
   return 0
 

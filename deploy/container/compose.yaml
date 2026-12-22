@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: Apache-2.0
+# OpenFurrow for a department: web server, scheduler, PostgreSQL, and HTTPS in front. See deploy/container/README.md.
+name: openfurrow
+
+x-openfurrow: &openfurrow
+  image: ${OPENFURROW_IMAGE:-ghcr.io/rbraunm/openfurrow:latest}
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  depends_on:
+    database: {condition: service_healthy}
+  environment: &environment
+    OPENFURROW_STORE: postgresql+pg8000://openfurrow@database:5432/openfurrow
+    OPENFURROW_STORE_PASSWORD_FILE: /run/secrets/storePassword
+    OPENFURROW_PUBLIC_ADDRESS: https://${OPENFURROW_HOST:?name the host people open, such as trials.example.edu, in .env}
+    OPENFURROW_TRUSTED_PROXIES: 172.30.84.0/24
+  secrets: [storePassword]
+  volumes: ["backups:/backups"]
+  networks: [inside]
+
+services:
+  web:
+    <<: *openfurrow
+    command: [web]
+  scheduler:
+    <<: *openfurrow
+    command: [scheduler]
+    healthcheck: {disable: true}
+  database:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: openfurrow
+      POSTGRES_DB: openfurrow
+      POSTGRES_PASSWORD_FILE: /run/secrets/storePassword
+    secrets: [storePassword]
+    volumes: ["database:/var/lib/postgresql"]
+    networks: [inside]
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username", "openfurrow", "--dbname", "openfurrow", "--host", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  https:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      OPENFURROW_HOST: ${OPENFURROW_HOST}
+      OPENFURROW_TLS: ${OPENFURROW_TLS:-}
+    ports: ["${OPENFURROW_HTTPS_PORT:-443}:443", "${OPENFURROW_HTTP_PORT:-80}:80"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certificates:/data"]
+    networks: [inside]
+
+networks:
+  inside:
+    ipam:
+      config: [{subnet: 172.30.84.0/24}]
+volumes:
+  database:
+  backups:
+  certificates:
+secrets:
+  storePassword:
+    file: ./storePassword

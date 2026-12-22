@@ -70,7 +70,8 @@ python scripts/productSmoke.py
 clean environment, and runs the worked example and the service from there. On any Linux
 machine with Docker, `scripts/localCI.py` runs the Linux jobs of the workflow in containers:
 the suite on Python 3.13 and 3.14, on the oldest allowed versions and on PostgreSQL, the
-tests that use R, the pages in three browsers, the wheel, and the services under systemd.
+tests that use R, the pages in three browsers, the wheel, the services under systemd, and the
+container image with its deployment.
 Name jobs to run only those:
 
 ```bash

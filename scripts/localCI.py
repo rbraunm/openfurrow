@@ -60,6 +60,7 @@ jobs = {
   "browser": ("3.14", pinned, "python -m pytest tests/testInBrowser.py -q -n0 --in-browser=chromium,firefox,webkit --durations=10"),
   "wheel": ("3.13", pinned, "python scripts/productSmoke.py"),
   "service": ("3.13", pinned, "python -m pytest tests/testServiceInstall.py -q --service-install -n0 -p no:cacheprovider --durations=10"),
+  "container": ("3.14", pinned, ""),
 }
 
 
@@ -107,6 +108,8 @@ def runOnPostgreSQL(image: str, command: str) -> bool:
 
 
 def runJob(job: str) -> bool:
+  if job == "container":
+    return subprocess.run([sys.executable, str(root / "scripts" / "containerSmoke.py")]).returncode == 0
   python, constraints, command = jobs[job]
   image = buildImage(f"{label}:{python}{'-lowest' if constraints == lowest else ''}", imageRecipe.format(python=python, constraints=constraints))
   if job == "service":

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Protocol
 
 from openfurrow.osService.deployment import DeploymentError, Role, hostOptions, logRetentionDays, readEnvironmentFile, serviceName
-from openfurrow.tasks.run import storeVariable
+from openfurrow.store.environment import storeVariable
 
 
 class Phase(Enum):
@@ -73,13 +73,15 @@ class WebWork(_StoreWork):
     self.configFile = configFile
     self.server = None
 
-  def start(self) -> None:
+  def config(self):
     from openfurrow.config import defaultConfig, loadConfig
+    config = defaultConfig() if self.configFile is None else loadConfig(self.configFile)
+    return config.model_copy(update={"service": config.service.model_copy(update={"host": self.host, "port": self.port})})
+
+  def start(self) -> None:
     from openfurrow.osService.quietServer import logRequestsByRoute
     from openfurrow.service import createApp, makeServer
-    config = defaultConfig() if self.configFile is None else loadConfig(self.configFile)
-    service = config.service.model_copy(update={"host": self.host, "port": self.port})
-    config = config.model_copy(update={"service": service})
+    config = self.config()
     application = createApp(self.location(), config)
     logRequestsByRoute(application)
     self.server = makeServer(application, config)

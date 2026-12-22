@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
-from openfurrow.tasks.run import storeVariable
+from openfurrow.store.environment import storeVariable
 
 hostModule = "openfurrow.osService.host"
 logsFolderName = "logs"

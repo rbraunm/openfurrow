@@ -13,7 +13,7 @@ from openfurrow.osService.deployment import (
 )
 from openfurrow.store.backup import backupFolderName
 from openfurrow.store.database import isDatabaseURL
-from openfurrow.tasks.run import storeVariable
+from openfurrow.store.environment import storeVariable
 
 startSeconds = 150
 stopSeconds = 90

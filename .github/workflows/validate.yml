@@ -103,6 +103,15 @@ jobs:
       - name: Run the pages in them
         run: python -m pytest tests/testInBrowser.py -n0 --in-browser=chromium,firefox,webkit --durations=10
 
+  container:
+    name: container
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image, run a deployment from it, sign in, back up, and throw it away
+        run: python3 scripts/containerSmoke.py
+
   # The suite on the oldest versions pyproject.toml allows, on the oldest supported Python, so its lower bounds
   # (set as SPEC 0 has them: two years of core dependencies, three of Python) are bounds the suite has passed on.
   oldest:
@@ -275,7 +284,7 @@ jobs:
   validated:
     name: validated
     if: always()
-    needs: [test, oldest, postgresql, providers, service, r, browser]
+    needs: [test, oldest, postgresql, providers, service, r, browser, container]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -288,4 +297,5 @@ jobs:
           oldestResult: ${{ needs.oldest.result }}
           rResult: ${{ needs.r.result }}
           browserResult: ${{ needs.browser.result }}
-        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success" && test "$browserResult" = "success"
+          containerResult: ${{ needs.container.result }}
+        run: test "$testResult" = "success" && test "$postgresqlResult" = "success" && test "$providersResult" = "success" && test "$serviceResult" = "success" && test "$oldestResult" = "success" && test "$rResult" = "success" && test "$browserResult" = "success" && test "$containerResult" = "success"

@@ -23,7 +23,7 @@ from openfurrow.store.database import (ScheduledTaskRow, SchedulerRow, TaskRunRo
                                        sqlState, transientFault)
 from openfurrow.store.tasks import hasActiveRun, readSchedule, serverSetting, stored
 from openfurrow.tasks.model import RunState, outputLimitBytes
-from openfurrow.tasks.run import storeVariable
+from openfurrow.store.environment import storeVariable
 
 Clock = Callable[[], datetime.datetime]
 schedulerLostSeconds = 90

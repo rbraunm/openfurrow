@@ -14,12 +14,11 @@ from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import Actor
 from openfurrow.store.database import ScheduledTaskRow, TaskRunRow, createDatabase
+from openfurrow.store.environment import storeVariable
 from openfurrow.store.tasks import stored
 from openfurrow.tasks.kinds import kindNamed
 from openfurrow.tasks.model import RunContext, RunState
 from openfurrow.workspace import Workspace
-
-storeVariable = "OPENFURROW_STORE"
 
 
 def _outcome(engine, runID: int, state: RunState, summary: str) -> None:

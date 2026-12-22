@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+.claude
+.pytest_cache
+build
+dist
+*.egg-info
+**/__pycache__
+tests/.cache
+deploy/container/storePassword
