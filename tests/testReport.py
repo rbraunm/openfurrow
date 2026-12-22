@@ -2,7 +2,6 @@
 """Tests for the Markdown trial report."""
 
 import csv
-from pathlib import Path
 
 import pytest
 
@@ -14,13 +13,13 @@ from openfurrow.reports import buildReport, inputHash
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
 from openfurrow.version import softwareVersion
+from openfurrow.validation import dataFolder
 
-fixturesDirectory = Path(__file__).parent / "fixtures"
 
 
 def loadYatesCells():
   cells = {}
-  with (fixturesDirectory / "yatesOatsVariety.csv").open() as handle:
+  with (dataFolder / "yatesOatsVariety.csv").open() as handle:
     for row in csv.DictReader(handle):
       cells[(row["treatment"], int(row["block"]))] = float(row["yield"])
   return cells

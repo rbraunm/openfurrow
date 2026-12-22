@@ -2,7 +2,6 @@
 """Known-answer hardening test on the stirret.borers RCBD (real field data)."""
 
 import csv
-from pathlib import Path
 
 import pytest
 
@@ -13,8 +12,8 @@ from openfurrow.design import generateRcbdLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 
-fixturesDirectory = Path(__file__).parent / "fixtures"
 stirretTreatments = ["None", "Early", "Late", "Both"]
 
 # agridat stirret.borers documentation (Examples): predicted count1 means.
@@ -48,7 +47,7 @@ referenceAnova = {
 
 def loadStirretCells():
   count1, count2 = {}, {}
-  with (fixturesDirectory / "stirretBorers.csv").open() as handle:
+  with (dataFolder / "stirretBorers.csv").open() as handle:
     for row in csv.DictReader(handle):
       key = (row["trt"], int(row["block"]))
       count1[key] = float(row["count1"])

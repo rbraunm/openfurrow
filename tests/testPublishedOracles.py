@@ -2,7 +2,6 @@
 """Known-answer tests against two more published RCBD analyses."""
 
 import csv
-from pathlib import Path
 
 import pandas
 import pytest
@@ -15,12 +14,12 @@ from openfurrow import schemaVersion
 from openfurrow.analysis import analyzeRcbd, separateMeans
 from openfurrow.design import generateRcbdLayout
 from openfurrow.schema import Observation, TrialDocument, TrialLayout, TrialPackage
+from openfurrow.validation import dataFolder
 
-fixturesDirectory = Path(__file__).parent / "fixtures"
 
 
 def readFixture(name):
-  with (fixturesDirectory / name).open(newline="", encoding="utf-8") as handle:
+  with (dataFolder / name).open(newline="", encoding="utf-8") as handle:
     return list(csv.DictReader(handle))
 
 

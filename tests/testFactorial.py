@@ -3,7 +3,6 @@
 
 import csv
 import math
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -14,9 +13,9 @@ from openfurrow.analysis import AnalysisError, analyzeFactorial, analyzeRcbd, se
 from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 from storeHelpers import standardStudy
 
-fixtures = Path(__file__).parent / "fixtures"
 varieties = ["V1", "V2", "V3"]
 nitrogen = ["N0", "N1", "N2", "N3", "N4"]
 
@@ -42,7 +41,7 @@ def packageDict():
 def gomezInputs():
   package = TrialPackage.model_validate(packageDict())
   layout = generateLayout(package)
-  with (fixtures / "gomezFactorial.csv").open(encoding="utf-8") as handle:
+  with (dataFolder / "gomezFactorial.csv").open(encoding="utf-8") as handle:
     yields = {(row["variety"] + row["nitrogen"], int(row["replication"])): float(row["yield"])
               for row in csv.DictReader(handle)}
   observations = [Observation(plotNumber=p.plotNumber, assessmentCode="Y", value=yields[(p.treatmentCode, p.block)])

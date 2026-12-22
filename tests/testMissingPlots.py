@@ -4,7 +4,6 @@
 import csv
 import itertools
 import math
-from pathlib import Path
 
 import numpy
 import pandas
@@ -32,13 +31,13 @@ from openfurrow.analysis import (
 from openfurrow.analysis.yates import tolerance as yatesTolerance
 from openfurrow.design import generateLayout
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 
-fixtures = Path(__file__).parent / "fixtures"
 handled = (MissingPlotPolicy.leastSquares, MissingPlotPolicy.estimate)
 
 
 def readFixture(name):
-  with (fixtures / name).open(newline="", encoding="utf-8") as handle:
+  with (dataFolder / name).open(newline="", encoding="utf-8") as handle:
     return list(csv.DictReader(handle))
 
 

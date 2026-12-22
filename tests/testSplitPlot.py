@@ -3,7 +3,6 @@
 
 import csv
 import math
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -14,9 +13,9 @@ from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import TrialLayout, TrialPackage
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 from storeHelpers import standardStudy
 
-fixturesDirectory = Path(__file__).parent / "fixtures"
 nitrogenLevels = [f"N{index}" for index in range(6)]
 varietyLevels = [f"V{index}" for index in range(1, 5)]
 
@@ -44,7 +43,7 @@ def gomezPackageDict():
 def gomezInputs():
   package = TrialPackage.model_validate(gomezPackageDict())
   layout = generateLayout(package)
-  with (fixturesDirectory / "gomezSplitPlot.csv").open(encoding="utf-8") as handle:
+  with (dataFolder / "gomezSplitPlot.csv").open(encoding="utf-8") as handle:
     yields = {(row["nitrogen"] + row["variety"], int(row["replication"])): float(row["yield"])
               for row in csv.DictReader(handle)}
   observations = [

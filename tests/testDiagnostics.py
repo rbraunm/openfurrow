@@ -25,6 +25,7 @@ from openfurrow.analysis.diagnostics import (
 from openfurrow.design import generateRcbdLayout
 from openfurrow.schema import MeasurementKind, Transform, TrialPackage
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 
 
 # ---- analytic (independent of scipy) -------------------------------------
@@ -165,9 +166,8 @@ def testShapiroWilkResidualsMatchesScipyOnResiduals():
 
 def _stirretSetup(assessmentColumn):
   import csv
-  from pathlib import Path
   cells = {}
-  path = Path(__file__).parent / "fixtures" / "stirretBorers.csv"
+  path = dataFolder / "stirretBorers.csv"
   with path.open() as handle:
     for row in csv.DictReader(handle):
       cells[(row["trt"], int(row["block"]))] = float(row[assessmentColumn])

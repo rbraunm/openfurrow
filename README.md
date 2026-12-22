@@ -109,6 +109,11 @@ openfurrow export trials.db MY-TRIAL --xlsx trial.xlsx
 The R script computes the same analysis of variance from `plots.csv`; the tests run it in R for every design and compare each
 row. The SAS program is written the same way but has not been run by the project.
 
+### Whether the numbers are right
+
+`openfurrow validate` computes eleven published analyses on your machine and compares every figure with the printed one;
+`--with-r` computes them in R as well. [VALIDATION.md](VALIDATION.md) is what it finds.
+
 ### Analyses that are kept
 
 A report is computed anew from the record each time. An analysis that somebody will cite is kept: the trial's record, the

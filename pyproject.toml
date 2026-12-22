@@ -64,6 +64,7 @@ openfurrow = [
   "service/templates/*.html",
   "service/static/*.css",
   "service/static/*.js",
+  "validation/data/*.csv",
 ]
 
 [tool.pytest.ini_options]

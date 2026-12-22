@@ -1,0 +1,99 @@
+# SPDX-License-Identifier: Apache-2.0
+"""The same analyses in R: the exported script is run, and each row of its tables is held against OpenFurrow's."""
+
+from __future__ import annotations
+
+import csv
+import io
+import os
+import shutil
+import subprocess
+import tempfile
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from openfurrow.analysis import AnalysisError, analyzeCrd, analyzeFactorial, analyzeRcbd, analyzeSplitPlot
+from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.interop.analysisFiles import PlotTable, analysisFiles
+from openfurrow.schema import TrialDocument, TrialLayout
+from openfurrow.schema.assessment import AssessmentDataType
+from openfurrow.schema.trialPackage import DesignType
+
+runSeconds = 600
+
+
+@dataclass(frozen=True)
+class RComparison:
+  """One figure as OpenFurrow and as R compute it."""
+
+  assessmentCode: str
+  source: str
+  figure: str
+  openFurrow: float
+  r: float
+
+  @property
+  def relativeDifference(self) -> float:
+    scale = max(abs(self.openFurrow), abs(self.r))
+    return 0.0 if scale == 0.0 else abs(self.openFurrow - self.r) / scale
+
+
+def findRscript() -> str | None:
+  """R's Rscript, where OPENFURROW_RSCRIPT, the PATH or a Windows install has it; None without R."""
+  installed = sorted(Path(os.environ.get("ProgramFiles", "/none"), "R").glob("R-*/bin/Rscript.exe"))
+  return os.environ.get("OPENFURROW_RSCRIPT") or shutil.which("Rscript") or (str(installed[-1]) if installed else None)
+
+
+def _run(document: TrialDocument, settings: dict[str, Any], rscript: str) -> dict[tuple[str, str, str], dict[str, str]]:
+  with tempfile.TemporaryDirectory() as folder:
+    with zipfile.ZipFile(io.BytesIO(analysisFiles(document, settings))) as archive:
+      archive.extractall(folder)
+    done = subprocess.run([rscript, "analysis.R"], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=runSeconds)
+    if done.returncode != 0:
+      raise AnalysisError(f"R could not run the script: {done.stderr.strip()}")
+    with open(Path(folder) / "r-results.csv", encoding="utf-8", newline="") as handle:
+      return {(row["column"], row["model"], row["source"]): row for row in csv.DictReader(handle)}
+
+
+def compareWithR(document: TrialDocument, settings: dict[str, Any], rscript: str) -> list[RComparison]:
+  """Every treatment, factor and error row of every numeric assessment, computed by both."""
+  told = _run(document, settings, rscript)
+  package = document.package
+  layout = TrialLayout.forPackage(package, document.layout, document.checkPlots)
+  table = PlotTable(document)
+  held = (package, layout, document.observations)
+  # R leaves a plot without a value out of the fit, so the comparison is with the same analysis.
+  policy = (MissingPlotPolicy.leastSquares, document.deviations)
+  found: list[RComparison] = []
+
+  def compare(code: str, key: tuple[str, str], row) -> None:
+    other = told[(table.valueNames[code], *key)]
+    figures = [("degrees of freedom", row.degreesOfFreedom, other["df"]), ("sum of squares", row.sumOfSquares, other["sumOfSquares"])]
+    if row.fStatistic is not None:
+      figures += [("F", row.fStatistic, other["f"]), ("P", row.pValue, other["p"])]
+    found.extend(RComparison(code, " ".join(key), name, float(own), float(theirs)) for name, own, theirs in figures)
+
+  for assessment in package.assessments:
+    code = assessment.assessmentCode
+    if package.ratingFor(code).dataType is not AssessmentDataType.numeric:
+      continue
+    if package.design.designType is DesignType.splitPlot:
+      result = analyzeSplitPlot(code, *held, document.deviations)
+      rows, main, sub = {row.source: row for row in result.table}, result.mainPlotFactor, result.subPlotFactor
+      main, sub = table.factorNames[main], table.factorNames[sub]
+      for key, source in ((("Error: block", "Residuals"), "block"), ((f"Error: block:{main}", main), "mainPlot"),
+                          ((f"Error: block:{main}", "Residuals"), "mainPlotError"), (("Error: Within", sub), "subPlot"),
+                          (("Error: Within", f"{main}:{sub}"), "interaction"), (("Error: Within", "Residuals"), "subPlotError")):
+        compare(code, key, rows[source])
+      continue
+    analyze = analyzeCrd if package.design.designType is DesignType.crd else analyzeRcbd
+    rows = {row.source: row for row in analyze(code, *held, *policy).table}
+    compare(code, ("treatments", "treatment"), rows["treatment"])
+    compare(code, ("treatments", "error"), rows["error"])
+    if package.factors:
+      for row in analyzeFactorial(code, *held, *policy).table:
+        if row.factors:
+          compare(code, ("factorial", ":".join(table.factorNames[factor] for factor in row.factors)), row)
+  return found

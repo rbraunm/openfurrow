@@ -2,20 +2,11 @@
 """Trials of every design with invented values, for tests that hand them to other programs."""
 
 import itertools
-import os
 import random
-import shutil
-from pathlib import Path
 
 from openfurrow.design import generateLayout
 from openfurrow.schema import Observation, TrialDocument, TrialPackage
 from openfurrow.version import schemaVersion
-
-
-def rscript():
-  """R's Rscript, where OPENFURROW_RSCRIPT, the PATH or a Windows install has it; None without R."""
-  installed = sorted(Path(os.environ.get("ProgramFiles", "/none"), "R").glob("R-*/bin/Rscript.exe"))
-  return os.environ.get("OPENFURROW_RSCRIPT") or shutil.which("Rscript") or (str(installed[-1]) if installed else None)
 
 
 def documentOf(design, factors=None, treatments=None, ratings=None, assessments=None, without=(), seed=5, deviations=()):

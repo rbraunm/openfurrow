@@ -2,7 +2,6 @@
 """Tests for the RCBD ANOVA."""
 
 import csv
-from pathlib import Path
 
 import pytest
 
@@ -11,14 +10,14 @@ from openfurrow.analysis import AnalysisError, analyzeRcbd
 from openfurrow.design import generateRcbdLayout
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 
-fixturesDirectory = Path(__file__).parent / "fixtures"
 yatesTreatments = ["GoldenRain", "Marvellous", "Victory"]
 
 
 def loadYatesCells():
   cells = {}
-  with (fixturesDirectory / "yatesOatsVariety.csv").open() as handle:
+  with (dataFolder / "yatesOatsVariety.csv").open() as handle:
     for row in csv.DictReader(handle):
       cells[(row["treatment"], int(row["block"]))] = float(row["yield"])
   return cells

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import datetime
+import subprocess
 from pathlib import Path
 
 from openfurrow.config import defaultConfig, loadConfig
@@ -14,8 +15,9 @@ from openfurrow.store.backup import makeBackup, restoreBackup
 from openfurrow.store.database import StoreError, displayLocation, storeVersion
 from openfurrow.store.upgrade import upgradeStore, versionOf
 from openfurrow.tasks.backupTask import folderFor
-from openfurrow.workspace import Workspace
+from openfurrow.workspace import AnalysisError, Workspace
 
+rTolerance = 1.0e-6
 exitCodes = {Level.ok: 0, Level.warning: 1, Level.failed: 2}
 
 
@@ -41,6 +43,12 @@ def addKeepingCommands(sub) -> None:
   status.add_argument("database")
   status.add_argument("--config", help="the config file it is served with, for its certificate")
   status.set_defaults(handler=_commandStatus)
+
+  validate = sub.add_parser("validate", help="compute published analyses and compare every figure with the printed one",
+                            epilog="Exit code 0 when every figure agrees, 1 when one does not. Needs no store.")
+  validate.add_argument("--report", metavar="FILE", help="write the comparison to a Markdown file")
+  validate.add_argument("--with-r", dest="withR", action="store_true", help="also compute each analysis in R, which must be installed")
+  validate.set_defaults(handler=_commandValidate)
 
   analysis = sub.add_parser("analysis", help="analyses that are kept: their inputs, settings, software, results and report")
   commands = analysis.add_subparsers(dest="analysisCommand", required=True)
@@ -122,6 +130,37 @@ def _commandStatus(args) -> int:
   for check in checks:
     print(f"{check.name}\t{check.level.value}\t{checkText(check, translator)}")
   return exitCodes[worst(checks)]
+
+
+def _commandValidate(args) -> int:
+  from openfurrow.analysisRuns import environment
+  from openfurrow.validation import compareWithR, findRscript, runCases
+  from openfurrow.validation.report import validationReport
+
+  outcomes = runCases()
+  for outcome in outcomes:
+    agreeing = sum(one.agrees for one in outcome.figures)
+    print(f"{'PASS' if outcome.agrees else 'FAIL'}\t{agreeing} of {len(outcome.figures)}\t{outcome.case.title}")
+    for one in outcome.figures:
+      if not one.agrees:
+        print(f"  {one.figure.name}: printed {one.figure.printed}, computed {one.computed!r}")
+  agreed = all(outcome.agrees for outcome in outcomes)
+  compared, rVersion = None, None
+  if args.withR:
+    rscript = findRscript()
+    if rscript is None:
+      raise AnalysisError("R was not found: put Rscript on the PATH, or name it in the environment variable OPENFURROW_RSCRIPT")
+    rVersion = subprocess.run([rscript, "-e", "cat(R.version.string)"], capture_output=True, text=True, check=True).stdout
+    settings = {"analysis.significanceLevel": 0.05, "analysis.meanComparison": "protectedLSD", "analysis.missingPlots": "leastSquares"}
+    compared = {outcome.case.title: compareWithR(outcome.case.document(), settings, rscript) for outcome in outcomes if outcome.case.document}
+    for title, figures in compared.items():
+      largest = max(one.relativeDifference for one in figures)
+      agreed = agreed and largest <= rTolerance
+      print(f"{'PASS' if largest <= rTolerance else 'FAIL'}\t{len(figures)} in R\tlargest relative difference {largest:.1e}\t{title}")
+  if args.report:
+    Path(args.report).write_text(validationReport(outcomes, environment(), compared, rVersion), encoding="utf-8", newline="\n")
+    print(f"Wrote {args.report}")
+  return 0 if agreed else 1
 
 
 def _line(run) -> str:

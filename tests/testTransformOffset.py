@@ -3,7 +3,6 @@
 
 import csv
 import math
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -16,8 +15,8 @@ from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema import Transform
 from openfurrow.schema.observation import Observation
+from openfurrow.validation import dataFolder
 
-fixtures = Path(__file__).parent / "fixtures"
 
 
 def larvaeInputs(transform="log10", offset=1.0):
@@ -34,7 +33,7 @@ def larvaeInputs(transform="log10", offset=1.0):
     "assessments": [{"assessmentCode": "L", "ratingCode": "L"}],
   })
   layout = generateLayout(package)
-  with (fixtures / "gomezLarvae.csv").open(encoding="utf-8") as handle:
+  with (dataFolder / "gomezLarvae.csv").open(encoding="utf-8") as handle:
     counts = {(row["treatment"], int(row["replication"])): float(row["larvae"]) for row in csv.DictReader(handle)}
   observations = [Observation(plotNumber=p.plotNumber, assessmentCode="L", value=counts[(p.treatmentCode, p.block)])
                   for p in layout.plots]

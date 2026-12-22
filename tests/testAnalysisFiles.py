@@ -4,24 +4,21 @@
 import csv
 import io
 import re
-import subprocess
 import zipfile
 
 import openpyxl
 import pytest
 
-from analysisDocuments import documentOf, codes, kinds, rscript
+from analysisDocuments import documentOf, codes, kinds
 from openfurrow.cli.main import main
 from openfurrow.identity import Actor
 from openfurrow.service import createApp
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
-from openfurrow.analysis import analyzeCrd, analyzeFactorial, analyzeRcbd, analyzeSplitPlot
-from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.interop.analysisFiles import analysisFiles, safeName, trialWorkbook
 from openfurrow.interop.workbook import Sheet, columnLetters, workbookBytes
-from openfurrow.schema import TrialLayout
 from openfurrow.schema.document import contentHash
+from openfurrow.validation import compareWithR, findRscript
 
 settings = {"analysis.significanceLevel": 0.05, "analysis.meanComparison": "protectedLSD", "analysis.missingPlots": "leastSquares"}
 
@@ -36,51 +33,12 @@ def rows(content):
 
 
 @pytest.mark.parametrize("kind", kinds)
-def testRComputesTheSameTablesFromTheFiles(kind, tmp_path):
-  if rscript() is None:
+def testRComputesTheSameTablesFromTheFiles(kind):
+  if findRscript() is None:
     pytest.skip("R is not on this machine")
-  document = kinds[kind]()
-  for name, content in files(document).items():
-    (tmp_path / name).write_bytes(content)
-  done = subprocess.run([rscript(), "analysis.R"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", timeout=300)
-  assert done.returncode == 0, done.stderr
-  told = {(row["column"], row["model"], row["source"]): row for row in rows((tmp_path / "r-results.csv").read_bytes())}
-  package, layout = document.package, TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
-  held = (package, layout, document.observations)
-
-  def same(key, row):
-    found = told[key]
-    assert int(found["df"]) == row.degreesOfFreedom
-    assert float(found["sumOfSquares"]) == pytest.approx(row.sumOfSquares, rel=1e-8)
-    if row.fStatistic is not None:
-      assert float(found["f"]) == pytest.approx(row.fStatistic, rel=1e-8)
-      assert float(found["p"]) == pytest.approx(row.pValue, rel=1e-6)
-
-  compared = 0
-  for entry in rows(files(document)["columns.csv"]):
-    if entry["holds"] != "value" or entry["dataType"] != "numeric":
-      continue
-    column, code = entry["column"], entry["assessmentCode"]
-    if package.design.designType.value == "splitPlot":
-      analysed = analyzeSplitPlot(code, *held)
-      result, main, sub = {row.source: row for row in analysed.table}, analysed.mainPlotFactor, analysed.subPlotFactor
-      for key, source in ((("Error: block", "Residuals"), "block"), ((f"Error: block:{main}", main), "mainPlot"),
-                          ((f"Error: block:{main}", "Residuals"), "mainPlotError"), (("Error: Within", sub), "subPlot"),
-                          (("Error: Within", f"{main}:{sub}"), "interaction"), (("Error: Within", "Residuals"), "subPlotError")):
-        same((column, *key), result[source])
-        compared += 1
-      continue
-    analyze = analyzeCrd if package.design.designType.value == "crd" else analyzeRcbd
-    result = {row.source: row for row in analyze(code, *held, MissingPlotPolicy.leastSquares).table}
-    same((column, "treatments", "treatment"), result["treatment"])
-    same((column, "treatments", "error"), result["error"])
-    compared += 2
-    if package.factors:
-      for row in analyzeFactorial(code, *held, MissingPlotPolicy.leastSquares).table:
-        if row.factors:
-          same((column, "factorial", ":".join(row.factors)), row)
-          compared += 1
-  assert compared >= 2
+  compared = compareWithR(kinds[kind](), settings, findRscript())
+  assert {one.figure for one in compared} == {"degrees of freedom", "sum of squares", "F", "P"}
+  assert [one for one in compared if one.relativeDifference > (1e-6 if one.figure == "P" else 1e-8)] == []
 
 
 def testThePlotTableHoldsEachPlotOnceWithItsValuesAndLeavesOutWhatDeviationsExclude():

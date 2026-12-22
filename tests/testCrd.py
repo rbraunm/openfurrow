@@ -3,7 +3,6 @@
 
 import csv
 import json
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -14,9 +13,9 @@ from openfurrow.design import generateLayout
 from openfurrow.reports import buildReport
 from openfurrow.schema.observation import Observation
 from openfurrow.service import createApp
+from openfurrow.validation import dataFolder
 from storeHelpers import standardPath, standardStudy, standardStudyAt
 
-fixtures = Path(__file__).parent / "fixtures"
 treatments = ["DolMix1", "DolMix2", "DDT", "Azodrin", "DimecronBoom", "DimecronKnap", "Control"]
 
 
@@ -36,7 +35,7 @@ def packageDict(**design):
 def gomezInputs():
   package = TrialPackage.model_validate(packageDict())
   layout = generateLayout(package)
-  with (fixtures / "gomezInsecticide.csv").open(encoding="utf-8") as handle:
+  with (dataFolder / "gomezInsecticide.csv").open(encoding="utf-8") as handle:
     byTreatment: dict[str, list[float]] = {}
     for row in csv.DictReader(handle):
       byTreatment.setdefault(row["treatment"], []).append(float(row["yield"]))

@@ -79,7 +79,9 @@ jobs:
       - name: Run the tests that use R
         env:
           OPENFURROW_RSCRIPT: Rscript
-        run: python -m pytest tests/testAnalysisFiles.py
+        run: python -m pytest tests/testAnalysisFiles.py tests/testValidation.py
+      - name: Compute the published analyses in both
+        run: openfurrow validate --with-r
 
   # The suite on the oldest versions pyproject.toml allows, on the oldest supported Python, so its lower bounds
   # (set as SPEC 0 has them: two years of core dependencies, three of Python) are bounds the suite has passed on.
