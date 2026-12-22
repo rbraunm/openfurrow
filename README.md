@@ -129,6 +129,16 @@ openfurrow export trials.db MY-TRIAL --xlsx trial.xlsx
 The R script computes the same analysis of variance from `plots.csv`; the tests run it in R for every design and compare each
 row. The SAS program is written the same way but has not been run by the project.
 
+### BrAPI, for Field Book and other programs
+
+The web server answers [BrAPI](https://brapi.org) 2.1 at `/brapi/v2`: programs (the places of the hierarchy), trials (the
+trials of one protocol), studies (single trials), locations, germplasm, seasons, variables (assessments), observation units
+(plots, and subsamples as units of their own) and observations to read, observations to write. A client signs in with an API
+token from the page of its user's account and sees and does what that user may. `/brapi/v2/serverinfo` lists the calls.
+
+A new observation never replaces a value the plot already has, a changed one goes through the trial's rules for changes, and
+a request is saved whole for each trial or not at all. Studies are not written: BrAPI has no words for a design and its randomization.
+
 ### Whether the numbers are right
 
 `openfurrow validate` computes eleven published analyses on your machine and compares every figure with the printed one;

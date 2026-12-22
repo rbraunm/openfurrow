@@ -269,6 +269,7 @@ from openfurrow.operations.acrossTrials import AcrossTrialsOperations
 from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
 from openfurrow.operations.attachments import AttachmentOperations
+from openfurrow.operations.brapi import BrAPIOperations
 from openfurrow.operations.health import HealthOperations
 from openfurrow.operations.invitations import InvitationOperations
 from openfurrow.operations.quality import QualityOperations
@@ -466,7 +467,7 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, HealthOperations, InvitationOperations, QualityOperations,
+class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, BrAPIOperations, HealthOperations, InvitationOperations, QualityOperations,
                 RegistryOperations, ResponsibilityOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
@@ -1925,57 +1926,98 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     circumstances: dict[tuple[int, int | None], Circumstance] | None = None,
   ) -> int:
     """Record values of one assessment, each over what its plot has; a value of None takes the plot's out. Returns how many changed."""
+    return self.recordValuesTogether(trialCode, {assessmentCode: (observations, reason, circumstances or {}, opened or {})})
+
+  def recordValuesTogether(
+    self, trialCode: str,
+    byAssessment: dict[str, tuple[list[Observation], str | None, dict[tuple[int, int | None], Circumstance], dict[tuple[int, int | None], HeldValue]]],
+  ) -> int:
+    """Record values of several assessments, all of them or none, each with its reason, its circumstances and what it was opened as. Returns how many changed."""
+    with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      layout = self._layoutIn(session, package)
+      return sum(self._recordValuesIn(session, package, layout, code, *given) for code, given in byAssessment.items())
+
+  def _recordValuesIn(self, session, package: TrialPackage, layout: TrialLayout, assessmentCode: str, observations: list[Observation], reason: str | None,
+                      circumstances: dict[tuple[int, int | None], Circumstance], opened: dict[tuple[int, int | None], HeldValue]) -> int:
+    trialCode, scope = package.trial.trialCode, f"trial:{package.trial.trialCode}"
+    package.assessmentFor(assessmentCode)
+    others = sorted({observation.assessmentCode for observation in observations} - {assessmentCode})
+    if others:
+      raise ObservationImportError(f"values of {others} were given for assessment '{assessmentCode}'")
+    plotNumbers = {plot.plotNumber for plot in layout.plots} | {check.plotNumber for check in layout.checkPlots}
+    stray = sorted({observation.plotNumber for observation in observations} - plotNumbers)
+    if stray:
+      raise ObservationImportError(f"plots {stray} are not in trial '{trialCode}'")
+    stored = {
+      (o.plotNumber, o.subsample): o for o in _loadObservations(session, trialCode, assessmentCode, {o.plotNumber for o in observations})
+    }
+    given = {(o.plotNumber, o.subsample): o for o in observations}
+    if len(given) != len(observations):
+      raise ObservationImportError(f"a plot of assessment '{assessmentCode}' was given two values at once")
+
+    def state(observation: Observation | None) -> tuple:
+      return (None, False) if observation is None or observation.value is None else (observation.value, observation.outOfRangeConfirmed)
+
+    changed = {key: one for key, one in given.items() if state(one) != state(stored.get(key))}
+    self._requireAsOpened(session, trialCode, assessmentCode, changed, stored, opened)
+    written = [one for one in changed.values() if one.value is not None]
+    removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None]
+    try:
+      _checkObservationValues(package, written)
+    except ValueError as error:
+      raise ObservationImportError(str(error)) from error
+    replacing = any(state(stored.get(key))[0] is not None for key in changed)
+    reason = (reason or "").strip() or None
+    if replacing and reason is None:
+      rule = next(setting for setting in _effectiveSettings(session, scope) if setting.key == "editing.changeReason")
+      if rule.value is ChangeReason.required:
+        raise ReasonNeeded(
+          f"changing or removing a recorded value of trial '{trialCode}' needs a reason (setting editing.changeReason, {rule.source})")
+    if not changed:
+      return 0
+    _changeObservations(session, trialCode, written, removed)
+    self._writeRevisions(session, trialCode, written, ValueSource.entered, removed, reason if replacing else None, {
+      (plot, assessmentCode, subsample): one for (plot, subsample), one in circumstances.items()})
+    self._audit(session, "values.record", scope, {
+      "assessment": assessmentCode, **({} if reason is None else {"reason": reason}), "changes": [
+        {"plot": plot, "subsample": subsample, "before": state(stored.get((plot, subsample)))[0], "after": one.value}
+        | ({"outOfRangeConfirmed": one.outOfRangeConfirmed}
+           if one.outOfRangeConfirmed != state(stored.get((plot, subsample)))[1] else {})
+        for (plot, subsample), one in sorted(changed.items(), key=lambda item: (item[0][0], item[0][1] or 0))
+      ]})
+    return len(changed)
+
+  def recordNewValues(self, trialCode: str, observations: list[Observation], circumstances: dict[_ValueKey, Circumstance]) -> int:
+    """Add values that another program collected, all of them or none. One the plot already has is left as it is; another in its place is refused. Returns how many were added."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
-      package.assessmentFor(assessmentCode)
-      others = sorted({observation.assessmentCode for observation in observations} - {assessmentCode})
-      if others:
-        raise ObservationImportError(f"values of {others} were given for assessment '{assessmentCode}'")
-      plotNumbers = {plot.plotNumber for plot in layout.plots} | {check.plotNumber for check in layout.checkPlots}
-      stray = sorted({observation.plotNumber for observation in observations} - plotNumbers)
+      stray = sorted({o.plotNumber for o in observations} - {plot.plotNumber for plot in (*layout.plots, *layout.checkPlots)})
       if stray:
         raise ObservationImportError(f"plots {stray} are not in trial '{trialCode}'")
-      stored = {
-        (o.plotNumber, o.subsample): o for o in _loadObservations(session, trialCode, assessmentCode, {o.plotNumber for o in observations})
-      }
-      given = {(o.plotNumber, o.subsample): o for o in observations}
+      stored = {(o.plotNumber, o.assessmentCode, o.subsample): o.value for o in _loadObservations(session, trialCode)}
+      given = {(o.plotNumber, o.assessmentCode, o.subsample): o for o in observations}
       if len(given) != len(observations):
-        raise ObservationImportError(f"a plot of assessment '{assessmentCode}' was given two values at once")
-
-      def state(observation: Observation | None) -> tuple:
-        return (None, False) if observation is None or observation.value is None else (observation.value, observation.outOfRangeConfirmed)
-
-      changed = {key: one for key, one in given.items() if state(one) != state(stored.get(key))}
-      self._requireAsOpened(session, trialCode, assessmentCode, changed, stored, opened or {})
-      written = [one for one in changed.values() if one.value is not None]
-      removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None]
+        raise ObservationImportError("a plot was given two values of one assessment at once")
+      clashes = [f"plot {plot} '{code}' has {stored[plot, code, sample]!r}, given {one.value!r}" for (plot, code, sample), one in given.items()
+                 if (plot, code, sample) in stored and stored[plot, code, sample] != one.value]
+      if clashes:
+        raise ObservationImportError(f"trial '{trialCode}' already holds other values, and none was saved: {'; '.join(clashes[:5])}{'; ...' if len(clashes) > 5 else ''}")
+      new = [one for key, one in given.items() if key not in stored]
       try:
-        _checkObservationValues(package, written)
+        _checkObservationValues(package, [one for one in new if one.value is not None])
       except ValueError as error:
         raise ObservationImportError(str(error)) from error
-      replacing = any(state(stored.get(key))[0] is not None for key in changed)
-      reason = (reason or "").strip() or None
-      if replacing and reason is None:
-        rule = next(setting for setting in _effectiveSettings(session, scope) if setting.key == "editing.changeReason")
-        if rule.value is ChangeReason.required:
-          raise ReasonNeeded(
-            f"changing or removing a recorded value of trial '{trialCode}' needs a reason (setting editing.changeReason, {rule.source})")
-      if not changed:
-        return 0
-      _changeObservations(session, trialCode, written, removed)
-      self._writeRevisions(session, trialCode, written, ValueSource.entered, removed, reason if replacing else None, {
-        (plot, assessmentCode, subsample): one for (plot, subsample), one in (circumstances or {}).items()})
-      self._audit(session, "values.record", scope, {
-        "assessment": assessmentCode, **({} if reason is None else {"reason": reason}), "changes": [
-          {"plot": plot, "subsample": subsample, "before": state(stored.get((plot, subsample)))[0], "after": one.value}
-          | ({"outOfRangeConfirmed": one.outOfRangeConfirmed}
-             if one.outOfRangeConfirmed != state(stored.get((plot, subsample)))[1] else {})
-          for (plot, subsample), one in sorted(changed.items(), key=lambda item: (item[0][0], item[0][1] or 0))
-        ]})
-      return len(changed)
+      _saveObservations(session, trialCode, new)
+      self._writeRevisions(session, trialCode, new, ValueSource.imported, circumstances=circumstances)
+      for code in sorted({one.assessmentCode for one in new}):
+        self._audit(session, "values.record", scope, {"assessment": code, "changes": [
+          {"plot": one.plotNumber, "subsample": one.subsample, "before": None, "after": one.value} for one in new if one.assessmentCode == code]})
+      return len(new)
 
   @staticmethod
   def _requireAsOpened(session, trialCode: str, assessmentCode: str, changed: dict, stored: dict, opened: dict) -> None:

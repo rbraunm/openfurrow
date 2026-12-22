@@ -36,6 +36,12 @@ The names and cardinalities of the fields of MIAPPE 1.2, taken from the checklis
 of its data model (https://github.com/MIAPPE/MIAPPE, tag v1.2); its definitions and
 examples, which are CC BY-SA 4.0, are not copied. `testMIAPPE.py` requires the columns of the export to be these.
 
+## brapi21.json
+
+The query parameters, search fields and answers of the BrAPI 2.1 calls OpenFurrow serves, taken from the
+specification's OpenAPI document (`Specification/Generated/brapi_openapi.json`, https://github.com/plantbreeding/BrAPI,
+branch brapi-V2.1, MIT licence, Copyright (c) 2021 BrAPI) with its descriptions and examples left out.
+
 ## stores/version24.sql
 
 A store of version 24 as SQL, with two trials, an account, a hold, a deviation and a changed value, all invented. The

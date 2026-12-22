@@ -10,6 +10,7 @@ import datetime
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from openfurrow.interop.material import materials
 from openfurrow.interop.workbook import Sheet, workbookBytes
 from openfurrow.schema.document import TrialDocument
 from openfurrow.schema.quantity import Quantity
@@ -102,16 +103,11 @@ def _study(document: TrialDocument, closedOn: datetime.date | None) -> dict[str,
   }
 
 
-def _materials(document: TrialDocument) -> tuple[list[dict[str, Any]], dict[str, str]]:
-  """The plant material, and which of it each treatment is: one cultivar throughout, or, where none is recorded and no treatment has a product, the treatments themselves."""
-  package, planting = document.package, document.package.planting
+def _materials(document: TrialDocument) -> list[dict[str, Any]]:
+  planting = document.package.planting
   organism = None if planting is None or planting.cropEPPOCode is None else f"EPPO:{planting.cropEPPOCode}"
-  if package.factors or any(treatment.lines for treatment in package.treatments) or (planting is not None and planting.cultivar is not None):
-    cultivar = planting.cultivar if planting is not None else None
-    name = cultivar or package.trial.crop
-    return [{"biologicalMaterialId": name, "organism": organism, "infraspecificName": cultivar and f"cultivar:{cultivar}"}], {one.treatmentCode: name for one in package.treatments}
-  return ([{"biologicalMaterialId": one.treatmentCode, "organism": organism, "infraspecificName": f"cultivar:{one.name}"} for one in package.treatments],
-          {one.treatmentCode: one.treatmentCode for one in package.treatments})
+  return [{"biologicalMaterialId": one.code, "organism": organism, "infraspecificName": one.cultivar and f"cultivar:{one.cultivar}"}
+          for one in dict.fromkeys(materials(document.package).values())]
 
 
 def _environment(document: TrialDocument) -> list[tuple[str, Any]]:
@@ -166,7 +162,7 @@ def _variables(document: TrialDocument) -> list[dict[str, Any]]:
 def miappeOf(document: TrialDocument, facts: DatasetFacts | None = None, closedOn: datetime.date | None = None) -> Miappe:
   """The trial as the checklist has it; with `facts` as part of a dataset, whose files it names and whose creators are its people."""
   package, trial = document.package, document.package.trial
-  materials, materialOf = _materials(document)
+  materialOf = {code: one.code for code, one in materials(package).items()}
   levelNames = {(factor.factorCode, level.levelCode): level.name for factor in package.factors for level in factor.levels}
   factorValue = {one.treatmentCode: "; ".join(levelNames[(factor.factorCode, one.factorLevels[factor.factorCode])] for factor in package.factors) or one.treatmentCode for one in package.treatments}
   spot = lambda plot: "; ".join(f"{name}:{value}" for name, value in (("block", plot.block), ("row", plot.row), ("column", plot.column)) if value is not None)
@@ -179,13 +175,13 @@ def miappeOf(document: TrialDocument, facts: DatasetFacts | None = None, closedO
               if facts else [{"personName": trial.investigator, "personRole": "investigator", "personAffiliation": trial.organization}],
     "Data file": [{"dataFileLink": "data/values.csv", "dataFileDesc": "comma-separated values; one row a value: plot, assessment, subsample, value"},
                   {"dataFileLink": "data/plots.csv", "dataFileDesc": "comma-separated values; one row a plot: where it is, its treatment, and the value of each assessment"}] if facts else [],
-    "Biological Material": materials,
+    "Biological Material": _materials(document),
     "Environment": [{"envParam": name, "envParamValue": value} for name, value in _environment(document)],
     "Experimental Factor": _factors(document),
     "Event": _events(document),
     "Observation Unit": [{"biologicalMaterialId": materialOf[plot.treatmentCode], "obsUnitId": plot.plotNumber, "obsUnitType": "plot", "spatialDistribution": spot(plot),
                           "obsUnitFactorValue": factorValue[plot.treatmentCode]} for plot in sorted(document.layout, key=lambda plot: plot.plotNumber)]
-                        + [{"obsUnitId": check.plotNumber, "obsUnitType": "plot", "spatialDistribution": spot(check), "obsUnitFactorValue": "untreated check"} for check in document.checkPlots],
+                        + [{"biologicalMaterialId": materialOf.get(None), "obsUnitId": check.plotNumber, "obsUnitType": "plot", "spatialDistribution": spot(check), "obsUnitFactorValue": "untreated check"} for check in document.checkPlots],
     "Sample": [],
     "Observed Variable": _variables(document),
   }

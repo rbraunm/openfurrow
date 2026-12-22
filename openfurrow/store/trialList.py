@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+import datetime
+
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -23,6 +25,7 @@ class TrialEntry(BaseModel):
   plotCount: int
   protocolCode: str | None
   protocolVersion: int | None
+  closedOn: datetime.date | None
 
   def holds(self, find: str = "", year: str = "", crop: str = "", protocol: str = "") -> bool:
     """Whether the entry is among those looked for; the words of `find` are looked for in its code, title, site, season and place."""
@@ -45,7 +48,8 @@ def trialEntries(session: Session) -> list[TrialEntry]:
   counts = dict(session.execute(select(PlotRow.trialCode, func.count()).group_by(PlotRow.trialCode)).all())
   entries = [
     TrialEntry(trialCode=row.trialCode, title=row.title, crop=row.crop, season=row.season, year=row.year, site=row.site,
-               place=pathOf(row.placeID), plotCount=counts.get(row.trialCode, 0), protocolCode=row.protocolCode, protocolVersion=row.protocolVersion)
+               place=pathOf(row.placeID), plotCount=counts.get(row.trialCode, 0), protocolCode=row.protocolCode, protocolVersion=row.protocolVersion,
+               closedOn=row.closedOn)
     for row in session.execute(select(TrialRow.trialCode, TrialRow.title, TrialRow.crop, TrialRow.season, TrialRow.year, TrialRow.site, TrialRow.placeID,
-                                      TrialRow.protocolCode, TrialRow.protocolVersion)).all()]
+                                      TrialRow.protocolCode, TrialRow.protocolVersion, TrialRow.closedOn)).all()]
   return sorted(entries, key=lambda entry: (-(entry.year or 0), entry.trialCode))

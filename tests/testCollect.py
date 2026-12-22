@@ -9,11 +9,12 @@ import re
 import pytest
 
 from analysisDocuments import codes, documentOf
+from openfurrow.design.walking import walkingOrder
 from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.reports.qrCode import qrMatrix, qrSVG
 from openfurrow.schema import Observation, TrialLayout
 from openfurrow.service import createApp
-from openfurrow.service.collectPages import dueNow, walkingOrder
+from openfurrow.service.collectPages import dueNow
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
 

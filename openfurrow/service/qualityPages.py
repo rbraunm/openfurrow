@@ -8,8 +8,9 @@ from collections.abc import Callable
 
 from flask import Blueprint, Response, redirect, render_template, request, url_for
 
+from openfurrow.design.walking import walkingOrder
 from openfurrow.identity.model import Permission
-from openfurrow.service.collectPages import dueNow, walkingOrder
+from openfurrow.service.collectPages import dueNow
 from openfurrow.service.entryPages import limitsText
 from openfurrow.workspace import NotFoundError, StoreError, Workspace
 

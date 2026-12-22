@@ -15,7 +15,7 @@ from openfurrow.workspace import IdentityError, Workspace
 sessionCookie = "openfurrowSession"
 localeCookie = "openfurrowLocale"
 pendingCookie = "openfurrowPending"
-_open = {"openAPIDocument", "web.static", "web.manifest", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
+_open = {"openAPIDocument", "brapiServerInfo", "web.static", "web.manifest", "web.signIn", "web.providerStart", "web.providerReturn", "web.providerMetadata",
          "web.providerSignOut", "web.backChannelLogout", "web.invite"}
 # A provider's messages arrive from the provider's site (SAML by POST) or its server (back-channel and CAS logout); the
 # signature, or for CAS the ticket only its server and this one know, is their proof, not their origin.
@@ -52,7 +52,7 @@ def installSignIn(application: Flask, base: Workspace, site: Site) -> None:
       g.workspace, g.signedIn, g.signInMode = base, None, None
       origin.set(None)
       return None
-    surface = "api" if request.path.startswith("/api/") else "web"
+    surface = "api" if request.path.startswith(("/api/", "/brapi/v2/")) else "web"
     g.signInMode, addressDays = base.requestRules()
     origin.set(None if addressDays is None else Origin(site.clientAddress(request), addressDays))
     g.signedIn = None

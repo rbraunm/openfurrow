@@ -16,10 +16,12 @@ from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
 from openfurrow.retention import RetentionError
+from openfurrow.interop.brapi import BrAPIError
 from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.valueRecord import HeldValue
 from openfurrow.identity.model import Actor, SignInMode
+from openfurrow.service.brapiRoutes import brapiPrefix, registerBrAPIRoutes
 from openfurrow.service.givenValues import GivenValues
 from openfurrow.service.openapi import registerOpenAPI
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
@@ -68,6 +70,7 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   _registerRoutes(application, workspace, settings)
   registerDeviationRoutes(application, workspace, _json)
   registerResponsibilityRoutes(application, workspace, _json)
+  registerBrAPIRoutes(application, workspace)
   recordReadings(application, workspace)
   registerOpenAPI(application)
   application.register_blueprint(createWebBlueprint(workspace, settings))
@@ -99,6 +102,8 @@ def _serializable(payload: object) -> object:
 
 
 def _error(message: str, status: int) -> Response:
+  if request.path.startswith(f"{brapiPrefix}/"):
+    return Response(message, status=status, mimetype="text/plain")
   return Response(json.dumps({"error": message}), status=status, mimetype=_jsonType)
 
 
@@ -154,6 +159,10 @@ def _registerErrorHandlers(application: Flask) -> None:
   @application.errorhandler(ValidationError)
   def invalidPackage(error: ValidationError) -> Response:
     return _error(f"invalid trial package: {error}", 400)
+
+  @application.errorhandler(BrAPIError)
+  def brapiFailure(error: BrAPIError) -> Response:
+    return _error(str(error), 400)
 
   @application.errorhandler(ObservationImportError)
   def importFailure(error: ObservationImportError) -> Response:

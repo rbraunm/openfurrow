@@ -29,6 +29,6 @@ def registerRefusalPages(blueprint: Blueprint, translatorOf: Callable, contextOf
 
   @blueprint.app_errorhandler(NotFound)
   def noSuchAddress(error: NotFound) -> Response | NotFound:
-    if request.path.startswith("/api/"):
+    if request.path.startswith(("/api/", "/brapi/")):
       return error
     return page("notFound.html", 404, detail=None)

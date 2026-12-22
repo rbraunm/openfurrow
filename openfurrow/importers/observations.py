@@ -170,7 +170,7 @@ def importTable(
       )
     seen.add(key)
 
-    value, warning = _parseValue(
+    value, warning = parseValue(
       rawValue, assessmentCode, assessments[assessmentCode], profile, rowNumber, plotNumber
     )
     observations.append(
@@ -303,7 +303,7 @@ def _parsePlotNumber(rawText: str, rowNumber: int) -> int:
     ) from error
 
 
-def _parseValue(
+def parseValue(
   rawText: str,
   assessmentCode: str,
   rating: Rating,
@@ -311,6 +311,7 @@ def _parseValue(
   rowNumber: int,
   plotNumber: int,
 ) -> tuple[float | str | None, ImportWarning | None]:
+  """The value a text says for an assessment, or None with a warning where it says there is none."""
   text = (rawText or "").strip()
   if text in profile.parsing.naTokens:
     warning = ImportWarning(
