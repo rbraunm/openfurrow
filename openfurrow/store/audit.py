@@ -42,7 +42,7 @@ def record(session: Session, actor: Actor, action: str, scope: str, detail: dict
 
 @dataclass(frozen=True)
 class EventFilter:
-  """Which events to read: those of an actor (an account's user name, a task, a workload rule, or 'operator' and 'everyone' for the actors that have no name), those whose action is `action` or starts with it, those from `since` on and before `until` (UTC), and those older than the event `before`."""
+  """Which events to read; `actor` is an account, a task, a workload rule, or 'operator' and 'everyone'."""
 
   actor: str | None = None
   action: str | None = None

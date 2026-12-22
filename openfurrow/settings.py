@@ -21,6 +21,7 @@ from openfurrow.editing import (
   settingKey as editSettingKey,
 )
 from openfurrow.identity.model import Permission, SignInMode
+from openfurrow.schema.valueRecord import ChangeReason
 from openfurrow.retention import RetentionPolicy, StorageArea, checkedRule, defaultRuleOf, policiesOf, settingKey
 
 
@@ -100,6 +101,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition(
       "tasks.maximumConcurrentRuns", TypeAdapter(Annotated[int, Field(ge=1, le=64)]), 2, serverOnly,
     ),
+    SettingDefinition("editing.changeReason", TypeAdapter(ChangeReason), ChangeReason.optional, everyScope),
     *(_retention(area) for area in StorageArea),
     *(_editing(area) for area in EditArea),
   )

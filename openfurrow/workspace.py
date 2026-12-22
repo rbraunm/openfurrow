@@ -244,6 +244,16 @@ from openfurrow.store.retention import (
   status as _retentionStatus,
   written as _written,
 )
+from openfurrow.schema.valueRecord import (
+  ChangeReason,
+  Circumstance,
+  HeldValue,
+  ValueConflict,
+  ValueConflictDetail,
+  ValueRevision,
+  ValueSource,
+)
+from openfurrow.store.valueHistory import ValueKey as _ValueKey, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
   createTask as _createTask,
   deleteTask as _deleteTask,
@@ -286,7 +296,7 @@ from openfurrow.store import (
   deleteTrial as _deleteTrial,
   listTrials as _listTrials,
   loadCheckPlots as _loadCheckPlots,
-  replaceAssessmentObservations as _replaceAssessmentObservations,
+  changeObservations as _changeObservations,
   replaceLayout as _replaceLayout,
   replacePackage as _replacePackage,
   replaceWeather as _replaceWeather,
@@ -349,6 +359,10 @@ def federationRefreshTaskName(providerName: str) -> str:
 
 def _utcNow() -> datetime.datetime:
   return datetime.datetime.now(datetime.UTC)
+
+
+class ReasonNeeded(ValueError):
+  """A recorded value is changed without the reason the setting asks for."""
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1476,9 +1490,9 @@ class Workspace:
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
       result = _importTable(table, package, layout, importProfile)
-      stored = {(o.plotNumber, o.assessmentCode) for o in _loadObservations(session, trialCode)}
+      stored = {(o.plotNumber, o.assessmentCode, o.subsample) for o in _loadObservations(session, trialCode)}
       clashes = sorted(
-        (o.plotNumber, o.assessmentCode) for o in result.observations if (o.plotNumber, o.assessmentCode) in stored
+        (o.plotNumber, o.assessmentCode) for o in result.observations if (o.plotNumber, o.assessmentCode, o.subsample) in stored
       )
       if clashes:
         shown = ", ".join(f"plot {plot} '{code}'" for plot, code in clashes[:5])
@@ -1488,6 +1502,9 @@ class Workspace:
           f"them on the entry page"
         )
       _saveObservations(session, trialCode, result.observations)
+      self._writeRevisions(session, trialCode, result.observations, ValueSource.imported, circumstances={
+        (o.plotNumber, o.assessmentCode, o.subsample): one
+        for o, one in zip(result.observations, result.circumstances) if one is not None})
       counts = _countByAssessment(result, layout)
       kept = _keepFile(
         session, trialCode, ReceivedFileKind.observations, fileName, table.sheetName, data,
@@ -1607,6 +1624,7 @@ class Workspace:
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
       _savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
+      self._writeRevisions(session, trialCode, document.observations, ValueSource.document)
       _saveDeviations(session, trialCode, document.deviations)
       self._audit(session, "trial.add", f"trial:{trialCode}", {
         "place": place, "values": len(document.observations), "deviations": len(document.deviations)})
@@ -1634,6 +1652,7 @@ class Workspace:
     with self._acting(Permission.manageTrials, "server" if place is None else f"place:{place}") as session:
       _savePackage(session, document.package, document.layout, document.checkPlots, place)
       _saveObservations(session, trialCode, document.observations)
+      self._writeRevisions(session, trialCode, document.observations, ValueSource.document)
       _saveDeviations(session, trialCode, document.deviations)
       for record, content in files:
         _restoreFile(session, trialCode, record, content)
@@ -1664,33 +1683,92 @@ class Workspace:
     _writeFieldImport(package, layout, fieldPath, deviations)
     _writeTraitFile(package, traitPath)
 
-  def recordValues(self, trialCode: str, assessmentCode: str, observations: list[Observation]) -> None:
-    """Replace one assessment's values with those entered, after checking every one."""
-    with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+  def _writeRevisions(
+    self, session, trialCode: str, observations: list[Observation], source: ValueSource, removed: list[_ValueKey] = [],
+    reason: str | None = None, circumstances: dict[_ValueKey, Circumstance] | None = None,
+  ) -> None:
+    _writeRevisions(session, trialCode, observations, removed, self.actor, source, self._clock(), reason, circumstances)
+
+  def recordValues(
+    self, trialCode: str, assessmentCode: str, observations: list[Observation], reason: str | None = None,
+    opened: dict[tuple[int, int | None], HeldValue] | None = None,
+    circumstances: dict[tuple[int, int | None], Circumstance] | None = None,
+  ) -> int:
+    """Record values of one assessment, each over what its plot has; a value of None takes the plot's out. Returns how many changed."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, package)
       package.assessmentFor(assessmentCode)
+      others = sorted({observation.assessmentCode for observation in observations} - {assessmentCode})
+      if others:
+        raise ObservationImportError(f"values of {others} were given for assessment '{assessmentCode}'")
       plotNumbers = {plot.plotNumber for plot in layout.plots} | {check.plotNumber for check in layout.checkPlots}
       stray = sorted({observation.plotNumber for observation in observations} - plotNumbers)
       if stray:
         raise ObservationImportError(f"plots {stray} are not in trial '{trialCode}'")
+      stored = {
+        (o.plotNumber, o.subsample): o for o in _loadObservations(session, trialCode) if o.assessmentCode == assessmentCode
+      }
+      given = {(o.plotNumber, o.subsample): o for o in observations}
+      if len(given) != len(observations):
+        raise ObservationImportError(f"a plot of assessment '{assessmentCode}' was given two values at once")
+
+      def state(observation: Observation | None) -> tuple:
+        return (None, False) if observation is None or observation.value is None else (observation.value, observation.outOfRangeConfirmed)
+
+      changed = {key: one for key, one in given.items() if state(one) != state(stored.get(key))}
+      self._requireAsOpened(session, trialCode, assessmentCode, changed, stored, opened or {})
+      written = [one for one in changed.values() if one.value is not None]
+      removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None]
+      kept = [o for key, o in stored.items() if key not in changed]
       try:
-        _checkObservationValues(package, observations)
+        _checkObservationValues(package, kept + written)
       except ValueError as error:
         raise ObservationImportError(str(error)) from error
-      stored = {
-        (o.plotNumber, o.subsample): o.value for o in _loadObservations(session, trialCode)
-        if o.assessmentCode == assessmentCode
-      }
-      entered = {(o.plotNumber, o.subsample): o.value for o in observations}
-      changes = [
-        {"plot": plot, "subsample": subsample, "before": stored.get((plot, subsample)), "after": entered.get((plot, subsample))}
-        for plot, subsample in sorted(set(stored) | set(entered), key=lambda key: (key[0], key[1] or 0))
-        if stored.get((plot, subsample)) != entered.get((plot, subsample))
-      ]
-      _replaceAssessmentObservations(session, trialCode, assessmentCode, observations)
-      self._audit(session, "values.record", f"trial:{trialCode}", {"assessment": assessmentCode, "changes": changes})
+      replacing = any(state(stored.get(key))[0] is not None for key in changed)
+      reason = (reason or "").strip() or None
+      if replacing and reason is None:
+        rule = next(setting for setting in _effectiveSettings(session, scope) if setting.key == "editing.changeReason")
+        if rule.value is ChangeReason.required:
+          raise ReasonNeeded(
+            f"changing or removing a recorded value of trial '{trialCode}' needs a reason (setting editing.changeReason, {rule.source})")
+      if not changed:
+        return 0
+      _changeObservations(session, trialCode, written, removed)
+      self._writeRevisions(session, trialCode, written, ValueSource.entered, removed, reason if replacing else None, {
+        (plot, assessmentCode, subsample): one for (plot, subsample), one in (circumstances or {}).items()})
+      self._audit(session, "values.record", scope, {
+        "assessment": assessmentCode, **({} if reason is None else {"reason": reason}), "changes": [
+          {"plot": plot, "subsample": subsample, "before": state(stored.get((plot, subsample)))[0], "after": one.value}
+          | ({"outOfRangeConfirmed": one.outOfRangeConfirmed}
+             if one.outOfRangeConfirmed != state(stored.get((plot, subsample)))[1] else {})
+          for (plot, subsample), one in sorted(changed.items(), key=lambda item: (item[0][0], item[0][1] or 0))
+        ]})
+      return len(changed)
+
+  @staticmethod
+  def _requireAsOpened(session, trialCode: str, assessmentCode: str, changed: dict, stored: dict, opened: dict) -> None:
+    """Refuse to write over a value someone else changed after it was opened."""
+    held = {key: stored[key].value if key in stored else None for key in changed}
+    stale = [key for key in changed if key in opened and opened[key].value != held[key]]
+    if not stale:
+      return
+    latest = {(one.plotNumber, one.subsample): one for one in _valueRevisions(session, trialCode, assessmentCode)}
+    raise ValueConflict([
+      ValueConflictDetail(
+        plotNumber=key[0], subsample=key[1], opened=opened[key].value, stored=held[key], given=changed[key].value,
+        changedBy=latest[key].actorName or latest[key].actorKind if key in latest else None,
+        changedAt=latest[key].recordedAt if key in latest else None)
+      for key in sorted(stale, key=lambda key: (key[0], key[1] or 0))
+    ])
+
+  def valueHistory(self, trialCode: str, assessmentCode: str | None = None, plotNumber: int | None = None) -> list[ValueRevision]:
+    """Every state the trial's values have had, with who recorded it, when and why."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      _loadPackage(session, trialCode)
+      return _valueRevisions(session, trialCode, assessmentCode, plotNumber)
 
   def importWeather(self, trialCode: str, csvPath: str) -> int:
     """Replace the trial's weather log with the days a CSV file lists; return how many."""
@@ -1719,7 +1797,12 @@ class Workspace:
 
   def importFieldBook(self, trialCode: str, databaseCsvPath: str) -> ImportResult:
     """Ingest a Field Book database (long) export into the trial's observations."""
-    return self.importObservations(trialCode, databaseCsvPath, _fieldBookImportProfile())
+    return self.importFieldBookFile(trialCode, *self._fileAt(databaseCsvPath))
+
+  def importFieldBookFile(self, trialCode: str, fileName: str | None, data: bytes) -> ImportResult:
+    """Ingest the bytes of a Field Book database (long) export."""
+    header = self.readObservationTable(fileName if fileName is not None else unnamedCSV, data).header
+    return self.importObservationFile(trialCode, fileName, data, _fieldBookImportProfile(header))
 
   def deviations(self, trialCode: str) -> list[Deviation]:
     """The trial's deviations in the order they were recorded, the withdrawn ones among them."""

@@ -1203,7 +1203,7 @@ def _applicationLine(application) -> str:
 
 
 def _ratingLine(rating) -> str:
-  """One line describing a rating, including its transform and measurement kind. transform and measurementKind are only valid on numeric ratings and are shown even at their defaults (none / unspecified), so the current setting is visible from the CLI rather than only by reading the trial JSON."""
+  """One line describing a rating, its transform and measurement kind shown even at their defaults."""
   parts = [f"{rating.ratingCode}  {rating.dataType.value}"]
   if rating.targetCode:
     parts.append(f"target={rating.targetCode}")

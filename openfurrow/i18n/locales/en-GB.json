@@ -1653,10 +1653,6 @@
       "text": "Save",
       "status": "humanApproved"
     },
-    "web.entry.saved": {
-      "text": "Saved.",
-      "status": "humanApproved"
-    },
     "web.entry.refusedHeading": {
       "text": "Nothing was saved: the marked values cannot be accepted.",
       "status": "humanApproved"
@@ -4741,6 +4737,10 @@
       "text": "Until when values may be entered, changed and imported: always, untilClosed or never.",
       "status": "humanApproved"
     },
+    "web.administration.setting.editing.changeReason": {
+      "text": "Whether changing or removing a recorded value needs a reason",
+      "status": "humanApproved"
+    },
     "web.record.heading": {
       "text": "The trial record",
       "status": "humanApproved"
@@ -5587,6 +5587,118 @@
     },
     "web.entry.exclusionUnknown": {
       "text": "Whether a deviation excludes values of this assessment from analysis cannot be told yet.",
+      "status": "humanApproved"
+    },
+    "web.entry.savedCount": {
+      "text": "Saved: {count} changed.",
+      "status": "humanApproved"
+    },
+    "web.entry.savedNothing": {
+      "text": "Nothing was changed.",
+      "status": "humanApproved"
+    },
+    "web.entry.noValue": {
+      "text": "no value",
+      "status": "humanApproved"
+    },
+    "web.entry.moment": {
+      "text": "{date} {time} UTC",
+      "status": "humanApproved"
+    },
+    "web.entry.conflictHeading": {
+      "text": "Nothing was saved: someone changed the marked values after this page was opened. Yours are still in the boxes. Save again to put yours in their place, or type the value that should stand.",
+      "status": "humanApproved"
+    },
+    "web.entry.conflict": {
+      "text": "Now {stored}, changed by {who} on {when}.",
+      "status": "humanApproved"
+    },
+    "web.entry.reason": {
+      "text": "Reason for the changes",
+      "status": "humanApproved"
+    },
+    "web.entry.reasonHelp": {
+      "text": "Kept with every value you change or remove. A first value needs none.",
+      "status": "humanApproved"
+    },
+    "web.entry.reasonNeeded": {
+      "text": "Nothing was saved: this trial asks for a reason when a recorded value is changed or removed. Write it below the table.",
+      "status": "humanApproved"
+    },
+    "web.entry.changedTimes": {
+      "text": "changed {count} times",
+      "status": "humanApproved"
+    },
+    "web.entry.keys": {
+      "text": "Enter and the arrow keys move between plots. A column copied from a spreadsheet can be pasted into the first box it belongs in.",
+      "status": "humanApproved"
+    },
+    "web.history.heading": {
+      "text": "History of values",
+      "status": "humanApproved"
+    },
+    "web.history.back": {
+      "text": "Back to entering data",
+      "status": "humanApproved"
+    },
+    "web.history.intro": {
+      "text": "Every value recorded, changed or removed, the first one first. The analysis uses the last.",
+      "status": "humanApproved"
+    },
+    "web.history.none": {
+      "text": "No value is recorded here yet.",
+      "status": "humanApproved"
+    },
+    "web.history.removed": {
+      "text": "removed",
+      "status": "humanApproved"
+    },
+    "web.history.confirmed": {
+      "text": "outside the limits, confirmed",
+      "status": "humanApproved"
+    },
+    "web.history.column.plot": {
+      "text": "Plot",
+      "status": "humanApproved"
+    },
+    "web.history.column.assessment": {
+      "text": "Assessment",
+      "status": "humanApproved"
+    },
+    "web.history.column.value": {
+      "text": "Value",
+      "status": "humanApproved"
+    },
+    "web.history.column.when": {
+      "text": "Recorded (UTC)",
+      "status": "humanApproved"
+    },
+    "web.history.column.who": {
+      "text": "By",
+      "status": "humanApproved"
+    },
+    "web.history.column.how": {
+      "text": "How",
+      "status": "humanApproved"
+    },
+    "web.history.column.reason": {
+      "text": "Reason",
+      "status": "humanApproved"
+    },
+    "web.history.column.observed": {
+      "text": "Taken in the field",
+      "status": "humanApproved"
+    },
+    "web.history.source.entered": {
+      "text": "typed",
+      "status": "humanApproved"
+    },
+    "web.history.source.imported": {
+      "text": "from a file",
+      "status": "humanApproved"
+    },
+    "web.history.source.document": {
+      "text": "with the trial's document",
       "status": "humanApproved"
     }
   }

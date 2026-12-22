@@ -3605,10 +3605,6 @@
       "text": "حفظ",
       "status": "machineDraft"
     },
-    "web.entry.saved": {
-      "text": "تم الحفظ.",
-      "status": "machineDraft"
-    },
     "web.entry.subsampleLabel": {
       "text": "العينة الفرعية {number}",
       "status": "machineDraft"
@@ -3623,6 +3619,50 @@
     },
     "web.entry.subsamples": {
       "text": "تأخذ كل قطعة {count} عينات فرعية؛ وقيمة القطعة هي {rule}.",
+      "status": "machineDraft"
+    },
+    "web.entry.savedCount": {
+      "text": "حُفظ: تغيَّرت {count}.",
+      "status": "machineDraft"
+    },
+    "web.entry.savedNothing": {
+      "text": "لم يتغيَّر شيء.",
+      "status": "machineDraft"
+    },
+    "web.entry.noValue": {
+      "text": "بلا قيمة",
+      "status": "machineDraft"
+    },
+    "web.entry.moment": {
+      "text": "{date} {time} UTC",
+      "status": "machineDraft"
+    },
+    "web.entry.conflictHeading": {
+      "text": "لم يُحفظ شيء: غيَّر شخص آخر القيم المعلَّمة بعد فتح هذه الصفحة. قيمك ما زالت في الخانات. احفظ مرة أخرى لتضع قيمك مكانها، أو اكتب القيمة التي ينبغي أن تبقى.",
+      "status": "machineDraft"
+    },
+    "web.entry.conflict": {
+      "text": "الآن {stored}، غيَّرها {who} في {when}.",
+      "status": "machineDraft"
+    },
+    "web.entry.reason": {
+      "text": "سبب التغييرات",
+      "status": "machineDraft"
+    },
+    "web.entry.reasonHelp": {
+      "text": "يُحفظ مع كل قيمة تغيِّرها أو تحذفها. القيمة الأولى لا تحتاج إلى سبب.",
+      "status": "machineDraft"
+    },
+    "web.entry.reasonNeeded": {
+      "text": "لم يُحفظ شيء: تطلب هذه التجربة سببًا عند تغيير قيمة مسجَّلة أو حذفها. اكتبه أسفل الجدول.",
+      "status": "machineDraft"
+    },
+    "web.entry.changedTimes": {
+      "text": "تغيَّرت {count} مرات",
+      "status": "machineDraft"
+    },
+    "web.entry.keys": {
+      "text": "ينقلك زر الإدخال وأسهم الاتجاه بين القطع. يمكن لصق عمود منسوخ من جدول بيانات في أول خانة تخصه.",
       "status": "machineDraft"
     },
     "web.footer.offline": {
@@ -5109,6 +5149,10 @@
       "text": "حتى متى يمكن إدخال القيم وتغييرها واستيرادها: ⁦always⁩، ⁦untilClosed⁩ أو ⁦never⁩.",
       "status": "machineDraft"
     },
+    "web.administration.setting.editing.changeReason": {
+      "text": "هل يحتاج تغيير قيمة مسجَّلة أو حذفها إلى سبب",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "سجل التجربة",
       "status": "machineDraft"
@@ -5587,6 +5631,74 @@
     },
     "web.record.problem.levelWithoutFactor": {
       "text": "أُعطي مستوى لعامل ليس له رمز.",
+      "status": "machineDraft"
+    },
+    "web.history.heading": {
+      "text": "سجل القيم",
+      "status": "machineDraft"
+    },
+    "web.history.back": {
+      "text": "العودة إلى إدخال البيانات",
+      "status": "machineDraft"
+    },
+    "web.history.intro": {
+      "text": "كل قيمة سُجِّلت أو غُيِّرت أو حُذفت، والأولى أولًا. يستخدم التحليل الأخيرة.",
+      "status": "machineDraft"
+    },
+    "web.history.none": {
+      "text": "لا توجد قيمة مسجَّلة هنا بعد.",
+      "status": "machineDraft"
+    },
+    "web.history.removed": {
+      "text": "حُذفت",
+      "status": "machineDraft"
+    },
+    "web.history.confirmed": {
+      "text": "خارج الحدود، مؤكَّدة",
+      "status": "machineDraft"
+    },
+    "web.history.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "web.history.column.assessment": {
+      "text": "التقييم",
+      "status": "machineDraft"
+    },
+    "web.history.column.value": {
+      "text": "القيمة",
+      "status": "machineDraft"
+    },
+    "web.history.column.when": {
+      "text": "سُجِّلت (UTC)",
+      "status": "machineDraft"
+    },
+    "web.history.column.who": {
+      "text": "بواسطة",
+      "status": "machineDraft"
+    },
+    "web.history.column.how": {
+      "text": "كيف",
+      "status": "machineDraft"
+    },
+    "web.history.column.reason": {
+      "text": "السبب",
+      "status": "machineDraft"
+    },
+    "web.history.column.observed": {
+      "text": "أُخذت في الحقل",
+      "status": "machineDraft"
+    },
+    "web.history.source.entered": {
+      "text": "كُتبت",
+      "status": "machineDraft"
+    },
+    "web.history.source.imported": {
+      "text": "من ملف",
+      "status": "machineDraft"
+    },
+    "web.history.source.document": {
+      "text": "مع وثيقة التجربة",
       "status": "machineDraft"
     }
   }

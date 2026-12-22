@@ -1653,10 +1653,6 @@
       "text": "Save",
       "status": "source"
     },
-    "web.entry.saved": {
-      "text": "Saved.",
-      "status": "source"
-    },
     "web.entry.refusedHeading": {
       "text": "Nothing was saved: the marked values cannot be accepted.",
       "status": "source"
@@ -4741,6 +4737,10 @@
       "text": "Until when values may be entered, changed and imported: always, untilClosed or never.",
       "status": "source"
     },
+    "web.administration.setting.editing.changeReason": {
+      "text": "Whether changing or removing a recorded value needs a reason",
+      "status": "source"
+    },
     "web.record.heading": {
       "text": "The trial record",
       "status": "source"
@@ -5587,6 +5587,118 @@
     },
     "web.entry.exclusionUnknown": {
       "text": "Whether a deviation excludes values of this assessment from analysis cannot be told yet.",
+      "status": "source"
+    },
+    "web.entry.savedCount": {
+      "text": "Saved: {count} changed.",
+      "status": "source"
+    },
+    "web.entry.savedNothing": {
+      "text": "Nothing was changed.",
+      "status": "source"
+    },
+    "web.entry.noValue": {
+      "text": "no value",
+      "status": "source"
+    },
+    "web.entry.moment": {
+      "text": "{date} {time} UTC",
+      "status": "source"
+    },
+    "web.entry.conflictHeading": {
+      "text": "Nothing was saved: someone changed the marked values after this page was opened. Yours are still in the boxes. Save again to put yours in their place, or type the value that should stand.",
+      "status": "source"
+    },
+    "web.entry.conflict": {
+      "text": "Now {stored}, changed by {who} on {when}.",
+      "status": "source"
+    },
+    "web.entry.reason": {
+      "text": "Reason for the changes",
+      "status": "source"
+    },
+    "web.entry.reasonHelp": {
+      "text": "Kept with every value you change or remove. A first value needs none.",
+      "status": "source"
+    },
+    "web.entry.reasonNeeded": {
+      "text": "Nothing was saved: this trial asks for a reason when a recorded value is changed or removed. Write it below the table.",
+      "status": "source"
+    },
+    "web.entry.changedTimes": {
+      "text": "changed {count} times",
+      "status": "source"
+    },
+    "web.entry.keys": {
+      "text": "Enter and the arrow keys move between plots. A column copied from a spreadsheet can be pasted into the first box it belongs in.",
+      "status": "source"
+    },
+    "web.history.heading": {
+      "text": "History of values",
+      "status": "source"
+    },
+    "web.history.back": {
+      "text": "Back to entering data",
+      "status": "source"
+    },
+    "web.history.intro": {
+      "text": "Every value recorded, changed or removed, the first one first. The analysis uses the last.",
+      "status": "source"
+    },
+    "web.history.none": {
+      "text": "No value is recorded here yet.",
+      "status": "source"
+    },
+    "web.history.removed": {
+      "text": "removed",
+      "status": "source"
+    },
+    "web.history.confirmed": {
+      "text": "outside the limits, confirmed",
+      "status": "source"
+    },
+    "web.history.column.plot": {
+      "text": "Plot",
+      "status": "source"
+    },
+    "web.history.column.assessment": {
+      "text": "Assessment",
+      "status": "source"
+    },
+    "web.history.column.value": {
+      "text": "Value",
+      "status": "source"
+    },
+    "web.history.column.when": {
+      "text": "Recorded (UTC)",
+      "status": "source"
+    },
+    "web.history.column.who": {
+      "text": "By",
+      "status": "source"
+    },
+    "web.history.column.how": {
+      "text": "How",
+      "status": "source"
+    },
+    "web.history.column.reason": {
+      "text": "Reason",
+      "status": "source"
+    },
+    "web.history.column.observed": {
+      "text": "Taken in the field",
+      "status": "source"
+    },
+    "web.history.source.entered": {
+      "text": "typed",
+      "status": "source"
+    },
+    "web.history.source.imported": {
+      "text": "from a file",
+      "status": "source"
+    },
+    "web.history.source.document": {
+      "text": "with the trial's document",
       "status": "source"
     }
   }

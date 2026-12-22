@@ -19,19 +19,18 @@ from markupsafe import Markup
 
 from openfurrow.config import OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
-from openfurrow.importers.entry import EntryRefused, readEntry, writeEntry
 from openfurrow.reports.charts import meansFigure
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
 from openfurrow.interop.fieldbook import fieldBookTraitColumn, fieldBookValueColumn, fieldUniqueIDColumn
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
-from openfurrow.schema import AssessmentDataType, Observation, RandomizationMethod, TrialPackage
-from openfurrow.schema.document import isOutOfRange
+from openfurrow.schema import RandomizationMethod, TrialPackage
 from openfurrow.version import schemaVersion
 from openfurrow.identity.model import Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
-from openfurrow.service.deviationPages import deviationContext, entryExclusions, registerDeviationPages
+from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
+from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.recordPages import registerRecordPages
 from openfurrow.service.refusalPages import registerRefusalPages
 from openfurrow.service.retentionWords import ruleText, sizeText
@@ -424,6 +423,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   registerRefusalPages(blueprint, _translator, _localeContext)
   registerDeviationPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerAdministration(blueprint, workspace, _translator, _localeContext, _localized, _moment, _levelName)
   registerRecordPages(blueprint, workspace, _translator, _localeContext)
 
@@ -598,99 +598,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     status = 400 if context["problem"] else 200
     return Response(render_template("importFile.html", **context, **_localeContext(translator)), status=status)
 
-  @blueprint.route("/trials/<trialCode>/entry", methods=["GET", "POST"])
-  def entry(trialCode: str) -> Response:
-    """Type one assessment's values plot by plot."""
-    translator = _translator()
-    package = workspace.loadPackage(trialCode)
-    layout = workspace.layoutFor(trialCode)
-    context = {
-      "package": package,
-      "assessments": [
-        {"code": a.assessmentCode, "name": package.ratingFor(a.assessmentCode).name} for a in package.assessments
-      ],
-      "assessment": None,
-    }
-    assessmentCode = request.args.get("assessment")
-    if assessmentCode is None:
-      return Response(render_template("entry.html", **context, **_localeContext(translator)))
-    if assessmentCode not in {a.assessmentCode for a in package.assessments}:
-      return Response(f"no assessment '{assessmentCode}' in trial '{trialCode}'", status=404)
-    rating = package.ratingFor(assessmentCode)
-    subsamples = package.assessmentFor(assessmentCode).subsamples
-    separator = translator.decimalSeparator
-    stored = {
-      (o.plotNumber, o.subsample): o for o in workspace.loadObservations(trialCode) if o.assessmentCode == assessmentCode
-    }
-    numbers = [None] if subsamples is None else list(range(1, subsamples.count + 1))
-    rows = [
-      {"plotNumber": p.plotNumber, "block": p.block, "treatmentCode": p.treatmentCode, "checkOf": None}
-      for p in layout.plots
-    ] + [
-      {"plotNumber": c.plotNumber, "block": c.block, "treatmentCode": None,
-       "checkOf": ", ".join(str(number) for number in c.pairedPlots)}
-      for c in layout.checkPlots
-    ]
-    rows.sort(key=lambda row: row["plotNumber"])
-    for row in rows:
-      row["cells"] = []
-      for subsample in numbers:
-        observation = stored.get((row["plotNumber"], subsample))
-        row["cells"].append({
-          "name": str(row["plotNumber"]) if subsample is None else f"{row['plotNumber']}-{subsample}",
-          "subsample": subsample,
-          "text": writeEntry(observation.value if observation else None, separator),
-          "confirmed": bool(observation and observation.outOfRangeConfirmed),
-          "problem": None, "flagged": False,
-        })
-    excludedBy, exclusionUnknown = entryExclusions(workspace, trialCode, assessmentCode)
-    for row in rows:
-      row["excludedBy"] = excludedBy.get(row["plotNumber"])
-
-    saved = request.args.get("saved") == "1"
-    refused = flagged = False
-    if request.method == "POST":
-      entered = []
-      for row in rows:
-        for cell in row["cells"]:
-          cell["text"] = request.form.get(f"value-{cell['name']}", "")
-          ticked = request.form.get(f"confirm-{cell['name']}") == "yes"
-          try:
-            value = readEntry(cell["text"], rating, separator)
-          except EntryRefused as refusal:
-            cell["problem"] = translator.text(refusal.reasonKey, **refusal.placeholders)
-            refused = True
-            continue
-          outside = isinstance(value, float) and isOutOfRange(rating, value)
-          cell["confirmed"] = outside and ticked
-          if outside and not ticked:
-            cell["flagged"] = flagged = True
-          if value is not None:
-            entered.append(Observation(
-              plotNumber=row["plotNumber"], assessmentCode=assessmentCode, value=value,
-              outOfRangeConfirmed=outside, subsample=cell["subsample"],
-            ))
-      if not refused and not flagged:
-        workspace.recordValues(trialCode, assessmentCode, entered)
-        return redirect(_localized(
-          url_for("web.entry", trialCode=trialCode, assessment=assessmentCode, saved="1"), translator,
-        ))
-    context |= {
-      "assessment": package.assessmentFor(assessmentCode),
-      "rating": rating,
-      "numeric": rating.dataType is AssessmentDataType.numeric,
-      "limits": _limitsText(rating, translator),
-      "rows": rows,
-      "subsampleNumbers": [number for number in numbers if number is not None],
-      "entered": sum(1 for row in rows if any(cell["text"].strip() for cell in row["cells"])),
-      "saved": saved and request.method == "GET",
-      "refused": refused,
-      "flagged": flagged,
-      "exclusionUnknown": exclusionUnknown,
-    }
-    status = 400 if refused else 200
-    return Response(render_template("entry.html", **context, **_localeContext(translator)), status=status)
-
   @blueprint.post("/trials/<trialCode>/weather")
   def importWeather(trialCode: str) -> Response:
     """Replace the trial's weather log from an uploaded CSV."""
@@ -723,24 +630,6 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     return Response(render_template("report.html", **context, **_localeContext(translator)))
 
   return blueprint
-
-
-def _limitsText(rating, translator) -> str | None:
-  """A numeric rating's limits in the reader's words; None when it has none."""
-  if rating.dataType is not AssessmentDataType.numeric:
-    return None
-  low, high = rating.minValue, rating.maxValue
-
-  def number(value: float) -> str:
-    return writeEntry(value, translator.decimalSeparator)
-
-  if low is not None and high is not None:
-    return translator.text("report.ratings.range", low=number(low), high=number(high))
-  if low is not None:
-    return translator.text("report.ratings.atLeast", low=number(low))
-  if high is not None:
-    return translator.text("report.ratings.atMost", high=number(high))
-  return None
 
 
 def _renderMarkdown(text: str) -> Markup:

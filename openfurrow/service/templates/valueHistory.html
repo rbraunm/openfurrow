@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.history.heading') }} - {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<p class="back"><a href="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessmentCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.history.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.history.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}{% if assessmentCode %} {{ assessmentCode }}{% endif %}{% if plotNumber %} {{ t.text('web.entry.column.plot') }} {{ plotNumber }}{% endif %}</p>
+</div>
+<p class="intro">{{ t.text('web.history.intro') }}</p>
+{% if revisions %}
+<div class="table-scroll">
+  <table class="trials">
+    <thead><tr>
+      {% for column in ('plot', 'assessment', 'value', 'when', 'who', 'how', 'reason', 'observed') %}<th scope="col">{{ t.text('web.history.column.' ~ column) }}</th>{% endfor %}
+    </tr></thead>
+    <tbody>
+      {% for one in revisions %}
+      <tr>
+        <td class="code">{{ one.plotNumber }}{% if one.subsample %}-{{ one.subsample }}{% endif %}</td>
+        <td class="code">{{ one.assessmentCode }}</td>
+        <td><span dir="auto">{{ t.text('web.history.removed') if one.removed else (one.shown or t.text('web.entry.noValue')) }}</span>{% if one.outOfRangeConfirmed %} ({{ t.text('web.history.confirmed') }}){% endif %}</td>
+        <td class="code" dir="ltr">{{ one.recordedAt }}</td>
+        <td><span dir="auto">{{ one.actorName or t.text('web.administration.audit.actor.' ~ one.actorKind) }}</span></td>
+        <td>{{ t.text('web.history.source.' ~ one.source) }}</td>
+        <td><span dir="auto">{{ one.reason or '' }}</span></td>
+        <td><span dir="auto">{{ [one.observedAt, one.observedBy, one.observedWhere] | select | join(', ') }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="empty">{{ t.text('web.history.none') }}</p>
+{% endif %}
+{% endblock %}

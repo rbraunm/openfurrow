@@ -26,10 +26,14 @@
   {% if exclusionUnknown %}
   <div class="warning" role="note">{{ t.text('web.entry.exclusionUnknown') }}<p class="verify-hash"><span dir="auto">{{ exclusionUnknown }}</span></p></div>
   {% endif %}
-  {% if saved %}
-  <div class="notice" role="status">{{ t.text('web.entry.saved') }} {{ t.text('web.entry.completeness', entered=t.integer(entered), total=t.integer(rows | length)) }}</div>
+  {% if saved is not none %}
+  <div class="notice" role="status">{{ t.text('web.entry.savedCount', count=t.integer(saved)) if saved else t.text('web.entry.savedNothing') }} {{ t.text('web.entry.completeness', entered=t.integer(entered), total=t.integer(rows | length)) }}</div>
   {% elif refused %}
   <div class="error" role="alert">{{ t.text('web.entry.refusedHeading') }}</div>
+  {% elif failure %}
+  <div class="error" role="alert"><span dir="auto">{{ failure }}</span></div>
+  {% elif conflicting %}
+  <div class="warning" role="alert">{{ t.text('web.entry.conflictHeading') }}</div>
   {% elif flagged %}
   <div class="warning" role="alert">{{ t.text('web.entry.confirmHeading') }}</div>
   {% else %}
@@ -37,7 +41,7 @@
   {% endif %}
 
   <form method="post" action="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, locale=locale if locale != 'en-US' else none) }}">
-    <table class="entry-table">
+    <table class="entry-table" data-entry-grid>
       <thead>
         <tr>
           <th scope="col">{{ t.text('web.entry.column.plot') }}</th>
@@ -55,17 +59,20 @@
         {% for row in rows %}
         {% set problems = row.cells | selectattr('problem') | list %}
         {% set flags = row.cells | selectattr('flagged') | list %}
-        <tr class="{{ 'refused' if problems else ('flagged' if flags else ('excluded' if row.excludedBy else '')) }}">
+        {% set conflicts = row.cells | selectattr('conflict') | list %}
+        <tr class="{{ 'refused' if problems else ('flagged' if flags or conflicts else ('excluded' if row.excludedBy else '')) }}">
           <td class="code">{{ row.plotNumber }}</td>
           <td class="code">{{ t.integer(row.block) }}</td>
           <td>{% if row.checkOf %}{{ t.text('web.entry.checkOf', plots=row.checkOf) }}{% else %}<span class="code">{{ row.treatmentCode }}</span>{% endif %}</td>
           {% for cell in row.cells %}
-          <td><input type="text" inputmode="{{ 'decimal' if numeric else 'text' }}" dir="auto" name="value-{{ cell.name }}" value="{{ cell.text }}" aria-label="{{ t.text('web.entry.column.plot') }} {{ row.plotNumber }}{% if cell.subsample %} {{ t.text('web.entry.subsampleLabel', number=t.integer(cell.subsample)) }}{% endif %}"></td>
+          <td><input type="hidden" name="opened-{{ cell.name }}" value="{{ cell.opened }}"><input type="text" inputmode="{{ 'decimal' if numeric else 'text' }}" dir="auto" autocomplete="off" name="value-{{ cell.name }}"{% if cell.problem or cell.flagged or cell.conflict %} aria-invalid="true" aria-describedby="note-{{ row.plotNumber }}"{% endif %} value="{{ cell.text }}" aria-label="{{ t.text('web.entry.column.plot') }} {{ row.plotNumber }}{% if cell.subsample %} {{ t.text('web.entry.subsampleLabel', number=t.integer(cell.subsample)) }}{% endif %}"></td>
           {% endfor %}
-          <td>
+          <td id="note-{{ row.plotNumber }}">
+            {% if row.changes %}<a class="entry-history" href="{{ url_for('web.valueHistory', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, plot=row.plotNumber, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.entry.changedTimes', count=t.integer(row.changes)) }}</a>{% endif %}
             {% if row.excludedBy %}<span class="entry-excluded">{{ t.text('web.entry.excluded', numbers=row.excludedBy) }}</span>{% endif %}
             {% for cell in row.cells %}
             {% if cell.problem %}<span class="entry-problem">{% if cell.subsample %}{{ t.integer(cell.subsample) }}: {% endif %}{{ cell.problem }}</span>{% endif %}
+            {% if cell.conflict %}<span class="entry-problem">{% if cell.subsample %}{{ t.integer(cell.subsample) }}: {% endif %}{{ cell.conflict }}</span>{% endif %}
             {% if cell.flagged or cell.confirmed %}
             <label class="entry-confirm"><input type="checkbox" name="confirm-{{ cell.name }}" value="yes" {% if cell.confirmed %}checked{% endif %}> {% if cell.subsample %}{{ t.integer(cell.subsample) }}: {% endif %}{{ t.text('web.entry.outOfRange') }}</label>
             {% endif %}
@@ -75,8 +82,17 @@
         {% endfor %}
       </tbody>
     </table>
+    {% if holdsValues %}
+    <p>
+      <label class="field-label" for="reason">{{ t.text('web.entry.reason') }}</label>
+      <input type="text" id="reason" name="reason" dir="auto" maxlength="500" value="{{ reason }}" aria-describedby="reasonHelp">
+      <span class="help" id="reasonHelp">{{ t.text('web.entry.reasonHelp') }}</span>
+    </p>
+    {% endif %}
+    <p class="help" data-entry-keys hidden>{{ t.text('web.entry.keys') }}</p>
     <div class="form-actions"><button class="button" type="submit">{{ t.text('web.entry.save') }}</button></div>
   </form>
+  <script src="{{ url_for('web.static', filename='entryGrid.js') }}" defer></script>
 </section>
 {% endif %}
 {% endblock %}

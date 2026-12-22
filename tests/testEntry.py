@@ -131,15 +131,18 @@ def testConfirmationTravelsThroughStoreExportAndHash(tmp_path, newStore, served)
   assert other.contentHashFor("ENT-1") == workspace.contentHashFor("ENT-1")
 
 
-def testRecordingReplacesTheAssessmentsValuesOnly(served):
+def testRecordingChangesOnlyTheValuesGiven(served):
   workspace, _ = served
   plots, _ = plotNumbers(workspace)
   workspace.recordValues("ENT-1", "LODGE", [Observation(plotNumber=plots[0], assessmentCode="LODGE", value="none")])
   workspace.recordValues("ENT-1", "SEV", [Observation(plotNumber=plots[0], assessmentCode="SEV", value=10.0)])
   workspace.recordValues("ENT-1", "SEV", [Observation(plotNumber=plots[1], assessmentCode="SEV", value=20.0)])
+  assert workspace.recordValues("ENT-1", "SEV", [Observation(plotNumber=plots[0], assessmentCode="SEV", value=10.0)]) == 0
   assert sorted((o.plotNumber, o.assessmentCode, o.value) for o in workspace.loadObservations("ENT-1")) == sorted([
-    (plots[0], "LODGE", "none"), (plots[1], "SEV", 20.0),
+    (plots[0], "LODGE", "none"), (plots[0], "SEV", 10.0), (plots[1], "SEV", 20.0),
   ])
+  assert workspace.recordValues("ENT-1", "SEV", [Observation(plotNumber=plots[0], assessmentCode="SEV", value=None)]) == 1
+  assert [(o.plotNumber, o.value) for o in workspace.loadObservations("ENT-1") if o.assessmentCode == "SEV"] == [(plots[1], 20.0)]
 
 
 def form(values, confirmed=()):
@@ -184,7 +187,7 @@ def testOutOfRangeIsHeldUntilConfirmed(served):
   assert (stored[plots[0]].value, stored[plots[0]].outOfRangeConfirmed) == (12.0, False)
   assert (stored[plots[1]].value, stored[plots[1]].outOfRangeConfirmed) == (120.0, True)
   after = client.get(second.headers["Location"]).get_data(as_text=True)
-  assert "Saved. 2 of 8 plots have a value." in after
+  assert "Saved: 2 changed. 2 of 8 plots have a value." in after
   assert re.search(rf'name="confirm-{plots[1]}" value="yes"\s+checked', after)
 
 

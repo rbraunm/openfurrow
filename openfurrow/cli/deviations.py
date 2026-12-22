@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The `deviation` commands: what happened to a plot that the plan did not foresee. openfurrow deviation list <database> <trialCode> openfurrow deviation record <database> <trialCode> --kind ... --noticed-on ... --noticed-by ... --description ."""
+"""The `deviation` commands: what happened to a plot that the plan did not foresee."""
 
 from __future__ import annotations
 

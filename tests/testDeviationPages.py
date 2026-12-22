@@ -304,7 +304,6 @@ def testTheAPIRecordsChangesAndWithdrawsAndHasNoDelete(served):
 
   changed = client.put(f"{address}/1", data=json.dumps(facts | {"description": "Hail, twice"}))
   assert changed.status_code == 200 and json.loads(changed.get_data())["deviation"]["description"] == "Hail, twice"
-  workspace.setSetting(f"trial:{trialCode}", "analysis.missingPlots", "leastSquares")
   refusedAnalysis = client.get(f"/api/trials/{trialCode}/analysis/JULY")
   assert refusedAnalysis.status_code == 400
   assert "excluded by deviation 1). Deviation 1 (plotLostOrDamaged): Hail, twice" in json.loads(refusedAnalysis.get_data())["error"]

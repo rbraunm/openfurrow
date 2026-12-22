@@ -31,7 +31,7 @@ def deviationContext(workspace: Workspace, trialCode: str) -> dict:
 
 
 def entryExclusions(workspace: Workspace, trialCode: str, assessmentCode: str) -> tuple[dict[int, str], str | None]:
-  """For the entry page: the numbers of the deviations that exclude each plot's values from this assessment's analysis; or, when that cannot be told yet, why."""
+  """The numbers of the deviations that exclude each plot's values from an assessment's analysis, or why that is not known yet."""
   try:
     excluded = workspace.excludedPlots(trialCode, assessmentCode)
   except DeviationError as error:

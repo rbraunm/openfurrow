@@ -131,7 +131,7 @@ def testCountsAgainstEveryPlotAndCheckPlot(setup):
   result = ImportResult(observations=[
     Observation(plotNumber=numbers[0], assessmentCode="YIELD", value=1.0),
     Observation(plotNumber=numbers[1], assessmentCode="YIELD", value=None),
-  ], warnings=[], mapping=ColumnMapping(format="long", plotNumber="plotNumber", assessmentCode="assessmentCode",
+  ], circumstances=[None, None], warnings=[], mapping=ColumnMapping(format="long", plotNumber="plotNumber", assessmentCode="assessmentCode",
                                         value="value", unreadColumns=[], decimalSeparator=".", naTokens=[]))
   [count] = countByAssessment(result, layout)
   assert (count.assessmentCode, count.values, count.missing, count.plotsWithout) == ("YIELD", 1, 1, numbers[2:])

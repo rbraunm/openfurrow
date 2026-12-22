@@ -37,12 +37,12 @@ def testDefaultConfigHelperIsAllDefaults():
 
 
 def testLongColumnsMustBeDistinct():
-  with pytest.raises(ValidationError, match="distinct columns"):
+  with pytest.raises(ValidationError, match="maps to a column of its own"):
     LongColumns(plotNumber="col", assessmentCode="col", value="value")
 
 
 def testLongSubsampleColumnMustBeItsOwn():
-  with pytest.raises(ValidationError, match="must map to distinct columns"):
+  with pytest.raises(ValidationError, match="maps to a column of its own"):
     LongColumns(plotNumber="plot", assessmentCode="code", value="value", subsample="value")
 
 
@@ -162,7 +162,7 @@ def testOverrideParsingNaTokens():
 
 
 def testOverrideIsRevalidated():
-  with pytest.raises(ValidationError, match="distinct columns"):
+  with pytest.raises(ValidationError, match="maps to a column of its own"):
     ImportProfile().withOverrides(long={"value": "plotNumber"})
 
 

@@ -636,20 +636,16 @@ def loadObservations(session: Session, trialCode: str) -> list[Observation]:
   ]
 
 
-def replaceAssessmentObservations(
-  session: Session, trialCode: str, assessmentCode: str, observations: list[Observation],
+def changeObservations(
+  session: Session, trialCode: str, observations: list[Observation], removed: list[tuple[int, str, int | None]],
 ) -> None:
-  """Replace every stored value of one assessment with `observations`, all of that assessment."""
-  if any(observation.assessmentCode != assessmentCode for observation in observations):
-    raise StoreError(f"observations for other assessments were given to replace '{assessmentCode}'")
-  if session.get(TrialRow, trialCode) is None:
-    raise TrialNotFoundError(f"trial '{trialCode}' not found")
-  for row in session.execute(
-    select(ObservationRow).where(
-      ObservationRow.trialCode == trialCode, ObservationRow.assessmentCode == assessmentCode,
-    )
-  ).scalars().all():
-    session.delete(row)
+  """Write each value given over the one its plot has, and take out each one removed."""
+  for plotNumber, assessmentCode, subsample in (
+    *((o.plotNumber, o.assessmentCode, o.subsample) for o in observations), *removed,
+  ):
+    row = session.get(ObservationRow, (trialCode, plotNumber, assessmentCode, subsample or 0))
+    if row is not None:
+      session.delete(row)
   session.flush()
   saveObservations(session, trialCode, observations)
 

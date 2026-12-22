@@ -3605,10 +3605,6 @@
       "text": "Enregistrer",
       "status": "machineDraft"
     },
-    "web.entry.saved": {
-      "text": "Enregistré.",
-      "status": "machineDraft"
-    },
     "web.entry.subsampleLabel": {
       "text": "sous-échantillon {number}",
       "status": "machineDraft"
@@ -3623,6 +3619,50 @@
     },
     "web.entry.subsamples": {
       "text": "Chaque parcelle prend {count} sous-échantillons; la valeur de la parcelle est {rule}.",
+      "status": "machineDraft"
+    },
+    "web.entry.savedCount": {
+      "text": "Enregistré : {count} modifiées.",
+      "status": "machineDraft"
+    },
+    "web.entry.savedNothing": {
+      "text": "Rien n'a été modifié.",
+      "status": "machineDraft"
+    },
+    "web.entry.noValue": {
+      "text": "aucune valeur",
+      "status": "machineDraft"
+    },
+    "web.entry.moment": {
+      "text": "{date} {time} UTC",
+      "status": "machineDraft"
+    },
+    "web.entry.conflictHeading": {
+      "text": "Rien n'a été enregistré : quelqu'un a modifié les valeurs marquées après l'ouverture de cette page. Les vôtres sont encore dans les cases. Enregistrez à nouveau pour mettre les vôtres à leur place, ou saisissez la valeur à retenir.",
+      "status": "machineDraft"
+    },
+    "web.entry.conflict": {
+      "text": "Maintenant {stored}, modifiée par {who} le {when}.",
+      "status": "machineDraft"
+    },
+    "web.entry.reason": {
+      "text": "Raison des modifications",
+      "status": "machineDraft"
+    },
+    "web.entry.reasonHelp": {
+      "text": "Conservée avec chaque valeur modifiée ou retirée. Une première valeur n'en demande pas.",
+      "status": "machineDraft"
+    },
+    "web.entry.reasonNeeded": {
+      "text": "Rien n'a été enregistré : cet essai demande une raison pour modifier ou retirer une valeur enregistrée. Écrivez-la sous le tableau.",
+      "status": "machineDraft"
+    },
+    "web.entry.changedTimes": {
+      "text": "modifiée {count} fois",
+      "status": "machineDraft"
+    },
+    "web.entry.keys": {
+      "text": "Entrée et les flèches passent d'une parcelle à l'autre. Une colonne copiée d'un tableur peut être collée dans la première case qui lui revient.",
       "status": "machineDraft"
     },
     "web.footer.offline": {
@@ -5109,6 +5149,10 @@
       "text": "Jusqu'à quand des valeurs peuvent être saisies, modifiées et importées : always, untilClosed ou never.",
       "status": "machineDraft"
     },
+    "web.administration.setting.editing.changeReason": {
+      "text": "Si modifier ou retirer une valeur enregistrée demande une raison",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "Le dossier de l'essai",
       "status": "machineDraft"
@@ -5587,6 +5631,74 @@
     },
     "web.record.problem.levelWithoutFactor": {
       "text": "Un niveau est donné pour un facteur qui n'a pas de code.",
+      "status": "machineDraft"
+    },
+    "web.history.heading": {
+      "text": "Historique des valeurs",
+      "status": "machineDraft"
+    },
+    "web.history.back": {
+      "text": "Retour à la saisie",
+      "status": "machineDraft"
+    },
+    "web.history.intro": {
+      "text": "Chaque valeur enregistrée, modifiée ou retirée, la première d'abord. L'analyse utilise la dernière.",
+      "status": "machineDraft"
+    },
+    "web.history.none": {
+      "text": "Aucune valeur n'est encore enregistrée ici.",
+      "status": "machineDraft"
+    },
+    "web.history.removed": {
+      "text": "retirée",
+      "status": "machineDraft"
+    },
+    "web.history.confirmed": {
+      "text": "hors limites, confirmée",
+      "status": "machineDraft"
+    },
+    "web.history.column.plot": {
+      "text": "Parcelle",
+      "status": "machineDraft"
+    },
+    "web.history.column.assessment": {
+      "text": "Évaluation",
+      "status": "machineDraft"
+    },
+    "web.history.column.value": {
+      "text": "Valeur",
+      "status": "machineDraft"
+    },
+    "web.history.column.when": {
+      "text": "Enregistrée (UTC)",
+      "status": "machineDraft"
+    },
+    "web.history.column.who": {
+      "text": "Par",
+      "status": "machineDraft"
+    },
+    "web.history.column.how": {
+      "text": "Comment",
+      "status": "machineDraft"
+    },
+    "web.history.column.reason": {
+      "text": "Raison",
+      "status": "machineDraft"
+    },
+    "web.history.column.observed": {
+      "text": "Relevée au champ",
+      "status": "machineDraft"
+    },
+    "web.history.source.entered": {
+      "text": "saisie",
+      "status": "machineDraft"
+    },
+    "web.history.source.imported": {
+      "text": "d'un fichier",
+      "status": "machineDraft"
+    },
+    "web.history.source.document": {
+      "text": "avec le document de l'essai",
       "status": "machineDraft"
     }
   }

@@ -3605,10 +3605,6 @@
       "text": "Guardar",
       "status": "machineDraft"
     },
-    "web.entry.saved": {
-      "text": "Guardado.",
-      "status": "machineDraft"
-    },
     "web.entry.subsampleLabel": {
       "text": "submuestra {number}",
       "status": "machineDraft"
@@ -3623,6 +3619,50 @@
     },
     "web.entry.subsamples": {
       "text": "Cada parcela lleva {count} submuestras; el valor de la parcela es {rule}.",
+      "status": "machineDraft"
+    },
+    "web.entry.savedCount": {
+      "text": "Guardado: {count} cambiados.",
+      "status": "machineDraft"
+    },
+    "web.entry.savedNothing": {
+      "text": "No se cambió nada.",
+      "status": "machineDraft"
+    },
+    "web.entry.noValue": {
+      "text": "sin valor",
+      "status": "machineDraft"
+    },
+    "web.entry.moment": {
+      "text": "{date} {time} UTC",
+      "status": "machineDraft"
+    },
+    "web.entry.conflictHeading": {
+      "text": "No se guardó nada: alguien cambió los valores marcados después de abrir esta página. Los suyos siguen en las casillas. Guarde de nuevo para poner los suyos en su lugar, o escriba el valor que deba quedar.",
+      "status": "machineDraft"
+    },
+    "web.entry.conflict": {
+      "text": "Ahora {stored}, cambiado por {who} el {when}.",
+      "status": "machineDraft"
+    },
+    "web.entry.reason": {
+      "text": "Motivo de los cambios",
+      "status": "machineDraft"
+    },
+    "web.entry.reasonHelp": {
+      "text": "Se guarda con cada valor que cambie o quite. Un primer valor no lo necesita.",
+      "status": "machineDraft"
+    },
+    "web.entry.reasonNeeded": {
+      "text": "No se guardó nada: este ensayo pide un motivo cuando se cambia o se quita un valor registrado. Escríbalo debajo de la tabla.",
+      "status": "machineDraft"
+    },
+    "web.entry.changedTimes": {
+      "text": "cambiado {count} veces",
+      "status": "machineDraft"
+    },
+    "web.entry.keys": {
+      "text": "Intro y las flechas pasan de una parcela a otra. Una columna copiada de una hoja de cálculo puede pegarse en la primera casilla que le corresponde.",
       "status": "machineDraft"
     },
     "web.footer.offline": {
@@ -5109,6 +5149,10 @@
       "text": "Hasta cuándo se pueden introducir, cambiar e importar valores: always, untilClosed o never.",
       "status": "machineDraft"
     },
+    "web.administration.setting.editing.changeReason": {
+      "text": "Si cambiar o quitar un valor registrado exige un motivo",
+      "status": "machineDraft"
+    },
     "web.record.heading": {
       "text": "El registro del ensayo",
       "status": "machineDraft"
@@ -5587,6 +5631,74 @@
     },
     "web.record.problem.levelWithoutFactor": {
       "text": "Se da un nivel para un factor que no tiene código.",
+      "status": "machineDraft"
+    },
+    "web.history.heading": {
+      "text": "Historial de valores",
+      "status": "machineDraft"
+    },
+    "web.history.back": {
+      "text": "Volver a la entrada de datos",
+      "status": "machineDraft"
+    },
+    "web.history.intro": {
+      "text": "Cada valor registrado, cambiado o quitado, empezando por el primero. El análisis usa el último.",
+      "status": "machineDraft"
+    },
+    "web.history.none": {
+      "text": "Aún no hay valores registrados aquí.",
+      "status": "machineDraft"
+    },
+    "web.history.removed": {
+      "text": "quitado",
+      "status": "machineDraft"
+    },
+    "web.history.confirmed": {
+      "text": "fuera de los límites, confirmado",
+      "status": "machineDraft"
+    },
+    "web.history.column.plot": {
+      "text": "Parcela",
+      "status": "machineDraft"
+    },
+    "web.history.column.assessment": {
+      "text": "Evaluación",
+      "status": "machineDraft"
+    },
+    "web.history.column.value": {
+      "text": "Valor",
+      "status": "machineDraft"
+    },
+    "web.history.column.when": {
+      "text": "Registrado (UTC)",
+      "status": "machineDraft"
+    },
+    "web.history.column.who": {
+      "text": "Por",
+      "status": "machineDraft"
+    },
+    "web.history.column.how": {
+      "text": "Cómo",
+      "status": "machineDraft"
+    },
+    "web.history.column.reason": {
+      "text": "Motivo",
+      "status": "machineDraft"
+    },
+    "web.history.column.observed": {
+      "text": "Tomado en el campo",
+      "status": "machineDraft"
+    },
+    "web.history.source.entered": {
+      "text": "escrito",
+      "status": "machineDraft"
+    },
+    "web.history.source.imported": {
+      "text": "de un archivo",
+      "status": "machineDraft"
+    },
+    "web.history.source.document": {
+      "text": "con el documento del ensayo",
       "status": "machineDraft"
     }
   }

@@ -45,7 +45,7 @@ def _rangeProbability(w: float, groups: int) -> float:
 
 
 def overErrorDegreesOfFreedom(inner: Callable[[float], float], scale: float, degreesOfFreedom: float) -> float:
-  """E[inner(scale * s)] for s the ratio of an error estimate on `degreesOfFreedom` to the true sigma. s^2 is chi-square over its degrees of freedom; the expectation is taken over x = 2 s^2, whose density is proportional to x^(df/2 - 1) exp(-df x / 4), by 16-point Gauss-Legendre quadrature on intervals of width 2, 1, 0.5 or 0.25 by df, until they stop contributing."""
+  """E[inner(scale * s)], s the ratio of an error estimate on `degreesOfFreedom` to the true sigma, by Gauss-Legendre quadrature."""
   halfDf = 0.5 * degreesOfFreedom
   logConstant = halfDf * math.log(degreesOfFreedom) - degreesOfFreedom * math.log(2.0) - math.lgamma(halfDf)
   if degreesOfFreedom <= 100.0:

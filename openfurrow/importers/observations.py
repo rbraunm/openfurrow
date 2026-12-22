@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from openfurrow.config.profile import ImportFormat, ImportProfile
 from openfurrow.importers.spreadsheet import SheetTable, SpreadsheetError, readTable
@@ -13,6 +13,9 @@ from openfurrow.schema.observation import Observation
 from openfurrow.schema.assessment import AssessmentDataType, Rating
 from openfurrow.schema.trialPackage import TrialPackage
 from openfurrow.schema.layout import TrialLayout
+from openfurrow.schema.valueRecord import Circumstance
+
+_observed = ("observedAt", "observedBy", "observedWhere")
 
 
 class ObservationImportError(ValueError):
@@ -51,6 +54,9 @@ class ColumnMapping(BaseModel):
   assessmentCode: str | None = Field(default=None, description="Long format: the column of assessment codes.")
   value: str | None = Field(default=None, description="Long format: the column of values.")
   subsample: str | None = Field(default=None, description="Long format: the column numbering subsamples.")
+  observedAt: str | None = Field(default=None, description="Long format: the column saying when each value was taken.")
+  observedBy: str | None = Field(default=None, description="Long format: the column naming who took each value.")
+  observedWhere: str | None = Field(default=None, description="Long format: the column saying where each value was taken.")
   assessmentColumns: list[MappedColumn] = Field(default_factory=list, description="Wide format: each column read.")
   unreadColumns: list[str]
   decimalSeparator: str
@@ -58,11 +64,12 @@ class ColumnMapping(BaseModel):
 
 
 class ImportResult(BaseModel):
-  """The outcome of an import: the observations, any warnings, and the column mapping that was used."""
+  """The outcome of an import: the observations with who took them when, any warnings, and the column mapping used."""
 
   model_config = ConfigDict(extra="forbid")
 
   observations: list[Observation]
+  circumstances: list[Circumstance | None] = Field(description="One for each observation, or None where the file says nothing.")
   warnings: list[ImportWarning]
   mapping: ColumnMapping
 
@@ -149,7 +156,8 @@ def importTable(
   observations: list[Observation] = []
   warnings: list[ImportWarning] = []
   seen: set[tuple[int, str, int | None]] = set()
-  for rowNumber, plotNumber, assessmentCode, subsample, rawValue in parsed:
+  circumstances: list[Circumstance | None] = []
+  for rowNumber, plotNumber, assessmentCode, subsample, rawValue, circumstance in parsed:
     if plotNumber not in validPlots:
       raise ObservationImportError(
         f"row {rowNumber}: plot {plotNumber} is not in the trial layout"
@@ -181,14 +189,15 @@ def importTable(
     observations.append(
       Observation(plotNumber=plotNumber, assessmentCode=assessmentCode, value=value, subsample=subsample)
     )
+    circumstances.append(circumstance)
     if warning is not None:
       warnings.append(warning)
 
-  return ImportResult(observations=observations, warnings=warnings, mapping=mapping)
+  return ImportResult(observations=observations, circumstances=circumstances, warnings=warnings, mapping=mapping)
 
 
 def _columnsOf(read: dict) -> set[str]:
-  named = {read[role] for role in ("plotNumber", "assessmentCode", "value", "subsample") if read.get(role) is not None}
+  named = {read[role] for role in ("plotNumber", "assessmentCode", "value", "subsample", *_observed) if read.get(role) is not None}
   return named | {mapped.column for mapped in read.get("assessmentColumns", [])}
 
 
@@ -200,7 +209,9 @@ def _requireColumns(fieldnames: list[str], needed: list[str], role: str) -> None
 
 def _parseLong(rows, fieldnames, profile, assessments):
   columns = profile.long
+  observed = {role: getattr(columns, role) for role in _observed if getattr(columns, role) is not None}
   needed = [columns.plotNumber, columns.assessmentCode, columns.value] + ([columns.subsample] if columns.subsample else [])
+  needed += list(observed.values())
   _requireColumns(fieldnames, needed, "long-format")
   parsed = []
   for rowNumber, row in rows:
@@ -211,9 +222,18 @@ def _parseLong(rows, fieldnames, profile, assessments):
         f"row {rowNumber}: assessment '{assessmentCode}' is not defined in the trial package"
       )
     subsample = _parseSubsample(row[columns.subsample], rowNumber) if columns.subsample else None
-    parsed.append((rowNumber, plotNumber, assessmentCode, subsample, row[columns.value]))
+    parsed.append((rowNumber, plotNumber, assessmentCode, subsample, row[columns.value], _circumstance(row, observed, rowNumber)))
   return parsed, {"plotNumber": columns.plotNumber, "assessmentCode": columns.assessmentCode, "value": columns.value,
-                  "subsample": columns.subsample}
+                  "subsample": columns.subsample} | observed
+
+
+def _circumstance(row: dict, observed: dict[str, str], rowNumber: int) -> Circumstance | None:
+  try:
+    found = Circumstance(**{role: (row[column] or "").strip() or None for role, column in observed.items()})
+  except ValidationError as error:
+    problem = error.errors()[0]
+    raise ObservationImportError(f"row {rowNumber}: {observed[problem['loc'][0]]}: {problem['msg']}") from error
+  return found if found.stated else None
 
 
 def _parseSubsample(rawText: str, rowNumber: int) -> int | None:
@@ -262,7 +282,7 @@ def _parseWide(rows, fieldnames, profile, assessments, subsampleCounts):
   for rowNumber, row in rows:
     plotNumber = _parsePlotNumber(row[columns.plotNumber], rowNumber)
     for column, assessmentCode in assessmentColumns.items():
-      parsed.append((rowNumber, plotNumber, assessmentCode, numbered[column], row[column]))
+      parsed.append((rowNumber, plotNumber, assessmentCode, numbered[column], row[column], None))
   return parsed, {"plotNumber": columns.plotNumber, "assessmentColumns": [
     MappedColumn(column=column, assessmentCode=assessmentCode, subsample=numbered[column])
     for column, assessmentCode in assessmentColumns.items()

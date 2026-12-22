@@ -26,12 +26,16 @@ class LongColumns(BaseModel):
   subsample: str | None = Field(
     default=None, min_length=1, description="The column numbering subsamples, for assessments that take them.",
   )
+  observedAt: str | None = Field(default=None, min_length=1, description="The column saying when each value was taken.")
+  observedBy: str | None = Field(default=None, min_length=1, description="The column naming who took each value.")
+  observedWhere: str | None = Field(default=None, min_length=1, description="The column saying where each value was taken.")
 
   @model_validator(mode="after")
   def distinctColumns(self) -> LongColumns:
-    names = [self.plotNumber, self.assessmentCode, self.value] + ([self.subsample] if self.subsample else [])
+    names = [name for name in (self.plotNumber, self.assessmentCode, self.value, self.subsample, self.observedAt,
+                               self.observedBy, self.observedWhere) if name]
     if len(set(names)) != len(names):
-      raise ValueError("long-format plotNumber, assessmentCode, value and subsample must map to distinct columns")
+      raise ValueError("each role of a long-format file maps to a column of its own")
     return self
 
 

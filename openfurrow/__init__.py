@@ -36,6 +36,7 @@ from openfurrow.config import (
 )
 from openfurrow.editing import ConfirmationNeeded, EditOutcome, EditRefused
 from openfurrow.importers import ImportResult, ImportWarning
+from openfurrow.schema.valueRecord import ValueConflict, ValueRevision
 from openfurrow.received import ReceivedFile
 from openfurrow.retention import Hold, PruneLine, PruneReport, RetentionError, RetentionStatus
 from openfurrow.schema import (
@@ -94,6 +95,7 @@ from openfurrow.workspace import (
   AnalysisError,
   ExchangeError,
   ObservationImportError,
+  ReasonNeeded,
   RoundTripCheck,
   StoreError,
   Workspace,
@@ -108,6 +110,9 @@ __all__ = [
   "EditRefused",
   "ExchangeError",
   "ObservationImportError",
+  "ReasonNeeded",
+  "ValueRevision",
+  "ValueConflict",
   "RetentionError",
   "StoreError",
   "ActiveSubstance",

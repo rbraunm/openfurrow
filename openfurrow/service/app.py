@@ -8,14 +8,15 @@ import tempfile
 from pathlib import Path
 
 from flask import Flask, Response, request
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
-from openfurrow.interop.fieldbook import fieldBookImportProfile
 from openfurrow.retention import RetentionError
 from openfurrow.schema import TrialPackage
+from openfurrow.schema.observation import Observation
+from openfurrow.schema.valueRecord import Circumstance, HeldValue
 from openfurrow.identity.model import Actor
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
 from openfurrow.service.providerRoutes import installProvisioning
@@ -30,6 +31,8 @@ from openfurrow.workspace import (
   AnalysisError,
   DeviationError,
   EditRefused,
+  ReasonNeeded,
+  ValueConflict,
   ExchangeError,
   ObservationImportError,
   StoreError,
@@ -95,6 +98,14 @@ def _registerErrorHandlers(application: Flask) -> None:
 
   @application.errorhandler(RetentionError)
   def retentionFailure(error: RetentionError) -> Response:
+    return _error(str(error), 400)
+
+  @application.errorhandler(ValueConflict)
+  def valuesChangedMeanwhile(error: ValueConflict) -> Response:
+    return _json({"error": str(error), "conflicts": error.conflicts}, 409)
+
+  @application.errorhandler(ReasonNeeded)
+  def reasonNeeded(error: ReasonNeeded) -> Response:
     return _error(str(error), 400)
 
   @application.errorhandler(EditRefused)
@@ -194,7 +205,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     profile = config.importProfile
     supplied = request.args.get("profile")
     if supplied:
-      profile = ImportProfile.model_validate(json.loads(supplied))
+      try:
+        profile = ImportProfile.model_validate_json(supplied)
+      except ValidationError as error:
+        raise ObservationImportError(f"the import profile is not one: {error.errors()[0]['msg']}") from error
     result = workspace.importObservationFile(trialCode, request.args.get("fileName"), _requestBody(), profile)
     return _json({
       "trialCode": trialCode,
@@ -203,11 +217,28 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       "contentHash": workspace.contentHashFor(trialCode),
     }, 201)
 
+  @application.patch("/api/trials/<trialCode>/values/<assessmentCode>")
+  def recordValues(trialCode: str, assessmentCode: str) -> Response:
+    """Record values of one assessment; each may say what it was opened as, and a value of null takes the plot's out."""
+    try:
+      given = GivenValues.model_validate_json(_requestBody())
+    except ValidationError as error:
+      problem = error.errors()[0]
+      raise ObservationImportError(f"{'.'.join(str(part) for part in problem['loc']) or 'body'}: {problem['msg']}") from error
+    changed = workspace.recordValues(
+      trialCode, assessmentCode, [one.observation(assessmentCode) for one in given.values], given.reason,
+      {one.key: HeldValue(value=one.opened) for one in given.values if "opened" in one.model_fields_set},
+      {one.key: one.circumstance for one in given.values if one.circumstance.stated})
+    return _json({"trialCode": trialCode, "changed": changed, "contentHash": workspace.contentHashFor(trialCode)})
+
+  @application.get("/api/trials/<trialCode>/values/<assessmentCode>/history")
+  def valueHistory(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.valueHistory(trialCode, assessmentCode, request.args.get("plot", type=int)))
+
   @application.post("/api/trials/<trialCode>/observations/fieldbook")
   def importFieldBook(trialCode: str) -> Response:
     """Import a Field Book database (long) export, posted as CSV."""
-    result = workspace.importObservationFile(trialCode, request.args.get("fileName"), _requestBody(),
-                                             fieldBookImportProfile())
+    result = workspace.importFieldBookFile(trialCode, request.args.get("fileName"), _requestBody())
     return _json({
       "trialCode": trialCode,
       "imported": len(result.observations),
@@ -290,6 +321,40 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       path.write_bytes(request.get_data())
       trialCode = workspace.importDocument(str(path), request.args.get("place"))
     return _json({"trialCode": trialCode, "contentHash": workspace.contentHashFor(trialCode)}, 201)
+
+
+class GivenValue(BaseModel):
+  """One value of a request: where it goes, what it is, what it was opened as and how it was observed."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  plotNumber: int
+  subsample: int | None = None
+  value: float | str | None
+  outOfRangeConfirmed: bool = False
+  opened: float | str | None = None
+  observedAt: str | None = None
+  observedBy: str | None = None
+  observedWhere: str | None = None
+
+  @property
+  def key(self) -> tuple[int, int | None]:
+    return self.plotNumber, self.subsample
+
+  @property
+  def circumstance(self) -> Circumstance:
+    return Circumstance(observedAt=self.observedAt, observedBy=self.observedBy, observedWhere=self.observedWhere)
+
+  def observation(self, assessmentCode: str) -> Observation:
+    return Observation(plotNumber=self.plotNumber, assessmentCode=assessmentCode, subsample=self.subsample,
+                       value=self.value, outOfRangeConfirmed=self.outOfRangeConfirmed)
+
+
+class GivenValues(BaseModel):
+  model_config = ConfigDict(extra="forbid")
+
+  values: list[GivenValue]
+  reason: str | None = None
 
 
 def _body() -> dict:

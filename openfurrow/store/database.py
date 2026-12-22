@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 23
+storeVersion = 24
 
 
 class StoreError(RuntimeError):
@@ -750,6 +750,31 @@ class ObservationRow(Base):
   outOfRangeConfirmed: Mapped[bool]
 
   trial: Mapped[TrialRow] = relationship(back_populates="observations")
+
+
+class ObservationRevisionRow(Base):
+  """One state a plot's value has had; never updated. Subsample 0 is the plot's own value."""
+
+  __tablename__ = "observationRevision"
+
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True)
+  plotNumber: Mapped[int] = mapped_column(primary_key=True)
+  assessmentCode: Mapped[str] = mapped_column(primary_key=True)
+  subsample: Mapped[int] = mapped_column(primary_key=True)
+  revision: Mapped[int] = mapped_column(primary_key=True)
+  numericValue: Mapped[float | None]
+  textValue: Mapped[str | None]
+  removed: Mapped[bool]
+  outOfRangeConfirmed: Mapped[bool]
+  recordedAt: Mapped[datetime.datetime]
+  actorKind: Mapped[str]
+  actorName: Mapped[str | None]
+  surface: Mapped[str]
+  source: Mapped[str]
+  reason: Mapped[str | None]
+  observedAt: Mapped[str | None]
+  observedBy: Mapped[str | None]
+  observedWhere: Mapped[str | None]
 
 
 class DeviationRow(Base):

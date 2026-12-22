@@ -721,7 +721,7 @@ def testATrialsSizeIsKeptWithItAndIsItsWeightAfterEveryKindOfChange(location, va
     Observation(plotNumber=plot, assessmentCode="YIELD", value=123456.789) for plot in plots])
   changed = weighed()["TRIAL-A"]
   assert changed != seen[-2]["TRIAL-A"]
-  operator.recordValues("TRIAL-A", "YIELD", [Observation(plotNumber=plots[0], assessmentCode="YIELD", value=1.0)])
+  operator.recordValues("TRIAL-A", "YIELD", [Observation(plotNumber=plot, assessmentCode="YIELD", value=None) for plot in plots[1:]])
   assert weighed()["TRIAL-A"] < changed
   operator.recordValues("TRIAL-A", "SEV", [Observation(plotNumber=plots[1], assessmentCode="SEV", value="high")])
   assert weighed()["TRIAL-A"] > seen[-2]["TRIAL-A"]
@@ -769,7 +769,7 @@ def testATrialsSizeIsKeptWithItAndIsItsWeightAfterEveryKindOfChange(location, va
 
 
 def testEveryTableOfATrialIsWeighedWithItOrNamedAsStandingBesideItsDocument():
-  besideTheDocument = {"receivedFile", "retentionHold"}
+  besideTheDocument = {"receivedFile", "retentionHold", "observationRevision"}
   ofATrial = {table.name for table in Base.metadata.tables.values()
               if any(key.column.table.name == "trial" for key in table.foreign_keys)}
   assert ofATrial == {row.__tablename__ for row in documentRows if row is not TrialRow} | besideTheDocument

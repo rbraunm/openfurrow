@@ -60,14 +60,16 @@ def writeTraitFile(package: TrialPackage, path: str | Path) -> None:
       writer.writerow(_traitRow(assessment.assessmentCode, package.ratingFor(assessment.assessmentCode), position))
 
 
-def fieldBookImportProfile() -> ImportProfile:
-  """The import profile mapping a Field Book database (long) export onto observations."""
+def fieldBookImportProfile(header: list[str]) -> ImportProfile:
+  """The import profile mapping a Field Book database (long) export onto observations; who, when and where if it says so."""
+  observed = {"observedAt": "timestamp", "observedBy": "person", "observedWhere": "location"}
   return ImportProfile(
     format=ImportFormat.long,
     long={
       "plotNumber": fieldUniqueIDColumn,
       "assessmentCode": fieldBookTraitColumn,
       "value": fieldBookValueColumn,
+      **{role: column for role, column in observed.items() if column in header},
     },
   )
 
