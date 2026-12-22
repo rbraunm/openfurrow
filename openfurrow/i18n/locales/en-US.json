@@ -1617,6 +1617,10 @@
       "text": "no",
       "status": "source"
     },
+    "report.value.alsoInUnits": {
+      "text": "{amount} ({other})",
+      "status": "source"
+    },
     "web.app.name": {
       "text": "OpenFurrow",
       "status": "source"
@@ -5299,6 +5303,10 @@
     },
     "web.administration.setting.report.boxPlots": {
       "text": "Whether the report shows each treatment's lowest and highest value, quartiles and median, with a box plot, before the analysis of a numeric assessment.",
+      "status": "source"
+    },
+    "web.administration.setting.report.otherUnits": {
+      "text": "Whether the report writes every rate and measure in the other system of units beside it, by the exact factors of NIST SP 811. What is recorded never changes.",
       "status": "source"
     },
     "web.administration.setting.audit.reads": {

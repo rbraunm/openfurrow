@@ -102,6 +102,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition("analysis.doseResponse", TypeAdapter(DoseResponse), DoseResponse.none, everyScope),
     SettingDefinition("analysis.countModels", TypeAdapter(CountModel), CountModel.none, everyScope),
     SettingDefinition("report.sections", TypeAdapter(Annotated[str, AfterValidator(checkedSections)]), ", ".join(sections), everyScope),
+    SettingDefinition("report.otherUnits", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.boxPlots", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),
     SettingDefinition("identity.signInMode", TypeAdapter(SignInMode), SignInMode.open, frozenset({SettingScope.server})),

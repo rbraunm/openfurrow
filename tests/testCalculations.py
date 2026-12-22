@@ -81,7 +81,7 @@ def testUnitsOfWeightAndAreaMeetInTheYield(weight, area, unit, expected):
 def testAMegagramIsNoMilligram():
   assert (kilogramsPer("Mg"), kilogramsPer("mg"), kilogramsPer("KG"), squareMetersPer("Ha")) == (1000.0, 1e-6, 1.0, 10_000.0)
   for unit in ("MG", "stone", None):
-    with pytest.raises(ValueError, match="no unit of weight"):
+    with pytest.raises(ValueError, match="no unit of mass"):
       kilogramsPer(unit)
   for unit in ("kg", "", "kg/plot", "plants/ha"):
     with pytest.raises(ValueError):
@@ -108,7 +108,7 @@ def testAFormulaThatCannotBeReadIsRefusedWithItsPlace(text, reason):
 @pytest.mark.parametrize("calculation, unit, reason", [
   ({"formula": "[NOPE] * 2"}, "g", "'NOPE', which is not declared"), ({"formula": "[YIELD] * 2"}, "g", "worked out from itself"), (corn, "kg/ha", "a yield in bushels needs the bushelWeight, and no other"),
   ({"yieldFromPlot": {name: value for name, value in corn["yieldFromPlot"].items() if name != "bushelWeight"}}, "bu/ac", "a yield in bushels needs"), (corn, "bushels", "no unit of yield"),
-  ({"yieldFromPlot": corn["yieldFromPlot"] | {"weightAssessmentCode": "MOISTURE"}}, "bu/ac", "no unit of weight"), ({"yieldFromPlot": corn["yieldFromPlot"] | {"moistureAssessmentCode": "WEIGHT"}}, "bu/ac", "is in % of the wet weight"),
+  ({"yieldFromPlot": corn["yieldFromPlot"] | {"weightAssessmentCode": "MOISTURE"}}, "bu/ac", "no unit of mass"), ({"yieldFromPlot": corn["yieldFromPlot"] | {"moistureAssessmentCode": "WEIGHT"}}, "bu/ac", "is in % of the wet weight"),
   ({"yieldFromPlot": corn["yieldFromPlot"] | {"standardMoisture": None}}, "bu/ac", "go together"), ({}, "g", "either a yield from the plot or a formula"), (corn | {"formula": "[WEIGHT]"}, "bu/ac", "either a yield"),
   ({"yieldFromPlot": corn["yieldFromPlot"] | {"harvestedArea": {"value": 0, "unit": "ft2"}}}, "bu/ac", "greater than zero")])
 def testACalculationThatDoesNotFitTheTrialIsRefused(calculation, unit, reason):

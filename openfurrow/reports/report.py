@@ -73,6 +73,7 @@ from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
 from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Rating, SubsampleRule, Transform, UntreatedCheck
+from openfurrow.units import inOtherSystem
 from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
 from openfurrow.reports.cells import cellText
 from openfurrow.reports.charts import ChartBar, MeansChart
@@ -85,6 +86,7 @@ from openfurrow.reports.sections import sections as everySection
 from openfurrow.version import softwareVersion
 
 _chartSink: ContextVar[tuple[str, list[Chart]] | None] = ContextVar("chartSink", default=None)
+_otherUnits: ContextVar[bool] = ContextVar("otherUnits", default=False)
 
 
 class ReportWithCharts:
@@ -182,6 +184,7 @@ def buildReport(
   boxPlots: bool = False,
   doseResponse: DoseResponse = DoseResponse.none,
   countModels: CountModel = CountModel.none,
+  otherUnits: bool = False,
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -189,6 +192,7 @@ def buildReport(
       f"layout trialCode '{layout.trialCode}' does not match package trial '{package.trial.trialCode}'"
     )
   translator = translatorFor(locale)
+  token = _otherUnits.set(otherUnits)
   withMissingPlots: list[AnovaResult] = []
   excludedValues: dict[str, _Exclusions] = {}
 
@@ -232,6 +236,7 @@ def buildReport(
     package, layout, observations, deviations, significanceLevel, meanComparison, translator, settingsUsed or [],
     missingPlots, withMissingPlots, excludedValues,
   )
+  _otherUnits.reset(token)
   lines = _titleLines(package, letterhead, translator) + [line for name in sections for line in built[name]]
   return "\n".join(lines).rstrip() + "\n"
 
@@ -937,12 +942,18 @@ def _table(header: list[str], rows: list[list[str | None]], translator: Translat
 
 
 def _quantityText(quantity: Quantity, translator: Translator) -> str:
-  """A value and its unit."""
-  value = translator.number(quantity.value, decimals=_authoredDecimals(quantity.value))
-  text = f"{value} {quantity.unit}"
-  if translator.direction == "rtl":
-    return f"\u2068{text}\u2069"
-  return text
+  """A value and its unit, and the same in the other system of units where the report shows both."""
+  text = _plainQuantity(quantity.value, quantity.unit, translator)
+  other = inOtherSystem(quantity.value, quantity.unit) if _otherUnits.get() else None
+  if other is None:
+    return text
+  value, unit = other
+  return translator.text("report.value.alsoInUnits", amount=text, other=_plainQuantity(value, unit, translator, _significant(value, 4, translator)))
+
+
+def _plainQuantity(value: float, unit: str, translator: Translator, written: str | None = None) -> str:
+  text = f"{written or translator.number(value, decimals=_authoredDecimals(value))} {unit}"
+  return f"\u2068{text}\u2069" if translator.direction == "rtl" else text
 
 
 def _assessmentSection(

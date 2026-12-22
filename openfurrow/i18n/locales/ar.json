@@ -1913,6 +1913,10 @@
       "text": "نعم",
       "status": "machineDraft"
     },
+    "report.value.alsoInUnits": {
+      "text": "{amount} ({other})",
+      "status": "machineDraft"
+    },
     "report.weather.column.date": {
       "text": "التاريخ",
       "status": "machineDraft"
@@ -6483,6 +6487,10 @@
     },
     "web.administration.setting.report.boxPlots": {
       "text": "هل يعرض التقرير أدنى قيمة وأعلاها والربيعين والوسيط لكل معاملة، مع مخطط صندوقي، قبل تحليل التقييم الرقمي.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.otherUnits": {
+      "text": "هل يكتب التقرير كل جرعة وكل قياس في نظام الوحدات الآخر إلى جانبه، بالمعاملات الدقيقة في NIST SP 811. ولا يتغير المسجَّل أبدًا.",
       "status": "machineDraft"
     },
     "web.administration.setting.audit.reads": {

@@ -1913,6 +1913,10 @@
       "text": "sí",
       "status": "machineDraft"
     },
+    "report.value.alsoInUnits": {
+      "text": "{amount} ({other})",
+      "status": "machineDraft"
+    },
     "report.weather.column.date": {
       "text": "Fecha",
       "status": "machineDraft"
@@ -6483,6 +6487,10 @@
     },
     "web.administration.setting.report.boxPlots": {
       "text": "Si el informe muestra el valor mínimo y el máximo, los cuartiles y la mediana de cada tratamiento, con un diagrama de caja, antes del análisis de una evaluación numérica.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.otherUnits": {
+      "text": "Si el informe escribe cada dosis y medida también en el otro sistema de unidades, con los factores exactos de NIST SP 811. Lo registrado no cambia nunca.",
       "status": "machineDraft"
     },
     "web.administration.setting.audit.reads": {

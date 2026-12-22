@@ -450,6 +450,7 @@ class AnalysisSettings:
   sections: str
   letterhead: str | None
   boxPlots: bool
+  otherUnits: bool
   effective: list[EffectiveSetting]
 
 
@@ -859,7 +860,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1905,7 +1906,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
-      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots,
+      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:

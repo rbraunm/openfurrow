@@ -7,40 +7,23 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from openfurrow.schema.formula import formulaOf, longestFormula
 from openfurrow.schema.quantity import Quantity, requirePositive
-
-# Exact by definition: the international pound and foot; an acre is 43 560 square feet.
-_pound, _squareFoot = 0.45359237, 0.09290304
-_kilogramsPer = {"mg": 1e-6, "g": 0.001, "kg": 1.0, "q": 100.0, "dt": 100.0, "Mg": 1000.0, "t": 1000.0, "tonne": 1000.0, "oz": _pound / 16, "lb": _pound, "lbs": _pound,
-                 "cwt": 100 * _pound, "ton": 2000 * _pound}
-_squareMetersPer = {"m2": 1.0, "m\N{SUPERSCRIPT TWO}": 1.0, "ha": 10_000.0, "ft2": _squareFoot, "ft\N{SUPERSCRIPT TWO}": _squareFoot, "sq ft": _squareFoot, "yd2": 9 * _squareFoot, "ac": 43_560 * _squareFoot,
-                    "acre": 43_560 * _squareFoot}
-
-
-def _inTable(unit: str, table: dict[str, float]) -> float | None:
-  # Mg is a tonne and mg a milligram, so MG is neither.
-  return table.get(unit, None if unit.lower() == "mg" else table.get(unit.lower()))
+from openfurrow.units import UnitKind, partsOf, sizeIn
 
 
 def kilogramsPer(unit: str | None) -> float:
   """How many kilograms a unit of weight is."""
-  found = _inTable((unit or "").strip(), _kilogramsPer)
-  if found is None:
-    raise ValueError(f"{unit!r} is no unit of weight known here; there are {', '.join(_kilogramsPer)}")
-  return found
+  return sizeIn(unit or "", UnitKind.mass)
 
 
 def squareMetersPer(unit: str) -> float:
   """How many square meters a unit of area is."""
-  found = _inTable(unit.strip(), _squareMetersPer)
-  if found is None:
-    raise ValueError(f"{unit!r} is no unit of area known here; there are {', '.join(one for one in _squareMetersPer if one.isascii())}")
-  return found
+  return sizeIn(unit, UnitKind.area)
 
 
 def yieldUnit(unit: str | None) -> tuple[str, str]:
   """The weight (or bu for bushels) and the area of a unit of yield such as kg/ha or bu/ac."""
-  weight, slash, area = (part.strip() for part in (unit or "").partition("/"))
-  if not slash:
+  weight, area = partsOf(unit or "")
+  if area is None:
     raise ValueError(f"{unit!r} is no unit of yield: it is a weight or bu over an area, such as kg/ha, t/ha, lb/ac or bu/ac")
   squareMetersPer(area)
   if weight.lower() != "bu":

@@ -200,7 +200,7 @@ def testTheReportGivesBothAnalysesInEveryLanguage(oats):
   assert "- Design: Alpha-lattice (resolvable incomplete blocks)" in text and "- Incomplete blocks in each replication: 6" in text and "- Plots in an incomplete block: 4" in text
   assert "- Average efficiency factor within the incomplete blocks (complete blocks have 1): 0.726" in text
   assert re.search(r"\| Incomplete blocks within replications \| 15 \| 3\.6036 \| 0\.2402 \| 2\.88 \|", text)
-  assert "Its comparisons are 128 % as efficient" in text and "| Incomplete blocks within replications | 0.0619 |" in text
+  assert "Its comparisons are 128% as efficient" in text and "| Incomplete blocks within replications | 0.0619 |" in text
   for locale in ("en-GB", "es", "fr", "ar"):
     assert "report." not in re.sub(r"`[^`]*`", "", buildReport(*oats, locale=locale))
   results = computeResults(document, {"analysis.significanceLevel": 0.05, "analysis.meanComparison": "protectedLSD", "analysis.missingPlots": "refuse", "analysis.blocks": "fixed"})
