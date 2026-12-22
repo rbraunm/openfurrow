@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import codecs
 import csv
 import io
 import re
@@ -111,9 +112,14 @@ def _workbookRows(fileName: str, data: bytes, sheetName: str | None) -> tuple[li
 
     def part(name: str):
       try:
-        return ElementTree.fromstring(archive.read(name))
+        content = archive.read(name)
       except KeyError as error:
         raise SpreadsheetError(f"'{fileName}' has no part '{name}'; it is not an .xlsx workbook") from error
+      # No workbook declares a document type, and one that does can name entities that grow without end or read other files.
+      if content[:2] in (codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE) or b"\0" in content or b"<!DOCTYPE" in content:
+        raise SpreadsheetError(f"'{fileName}' part '{name}' is not the plain UTF-8 XML of a workbook")
+      try:
+        return ElementTree.fromstring(content)
       except ElementTree.ParseError as error:
         raise SpreadsheetError(f"'{fileName}' part '{name}' is not well-formed XML: {error}") from error
 

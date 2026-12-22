@@ -21,6 +21,7 @@ from openfurrow.config import defaultConfig, loadConfig
 from openfurrow.schema import AssessmentDataType, TrialPackage
 from openfurrow.schema.hierarchy import HierarchyLevel
 from openfurrow.settings import SettingError
+from openfurrow.store.database import storeVersion
 from openfurrow.store.environment import storeFromEnvironment, storeWord
 from openfurrow.store.hierarchy import ScopeError
 from openfurrow.identity import Actor, IdentityError, Permission, RoleAssignment, RoleDefinition
@@ -29,6 +30,7 @@ from openfurrow.identity.providers import Provider, ProviderKind
 from openfurrow.identity.workloads import claimsGiven, namedIssuers
 from openfurrow.osService.deployment import DeploymentError, Role, ServiceState, serviceName
 from openfurrow.retention import RetentionError, summaryOf
+from openfurrow.version import schemaVersion, softwareVersion
 from openfurrow.workspace import (
   AnalysisError,
   DeviationError,
@@ -81,6 +83,7 @@ def _useUTF8Streams() -> None:
 def _buildParser() -> argparse.ArgumentParser:
   parser = argparse.ArgumentParser(prog="openfurrow", description="Reproducible agricultural trial management.",
                                    epilog=f"In place of a database, {storeWord} is the store that OPENFURROW_STORE names in the environment.")
+  parser.add_argument("--version", action="version", version=f"openfurrow {softwareVersion} (schema {schemaVersion}, store {storeVersion})")
   sub = parser.add_subparsers(dest="command")
 
   initParser = sub.add_parser("init", help="create a new trial database")

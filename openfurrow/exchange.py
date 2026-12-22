@@ -191,6 +191,8 @@ def readBundle(data: bytes, maximumMemberBytes: int) -> tuple[
         raise ExchangeError(f"bundle member '{info.filename}' is {info.file_size} bytes; the limit for a file is "
                             f"{maximumMemberBytes}")
       sizes[info.filename] = info.file_size
+    if sum(sizes.values()) > 4 * len(data) + 64 * 1024 * 1024:
+      raise ExchangeError(f"the bundle's {len(data)} bytes unpack to {sum(sizes.values())}, more than a trial's files do")
     lacking = [name for name in (documentMember, manifestMember, contextMember) if name not in sizes]
     if lacking:
       raise ExchangeError(f"not a trial bundle: it has no {' and no '.join(lacking)}")

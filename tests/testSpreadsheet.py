@@ -129,3 +129,16 @@ def testCsvByteOrderMarkAndBlankRows():
 def testWhatCannotBeReadExactlyIsRefused(fileName, data, message):
   with pytest.raises(SpreadsheetError, match=message):
     readTable(fileName, data)
+
+
+def testAWorkbookThatDeclaresADocumentTypeIsRefusedWhateverItsEncoding():
+  whole = handBuilt('<row r="1"><c r="A1" t="inlineStr"><is><t>Y</t></is></c></row><row r="2"><c r="A2"><v>1</v></c></row>')
+  hostile = '<!DOCTYPE x [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;&a;&a;">]><workbook>&b;</workbook>'
+  for content in (hostile.encode("utf-8"), hostile.encode("utf-16"), hostile.encode("utf-16-le")):
+    changed = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(whole)) as old, zipfile.ZipFile(changed, "w") as new:
+      for info in old.infolist():
+        new.writestr(info.filename, content if info.filename == "xl/workbook.xml" else old.read(info))
+    with pytest.raises(SpreadsheetError, match="'xl/workbook.xml' is not the plain UTF-8 XML of a workbook"):
+      readTable("t.xlsx", changed.getvalue())
+  assert readTable("t.xlsx", whole).rows == [["1"]]

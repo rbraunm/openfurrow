@@ -442,4 +442,10 @@ def testWhatIsNotABundleOrTooLargeIsRefused(bundled, location, newStore):
   refusal = rf"bundle member '(trial.json|received/[0-9a-f]+)' is \d+ bytes; the limit for a file is {limit}"
   with pytest.raises(ExchangeError, match=refusal):
     small.addBundle(bundle, place)
+  swollen = io.BytesIO()
+  with zipfile.ZipFile(swollen, "w", zipfile.ZIP_DEFLATED) as archive:
+    for number in range(9):
+      archive.writestr(f"received/{number}", bytes(8 * 1024 * 1024))
+  with pytest.raises(ExchangeError, match="unpack to 75497472, more than a trial's files do"):
+    target.addBundle(swollen.getvalue(), place)
   assert target.listTrials() == [] and storedFileCount(newStore("target")) == 0
