@@ -77,6 +77,14 @@
       "text": "لم يُحسب: {count} من البواقي (الاختبار معرَّف لما لا يزيد على {maximum})",
       "status": "machineDraft"
     },
+    "diagnostic.notComputed.mirroredResiduals": {
+      "text": "لم يُحسب: مع معاملتين فقط أو قطاعين فقط تأتي البواقي أزواجًا متعاكسة لا تدل على التباين",
+      "status": "machineDraft"
+    },
+    "diagnostic.notComputed.equalResiduals": {
+      "text": "لم يُحسب: فيما عدا القطاعات والمعاملات لا تختلف البواقي في الحجم",
+      "status": "machineDraft"
+    },
     "diagnostic.reading": {
       "text": "{verdict} (P {probability}).",
       "status": "machineDraft"
@@ -99,6 +107,10 @@
     },
     "diagnostic.interactionNormality.name": {
       "text": "طبيعية بواقي التفاعل (Shapiro-Wilk)",
+      "status": "machineDraft"
+    },
+    "diagnostic.blockedVariance.name": {
+      "text": "تساوي التباين بين المعاملات (اختبار ليفين مصححًا للقطاعات)",
       "status": "machineDraft"
     },
     "hierarchy.level.organization": {
@@ -389,8 +401,12 @@
       "text": "بواقي الشرائح الطولية من متوسطاتها بعد تأثيري القطاع والعامل (الخطأ أ)؛ وبواقي التفاعل هي ما يتبقى من كل قطعة بعد الشريحتين والتوليفة والقطاع (الخطأ ج). كلاهما مقيد، لذا فاختبارات الطبيعية تقريبية.",
       "status": "machineDraft"
     },
-    "report.assumptions.varianceNote": {
-      "text": "يُختبر تساوي التباين على قيم القطع لكل معاملة، لذا تدخل الفروق بين المكررات في تشتت كل معاملة وقد تخفي تباينات غير متساوية.",
+    "report.assumptions.varianceNote.blocks": {
+      "text": "يُختبر تساوي التباين على البواقي بعد القطاعات والمعاملات باختبار ليفين كما صححه أونيل وماثيوز (2002) للقطاعات. ومع ثلاثة مكررات أو أربعة لا يكشف إلا الفروق الكبيرة.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote.crd": {
+      "text": "مع ثلاث قطع لكل معاملة لا يكشف اختبار تساوي التباين إلا الفروق الكبيرة جدًا.",
       "status": "machineDraft"
     },
     "report.chart.againstCheck": {

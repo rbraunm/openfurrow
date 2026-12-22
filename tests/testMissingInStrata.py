@@ -107,13 +107,13 @@ def testTheTableIsStatsmodelsToo(gone):
 
 
 def testTheAssumptionsAreTestedOnRsResiduals(rice, strips):
-  """shapiro.test on lm's residuals and on the additive residuals of emmeans' main plots; the variances by an anova of the absolute deviations from the medians."""
+  """shapiro.test on lm's residuals and on the additive residuals of emmeans' main plots."""
   def told(document):
     layout = TrialLayout.forPackage(document.package, document.layout, [])
     of = assessAssumptions("Y", document.package, layout, document.observations, missingPlots=leastSquares)
-    return [round(value, 7) for test in (of.mainPlotNormality, of.normality) for value in (test.statistic, test.pValue)] + [round(of.equalVariance.statistic, 5)]
-  assert told(rice) == pytest.approx([0.98293095, 0.9751281, 0.9778944, 0.251527, 0.44512], abs=2e-6)
-  assert told(strips) == pytest.approx([0.97393803, 0.8675879, 0.97424868, 0.3056328, 0.25768], abs=2e-6)
+    return [round(value, 7) for test in (of.mainPlotNormality, of.normality) for value in (test.statistic, test.pValue)]
+  assert told(rice) == pytest.approx([0.98293095, 0.9751281, 0.9778944, 0.251527], abs=2e-6)
+  assert told(strips) == pytest.approx([0.97393803, 0.8675879, 0.97424868, 0.3056328], abs=2e-6)
 
 
 def testWithEveryPlotTheWayOfMissingPlotsGivesTheClassicalTable():

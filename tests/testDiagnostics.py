@@ -13,7 +13,6 @@ from openfurrow.analysis.diagnostics import (
   Assumptions,
   DiagnosticOutcome,
   assessAssumptions,
-  brownForsythe,
   brownForsytheGroups,
   rcbdResiduals,
   recommendTransform,
@@ -75,9 +74,9 @@ def testRejectsConstantSample():
 
 def testBrownForsytheMatchesScipyLevene():
   rng = np.random.default_rng(101)
-  for blockCount, treatmentCount in [(6, 3), (15, 4), (5, 5), (10, 3), (8, 4)]:
-    matrix = rng.normal(50.0, 10.0, (blockCount, treatmentCount)) + rng.normal(0.0, 3.0, (1, treatmentCount))
-    outcome = brownForsythe(matrix)
+  for plotCount, treatmentCount in [(6, 3), (15, 4), (5, 5), (10, 3), (8, 4)]:
+    matrix = rng.normal(50.0, 10.0, (plotCount, treatmentCount)) + rng.normal(0.0, 3.0, (1, treatmentCount))
+    outcome = brownForsytheGroups(list(matrix.T))
     columns = [list(matrix[:, j]) for j in range(treatmentCount)]
     reference = stats.levene(*columns, center="median")
     assert outcome.computed is True
@@ -86,9 +85,15 @@ def testBrownForsytheMatchesScipyLevene():
 
 
 def testBrownForsytheNotComputedWhenTooSmall():
-  outcome = brownForsythe(np.array([[1.0, 2.0, 3.0]]))
+  outcome = brownForsytheGroups([np.array([value]) for value in (1.0, 2.0, 3.0)])
   assert outcome.computed is False
   assert outcome.notComputedKey == "diagnostic.notComputed.needsTwoByTwo"
+
+
+def testWithThreePlotsATreatmentOnlyVeryLargeDifferencesAreFound():
+  random = np.random.default_rng(1)
+  found = lambda largest: np.mean([brownForsytheGroups([random.normal(size=3) * spread for spread in (largest, 1, 1, 1, 1, 1)]).pValue < 0.05 for _ in range(500)])
+  assert found(1) == 0 and found(3) < 0.01 < found(30)
 
 
 def testBrownForsytheOnUnequalGroupsMatchesScipyLevene():
@@ -206,7 +211,7 @@ def testAssessAssumptionsReturnsThreeComputedChecks():
 def testAssessAssumptionsFlagsCount2Violations():
   package, layout, observations = _stirretSetup("count2")
   assumptions = assessAssumptions("y", package, layout, observations, significanceLevel=0.05)
-  assert assumptions.equalVariance.pValue < 0.05
+  assert assumptions.equalVariance.pValue == pytest.approx(0.7761446, abs=1e-7)
   assert assumptions.nonAdditivity.pValue < 0.05
 
 

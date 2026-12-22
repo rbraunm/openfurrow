@@ -3,6 +3,7 @@
 
 import csv
 import json
+import re
 from datetime import date
 from pathlib import Path
 
@@ -128,9 +129,11 @@ def testBelowThresholdProbabilityUsesTheLocaleDecimalSeparator(workspace):
 
 
 def testOrdinaryAndThresholdProbabilitiesShareOneDecimalPolicy(workspace):
+  given = re.findall(r"\(P = 0\.(\d{4})\)", workspace.buildReport("L10N-1", locale="en-US"))
+  assert given
   for locale, separator in (("en-US", "."), ("es", ","), ("fr", ",")):
     report = workspace.buildReport("L10N-1", locale=locale)
-    assert f"P = 0{separator}9878" in report
+    assert all(f"P = 0{separator}{digits}" in report for digits in given)
     assert f"P < 0{separator}0001" in report
 
 
@@ -311,14 +314,14 @@ def testDiagnosticTextFollowsTheLocale(workspace, tmp_path, monkeypatch):
   source["locale"] = "fr"
   for entry in source["messages"].values():
     entry["status"] = "humanApproved"
-  source["messages"]["diagnostic.equalVariance.clear"]["text"] = "VERDICT-IN-LOCALE"
+  source["messages"]["diagnostic.notComputed.equalResiduals"]["text"] = "VERDICT-IN-LOCALE"
   (catalogCopy / "fr.json").write_text(json.dumps(source, indent=2, ensure_ascii=False), encoding="utf-8")
   monkeypatch.setattr(catalog, "_localeDirectory", catalogCopy)
 
   before = workspace.contentHashFor("L10N-1")
   localized = workspace.buildReport("L10N-1", locale="fr")
   assert "VERDICT-IN-LOCALE" in localized
-  assert "No evidence of unequal variance" not in localized
+  assert "do not differ in size" in workspace.buildReport("L10N-1", locale="en-US")
   assert workspace.contentHashFor("L10N-1") == before
 
 

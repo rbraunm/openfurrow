@@ -1380,7 +1380,8 @@ def _assumptionsSubsection(
     "",
     translator.text(assumptions.residualsNoteKey),
     "",
-    *([translator.text("report.assumptions.varianceNote"), ""] if package.design.designType is not DesignType.crd else []),
+    translator.text(assumptions.varianceNoteKey),
+    "",
   ]
   if assumptions.recommendationKey:
     if assumptions.recommendationTransform is not None:

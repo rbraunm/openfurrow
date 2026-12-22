@@ -23,7 +23,7 @@ from openfurrow.analysis.anova import (
   residualSumOfSquares,
   tested,
 )
-from openfurrow.analysis.linearModel import ModelFactor, ModelFit, fitModel
+from openfurrow.analysis.linearModel import ModelFactor, ModelFit, codedColumns, fitModel
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, criticalValue, lettersFor, methodKeyFor, ownTreatmentsOnly
 from openfurrow.analysis.missingPlots import MissingCell, MissingHandling, MissingPlotPolicy, SumsOfSquares
 from openfurrow.schema.assessment import Transform
@@ -109,6 +109,19 @@ def splitPlotValues(package: TrialPackage, cells: BlockTreatmentCells) -> tuple[
   values = numpy.empty((len(cells.blocks), len(mainLevels), len(subLevels)), dtype=float)
   values[:, mainOf, subOf] = cells.values
   return values, mainLevels, subLevels
+
+
+def byTreatment(package: TrialPackage, cells: BlockTreatmentCells, table: numpy.ndarray) -> numpy.ndarray:
+  """A table indexed [block, main-plot level, subplot level] as blocks by treatments."""
+  _, _, mainOf, subOf = _levels(package, cells.treatmentCodes)
+  return table[:, mainOf, subOf]
+
+
+def strataColumns(package: TrialPackage, cells: BlockTreatmentCells, blockIndex: numpy.ndarray, treatmentIndex: numpy.ndarray, designType: DesignType) -> list[numpy.ndarray]:
+  """The columns of the model `fitStrata` fits, for these plots."""
+  mainLevels, subLevels, mainOf, subOf = _levels(package, cells.treatmentCodes)
+  block, main, sub = (len(cells.blocks), blockIndex), (len(mainLevels), mainOf[treatmentIndex]), (len(subLevels), subOf[treatmentIndex])
+  return [codedColumns(term) for term in ([block], [main], [block, main], [sub], *([[block, sub]] if designType is DesignType.stripPlot else []), [main, sub])]
 
 
 def _levels(package: TrialPackage, treatmentCodes: list[str]) -> tuple[list[str], list[str], numpy.ndarray, numpy.ndarray]:

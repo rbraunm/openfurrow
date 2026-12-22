@@ -54,9 +54,7 @@ def testSplitPlotChecksMatchEachStratum():
     assert outcome.pValue == pytest.approx(reference.pvalue, abs=1e-6)
   assert assumptions.mainPlotNormality.nameKey == "diagnostic.mainPlotNormality.name"
   assert assumptions.normality.nameKey == "diagnostic.subPlotNormality.name"
-  levene = stats.levene(*(group["y"] for _, group in frame.groupby("t")), center="median")
-  assert assumptions.equalVariance.statistic == pytest.approx(levene.statistic, rel=1e-9)
-  assert assumptions.nonAdditivity is None
+  assert assumptions.equalVariance.nameKey == "diagnostic.blockedVariance.name" and assumptions.nonAdditivity is None
 
 
 def testReportGivesEachDesignsChecks():

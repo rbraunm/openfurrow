@@ -187,6 +187,6 @@ def testReportRendersForRealCountTrial():
   assert "Borer count October 19" in report
   assert "Protected" in report
   assert report.count("### Assumption checks") == 2
-  assert "Brown-Forsythe" in report
+  assert "Equal variance across treatments (Levene, corrected for blocks): F(3, 42) = " in report
   assert "Tukey" in report
   assert "Shapiro-Wilk" in report

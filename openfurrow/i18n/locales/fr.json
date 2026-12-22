@@ -77,6 +77,14 @@
       "text": "non calculé: {count} résidus (le test est défini pour {maximum} au plus)",
       "status": "machineDraft"
     },
+    "diagnostic.notComputed.mirroredResiduals": {
+      "text": "non calculé : avec seulement deux traitements ou deux blocs, les résidus vont par paires symétriques qui ne disent rien des variances",
+      "status": "machineDraft"
+    },
+    "diagnostic.notComputed.equalResiduals": {
+      "text": "non calculé : hormis blocs et traitements, les résidus ne diffèrent pas en taille",
+      "status": "machineDraft"
+    },
     "diagnostic.reading": {
       "text": "{verdict} (P {probability}).",
       "status": "machineDraft"
@@ -99,6 +107,10 @@
     },
     "diagnostic.interactionNormality.name": {
       "text": "Normalité des résidus de l'interaction (Shapiro-Wilk)",
+      "status": "machineDraft"
+    },
+    "diagnostic.blockedVariance.name": {
+      "text": "Égalité des variances entre traitements (Levene, corrigé pour les blocs)",
       "status": "machineDraft"
     },
     "hierarchy.level.organization": {
@@ -389,8 +401,12 @@
       "text": "Les résidus des bandes en long viennent de leurs moyennes après les effets de bloc et de facteur (erreur a) ; ceux de l'interaction sont ce qui reste de chaque parcelle après les deux bandes, la combinaison et le bloc (erreur c). Les deux sont contraints ; les tests de normalité sont donc approchés.",
       "status": "machineDraft"
     },
-    "report.assumptions.varianceNote": {
-      "text": "L'égalité des variances est testée sur les valeurs des parcelles de chaque traitement; les différences entre blocs font donc partie de la dispersion de chaque traitement et peuvent cacher des variances inégales.",
+    "report.assumptions.varianceNote.blocks": {
+      "text": "L'égalité des variances est testée sur les résidus, après blocs et traitements, par le test de Levene corrigé pour les blocs par O'Neill et Mathews (2002). Avec trois ou quatre répétitions, il ne détecte que de grandes différences.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote.crd": {
+      "text": "Avec trois parcelles par traitement, le test d'égalité des variances ne détecte que de très grandes différences.",
       "status": "machineDraft"
     },
     "report.chart.againstCheck": {

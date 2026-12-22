@@ -8,11 +8,12 @@ import pandas as pd
 import pytest
 import statsmodels.api as sm
 import statsmodels.formula.api as smf
-from scipy import stats
 
 from openfurrow.analysis import MeanComparison
 from openfurrow import schemaVersion
 from openfurrow.analysis import AnalysisError, analyzeRcbd, assessAssumptions, separateMeans
+from openfurrow.analysis.anova import additiveResiduals
+from openfurrow.analysis.homogeneity import leveneOfTable
 from openfurrow.analysis.transforms import backTransformMean
 from openfurrow.design import generateRcbdLayout
 from openfurrow.reports.report import buildReport
@@ -131,11 +132,11 @@ def testDiagnosticsRunOnTransformedScale():
   transformed = assessAssumptions("Y", packageSqrt, layoutSqrt, observationsSqrt)
   assert transformed.equalVariance.statistic != pytest.approx(rawVariance)
 
-  # And the transformed diagnostic matches scipy on the sqrt-transformed columns.
+  # And it is the test on the square roots.
   treatments = sorted({treatment for treatment, _ in values})
   blocks = sorted({block for _, block in values})
-  columns = [[math.sqrt(values[(treatment, block)]) for block in blocks] for treatment in treatments]
-  reference = stats.levene(*columns, center="median")
+  table = np.sqrt([[values[(treatment, block)] for treatment in treatments] for block in blocks])
+  reference = leveneOfTable(additiveResiduals(table))
   assert transformed.equalVariance.statistic == pytest.approx(reference.statistic, abs=1e-9)
 
 

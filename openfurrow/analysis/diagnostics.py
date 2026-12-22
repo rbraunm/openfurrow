@@ -10,11 +10,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from openfurrow.analysis.anova import additiveResiduals, collectBlockTreatmentCells
 from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups
+from openfurrow.analysis.homogeneity import Mirrored, leveneOfModel, leveneOfTable
 from openfurrow.analysis.leastSquares import TreatmentFit
+from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.latinSquare import fitLatinSquare
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.rcbd import collectRCBDCells, fitRCBDCells
-from openfurrow.analysis.splitPlot import fitStrata, splitPlotValues
+from openfurrow.analysis.splitPlot import byTreatment, fitStrata, splitPlotValues, strataColumns
 from openfurrow.analysis.distributions import fDistributionSurvival, inverseNormalCdf, normalCdf
 from openfurrow.analysis.transforms import preferredTransform
 from openfurrow.schema.assessment import MeasurementKind, Transform
@@ -139,14 +141,25 @@ class Assumptions(BaseModel):
   mainPlotNormality: DiagnosticOutcome | None = None
   normality: DiagnosticOutcome
   residualsNoteKey: str
+  varianceNoteKey: str
   recommendationKey: str | None = None
   recommendationTransform: Transform | None = None
   recommendationKind: MeasurementKind | None = None
 
 
-def brownForsythe(matrix, significanceLevel=0.05):
-  """Brown-Forsythe equal-variance test across treatments (columns of matrix, one row per plot of each)."""
-  return brownForsytheGroups([matrix[:, column] for column in range(matrix.shape[1])], significanceLevel)
+def leveneOutcome(test, significanceLevel):
+  """Levene's test on the residuals of a design with blocks, as `test` computes it."""
+  nameKey = "diagnostic.blockedVariance.name"
+  try:
+    found = test()
+  except Mirrored:
+    return DiagnosticOutcome(nameKey=nameKey, computed=False, notComputedKey="diagnostic.notComputed.mirroredResiduals")
+  if found is None:
+    return DiagnosticOutcome(nameKey=nameKey, computed=False, notComputedKey="diagnostic.notComputed.equalResiduals")
+  return DiagnosticOutcome(
+    nameKey=nameKey, computed=True, statisticName="F", statistic=found.statistic, numeratorDegreesOfFreedom=found.numeratorDegreesOfFreedom,
+    denominatorDegreesOfFreedom=found.denominatorDegreesOfFreedom, pValue=found.pValue,
+    readingKey="diagnostic.equalVariance.flagged" if found.pValue < significanceLevel else "diagnostic.equalVariance.clear")
 
 
 def brownForsytheGroups(groups, significanceLevel=0.05):
@@ -326,6 +339,7 @@ def assessAssumptions(
   if designType.hasStrata:
     strips = designType is DesignType.stripPlot
     cells = collectBlockTreatmentCells(assessmentCode, package, layout, observations, deviations)
+    blockIndex, treatmentIndex = numpy.nonzero(~numpy.isnan(cells.values))
     if cells.missing:
       fit = fitStrata(assessmentCode, package, cells, missingPlots, designType).model
       mainResiduals, residuals = rcbdResiduals(fit.meansOf(("block", package.design.mainPlotFactor))[1].reshape(len(cells.blocks), -1)), fit.residuals
@@ -334,16 +348,20 @@ def assessAssumptions(
       mainResiduals, residuals = splitPlotResiduals(values)
       if strips:
         residuals = stripPlotResiduals(values)
+      residuals = byTreatment(package, cells, residuals.reshape(values.shape)).ravel()
     mainPlotNormality = shapiroWilkResiduals(
       mainResiduals, significanceLevel, "diagnostic.stripNormality.name" if strips else "diagnostic.mainPlotNormality.name")
     normality = shapiroWilkResiduals(
       residuals, significanceLevel, "diagnostic.interactionNormality.name" if strips else "diagnostic.subPlotNormality.name")
-    equalVariance = brownForsytheGroups([column[~numpy.isnan(column)] for column in cells.values.T], significanceLevel)
+    equalVariance = leveneOutcome(lambda: leveneOfModel(
+      residuals, strataColumns(package, cells, blockIndex, treatmentIndex, designType), [codedColumns([(len(cells.blocks), blockIndex)])], treatmentIndex), significanceLevel)
   elif designType is DesignType.latinSquare:
     fit = fitLatinSquare(assessmentCode, package, layout, observations, missingPlots, deviations)
     normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
-    equalVariance = brownForsytheGroups(
-      [fit.values[fit.treatmentIndex == index] for index in range(len(fit.treatmentCodes))], significanceLevel)
+    size = layout.replications
+    square = [codedColumns([(size, fit.rowIndex)]), codedColumns([(size, fit.columnIndex)])]
+    equalVariance = leveneOutcome(lambda: leveneOfModel(
+      fit.model.residuals, [*square, codedColumns([(size, fit.treatmentIndex)])], square, fit.treatmentIndex), significanceLevel)
   elif designType is DesignType.crd:
     groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
     if groups.missing:
@@ -358,13 +376,13 @@ def assessAssumptions(
       blockIndex, treatmentIndex = numpy.nonzero(~numpy.isnan(cells.values))
       nonAdditivity = nonAdditivityOfFit(fit, blockIndex, treatmentIndex, significanceLevel)
       normality = shapiroWilkResiduals(fit.residuals, significanceLevel)
-      equalVariance = brownForsytheGroups(
-        [column[~numpy.isnan(column)] for column in cells.values.T], significanceLevel,
-      )
+      blocks = codedColumns([(cells.values.shape[0], blockIndex)])
+      equalVariance = leveneOutcome(lambda: leveneOfModel(
+        fit.residuals, [blocks, codedColumns([(cells.values.shape[1], treatmentIndex)])], [blocks], treatmentIndex), significanceLevel)
     else:
       nonAdditivity = tukeyNonAdditivity(cells.values, significanceLevel)
       normality = shapiroWilkResiduals(rcbdResiduals(cells.values), significanceLevel)
-      equalVariance = brownForsythe(cells.values, significanceLevel)
+      equalVariance = leveneOutcome(lambda: leveneOfTable(additiveResiduals(cells.values)), significanceLevel)
   outcomes = [outcome for outcome in (equalVariance, nonAdditivity, mainPlotNormality, normality) if outcome is not None]
   recommendationKey, recommendationTransform, recommendationKind = recommendTransform(
     outcomes,
@@ -380,6 +398,7 @@ def assessAssumptions(
     mainPlotNormality=mainPlotNormality,
     normality=normality,
     residualsNoteKey=f"report.assumptions.residualsNote.{designType.value}",
+    varianceNoteKey="report.assumptions.varianceNote.crd" if designType is DesignType.crd else "report.assumptions.varianceNote.blocks",
     recommendationKey=recommendationKey,
     recommendationTransform=recommendationTransform,
     recommendationKind=recommendationKind,

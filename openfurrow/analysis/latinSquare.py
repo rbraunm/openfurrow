@@ -41,6 +41,8 @@ class LatinSquareFit:
   treatmentCodes: list[str]
   values: numpy.ndarray
   treatmentIndex: numpy.ndarray
+  rowIndex: numpy.ndarray
+  columnIndex: numpy.ndarray
   missing: list[MissingCell]
 
 
@@ -66,15 +68,16 @@ def fitLatinSquare(
   values = numpy.array(onAnalysedScale(assessmentCode, rating, [recorded[plot.plotNumber] for plot in present]), dtype=float)
   size = layout.replications
   treatmentIndex = numpy.array([codes.index(plot.treatmentCode) for plot in present], dtype=int)
+  rowIndex, columnIndex = numpy.array([(plot.block - 1, plot.positionInBlock - 1) for plot in present], dtype=int).reshape(-1, 2).T
   try:
     model = fitModel(values, [
-      ModelFactor("row", size, numpy.array([plot.block - 1 for plot in present], dtype=int)),
-      ModelFactor("column", size, numpy.array([plot.positionInBlock - 1 for plot in present], dtype=int)),
+      ModelFactor("row", size, rowIndex),
+      ModelFactor("column", size, columnIndex),
       ModelFactor("treatment", len(codes), treatmentIndex),
     ], terms)
   except AnalysisError as error:
     raise AnalysisError(f"assessment '{assessmentCode}' is {error}") from error
-  return LatinSquareFit(model, codes, values, treatmentIndex, [
+  return LatinSquareFit(model, codes, values, treatmentIndex, rowIndex, columnIndex, [
     MissingCell(plotNumber=plot.plotNumber, treatmentCode=plot.treatmentCode, block=plot.block, handling=MissingHandling.leftOut,
                 excludedBy=excludedBy.get(plot.plotNumber, [])) for plot in absent])
 

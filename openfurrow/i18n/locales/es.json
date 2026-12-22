@@ -77,6 +77,14 @@
       "text": "no calculado: {count} residuos (la prueba está definida para un máximo de {maximum})",
       "status": "machineDraft"
     },
+    "diagnostic.notComputed.mirroredResiduals": {
+      "text": "no calculado: con solo dos tratamientos o dos bloques, los residuos vienen en pares simétricos que nada dicen de las varianzas",
+      "status": "machineDraft"
+    },
+    "diagnostic.notComputed.equalResiduals": {
+      "text": "no calculado: aparte de bloques y tratamientos, los residuos no difieren en tamaño",
+      "status": "machineDraft"
+    },
     "diagnostic.reading": {
       "text": "{verdict} (P {probability}).",
       "status": "machineDraft"
@@ -99,6 +107,10 @@
     },
     "diagnostic.interactionNormality.name": {
       "text": "Normalidad de los residuos de la interacción (Shapiro-Wilk)",
+      "status": "machineDraft"
+    },
+    "diagnostic.blockedVariance.name": {
+      "text": "Igualdad de varianzas entre tratamientos (Levene, corregido por bloques)",
       "status": "machineDraft"
     },
     "hierarchy.level.organization": {
@@ -389,8 +401,12 @@
       "text": "Los residuos de las franjas a lo largo provienen de sus medias tras los efectos de bloque y factor (error a); los de la interacción son lo que queda de cada parcela tras ambas franjas, la combinación y el bloque (error c). Ambos están restringidos, por lo que las pruebas de normalidad son aproximadas.",
       "status": "machineDraft"
     },
-    "report.assumptions.varianceNote": {
-      "text": "La igualdad de varianzas se prueba con los valores de las parcelas de cada tratamiento, de modo que las diferencias entre bloques forman parte de la dispersión de cada tratamiento y pueden ocultar varianzas desiguales.",
+    "report.assumptions.varianceNote.blocks": {
+      "text": "La igualdad de varianzas se prueba con los residuos, tras bloques y tratamientos, mediante la prueba de Levene corregida para bloques por O'Neill y Mathews (2002). Con tres o cuatro repeticiones solo detecta diferencias grandes.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote.crd": {
+      "text": "Con tres parcelas por tratamiento, la prueba de igualdad de varianzas solo detecta diferencias muy grandes.",
       "status": "machineDraft"
     },
     "report.chart.againstCheck": {

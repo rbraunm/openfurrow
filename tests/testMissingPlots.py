@@ -32,6 +32,7 @@ from openfurrow.analysis.yates import tolerance as yatesTolerance
 from openfurrow.design import generateLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.validation import dataFolder
+from testHomogeneity import dense, dummies
 
 handled = (MissingPlotPolicy.leastSquares, MissingPlotPolicy.estimate)
 
@@ -638,10 +639,9 @@ def testAssumptionChecksUseThePlotsPresent():
     assessAssumptions("Y", package, layout, observations)
   for policy in handled:
     assumptions = assessAssumptions("Y", package, layout, observations, 0.05, policy)
-    levene = stats.levene(*(frame.loc[frame["treatment"] == code, "y"] for code in stirretTreatments), center="median")
-    assert assumptions.equalVariance.statistic == pytest.approx(levene.statistic, rel=1e-9)
-    assert assumptions.equalVariance.pValue == pytest.approx(levene.pvalue, rel=1e-6)
-    assert assumptions.equalVariance.denominatorDegreesOfFreedom == len(frame) - 4
+    variances = assumptions.equalVariance
+    assert (variances.statistic, variances.numeratorDegreesOfFreedom, variances.denominatorDegreesOfFreedom, variances.pValue) == pytest.approx(
+      dense([dummies(frame["block"]), dummies(frame["treatment"])], [dummies(frame["block"])], frame["treatment"], frame["y"].to_numpy()), rel=1e-7)
     fit = statsmodelsFormula.ols("y ~ C(block) + C(treatment)", data=frame).fit()
     shapiro = stats.shapiro(fit.resid.to_numpy())
     assert assumptions.normality.statistic == pytest.approx(shapiro.statistic, abs=1e-7)

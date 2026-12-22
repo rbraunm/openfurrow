@@ -1317,8 +1317,12 @@
       "text": "Recommendation: {recommendation}",
       "status": "humanApproved"
     },
-    "report.assumptions.varianceNote": {
-      "text": "Equal variance is tested on the plot values of each treatment, so differences between blocks are part of every treatment's spread and can hide unequal variances.",
+    "report.assumptions.varianceNote.blocks": {
+      "text": "Equal variance is tested on the residuals, after blocks and treatments, by Levene's test as O'Neill and Mathews (2002) correct it for blocks. With three or four replications it finds only large differences.",
+      "status": "humanApproved"
+    },
+    "report.assumptions.varianceNote.crd": {
+      "text": "With three plots of a treatment, the test of equal variance finds only very large differences.",
       "status": "humanApproved"
     },
     "report.heading.reproducibility": {
@@ -2489,6 +2493,14 @@
       "text": "not computed: {count} residuals (the test is defined for at most {maximum})",
       "status": "humanApproved"
     },
+    "diagnostic.notComputed.mirroredResiduals": {
+      "text": "not computed: with only two treatments or two blocks, residuals come in mirrored pairs that say nothing about variances",
+      "status": "humanApproved"
+    },
+    "diagnostic.notComputed.equalResiduals": {
+      "text": "not computed: apart from blocks and treatments, the residuals do not differ in size",
+      "status": "humanApproved"
+    },
     "diagnostic.line": {
       "text": "{name}: {statistic}. {reading}",
       "status": "humanApproved"
@@ -2511,6 +2523,10 @@
     },
     "diagnostic.interactionNormality.name": {
       "text": "Normality of the interaction residuals (Shapiro-Wilk)",
+      "status": "humanApproved"
+    },
+    "diagnostic.blockedVariance.name": {
+      "text": "Equal variance across treatments (Levene, corrected for blocks)",
       "status": "humanApproved"
     },
     "report.draftNotice": {
