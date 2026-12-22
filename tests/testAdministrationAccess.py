@@ -248,6 +248,8 @@ def testSomeoneWhoManagesAccessAtAPlaceOnlyGetsTheRolesGivenWithinIt(location):
   assert [option.split('"')[1] for option in scopes.split("<option value=")[1:]] == [
     "", "place:station/trials", placeScope, trialScope]
   assert 'name="holderName"' in page and '<select id="giveHolder"' not in page
+  people = page[page.index('id="accessHeading"'):page.index('id="giveRoleHeading"')]
+  assert people.count("(given above this)") == 2 and ">admin<" in people and "second" not in people
 
   def post(**data):
     return lead.post("/administration/assignments", data=data, headers=origin)
@@ -282,6 +284,8 @@ def testSomeoneWhoManagesAccessAtAPlaceOnlyGetsTheRolesGivenWithinIt(location):
   assert both[both.index("<tbody>"):both.index("</tbody>")].count("<tr>") == 2
   admin = text(signedIn(location, "admin").get("/administration/assignments"))
   assert '<select id="giveHolder"' in admin and 'name="holderName"' not in admin
+  one = text(signedIn(location, "admin").get("/administration/assignments?within=place:station/second"))
+  assert shown(english.text("web.administration.access.heading")) in one and ">lead<" in one
 
 
 def testThePagesRefuseToLoseTheLastAccountThatManagesAccess(location):

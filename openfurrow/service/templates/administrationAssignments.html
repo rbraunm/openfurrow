@@ -26,10 +26,49 @@
 <h2 dir="auto">{{ t.text('web.administration.assignments.within', scope=withinName) }}</h2>
 {% else %}
 <p class="intro">{{ t.text('web.administration.about.assignments') }}</p>
+<form class="import-form administration-form administration-inline" method="get" action="{{ url_for('web.administrationAssignments') }}">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ localeArgument }}">{% endif %}
+  <div>
+    <label class="field-label" for="within">{{ t.text('web.administration.assignments.onePlace') }}</label>
+    <select id="within" name="within">
+      {% for choice in scopeChoices if choice.scope != 'server' %}<option value="{{ choice.scope }}">{{ '  ' * (choice.depth - 1) }}{{ choice.label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.administration.assignments.show') }}</button></div>
+</form>
 {% endif %}
 {{ parts.messages() }}
 
 {{ parts.assignmentTable(assignments, here, true, none) }}
+
+{% if within %}
+<section aria-labelledby="accessHeading">
+  <h2 id="accessHeading">{{ t.text('web.administration.access.heading') }}</h2>
+  <p class="intro">{{ t.text('web.administration.access.intro') }}</p>
+  {% if access %}
+  <div class="table-scroll">
+    <table class="trials">
+      <thead><tr>
+        <th scope="col">{{ t.text('web.administration.accounts.displayName') }}</th><th scope="col">{{ t.text('web.administration.accounts.userName') }}</th>
+        <th scope="col">{{ t.text('web.administration.assignments.role') }}</th><th scope="col">{{ t.text('web.administration.access.by') }}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in access %}
+        <tr>
+          <td dir="auto">{{ row.entry.displayName }}{% if not row.entry.active %} ({{ t.text('web.administration.accounts.inactive') }}){% endif %}</td>
+          <td class="code" dir="auto">{{ row.entry.userName }}</td>
+          <td dir="auto">{{ row.roleName }}</td>
+          <td dir="auto">{{ row.scopeName }}{% if row.entry.groupName %}, {{ t.text('web.administration.access.group', name=row.entry.groupName) }}{% endif %}{% if row.entry.above %} <span class="help">{{ t.text('web.administration.access.above') }}</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="notice">{{ t.text('web.administration.access.none') }}</p>
+  {% endif %}
+</section>
+{% endif %}
 
 <section aria-labelledby="giveRoleHeading">
   <h2 id="giveRoleHeading">{{ t.text('web.administration.assignments.giveHeading') }}</h2>

@@ -2581,6 +2581,10 @@
       "text": "أنت تدير الوصول في الأماكن والتجارب المعروضة هنا، لا في الخادم: ترى الأدوار الممنوحة فيها وداخلها وتمنحها وتستردّها.",
       "status": "machineDraft"
     },
+    "web.administration.assignments.onePlace": {
+      "text": "عرض مكان واحد أو تجربة واحدة",
+      "status": "machineDraft"
+    },
     "web.administration.audit.action": {
       "text": "الإجراء",
       "status": "machineDraft"
@@ -5911,6 +5915,30 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "هل يحفظ سجل التدقيق أيضًا من قرأ التجربة ومن أخذ بيانات منها، مرة في اليوم لكل جزء.",
+      "status": "machineDraft"
+    },
+    "web.administration.access.heading": {
+      "text": "من يستطيع الوصول",
+      "status": "machineDraft"
+    },
+    "web.administration.access.intro": {
+      "text": "كل شخص له دور هنا أو في الداخل أو في مستوى أعلى، وكيف حصل عليه.",
+      "status": "machineDraft"
+    },
+    "web.administration.access.by": {
+      "text": "مُنح",
+      "status": "machineDraft"
+    },
+    "web.administration.access.group": {
+      "text": "عبر المجموعة {name}",
+      "status": "machineDraft"
+    },
+    "web.administration.access.above": {
+      "text": "(مُنح في مستوى أعلى)",
+      "status": "machineDraft"
+    },
+    "web.administration.access.none": {
+      "text": "لا يصل إلى هذا أحد غير من لا يحتاج إلى تسجيل الدخول.",
       "status": "machineDraft"
     },
     "web.record.heading": {

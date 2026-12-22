@@ -2581,6 +2581,10 @@
       "text": "Usted gestiona el acceso en los lugares y ensayos que se ofrecen aquí, no en el servidor: ve, da y retira los roles dados allí y dentro de ellos.",
       "status": "machineDraft"
     },
+    "web.administration.assignments.onePlace": {
+      "text": "Ver un lugar o un ensayo",
+      "status": "machineDraft"
+    },
     "web.administration.audit.action": {
       "text": "Acción",
       "status": "machineDraft"
@@ -5911,6 +5915,30 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "Si el registro de auditoría guarda también quién leyó un ensayo y quién sacó datos de él, una vez al día por cada parte.",
+      "status": "machineDraft"
+    },
+    "web.administration.access.heading": {
+      "text": "Quién tiene acceso",
+      "status": "machineDraft"
+    },
+    "web.administration.access.intro": {
+      "text": "Cada persona con un rol aquí, dentro o por encima, y cómo lo obtuvo.",
+      "status": "machineDraft"
+    },
+    "web.administration.access.by": {
+      "text": "Dado",
+      "status": "machineDraft"
+    },
+    "web.administration.access.group": {
+      "text": "por el grupo {name}",
+      "status": "machineDraft"
+    },
+    "web.administration.access.above": {
+      "text": "(dado por encima)",
+      "status": "machineDraft"
+    },
+    "web.administration.access.none": {
+      "text": "Nadie más que quien no necesita iniciar sesión tiene acceso.",
       "status": "machineDraft"
     },
     "web.record.heading": {

@@ -191,6 +191,20 @@ builtInRoles: dict[str, RoleDefinition] = {
 }
 
 
+class AccessEntry(BaseModel):
+  """Someone who reaches a place or a trial, and by which role: `scope` is where it was given, `groupName` the group it came through."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  userName: str
+  displayName: str
+  active: bool
+  roleCode: str
+  scope: str
+  groupName: str | None
+  above: bool
+
+
 class RoleAssignment(BaseModel):
   """A role given to exactly one of an account, a group or a workload rule."""
 

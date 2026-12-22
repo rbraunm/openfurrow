@@ -122,6 +122,7 @@ from openfurrow.identity.model import (
   Group,
   IdentityError,
   Permission,
+  AccessEntry,
   RoleAssignment,
   RoleDefinition,
   SignInMode,
@@ -307,6 +308,7 @@ from openfurrow.store.hierarchy import (
   listPlaces as _listPlaces,
   loadLevels as _loadLevels,
   moveTrial as _moveTrial,
+  scopeChain as _scopeChain,
   replaceLevels as _replaceLevels,
   trialPlace as _trialPlace,
   trialsIn as _trialsIn,
@@ -875,6 +877,19 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         inside |= {f"trial:{code}" for code, _ in _trialsIn(session, name)}
       return [given for given in every
               if given.scope in inside or (kind == "place" and given.scope.startswith(f"place:{name}/"))]
+
+  def accessWithin(self, scope: str) -> list[AccessEntry]:
+    """The people a place or a trial is open to, by a role given there, inside it or above it, for whoever manages access there."""
+    given = self.assignmentsWithin(scope)
+    with _sessionScope(self._engine) as session:
+      above = [written for _, written in _scopeChain(session, scope) if written != scope]
+      accounts, groups = {account.userName: account for account in _listAccounts(session)}, {group.name: group.members for group in _listGroups(session)}
+      every = given + [one for one in _listAssignments(session) if one.scope in above and one not in given]
+    entries = [
+      AccessEntry(userName=userName, displayName=accounts[userName].displayName, active=accounts[userName].active, roleCode=one.roleCode, scope=one.scope,
+                  groupName=one.groupName, above=one.scope in above and one.scope != scope)
+      for one in every for userName in ([one.userName] if one.userName is not None else groups[one.groupName] if one.groupName is not None else [])]
+    return sorted(entries, key=lambda one: (one.displayName.casefold(), one.userName, one.above, one.scope))
 
   def signIn(self, userName: str, password: str, surface: str) -> tuple[Account, str]:
     """Check a user name and password; return the account and a new session token."""

@@ -227,7 +227,7 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
   def assignmentsWithin(translator, granted: list[str]) -> Response:
     """The roles given at a place or a trial and inside it."""
     within = request.args.get("within") or granted[0]
-    if within not in granted:
+    if within not in granted and not ("server" in granted and within in {choice.scope for choice in pages.scopeChoices(translator)}):
       raise pages.unknown(translator, "scope", within)
     kind, _, name = within.partition(":")
     inside = {within} | ({f"trial:{code}" for code, _ in workspace.trialsIn(name)} if kind == "place" else set())
@@ -248,11 +248,14 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
                           done="given" if action == "give" else "takenBack")
       except refusals as error:
         problems = pages.reasons(error)
+    roles = workspace.roles()
     context = {
       "assignments": pages.assignmentRows(workspace.assignmentsWithin(within), translator), "holders": None,
       "roleChoices": pages.roleChoices(translator), "scopeChoices": choices, "typed": typed, "within": within,
       "withinName": pages.scopeName(within, translator),
-      "managed": [(scope, pages.scopeName(scope, translator)) for scope in granted],
+      "managed": [] if "server" in granted else [(scope, pages.scopeName(scope, translator)) for scope in granted],
+      "access": [{"entry": one, "roleName": pages.roleName(roles[one.roleCode], translator), "scopeName": pages.scopeName(one.scope, translator)}
+                 for one in workspace.accessWithin(within)],
     }
     return pages.render("administrationAssignments.html", translator, problems, **context)
 
@@ -261,7 +264,7 @@ def registerAccessPages(blueprint: Blueprint, workspace: Workspace, pages: Pages
     """Every role given, to whom and where; give one to an account, a group or a workload rule, or take one back."""
     translator = pages.translator()
     granted = workspace.scopesGranting(Permission.manageAccess)
-    if granted and "server" not in granted:
+    if granted and ("server" not in granted or request.args.get("within")):
       return assignmentsWithin(translator, granted)
     typed = {"roleCode": "", "scope": "", "holder": ""}
     problems: list[str] = []

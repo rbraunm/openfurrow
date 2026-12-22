@@ -2581,6 +2581,10 @@
       "text": "Vous gérez l'accès aux lieux et aux essais proposés ici, et non au serveur : vous voyez, donnez et reprenez les rôles donnés à ces endroits et à l'intérieur.",
       "status": "machineDraft"
     },
+    "web.administration.assignments.onePlace": {
+      "text": "Voir un lieu ou un essai",
+      "status": "machineDraft"
+    },
     "web.administration.audit.action": {
       "text": "Action",
       "status": "machineDraft"
@@ -5911,6 +5915,30 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "Si le journal d'audit garde aussi qui a lu un essai et qui en a sorti des données, une fois par jour pour chaque partie.",
+      "status": "machineDraft"
+    },
+    "web.administration.access.heading": {
+      "text": "Qui y a accès",
+      "status": "machineDraft"
+    },
+    "web.administration.access.intro": {
+      "text": "Chaque personne ayant un rôle ici, à l'intérieur ou au-dessus, et d'où il lui vient.",
+      "status": "machineDraft"
+    },
+    "web.administration.access.by": {
+      "text": "Donné",
+      "status": "machineDraft"
+    },
+    "web.administration.access.group": {
+      "text": "par le groupe {name}",
+      "status": "machineDraft"
+    },
+    "web.administration.access.above": {
+      "text": "(donné au-dessus)",
+      "status": "machineDraft"
+    },
+    "web.administration.access.none": {
+      "text": "Personne d'autre que ceux qui n'ont pas besoin de se connecter n'y a accès.",
       "status": "machineDraft"
     },
     "web.record.heading": {

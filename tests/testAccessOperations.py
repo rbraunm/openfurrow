@@ -365,6 +365,15 @@ def testTheRolesGivenWithinAPlaceAreReadByWhoeverManagesAccessThere(location):
   assert operator.assignmentsWithin("place:station") == given
   assert len(operator.assignments()) == len(given) + 2
 
+  operator.setMembership("team", "viewer", True)
+  told = [(one.userName, one.roleCode, one.scope, one.groupName, one.above) for one in lead.accessWithin(trialScope)]
+  assert told == [("admin", "administrator", "server", None, True), ("lead", "administrator", "place:station/trials", None, True), ("viewer", "dataCollector", trialScope, None, False),
+                  ("viewer", "viewer", "place:station", "team", True), ("viewer", "analyst", placeScope, "team", True), ("viewer", "viewer", "server", None, True)]
+  assert not any("second" in one.scope for one in lead.accessWithin("place:station/trials")), "what is given beside the place is not told"
+  assert [one.scope for one in operator.accessWithin("place:station/second")] == ["server", "place:station/second", "place:station", "server"]
+  with pytest.raises(NotFoundError):
+    lead.accessWithin("place:station/second")
+
   extra = RoleAssignment(roleCode="viewer", scope=trialScope, userName="admin")
   lead.assignRole(extra)
   assert lead.assignmentsWithin(trialScope) == [given[2], extra]

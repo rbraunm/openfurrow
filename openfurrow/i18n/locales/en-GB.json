@@ -3349,6 +3349,10 @@
       "text": "Choose who the role is given to: an account, a group or a workload rule.",
       "status": "humanApproved"
     },
+    "web.administration.assignments.onePlace": {
+      "text": "Look at one place or trial",
+      "status": "humanApproved"
+    },
     "web.administration.permission.view": {
       "text": "See trials, places and their settings",
       "status": "humanApproved"
@@ -5119,6 +5123,30 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "Whether the audit log also keeps who read a trial and who took data out of it, once a day for each part.",
+      "status": "humanApproved"
+    },
+    "web.administration.access.heading": {
+      "text": "Who can reach this",
+      "status": "humanApproved"
+    },
+    "web.administration.access.intro": {
+      "text": "Every person with a role here, inside it or above it, and how they came by it.",
+      "status": "humanApproved"
+    },
+    "web.administration.access.by": {
+      "text": "Given",
+      "status": "humanApproved"
+    },
+    "web.administration.access.group": {
+      "text": "through the group {name}",
+      "status": "humanApproved"
+    },
+    "web.administration.access.above": {
+      "text": "(given above this)",
+      "status": "humanApproved"
+    },
+    "web.administration.access.none": {
+      "text": "Nobody but whoever needs no sign-in reaches this.",
       "status": "humanApproved"
     },
     "web.record.heading": {

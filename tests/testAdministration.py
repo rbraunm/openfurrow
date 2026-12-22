@@ -296,7 +296,7 @@ def testARoleIsGivenAndTakenBackWithItsScopeChosenFromTheHierarchy(location):
   admin = signedIn(location, "admin")
   page = text(admin.get("/administration/assignments"))
   assert '<select id="giveScope" name="scope">' in page
-  assert re.findall(r'<option value="((?:server|place:|trial:)[^"]*)"', page) == [
+  assert re.findall(r'<option value="((?:server|place:|trial:)[^"]*)"', page[page.index('<select id="giveScope"'):]) == [
     "server", "place:station", "place:station/trials", placeScope, trialScope]
   for holder in ("user:admin", "user:viewer", "group:team", "rule:nightly"):
     assert f'<option value="{holder}"' in page
