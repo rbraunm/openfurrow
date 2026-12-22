@@ -26,15 +26,15 @@ def headings(report):
 
 def testASponsorsTemplateHoldsForThePlaceAndATrialMayHaveItsOwn(store):
   whole = store.buildReport("KIT-1")
-  assert headings(whole) == ["Design", "Treatments", "Ratings", "Assessments", "Deviations", "Assessment: Yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in whole
+  assert headings(whole) == ["Design", "Treatments", "Ratings", "Assessments", "Deviations", "Assessment: Grain yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in whole
   store.setSetting(f"place:{standardPath}", "report.sections", "results,design , deviations, reproducibility")
   store.setSetting(f"place:{standardPath}", "report.letterhead", "State University |  Plant Sciences")
   short = store.buildReport("KIT-1")
-  assert headings(short) == ["Assessment: Yield (YIELD)", "Design", "Deviations", "Reproducibility"] and "Trial code" not in short
+  assert headings(short) == ["Assessment: Grain yield (YIELD)", "Design", "Deviations", "Reproducibility"] and "Trial code" not in short
   assert short.splitlines()[:3] == [whole.splitlines()[0], "", "**State University \| Plant Sciences**"]
   assert store.wordReport("KIT-1").startswith(b"PK")
   store.setSetting("trial:KIT-1", "report.sections", "details, deviations, results, reproducibility")
-  assert headings(store.buildReport("KIT-1")) == ["Deviations", "Assessment: Yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in store.buildReport("KIT-1")
+  assert headings(store.buildReport("KIT-1")) == ["Deviations", "Assessment: Grain yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in store.buildReport("KIT-1")
 
 
 def testTheNumbersAndTheirProvenanceDoNotDependOnTheTemplate(store):
@@ -43,7 +43,7 @@ def testTheNumbersAndTheirProvenanceDoNotDependOnTheTemplate(store):
   store.setSetting("server", "report.sections", "results, deviations, reproducibility")
   after = store.keepAnalysis("KIT-1")
   assert before.runHash == after.runHash and before.number != after.number
-  for part in ("## Reproducibility", "## Assessment: Yield (YIELD)"):
+  for part in ("## Reproducibility", "## Assessment: Grain yield (YIELD)"):
     assert store.buildReport("KIT-1").split(part)[1].split("\n## ")[0].strip() == whole.split(part)[1].split("\n## ")[0].strip()
 
 
