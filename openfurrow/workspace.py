@@ -123,6 +123,7 @@ from openfurrow.identity.model import (
   IdentityError,
   Permission,
   AccessEntry,
+  PasswordSignIn,
   RoleAssignment,
   RoleDefinition,
   SignInMode,
@@ -134,7 +135,8 @@ from openfurrow.retention import Hold, PruneReport, RetainedTrial, RetentionErro
 from openfurrow.schema.hierarchy import HierarchyLevel, Place
 from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor, jsonValue as _jsonValue
 from openfurrow.store.attachments import addAttachment as _addAttachment, attachmentContent as _attachmentContent, listAttachments as _listAttachments
-from openfurrow.store.audit import AuditEvent, EventFilter, events as _auditEvents, record as _record
+from openfurrow.store.audit import (
+  AuditEvent, EventFilter, clearAddresses as _clearAddresses, events as _auditEvents, eventsForwarded as _eventsForwarded, eventsToForward as _eventsToForward, record as _record)
 from openfurrow.store.database import TrialRow, readSnapshot as _readSnapshot
 from openfurrow.store.reshape import LevelAddition, Reshaping, addLevel as _addLevel, removeLevel as _removeLevel
 from openfurrow.store.identity import (
@@ -182,6 +184,7 @@ from openfurrow.identity.providers import (
   fetchDiscovery as _fetchDiscovery,
   fromFederation as _fromFederation,
   institution as _institution,
+  askingForMultiFactor as _askingForMultiFactor,
   fromOpenIDConnect as _fromOpenIDConnect,
   fromSAML as _fromSAML,
   relyingParty as _relyingParty,
@@ -511,6 +514,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """`_acting` with manageAccess, for a change that takes access away."""
     with self._acting(Permission.manageAccess, scope) as session:
       yield session
+      session.flush()
+      self._requireAWayInForEmergencies(session)
       if self.actor.kind not in (ActorKind.account, ActorKind.workload) or self._signInModeIn(session) is not SignInMode.accounts:
         return
       session.flush()
@@ -553,9 +558,9 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       kind, _, name = scope.partition(":")
       if scope == "server":
         return _auditEvents(session, limit=limit, chosen=chosen)
-      if kind == "place":
-        return _auditEvents(session, name, [code for code, _ in _trialsIn(session, name)], limit, chosen)
-      return _auditEvents(session, None, [name], limit, chosen)
+      found = _auditEvents(session, name, [code for code, _ in _trialsIn(session, name)], limit, chosen) if kind == "place" else _auditEvents(session, None, [name], limit, chosen)
+      # Where people are reached from is for those who look after the whole server.
+      return [event.model_copy(update={"address": None}) for event in found]
 
   def addPackage(self, package: TrialPackage, place: str | None) -> None:
     """Persist a validated trial package and the layout generated from its seed, in `place`."""
@@ -722,6 +727,10 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       if key == "tasks.timeZone":
         _rescheduleAll(session, self._clock())
       self._audit(session, "setting.set", scope, {"key": key, "before": _jsonSetting(before), "after": _jsonSetting(after)})
+      if key in ("audit.addresses", "audit.addressDays"):
+        self._keepAddressesByTheRules(session)
+      if key in ("identity.passwordSignIn", "identity.emergencyAccount"):
+        self._requireAWayInForEmergencies(session)
 
   def clearSetting(self, scope: str, key: str) -> None:
     with self._acting(_definitionFor(key).permission, scope) as session:
@@ -732,6 +741,10 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       if key == "tasks.timeZone":
         _rescheduleAll(session, self._clock())
       self._audit(session, "setting.clear", scope, {"key": key, "after": _jsonSetting(after)})
+      if key in ("audit.addresses", "audit.addressDays"):
+        self._keepAddressesByTheRules(session)
+      if key in ("identity.passwordSignIn", "identity.emergencyAccount"):
+        self._requireAWayInForEmergencies(session)
 
   def effectiveSettings(self, scope: str) -> list[EffectiveSetting]:
     """Every setting's value at a scope, and where it was set."""
@@ -741,6 +754,40 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   @staticmethod
   def _signInModeIn(session) -> SignInMode:
     return {s.key: s.value for s in _effectiveSettings(session, "server")}["identity.signInMode"]
+
+  def _requireAWayInForEmergencies(self, session) -> None:
+    """Passwords are for the emergency account alone only while there is one, active, that can put things right."""
+    values = {one.key: one.value for one in _effectiveSettings(session, "server")}
+    if values["identity.passwordSignIn"] is not PasswordSignIn.emergencyOnly:
+      return
+    name = values["identity.emergencyAccount"]
+    if name is None or name not in _accountsHolding(session, Permission.manageAccess):
+      raise IdentityError("name with identity.emergencyAccount an active account that holds manageAccess at the server first: with "
+                          "identity.passwordSignIn emergencyOnly it is the one way in when the provider cannot be reached")
+
+  def _keepAddressesByTheRules(self, session) -> None:
+    values = {one.key: one.value for one in _effectiveSettings(session, "server")}
+    _clearAddresses(session, self._clock() - datetime.timedelta(days=values["audit.addressDays"]) if values["audit.addresses"] else None)
+
+  def requestRules(self) -> tuple[SignInMode, int | None]:
+    """How the service knows who acts, and for how many days it keeps the address a change comes from; None when it keeps none."""
+    with _sessionScope(self._engine) as session:
+      values = {one.key: one.value for one in _effectiveSettings(session, "server")}
+      return values["identity.signInMode"], values["audit.addressDays"] if values["audit.addresses"] else None
+
+  def eventsToForward(self, taskName: str, limit: int) -> list[AuditEvent]:
+    """What a task that sends the audit log on has not sent yet."""
+    with self._acting(Permission.viewAudit, "server") as session:
+      return _eventsToForward(session, taskName, limit)
+
+  def eventsForwarded(self, taskName: str, lastEventID: int) -> None:
+    with self._acting(Permission.viewAudit, "server") as session:
+      _eventsForwarded(session, taskName, lastEventID)
+
+  def passwordSignIn(self) -> PasswordSignIn:
+    """Who may sign in with a password this server holds; the sign-in page asks before anyone has signed in."""
+    with _sessionScope(self._engine) as session:
+      return {one.key: one.value for one in _effectiveSettings(session, "server")}["identity.passwordSignIn"]
 
   def signInMode(self) -> SignInMode:
     """How the service knows who acts: everyone (open) or signed-in accounts."""
@@ -908,8 +955,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   def signIn(self, userName: str, password: str, surface: str) -> tuple[Account, str]:
     """Check a user name and password; return the account and a new session token."""
     with _sessionScope(self._engine) as session:
-      hours = {s.key: s.value for s in _effectiveSettings(session, "server")}["identity.sessionHours"]
+      rules = {s.key: s.value for s in _effectiveSettings(session, "server")}
+      hours, emergency = rules["identity.sessionHours"], rules["identity.passwordSignIn"] is PasswordSignIn.emergencyOnly
       try:
+        if emergency and _foldedUserName(userName) != rules["identity.emergencyAccount"]:
+          raise IdentityError("this server takes no password of its own; sign in through your institution")
         account = _signIn(session, userName, password)
       except IdentityError:
         self._recordAs(session, Actor.everyone(surface), "signIn.refused", "server",
@@ -918,7 +968,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         raise
       token = _issueToken(session, account.userName, "session", datetime.timedelta(hours=hours), None)
       self._recordAs(session, Actor(kind=ActorKind.account, accountID=account.accountID, userName=account.userName,
-                                    surface=surface), "signIn", "server", {})
+                                    surface=surface), "signIn", "server", {"emergency": True} if emergency else {})
       return account, token
 
   def actorForSession(self, token: str, surface: str) -> Actor:
@@ -1324,10 +1374,12 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         self._requireOffered(session, provider, institution)
       if provider.kind is ProviderKind.openIDConnect:
         address, pending = _relyingParty(provider.settings).beginSignIn()
+        address = _askingForMultiFactor(provider.settings, address)
       elif provider.kind is ProviderKind.cas:
         address, pending = _casServer(provider.settings).beginSignIn()
       else:
-        address, pending = self._samlServiceProvider(provider, institution).beginSignIn()
+        asked = {"authenticationContexts": tuple(provider.settings.multiFactorContexts)} if provider.settings.requireMultiFactor else {}
+        address, pending = self._samlServiceProvider(provider, institution).beginSignIn(**asked)
       key = _startPending(session, name, {"purpose": "signIn", "protocol": dataclasses.asdict(pending), "next": next,
                                           "institution": institution})
       return address, key
@@ -1342,7 +1394,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       provider = self._enabledProvider(session, name, _redirectKinds)
       try:
         if provider.kind is ProviderKind.openIDConnect:
-          identity = _fromOpenIDConnect(_relyingParty(provider.settings).finishSignIn(
+          identity = _fromOpenIDConnect(provider.settings, _relyingParty(provider.settings).finishSignIn(
             OpenIDConnectPending(**state["protocol"]), answer))
         elif provider.kind is ProviderKind.cas:
           identity = _fromCAS(provider.settings, _casServer(provider.settings).finishSignIn(
@@ -1358,7 +1410,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
             chosen = _institution(provider.settings, state["institution"])
             identity = _fromFederation(provider.settings, chosen, _federationServiceProvider(
               provider.settings, chosen, replays).finishSignIn(SAMLPending(**state["protocol"]), answer["SAMLResponse"]))
-      except (SignInRefused, SAMLRefused, CASRefused) as error:
+      except (SignInRefused, SAMLRefused, CASRefused, ProviderFailure) as error:
         self._refusedSignIn(session, name, surface, str(error))
         raise ProviderFailure(f"{name} refused the sign-in: {error}") from None
       account, token = self._providerSession(session, provider, identity, surface)
@@ -1392,7 +1444,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     token = _issueToken(session, account.userName, "session", datetime.timedelta(hours=hours), None)
     _recordProviderSession(session, token, provider.name, identity)
     self._recordAs(session, Actor(kind=ActorKind.account, accountID=account.accountID, userName=account.userName,
-                           surface=surface), "signIn", "server", {"provider": provider.name})
+                           surface=surface), "signIn", "server", {"provider": provider.name, "multiFactor": identity.multiFactor})
     return account, token
 
   def handleProvisioning(self, name: str, method: str, path: str, query: str, headers: dict[str, str], body: bytes):

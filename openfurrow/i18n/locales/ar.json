@@ -2693,6 +2693,10 @@
       "text": "إلى (تاريخ)",
       "status": "machineDraft"
     },
+    "web.administration.audit.address": {
+      "text": "العنوان",
+      "status": "machineDraft"
+    },
     "web.administration.choose": {
       "text": "اختر",
       "status": "machineDraft"
@@ -3325,6 +3329,18 @@
       "text": "السمة التي تحمل اسم المستخدم للشخص.",
       "status": "machineDraft"
     },
+    "web.administration.provider.help.requireMultiFactor": {
+      "text": "السماح بالدخول فقط عندما يقول الموفّر إن عدة عوامل استُخدمت (⁦MFA⁩). يُطلب ذلك ويُتحقق منه.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.help.multiFactorContexts": {
+      "text": "بماذا يسمي الموفّر الدخول بعدة عوامل؛ واحد في كل سطر. ملف ⁦REFEDS⁩ و⁦phr⁩ و⁦phrh⁩ من ⁦OpenID Connect⁩ وملف ⁦Microsoft⁩ معروفة سلفًا.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.help.multiFactorAttribute": {
+      "text": "السمة التي يقول فيها خادم ⁦CAS⁩ كيف سجل الشخص دخوله.",
+      "status": "machineDraft"
+    },
     "web.administration.provider.isDisabled": {
       "text": "معطّل: لا أحد يسجّل الدخول ولا يُزوَّد شيء عبره. تبقى إعداداته وروابطه محفوظة.",
       "status": "machineDraft"
@@ -3659,6 +3675,14 @@
     },
     "web.administration.setting.identity.inviteGuests": {
       "text": "يمكن للمدعوين إلى تجربة الدخول بالاسم فقط دون حساب",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.passwordSignIn": {
+      "text": "من يسجل الدخول بكلمة مرور محفوظة في هذا الخادم. ⁦everyone⁩: كل حساب له كلمة مرور. ⁦emergencyOnly⁩: الحساب المسمى في ⁦identity.emergencyAccount⁩ فقط، ويدخل غيره عبر موفّر هوية.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.emergencyAccount": {
+      "text": "الحساب الوحيد الذي يدخل بكلمة مروره عندما تكون ⁦identity.passwordSignIn⁩ هي ⁦emergencyOnly⁩، لليوم الذي يتعذر فيه الوصول إلى الموفّر. ويُعلَّم كل استخدام في سجل التدقيق.",
       "status": "machineDraft"
     },
     "web.administration.setting.retention.auditLog": {
@@ -5277,6 +5301,14 @@
       "text": "محاولات كثيرة جدًا. انتظر {minutes} دقيقة ثم حاول مرة أخرى.",
       "status": "machineDraft"
     },
+    "web.signIn.emergency": {
+      "text": "دخول الطوارئ",
+      "status": "machineDraft"
+    },
+    "web.signIn.emergencyHelp": {
+      "text": "لحساب الطوارئ فقط عندما يتعذر الوصول إلى الموفّر.",
+      "status": "machineDraft"
+    },
     "web.signOut": {
       "text": "تسجيل الخروج",
       "status": "machineDraft"
@@ -5915,6 +5947,14 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "هل يحفظ سجل التدقيق أيضًا من قرأ التجربة ومن أخذ بيانات منها، مرة في اليوم لكل جزء.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.audit.addresses": {
+      "text": "هل يحفظ كل حدث في سجل التدقيق أيضًا عنوان الشبكة الذي جاء منه الطلب. هذه بيانات شخصية: يحدد ⁦audit.addressDays⁩ مدة حفظها.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.audit.addressDays": {
+      "text": "كم يومًا يحفظ سجل التدقيق عناوين الشبكة؛ أما الأحداث نفسها فتتبع قاعدة السجل.",
       "status": "machineDraft"
     },
     "web.administration.access.heading": {

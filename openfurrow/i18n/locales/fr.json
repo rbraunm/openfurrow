@@ -2693,6 +2693,10 @@
       "text": "Au (date)",
       "status": "machineDraft"
     },
+    "web.administration.audit.address": {
+      "text": "Adresse",
+      "status": "machineDraft"
+    },
     "web.administration.choose": {
       "text": "Choisir",
       "status": "machineDraft"
@@ -3325,6 +3329,18 @@
       "text": "L'attribut qui contient le nom d'utilisateur de la personne.",
       "status": "machineDraft"
     },
+    "web.administration.provider.help.requireMultiFactor": {
+      "text": "Ne laisser entrer que si le fournisseur dit que plusieurs facteurs ont été utilisés (MFA). C'est demandé et vérifié.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.help.multiFactorContexts": {
+      "text": "Comment le fournisseur nomme une connexion à plusieurs facteurs ; un par ligne. Le profil REFEDS, phr et phrh d'OpenID Connect et celui de Microsoft sont déjà connus.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.help.multiFactorAttribute": {
+      "text": "L'attribut dans lequel le serveur CAS dit comment la personne s'est connectée.",
+      "status": "machineDraft"
+    },
     "web.administration.provider.isDisabled": {
       "text": "Désactivé : personne ne se connecte et rien n'est provisionné par lui. Ses paramètres et ses liens sont conservés.",
       "status": "machineDraft"
@@ -3659,6 +3675,14 @@
     },
     "web.administration.setting.identity.inviteGuests": {
       "text": "Les personnes invitées à un essai peuvent entrer avec un nom seulement, sans compte",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.passwordSignIn": {
+      "text": "Qui se connecte avec un mot de passe détenu par ce serveur. everyone : tout compte qui en a un. emergencyOnly : seulement le compte nommé dans identity.emergencyAccount ; tous les autres passent par un fournisseur.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.emergencyAccount": {
+      "text": "Le seul compte qui se connecte avec son mot de passe quand identity.passwordSignIn vaut emergencyOnly, pour le jour où le fournisseur est injoignable. Chaque usage est signalé dans le journal d'audit.",
       "status": "machineDraft"
     },
     "web.administration.setting.retention.auditLog": {
@@ -5277,6 +5301,14 @@
       "text": "Trop d'essais. Attendez {minutes} minutes, puis réessayez.",
       "status": "machineDraft"
     },
+    "web.signIn.emergency": {
+      "text": "Connexion d'urgence",
+      "status": "machineDraft"
+    },
+    "web.signIn.emergencyHelp": {
+      "text": "Seulement pour le compte d'urgence, quand le fournisseur est injoignable.",
+      "status": "machineDraft"
+    },
     "web.signOut": {
       "text": "Se déconnecter",
       "status": "machineDraft"
@@ -5915,6 +5947,14 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "Si le journal d'audit garde aussi qui a lu un essai et qui en a sorti des données, une fois par jour pour chaque partie.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.audit.addresses": {
+      "text": "Si chaque événement du journal d'audit garde aussi l'adresse réseau d'où venait la requête. C'est une donnée personnelle : audit.addressDays dit combien de temps.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.audit.addressDays": {
+      "text": "Pendant combien de jours le journal d'audit garde les adresses réseau ; les événements eux-mêmes suivent la règle du journal.",
       "status": "machineDraft"
     },
     "web.administration.access.heading": {

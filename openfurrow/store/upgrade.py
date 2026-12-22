@@ -203,7 +203,17 @@ def _to33(connection: Connection) -> None:
   _addColumns(connection, "trial", {"responsibleID": Integer})
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33}
+def _to34(connection: Connection) -> None:
+  """The address a change came from, and how far the audit log was sent on."""
+  _addColumns(connection, "auditEvent", {"address": String})
+  tables = MetaData()
+  Table("scheduledTask", tables, Column("name", String, primary_key=True))
+  Table("auditForward", tables, Column("taskName", ForeignKey("scheduledTask.name", ondelete="CASCADE"), primary_key=True),
+        Column("lastEventID", Integer, nullable=False))
+  tables.create_all(connection, tables=[tables.tables["auditForward"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34}
 
 
 def versionOf(location: str) -> int:

@@ -26,7 +26,7 @@ from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
 from openfurrow.schema import RandomizationMethod, TrialPackage
 from openfurrow.version import schemaVersion
-from openfurrow.identity.model import Permission, SignInMode
+from openfurrow.identity.model import PasswordSignIn, Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
 from openfurrow.service.administration import registerAdministration
 from openfurrow.service.administration.pages import tokenRows
@@ -290,7 +290,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   def _signInPage(translator, problem: str | None = None, userName: str = "", status: int = 200) -> Response:
     providers = workspace.signInProviders()
-    context = {"problem": problem, "userName": userName, "next": _target(),
+    context = {"problem": problem, "userName": userName, "next": _target(), "emergencyOnly": workspace.passwordSignIn() is PasswordSignIn.emergencyOnly,
+               "emergency": bool(request.values.get("emergency")),
                "redirectProviders": [name for name, kind in providers if kind is not ProviderKind.ldap],
                "directories": [name for name, kind in providers if kind is ProviderKind.ldap]}
     return Response(render_template("signIn.html", **context, **_localeContext(translator)), status=status)

@@ -46,6 +46,7 @@
   </fieldset>
 </form>
 
+{% set withAddresses = events | map(attribute='event.address') | select | list | length > 0 %}
 {% if events %}
 <div class="table-scroll">
   <table class="trials audit">
@@ -54,6 +55,7 @@
         <th scope="col">{{ t.text('web.administration.audit.column.when') }}</th>
         <th scope="col">{{ t.text('web.administration.audit.column.who') }}</th>
         <th scope="col">{{ t.text('web.administration.audit.column.surface') }}</th>
+        {% if withAddresses %}<th scope="col">{{ t.text('web.administration.audit.address') }}</th>{% endif %}
         <th scope="col">{{ t.text('web.administration.audit.column.action') }}</th>
         <th scope="col">{{ t.text('web.administration.audit.column.where') }}</th>
         <th scope="col">{{ t.text('web.administration.audit.column.detail') }}</th>
@@ -65,6 +67,7 @@
         <td dir="ltr">{{ row.when }}</td>
         <td>{% if row.event.actorName %}<span class="code" dir="auto">{{ row.event.actorName }}</span> <span class="help">{{ row.actorKind }}</span>{% else %}{{ row.actorKind }}{% endif %}</td>
         <td class="code">{{ row.event.surface }}</td>
+        {% if withAddresses %}<td class="code" dir="ltr">{{ row.event.address or '' }}</td>{% endif %}
         <td class="code" dir="ltr">{{ row.event.action }}</td>
         <td dir="auto">{{ row.where }}</td>
         <td>{{ parts.detail(row.event.detail) }}</td>

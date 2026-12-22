@@ -3801,6 +3801,14 @@
       "text": "People invited to a trial may come in with a name only, without an account",
       "status": "humanApproved"
     },
+    "web.administration.setting.identity.passwordSignIn": {
+      "text": "Who signs in with a password this server holds. everyone: every account that has one. emergencyOnly: only the account named in identity.emergencyAccount; everybody else signs in through a provider.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.identity.emergencyAccount": {
+      "text": "The one account that signs in with its password when identity.passwordSignIn is emergencyOnly, for the day the provider cannot be reached. Each use is marked in the audit log.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.tasks.timeZone": {
       "text": "The time zone schedules are read in, an IANA name such as UTC or Africa/Nairobi.",
       "status": "humanApproved"
@@ -4253,6 +4261,18 @@
       "text": "The https address the provider reaches this server's SCIM endpoint at, without a trailing slash: https://<this server>/scim/<provider name>/v2",
       "status": "humanApproved"
     },
+    "web.administration.provider.help.requireMultiFactor": {
+      "text": "Let people in only when the provider says that they used several factors (MFA). It is asked for, and checked.",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.help.multiFactorContexts": {
+      "text": "What the provider calls a sign-in with several factors; one a line. REFEDS' profile, OpenID Connect's phr and phrh and Microsoft's are known already.",
+      "status": "humanApproved"
+    },
+    "web.administration.provider.help.multiFactorAttribute": {
+      "text": "The attribute in which the CAS server says how the person signed in.",
+      "status": "humanApproved"
+    },
     "web.administration.workloads.name": {
       "text": "Name",
       "status": "humanApproved"
@@ -4477,6 +4497,10 @@
       "text": "workload rule",
       "status": "humanApproved"
     },
+    "web.administration.audit.address": {
+      "text": "Address",
+      "status": "humanApproved"
+    },
     "web.signIn.search.label": {
       "text": "Find your institution",
       "status": "humanApproved"
@@ -4503,6 +4527,14 @@
     },
     "web.signIn.wait": {
       "text": "Too many tries. Wait {minutes} minutes, then try again.",
+      "status": "humanApproved"
+    },
+    "web.signIn.emergency": {
+      "text": "Emergency sign-in",
+      "status": "humanApproved"
+    },
+    "web.signIn.emergencyHelp": {
+      "text": "Only for the emergency account, when the provider cannot be reached.",
       "status": "humanApproved"
     },
     "web.task.ownerFeature": {
@@ -5123,6 +5155,14 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "Whether the audit log also keeps who read a trial and who took data out of it, once a day for each part.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.audit.addresses": {
+      "text": "Whether each event of the audit log also keeps the network address the request came from. It is personal data: audit.addressDays says for how long.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.audit.addressDays": {
+      "text": "For how many days the audit log keeps network addresses; the events themselves follow the audit log's own rule.",
       "status": "humanApproved"
     },
     "web.administration.access.heading": {

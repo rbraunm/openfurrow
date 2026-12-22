@@ -21,7 +21,7 @@ from openfurrow.editing import (
   defaultRuleOf as defaultEditRuleOf,
   settingKey as editSettingKey,
 )
-from openfurrow.identity.model import Permission, SignInMode
+from openfurrow.identity.model import normalizedUserName, PasswordSignIn, Permission, SignInMode
 from openfurrow.reports.sections import checkedLetterhead, checkedSections, sections
 from openfurrow.schema.valueRecord import ChangeReason
 from openfurrow.retention import RetentionPolicy, StorageArea, checkedRule, defaultRuleOf, policiesOf, settingKey
@@ -96,6 +96,8 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition("report.sections", TypeAdapter(Annotated[str, AfterValidator(checkedSections)]), ", ".join(sections), everyScope),
     SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),
     SettingDefinition("identity.signInMode", TypeAdapter(SignInMode), SignInMode.open, frozenset({SettingScope.server})),
+    SettingDefinition("identity.passwordSignIn", TypeAdapter(PasswordSignIn), PasswordSignIn.everyone, serverOnly),
+    SettingDefinition("identity.emergencyAccount", TypeAdapter(Annotated[str, AfterValidator(normalizedUserName)] | None), None, serverOnly),
     SettingDefinition(
       "identity.sessionHours", TypeAdapter(Annotated[int, Field(ge=1, le=720)]), 12, frozenset({SettingScope.server}),
     ),
@@ -108,6 +110,8 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition(
       "tasks.maximumConcurrentRuns", TypeAdapter(Annotated[int, Field(ge=1, le=64)]), 2, serverOnly,
     ),
+    SettingDefinition("audit.addresses", TypeAdapter(bool), False, serverOnly),
+    SettingDefinition("audit.addressDays", TypeAdapter(Annotated[int, Field(ge=1, le=3650)]), 90, serverOnly),
     SettingDefinition("audit.reads", TypeAdapter(bool), False, everyScope),
     SettingDefinition("editing.changeReason", TypeAdapter(ChangeReason), ChangeReason.optional, everyScope),
     *(_retention(area) for area in StorageArea),

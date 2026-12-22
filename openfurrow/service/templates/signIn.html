@@ -14,13 +14,19 @@
   {% endfor %}
 </ul>
 {% endif %}
+{% if emergencyOnly and not directories and not emergency %}
+<p><a href="{{ url_for('web.signIn', next=next, emergency=1, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.signIn.emergency') }}</a></p>
+{% else %}
+{% if emergencyOnly and not directories %}<p class="help">{{ t.text('web.signIn.emergencyHelp') }}</p>{% endif %}
 <form class="import-form" method="post" action="{{ url_for('web.signIn', next=next, locale=locale if locale != 'en-US' else none) }}">
+  {% if emergencyOnly %}<input type="hidden" name="emergency" value="1">{% endif %}
   {% if directories %}
   <div class="field-row">
     <label class="field-label" for="provider">{{ t.text('web.signIn.provider') }}</label>
     <select id="provider" name="provider">
-      <option value="">{{ t.text('web.signIn.thisSite') }}</option>
+      {% if not emergencyOnly %}<option value="">{{ t.text('web.signIn.thisSite') }}</option>{% endif %}
       {% for name in directories %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+      {% if emergencyOnly %}<option value="">{{ t.text('web.signIn.emergency') }}</option>{% endif %}
     </select>
   </div>
   {% endif %}
@@ -34,4 +40,5 @@
   </div>
   <div class="form-actions"><button class="button" type="submit">{{ t.text('web.signIn.submit') }}</button></div>
 </form>
+{% endif %}
 {% endblock %}

@@ -2693,6 +2693,10 @@
       "text": "Hasta (fecha)",
       "status": "machineDraft"
     },
+    "web.administration.audit.address": {
+      "text": "Dirección",
+      "status": "machineDraft"
+    },
     "web.administration.choose": {
       "text": "Elija",
       "status": "machineDraft"
@@ -3325,6 +3329,18 @@
       "text": "El atributo que contiene el nombre de usuario de la persona.",
       "status": "machineDraft"
     },
+    "web.administration.provider.help.requireMultiFactor": {
+      "text": "Dejar entrar solo cuando el proveedor dice que se usaron varios factores (MFA). Se pide y se comprueba.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.help.multiFactorContexts": {
+      "text": "Cómo llama el proveedor a un acceso con varios factores; uno por línea. Ya se conocen el perfil de REFEDS, phr y phrh de OpenID Connect y el de Microsoft.",
+      "status": "machineDraft"
+    },
+    "web.administration.provider.help.multiFactorAttribute": {
+      "text": "El atributo en el que el servidor CAS dice cómo entró la persona.",
+      "status": "machineDraft"
+    },
     "web.administration.provider.isDisabled": {
       "text": "Desactivado: nadie inicia sesión ni se aprovisiona nada a través de él. Sus ajustes y vínculos se conservan.",
       "status": "machineDraft"
@@ -3659,6 +3675,14 @@
     },
     "web.administration.setting.identity.inviteGuests": {
       "text": "Las personas invitadas a un ensayo pueden entrar solo con un nombre, sin cuenta",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.passwordSignIn": {
+      "text": "Quién inicia sesión con una contraseña guardada en este servidor. everyone: toda cuenta que tenga una. emergencyOnly: solo la cuenta indicada en identity.emergencyAccount; los demás entran por un proveedor.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.identity.emergencyAccount": {
+      "text": "La única cuenta que entra con su contraseña cuando identity.passwordSignIn es emergencyOnly, para el día en que no se pueda llegar al proveedor. Cada uso queda marcado en el registro de auditoría.",
       "status": "machineDraft"
     },
     "web.administration.setting.retention.auditLog": {
@@ -5277,6 +5301,14 @@
       "text": "Demasiados intentos. Espere {minutes} minutos y vuelva a intentarlo.",
       "status": "machineDraft"
     },
+    "web.signIn.emergency": {
+      "text": "Acceso de emergencia",
+      "status": "machineDraft"
+    },
+    "web.signIn.emergencyHelp": {
+      "text": "Solo para la cuenta de emergencia, cuando no se puede llegar al proveedor.",
+      "status": "machineDraft"
+    },
     "web.signOut": {
       "text": "Cerrar sesión",
       "status": "machineDraft"
@@ -5915,6 +5947,14 @@
     },
     "web.administration.setting.audit.reads": {
       "text": "Si el registro de auditoría guarda también quién leyó un ensayo y quién sacó datos de él, una vez al día por cada parte.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.audit.addresses": {
+      "text": "Si cada evento del registro de auditoría guarda también la dirección de red de la que vino la petición. Es un dato personal: audit.addressDays dice durante cuánto tiempo.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.audit.addressDays": {
+      "text": "Durante cuántos días guarda el registro de auditoría las direcciones de red; los eventos mismos siguen la regla propia del registro.",
       "status": "machineDraft"
     },
     "web.administration.access.heading": {

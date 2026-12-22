@@ -8,6 +8,7 @@ import json
 from flask import Flask, Response, g, redirect, request, url_for
 
 from openfurrow.identity.model import Actor, SignInMode
+from openfurrow.store.audit import Origin, origin
 from openfurrow.service.site import SignInThrottle, Site
 from openfurrow.workspace import IdentityError, Workspace
 
@@ -41,13 +42,19 @@ def installSignIn(application: Flask, base: Workspace, site: Site) -> None:
   application.extensions["openfurrowSite"] = site
   application.extensions["openfurrowThrottle"] = SignInThrottle()
 
+  @application.teardown_request
+  def forgetTheRequester(error) -> None:
+    origin.set(None)
+
   @application.before_request
   def actAsTheRequester():
     if request.endpoint in ("health", "ready"):
       g.workspace, g.signedIn, g.signInMode = base, None, None
+      origin.set(None)
       return None
     surface = "api" if request.path.startswith("/api/") else "web"
-    g.signInMode = base.signInMode()
+    g.signInMode, addressDays = base.requestRules()
+    origin.set(None if addressDays is None else Origin(site.clientAddress(request), addressDays))
     g.signedIn = None
     openMode = g.signInMode is SignInMode.open
     if openMode and site.reachable and not site.settings.openToNetwork:

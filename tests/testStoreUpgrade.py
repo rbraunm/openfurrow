@@ -26,7 +26,7 @@ hashesAt24 = {
 
 addedSince24 = {
   "trial": ("year", "protocolCode", "protocolVersion", "plotsAcross", "walking", "recordMark", "responsibleID"), "plot": ("fieldRow", "fieldColumn"),
-  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",), "rating": ("scoreMeanings",),
+  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses",), "rating": ("scoreMeanings",), "auditEvent": ("address",),
 }
 
 
@@ -127,7 +127,7 @@ def testTheStepsMakeTheSameTablesOnTheEngineTheStoreIsOn(newStore):
   wanted = structureOf(location)
   engine = openEngine(location)
   with engine.begin() as connection:
-    for table in ("contrast", "signOff", "invitationUse", "invitation", "trialHold", "analysisRun", "attachment", "protocol", "product"):
+    for table in ("auditForward", "contrast", "signOff", "invitationUse", "invitation", "trialHold", "analysisRun", "attachment", "protocol", "product"):
       connection.execute(text(f'DROP TABLE "{table}"'))
     connection.execute(text(
       'CREATE TABLE "retentionHold" ("trialCode" VARCHAR PRIMARY KEY REFERENCES trial ("trialCode"), "reason" TEXT NOT NULL, '

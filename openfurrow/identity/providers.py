@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from carnelian import federation as federationAttributes
 from carnelian.aggregate import fetchAggregate
@@ -23,7 +23,7 @@ from carnelian.fetching import Fetcher, HTTPFailure, secureContext
 from carnelian.ldap import Directory
 from carnelian.oidc import RelyingParty, SignInRefused, discover
 from carnelian.keys import LocalDecryptionKey, LocalSigningKey
-from carnelian.saml import (EncryptionPolicy, ReplayStore, SAMLRefused, ServiceProvider, aes128CBC, aes128GCM, aes256CBC,
+from carnelian.saml import (EncryptionPolicy, ReplayStore, SAMLIdentity, SAMLRefused, ServiceProvider, aes128CBC, aes128GCM, aes256CBC,
                             aes256GCM, identityProviderFromMetadata)
 from carnelian.saml import serviceProviderMetadata as plainServiceProviderMetadata
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
@@ -79,9 +79,16 @@ class _SignInSettings(BaseModel):
   certificateAuthority: str | None = None
 
 
-class _SignOutSettings(_SignInSettings):
-  """Signing out of OpenFurrow ends only its own session."""
+# REFEDS' profile for multi-factor sign-in, the levels of OpenID Connect's EAP, and Microsoft's.
+multiFactorContexts = ("https://refeds.org/profile/mfa", "phr", "phrh", "http://schemas.microsoft.com/claims/multipleauthn")
 
+
+class _SignOutSettings(_SignInSettings):
+  """Signing out of OpenFurrow ends only its own session. With `requireMultiFactor` a sign-in counts only when the provider says it took several
+  factors: by one of `multiFactorContexts` as the acr, AuthnContextClassRef or attribute it sends, or by mfa among OpenID Connect's amr."""
+
+  requireMultiFactor: bool = False
+  multiFactorContexts: list[str] = list(multiFactorContexts)
   signOutEverywhere: bool = False
   signedOutURL: str | None = None
 
@@ -120,6 +127,10 @@ class KeyPair(BaseModel):
   passwordVariable: str | None = None
 
 
+def _assertionTellsTheContext() -> bool:
+  return "authenticationContext" in SAMLIdentity.__dataclass_fields__
+
+
 class _SAMLKeys(_SignOutSettings):
   """The service's own SAML keys: one that signs its requests and logout messages."""
 
@@ -135,6 +146,8 @@ class _SAMLKeys(_SignOutSettings):
 
   @model_validator(mode="after")
   def keysMakeSense(self) -> _SAMLKeys:
+    if self.requireMultiFactor and not _assertionTellsTheContext():
+      raise ValueError("requireMultiFactor over SAML needs Carnelian 0.5, which tells how the identity provider let the person in")
     if self.allowCBC and not self.decryptionKeys:
       raise ValueError("allowCBC is a setting for decrypting assertions; name decryptionKeys too")
     if self.signOutEverywhere and self.singleLogoutURL is None:
@@ -252,6 +265,7 @@ class CASSettings(_SignOutSettings):
   displayNameAttribute: str | None = "displayName"
   emailAttribute: str | None = "mail"
   groupsAttribute: str | None = None
+  multiFactorAttribute: str = "authnContextClass"
 
   @field_validator("serverURL", "returnURL")
   @classmethod
@@ -338,6 +352,7 @@ class ProvidedIdentity:
   groups: tuple[str, ...]
   sessionID: str | None = None
   signOutDetail: dict[str, str | None] = field(default_factory=dict)
+  multiFactor: str | None = None
 
 
 class ProviderFailure(IdentityError):
@@ -468,13 +483,31 @@ def directory(settings: LDAPSettings):
                    userAttribute=settings.userAttribute)
 
 
-def fromOpenIDConnect(identity) -> ProvidedIdentity:
+def _multiFactor(settings: _SignOutSettings, told: list[Any]) -> str | None:
+  """What the provider says that means several factors, refused where the settings require it and it is not said."""
+  found = next((one for one in told if isinstance(one, str) and one in settings.multiFactorContexts), None)
+  if found is None and settings.requireMultiFactor:
+    raise ProviderFailure("the provider does not say that several factors were used, which this server requires; sign in there with your second factor")
+  return found
+
+
+def askingForMultiFactor(settings: OpenIDConnectSettings, address: str) -> str:
+  """The address of the provider's sign-in with the wish for several factors, where they are required."""
+  return f"{address}&{urlencode({'acr_values': ' '.join(settings.multiFactorContexts)})}" if settings.requireMultiFactor else address
+
+
+def fromOpenIDConnect(settings: OpenIDConnectSettings, identity) -> ProvidedIdentity:
   sessionID = identity.claims.get("sid")
   if sessionID is not None and (not isinstance(sessionID, str) or not sessionID):
     raise ProviderFailure("the ID token's sid is not text")
   return ProvidedIdentity(subject=identity.subject, userName=identity.userName, displayName=identity.displayName,
                           email=identity.email if identity.emailVerified else None, groups=identity.groups,
-                          sessionID=sessionID, signOutDetail={"idToken": identity.idToken})
+                          sessionID=sessionID, signOutDetail={"idToken": identity.idToken},
+                          multiFactor="mfa" if "mfa" in _listOf(identity.claims.get("amr")) else _multiFactor(settings, [identity.claims.get("acr")]))
+
+
+def _listOf(value: Any) -> list[Any]:
+  return value if isinstance(value, list) else []
 
 
 def _samlSignOutDetail(identity) -> dict[str, str | None]:
@@ -489,8 +522,12 @@ def fromSAML(settings: SAMLSettings, identity) -> ProvidedIdentity:
     subject=identity.nameID, userName=_single(identity, settings.userNameAttribute) or identity.nameID,
     displayName=_single(identity, settings.displayNameAttribute), email=_single(identity, settings.emailAttribute),
     groups=tuple(identity.attributes.get(settings.groupsAttribute, ())) if settings.groupsAttribute else (),
-    sessionID=identity.sessionIndex, signOutDetail=_samlSignOutDetail(identity),
+    sessionID=identity.sessionIndex, signOutDetail=_samlSignOutDetail(identity), multiFactor=_samlMultiFactor(settings, identity),
   )
+
+
+def _samlMultiFactor(settings: _SAMLKeys, identity) -> str | None:
+  return _multiFactor(settings, [identity.authenticationContext]) if _assertionTellsTheContext() else None
 
 
 def fromDirectory(identity) -> ProvidedIdentity:
@@ -574,6 +611,7 @@ def fromFederation(settings: FederationSettings, chosen, identity) -> ProvidedId
     displayName=_single(identity, settings.displayNameAttribute), email=_single(identity, settings.emailAttribute),
     groups=tuple(identity.attributes.get(settings.groupsAttribute, ())) if settings.groupsAttribute else (),
     sessionID=identity.sessionIndex, signOutDetail=_samlSignOutDetail(identity) | {"institution": chosen.entityID},
+    multiFactor=_samlMultiFactor(settings, identity),
   )
 
 
@@ -593,5 +631,5 @@ def fromCAS(settings: CASSettings, identity) -> ProvidedIdentity:
     subject=foldedUserName(identity.userName), userName=identity.userName,
     displayName=_single(identity, settings.displayNameAttribute), email=_single(identity, settings.emailAttribute),
     groups=identity.attributes.get(settings.groupsAttribute, ()) if settings.groupsAttribute else (),
-    sessionID=identity.ticket,
+    sessionID=identity.ticket, multiFactor=_multiFactor(settings, list(identity.attributes.get(settings.multiFactorAttribute, ()))),
   )

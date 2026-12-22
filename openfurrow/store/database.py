@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 33
+storeVersion = 34
 
 
 class StoreError(RuntimeError):
@@ -322,6 +322,16 @@ class AuditEventRow(Base):
   action: Mapped[str]
   scope: Mapped[str]
   detailJSON: Mapped[str]
+  address: Mapped[str | None]
+
+
+class AuditForwardRow(Base):
+  """How far a task that sends the audit log on has come."""
+
+  __tablename__ = "auditForward"
+
+  taskName: Mapped[str] = mapped_column(ForeignKey("scheduledTask.name", ondelete="CASCADE"), primary_key=True)
+  lastEventID: Mapped[int]
 
 
 class SignOffRow(Base):

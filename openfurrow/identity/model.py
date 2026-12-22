@@ -34,6 +34,13 @@ class Permission(str, Enum):
   manageTasks = "manageTasks"
 
 
+class PasswordSignIn(str, Enum):
+  """Who signs in with a password this server holds: everyone who has one, or the emergency account alone."""
+
+  everyone = "everyone"
+  emergencyOnly = "emergencyOnly"
+
+
 class SignInMode(str, Enum):
   """How the service knows who is acting."""
 

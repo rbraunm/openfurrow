@@ -892,7 +892,7 @@ def _commandAudit(args) -> int:
                        until=None if until is None else until + datetime.timedelta(days=1), before=args.before)
   for event in _operator(args.database).auditEvents(args.scope, args.limit, chosen):
     who = event.actorName or event.actorKind
-    print(f"{event.at}\t{who}\t{event.surface}\t{event.action}\t{event.scope}\t{json.dumps(event.detail, sort_keys=True)}")
+    print(f"{event.at}\t{who}\t{event.surface}\t{event.action}\t{event.scope}\t{json.dumps(event.detail, sort_keys=True)}" + ("" if event.address is None else f"\t{event.address}"))
   return 0
 
 
