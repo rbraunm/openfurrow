@@ -2193,6 +2193,86 @@
       "text": "المقارنة التي تستخدمها هذه التجربة لا أحرف لها هنا لأن لكل زوج خطأه المعياري الخاص؛ أما LSD المحمي وHSD لتوكي فلهما أحرف.",
       "status": "machineDraft"
     },
+    "report.audit.title": {
+      "text": "ملخص التدقيق",
+      "status": "machineDraft"
+    },
+    "report.audit.period": {
+      "text": "من {since} إلى {until}: {count} حدثًا.",
+      "status": "machineDraft"
+    },
+    "report.audit.nothing": {
+      "text": "لا شيء.",
+      "status": "machineDraft"
+    },
+    "report.audit.refused": {
+      "text": "محاولات دخول مرفوضة",
+      "status": "machineDraft"
+    },
+    "report.audit.signIns": {
+      "text": "عمليات الدخول",
+      "status": "machineDraft"
+    },
+    "report.audit.emergencies": {
+      "text": "استُخدم حساب الطوارئ {count} مرة: {when}",
+      "status": "machineDraft"
+    },
+    "report.audit.access": {
+      "text": "تغييرات الحسابات وصلاحيات الوصول",
+      "status": "machineDraft"
+    },
+    "report.audit.settings": {
+      "text": "تغييرات الإعدادات والمهام والاحتفاظ",
+      "status": "machineDraft"
+    },
+    "report.audit.trials": {
+      "text": "ما جرى على كل تجربة",
+      "status": "machineDraft"
+    },
+    "report.audit.others": {
+      "text": "كل ما عدا ذلك",
+      "status": "machineDraft"
+    },
+    "report.audit.more": {
+      "text": "و{count} أخرى موجودة في سجل التدقيق.",
+      "status": "machineDraft"
+    },
+    "report.audit.column.userName": {
+      "text": "اسم المستخدم",
+      "status": "machineDraft"
+    },
+    "report.audit.column.provider": {
+      "text": "الموفّر",
+      "status": "machineDraft"
+    },
+    "report.audit.column.count": {
+      "text": "عدد المرات",
+      "status": "machineDraft"
+    },
+    "report.audit.column.who": {
+      "text": "من",
+      "status": "machineDraft"
+    },
+    "report.audit.column.when": {
+      "text": "متى (⁦UTC⁩)",
+      "status": "machineDraft"
+    },
+    "report.audit.column.what": {
+      "text": "ماذا",
+      "status": "machineDraft"
+    },
+    "report.audit.column.where": {
+      "text": "أين",
+      "status": "machineDraft"
+    },
+    "report.audit.column.detail": {
+      "text": "التفاصيل",
+      "status": "machineDraft"
+    },
+    "report.audit.column.trial": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"

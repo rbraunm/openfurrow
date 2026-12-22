@@ -539,6 +539,11 @@ def _buildParser() -> argparse.ArgumentParser:
   taskRuns.add_argument("--limit", type=int, default=20)
   taskRuns.add_argument("--output", action="store_true", help="print each run's output too")
   taskRuns.set_defaults(handler=_commandTaskRuns)
+  taskFile = taskSub.add_parser("file", help="write a file a run made, such as a report, by the number 'runs' prints")
+  taskFile.add_argument("database")
+  taskFile.add_argument("fileID", type=int)
+  taskFile.add_argument("--output", required=True, help="where to write it")
+  taskFile.set_defaults(handler=_commandTaskFile)
   taskKinds = taskSub.add_parser("kinds", help="the kinds a task can be of, with the parameters each takes")
   taskKinds.add_argument("database")
   taskKinds.set_defaults(handler=_commandTaskKinds)
@@ -1001,6 +1006,8 @@ def _commandTaskRuns(args) -> int:
   for run in runs:
     print(f"{run.runID}\t{run.state.value}\t{run.requestedBy}\trequested {_when(run.requestedAt)}\t"
           f"started {_when(run.startedAt)}\tfinished {_when(run.finishedAt)}\t{run.summary or ''}")
+    for file in run.files:
+      print(f"  file {file.fileID}\t{file.fileName}\t{file.sizeBytes} bytes")
     if args.output and run.output:
       print(run.output.rstrip("\n"))
   return 0
@@ -1142,6 +1149,13 @@ def _commandProviderUnlink(args) -> int:
 
 def _commandProviderMetadata(args) -> int:
   print(_operator(args.database).samlMetadata(args.name).decode("utf-8"))
+  return 0
+
+
+def _commandTaskFile(args) -> int:
+  file, content = _operator(args.database).runFile(args.fileID)
+  Path(args.output).write_bytes(content)
+  print(f"wrote {file.fileName} ({file.sizeBytes} bytes) to {args.output}")
   return 0
 
 

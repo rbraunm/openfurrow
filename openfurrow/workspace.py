@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import hashlib
 import json
 import tempfile
 import time
@@ -287,6 +288,8 @@ from openfurrow.schema.valueRecord import (
 from openfurrow.store.trialList import TrialEntry, trialEntries as _trialEntries
 from openfurrow.store.valueHistory import ValueKey as _ValueKey, restoreRevisions as _restoreRevisions, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
+  keepFile as _keepFileOfRun,
+  runFile as _runFile,
   createTask as _createTask,
   deleteTask as _deleteTask,
   deleteTasksKeptFor as _deleteTasksKeptFor,
@@ -303,7 +306,7 @@ from openfurrow.store.tasks import (
   task as _taskNamed,
 )
 from openfurrow.tasks.kinds import registeredKinds as _registeredTaskKinds
-from openfurrow.tasks.model import SchedulerHeartbeat, Task, TaskError, TaskKind, TaskRun
+from openfurrow.tasks.model import RunFile, SchedulerHeartbeat, Task, TaskError, TaskKind, TaskRun
 
 _redirectKinds = (ProviderKind.openIDConnect, ProviderKind.saml, ProviderKind.samlFederation, ProviderKind.cas)
 from openfurrow.store.hierarchy import (
@@ -1531,6 +1534,24 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """A task's runs, newest first, with their output."""
     with self._acting(Permission.manageTasks, "server") as session:
       return _taskRuns(session, name, limit)
+
+  def runFile(self, fileID: int) -> tuple[RunFile, bytes]:
+    """A file a run of a task wrote."""
+    with self._acting(Permission.manageTasks, "server") as session:
+      return _runFile(session, fileID)
+
+  def keepRunFile(self, taskName: str, runID: int, fileName: str, mediaType: str, content: bytes, says: str, onlyIfNew: bool) -> bool:
+    """Keep a file with the run that wrote it; `says` is its text, by which `onlyIfNew` leaves out one that says nothing new."""
+    with self._acting(Permission.manageTasks, "server") as session:
+      return _keepFileOfRun(session, taskName, runID, fileName, mediaType, content, hashlib.sha256(says.encode("utf-8")).hexdigest(), onlyIfNew)
+
+  def now(self) -> datetime.datetime:
+    return self._clock()
+
+  def auditEventsBetween(self, since: datetime.datetime, until: datetime.datetime) -> list[AuditEvent]:
+    """Every audit event of a period, newest first."""
+    with self._acting(Permission.viewAudit, "server") as session:
+      return _auditEvents(session, limit=None, chosen=EventFilter(since=since, until=until))
 
   def schedulers(self) -> list[SchedulerHeartbeat]:
     """The schedulers that check in, the one seen last first."""

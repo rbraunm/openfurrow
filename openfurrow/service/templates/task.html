@@ -79,7 +79,7 @@
         <td dir="ltr">{{ moment(run.requestedAt, task.timeZone) }}</td>
         <td dir="ltr">{{ moment(run.startedAt, task.timeZone) or '-' }}</td>
         <td dir="ltr">{{ moment(run.finishedAt, task.timeZone) or '-' }}</td>
-        <td dir="auto">{{ run.summary or '' }}</td>
+        <td dir="auto">{{ run.summary or '' }}{% for file in run.files %}<br><a href="{{ url_for('web.runFile', fileID=file.fileID) }}" dir="ltr">{{ file.fileName }}</a> <span class="help">{{ size(file.sizeBytes) }}</span>{% endfor %}</td>
       </tr>
       {% if run.output %}
       <tr>

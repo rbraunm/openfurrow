@@ -213,7 +213,24 @@ def _to34(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["auditForward"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34}
+def _to35(connection: Connection) -> None:
+  """Files that runs of tasks wrote."""
+  tables = MetaData()
+  Table("taskRun", tables, Column("runID", Integer, primary_key=True))
+  Table(
+    "runFile", tables,
+    Column("fileID", Integer, primary_key=True, autoincrement=True),
+    Column("runID", ForeignKey("taskRun.runID", ondelete="CASCADE"), nullable=False, index=True),
+    Column("fileName", String, nullable=False),
+    Column("mediaType", String, nullable=False),
+    Column("sizeBytes", Integer, nullable=False),
+    Column("digest", String, nullable=False),
+    Column("content", LargeBinary, nullable=False),
+  )
+  tables.create_all(connection, tables=[tables.tables["runFile"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35}
 
 
 def versionOf(location: str) -> int:

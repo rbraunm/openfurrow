@@ -6293,6 +6293,86 @@
       "text": "The comparison this trial uses has no letters here, since every pair has a standard error of its own; the protected LSD and Tukey's HSD have them.",
       "status": "humanApproved"
     },
+    "report.audit.title": {
+      "text": "Audit summary",
+      "status": "humanApproved"
+    },
+    "report.audit.period": {
+      "text": "From {since} to {until}: {count} events.",
+      "status": "humanApproved"
+    },
+    "report.audit.nothing": {
+      "text": "Nothing.",
+      "status": "humanApproved"
+    },
+    "report.audit.refused": {
+      "text": "Refused sign-ins",
+      "status": "humanApproved"
+    },
+    "report.audit.signIns": {
+      "text": "Sign-ins",
+      "status": "humanApproved"
+    },
+    "report.audit.emergencies": {
+      "text": "The emergency account was used {count} times: {when}",
+      "status": "humanApproved"
+    },
+    "report.audit.access": {
+      "text": "Changes of accounts and access",
+      "status": "humanApproved"
+    },
+    "report.audit.settings": {
+      "text": "Changes of settings, tasks and retention",
+      "status": "humanApproved"
+    },
+    "report.audit.trials": {
+      "text": "What was done to each trial",
+      "status": "humanApproved"
+    },
+    "report.audit.others": {
+      "text": "Everything else",
+      "status": "humanApproved"
+    },
+    "report.audit.more": {
+      "text": "And {count} more; the audit log has them.",
+      "status": "humanApproved"
+    },
+    "report.audit.column.userName": {
+      "text": "User name",
+      "status": "humanApproved"
+    },
+    "report.audit.column.provider": {
+      "text": "Provider",
+      "status": "humanApproved"
+    },
+    "report.audit.column.count": {
+      "text": "Times",
+      "status": "humanApproved"
+    },
+    "report.audit.column.who": {
+      "text": "Who",
+      "status": "humanApproved"
+    },
+    "report.audit.column.when": {
+      "text": "When (UTC)",
+      "status": "humanApproved"
+    },
+    "report.audit.column.what": {
+      "text": "What",
+      "status": "humanApproved"
+    },
+    "report.audit.column.where": {
+      "text": "Where",
+      "status": "humanApproved"
+    },
+    "report.audit.column.detail": {
+      "text": "Detail",
+      "status": "humanApproved"
+    },
+    "report.audit.column.trial": {
+      "text": "Trial",
+      "status": "humanApproved"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "humanApproved"

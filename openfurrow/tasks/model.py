@@ -70,6 +70,18 @@ def checkedTaskName(name: str) -> str:
   return name
 
 
+class RunFile(BaseModel):
+  """A file a run wrote and the store keeps with it."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  fileID: int
+  runID: int
+  fileName: str
+  mediaType: str
+  sizeBytes: int
+
+
 class TaskRun(BaseModel):
   model_config = ConfigDict(extra="forbid")
 
@@ -82,6 +94,7 @@ class TaskRun(BaseModel):
   state: RunState
   summary: str | None
   output: str
+  files: list[RunFile] = []
 
 
 class Task(BaseModel):

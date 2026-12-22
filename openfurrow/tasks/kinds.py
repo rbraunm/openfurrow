@@ -7,6 +7,7 @@ from openfurrow.tasks.auditForward import auditForward
 from openfurrow.tasks.backupTask import backup
 from openfurrow.tasks.federationRefresh import federationRefresh
 from openfurrow.tasks.model import TaskError, TaskKind, checkedTimeLimit
+from openfurrow.tasks.reports import auditSummaryKind, trialReports
 from openfurrow.tasks.retentionPrune import retentionPrune
 from openfurrow.tasks.schedule import Schedule
 
@@ -33,6 +34,8 @@ def registeredKinds() -> list[TaskKind]:
 
 
 register(auditForward)
+register(auditSummaryKind)
 register(backup)
 register(federationRefresh)
 register(retentionPrune)
+register(trialReports)

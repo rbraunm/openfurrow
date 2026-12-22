@@ -6293,6 +6293,86 @@
       "text": "The comparison this trial uses has no letters here, since every pair has a standard error of its own; the protected LSD and Tukey's HSD have them.",
       "status": "source"
     },
+    "report.audit.title": {
+      "text": "Audit summary",
+      "status": "source"
+    },
+    "report.audit.period": {
+      "text": "From {since} to {until}: {count} events.",
+      "status": "source"
+    },
+    "report.audit.nothing": {
+      "text": "Nothing.",
+      "status": "source"
+    },
+    "report.audit.refused": {
+      "text": "Refused sign-ins",
+      "status": "source"
+    },
+    "report.audit.signIns": {
+      "text": "Sign-ins",
+      "status": "source"
+    },
+    "report.audit.emergencies": {
+      "text": "The emergency account was used {count} times: {when}",
+      "status": "source"
+    },
+    "report.audit.access": {
+      "text": "Changes of accounts and access",
+      "status": "source"
+    },
+    "report.audit.settings": {
+      "text": "Changes of settings, tasks and retention",
+      "status": "source"
+    },
+    "report.audit.trials": {
+      "text": "What was done to each trial",
+      "status": "source"
+    },
+    "report.audit.others": {
+      "text": "Everything else",
+      "status": "source"
+    },
+    "report.audit.more": {
+      "text": "And {count} more; the audit log has them.",
+      "status": "source"
+    },
+    "report.audit.column.userName": {
+      "text": "User name",
+      "status": "source"
+    },
+    "report.audit.column.provider": {
+      "text": "Provider",
+      "status": "source"
+    },
+    "report.audit.column.count": {
+      "text": "Times",
+      "status": "source"
+    },
+    "report.audit.column.who": {
+      "text": "Who",
+      "status": "source"
+    },
+    "report.audit.column.when": {
+      "text": "When (UTC)",
+      "status": "source"
+    },
+    "report.audit.column.what": {
+      "text": "What",
+      "status": "source"
+    },
+    "report.audit.column.where": {
+      "text": "Where",
+      "status": "source"
+    },
+    "report.audit.column.detail": {
+      "text": "Detail",
+      "status": "source"
+    },
+    "report.audit.column.trial": {
+      "text": "Trial",
+      "status": "source"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "source"

@@ -11,11 +11,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from openfurrow.retention import retentionTaskName
-from openfurrow.store.database import NotFoundError, ScheduledTaskRow, SchedulerRow, TaskRunRow
+from openfurrow.store.database import NotFoundError, RunFileRow, ScheduledTaskRow, SchedulerRow, TaskRunRow
 from openfurrow.store.settingValues import effectiveSettings
 from openfurrow.tasks.kinds import kindNamed
 from openfurrow.tasks.retentionPrune import retentionPrune
-from openfurrow.tasks.model import (RunState, SchedulerHeartbeat, Task, TaskError, TaskRun, activeStates,
+from openfurrow.tasks.model import (RunFile, RunState, SchedulerHeartbeat, Task, TaskError, TaskRun, activeStates,
                                     checkedTaskName, checkedTimeLimit)
 from openfurrow.tasks.schedule import Schedule, ScheduleError
 
@@ -110,6 +110,31 @@ def createFeatureTasks(session: Session, at: datetime.datetime) -> None:
   createTask(session, retentionTaskName, retentionPrune.name, {}, at, ownerFeature="retention")
 
 
+def keepFile(session: Session, taskName: str, runID: int, fileName: str, mediaType: str, content: bytes, digest: str, onlyIfNew: bool) -> bool:
+  """Keep a file with its run; with `onlyIfNew` not when the task's last file of the name says the same. Whether it was kept."""
+  if onlyIfNew:
+    last = session.execute(select(RunFileRow.digest).join(TaskRunRow, TaskRunRow.runID == RunFileRow.runID).where(
+      TaskRunRow.taskName == taskName, RunFileRow.fileName == fileName).order_by(RunFileRow.fileID.desc()).limit(1)).scalar_one_or_none()
+    if last == digest:
+      return False
+  session.add(RunFileRow(runID=runID, fileName=fileName, mediaType=mediaType, sizeBytes=len(content), digest=digest, content=content))
+  session.flush()
+  return True
+
+
+def runFile(session: Session, fileID: int) -> tuple[RunFile, bytes]:
+  row = session.get(RunFileRow, fileID)
+  if row is None:
+    raise TaskError(f"no run wrote a file {fileID}")
+  return RunFile(fileID=row.fileID, runID=row.runID, fileName=row.fileName, mediaType=row.mediaType, sizeBytes=row.sizeBytes), row.content
+
+
+def _withFiles(session: Session, runs: list[TaskRun]) -> list[TaskRun]:
+  rows = session.execute(select(RunFileRow.fileID, RunFileRow.runID, RunFileRow.fileName, RunFileRow.mediaType, RunFileRow.sizeBytes).where(
+    RunFileRow.runID.in_([run.runID for run in runs])).order_by(RunFileRow.fileID)).all()
+  return [run.model_copy(update={"files": [RunFile(**row._mapping) for row in rows if row.runID == run.runID]}) for run in runs]
+
+
 def _run(row: TaskRunRow) -> TaskRun:
   return TaskRun(runID=row.runID, taskName=row.taskName, requestedBy=row.requestedBy,
                  requestedAt=aware(row.requestedAt), startedAt=aware(row.startedAt), finishedAt=aware(row.finishedAt),
@@ -187,7 +212,7 @@ def runs(session: Session, name: str, limit: int) -> list[TaskRun]:
   taskRow(session, name)
   rows = session.execute(select(TaskRunRow).where(TaskRunRow.taskName == name)
                          .order_by(TaskRunRow.runID.desc()).limit(limit)).scalars().all()
-  return [_run(row) for row in rows]
+  return _withFiles(session, [_run(row) for row in rows])
 
 
 def schedulers(session: Session) -> list[SchedulerHeartbeat]:

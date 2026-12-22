@@ -559,6 +559,12 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     return Response(render_template("task.html", **context, **_heartbeatContext(translator), **_localeContext(translator)),
                     status=status)
 
+  @blueprint.get("/tasks/files/<int:fileID>")
+  def runFile(fileID: int) -> Response:
+    """A file a run of a task wrote, such as a report."""
+    file, content = workspace.runFile(fileID)
+    return _attachment(content, file.fileName, file.mediaType)
+
   @blueprint.route("/places", methods=["GET", "POST"])
   def places() -> Response:
     """The hierarchy's places, and a form to add one."""

@@ -2193,6 +2193,86 @@
       "text": "La comparación que usa este ensayo no tiene letras aquí, porque cada par tiene su propio error estándar; la LSD protegida y la HSD de Tukey sí las tienen.",
       "status": "machineDraft"
     },
+    "report.audit.title": {
+      "text": "Resumen de auditoría",
+      "status": "machineDraft"
+    },
+    "report.audit.period": {
+      "text": "Del {since} al {until}: {count} eventos.",
+      "status": "machineDraft"
+    },
+    "report.audit.nothing": {
+      "text": "Nada.",
+      "status": "machineDraft"
+    },
+    "report.audit.refused": {
+      "text": "Accesos rechazados",
+      "status": "machineDraft"
+    },
+    "report.audit.signIns": {
+      "text": "Accesos",
+      "status": "machineDraft"
+    },
+    "report.audit.emergencies": {
+      "text": "La cuenta de emergencia se usó {count} veces: {when}",
+      "status": "machineDraft"
+    },
+    "report.audit.access": {
+      "text": "Cambios de cuentas y accesos",
+      "status": "machineDraft"
+    },
+    "report.audit.settings": {
+      "text": "Cambios de ajustes, tareas y conservación",
+      "status": "machineDraft"
+    },
+    "report.audit.trials": {
+      "text": "Qué se hizo en cada ensayo",
+      "status": "machineDraft"
+    },
+    "report.audit.others": {
+      "text": "Todo lo demás",
+      "status": "machineDraft"
+    },
+    "report.audit.more": {
+      "text": "Y {count} más; están en el registro de auditoría.",
+      "status": "machineDraft"
+    },
+    "report.audit.column.userName": {
+      "text": "Nombre de usuario",
+      "status": "machineDraft"
+    },
+    "report.audit.column.provider": {
+      "text": "Proveedor",
+      "status": "machineDraft"
+    },
+    "report.audit.column.count": {
+      "text": "Veces",
+      "status": "machineDraft"
+    },
+    "report.audit.column.who": {
+      "text": "Quién",
+      "status": "machineDraft"
+    },
+    "report.audit.column.when": {
+      "text": "Cuándo (UTC)",
+      "status": "machineDraft"
+    },
+    "report.audit.column.what": {
+      "text": "Qué",
+      "status": "machineDraft"
+    },
+    "report.audit.column.where": {
+      "text": "Dónde",
+      "status": "machineDraft"
+    },
+    "report.audit.column.detail": {
+      "text": "Detalle",
+      "status": "machineDraft"
+    },
+    "report.audit.column.trial": {
+      "text": "Ensayo",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"

@@ -83,7 +83,7 @@ class EventFilter:
   before: int | None = None
 
 
-def events(session: Session, place: str | None = None, trialCodes: list[str] | None = None, limit: int = 200,
+def events(session: Session, place: str | None = None, trialCodes: list[str] | None = None, limit: int | None = 200,
            chosen: EventFilter = EventFilter()) -> list[AuditEvent]:
   """The latest events, newest first."""
   query = select(AuditEventRow).order_by(AuditEventRow.eventID.desc()).limit(limit)

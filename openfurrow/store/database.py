@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 34
+storeVersion = 35
 
 
 class StoreError(RuntimeError):
@@ -294,6 +294,20 @@ class TaskRunRow(Base):
   host: Mapped[str | None]
   schedulerProcessID: Mapped[int | None]
   processID: Mapped[int | None]
+
+
+class RunFileRow(Base):
+  """A file a run wrote, such as a report; `digest` is of what it says, whatever format it says it in."""
+
+  __tablename__ = "runFile"
+
+  fileID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  runID: Mapped[int] = mapped_column(ForeignKey("taskRun.runID", ondelete="CASCADE"), index=True)
+  fileName: Mapped[str]
+  mediaType: Mapped[str]
+  sizeBytes: Mapped[int]
+  digest: Mapped[str]
+  content: Mapped[bytes] = mapped_column(LargeBinary)
 
 
 class SchedulerRow(Base):
