@@ -164,6 +164,16 @@ def testTrialPageShowsContentHash(client, populated):
   assert populated.contentHashFor("WEB-1") in body
 
 
+def testTheTrialPagePutsDailyWorkFirstAndOpensAFoldedPartThatHasSomethingToSay(client, populated):
+  body = _text(client.get("/trials/WEB-1"))
+  places = [body.index(f'aria-label="{name}"') for name in ("Enter data", "Field layout", "Deviations", "Import observations", "Weather log", "Closing and retention", "Manage")]
+  assert places == sorted(places)
+  opened = {heading: opening for opening, heading in re.findall(r"<details( open)?>\s*<summary><h2>([^<]+)</h2>", body)}
+  assert opened == {"Field layout": " open", "Weather log": "", "Files as received": "", "Closing and retention": ""}
+  told = _text(client.post("/trials/WEB-1/retention", data={"action": "hold", "reason": "An inspection is announced"}, follow_redirects=True))
+  assert re.search(r"<details open>\s*<summary><h2>Closing and retention", told) and "An inspection is announced" in told
+
+
 def testUnknownTrialIs404(client):
   assert client.get("/trials/NOPE").status_code == 404
 

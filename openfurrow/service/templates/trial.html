@@ -44,101 +44,9 @@
     {% if mayClose %}<a class="button button-quiet" href="{{ url_for('web.invitations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.invitations.heading') }}</a>{% endif %}</p>
 </section>
 
-<section class="import" aria-label="{{ t.text('web.import.heading') }}">
-  <h2>{{ t.text('web.import.heading') }}</h2>
-  <p class="intro">{{ t.text('web.import.intro') }}</p>
-
-  <p><a class="button" href="{{ url_for('web.importFile', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.importData') }}</a></p>
-</section>
-
-<section class="weather" aria-label="{{ t.text('web.weather.heading') }}">
-  <h2>{{ t.text('web.weather.heading') }}</h2>
-  <p class="intro">{{ t.text('web.weather.intro') }}</p>
-  {% if weatherResult is not none %}
-  <div class="notice" role="status">{{ t.text('web.weather.result', count=t.integer(weatherResult)) }}</div>
-  {% endif %}
-  {% if weatherError %}
-  <div class="error" role="alert">{{ t.text('web.import.error', reason=weatherError) }}</div>
-  {% endif %}
-  <form class="import-form" method="post" enctype="multipart/form-data"
-        action="{{ url_for('web.importWeather', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">
-    <div class="file-row">
-      <label class="field-label" for="weather-file">{{ t.text('web.import.fileLabel') }}</label>
-      <input type="file" id="weather-file" name="file" accept=".csv,text/csv">
-    </div>
-    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.import.submit') }}</button></div>
-  </form>
-</section>
-
-{% if receivedFiles is not none %}
-<section class="received" aria-label="{{ t.text('web.received.heading') }}">
-  <h2>{{ t.text('web.received.heading') }}</h2>
-  <p class="intro">{{ t.text('web.received.intro') }}</p>
-  {% if receivedFiles %}
-  <div class="table-scroll">
-    <table class="trials received-files">
-      <thead>
-        <tr>
-          <th scope="col">{{ t.text('web.received.column.file') }}</th>
-          <th scope="col">{{ t.text('web.received.column.kind') }}</th>
-          <th scope="col" class="num">{{ t.text('web.received.column.size') }}</th>
-          <th scope="col">{{ t.text('web.received.column.imported') }}</th>
-          <th scope="col">{{ t.text('web.received.column.produced') }}</th>
-          <th scope="col"></th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for file in receivedFiles %}
-        <tr>
-          <td><span dir="auto">{{ file.fileName or t.text('web.received.unnamed') }}</span>{% if file.sheetName %}<br><span class="help">{{ t.text('web.received.sheet') }} <span dir="auto">{{ file.sheetName }}</span></span>{% endif %}</td>
-          <td>{{ t.text('web.received.kind.' ~ file.kind.value) }}</td>
-          <td class="num">{{ size(file.sizeBytes) }}</td>
-          <td>{{ actor(file.importedBy.kind.value, file.importedBy.name) }}<br><span dir="ltr">{{ moment(file.importedAt) }}</span> <span class="code">{{ zone }}</span></td>
-          <td>{% if file.kind.value == 'observations' %}{{ t.text('web.received.produced.observations', values=t.integer(file.produced['values']), missing=t.integer(file.produced['missing'])) }}{% elif file.kind.value == 'weather' %}{{ t.text('web.received.produced.weather', days=t.integer(file.produced['days'])) }}{% else %}{{ t.text('web.received.produced.layout', plots=t.integer(file.produced['plots'])) }}{% endif %}</td>
-          <td class="row-action"><a href="{{ url_for('web.receivedFile', trialCode=package.trial.trialCode, fileID=file.fileID) }}">{{ t.text('web.received.download') }}</a></td>
-        </tr>
-        <tr>
-          <td colspan="6">
-            <details>
-              <summary>{{ t.text('web.received.details') }}</summary>
-              <p class="verify-hash"><span class="hash-label">SHA-256</span> <span class="code" dir="ltr">{{ file.sha256 }}</span></p>
-              <pre class="run-output" dir="ltr">{{ mappingText(file) }}</pre>
-            </details>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  {% else %}
-  <p class="notice">{{ t.text('web.received.none') }}</p>
-  {% endif %}
-  <p class="intro">{{ t.text('web.received.bundleIntro') }}</p>
-  <p><a class="button button-quiet" href="{{ url_for('web.bundle', trialCode=package.trial.trialCode) }}">{{ t.text('web.received.bundle') }}</a></p>
-</section>
-{% endif %}
-
-<section aria-labelledby="belongings">
-  <h2 id="belongings">{{ t.text('web.trial.belongings') }}</h2>
-  <p><a href="{{ url_for('web.attachments', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.attachments.heading') }}</a> ({{ t.integer(attachmentCount) }})</p>
-  <p><a href="{{ url_for('web.trialProtocol', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('report.field.protocol') }}</a>{% if package.trial.protocol %}: {{ t.text('report.field.protocolVersion', code=package.trial.protocol.protocolCode, version=t.integer(package.trial.protocol.version)) }}{% if protocolDifferences %}; {{ t.text('web.protocols.differenceCount', count=t.integer(protocolDifferences | length)) }}{% endif %}{% endif %}</p>
-  {% if labelFindings %}
-  <div class="warning" role="note"><p>{{ t.text('web.products.findings') }}</p><ul dir="ltr">{% for finding in labelFindings %}<li>{{ finding }}</li>{% endfor %}</ul></div>
-  {% endif %}
-</section>
-
-<section aria-labelledby="exports">
-  <h2 id="exports">{{ t.text('web.exports.heading') }}</h2>
-  <p class="intro">{{ t.text('web.exports.intro') }}</p>
-  <p class="manage-actions">
-    <a class="button button-quiet" href="{{ url_for('web.trialWorkbook', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.workbook') }}</a>
-    <a class="button button-quiet" href="{{ url_for('web.analysisFiles', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.analysisFiles') }}</a>
-    <a class="button button-quiet" href="{{ url_for('web.dataset', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.dataset.heading') }}</a>
-  </p>
-</section>
-
 <section class="layout" aria-label="{{ t.text('web.trial.layoutHeading') }}">
-  <h2>{{ t.text('web.trial.layoutHeading') }}</h2>
+  <details{% if package.plotCount <= 240 %} open{% endif %}>
+  <summary><h2>{{ t.text('web.trial.layoutHeading') }}</h2></summary>
   {% if package.design.randomizationSeed is none %}
   <p class="intro">{{ t.text('web.trial.layoutIntroSupplied') }}</p>
   {% else %}
@@ -216,6 +124,7 @@
   </div>
   {% endif %}
   {% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
+  </details>
 </section>
 
 <section class="deviations" id="deviations" aria-label="{{ t.text('web.deviations.heading') }}">
@@ -229,10 +138,108 @@
   <p><a class="button button-quiet" href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.deviations.manage' if mayRecordDeviations else 'web.deviations.review') }}</a></p>
 </section>
 
+<section class="import" aria-label="{{ t.text('web.import.heading') }}">
+  <h2>{{ t.text('web.import.heading') }}</h2>
+  <p class="intro">{{ t.text('web.import.intro') }}</p>
+
+  <p><a class="button" href="{{ url_for('web.importFile', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.importData') }}</a></p>
+</section>
+
+<section aria-labelledby="belongings">
+  <h2 id="belongings">{{ t.text('web.trial.belongings') }}</h2>
+  <p><a href="{{ url_for('web.attachments', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.attachments.heading') }}</a> ({{ t.integer(attachmentCount) }})</p>
+  <p><a href="{{ url_for('web.trialProtocol', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('report.field.protocol') }}</a>{% if package.trial.protocol %}: {{ t.text('report.field.protocolVersion', code=package.trial.protocol.protocolCode, version=t.integer(package.trial.protocol.version)) }}{% if protocolDifferences %}; {{ t.text('web.protocols.differenceCount', count=t.integer(protocolDifferences | length)) }}{% endif %}{% endif %}</p>
+  {% if labelFindings %}
+  <div class="warning" role="note"><p>{{ t.text('web.products.findings') }}</p><ul dir="ltr">{% for finding in labelFindings %}<li>{{ finding }}</li>{% endfor %}</ul></div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="exports">
+  <h2 id="exports">{{ t.text('web.exports.heading') }}</h2>
+  <p class="intro">{{ t.text('web.exports.intro') }}</p>
+  <p class="manage-actions">
+    <a class="button button-quiet" href="{{ url_for('web.trialWorkbook', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.workbook') }}</a>
+    <a class="button button-quiet" href="{{ url_for('web.analysisFiles', trialCode=package.trial.trialCode) }}">{{ t.text('web.exports.analysisFiles') }}</a>
+    <a class="button button-quiet" href="{{ url_for('web.dataset', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.dataset.heading') }}</a>
+  </p>
+</section>
+
 {% include "trialRecord.html" %}
 
+<section class="weather" aria-label="{{ t.text('web.weather.heading') }}">
+  <details{% if weatherResult is not none or weatherError %} open{% endif %}>
+  <summary><h2>{{ t.text('web.weather.heading') }}</h2></summary>
+  <p class="intro">{{ t.text('web.weather.intro') }}</p>
+  {% if weatherResult is not none %}
+  <div class="notice" role="status">{{ t.text('web.weather.result', count=t.integer(weatherResult)) }}</div>
+  {% endif %}
+  {% if weatherError %}
+  <div class="error" role="alert">{{ t.text('web.import.error', reason=weatherError) }}</div>
+  {% endif %}
+  <form class="import-form" method="post" enctype="multipart/form-data"
+        action="{{ url_for('web.importWeather', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">
+    <div class="file-row">
+      <label class="field-label" for="weather-file">{{ t.text('web.import.fileLabel') }}</label>
+      <input type="file" id="weather-file" name="file" accept=".csv,text/csv">
+    </div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.import.submit') }}</button></div>
+  </form>
+  </details>
+</section>
+
+{% if receivedFiles is not none %}
+<section class="received" aria-label="{{ t.text('web.received.heading') }}">
+  <details>
+  <summary><h2>{{ t.text('web.received.heading') }}</h2> ({{ t.integer(receivedFiles | length) }})</summary>
+  <p class="intro">{{ t.text('web.received.intro') }}</p>
+  {% if receivedFiles %}
+  <div class="table-scroll">
+    <table class="trials received-files">
+      <thead>
+        <tr>
+          <th scope="col">{{ t.text('web.received.column.file') }}</th>
+          <th scope="col">{{ t.text('web.received.column.kind') }}</th>
+          <th scope="col" class="num">{{ t.text('web.received.column.size') }}</th>
+          <th scope="col">{{ t.text('web.received.column.imported') }}</th>
+          <th scope="col">{{ t.text('web.received.column.produced') }}</th>
+          <th scope="col"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for file in receivedFiles %}
+        <tr>
+          <td><span dir="auto">{{ file.fileName or t.text('web.received.unnamed') }}</span>{% if file.sheetName %}<br><span class="help">{{ t.text('web.received.sheet') }} <span dir="auto">{{ file.sheetName }}</span></span>{% endif %}</td>
+          <td>{{ t.text('web.received.kind.' ~ file.kind.value) }}</td>
+          <td class="num">{{ size(file.sizeBytes) }}</td>
+          <td>{{ actor(file.importedBy.kind.value, file.importedBy.name) }}<br><span dir="ltr">{{ moment(file.importedAt) }}</span> <span class="code">{{ zone }}</span></td>
+          <td>{% if file.kind.value == 'observations' %}{{ t.text('web.received.produced.observations', values=t.integer(file.produced['values']), missing=t.integer(file.produced['missing'])) }}{% elif file.kind.value == 'weather' %}{{ t.text('web.received.produced.weather', days=t.integer(file.produced['days'])) }}{% else %}{{ t.text('web.received.produced.layout', plots=t.integer(file.produced['plots'])) }}{% endif %}</td>
+          <td class="row-action"><a href="{{ url_for('web.receivedFile', trialCode=package.trial.trialCode, fileID=file.fileID) }}">{{ t.text('web.received.download') }}</a></td>
+        </tr>
+        <tr>
+          <td colspan="6">
+            <details>
+              <summary>{{ t.text('web.received.details') }}</summary>
+              <p class="verify-hash"><span class="hash-label">SHA-256</span> <span class="code" dir="ltr">{{ file.sha256 }}</span></p>
+              <pre class="run-output" dir="ltr">{{ mappingText(file) }}</pre>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="notice">{{ t.text('web.received.none') }}</p>
+  {% endif %}
+  <p class="intro">{{ t.text('web.received.bundleIntro') }}</p>
+  <p><a class="button button-quiet" href="{{ url_for('web.bundle', trialCode=package.trial.trialCode) }}">{{ t.text('web.received.bundle') }}</a></p>
+  </details>
+</section>
+{% endif %}
+
 <section class="manage" id="retention" aria-label="{{ t.text('web.retention.trial.heading') }}">
-  <h2>{{ t.text('web.retention.trial.heading') }}</h2>
+  <details{% if retentionProblem or retentionNotice or holds or closedOn %} open{% endif %}>
+  <summary><h2>{{ t.text('web.retention.trial.heading') }}</h2></summary>
   {% if retentionProblem %}<div class="error" role="alert">{{ retentionProblem }}</div>{% endif %}
   {% if retentionNotice %}<div class="notice" role="status">{{ retentionNotice }}</div>{% endif %}
   {% set retentionAction = url_for('web.trialRetention', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) %}
@@ -306,6 +313,7 @@
   {% if mayManageRetention %}
   <p><a href="{{ url_for('web.administrationSettings', scope='trial:' ~ package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.retention.changeRules') }}</a></p>
   {% endif %}
+  </details>
 </section>
 
 <section class="manage" aria-label="{{ t.text('web.manage.heading') }}">

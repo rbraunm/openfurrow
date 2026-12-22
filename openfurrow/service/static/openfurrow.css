@@ -108,7 +108,8 @@ a:hover { color: var(--accent); }
 .content { max-width: 68rem; margin-inline: auto; padding: 2.2rem 1.4rem 3rem; }
 
 .page-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-h1 { font-family: var(--serif); font-weight: 600; font-size: 1.9rem; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3 { overflow-wrap: anywhere; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.45rem, 7vw, 1.9rem); margin: 0; letter-spacing: -0.01em; }
 h2 { font-family: var(--serif); font-weight: 600; font-size: 1.3rem; margin: 2.2rem 0 0.6rem; }
 .count { color: var(--furrow); font-size: 0.9rem; margin: 0; }
 .intro { color: var(--furrow); max-width: var(--measure); }
@@ -263,6 +264,8 @@ fieldset.format label { display: block; padding: 0.15rem 0; font-size: 0.95rem; 
   border: 1px solid var(--accent); border-radius: var(--radius);
   padding: 0.7rem 0.9rem; margin-block: 1rem; max-width: 44rem;
 }
+section > details > summary { cursor: pointer; margin-block: 2.2rem 0.6rem; padding-block: 0.3rem; }
+section > details > summary h2 { display: inline; }
 .notice details { margin-block-start: 0.5rem; }
 .notice summary { cursor: pointer; color: var(--accent-ink); }
 

@@ -407,7 +407,9 @@ def testPagesReflowAndTakeWiderSpacing(site, browser):
     cut = page.evaluate("""() => [...document.querySelectorAll("button, .button, a, label, th, legend, h1, h2")].filter((one) => one.offsetParent && one.scrollWidth > one.clientWidth + 2
       && getComputedStyle(one).overflowX === "hidden" && !one.closest(".visually-hidden") && !one.classList.contains("visually-hidden")).map((one) => one.textContent.trim().slice(0, 30))""")
     if wide > 0 or cut:
-      faults[address] = [wide, *cut]
+      past = page.evaluate("""() => [...document.querySelectorAll("body *")].filter((one) => one.getBoundingClientRect().right > document.documentElement.clientWidth
+        && !one.closest(".table-wrap, .visually-hidden")).map((one) => `${one.tagName}.${one.className} ${one.textContent.trim().slice(0, 30)}`)""")
+      faults[address] = [wide, *cut, *past]
   context.close()
   assert not faults, json.dumps(faults, indent=1)
 
