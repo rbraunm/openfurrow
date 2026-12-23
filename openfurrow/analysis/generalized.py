@@ -12,7 +12,7 @@ from enum import Enum
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, AnovaResult, AnovaSource, TreatmentMean, deviationsExplained, exclusionsFor, numericRating
+from openfurrow.analysis.anova import plotsWithoutValues, AnalysisError, AnovaResult, AnovaSource, TreatmentMean, deviationsExplained, exclusionsFor, numericRating
 from openfurrow.analysis.distributions import fDistributionSurvival
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.missingPlots import MissingCell, MissingHandling, MissingPlotPolicy, SumsOfSquares
@@ -201,8 +201,11 @@ def analyzeGeneralized(
   plots = [plot for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber) if plot.treatmentCode in codes]
   absent, present = [plot for plot in plots if plot.plotNumber not in held], [plot for plot in plots if plot.plotNumber in held]
   if absent and missingPlots is MissingPlotPolicy.refuse:
-    raise AnalysisError(f"assessment '{assessmentCode}' has missing values, on plots {[plot.plotNumber for plot in absent]}, and the setting analysis.missingPlots is 'refuse'"
-                        + deviationsExplained([plot.plotNumber for plot in absent], excludedBy))
+    raise plotsWithoutValues(
+      f"assessment '{assessmentCode}' has missing values, on plots {[plot.plotNumber for plot in absent]}, and the setting analysis.missingPlots is 'refuse'"
+      + deviationsExplained([plot.plotNumber for plot in absent], excludedBy),
+      "analysis.missingOnPlots", {"assessment": assessmentCode, "plots": [plot.plotNumber for plot in absent]},
+      [plot.plotNumber for plot in absent], excludedBy)
   counts = numpy.array([held[plot.plotNumber][0] for plot in present])
   wholes = None if assessment.outOf is None else numpy.array([held[plot.plotNumber][1] for plot in present])
   of = numpy.array([codes.index(plot.treatmentCode) for plot in present], dtype=int)

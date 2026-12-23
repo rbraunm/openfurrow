@@ -166,7 +166,8 @@ def analyzeOverTime(
   short = [number for number, values in sorted(recorded.items()) if None in values]
   if short and missingPlots is not MissingPlotPolicy.leastSquares:
     raise missingValuesError(ratingCode, [(number, plots[number].treatmentCode, plots[number].block) for number in short], (
-      "a plot counts over time only with every rating, and the setting analysis.missingPlots is not 'leastSquares', which leaves out those without"), {})
+      "a plot counts over time only with every rating, and the setting analysis.missingPlots is not 'leastSquares', which leaves out those without"), {},
+      "analysis.why.everyRatingOverTime")
   kept = [plots[number] for number in sorted(recorded) if number not in short]
   codes = package.analysedTreatmentCodes(taken[0].assessmentCode)
   table = numpy.empty((len(kept), len(taken)))

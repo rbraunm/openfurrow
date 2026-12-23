@@ -101,7 +101,7 @@ def collectCRDGroups(
     raise missingValuesError(
       assessmentCode, groups.missing,
       "the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'",
-      excludedBy,
+      excludedBy, "analysis.why.everyPlot",
     )
   if missingPlots is MissingPlotPolicy.estimate:
     raise missingValuesError(
@@ -109,7 +109,7 @@ def collectCRDGroups(
       "the setting analysis.missingPlots is 'estimate', and Yates' estimates complete a table of blocks and "
       "treatments, which a completely randomized design does not have; its missing plots are unequal replication, "
       "which 'leastSquares' analyses",
-      excludedBy,
+      excludedBy, "analysis.why.noTableToComplete",
     )
   requireEstimableGroups(
     assessmentCode, [values.size for values in groups.values], treatmentCodes, plotNumbers,

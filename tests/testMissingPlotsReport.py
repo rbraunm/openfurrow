@@ -315,3 +315,16 @@ def testAnEstimateIsNeverStoredAndThePolicyIsOutsideTheContentHash(newStore):
   assert len(stored) == 60 - len(matrix["M2"])
   package, layout, observations = stirret(matrix["M2"])
   assert inputHash(package, layout, observations) == before
+
+
+@pytest.mark.parametrize("locale, said", [
+  ("es", "tiene valores que faltan"), ("fr", "a des valeurs manquantes"),
+  ("ar", "فيه قيم ناقصة"),
+])
+def testWhyAnAssessmentWasNotAnalysedIsSaidInTheReportsOwnLanguage(locale, said):
+  """The report is handed over; where a plot has no value, the reason is in the reader's language too."""
+  written = report(oneMissing, "refuse", locale=locale)
+  assert said in written
+  assert "has missing values" not in written and "requires a complete table" not in written
+  english = report(oneMissing, "refuse")
+  assert "has missing values; RCBD ANOVA requires a complete table while the setting analysis.missingPlots is" in english

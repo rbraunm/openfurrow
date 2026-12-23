@@ -40,7 +40,7 @@ def fitPartiallyReplicated(
 ) -> PartialReplicationFit:
   if layout.designType is not DesignType.partiallyReplicated:
     raise AnalysisError(f"analyzePartiallyReplicated requires a partially replicated design, got {layout.designType.value}")
-  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a partially replicated design")
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations)
   there = [index for index in range(len(held.treatmentCodes)) if held.countOf(index)]
   held = replace(held, treatmentCodes=[held.treatmentCodes[index] for index in there], treatmentIndex=numpy.searchsorted(there, held.treatmentIndex))
   blocks = numpy.array([plot.block - 1 for plot in held.plots], dtype=int)

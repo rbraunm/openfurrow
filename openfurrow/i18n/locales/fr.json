@@ -1,6 +1,82 @@
 {
   "locale": "fr",
   "messages": {
+    "analysis.missingOnPlots": {
+      "text": "l’évaluation '{assessment}' a des valeurs manquantes, sur les parcelles {plots}, et analysis.missingPlots vaut 'refuse'",
+      "status": "machineDraft"
+    },
+    "analysis.missingOnPlotsExcluded": {
+      "text": "l’évaluation '{assessment}' a des valeurs manquantes, sur les parcelles {plots}, et analysis.missingPlots vaut 'refuse'. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.noValueOnPlots": {
+      "text": "les parcelles {plots} n’ont pas de valeur, et analysis.missingPlots vaut 'refuse'",
+      "status": "machineDraft"
+    },
+    "analysis.noValueOnPlotsExcluded": {
+      "text": "les parcelles {plots} n’ont pas de valeur, et analysis.missingPlots vaut 'refuse'. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.noCountOnPlots": {
+      "text": "les parcelles {plots} n’ont pas de compte, et analysis.missingPlots vaut 'refuse'",
+      "status": "machineDraft"
+    },
+    "analysis.noCountOnPlotsExcluded": {
+      "text": "les parcelles {plots} n’ont pas de compte, et analysis.missingPlots vaut 'refuse'. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.missingValues": {
+      "text": "l’évaluation '{assessment}' a des valeurs manquantes ; {why}. Manquent : {missing}",
+      "status": "machineDraft"
+    },
+    "analysis.missingValuesExcluded": {
+      "text": "l’évaluation '{assessment}' a des valeurs manquantes ; {why}. Manquent : {missing}. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.missingPlot": {
+      "text": "parcelle {plot} (traitement {treatment}{excluded})",
+      "status": "machineDraft"
+    },
+    "analysis.missingPlotInBlock": {
+      "text": "parcelle {plot} (traitement {treatment}, bloc {block}{excluded})",
+      "status": "machineDraft"
+    },
+    "analysis.excludedByDeviation": {
+      "text": " ; exclue par l’écart {numbers}",
+      "status": "machineDraft"
+    },
+    "analysis.deviationExplained": {
+      "text": "écart {number} ({kind}) : {description}",
+      "status": "machineDraft"
+    },
+    "analysis.why.completeTable": {
+      "text": "l’analyse de variance en blocs complets exige un tableau complet tant que analysis.missingPlots vaut 'refuse'",
+      "status": "machineDraft"
+    },
+    "analysis.why.everyPlot": {
+      "text": "l’analyse de variance exige toutes les parcelles tant que analysis.missingPlots vaut 'refuse'",
+      "status": "machineDraft"
+    },
+    "analysis.why.noTableToComplete": {
+      "text": "analysis.missingPlots vaut 'estimate', et les estimations de Yates complètent un tableau de blocs et de traitements, qu’un dispositif entièrement aléatoire n’a pas ; ses parcelles manquantes sont une répétition inégale, qu’analyse 'leastSquares'",
+      "status": "machineDraft"
+    },
+    "analysis.why.noOneError": {
+      "text": "analysis.missingPlots vaut 'estimate', et une estimation pour une seule erreur ne convient pas aux erreurs des grandes parcelles et des sous-parcelles ; 'leastSquares' analyse les parcelles qui ont une valeur",
+      "status": "machineDraft"
+    },
+    "analysis.why.mixedModelTakesPresent": {
+      "text": "le modèle mixte prend les parcelles qui ont une valeur, ce que analysis.missingPlots permet sous 'leastSquares'",
+      "status": "machineDraft"
+    },
+    "analysis.why.everyRatingOverTime": {
+      "text": "une parcelle ne compte dans le temps qu’avec toutes les mesures, et analysis.missingPlots ne vaut pas 'leastSquares', qui écarte celles qui n’en ont pas",
+      "status": "machineDraft"
+    },
+    "analysis.why.yatesNeedsATable": {
+      "text": "analysis.missingPlots vaut 'estimate', et les estimations de Yates servent aux tableaux de blocs et de traitements ; 'leastSquares' analyse un dispositif de ce genre sans elles",
+      "status": "machineDraft"
+    },
     "value.where": {
       "text": "parcelle {plot}, évaluation '{assessment}'",
       "status": "machineDraft"

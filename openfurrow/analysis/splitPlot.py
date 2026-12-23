@@ -164,6 +164,7 @@ _refusals = {
   MissingPlotPolicy.estimate: "the setting analysis.missingPlots is 'estimate', and an estimate for one error does not fit the errors of "
                               "main plots and subplots; 'leastSquares' analyses the plots that have a value",
 }
+_refusalKeys = {MissingPlotPolicy.refuse: "analysis.why.everyPlot", MissingPlotPolicy.estimate: "analysis.why.noOneError"}
 
 
 @dataclass(frozen=True)
@@ -184,7 +185,8 @@ def fitStrata(
 ) -> StrataFit:
   """Fit blocks, both factors, the main plots and the interaction, and in a strip plot the strips across, to the plots present."""
   if missingPlots in _refusals:
-    raise missingValuesError(assessmentCode, cells.missing, _refusals[missingPlots], cells.excludedBy)
+    raise missingValuesError(assessmentCode, cells.missing, _refusals[missingPlots], cells.excludedBy,
+                             _refusalKeys[missingPlots])
   mainLevels, subLevels, mainOf, subOf = _levels(package, cells.treatmentCodes)
   blockIndex, treatmentIndex = numpy.nonzero(~numpy.isnan(cells.values))
   values, blockCount = cells.values[blockIndex, treatmentIndex], len(cells.blocks)

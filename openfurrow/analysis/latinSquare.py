@@ -47,7 +47,7 @@ def fitLatinSquare(
 ) -> LatinSquareFit:
   if layout.designType is not DesignType.latinSquare:
     raise AnalysisError(f"analyzeLatinSquare requires a Latin square, got {layout.designType.value}")
-  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a Latin square")
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations)
   size = layout.replications
   rowIndex, columnIndex = numpy.array([(plot.block - 1, plot.positionInBlock - 1) for plot in held.plots], dtype=int).reshape(-1, 2).T
   try:

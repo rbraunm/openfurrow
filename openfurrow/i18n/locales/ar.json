@@ -1,6 +1,82 @@
 {
   "locale": "ar",
   "messages": {
+    "analysis.missingOnPlots": {
+      "text": "التقييم '⁦{assessment}⁩' فيه قيم ناقصة، في القطع {plots}، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩",
+      "status": "machineDraft"
+    },
+    "analysis.missingOnPlotsExcluded": {
+      "text": "التقييم '⁦{assessment}⁩' فيه قيم ناقصة، في القطع {plots}، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.noValueOnPlots": {
+      "text": "القطع {plots} بلا قيمة، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩",
+      "status": "machineDraft"
+    },
+    "analysis.noValueOnPlotsExcluded": {
+      "text": "القطع {plots} بلا قيمة، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.noCountOnPlots": {
+      "text": "القطع {plots} بلا عدد، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩",
+      "status": "machineDraft"
+    },
+    "analysis.noCountOnPlotsExcluded": {
+      "text": "القطع {plots} بلا عدد، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.missingValues": {
+      "text": "التقييم '⁦{assessment}⁩' فيه قيم ناقصة؛ {why}. الناقص: {missing}",
+      "status": "machineDraft"
+    },
+    "analysis.missingValuesExcluded": {
+      "text": "التقييم '⁦{assessment}⁩' فيه قيم ناقصة؛ {why}. الناقص: {missing}. {explained}",
+      "status": "machineDraft"
+    },
+    "analysis.missingPlot": {
+      "text": "القطعة ⁦{plot}⁩ (المعاملة ⁦{treatment}⁩{excluded})",
+      "status": "machineDraft"
+    },
+    "analysis.missingPlotInBlock": {
+      "text": "القطعة ⁦{plot}⁩ (المعاملة ⁦{treatment}⁩، القطاع ⁦{block}⁩{excluded})",
+      "status": "machineDraft"
+    },
+    "analysis.excludedByDeviation": {
+      "text": "؛ مستبعدة بالانحراف ⁦{numbers}⁩",
+      "status": "machineDraft"
+    },
+    "analysis.deviationExplained": {
+      "text": "الانحراف ⁦{number}⁩ (⁦{kind}⁩): {description}",
+      "status": "machineDraft"
+    },
+    "analysis.why.completeTable": {
+      "text": "يتطلب تحليل التباين بالقطاعات الكاملة جدولًا كاملًا ما دام ⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩",
+      "status": "machineDraft"
+    },
+    "analysis.why.everyPlot": {
+      "text": "يتطلب تحليل التباين كل القطع ما دام ⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩",
+      "status": "machineDraft"
+    },
+    "analysis.why.noTableToComplete": {
+      "text": "⁦analysis.missingPlots⁩ يساوي ⁦estimate⁩، وتقديرات ييتس تُكمِل جدول قطاعات ومعاملات، وهو ما لا يملكه التصميم العشوائي الكامل؛ فقطعه الناقصة تكرار غير متساوٍ يُحلله ⁦leastSquares⁩",
+      "status": "machineDraft"
+    },
+    "analysis.why.noOneError": {
+      "text": "⁦analysis.missingPlots⁩ يساوي ⁦estimate⁩، وتقدير خطأ واحد لا يناسب أخطاء القطع الكبرى والقطع الفرعية؛ ⁦leastSquares⁩ يحلل القطع ذات القيم",
+      "status": "machineDraft"
+    },
+    "analysis.why.mixedModelTakesPresent": {
+      "text": "يأخذ النموذج المختلط القطع ذات القيم، وهو ما يسمح به ⁦analysis.missingPlots⁩ بـ⁦leastSquares⁩",
+      "status": "machineDraft"
+    },
+    "analysis.why.everyRatingOverTime": {
+      "text": "لا تُحسب القطعة عبر الزمن إلا بكل القياسات، و⁦analysis.missingPlots⁩ ليس ⁦leastSquares⁩، الذي يستبعد ما لا قياس له",
+      "status": "machineDraft"
+    },
+    "analysis.why.yatesNeedsATable": {
+      "text": "⁦analysis.missingPlots⁩ يساوي ⁦estimate⁩، وتقديرات ييتس لجداول القطاعات والمعاملات؛ ⁦leastSquares⁩ يحلل تصميمًا من هذا النوع بدونها",
+      "status": "machineDraft"
+    },
     "value.where": {
       "text": "القطعة ⁦{plot}⁩، التقييم '⁦{assessment}⁩'",
       "status": "machineDraft"

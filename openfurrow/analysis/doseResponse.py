@@ -11,7 +11,7 @@ from enum import Enum
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, deviationsExplained, exclusionsFor, numericRating
+from openfurrow.analysis.anova import plotsWithoutValues, AnalysisError, deviationsExplained, exclusionsFor, numericRating
 from openfurrow.analysis.distributions import fDistributionSurvival, tCriticalValue
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
@@ -304,7 +304,9 @@ def analyzeDoseResponse(
     present = [plot for plot in plots if plot.plotNumber in recorded]
     try:
       if absent and missingPlots is MissingPlotPolicy.refuse:
-        raise AnalysisError(f"plots {absent} have no value, and the setting analysis.missingPlots is 'refuse'" + deviationsExplained(absent, excludedBy))
+        raise plotsWithoutValues(
+          f"plots {absent} have no value, and the setting analysis.missingPlots is 'refuse'" + deviationsExplained(absent, excludedBy),
+          "analysis.noValueOnPlots", {"plots": absent}, absent, excludedBy)
       if not present:
         raise AnalysisError("no plot has a value")
       curves.append(_curveOf(series, model, present, numpy.array([float(recorded[plot.plotNumber]) for plot in present]), layout.designType, significanceLevel))

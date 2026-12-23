@@ -149,7 +149,7 @@ def analyzeSpatially(
   """The trial adjusted for where its plots stood, by nearest neighbours or by a trend along and across the rows."""
   if method not in _termNames:
     raise AnalysisError(f"a covariate of the field is 'nearestNeighbour' or 'rowAndColumnTrend', not '{method.value}'")
-  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a spatial adjustment")
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations)
   without = [plot.plotNumber for plot in held.plots if plot.row is None or plot.column is None]
   if without:
     raise AnalysisError(f"plots {without[:5]} have no row and column; a spatial adjustment is of the field, so every plot says where it stood")

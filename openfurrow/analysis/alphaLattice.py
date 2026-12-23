@@ -36,7 +36,7 @@ def fitAlphaLattice(
 ) -> AlphaLatticeFit:
   if layout.designType is not DesignType.alphaLattice:
     raise AnalysisError(f"analyzeAlphaLattice requires an alpha-lattice, got {layout.designType.value}")
-  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "an alpha-lattice")
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations)
   try:
     model = fitColumns(held.values, blockColumns(held.plots, layout.replications, layout.incompleteBlocks)
                        | {"treatment": codedColumns([(len(held.treatmentCodes), held.treatmentIndex)])})

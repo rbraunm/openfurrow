@@ -126,7 +126,7 @@ def _againstUntreatedTreatment(
   [control] = [treatment.treatmentCode for treatment in package.treatments if treatment.role is TreatmentRole.untreatedControl]
   held = plotsPresent(assessmentCode, package.model_copy(update={
     "ratings": [one.model_copy(update={"transform": Transform.none}) if one.ratingCode == rating.ratingCode else one for one in package.ratings],
-    "assessments": [one.model_copy(update={"untreatedCheck": UntreatedCheck.included}) for one in package.assessments]}), layout, observations, missingPlots, deviations, "the trial")
+    "assessments": [one.model_copy(update={"untreatedCheck": UntreatedCheck.included}) for one in package.assessments]}), layout, observations, missingPlots, deviations)
   whole = layout.designType in (DesignType.crd, DesignType.latinSquare)
   untreated: dict[int, list[float]] = {}
   for plot, value in zip(held.plots, held.values):

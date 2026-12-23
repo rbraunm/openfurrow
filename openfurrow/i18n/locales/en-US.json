@@ -1,6 +1,82 @@
 {
   "locale": "en-US",
   "messages": {
+    "analysis.missingOnPlots": {
+      "text": "assessment '{assessment}' has missing values, on plots {plots}, and the setting analysis.missingPlots is 'refuse'",
+      "status": "source"
+    },
+    "analysis.missingOnPlotsExcluded": {
+      "text": "assessment '{assessment}' has missing values, on plots {plots}, and the setting analysis.missingPlots is 'refuse'. {explained}",
+      "status": "source"
+    },
+    "analysis.noValueOnPlots": {
+      "text": "plots {plots} have no value, and the setting analysis.missingPlots is 'refuse'",
+      "status": "source"
+    },
+    "analysis.noValueOnPlotsExcluded": {
+      "text": "plots {plots} have no value, and the setting analysis.missingPlots is 'refuse'. {explained}",
+      "status": "source"
+    },
+    "analysis.noCountOnPlots": {
+      "text": "plots {plots} have no count, and the setting analysis.missingPlots is 'refuse'",
+      "status": "source"
+    },
+    "analysis.noCountOnPlotsExcluded": {
+      "text": "plots {plots} have no count, and the setting analysis.missingPlots is 'refuse'. {explained}",
+      "status": "source"
+    },
+    "analysis.missingValues": {
+      "text": "assessment '{assessment}' has missing values; {why}. Missing: {missing}",
+      "status": "source"
+    },
+    "analysis.missingValuesExcluded": {
+      "text": "assessment '{assessment}' has missing values; {why}. Missing: {missing}. {explained}",
+      "status": "source"
+    },
+    "analysis.missingPlot": {
+      "text": "plot {plot} (treatment {treatment}{excluded})",
+      "status": "source"
+    },
+    "analysis.missingPlotInBlock": {
+      "text": "plot {plot} (treatment {treatment}, block {block}{excluded})",
+      "status": "source"
+    },
+    "analysis.excludedByDeviation": {
+      "text": "; excluded by deviation {numbers}",
+      "status": "source"
+    },
+    "analysis.deviationExplained": {
+      "text": "deviation {number} ({kind}): {description}",
+      "status": "source"
+    },
+    "analysis.why.completeTable": {
+      "text": "RCBD ANOVA requires a complete table while the setting analysis.missingPlots is 'refuse'",
+      "status": "source"
+    },
+    "analysis.why.everyPlot": {
+      "text": "the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'",
+      "status": "source"
+    },
+    "analysis.why.noTableToComplete": {
+      "text": "the setting analysis.missingPlots is 'estimate', and Yates' estimates complete a table of blocks and treatments, which a completely randomized design does not have; its missing plots are unequal replication, which 'leastSquares' analyses",
+      "status": "source"
+    },
+    "analysis.why.noOneError": {
+      "text": "the setting analysis.missingPlots is 'estimate', and an estimate for one error does not fit the errors of main plots and subplots; 'leastSquares' analyses the plots that have a value",
+      "status": "source"
+    },
+    "analysis.why.mixedModelTakesPresent": {
+      "text": "the mixed model takes the plots that have a value, which the setting analysis.missingPlots allows as 'leastSquares'",
+      "status": "source"
+    },
+    "analysis.why.everyRatingOverTime": {
+      "text": "a plot counts over time only with every rating, and the setting analysis.missingPlots is not 'leastSquares', which leaves out those without",
+      "status": "source"
+    },
+    "analysis.why.yatesNeedsATable": {
+      "text": "the setting analysis.missingPlots is 'estimate', and Yates' estimates are used for tables of blocks and treatments; 'leastSquares' analyses a design of this kind without them",
+      "status": "source"
+    },
     "value.where": {
       "text": "plot {plot}, assessment '{assessment}'",
       "status": "source"

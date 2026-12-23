@@ -32,7 +32,7 @@ class PlotsPresent:
 
 
 def plotsPresent(
-  assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation], missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation], designName: str,
+  assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation], missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation],
 ) -> PlotsPresent:
   """The plots with a value; one without is refused unless the policy leaves it out."""
   rating = measuredRating(assessmentCode, package, "the ANOVA")
@@ -42,10 +42,12 @@ def plotsPresent(
   plots = [plot for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber) if plot.treatmentCode in codes]
   absent = [plot for plot in plots if plot.plotNumber not in recorded]
   if absent and missingPlots is not MissingPlotPolicy.leastSquares:
-    why = ("the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'" if missingPlots is MissingPlotPolicy.refuse
-           else "the setting analysis.missingPlots is 'estimate', and Yates' estimates are used for tables of blocks and treatments; "
-                f"'leastSquares' analyses {designName} without them")
-    raise missingValuesError(assessmentCode, [(plot.plotNumber, plot.treatmentCode, plot.block) for plot in absent], why, excludedBy)
+    refuses = missingPlots is MissingPlotPolicy.refuse
+    why = ("the ANOVA requires every plot while the setting analysis.missingPlots is 'refuse'" if refuses
+           else "the setting analysis.missingPlots is 'estimate', and Yates' estimates are used for tables of blocks and "
+                "treatments; 'leastSquares' analyses a design of this kind without them")
+    raise missingValuesError(assessmentCode, [(plot.plotNumber, plot.treatmentCode, plot.block) for plot in absent], why,
+                             excludedBy, "analysis.why.everyPlot" if refuses else "analysis.why.yatesNeedsATable")
   present = [plot for plot in plots if plot.plotNumber in recorded]
   return PlotsPresent(
     codes, present, numpy.array(onAnalysedScale(assessmentCode, rating, [recorded[plot.plotNumber] for plot in present]), dtype=float),

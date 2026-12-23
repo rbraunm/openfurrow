@@ -11,7 +11,7 @@ from enum import Enum
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, deviationsExplained, exclusionsFor, numericRating
+from openfurrow.analysis.anova import plotsWithoutValues, AnalysisError, deviationsExplained, exclusionsFor, numericRating
 from openfurrow.analysis.distributions import chiSquareSurvival, inverseNormalCdf, normalCdf, tCriticalValue
 from openfurrow.analysis.doseResponse import DoseSeries, doseSeriesOf, effects, fewestRates
 from openfurrow.analysis.generalized import countsOf
@@ -271,7 +271,9 @@ def analyzeQuantal(
     present = [plot for plot in plots if plot.plotNumber in recorded]
     try:
       if absent and missingPlots is MissingPlotPolicy.refuse:
-        raise AnalysisError(f"plots {absent} have no count, and the setting analysis.missingPlots is 'refuse'" + deviationsExplained(absent, excludedBy))
+        raise plotsWithoutValues(
+          f"plots {absent} have no count, and the setting analysis.missingPlots is 'refuse'" + deviationsExplained(absent, excludedBy),
+          "analysis.noCountOnPlots", {"plots": absent}, absent, excludedBy)
       if not present:
         raise AnalysisError("no plot has a count")
       curves.append(_curveOf(series, link, present, recorded, layout.designType, significanceLevel))

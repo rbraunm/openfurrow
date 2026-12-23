@@ -151,7 +151,8 @@ def analyzeRandomBlocks(
   absent = [plot for plot in plots if recorded.get(plot.plotNumber) is None]
   if absent and missingPlots is not MissingPlotPolicy.leastSquares:
     raise missingValuesError(assessmentCode, [(plot.plotNumber, plot.treatmentCode, plot.block) for plot in absent],
-                             "the mixed model takes the plots that have a value, which the setting analysis.missingPlots allows as 'leastSquares'", excludedBy)
+                             "the mixed model takes the plots that have a value, which the setting analysis.missingPlots allows as 'leastSquares'",
+                             excludedBy, "analysis.why.mixedModelTakesPresent")
   values = numpy.array(onAnalysedScale(assessmentCode, rating, [float(recorded[plot.plotNumber]) for plot in present]), dtype=float)
 
   # A trial with an untreated check beside its factorial combinations is analysed by treatments.

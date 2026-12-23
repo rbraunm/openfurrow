@@ -414,7 +414,7 @@ def analyzeSeparableAR1(
 ) -> SeparableResult:
   """The trial under an error correlated along the rows and across them, with the treatments estimated under it."""
   rating = measuredRating(assessmentCode, package, "a separable autoregressive error")
-  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a separable autoregressive error")
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations)
   without = [plot.plotNumber for plot in held.plots if plot.row is None or plot.column is None]
   if without:
     raise AnalysisError(f"plots {without[:5]} have no row and column; an error of the field is fitted on where the plots stood")

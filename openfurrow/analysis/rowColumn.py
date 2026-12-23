@@ -55,7 +55,7 @@ def fitRowColumn(
 ) -> RowColumnFit:
   if layout.designType is not DesignType.rowColumn:
     raise AnalysisError(f"analyzeRowColumn requires a row-column design, got {layout.designType.value}")
-  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a row-column design")
+  held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations)
   try:
     model = fitColumns(held.values, placeColumns(held.plots, layout.replications)
                        | {"treatment": codedColumns([(len(held.treatmentCodes), held.treatmentIndex)])})

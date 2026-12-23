@@ -68,7 +68,7 @@ def requireHandled(assessmentCode: str, cells: BlockTreatmentCells, missingPlots
     raise missingValuesError(
       assessmentCode, cells.missing,
       "RCBD ANOVA requires a complete table while the setting analysis.missingPlots is 'refuse'",
-      cells.excludedBy,
+      cells.excludedBy, "analysis.why.completeTable",
     )
   requireEstimableBlocks(
     assessmentCode, ~numpy.isnan(cells.values), cells.treatmentCodes, cells.blocks, cells.plotNumbers,

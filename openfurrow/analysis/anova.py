@@ -12,6 +12,7 @@ import numpy
 from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.distributions import fDistributionSurvival
+from openfurrow.i18n.phrase import Phrase
 from openfurrow.analysis.missingPlots import (
   ExcludingDeviation,
   MissingCell,
@@ -28,7 +29,11 @@ from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
 
 class AnalysisError(ValueError):
-  """The requested analysis cannot be performed on the given inputs."""
+  """The requested analysis cannot be performed on the given inputs; `phrase` says why where a report carries it."""
+
+  def __init__(self, message: str, phrase: Phrase | None = None) -> None:
+    super().__init__(message)
+    self.phrase = phrase
 
 
 class AnovaSource(BaseModel):
@@ -145,9 +150,37 @@ def deviationsExplained(plotNumbers: list[int], excludedBy: dict[int, list[Exclu
   )
 
 
+def deviationsSaid(plotNumbers: list[int], excludedBy: dict[int, list[ExcludingDeviation]]) -> list[Phrase]:
+  """The same, as phrases a report says in its own language."""
+  found = {deviation.number: deviation for number in plotNumbers for deviation in excludedBy.get(number, [])}
+  return [Phrase("analysis.deviationExplained", {"number": number, "kind": deviation.kind.value,
+                                                 "description": deviation.description})
+          for number, deviation in sorted(found.items())]
+
+
+def missingPlotsSaid(missing: list[tuple[int, str, int | None]],
+                     excludedBy: dict[int, list[ExcludingDeviation]]) -> list[Phrase]:
+  """Each missing plot as a phrase: its treatment, its block where it has one, and the deviation that excluded it."""
+  said = []
+  for plotNumber, treatmentCode, block in missing:
+    numbers = ", ".join(str(deviation.number) for deviation in excludedBy.get(plotNumber, []))
+    excluded = Phrase("analysis.excludedByDeviation", {"numbers": numbers}) if numbers else ""
+    values = {"plot": plotNumber, "treatment": treatmentCode, "excluded": excluded}
+    said.append(Phrase("analysis.missingPlot", values) if block is None
+                else Phrase("analysis.missingPlotInBlock", values | {"block": block}))
+  return said
+
+
+def plotsWithoutValues(message: str, key: str, values: dict, plotNumbers: list[int],
+                       excludedBy: dict[int, list[ExcludingDeviation]]) -> AnalysisError:
+  """A refusal naming the plots that have no value, with the deviations that explain them where there are any."""
+  said = deviationsSaid(plotNumbers, excludedBy)
+  return AnalysisError(message, Phrase(f"{key}Excluded" if said else key, values | ({"explained": said} if said else {})))
+
+
 def missingValuesError(
   assessmentCode: str, missing: list[tuple[int, str, int | None]], why: str,
-  excludedBy: dict[int, list[ExcludingDeviation]],
+  excludedBy: dict[int, list[ExcludingDeviation]], whyKey: str = "",
 ) -> AnalysisError:
   """The refusal of a table with missing plots."""
   def excluding(plotNumber: int) -> str:
@@ -160,7 +193,12 @@ def missingValuesError(
     for plotNumber, treatmentCode, block in missing
   )
   explained = deviationsExplained([plotNumber for plotNumber, _, _ in missing], excludedBy)
-  return AnalysisError(f"assessment '{assessmentCode}' has missing values; {why}. Missing: {named}{explained}")
+  said = deviationsSaid([plotNumber for plotNumber, _, _ in missing], excludedBy)
+  values = {"assessment": assessmentCode, "why": Phrase(whyKey) if whyKey else why,
+            "missing": missingPlotsSaid(missing, excludedBy)}
+  return AnalysisError(f"assessment '{assessmentCode}' has missing values; {why}. Missing: {named}{explained}", Phrase(
+    "analysis.missingValuesExcluded" if said else "analysis.missingValues",
+    values | ({"explained": said} if said else {})))
 
 
 def numericRating(assessmentCode: str, package: TrialPackage, analysis: str):

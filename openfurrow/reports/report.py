@@ -1186,7 +1186,7 @@ def _assessmentSection(
   try:
     result = analyzeTreatments(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
-    lines.append(translator.text("report.assessment.notAnalyzed", reason=str(error)))
+    lines.append(translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)))
     lines.append("")
     return lines + byRanks(), None
 
@@ -1290,7 +1290,7 @@ def _countModelLines(
   try:
     result = analyzeGeneralized(assessmentCode, package, layout, observations, model, missingPlots, deviations)
   except AnalysisError as error:
-    return [f"### {text('heading')}", "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return [f"### {text('heading')}", "", translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   number = lambda value, decimals: translator.number(value, decimals=decimals)
   square = package.design.designType is DesignType.latinSquare
   source = lambda name: translator.text(f"report.anova.source.{'row' if square and name == 'block' else name}")
@@ -1315,7 +1315,7 @@ def _doseResponseLines(assessmentCode: str, package: TrialPackage, layout, obser
   try:
     result = analyzeDoseResponse(assessmentCode, package, layout, observations, model, missingPlots, deviations, significanceLevel)
   except AnalysisError as error:
-    return [heading, "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return [heading, "", translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   number, level = lambda value: translator.significant(value), translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
   lines = [heading, "", text(f"note.{model.value}"), ""]
   for curve in result.curves:
@@ -1341,7 +1341,7 @@ def _quantalLines(assessmentCode: str, package: TrialPackage, layout, observatio
   try:
     result = analyzeQuantal(assessmentCode, package, layout, observations, link, missingPlots, deviations, significanceLevel)
   except AnalysisError as error:
-    return [heading, "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return [heading, "", translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   number = lambda value: translator.significant(value)
   level = translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
   lines = [heading, "", text(f"note.{link.value}"), ""]
@@ -1409,7 +1409,7 @@ def _spreadLines(assessmentCode: str, package: TrialPackage, layout, observation
   try:
     found = summarizeValues(assessmentCode, package, layout, observations, deviations)
   except AnalysisError as error:
-    return [f"### {translator.text('report.spread.heading')}", "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return [f"### {translator.text('report.spread.heading')}", "", translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   if not found.treatments:
     return []
   names, decimals = {treatment.treatmentCode: treatment.name for treatment in package.treatments}, spreadDecimals(found)
@@ -1474,7 +1474,7 @@ def _rankLines(assessmentCode: str, package: TrialPackage, layout, observations,
   try:
     result = analyzeRanks(assessmentCode, package, layout, observations, missingPlots, deviations, significanceLevel)
   except AnalysisError as error:
-    return [f"### {translator.text('report.ranks.heading')}", "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return [f"### {translator.text('report.ranks.heading')}", "", translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
   number = lambda value, decimals=3: translator.number(value, decimals=decimals)
   lettered = result.treatments[0].group is not None
@@ -1531,7 +1531,7 @@ def _separableLines(assessmentCode, package: TrialPackage, layout, observations,
   try:
     result = analyzeSeparableAR1(assessmentCode, package, layout, observations, missingPlots, deviations, significanceLevel)
   except AnalysisError as error:
-    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   number = lambda value, decimals=4: translator.number(value, decimals=decimals)
   lines += [translator.text("report.separable.note"), ""]
   lines += [_field(translator, "report.separable.rowCorrelation", number(result.rowCorrelation, 3)),
@@ -1570,7 +1570,7 @@ def _spatialLines(assessmentCode, package: TrialPackage, layout, observations, d
   try:
     result = analyzeSpatially(assessmentCode, package, layout, observations, method, missingPlots, deviations)
   except AnalysisError as error:
-    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   number = lambda value, decimals=4: translator.number(value, decimals=decimals)
   lines += [translator.text(f"report.spatial.{method.value}"), ""]
   lines += [f"| {' | '.join(translator.text(f'report.{key}') for key in ('spatial.column.covariate', 'spatial.column.coefficient', 'contrasts.column.standardError', 'checks.column.t', 'anova.column.probability'))} |",
@@ -1595,7 +1595,7 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
   try:
     result = analyzeRandomBlocks(assessmentCode, package, layout, observations, missingPlots, deviations, significanceLevel, meanComparison)
   except AnalysisError as error:
-    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   factors = {factor.factorCode: factor for factor in package.factors}
   names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
   number = lambda value, decimals=3: translator.number(value, decimals=decimals)
@@ -1652,7 +1652,7 @@ def _overTimeSection(
     try:
       lines += _overTimeLines(analyzeOverTime(ratingCode, package, layout, observations, missingPlots, deviations), rating, package, taken, translator)
     except AnalysisError as error:
-      lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+      lines += [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
     try:
       derived, areas = areaUnderCurve(ratingCode, package, layout, observations, deviations)
     except AnalysisError as error:
@@ -1798,7 +1798,7 @@ def _checksSubsections(
   try:
     pairs = checkPairs(code, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
-    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   lines += [
     translator.text(f"report.checks.arrangement.{arrangement.value}"),
     "",
@@ -1823,7 +1823,7 @@ def _checksSubsections(
       lines += [f"#### {translator.text('report.checks.heading.halves')}", ""]
       lines += _anovaTable(halves.table, sourceNames, translator) + [""]
     except AnalysisError as error:
-      lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+      lines += [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   if arrangement is CheckArrangement.paired:
     try:
       comparisons = compareWithChecks(code, package, layout, observations, missingPlots, deviations)
@@ -1843,7 +1843,7 @@ def _checksSubsections(
         )
       lines.append("")
     except AnalysisError as error:
-      lines += [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+      lines += [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   if assessment.efficacy is not None:
     lines += _efficacySubsection(
       assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots,
@@ -1866,7 +1866,7 @@ def _efficacySubsection(
   try:
     result = analyzeEfficacy(assessment.assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
-    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   sourceNames = {
     row.source: translator.text(f"report.anova.source.{row.source}") for row in result.table
   }
@@ -1900,7 +1900,7 @@ def _splitPlotSubsections(
   try:
     result = analyzeSplitPlot(assessmentCode, package, layout, observations, deviations, missingPlots)
   except AnalysisError as error:
-    return [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""], None
+    return [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""], None
   factors = {factor.factorCode: factor for factor in package.factors}
   mainName, subName = factors[result.mainPlotFactor].name, factors[result.subPlotFactor].name
   unit = f" ({rating.unit})" if rating.unit else ""
@@ -2068,7 +2068,7 @@ def _factorialSubsections(
   try:
     result = analyzeFactorial(assessmentCode, package, layout, observations, missingPlots, deviations)
   except AnalysisError as error:
-    return heading + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return heading + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   factors = {factor.factorCode: factor for factor in package.factors}
   unit = f" ({rating.unit})" if rating.unit else ""
   alpha = _alphaText(significanceLevel, translator)
@@ -2366,7 +2366,7 @@ def _treatmentMeansLines(
     try:
       comparison = compareWithControl(result, package, significanceLevel, _dunnettCheck.get())
     except AnalysisError as error:
-      return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+      return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
     significance = translator.text(
       "report.means.significant" if treatmentRow.pValue is not None and treatmentRow.pValue <= significanceLevel
       else "report.means.notSignificant"
@@ -2430,7 +2430,7 @@ def _treatmentMeansLines(
   try:
     separation = separateMeans(result, significanceLevel=significanceLevel, meanComparison=meanComparison)
   except AnalysisError as error:
-    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=_reasonSaid(error, translator)), ""]
   significance = translator.text(
     "report.means.significant" if separation.treatmentSignificant else "report.means.notSignificant"
   )
@@ -2577,6 +2577,12 @@ def _excludedCheckLines(assessment, package, layout, observations, exclusions: _
 def _levelText(significanceLevel: float, translator: Translator) -> str:
   """The confidence a level leaves, as a percentage: 0.05 is 95."""
   return translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
+
+
+def _reasonSaid(error, translator: Translator) -> str:
+  """Why an assessment was not analysed, in the report's own language where the refusal carries a phrase."""
+  phrase = getattr(error, "phrase", None)
+  return str(error) if phrase is None else phrase.said(translator)
 
 
 def _alphaText(significanceLevel: float, translator: Translator) -> str:

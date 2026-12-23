@@ -22,7 +22,7 @@ class Phrase:
       if isinstance(value, datetime.date):
         return translator.date(value)
       if isinstance(value, (list, tuple)):
-        return ", ".join(str(item) for item in value)
+        return ", ".join(shown(item) for item in value)
       return str(value)
 
     return translator.text(self.key, **{name: shown(value) for name, value in self.values.items()})

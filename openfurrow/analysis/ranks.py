@@ -11,7 +11,7 @@ from enum import Enum
 import numpy
 from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.anova import AnalysisError, deviationsExplained, exclusionsFor
+from openfurrow.analysis.anova import plotsWithoutValues, AnalysisError, deviationsExplained, exclusionsFor
 from openfurrow.analysis.distributions import chiSquareSurvival, fDistributionSurvival, tCriticalValue
 from openfurrow.analysis.meanSeparation import lettersFor
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
@@ -126,8 +126,11 @@ def analyzeRanks(
   plots = [plot for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber) if plot.treatmentCode in codes]
   absent = [plot for plot in plots if plot.plotNumber not in recorded]
   if absent and missingPlots is MissingPlotPolicy.refuse:
-    raise AnalysisError(f"assessment '{assessmentCode}' has missing values, on plots {[plot.plotNumber for plot in absent]}, and the setting analysis.missingPlots is 'refuse'"
-                        + deviationsExplained([plot.plotNumber for plot in absent], excludedBy))
+    raise plotsWithoutValues(
+      f"assessment '{assessmentCode}' has missing values, on plots {[plot.plotNumber for plot in absent]}, and the setting analysis.missingPlots is 'refuse'"
+      + deviationsExplained([plot.plotNumber for plot in absent], excludedBy),
+      "analysis.missingOnPlots", {"assessment": assessmentCode, "plots": [plot.plotNumber for plot in absent]},
+      [plot.plotNumber for plot in absent], excludedBy)
   leftOut = sorted({plot.block for plot in absent}) if layout.designType is DesignType.rcbd else []
   present = [plot for plot in plots if plot.plotNumber in recorded and plot.block not in leftOut]
   valueOf = lambda plot: float(recorded[plot.plotNumber] if order is None else order[recorded[plot.plotNumber]])
