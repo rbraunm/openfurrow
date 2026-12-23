@@ -17,6 +17,7 @@ from openfurrow.reports.report import ReportWithCharts, buildReport, buildReport
 from openfurrow.schema.document import TrialDocument, canonicalBytes, canonicalText, contentHash
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.settings import EffectiveSetting, definitionFor, jsonValue
+from openfurrow.store.repository import takeWriteLock
 from openfurrow.store.database import AnalysisRunRow, NotFoundError
 from openfurrow.store.tasks import aware, stored
 from openfurrow.version import softwareVersion
@@ -51,6 +52,7 @@ class AnalysisRunOperations:
     report = buildReport(trial.package, trial.layout, trial.observations, **self._reportOptions(trial, sourceLocale))
     held = contentHash(document)
     with self._acting(Permission.keepAnalyses, scope) as session:
+      takeWriteLock(session, trialCode)
       number = (session.execute(select(func.max(AnalysisRunRow.number)).where(AnalysisRunRow.trialCode == trialCode)).scalar() or 0) + 1
       row = AnalysisRunRow(
         trialCode=trialCode, number=number, keptAt=stored(self._clock()), actorKind=self.actor.kind.value, actorName=self.actor.name,

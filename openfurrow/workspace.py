@@ -2562,6 +2562,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       taken = _loadSamples(session, trialCode)
       _checkSamples(package, self._layoutIn(session, package), taken + [sample], _loadSubmissions(session, trialCode))
@@ -2576,6 +2577,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       taken = _loadSamples(session, trialCode)
       _checkSamples(package, self._layoutIn(session, package), taken + samples, _loadSubmissions(session, trialCode))
@@ -2590,6 +2592,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       taken = _loadSamples(session, trialCode)
       submissions = _loadSubmissions(session, trialCode)
@@ -2619,6 +2622,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       _checkSamples(
         package, self._layoutIn(session, package), _loadSamples(session, trialCode),
@@ -2633,6 +2637,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       current = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
       changed = _submissionFrom(current.model_dump(mode="json") | {"receivedOn": receivedOn.isoformat()})
       _replaceSubmission(session, trialCode, changed)
@@ -2646,6 +2651,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       current = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
       changed = _submissionFrom(current.model_dump(mode="json") | {
         "reportedOn": reportedOn.isoformat(), "reportReference": reportReference})

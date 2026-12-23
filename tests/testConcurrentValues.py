@@ -5,7 +5,7 @@ and whoever loses the race reads the plot again rather than breaking the server.
 import threading
 
 from analysisDocuments import codes, documentOf
-from openfurrow import DeviationFacts, Observation, PlotNoteFacts, Workspace
+from openfurrow import DeviationFacts, Observation, PlotNoteFacts, Sample, SampleError, Submission, Workspace
 from openfurrow.identity import Actor
 from openfurrow.workspace import ValueConflict
 from storeHelpers import standardStudy
@@ -124,4 +124,44 @@ def testADeviationRecordedTwiceAtOnceTakesTwoNumbers(newStore):
   assert not faults, faults
   later = Workspace.open(location, Actor.operator("t"))
   assert [one.number for one in later.deviations(trialCode)] == [1, 2, 3, 4, 5, 6]
+  later.close()
+
+
+def testASampleCannotGoIntoTwoConsignmentsAtOnce(newStore):
+  """A sample is sent once; two people sending it to two laboratories at the same moment used to put it in both."""
+  location = newStore("raceSamples")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  plot = trialIn(workspace)[0]
+  workspace.takeSample(trialCode, Sample(
+    sampleCode="S-001", plotNumber=plot, material="grain", takenOn="2026-09-14", takenBy="R. Ortiz",
+    assessmentCodes=["YIELD"]))
+  workspace.close()
+  refused: list[str] = []
+  faults: list[str] = []
+  start = threading.Barrier(2)
+
+  def send(number: int) -> None:
+    own = Workspace.open(location, Actor.operator(f"hand{number}"))
+    try:
+      start.wait(timeout=30)
+      own.submitSamples(trialCode, Submission(
+        submissionCode=f"L-{number}", laboratory=f"Laboratory {number}", sentOn="2026-09-16", sentBy="A hand",
+        sampleCodes=["S-001"]))
+    except SampleError as error:
+      refused.append(str(error))
+    except Exception as error:
+      faults.append(f"{type(error).__name__}: {error}")
+    finally:
+      own.close()
+
+  hands = [threading.Thread(target=send, args=(number,), daemon=True) for number in (1, 2)]
+  for one in hands:
+    one.start()
+  for one in hands:
+    one.join(120)
+  assert not faults, faults
+  assert len(refused) == 1 and "a sample is sent once" in refused[0]
+  later = Workspace.open(location, Actor.operator("t"))
+  sent = later.submissions(trialCode)
+  assert len(sent) == 1 and sent[0].sampleCodes == ["S-001"]
   later.close()
