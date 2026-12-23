@@ -75,9 +75,10 @@ either is worth more than any of the above, and we would like to hear what it fo
 
 ## How many people at once
 
-A value is written in one transaction, and the store serialises those: SQLite with the write lock on the file,
-PostgreSQL with one on the row. That, and not the server's threads, is the ceiling. Raising the threads from 16 to 64
-changed what one server took in a second by three per cent.
+A value is written in one transaction that waits for the disk before it answers, so that a power cut cannot lose a
+value somebody was told was recorded. On the workstation below one such write takes about 50 ms with nobody else
+writing at all, and the store serialises writes, so what one server takes in a second is that and little else: a
+faster disk raises it, more threads do not. Raising the threads from 16 to 64 changed it by three per cent.
 
 Measured with `python scripts/loadTest.py`, which anyone can point at their own server, on one ordinary workstation
 with the store on SQLite:
@@ -85,7 +86,7 @@ with the store on SQLite:
 | At once, for a minute | What they waited |
 |---|---|
 | 30 recording | median 63 ms, 95 % within 355 ms, none failed |
-| 100 recording | about 16 values a second, median 1.0 s; the store's lock, not the threads |
+| 100 recording | about 16 values a second, median 1.0 s; the disk, not the threads |
 | 5 opening reports, beside the 30 | median 527 ms |
 
 A station is nowhere near the second row: a person gives a value every few seconds at most, so thirty technicians at
