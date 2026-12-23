@@ -64,6 +64,7 @@ from openfurrow.service.responsibilityPages import registerResponsibilityPages
 from openfurrow.service.retentionWords import ruleText, sizeText
 from openfurrow.service.signIn import localeCookie, pendingCookie, sessionCookie
 from openfurrow.workspace import (
+  ConfirmationNeeded,
   IdentityError,
   LayoutFileError,
   StoreError,
@@ -216,6 +217,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "awaitedCount": len(samplesAwaited(samples, workspace.submissions(trialCode))) if samples else 0,
       "mayApprove": Permission.approveStudy in held,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
+      "closeConsequences": [],
+      "closeAsked": "",
     } | _retentionWords(translator, rules["tasks.timeZone"].value) | deviationContext(workspace, trialCode, held)
 
   def _trialPage(trialCode: str, translator, status: int = 200, **changed) -> Response:
@@ -710,7 +713,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
           closedOn = datetime.date.fromisoformat(request.form.get("closedOn", "").strip())
         except ValueError:
           raise RetentionError(translator.text("web.retention.problem.date")) from None
-        workspace.closeTrial(trialCode, closedOn)
+        workspace.closeTrial(trialCode, closedOn, frozenset(request.form.getlist("confirm")))
       elif action == "reopen":
         workspace.reopenTrial(trialCode)
       elif action == "hold":
@@ -719,6 +722,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
         workspace.releaseHold(trialCode, request.form.get("reason", ""), request.form.get("holdID", type=int))
       else:
         raise RetentionError(f"unknown action '{action}'")
+    except ConfirmationNeeded as needed:
+      return _trialPage(trialCode, translator, 400, closeAsked=request.form.get("closedOn", "").strip(),
+                        closeConsequences=[(one.token, one.phrase.said(translator)) for one in needed.consequences])
     except RetentionError as error:
       return _trialPage(trialCode, translator, 400,
                         retentionProblem=translator.text("web.retention.problem", reason=str(error)))

@@ -13,6 +13,7 @@ from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.identity.model import ActorKind
 from openfurrow.schema.sample import samplesAwaited, samplesHeld, submissionOfSample
 from openfurrow.transfer import mergeFrom
+from openfurrow.editing import ConfirmationNeeded, EditRefused
 from openfurrow.workspace import NotFoundError, NotPermitted
 from storeHelpers import standardStudy
 
@@ -547,3 +548,76 @@ def testNoPersonIsNamedInAPublishedDataset(newStore):
   # What the trial itself holds is untouched: the dataset is a copy without them, not a forgetting.
   assert workspace.samples("KIT-1")[0].takenBy == "Ms SampleTaker"
   workspace.close()
+
+
+def closedTrialWithASubmission(newStore, sampleCodes=("S-001",)):
+  """A trial whose samples went to a laboratory before the field work ended."""
+  workspace = Workspace.create(newStore("closing"), Actor.operator("t"))
+  document = trialIn(workspace)
+  plots = [plot.plotNumber for plot in document.layout]
+  workspace.takeSamples("KIT-1", [sampleOf(code, plotNumber=plot) for code, plot in zip(sampleCodes, plots)])
+  workspace.submitSamples("KIT-1", submissionOf(sampleCodes=sampleCodes))
+  workspace.closeTrial("KIT-1", datetime.date(2026, 9, 30), frozenset({"samplesAwaited"}))
+  return workspace, plots
+
+
+def testClosingATrialAsksAboutALaboratoryThatHasNotReported(newStore):
+  workspace = Workspace.create(newStore("asking"), Actor.operator("t"))
+  document = trialIn(workspace)
+  workspace.takeSamples("KIT-1", [sampleOf(plotNumber=document.layout[0].plotNumber)])
+  workspace.submitSamples("KIT-1", submissionOf())
+  with pytest.raises(ConfirmationNeeded) as asked:
+    workspace.closeTrial("KIT-1", datetime.date(2026, 9, 30))
+  assert [one.token for one in asked.value.consequences] == ["samplesAwaited"]
+  said = str(asked.value)
+  assert "L-1" in said and "State Seed Laboratory" in said and "samplesAwaited" in said
+  assert workspace.trialList()[0].closedOn is None
+  workspace.closeTrial("KIT-1", datetime.date(2026, 9, 30), frozenset({"samplesAwaited"}))
+  assert workspace.trialList()[0].closedOn == datetime.date(2026, 9, 30)
+
+
+def testClosingAsksNothingOnceTheLaboratoryHasReported(newStore):
+  workspace = Workspace.create(newStore("reported"), Actor.operator("t"))
+  document = trialIn(workspace)
+  workspace.takeSamples("KIT-1", [sampleOf(plotNumber=document.layout[0].plotNumber)])
+  workspace.submitSamples("KIT-1", submissionOf())
+  workspace.recordLaboratoryReport("KIT-1", "L-1", datetime.date(2026, 9, 20))
+  workspace.closeTrial("KIT-1", datetime.date(2026, 9, 30))
+  assert workspace.trialList()[0].closedOn == datetime.date(2026, 9, 30)
+
+
+def testALaboratoryStillReportsAfterTheFieldWorkEnds(newStore):
+  workspace, plots = closedTrialWithASubmission(newStore)
+  received = workspace.recordLaboratoryReceipt("KIT-1", "L-1", datetime.date(2026, 10, 2))
+  assert received.receivedOn == datetime.date(2026, 10, 2)
+  reported = workspace.recordLaboratoryReport("KIT-1", "L-1", datetime.date(2026, 10, 9), "CSL-2026-118")
+  assert reported.isReported and reported.reportReference == "CSL-2026-118"
+  assert workspace.takeSample("KIT-1", sampleOf("S-002", plotNumber=plots[1])).sampleCode == "S-002"
+
+
+def testTheResultsThemselvesAreValuesAndFollowTheValuesRule(newStore):
+  workspace, _ = closedTrialWithASubmission(newStore)
+  workspace.recordLaboratoryReport("KIT-1", "L-1", datetime.date(2026, 10, 9), "CSL-2026-118")
+  with pytest.raises(EditRefused, match="editing.values"):
+    workspace.recordLaboratoryResults("KIT-1", "L-1", {"S-001": {"YIELD": 4200.0}})
+
+
+def testAnInstitutionMayHoldTheSamplesAtTheClosingDayToo(newStore):
+  workspace = Workspace.create(newStore("held"), Actor.operator("t"))
+  document = trialIn(workspace)
+  workspace.setSetting("server", "editing.samples", "untilClosed")
+  workspace.takeSamples("KIT-1", [sampleOf(plotNumber=document.layout[0].plotNumber)])
+  workspace.closeTrial("KIT-1", datetime.date(2026, 9, 30))
+  with pytest.raises(EditRefused, match="editing.samples"):
+    workspace.takeSample("KIT-1", sampleOf("S-002", plotNumber=document.layout[1].plotNumber))
+  with pytest.raises(EditRefused, match="editing.samples"):
+    workspace.recordLaboratoryReceipt("KIT-1", "L-1", datetime.date(2026, 10, 2))
+
+
+def testAnArchivedTrialTakesNoFurtherSampleWhateverTheRuleSays(newStore):
+  workspace, plots = closedTrialWithASubmission(newStore)
+  workspace.archiveTrial("KIT-1", "Box 12, cabinet 3")
+  with pytest.raises(EditRefused, match="archive"):
+    workspace.takeSample("KIT-1", sampleOf("S-002", plotNumber=plots[1]))
+  with pytest.raises(EditRefused, match="archive"):
+    workspace.recordLaboratoryReceipt("KIT-1", "L-1", datetime.date(2026, 10, 2))

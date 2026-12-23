@@ -5093,6 +5093,10 @@
       "text": "Record the closed date",
       "status": "humanApproved"
     },
+    "web.retention.trial.closeAnyway": {
+      "text": "Close it anyway",
+      "status": "humanApproved"
+    },
     "web.retention.trial.reopen": {
       "text": "Reopen the trial",
       "status": "humanApproved"
@@ -5485,6 +5489,10 @@
       "text": "the values",
       "status": "humanApproved"
     },
+    "editing.area.samples": {
+      "text": "the samples",
+      "status": "humanApproved"
+    },
     "editing.area.contrasts": {
       "text": "the planned contrasts",
       "status": "humanApproved"
@@ -5577,6 +5585,10 @@
       "text": "The trial holds values, and the role changes for: {treatments}. The analyses that set the untreated control apart read the roles.",
       "status": "humanApproved"
     },
+    "editing.consequence.samplesAwaited": {
+      "text": "A laboratory has not reported on {submissions}, sent to {laboratories}. Once the trial is closed its values may no longer be entered, so results that arrive afterwards cannot be written onto its plots.",
+      "status": "humanApproved"
+    },
     "editing.consequence.factors": {
       "text": "The trial holds values, and its factors or the treatments' levels change. Every analysis reads them.",
       "status": "humanApproved"
@@ -5607,6 +5619,10 @@
     },
     "web.administration.setting.editing.values": {
       "text": "Until when values may be entered, changed and imported: always, untilClosed or never.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.editing.samples": {
+      "text": "Until when samples may be taken and their custody recorded - the consignment sent to a laboratory, its receipt and its report: always, untilClosed or never. A laboratory often reports after the field work has ended, so this is always by default; an archived trial takes nothing more whatever it says. The results themselves are values, and editing.values says until when they may be entered.",
       "status": "humanApproved"
     },
     "web.administration.setting.editing.changeReason": {

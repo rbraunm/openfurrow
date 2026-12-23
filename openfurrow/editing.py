@@ -25,6 +25,7 @@ class EditArea(str, Enum):
   contrasts = "contrasts"
   siteAndConditions = "siteAndConditions"
   values = "values"
+  samples = "samples"
 
 
 class EditRule(str, Enum):
@@ -35,8 +36,9 @@ class EditRule(str, Enum):
 
 
 _everyRule = frozenset(EditRule)
+_withoutFirstValue = frozenset({EditArea.values, EditArea.samples})
 rulesOf: dict[EditArea, frozenset[EditRule]] = {
-  area: _everyRule - {EditRule.untilFirstValue} if area is EditArea.values else _everyRule for area in EditArea
+  area: _everyRule - {EditRule.untilFirstValue} if area in _withoutFirstValue else _everyRule for area in EditArea
 }
 defaultRuleOf: dict[EditArea, EditRule] = {
   EditArea.design: EditRule.untilFirstValue,
@@ -46,6 +48,8 @@ defaultRuleOf: dict[EditArea, EditRule] = {
   EditArea.contrasts: EditRule.untilFirstValue,
   EditArea.siteAndConditions: EditRule.untilClosed,
   EditArea.values: EditRule.untilClosed,
+  # A laboratory reports after the field work ends; what a sample did states what somebody did and changes no value.
+  EditArea.samples: EditRule.always,
 }
 permissionOf: dict[EditArea, Permission] = {
   EditArea.design: Permission.editDesign,
@@ -55,8 +59,9 @@ permissionOf: dict[EditArea, Permission] = {
   EditArea.contrasts: Permission.editRecord,
   EditArea.siteAndConditions: Permission.editRecord,
   EditArea.values: Permission.enterValues,
+  EditArea.samples: Permission.enterValues,
 }
-packageAreas = tuple(area for area in EditArea if area is not EditArea.values)
+packageAreas = tuple(area for area in EditArea if area not in _withoutFirstValue)
 
 
 def settingKey(area: EditArea) -> str:

@@ -6,7 +6,9 @@ import json
 
 import pytest
 
-from openfurrow import TrialPackage, Workspace
+import datetime
+
+from openfurrow import Sample, Submission, TrialPackage, Workspace
 from openfurrow.cli.main import main
 from openfurrow.schema.product import Product
 from openfurrow.workspace import PlotNoteError
@@ -141,3 +143,17 @@ def testNotesAboutPlotsAreWrittenAndListedOnTheCommandLine(store, capsys):
   with pytest.raises(PlotNoteError, match="which this trial does not have"):
     main(["note", "write", location, code, "--plot", "1000000", "--text", "Nowhere", "--on", "2026-05-18", "--by", "R. Ortiz"])
   assert len(workspace.plotNotes(code)) == 2
+
+
+def testClosingATrialWithALaboratoryOutstandingNeedsTheAnywayFlag(store, capsys):
+  workspace, location = store
+  plot = workspace.layoutFor(code).plots[0].plotNumber
+  workspace.takeSamples(code, [Sample(sampleCode="S-001", plotNumber=plot, material="grain", takenOn="2026-09-14",
+                                      takenBy="R. Ortiz", assessmentCodes=["YIELD"])])
+  workspace.submitSamples(code, Submission(submissionCode="L-1", laboratory="State Seed Laboratory",
+                                           sentOn="2026-09-16", sentBy="R. Ortiz", sampleCodes=["S-001"]))
+  held, said = ran(capsys, "close", location, code, "2026-09-30")
+  assert held == 1 and "has not reported on L-1" in said and "samplesAwaited" in said
+  assert workspace.trialList()[0].closedOn is None
+  held, _ = ran(capsys, "close", location, code, "2026-09-30", "--anyway")
+  assert held == 0 and workspace.trialList()[0].closedOn == datetime.date(2026, 9, 30)

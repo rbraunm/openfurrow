@@ -23,6 +23,7 @@ origin = {"Origin": "http://localhost"}
 defaults = {
   "editing.design": "untilFirstValue", "editing.treatments": "untilClosed", "editing.applications": "untilClosed",
   "editing.assessments": "untilFirstValue", "editing.contrasts": "untilFirstValue", "editing.siteAndConditions": "untilClosed", "editing.values": "untilClosed",
+  "editing.samples": "always",
 }
 
 

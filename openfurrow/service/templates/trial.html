@@ -228,6 +228,17 @@
     </div>
     <div class="form-actions"><button class="button button-quiet" type="submit">{{ t.text('web.retention.trial.close') }}</button></div>
   </form>
+  {% if closeConsequences %}
+  <div class="notice" role="alert">
+    <ul>{% for token, said in closeConsequences %}<li dir="auto">{{ said }}</li>{% endfor %}</ul>
+    <form class="import-form" method="post" action="{{ retentionAction }}">
+      <input type="hidden" name="action" value="close">
+      <input type="hidden" name="closedOn" value="{{ closeAsked }}">
+      {% for token, said in closeConsequences %}<input type="hidden" name="confirm" value="{{ token }}">{% endfor %}
+      <div class="form-actions"><button class="button" type="submit">{{ t.text('web.retention.trial.closeAnyway') }}</button></div>
+    </form>
+  </div>
+  {% endif %}
   {% if closedOn %}
   <form class="import-form" method="post" action="{{ retentionAction }}">
     <input type="hidden" name="action" value="reopen">

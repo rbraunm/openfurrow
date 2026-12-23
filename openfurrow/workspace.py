@@ -84,6 +84,7 @@ from openfurrow.config import ImportProfile, defaultMaxUploadBytes
 from openfurrow.editing import (
   AreaEditing,
   ConfirmationNeeded,
+  Consequence,
   EditArea,
   Editing,
   EditOutcome,
@@ -2580,7 +2581,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Record a sample taken from a plot. Whoever may enter a value may take a sample."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
-      self._requireEditable(session, trialCode, EditArea.values)
+      self._requireEditable(session, trialCode, EditArea.samples)
       _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       taken = _loadSamples(session, trialCode)
@@ -2595,7 +2596,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       raise SampleError("a round of samples takes at least one sample")
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
-      self._requireEditable(session, trialCode, EditArea.values)
+      self._requireEditable(session, trialCode, EditArea.samples)
       _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       taken = _loadSamples(session, trialCode)
@@ -2610,7 +2611,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """State a sample anew; one already sent to a laboratory is not changed."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
-      self._requireEditable(session, trialCode, EditArea.values)
+      self._requireEditable(session, trialCode, EditArea.samples)
       _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       taken = _loadSamples(session, trialCode)
@@ -2640,7 +2641,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Record that samples went to a laboratory."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
-      self._requireEditable(session, trialCode, EditArea.values)
+      self._requireEditable(session, trialCode, EditArea.samples)
       _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       _checkSamples(
@@ -2655,7 +2656,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Record the day a laboratory said it had a submission."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
-      self._requireEditable(session, trialCode, EditArea.values)
+      self._requireEditable(session, trialCode, EditArea.samples)
       _takeWriteLock(session, trialCode)
       current = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
       changed = _submissionFrom(current.model_dump(mode="json") | {"receivedOn": receivedOn.isoformat()})
@@ -2669,7 +2670,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Record the day a laboratory reported on a submission, and the reference of its report."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
-      self._requireEditable(session, trialCode, EditArea.values)
+      self._requireEditable(session, trialCode, EditArea.samples)
       _takeWriteLock(session, trialCode)
       current = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
       changed = _submissionFrom(current.model_dump(mode="json") | {
@@ -2895,10 +2896,15 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
       return _closedOn(session, trialCode)
 
-  def closeTrial(self, trialCode: str, closedOn: datetime.date) -> None:
-    """Record the day the trial was closed, today or earlier."""
+  def closeTrial(self, trialCode: str, closedOn: datetime.date, confirmed: frozenset[str] = frozenset()) -> None:
+    """Record the day the trial was closed, today or earlier; a laboratory that has not reported is confirmed first."""
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageTrials, scope) as session:
+      awaited = [one for one in _loadSubmissions(session, trialCode) if not one.isReported]
+      if awaited and "samplesAwaited" not in confirmed:
+        raise ConfirmationNeeded([Consequence("samplesAwaited", Phrase("editing.consequence.samplesAwaited", {
+          "submissions": [one.submissionCode for one in awaited],
+          "laboratories": sorted({one.laboratory for one in awaited})}))])
       before = _closedOn(session, trialCode)
       _setClosedOn(session, trialCode, closedOn, self._clock())
       self._audit(session, "trial.close", scope, {

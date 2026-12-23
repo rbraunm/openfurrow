@@ -14,6 +14,7 @@ from pathlib import Path
 
 from openfurrow.analysis import PlannedDesign, ReplicationQuestion, planReplications
 from openfurrow.analysisRuns import RunError
+from openfurrow.editing import ConfirmationNeeded
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.samples import addSampleCommands, sampleLines
 from openfurrow.cli.exchange import addExchangeCommands
@@ -266,6 +267,8 @@ def _buildParser() -> argparse.ArgumentParser:
   closeParser.add_argument("database")
   closeParser.add_argument("trialCode")
   closeParser.add_argument("closedOn", help="the day, YYYY-MM-DD, today or earlier")
+  closeParser.add_argument("--anyway", action="store_true",
+                           help="close it even though a laboratory has not reported on a consignment")
   closeParser.set_defaults(handler=_commandClose)
   reopenParser = sub.add_parser("reopen", help="clear a trial's closed date")
   reopenParser.add_argument("database")
@@ -1493,7 +1496,12 @@ def _commandClose(args) -> int:
     closedOn = datetime.date.fromisoformat(args.closedOn)
   except ValueError:
     raise RetentionError(f"'{args.closedOn}' is not a day; write it YYYY-MM-DD") from None
-  _operator(args.database).closeTrial(args.trialCode, closedOn)
+  try:
+    _operator(args.database).closeTrial(args.trialCode, closedOn,
+                                        frozenset({"samplesAwaited"}) if args.anyway else frozenset())
+  except ConfirmationNeeded as needed:
+    print(f"error: {needed}", file=sys.stderr)
+    return 1
   print(f"Trial '{args.trialCode}' is closed on {closedOn.isoformat()}")
   return 0
 

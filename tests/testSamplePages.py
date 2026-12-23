@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The pages a sample is taken on, sent from, and the laboratory's file read in on."""
 
+import datetime
 import html
 import json
 
@@ -257,3 +258,19 @@ def testHalfAnAmountIsSaidPlainlyAndNotInTheSchemasWords(served):
   assert english.text("web.samples.problem.amount") in said
   assert "String should have at least" not in said
   assert workspace.samples("KIT-1") == []
+
+
+def testTheTrialPageAsksBeforeClosingWithALaboratoryOutstanding(served):
+  workspace, document, client = served
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=document.layout[0].plotNumber))
+  workspace.submitSamples("KIT-1", submissionOf())
+  asked = client.post("/trials/KIT-1/retention", data={"action": "close", "closedOn": "2026-09-30"})
+  page = text(asked)
+  assert asked.status_code == 400
+  assert "has not reported on L-1, sent to State Seed Laboratory" in page
+  assert english.text("web.retention.trial.closeAnyway") in page
+  assert '<input type="hidden" name="confirm" value="samplesAwaited">' in page
+  assert workspace.trialList()[0].closedOn is None
+  closed = client.post("/trials/KIT-1/retention",
+                       data={"action": "close", "closedOn": "2026-09-30", "confirm": "samplesAwaited"})
+  assert closed.status_code == 302 and workspace.trialList()[0].closedOn == datetime.date(2026, 9, 30)

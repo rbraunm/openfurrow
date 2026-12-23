@@ -6465,6 +6465,10 @@
       "text": "تسجيل تاريخ الإغلاق",
       "status": "machineDraft"
     },
+    "web.retention.trial.closeAnyway": {
+      "text": "أغلقها على أية حال",
+      "status": "machineDraft"
+    },
     "web.retention.trial.closedOn": {
       "text": "أُغلقت هذه التجربة في {date}.",
       "status": "machineDraft"
@@ -7197,6 +7201,10 @@
       "text": "القيم",
       "status": "machineDraft"
     },
+    "editing.area.samples": {
+      "text": "العينات",
+      "status": "machineDraft"
+    },
     "editing.area.contrasts": {
       "text": "المقارنات المخطط لها",
       "status": "machineDraft"
@@ -7289,6 +7297,10 @@
       "text": "التجربة تحتوي على قيم، ويتغير الدور لـ: ⁦{treatments}⁩. التحليلات التي تفرد الشاهد غير المعامل تقرأ الأدوار.",
       "status": "machineDraft"
     },
+    "editing.consequence.samplesAwaited": {
+      "text": "لم يرفع مختبر تقريره عن {submissions}، المرسلة إلى {laboratories}. ومتى أُغلقت التجربة لم يعد يجوز إدخال قيمها، فلا تُكتب النتائج التي تصل بعد ذلك على قطعها.",
+      "status": "machineDraft"
+    },
     "editing.consequence.factors": {
       "text": "التجربة تحتوي على قيم، وتتغير عواملها أو مستويات المعاملات. كل تحليل يقرؤها.",
       "status": "machineDraft"
@@ -7319,6 +7331,10 @@
     },
     "web.administration.setting.editing.values": {
       "text": "حتى متى يمكن إدخال القيم وتغييرها واستيرادها: ⁦always⁩، ⁦untilClosed⁩ أو ⁦never⁩.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.samples": {
+      "text": "حتى متى يجوز أخذ العينات وتسجيل عهدتها — الإرسالية إلى المختبر واستلامها وتقريره: ⁦always⁩ أو ⁦untilClosed⁩ أو ⁦never⁩. كثيرًا ما يرفع المختبر تقريره بعد انتهاء العمل الحقلي، لذا فالافتراضي ⁦always⁩؛ والتجربة المؤرشفة لا تقبل شيئًا بعد ذلك مهما قال. أما النتائج فهي قيم، ويقول ⁦editing.values⁩ حتى متى يجوز إدخالها.",
       "status": "machineDraft"
     },
     "web.administration.setting.editing.changeReason": {

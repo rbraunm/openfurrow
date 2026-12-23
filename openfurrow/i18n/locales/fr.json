@@ -6465,6 +6465,10 @@
       "text": "Enregistrer la date de clôture",
       "status": "machineDraft"
     },
+    "web.retention.trial.closeAnyway": {
+      "text": "Clôturer quand même",
+      "status": "machineDraft"
+    },
     "web.retention.trial.closedOn": {
       "text": "Cet essai a été clos le {date}.",
       "status": "machineDraft"
@@ -7197,6 +7201,10 @@
       "text": "les valeurs",
       "status": "machineDraft"
     },
+    "editing.area.samples": {
+      "text": "les échantillons",
+      "status": "machineDraft"
+    },
     "editing.area.contrasts": {
       "text": "les contrastes prévus",
       "status": "machineDraft"
@@ -7289,6 +7297,10 @@
       "text": "L’essai contient des valeurs, et le rôle change pour : {treatments}. Les analyses qui mettent à part le témoin non traité lisent les rôles.",
       "status": "machineDraft"
     },
+    "editing.consequence.samplesAwaited": {
+      "text": "Un laboratoire n’a pas rendu son rapport sur {submissions}, envoyé à {laboratories}. Une fois l’essai clôturé, ses valeurs ne peuvent plus être saisies ; les résultats qui arriveront ensuite ne pourront pas être inscrits sur ses parcelles.",
+      "status": "machineDraft"
+    },
     "editing.consequence.factors": {
       "text": "L’essai contient des valeurs, et ses facteurs ou les niveaux des traitements changent. Toutes les analyses les lisent.",
       "status": "machineDraft"
@@ -7319,6 +7331,10 @@
     },
     "web.administration.setting.editing.values": {
       "text": "Jusqu’à quand des valeurs peuvent être saisies, modifiées et importées : always, untilClosed ou never.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.samples": {
+      "text": "Jusqu’à quand des échantillons peuvent être prélevés et leur traçabilité enregistrée - l’envoi au laboratoire, sa réception et son rapport : always, untilClosed ou never. Un laboratoire rend souvent son rapport après la fin du travail au champ, d’où always par défaut ; un essai archivé n’accepte plus rien, quoi qu’il dise. Les résultats sont des valeurs, et editing.values dit jusqu’à quand on peut les saisir.",
       "status": "machineDraft"
     },
     "web.administration.setting.editing.changeReason": {

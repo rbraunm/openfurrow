@@ -6465,6 +6465,10 @@
       "text": "Registrar la fecha de cierre",
       "status": "machineDraft"
     },
+    "web.retention.trial.closeAnyway": {
+      "text": "Cerrarlo de todos modos",
+      "status": "machineDraft"
+    },
     "web.retention.trial.closedOn": {
       "text": "Este ensayo se cerró el {date}.",
       "status": "machineDraft"
@@ -7197,6 +7201,10 @@
       "text": "los valores",
       "status": "machineDraft"
     },
+    "editing.area.samples": {
+      "text": "las muestras",
+      "status": "machineDraft"
+    },
     "editing.area.contrasts": {
       "text": "los contrastes planificados",
       "status": "machineDraft"
@@ -7289,6 +7297,10 @@
       "text": "El ensayo contiene valores, y cambia la función de: {treatments}. Los análisis que apartan el testigo sin tratar leen las funciones.",
       "status": "machineDraft"
     },
+    "editing.consequence.samplesAwaited": {
+      "text": "Un laboratorio no ha informado sobre {submissions}, enviado a {laboratories}. Una vez cerrado el ensayo ya no pueden introducirse sus valores, por lo que los resultados que lleguen después no podrán escribirse en sus parcelas.",
+      "status": "machineDraft"
+    },
     "editing.consequence.factors": {
       "text": "El ensayo contiene valores, y cambian sus factores o los niveles de los tratamientos. Todos los análisis los leen.",
       "status": "machineDraft"
@@ -7319,6 +7331,10 @@
     },
     "web.administration.setting.editing.values": {
       "text": "Hasta cuándo se pueden introducir, cambiar e importar valores: always, untilClosed o never.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.editing.samples": {
+      "text": "Hasta cuándo pueden tomarse muestras y registrarse su custodia - el envío al laboratorio, su recepción y su informe: always, untilClosed o never. Un laboratorio informa a menudo después de terminar el trabajo de campo, por lo que esto es always por defecto; un ensayo archivado no admite nada más, diga lo que diga. Los resultados son valores, y editing.values dice hasta cuándo pueden introducirse.",
       "status": "machineDraft"
     },
     "web.administration.setting.editing.changeReason": {
