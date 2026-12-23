@@ -377,6 +377,12 @@ variation; then the mean separation -- Fisher's LSD protected or not, Tukey's HS
 Duncan, Student-Newman-Keuls, Waller-Duncan, or Dunnett against the check -- with a
 compact letter display. Planned contrasts come with their intervals.
 
+Dunnett's check is the untreated control; `analysis.dunnettCheck` makes it the standard
+the products are judged against (`reference`) or a treated control (`otherControl`)
+instead, for the trial where the question is whether a product differs from the
+standard rather than from bare ground. The trial must carry that role on exactly one
+treatment, or the assessment is not analysed and the report says why.
+
 The F, t, studentized-range and chi-square distributions are computed natively; SciPy
 and R are never a runtime dependency, and every statistic the report prints is checked
 in the test suite against a published table or an independent implementation

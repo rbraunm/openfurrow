@@ -52,6 +52,7 @@ from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.document import TrialDocument
 from openfurrow.schema.layout import TrialLayout
+from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.schema.trialPackage import CheckArrangement, TrialPackage
 
 relativeTolerance = 1.0e-9
@@ -133,7 +134,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
 
   def means(result) -> Any:
     if comparison is MeanComparison.dunnett:
-      return compareWithControl(result, package, alpha)
+      return compareWithControl(result, package, alpha, TreatmentRole(settings.get("analysis.dunnettCheck", TreatmentRole.untreatedControl)))
     return separateMeans(result, alpha, comparison)
 
   def splitPlot(code: str) -> dict[str, Any]:

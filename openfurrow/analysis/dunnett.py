@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Dunnett's test: every treatment against the untreated check."""
+"""Dunnett's test: every treatment against the check, which is the untreated control unless a setting names another."""
 
 from __future__ import annotations
 
@@ -114,11 +114,12 @@ class CheckComparison(BaseModel):
 
 
 class DunnettResult(BaseModel):
-  """Every treatment against the untreated check, by Dunnett's two-sided test."""
+  """Every treatment against the check, by Dunnett's two-sided test."""
 
   model_config = ConfigDict(extra="forbid")
 
   checkCode: str
+  checkRole: TreatmentRole
   checkMean: float
   checkStandardError: float
   significanceLevel: float
@@ -128,12 +129,14 @@ class DunnettResult(BaseModel):
   comparisons: list[CheckComparison]
 
 
-def theCheck(package: TrialPackage) -> str:
-  """The one treatment whose role is the untreated control; Dunnett's test compares against it."""
-  checks = [t.treatmentCode for t in package.treatments if t.role is TreatmentRole.untreatedControl]
+def theCheck(package: TrialPackage, role: TreatmentRole = TreatmentRole.untreatedControl) -> str:
+  """The one treatment carrying `role`; Dunnett's test compares every other treatment against it."""
+  if role is TreatmentRole.test:
+    raise AnalysisError("Dunnett's test compares test treatments with a check; a test treatment is not a check")
+  checks = [t.treatmentCode for t in package.treatments if t.role is role]
   if len(checks) != 1:
     raise AnalysisError(
-      f"Dunnett's test compares against the one treatment whose role is untreatedControl; "
+      f"Dunnett's test compares against the one treatment whose role is {role.value}; "
       f"trial '{package.trial.trialCode}' has {len(checks)}: {checks}"
     )
   return checks[0]
@@ -141,16 +144,17 @@ def theCheck(package: TrialPackage) -> str:
 
 def compareWithControl(
   anovaResult: AnovaResult, package: TrialPackage, significanceLevel: float = 0.05,
+  checkRole: TreatmentRole = TreatmentRole.untreatedControl,
 ) -> DunnettResult:
-  """Dunnett's two-sided test of every treatment mean against the untreated check's."""
+  """Dunnett's two-sided test of every treatment mean against the check's, the check being the treatment in `checkRole`."""
   if not 0.0 < significanceLevel < 1.0:
     raise AnalysisError(f"significance level must be in (0, 1), got {significanceLevel}")
-  checkCode = theCheck(package)
+  checkCode = theCheck(package, checkRole)
   means = anovaResult.treatmentMeans
   codes = [mean.treatmentCode for mean in means]
   if checkCode not in codes:
     raise AnalysisError(
-      f"the untreated check '{checkCode}' is left out of this assessment's analysis, so Dunnett's test has "
+      f"the check '{checkCode}' is left out of this assessment's analysis, so Dunnett's test has "
       f"nothing to compare with"
     )
   check = codes.index(checkCode)
@@ -183,6 +187,7 @@ def compareWithControl(
   checkStandardError = meanStandardError(anovaResult, check)
   return DunnettResult(
     checkCode=checkCode,
+    checkRole=checkRole,
     checkMean=means[check].mean,
     checkStandardError=checkStandardError,
     significanceLevel=significanceLevel,

@@ -4053,6 +4053,10 @@
       "text": "The test that separates the treatment means: protectedLSD (Fisher's LSD only after a significant F test), lsd, tukeyHSD, duncan, studentNewmanKeuls, wallerDuncan, or dunnett (each treatment against the check). Duncan's test is lenient: with many treatments it calls differences real more often than its level says. Waller and Duncan's test asks for a small difference where the F test finds much and for a large one where it finds little; it takes alpha 0.10, 0.05 or 0.01, for which their k is 50, 100 or 500.",
       "status": "humanApproved"
     },
+    "web.administration.setting.analysis.dunnettCheck": {
+      "text": "The treatment that Dunnett's test compares the others against, by the role the trial gives it: untreatedControl (the untreated check), reference (the standard the products are judged against) or otherControl (a treated control). Exactly one treatment must carry the role; where none or several do, the assessment is not analysed and the report says why.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.analysis.missingPlots": {
       "text": "What an analysis does with a plot that has no value. refuse: the analysis stops and names the missing plots.",
       "status": "humanApproved"

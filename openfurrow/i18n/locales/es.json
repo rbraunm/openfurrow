@@ -4761,6 +4761,10 @@
       "text": "La prueba que separa las medias de los tratamientos: protectedLSD (la LSD de Fisher solo tras una prueba F significativa), lsd, tukeyHSD, duncan, studentNewmanKeuls, wallerDuncan o dunnett (cada tratamiento frente al testigo). La prueba de Duncan es permisiva: con muchos tratamientos da por reales las diferencias más a menudo de lo que dice su nivel. La prueba de Waller y Duncan pide una diferencia pequeña donde la prueba F halla mucho y grande donde halla poco; admite alfa 0,10, 0,05 o 0,01, a los que corresponde su k de 50, 100 o 500.",
       "status": "machineDraft"
     },
+    "web.administration.setting.analysis.dunnettCheck": {
+      "text": "El tratamiento con el que la prueba de Dunnett compara los demás, según el papel que el ensayo le da: untreatedControl (el testigo sin tratar), reference (el estándar con el que se juzgan los productos) u otherControl (un testigo tratado). Exactamente un tratamiento debe llevar ese papel; si no lo lleva ninguno o lo llevan varios, la evaluación no se analiza y el informe dice por qué.",
+      "status": "machineDraft"
+    },
     "web.administration.setting.analysis.missingPlots": {
       "text": "Qué hace un análisis con una parcela sin valor. refuse: el análisis se detiene y nombra las parcelas que faltan.",
       "status": "machineDraft"

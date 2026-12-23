@@ -150,6 +150,7 @@ from openfurrow.schema import (
   contentHash as _contentHash,
 )
 from openfurrow.schema.assessment import Transform
+from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.schema.trialPackage import DesignType, Knowledge
 from openfurrow.schema.deviation import (
   Deviation,
@@ -522,6 +523,7 @@ class AnalysisSettings:
 
   significanceLevel: float
   meanComparison: MeanComparison
+  dunnettCheck: TreatmentRole
   missingPlots: MissingPlotPolicy
   blocks: BlockEffects
   rankTests: RankTests
@@ -1038,6 +1040,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         package, self._layoutIn(session, package), _loadObservations(session, trialCode), _loadDeviations(session, trialCode),
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
+          dunnettCheck=values["analysis.dunnettCheck"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
           rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], meanIntervals=values["report.meanIntervals"], otherUnits=values["report.otherUnits"], paperSize=values["report.paperSize"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _keptApprovals(session, trialCode),
@@ -2038,12 +2041,12 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return _separateFactorialMeans(self._analyzeFactorialIn(trial, assessmentCode), *by)
 
   def compareWithControl(self, trialCode: str, assessmentCode: str) -> DunnettResult:
-    """Dunnett's two-sided test of every treatment against the untreated check."""
+    """Dunnett's two-sided test of every treatment against the check the settings name."""
     trial = self._analysed(trialCode)
     result = self._analyzeIn(trial, assessmentCode)
     if isinstance(result, SplitPlotResult):
       raise AnalysisError(f"trial '{trialCode}' compares factor levels, not treatments against a check")
-    return _compareWithControl(result, trial.package, trial.settings.significanceLevel)
+    return _compareWithControl(result, trial.package, trial.settings.significanceLevel, trial.settings.dunnettCheck)
 
   def analyzeFactorial(self, trialCode: str, assessmentCode: str) -> FactorialResult:
     """The factorial ANOVA of a trial whose treatments are combinations of factors, in blocks or completely randomized."""
@@ -2162,6 +2165,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
+      "dunnettCheck": settings.dunnettCheck,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "spatial": settings.spatial, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "meanIntervals": settings.meanIntervals, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "approvals": trial.approvals, "deposits": trial.deposits, "plotNotes": trial.plotNotes, "samples": trial.samples, "submissions": trial.submissions,

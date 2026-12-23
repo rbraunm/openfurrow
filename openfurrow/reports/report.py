@@ -96,6 +96,7 @@ from openfurrow.version import softwareVersion
 
 _chartSink: ContextVar[tuple[str, list[Chart]] | None] = ContextVar("chartSink", default=None)
 _otherUnits: ContextVar[bool] = ContextVar("otherUnits", default=False)
+_dunnettCheck: ContextVar[TreatmentRole] = ContextVar("dunnettCheck", default=TreatmentRole.untreatedControl)
 
 
 class ReportWithCharts:
@@ -179,6 +180,7 @@ def buildReport(
   observations: list[Observation],
   significanceLevel: float = 0.05,
   meanComparison: MeanComparison = MeanComparison.protectedLSD,
+  dunnettCheck: TreatmentRole = TreatmentRole.untreatedControl,
   locale: str = sourceLocale,
   settingsUsed: list | None = None,
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse,
@@ -212,6 +214,7 @@ def buildReport(
     )
   translator = translatorFor(locale)
   token = _otherUnits.set(otherUnits)
+  checkToken = _dunnettCheck.set(dunnettCheck)
   withMissingPlots: list[AnovaResult] = []
   excludedValues: dict[str, _Exclusions] = {}
 
@@ -264,6 +267,7 @@ def buildReport(
     missingPlots, withMissingPlots, excludedValues, deposits,
   )
   _otherUnits.reset(token)
+  _dunnettCheck.reset(checkToken)
   lines = _titleLines(package, letterhead, translator) + [line for name in sections for line in built[name]]
   return "\n".join(lines).rstrip() + "\n"
 
@@ -2350,7 +2354,7 @@ def _treatmentMeansLines(
 
   if meanComparison is MeanComparison.dunnett:
     try:
-      comparison = compareWithControl(result, package, significanceLevel)
+      comparison = compareWithControl(result, package, significanceLevel, _dunnettCheck.get())
     except AnalysisError as error:
       return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
     significance = translator.text(

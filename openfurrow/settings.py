@@ -31,6 +31,7 @@ from openfurrow.editing import (
 from openfurrow.identity.model import normalizedUserName, PasswordSignIn, Permission, SignInMode
 from openfurrow.reports.paper import PaperSize
 from openfurrow.reports.sections import checkedLetterhead, checkedSections, sections
+from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.schema.valueRecord import ChangeReason
 from openfurrow.retention import RetentionPolicy, StorageArea, checkedRule, defaultRuleOf, policiesOf, settingKey
 
@@ -69,6 +70,13 @@ def _timeZone(name: str) -> str:
   return name
 
 
+def _checkRole(role: TreatmentRole) -> TreatmentRole:
+  """The role carried by the treatment Dunnett's test compares against; what it compares are the test treatments."""
+  if role is TreatmentRole.test:
+    raise ValueError("the check is a control or a reference treatment, not a test treatment")
+  return role
+
+
 def _audience(name: str) -> str:
   """The audience every workload token must name: the server's own name for itself, usually its address."""
   if not 1 <= len(name) <= 255 or not name.isascii() or not name.isprintable() or " " in name:
@@ -99,6 +107,10 @@ definitions: dict[str, SettingDefinition] = {
       "analysis.significanceLevel", TypeAdapter(Annotated[float, Field(gt=0.0, lt=1.0)]), 0.05, everyScope,
     ),
     SettingDefinition("analysis.meanComparison", TypeAdapter(MeanComparison), MeanComparison.protectedLSD, everyScope),
+    SettingDefinition(
+      "analysis.dunnettCheck", TypeAdapter(Annotated[TreatmentRole, AfterValidator(_checkRole)]),
+      TreatmentRole.untreatedControl, everyScope,
+    ),
     SettingDefinition("analysis.missingPlots", TypeAdapter(MissingPlotPolicy), MissingPlotPolicy.refuse, everyScope),
     SettingDefinition("analysis.blocks", TypeAdapter(BlockEffects), BlockEffects.fixed, everyScope),
     SettingDefinition("analysis.rankTests", TypeAdapter(RankTests), RankTests.ordinal, everyScope),
