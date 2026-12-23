@@ -16,6 +16,7 @@ _maximalPackage = {
     "trialCode": "MAX-1", "title": "Maximal trial", "crop": "Barley", "season": "2025",
     "site": "North Field", "objective": "Compare programs",
     "investigator": "Dr. Q", "organization": "Institute Z", "year": 2025, "protocol": {"protocolCode": "P-7", "version": 3},
+    "assessmentKnowledge": "blind",
   },
   "siteDetails": {
     "address": "North Field, Station Road", "country": "GB", "latitude": 52.1234, "longitude": -0.5678,

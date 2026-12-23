@@ -319,8 +319,9 @@ def _levelFacets(levels: Sequence[tuple[str, int, str]]) -> dict[str, Sequence[s
   return {"observationUnitLevelName": [name], "observationUnitLevelOrder": [str(order)], "observationUnitLevelCode": [code]}
 
 
-def units(study: Study, package: TrialPackage, layout: TrialLayout, deviations: Sequence[Deviation]) -> list[Candidate]:
-  """The plots as someone walks them, then their subsamples."""
+def units(study: Study, package: TrialPackage, layout: TrialLayout, deviations: Sequence[Deviation],
+          shows: bool = True) -> list[Candidate]:
+  """The plots as someone walks them, then their subsamples; `shows` false leaves out which treatment each has."""
   treatments = {one.treatmentCode: ([{"factor": factor.name, "modality": next(level.name for level in factor.levels if level.levelCode == one.factorLevels[factor.factorCode])}
                                      for factor in package.factors] or [{"factor": "Treatment", "modality": one.name}]) for one in package.treatments}
   concerning = deviationsByPlot(layout, deviations)
@@ -329,7 +330,7 @@ def units(study: Study, package: TrialPackage, layout: TrialLayout, deviations: 
 
   def candidate(number: int, sample: int | None, levels: list[tuple[str, int, str]]) -> Candidate:
     dbID, name = unitDbID(study.entry.trialCode, number, sample), str(number) if sample is None else f"{number}-{sample}"
-    material = materialOf.get(plots[number][1]["treatment"])
+    material = materialOf.get(plots[number][1]["treatment"]) if shows else None
     grown = {} if material is None else {"germplasmDbId": germplasmDbID(study.entry.trialCode, material), "germplasmName": material.name}
 
     def build() -> dict[str, Any]:
@@ -340,9 +341,10 @@ def units(study: Study, package: TrialPackage, layout: TrialLayout, deviations: 
       return {
         "observationUnitDbId": dbID, "observationUnitName": name, "studyDbId": study.studyDbId, "studyName": study.name, "trialDbId": study.trialDbId, "trialName": study.trialName,
         "programDbId": study.programDbId, "programName": study.programName, "locationDbId": study.studyDbId, "locationName": study.entry.site, **grown,
-        "treatments": [{"factor": "Treatment", "modality": "untreated check"}] if plot["check"] else treatments[plot["treatment"]],
+        **({} if not shows else {"treatments": [{"factor": "Treatment", "modality": "untreated check"}] if plot["check"] else treatments[plot["treatment"]]}),
         "additionalInfo": {"walkingOrder": str(place).zfill(len(str(len(plots))))} | ({"deviations": " ".join(str(one.number) for one in concerning[number])} if number in concerning else {}),
-        "observationUnitPosition": {"entryType": "CHECK" if plot["check"] or plot["treatment"] in package.checkCodes else "TEST", "observationLevel": relations[-1], "observationLevelRelationships": relations, **where}}
+        "observationUnitPosition": {"entryType": "CHECK" if shows and (plot["check"] or plot["treatment"] in package.checkCodes) else "TEST",
+                                    "observationLevel": relations[-1], "observationLevelRelationships": relations, **where}}
 
     return Candidate(study.facets | {"observationUnitDbId": [dbID], "observationUnitName": [name], **{key: [value] for key, value in grown.items()}} | _levelFacets(levels), build, levels=levels)
 

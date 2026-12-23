@@ -110,8 +110,9 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     signedIn = workspace.account() if context["signedIn"] else None
     onPhone = bool(request.environ.get(phoneMark))
     asked = {"assessment": [one.assessmentCode for one in chosen], "blind": request.args.get("blind")}
+    runBlind = not workspace.showsAllocation(trialCode)
     response = Response(render_template(
-      "collect.html", onPhone=onPhone, package=package, chosen=[one.assessmentCode for one in chosen], ratings=[package.ratingFor(one.assessmentCode) for one in chosen],
+      "collect.html", onPhone=onPhone, package=package, runBlind=runBlind, chosen=[one.assessmentCode for one in chosen], ratings=[package.ratingFor(one.assessmentCode) for one in chosen],
       observer=signedIn.displayName if signedIn else "", words=json.dumps({word: translator.template(f"web.collect.{word}") for word in _words}),
       dataAddress=url_for("web.collectData", trialCode=trialCode, **asked, locale=request.args.get("locale")), valuesAddress=url_for("web.collectValues", trialCode=trialCode),
       photoAddress=url_for("web.collectPhoto", trialCode=trialCode), noteAddress=url_for("web.collectNote", trialCode=trialCode),
@@ -135,13 +136,14 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       except StoreError:
         continue
     slots = [(one.assessmentCode, number) for one in chosen for number in ([None] if one.subsamples is None else range(1, one.subsamples.count + 1))]
+    hidden = not workspace.showsAllocation(trialCode) or bool(request.args.get("blind"))
     plots = walkingOrder(workspace.layoutFor(trialCode))
     for plot in plots:
       found = [held.get((code, plot["plot"], number)) for code, number in slots]
       plot["values"] = [None if one is None else one.value for one in found]
       plot["absent"] = [bool(one is not None and one.notAvailable) for one in found]
       plot["excluded"] = plot["plot"] in excluded
-      if request.args.get("blind"):
+      if hidden:
         plot["treatment"], plot["check"] = None, False
     pictures = {(one.assessmentCode, one.score): url_for("web.attachment", trialCode=trialCode, attachmentID=one.attachmentID)
                 for one in workspace.attachments(trialCode) if one.score is not None and one.isPicture}
@@ -152,7 +154,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     facts = ["block", *(["place"] if plots and plots[0]["row"] is not None else []), "position",
              *(["incompleteBlock"] if package.design.designType is DesignType.alphaLattice else []),
              *(["mainPlot"] if package.design.designType.hasStrata else []),
-             *([] if request.args.get("blind") else ["treatment", "treatmentName", *(["factors"] if package.factors else [])])]
+             *([] if hidden else ["treatment", "treatmentName", *(["factors"] if package.factors else [])])]
     rules = []
     for assessment in chosen:
       rating = package.ratingFor(assessment.assessmentCode)
@@ -165,7 +167,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         "counted": rating.measurementKind is MeasurementKind.count and not rating.scores,
         "written": rating.dataType is AssessmentDataType.text})
     return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots, "facts": facts,
-                               "treatments": {} if request.args.get("blind") else treatments}), mimetype="application/json")
+                               "treatments": {} if hidden else treatments}), mimetype="application/json")
 
   @blueprint.post("/trials/<trialCode>/collect/values")
   def collectValues(trialCode: str) -> Response:
@@ -270,6 +272,8 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       address = site.origin(request) + url_for("web.collect", trialCode=trialCode, plot=plot["plot"])
       plot["code"] = qrSVG(address, translator.text("web.labels.opens", plot=str(plot["plot"])))
       plot["treatmentName"] = names.get(plot["treatment"], "")
-    return Response(render_template("labels.html", package=package, plots=plots, blocks=blocks, shownBlock=shownBlock, shown=request.args.get("treatments") == "shown",
+    return Response(render_template("labels.html", package=package, plots=plots, blocks=blocks, shownBlock=shownBlock,
+                                    shown=workspace.showsAllocation(trialCode) and request.args.get("treatments") == "shown",
+                                    mayShow=workspace.showsAllocation(trialCode),
                                     paperSize=workspace.paperSizeFor(trialCode).cssSize, **contextOf(translator)))
 

@@ -33,6 +33,7 @@ class Permission(str, Enum):
   manageArchive = "manageArchive"
   inspectQuality = "inspectQuality"
   approveStudy = "approveStudy"
+  seeAllocation = "seeAllocation"
   viewAudit = "viewAudit"
   manageTasks = "manageTasks"
 
@@ -185,9 +186,10 @@ class RoleDefinition(BaseModel):
     return roleCode
 
 
-_viewer = frozenset({Permission.view})
-_collector = _viewer | {Permission.enterValues}
-_analyst = _collector | {Permission.importValues, Permission.readReceivedFiles, Permission.keepAnalyses}
+# Whoever rates the plots of a trial run blind is not told which treatment each has, so the collector alone lacks seeAllocation.
+_viewer = frozenset({Permission.view, Permission.seeAllocation})
+_collector = frozenset({Permission.view, Permission.enterValues})
+_analyst = _viewer | _collector | {Permission.importValues, Permission.readReceivedFiles, Permission.keepAnalyses}
 _archivist = _viewer | {Permission.manageArchive, Permission.readReceivedFiles}
 _inspector = _viewer | {Permission.inspectQuality, Permission.readReceivedFiles, Permission.viewAudit}
 _manager = _analyst | {Permission.editRecord, Permission.editDesign, Permission.manageTrials, Permission.changeSettings, Permission.manageRegistry,

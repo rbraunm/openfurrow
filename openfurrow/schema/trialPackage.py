@@ -56,6 +56,13 @@ class ProtocolReference(BaseModel):
   version: int = Field(ge=1)
 
 
+class Knowledge(str, Enum):
+  """Whether whoever rates the plots is told which treatment each has."""
+
+  open = "open"
+  blind = "blind"
+
+
 class TrialMetadata(BaseModel):
   """Descriptive metadata for a single trial."""
 
@@ -71,6 +78,7 @@ class TrialMetadata(BaseModel):
   organization: str | None = None
   year: int | None = Field(default=None, ge=1800, le=2200, description="The harvest year, which trials are ordered and compared by.")
   protocol: ProtocolReference | None = Field(default=None, description="The protocol version the trial was made from.")
+  assessmentKnowledge: Knowledge = Field(default=Knowledge.open, description="Whether whoever rates the plots is told which treatment each has.")
 
 
 class CheckArrangement(str, Enum):

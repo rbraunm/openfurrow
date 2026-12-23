@@ -55,6 +55,7 @@ def registerQualityPages(blueprint: Blueprint, workspace: Workspace, translatorO
   def values(trialCode: str) -> Response:
     """One assessment at a glance: a box plot of each treatment, and the field shaded by value and by difference from the treatment's mean."""
     translator, package, layout = translatorOf(), workspace.loadPackage(trialCode), workspace.layoutFor(trialCode)
+    shows = workspace.showsAllocation(trialCode)
     codes = [one.assessmentCode for one in package.assessments]
     code = request.args.get("assessment", codes[0] if codes else "")
     if code not in codes:
@@ -72,7 +73,7 @@ def registerQualityPages(blueprint: Blueprint, workspace: Workspace, translatorO
       "values.html", package=package, code=code, rating=package.ratingFor(code), found=found, problem=problem, boxes=boxes, shades=shades, differences=differences,
       valueOf={plot.plotNumber: plot for plot in found.plots} if found else {}, decimals=spreadDecimals(found) if found else 0, lowest=min(shown, default=None), highest=max(shown, default=None),
       furthest=max((abs(plot.difference) for plot in found.plots if plot.difference is not None), default=0.0) if found else 0.0,
-      blocks=fieldBlocks(layout, package), rows=fieldRows(layout), **contextOf(translator)))
+      blocks=fieldBlocks(layout, package, shows), rows=fieldRows(layout, shows), **contextOf(translator)))
 
   @blueprint.get("/trials/<trialCode>/map")
   def fieldMapPage(trialCode: str) -> Response:
@@ -80,9 +81,12 @@ def registerQualityPages(blueprint: Blueprint, workspace: Workspace, translatorO
     translator = translatorOf()
     package = workspace.loadPackage(trialCode)
     layout = workspace.layoutFor(trialCode)
+    shows = workspace.showsAllocation(trialCode)
+    legend = legendOf(package, shows)
     return Response(render_template(
-      "fieldMapPage.html", package=package, legend=legendOf(package), colorOf={item["code"]: item["color"] for item in legendOf(package)},
-      blocks=fieldBlocks(layout, package), fieldRows=fieldRows(layout), **deviationContext(workspace, trialCode), **contextOf(translator)))
+      "fieldMapPage.html", package=package, legend=legend, colorOf={item["code"]: item["color"] for item in legend},
+      blocks=fieldBlocks(layout, package, shows), fieldRows=fieldRows(layout, shows),
+      **deviationContext(workspace, trialCode), **contextOf(translator)))
 
   @blueprint.get("/trials/<trialCode>/field-sheet")
   def fieldSheet(trialCode: str) -> Response:

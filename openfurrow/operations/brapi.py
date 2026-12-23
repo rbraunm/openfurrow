@@ -61,11 +61,13 @@ class BrAPIOperations:
       found = brapi.variables([(one, self.loadPackage(one.entry.trialCode)) for one in studies])
     else:
       for one in studies:
-        trial = self._analysed(one.entry.trialCode)
+        # Not the whole trial: whoever rates a trial run blind collects its plots and reads its values without its allocation.
+        code = one.entry.trialCode
+        package, layout = self.loadPackage(code), self.layoutFor(code)
         if kind == "observationunits":
-          found += brapi.units(one, trial.package, trial.layout, trial.deviations)
+          found += brapi.units(one, package, layout, self.deviations(code), self.showsAllocation(code))
         else:
-          found += brapi.observations(one, trial.package, trial.layout, trial.observations, self.valueHistory(one.entry.trialCode))
+          found += brapi.observations(one, package, layout, self.loadObservations(code), self.valueHistory(code))
     return asked.matching(found)
 
   def _brapiStudyFor(self, trialCode: str) -> Study:

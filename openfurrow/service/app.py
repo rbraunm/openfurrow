@@ -22,7 +22,7 @@ from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.inspection import Inspection
 from openfurrow.schema.valueRecord import HeldValue
-from openfurrow.identity.model import Actor, SignInMode
+from openfurrow.identity.model import Actor, Permission, SignInMode
 from openfurrow.service.brapiRoutes import brapiPrefix, registerBrAPIRoutes
 from openfurrow.service.givenValues import GivenValues
 from openfurrow.service.openapi import registerOpenAPI
@@ -275,6 +275,8 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
 
   @application.get("/api/v1/trials/<trialCode>/layout")
   def getLayout(trialCode: str) -> Response:
+    if not workspace.showsAllocation(trialCode):
+      raise NotPermitted(workspace.actor.label, Permission.seeAllocation, f"trial:{trialCode}")
     return _json(workspace.layoutFor(trialCode))
 
   @application.get("/api/v1/trials/<trialCode>/observations")

@@ -24,6 +24,7 @@
 <div id="collect" class="collect{% if onPhone %} on-phone{% endif %}" data-words="{{ words }}" data-data="{{ dataAddress }}" data-values="{{ valuesAddress }}" data-photo="{{ photoAddress }}" data-note="{{ noteAddress }}"
      data-page="{{ pageAddress }}" data-worker="{{ url_for('web.collectWorker') }}" data-separator="{{ t.decimalSeparator }}">
   <p class="help" data-part="opening">{{ t.text('web.collect.opening') }}{{ otherPage }}</p>
+  {% if runBlind %}<p class="help">{{ t.text('web.collect.hidden') }}</p>{% endif %}
   <div class="error" role="alert" data-part="cannot" hidden>{{ t.text('web.collect.cannot') }} <span class="code" data-part="cannotReason"></span>{{ otherPage }}</div>
   <div class="error" role="alert" data-part="signIn" hidden>{% if onPhone %}{{ t.text('web.phone.linkEnded') }}{% else %}{{ t.text('web.collect.signIn') }} <a href="{{ url_for('web.signIn', next=pageAddress) }}">{{ t.text('web.signIn.heading') }}</a>{% endif %}</div>
   <div data-part="work" hidden>

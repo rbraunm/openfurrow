@@ -116,7 +116,7 @@ def testAGroupATaskAndTheirReadsBelongToThoseWhoManageThem(location):
   assert operator.groups() == [] and [given for given in held(operator) if given[3] is not None] == []
   assert audited(operator, "group.delete") == [("admin", "group.delete", {
     "group": "team", "roles": [{"roleCode": "analyst", "scope": placeScope}]})]
-  assert viewer.permissionsAt(trialScope) == frozenset({Permission.view})
+  assert viewer.permissionsAt(trialScope) == frozenset({Permission.view, Permission.seeAllocation})
 
   with pytest.raises(NotFoundError, match="task 'nothing' not found"):
     operator.deleteTask("nothing")

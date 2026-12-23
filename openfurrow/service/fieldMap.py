@@ -12,8 +12,8 @@ treatmentPalette = [
 ]
 
 
-def fieldBlocks(layout, package) -> list[dict]:
-  """The layout as the field is walked: blocks, the main plots of a split plot, and the plots."""
+def fieldBlocks(layout, package, shows: bool = True) -> list[dict]:
+  """The layout as the field is walked: blocks, the main plots of a split plot, and the plots; `shows` false leaves out which treatment each has."""
   levelNames = {}
   if package.design.mainPlotFactor is not None:
     factor = next(f for f in package.factors if f.factorCode == package.design.mainPlotFactor)
@@ -32,21 +32,24 @@ def fieldBlocks(layout, package) -> list[dict]:
     for plot in sorted(grouped[block], key=lambda plot: (plot.incompleteBlock or 0, plot.positionInBlock)):
       if not groups or (groups[-1]["mainPlot"], groups[-1]["incompleteBlock"]) != (plot.mainPlot, plot.incompleteBlock):
         level = layout.mainPlotLevels[plot.treatmentCode] if plot.mainPlot is not None else None
-        groups.append({"mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock, "level": levelNames.get(level), "cells": []})
-      groups[-1]["cells"].append({"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode, "isCheck": False})
+        groups.append({"mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock,
+                       "level": levelNames.get(level) if shows else None, "cells": []})
+      groups[-1]["cells"].append({"plotNumber": plot.plotNumber,
+                                  "treatmentCode": plot.treatmentCode if shows else None, "isCheck": False})
       for check in sorted(checksAfter.get(plot.plotNumber, []), key=lambda check: check.plotNumber):
-        groups[-1]["cells"].append({"plotNumber": check.plotNumber, "treatmentCode": None, "isCheck": True})
+        groups[-1]["cells"].append({"plotNumber": check.plotNumber, "treatmentCode": None, "isCheck": shows})
     blocks.append({"block": block, "groups": groups})
   return blocks
 
 
-def fieldRows(layout) -> list[dict]:
+def fieldRows(layout, shows: bool = True) -> list[dict]:
   """The plots where they stand: each row of the field with a cell for every column; empty for a layout without places."""
-  placed = {(plot.row, plot.column): {"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode, "block": plot.block, "isCheck": False}
+  placed = {(plot.row, plot.column): {"plotNumber": plot.plotNumber, "treatmentCode": plot.treatmentCode if shows else None,
+                                     "block": plot.block, "isCheck": False}
             for plot in layout.plots if plot.row is not None}
   if not placed:
     return []
-  placed |= {(check.row, check.column): {"plotNumber": check.plotNumber, "treatmentCode": None, "block": check.block, "isCheck": True}
+  placed |= {(check.row, check.column): {"plotNumber": check.plotNumber, "treatmentCode": None, "block": check.block, "isCheck": shows}
              for check in layout.checkPlots if check.row is not None}
   columns = range(1, max(column for _, column in placed) + 1)
   return [{"row": row, "cells": [placed.get((row, column)) for column in columns]} for row in range(1, max(row for row, _ in placed) + 1)]
@@ -59,7 +62,10 @@ def treatmentColors(package: TrialPackage) -> dict[str, str]:
   }
 
 
-def legendOf(package: TrialPackage) -> list[dict]:
+def legendOf(package: TrialPackage, shows: bool = True) -> list[dict]:
+  """The treatments the map is coloured by; none where the allocation is not shown."""
+  if not shows:
+    return []
   colors = treatmentColors(package)
   return [
     {"code": treatment.treatmentCode, "name": treatment.name, "color": colors[treatment.treatmentCode]}

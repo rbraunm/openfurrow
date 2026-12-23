@@ -586,7 +586,12 @@ def _to56(connection: Connection) -> None:
   ).create(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54, 54: _to55, 55: _to56}
+def _to57(connection: Connection) -> None:
+  """Whether whoever rates a trial's plots is told which treatment each has."""
+  connection.execute(text("""ALTER TABLE "trial" ADD COLUMN "assessmentKnowledge" VARCHAR NOT NULL DEFAULT 'open'"""))
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54, 54: _to55, 55: _to56, 56: _to57}
 
 
 def versionOf(location: str) -> int:

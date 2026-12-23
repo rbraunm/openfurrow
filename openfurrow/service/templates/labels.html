@@ -15,7 +15,7 @@
   {% if blocks | length > 1 %}
   <p class="label-blocks">{% for block in ['all'] + blocks %}{% if block == asked %}<strong>{% else %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, block=block, treatments='shown' if shown else none, locale=localeArgument) }}">{% endif %}{{ t.text('web.collect.allPlots') if block == 'all' else t.text('web.collect.block', block=t.integer(block)) }}{% if block == asked %}</strong>{% else %}</a>{% endif %} {% endfor %}</p>
   {% endif %}
-  <p>{% if shown %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, block=asked, locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% else %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, treatments='shown', block=asked, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% endif %}</p>
+  {% if mayShow %}<p>{% if shown %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, block=asked, locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% else %}<a href="{{ url_for('web.labels', trialCode=package.trial.trialCode, treatments='shown', block=asked, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% endif %}</p>{% endif %}
 </div>
 <ul class="labels">
   {% for plot in plots %}

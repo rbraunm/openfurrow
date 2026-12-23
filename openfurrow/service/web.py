@@ -173,7 +173,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     layout = workspace.layoutFor(trialCode)
     held = workspace.permissionsAt(f"trial:{trialCode}")
     rules = {setting.key: setting for setting in workspace.effectiveSettings(f"trial:{trialCode}")}
-    legend = legendOf(package)
+    shows = workspace.showsAllocation(trialCode)
+    legend = legendOf(package, shows)
     batches = workspace.batchesInTheMixtures(trialCode)
     underGLP = rules["records.underGLP"].value
     done = request.args.get("done")
@@ -182,8 +183,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "observationCount": workspace.valueCount(trialCode),
       "contentHash": workspace.contentHashFor(trialCode),
       "plotCount": len(layout.plots),
-      "blocks": fieldBlocks(layout, package),
-      "fieldRows": fieldRows(layout),
+      "blocks": fieldBlocks(layout, package, shows),
+      "fieldRows": fieldRows(layout, shows),
       "legend": legend,
       "colorOf": {item["code"]: item["color"] for item in legend},
       "weatherResult": None,

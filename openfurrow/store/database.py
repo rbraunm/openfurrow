@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 56
+storeVersion = 57
 log = logging.getLogger("openfurrow.store")
 
 
@@ -388,6 +388,7 @@ class TrialRow(Base):
   investigator: Mapped[str | None]
   organization: Mapped[str | None]
   year: Mapped[int | None]
+  assessmentKnowledge: Mapped[str]
   protocolCode: Mapped[str | None]
   protocolVersion: Mapped[int | None]
   schemaVersion: Mapped[str]

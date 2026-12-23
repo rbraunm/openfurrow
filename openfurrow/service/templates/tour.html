@@ -10,8 +10,8 @@
     <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
   </div>
   <p class="intro">{{ t.text('web.tour.intro') }}</p>
-  <p>{% if blind %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% else %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, blind='yes', locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% endif %}
-  <a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.signs.heading') }}</a></p>
+  <p>{% if mayShow %}{% if blind %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% else %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, blind='yes', locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% endif %}
+  {% endif %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.signs.heading') }}</a></p>
 </div>
 <h2 dir="auto">{{ package.trial.title }}</h2>
 <p>{{ t.text('report.field.site') }}: <bdi>{{ package.trial.site }}</bdi>{% if package.trial.season %} &middot; {{ package.trial.season }}{% endif %}</p>

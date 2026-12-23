@@ -20,6 +20,7 @@
     <div><dt>{{ t.text('report.design.rowsAndColumns' if package.design.designType.value == 'latinSquare' else 'report.design.blocks') }}</dt><dd class="code">{{ t.integer(package.design.replications) }}</dd></div>
     <div><dt>{{ t.text('report.design.plots') }}</dt><dd class="code">{{ t.integer(plotCount) }}</dd></div>
     <div><dt>{{ t.text('web.trial.observations') }}</dt><dd class="code">{{ t.integer(observationCount) }}</dd></div>
+    {% if package.trial.assessmentKnowledge.value == 'blind' %}<div><dt>{{ t.text('report.field.assessmentKnowledge') }}</dt><dd>{{ t.text('web.trial.blind') }}</dd></div>{% endif %}
     {% if package.design.randomizationSeed is none %}
     <div><dt>{{ t.text('report.design.layout') }}</dt><dd>{{ t.text('report.design.layoutSupplied') }}</dd></div>
     {% else %}

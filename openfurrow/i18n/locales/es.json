@@ -11560,6 +11560,34 @@
     "web.administration.setting.report.paperSize": {
       "text": "La hoja para la que se componen el informe impreso y las paginas que se imprimen. letter: 8,5 por 11 pulgadas, como se imprime en America del Norte. a4: 210 por 297 milimetros, como se imprime en el resto del mundo.",
       "status": "machineDraft"
+    },
+    "report.field.assessmentKnowledge": {
+      "text": "Evaluaciones",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Knowledge.open": {
+      "text": "realizadas sabiendo que tratamiento tiene cada parcela",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Knowledge.blind": {
+      "text": "a ciegas: a quien evalua las parcelas no se le dice",
+      "status": "machineDraft"
+    },
+    "report.blind.statement": {
+      "text": "Las evaluaciones se hicieron a ciegas: a quien evaluo las parcelas no se le dijo que tratamiento tenia cada una.",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.seeAllocation": {
+      "text": "Ver que tratamiento esta en cada parcela de un ensayo a ciegas",
+      "status": "machineDraft"
+    },
+    "web.trial.blind": {
+      "text": "A ciegas",
+      "status": "machineDraft"
+    },
+    "web.collect.hidden": {
+      "text": "Este ensayo es a ciegas, por eso no se muestra el tratamiento.",
+      "status": "machineDraft"
     }
   }
 }

@@ -145,7 +145,7 @@ from openfurrow.schema import (
   contentHash as _contentHash,
 )
 from openfurrow.schema.assessment import Transform
-from openfurrow.schema.trialPackage import DesignType
+from openfurrow.schema.trialPackage import DesignType, Knowledge
 from openfurrow.schema.deviation import (
   Deviation,
   DeviationError,
@@ -668,6 +668,20 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   def _audit(self, session, action: str, scope: str, detail: dict) -> None:
     self._recordAs(session, self.actor, action, scope, detail)
 
+  def _requireAllocation(self, session, package: TrialPackage) -> None:
+    """Refuse the whole trial of a study run blind to whoever may not see which treatment stands on which plot."""
+    if package.trial.assessmentKnowledge is Knowledge.open:
+      return
+    self._require(session, Permission.seeAllocation, f"trial:{package.trial.trialCode}")
+
+  def showsAllocation(self, trialCode: str) -> bool:
+    """Whether this actor is shown which treatment stands on which plot of this trial."""
+    with _readSnapshot(self._engine) as session:
+      self._require(session, Permission.view, f"trial:{trialCode}")
+      if _loadPackage(session, trialCode).trial.assessmentKnowledge is Knowledge.open:
+        return True
+      return Permission.seeAllocation in _permissionsAt(session, self.actor, f"trial:{trialCode}")
+
   def permissionsAt(self, scope: str) -> frozenset[Permission]:
     """What this workspace's actor may do at a scope."""
     with _sessionScope(self._engine) as session:
@@ -969,6 +983,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with _readSnapshot(self._engine) as session:
       self._require(session, Permission.view, scope)
       package = _loadPackage(session, trialCode)
+      self._requireAllocation(session, package)
       every = _effectiveSettings(session, scope)
       effective = [setting for setting in every if setting.key.startswith("analysis.")]
       values = {setting.key: setting.value for setting in every}

@@ -138,7 +138,7 @@ def testWithdrawingTakesTheRoleBackButNotOneGivenByHand(store):
   sam.acceptInvitation(token)
   store.assignRole(RoleAssignment(roleCode="viewer", scope="trial:KIT-1", userName="sam"))
   store.withdrawInvitation("KIT-1", made.invitationID)
-  assert sam.permissionsAt("trial:KIT-1") == {Permission.view}
+  assert sam.permissionsAt("trial:KIT-1") == {Permission.view, Permission.seeAllocation}
 
 
 def testAManagerMakesALinkOnThePageAndAGuestStartsRatingWithIt(store, location):

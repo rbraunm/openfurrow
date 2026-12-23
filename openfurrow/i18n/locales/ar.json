@@ -11560,6 +11560,34 @@
     "web.administration.setting.report.paperSize": {
       "text": "الورقة التي يُنسّق عليها التقرير المطبوع والصفحات التي تُطبع. letter: 8.5 في 11 بوصة، كما تُطبع في أمريكا الشمالية. a4: 210 في 297 ملمترًا، كما تُطبع في بقية العالم.",
       "status": "machineDraft"
+    },
+    "report.field.assessmentKnowledge": {
+      "text": "التقييمات",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Knowledge.open": {
+      "text": "تُجرى مع معرفة المعاملة التي تحملها كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Knowledge.blind": {
+      "text": "تُجرى عمياءً: من يقيّم القطع لا يُخبَر",
+      "status": "machineDraft"
+    },
+    "report.blind.statement": {
+      "text": "أُجريت التقييمات عمياءً: من قيّم القطع لم يُخبَر بالمعاملة التي تحملها كل منها.",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.seeAllocation": {
+      "text": "رؤية المعاملة التي تحملها كل قطعة في تجربة تُجرى عمياء",
+      "status": "machineDraft"
+    },
+    "web.trial.blind": {
+      "text": "تُجرى عمياء",
+      "status": "machineDraft"
+    },
+    "web.collect.hidden": {
+      "text": "تُجرى هذه التجربة عمياء، لذلك لا تُعرض المعاملة.",
+      "status": "machineDraft"
     }
   }
 }

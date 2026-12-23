@@ -10,7 +10,7 @@ from pathlib import Path
 from openfurrow.config.profile import ImportFormat, ImportProfile
 from openfurrow.schema.assessment import AssessmentDataType, Rating
 from openfurrow.schema.deviation import Deviation, deviationsByPlot
-from openfurrow.schema.trialPackage import TrialPackage
+from openfurrow.schema.trialPackage import Knowledge, TrialPackage
 from openfurrow.schema.layout import TrialLayout
 
 fieldUniqueIDColumn = "plotNumber"
@@ -34,7 +34,12 @@ _forbiddenHeaderChars = set('/?<>\\*|"')
 def writeFieldImport(
   package: TrialPackage, layout: TrialLayout, path: str | Path, deviations: Sequence[Deviation] = (),
 ) -> None:
-  """Write the Field Book field-import CSV: one row per plot and per check plot, by plot number."""
+  """Write the Field Book field-import CSV: one row per plot and per check plot, by plot number.
+
+  A trial run blind carries no treatment in this file whoever exports it: the file exists to be loaded into the tablet
+  of whoever rates the plots, and they are not told.
+  """
+  shows = package.trial.assessmentKnowledge is Knowledge.open
   placed = any(plot.row is not None for plot in layout.plots)
   header = [fieldUniqueIDColumn, fieldPrimaryColumn, fieldSecondaryColumn, fieldTreatmentColumn, fieldDeviationsColumn]
   header += fieldPlaceColumns if placed else []
@@ -44,11 +49,11 @@ def writeFieldImport(
     writer = csv.writer(handle)
     writer.writerow(header)
     positionOf = {plot.plotNumber: plot.positionInBlock for plot in layout.plots}
-    rows = [[plot.plotNumber, plot.block, plot.positionInBlock, plot.treatmentCode] for plot in layout.plots]
+    rows = [[plot.plotNumber, plot.block, plot.positionInBlock, plot.treatmentCode if shows else ""] for plot in layout.plots]
     placeOf = {plot.plotNumber: [plot.row or "", plot.column or ""] for plot in [*layout.plots, *layout.checkPlots]}
     rows += [
       [check.plotNumber, check.block, positionOf[check.pairedPlots[0]],
-       "untreated check of " + " ".join(str(number) for number in check.pairedPlots)]
+       "untreated check of " + " ".join(str(number) for number in check.pairedPlots) if shows else ""]
       for check in layout.checkPlots
     ]
     for row in sorted(rows, key=lambda row: row[0]):

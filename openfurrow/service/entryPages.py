@@ -39,12 +39,13 @@ def cellName(plotNumber: int, subsample: int | None) -> str:
   return str(plotNumber) if subsample is None else f"{plotNumber}-{subsample}"
 
 
-def _rows(layout) -> list[dict]:
+def _rows(layout, shows: bool = True) -> list[dict]:
   rows = [
-    {"plotNumber": p.plotNumber, "block": p.block, "treatmentCode": p.treatmentCode, "checkOf": None} for p in layout.plots
+    {"plotNumber": p.plotNumber, "block": p.block, "treatmentCode": p.treatmentCode if shows else None, "checkOf": None}
+    for p in layout.plots
   ] + [
     {"plotNumber": c.plotNumber, "block": c.block, "treatmentCode": None,
-     "checkOf": ", ".join(str(number) for number in c.pairedPlots)}
+     "checkOf": ", ".join(str(number) for number in c.pairedPlots) if shows else None}
     for c in layout.checkPlots
   ]
   return sorted(rows, key=lambda row: row["plotNumber"])
@@ -85,7 +86,7 @@ def registerEntryPages(
     excludedBy, exclusionUnknown = entryExclusions(workspace, trialCode, assessmentCode)
     noted = workspace.notesByPlot(trialCode)
     numbers = [None] if subsamples is None else list(range(1, subsamples.count + 1))
-    every = _rows(workspace.layoutFor(trialCode))
+    every = _rows(workspace.layoutFor(trialCode), workspace.showsAllocation(trialCode))
     blocks = sorted({row["block"] for row in every})
     asked = request.args.get("block", type=int)
     everyPlot = request.args.get("plots") == "all" or len(blocks) < 2

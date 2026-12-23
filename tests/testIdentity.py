@@ -81,7 +81,7 @@ def testAPersonInTwoOrganizationsHoldsEachRoleOnlyInItsOwn(store, validPackageDi
   store.assignRole(RoleAssignment(roleCode="viewer", scope="place:institute", userName="ana"))
   ana = acting(store, "ana")
   assert ana.permissionsAt("trial:ESV-2025-01") == frozenset({Permission.view, Permission.enterValues})
-  assert ana.permissionsAt("trial:INS-2025-01") == frozenset({Permission.view})
+  assert ana.permissionsAt("trial:INS-2025-01") == frozenset({Permission.view, Permission.seeAllocation})
   assert ana.permissionsAt("server") == frozenset()
   assert sorted(code for code, _ in ana.listTrials()) == ["ESV-2025-01", "INS-2025-01"]
   plot = ana.layoutFor("INS-2025-01").plots[0].plotNumber

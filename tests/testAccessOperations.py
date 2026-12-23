@@ -330,7 +330,7 @@ def testAnAccountsAPITokensAreListedByNameAndRevokedByItselfOrAnAccessManager(lo
   with pytest.raises(IdentityError, match="the token is not valid"):
     operator.actorForAPIToken(second, "api")
   assert viewer.apiTokens("viewer") == [] and [token.name for token in admin.apiTokens("admin")] == ["pipeline"]
-  assert viewer.permissionsAt("server") == frozenset({Permission.view})
+  assert viewer.permissionsAt("server") == frozenset({Permission.view, Permission.seeAllocation})
   assert audited(operator, "token.revoke") == [
     ("admin", "token.revoke", {"userName": "viewer", "name": "notebook"}),
     ("viewer", "token.revoke", {"userName": "viewer", "name": "pipeline"})]

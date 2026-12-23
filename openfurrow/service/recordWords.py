@@ -35,6 +35,7 @@ _reportNames = {
   ("TrialMetadata", "organization"): "report.field.organization",
   ("TrialMetadata", "year"): "report.field.year",
   ("TrialMetadata", "protocol"): "report.field.protocol",
+  ("TrialMetadata", "assessmentKnowledge"): "report.field.assessmentKnowledge",
   ("Soil", "layers"): "report.soil.layers",
   ("ActualDose", "treatmentCode"): "report.actualDoses.column.treatment",
   ("ActualDose", "product"): "report.actualDoses.column.product",

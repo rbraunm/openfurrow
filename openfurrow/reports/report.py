@@ -83,7 +83,7 @@ from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
 from openfurrow.schema.assessment import AssessmentDataType, EfficacyMethod, Rating, SubsampleRule, Transform, UntreatedCheck
 from openfurrow.units import inOtherSystem
-from openfurrow.schema.trialPackage import CheckArrangement, DesignType, RandomizationMethod, TrialPackage
+from openfurrow.schema.trialPackage import CheckArrangement, DesignType, Knowledge, RandomizationMethod, TrialPackage
 from openfurrow.reports.cells import cellText
 from openfurrow.reports.charts import ChartBar, MeansChart
 from openfurrow.reports.boxCharts import BoxChart, BoxPoint, ChartBox
@@ -466,6 +466,8 @@ def _metadataSection(package: TrialPackage, translator: Translator) -> list[str]
   if trial.protocol is not None:
     lines.append(_field(translator, "report.field.protocol", translator.text(
       "report.field.protocolVersion", code=trial.protocol.protocolCode, version=translator.integer(trial.protocol.version))))
+  if trial.assessmentKnowledge is Knowledge.blind:
+    lines += ["", translator.text("report.blind.statement")]
   lines.append("")
   return lines
 

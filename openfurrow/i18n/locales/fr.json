@@ -11560,6 +11560,34 @@
     "web.administration.setting.report.paperSize": {
       "text": "La feuille pour laquelle le rapport imprime et les pages a imprimer sont mis en page. letter : 8,5 sur 11 pouces, comme on imprime en Amerique du Nord. a4 : 210 sur 297 millimetres, comme on imprime dans le reste du monde.",
       "status": "machineDraft"
+    },
+    "report.field.assessmentKnowledge": {
+      "text": "Evaluations",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Knowledge.open": {
+      "text": "faites en sachant quel traitement porte chaque parcelle",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Knowledge.blind": {
+      "text": "en aveugle : celui qui note les parcelles ne le sait pas",
+      "status": "machineDraft"
+    },
+    "report.blind.statement": {
+      "text": "Les evaluations ont ete faites en aveugle : celui qui a note les parcelles ne savait pas quel traitement chacune portait.",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.seeAllocation": {
+      "text": "Voir quel traitement porte chaque parcelle d’un essai mene en aveugle",
+      "status": "machineDraft"
+    },
+    "web.trial.blind": {
+      "text": "Mene en aveugle",
+      "status": "machineDraft"
+    },
+    "web.collect.hidden": {
+      "text": "Cet essai est mene en aveugle ; le traitement n’est donc pas affiche.",
+      "status": "machineDraft"
     }
   }
 }

@@ -11560,6 +11560,34 @@
     "web.administration.setting.report.paperSize": {
       "text": "The sheet a printed report and the pages that print are laid out for. letter: 8.5 by 11 inches, as North America prints. a4: 210 by 297 millimetres, as the rest of the world prints.",
       "status": "source"
+    },
+    "report.field.assessmentKnowledge": {
+      "text": "Assessments",
+      "status": "source"
+    },
+    "web.record.choice.Knowledge.open": {
+      "text": "made knowing which treatment each plot has",
+      "status": "source"
+    },
+    "web.record.choice.Knowledge.blind": {
+      "text": "made blind: whoever rates the plots is not told",
+      "status": "source"
+    },
+    "report.blind.statement": {
+      "text": "The assessments were made blind: whoever rated the plots was not told which treatment each had.",
+      "status": "source"
+    },
+    "web.administration.permission.seeAllocation": {
+      "text": "See which treatment stands on which plot of a trial run blind",
+      "status": "source"
+    },
+    "web.trial.blind": {
+      "text": "Run blind",
+      "status": "source"
+    },
+    "web.collect.hidden": {
+      "text": "This trial is run blind, so the treatment is not shown.",
+      "status": "source"
     }
   }
 }

@@ -11,8 +11,8 @@
   </div>
   <p class="intro">{{ t.text('web.signs.intro') }}</p>
   <p>{% for choice in choices %}{% if choice == perPage %}<strong>{{ t.text('web.signs.perPage', count=t.integer(choice)) }}</strong>{% else %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=choice, blind='yes' if blind else none, locale=localeArgument) }}">{{ t.text('web.signs.perPage', count=t.integer(choice)) }}</a>{% endif %} {% endfor %}</p>
-  <p>{% if blind %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=perPage, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% else %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=perPage, blind='yes', locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% endif %}
-  <a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.tour.heading') }}</a></p>
+  <p>{% if mayShow %}{% if blind %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=perPage, locale=localeArgument) }}">{{ t.text('web.labels.withTreatments') }}</a>{% else %}<a href="{{ url_for('web.signs', trialCode=package.trial.trialCode, perPage=perPage, blind='yes', locale=localeArgument) }}">{{ t.text('web.labels.blind') }}</a>{% endif %}
+  {% endif %}<a href="{{ url_for('web.tour', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.tour.heading') }}</a></p>
 </div>
 <ol class="signs signs-{{ perPage }}">
   {% for plot in plots %}
