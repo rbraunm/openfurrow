@@ -380,6 +380,18 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def separateMeans(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.separateMeans(trialCode, assessmentCode))
 
+  @application.get("/api/v1/trials/<trialCode>/check/<assessmentCode>")
+  def compareWithControl(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.compareWithControl(trialCode, assessmentCode))
+
+  @application.get("/api/v1/trials/<trialCode>/factorial/<assessmentCode>")
+  def analyzeFactorial(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.analyzeFactorial(trialCode, assessmentCode))
+
+  @application.get("/api/v1/trials/<trialCode>/factors/<assessmentCode>/<factor>")
+  def separateFactorMeans(trialCode: str, assessmentCode: str, factor: str) -> Response:
+    return _json(workspace.separateFactorMeans(trialCode, assessmentCode, factor))
+
   @application.get("/api/v1/trials/<trialCode>/contrasts/<assessmentCode>")
   def estimateContrasts(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.estimateContrasts(trialCode, assessmentCode))

@@ -142,3 +142,20 @@ def testATestTreatmentIsRefusedAsASetting(newStore):
   workspace = Workspace.create(newStore("t"))
   with pytest.raises(SettingError, match="not a test treatment"):
     workspace.setSetting("server", "analysis.dunnettCheck", "test")
+
+
+def testTheAPIAnswersEveryTreatmentAgainstTheCheck(tmp_path, newStore):
+  from openfurrow.service import createApp
+  location = newStore("dunnettApi")
+  workspace = Workspace.create(location)
+  _storedTrial(workspace, tmp_path)
+  client = createApp(location).test_client()
+  answered = client.get("/api/v1/trials/DUN-1/check/D").get_json()
+  assert answered["checkCode"] == "UTC" and answered["checkRole"] == "untreatedControl"
+  assert {row["treatmentCode"]: row["significant"] for row in answered["comparisons"]} == {"A": True, "B": False, "C": True}
+  workspace.setSetting("trial:DUN-1", "analysis.dunnettCheck", "reference")
+  again = client.get("/api/v1/trials/DUN-1/check/D").get_json()
+  assert again["checkCode"] == "A" and again["checkRole"] == "reference"
+  workspace.setSetting("trial:DUN-1", "analysis.dunnettCheck", "otherControl")
+  refused = client.get("/api/v1/trials/DUN-1/check/D")
+  assert refused.status_code == 400 and "whose role is otherControl" in refused.get_json()["error"]

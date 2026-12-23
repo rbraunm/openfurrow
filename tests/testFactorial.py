@@ -187,3 +187,27 @@ def testFactorialCombinationsUseTheOneError():
   assert "| V1 | 3.124 | 4.724 | 4.460 | 5.717 | 5.823 |" in report
   unprotected = buildReport(*gomezInputs(), meanComparison=MeanComparison.lsd)
   assert "Letters in a row compare the Nitrogen levels at that Variety level, by Fisher's LSD." in unprotected
+
+
+def testTheAPIAnswersTheFactorialTableAndAFactorsMeans(newStore, tmp_path):
+  """A program that asks the API gets what a reader of the report sees."""
+  from openfurrow.service import createApp
+  location = newStore("factorialApi")
+  workspace = Workspace.create(location)
+  package, layout, observations = gomezInputs()
+  workspace.addPackage(package, standardStudy(workspace))
+  path = tmp_path / "values.csv"
+  path.write_text("plotNumber,assessmentCode,value" + chr(10) + "".join(
+    f"{one.plotNumber},Y,{one.value}" + chr(10) for one in observations), encoding="utf-8")
+  workspace.importObservations(package.trial.trialCode, str(path), ImportProfile())
+  client = createApp(location).test_client()
+  code = package.trial.trialCode
+  table = client.get(f"/api/v1/trials/{code}/factorial/Y").get_json()
+  assert [" x ".join(row["factors"]) or row["source"] for row in table["table"]] == [
+    one for one in (" x ".join(row.factors) or row.source for row in analyzeFactorial("Y", package, layout, observations).table)]
+  nitrogen = client.get(f"/api/v1/trials/{code}/factors/Y/N").get_json()
+  assert [group["levelCode"] for group in nitrogen["groups"]][0] == "N4"
+  assert nitrogen["groups"][0]["mean"] == pytest.approx(69.560 / 12)
+  missing = client.get(f"/api/v1/trials/{code}/factors/Y/X")
+  assert missing.status_code == 400 and "'X' is not a factor of this trial" in missing.get_json()["error"]
+  workspace.close()

@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, QuantalResult, SeparableResult, SpatialResult, StabilityResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, DunnettResult, FactorSeparation, FactorialResult, GeneralizedResult, QuantalResult, SeparableResult, SpatialResult, StabilityResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis
@@ -117,6 +117,15 @@ operations: dict[str, Operation] = {
   "getReceivedFile": Operation("Values", "One of those files, byte for byte.", _file),
   "analyze": Operation("Analysis", "The analysis of variance of an assessment, under the trial's settings.", Union[AnovaResult, SplitPlotResult]),
   "separateMeans": Operation("Analysis", "The treatment means with letters, and every pair compared.", MeanSeparation),
+  "compareWithControl": Operation(
+    "Analysis", "Every treatment against the check by Dunnett's two-sided test; the check is the treatment whose role "
+    "the setting analysis.dunnettCheck names.", DunnettResult),
+  "analyzeFactorial": Operation(
+    "Analysis", "The analysis of a trial whose treatments are combinations of factors: each factor, every "
+    "interaction, and the means of each combination.", FactorialResult),
+  "separateFactorMeans": Operation(
+    "Analysis", "One factor's means with their letters, on that factor's own error where the design has several.",
+    FactorSeparation),
   "estimateContrasts": Operation("Analysis", "The contrasts the trial planned, each with its standard error, interval and test.", ContrastResult),
   "analyzeRanks": Operation("Analysis", "The treatments of an ordinal or numeric assessment compared by ranks: Friedman's test, or Kruskal and Wallis's.", RankResult),
   "planReplications": Operation("Analysis", "How many replications find a difference between two treatments, from the coefficient of variation to expect.", ReplicationPlan, query={
