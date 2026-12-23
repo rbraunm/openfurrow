@@ -2821,6 +2821,62 @@
       "text": "{date}, {by}",
       "status": "machineDraft"
     },
+    "report.quantal.heading": {
+      "text": "Dosis a la que responde una proporcion",
+      "status": "machineDraft"
+    },
+    "report.quantal.note.probit": {
+      "text": "La proporcion que responde del total contado se ajusta sobre la dosis por maxima verosimilitud en la escala probit, con los bloques descontados. El testigo sin tratar no forma parte de la curva: no tiene dosis en la que situarse. La DL50 es la dosis a la que responde la mitad de los tratados, con su intervalo por el teorema de Fieller.",
+      "status": "machineDraft"
+    },
+    "report.quantal.note.logit": {
+      "text": "La proporcion que responde del total contado se ajusta sobre la dosis por maxima verosimilitud en la escala logit, con los bloques descontados. El testigo sin tratar no forma parte de la curva: no tiene dosis en la que situarse. La DL50 es la dosis a la que responde la mitad de los tratados, con su intervalo por el teorema de Fieller.",
+      "status": "machineDraft"
+    },
+    "report.quantal.slope": {
+      "text": "Pendiente por logaritmo natural de la dosis",
+      "status": "machineDraft"
+    },
+    "report.quantal.intercept": {
+      "text": "Ordenada en el origen",
+      "status": "machineDraft"
+    },
+    "report.quantal.lethal": {
+      "text": "DL{percent} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.quantal.counted": {
+      "text": "Contados: {responded} de {whole} respondieron en {plots} parcelas.",
+      "status": "machineDraft"
+    },
+    "report.quantal.fit": {
+      "text": "Bondad del ajuste: ji cuadrado = {statistic} con {freedom} grados de libertad, P {probability}",
+      "status": "machineDraft"
+    },
+    "report.quantal.fits": {
+      "text": "Los recuentos no se apartan de la curva mas de lo que el azar los aparta.",
+      "status": "machineDraft"
+    },
+    "report.quantal.heterogeneous": {
+      "text": "Los recuentos se apartan de la curva mas de lo que permite la binomial, de modo que las varianzas se multiplican por el factor de heterogeneidad {factor} y los intervalos toman la t de Student, como prescribe el Probit Analysis de Finney. Un ensayo cuyos recuentos se dispersan asi dice algo que la dosis por si sola no explica.",
+      "status": "machineDraft"
+    },
+    "report.quantal.leftOut": {
+      "text": "{product} no tiene curva: {reason}",
+      "status": "machineDraft"
+    },
+    "report.quantal.title": {
+      "text": "Proporcion que responde segun la dosis de {product}",
+      "status": "machineDraft"
+    },
+    "report.quantal.axis": {
+      "text": "Proporcion que responde",
+      "status": "machineDraft"
+    },
+    "report.quantal.caption": {
+      "text": "Cada punto es la proporcion que responde a una dosis, sobre todas sus parcelas; las dosis estan en un eje logaritmico.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"

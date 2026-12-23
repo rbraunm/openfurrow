@@ -7477,6 +7477,62 @@
       "text": "{date}, {by}",
       "status": "humanApproved"
     },
+    "report.quantal.heading": {
+      "text": "Rate at which a share responds",
+      "status": "humanApproved"
+    },
+    "report.quantal.note.probit": {
+      "text": "The share responding out of the whole counted is fitted over the rate by maximum likelihood on the probit scale, with the blocks taken out. The untreated check is no part of the curve: it has no rate to stand at. LD50 is the rate at which half of those treated respond, its interval by Fieller's theorem.",
+      "status": "humanApproved"
+    },
+    "report.quantal.note.logit": {
+      "text": "The share responding out of the whole counted is fitted over the rate by maximum likelihood on the logit scale, with the blocks taken out. The untreated check is no part of the curve: it has no rate to stand at. LD50 is the rate at which half of those treated respond, its interval by Fieller's theorem.",
+      "status": "humanApproved"
+    },
+    "report.quantal.slope": {
+      "text": "Slope per natural log of the rate",
+      "status": "humanApproved"
+    },
+    "report.quantal.intercept": {
+      "text": "Intercept",
+      "status": "humanApproved"
+    },
+    "report.quantal.lethal": {
+      "text": "LD{percent} ({unit})",
+      "status": "humanApproved"
+    },
+    "report.quantal.counted": {
+      "text": "Counted: {responded} of {whole} responded over {plots} plots.",
+      "status": "humanApproved"
+    },
+    "report.quantal.fit": {
+      "text": "Goodness of fit: chi-square = {statistic} on {freedom} degrees of freedom, P {probability}",
+      "status": "humanApproved"
+    },
+    "report.quantal.fits": {
+      "text": "The counts lie no further from the curve than chance puts them.",
+      "status": "humanApproved"
+    },
+    "report.quantal.heterogeneous": {
+      "text": "The counts lie further from the curve than the binomial allows, so the variances are multiplied by the heterogeneity factor {factor} and the intervals take Student's t, as Finney's Probit Analysis prescribes. A trial whose counts scatter this way is telling of something the rate alone does not explain.",
+      "status": "humanApproved"
+    },
+    "report.quantal.leftOut": {
+      "text": "{product} has no curve: {reason}",
+      "status": "humanApproved"
+    },
+    "report.quantal.title": {
+      "text": "Share responding over the rate of {product}",
+      "status": "humanApproved"
+    },
+    "report.quantal.axis": {
+      "text": "Share responding",
+      "status": "humanApproved"
+    },
+    "report.quantal.caption": {
+      "text": "Each dot is the share responding at a rate, over all its plots; the rates are on a logarithmic axis.",
+      "status": "humanApproved"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "humanApproved"

@@ -2821,6 +2821,62 @@
       "text": "{date}, {by}",
       "status": "machineDraft"
     },
+    "report.quantal.heading": {
+      "text": "Dose a laquelle une proportion repond",
+      "status": "machineDraft"
+    },
+    "report.quantal.note.probit": {
+      "text": "La proportion qui repond sur le total compte est ajustee sur la dose par maximum de vraisemblance sur l’echelle probit, les blocs etant retires. Le temoin non traite ne fait pas partie de la courbe : il n’a pas de dose ou se placer. La DL50 est la dose a laquelle la moitie des traites repond, son intervalle par le theoreme de Fieller.",
+      "status": "machineDraft"
+    },
+    "report.quantal.note.logit": {
+      "text": "La proportion qui repond sur le total compte est ajustee sur la dose par maximum de vraisemblance sur l’echelle logit, les blocs etant retires. Le temoin non traite ne fait pas partie de la courbe : il n’a pas de dose ou se placer. La DL50 est la dose a laquelle la moitie des traites repond, son intervalle par le theoreme de Fieller.",
+      "status": "machineDraft"
+    },
+    "report.quantal.slope": {
+      "text": "Pente par logarithme naturel de la dose",
+      "status": "machineDraft"
+    },
+    "report.quantal.intercept": {
+      "text": "Ordonnee a l’origine",
+      "status": "machineDraft"
+    },
+    "report.quantal.lethal": {
+      "text": "DL{percent} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.quantal.counted": {
+      "text": "Comptes : {responded} sur {whole} ont repondu sur {plots} parcelles.",
+      "status": "machineDraft"
+    },
+    "report.quantal.fit": {
+      "text": "Qualite de l’ajustement : khi deux = {statistic} a {freedom} degres de liberte, P {probability}",
+      "status": "machineDraft"
+    },
+    "report.quantal.fits": {
+      "text": "Les comptes ne s’ecartent pas de la courbe plus que le hasard ne les ecarte.",
+      "status": "machineDraft"
+    },
+    "report.quantal.heterogeneous": {
+      "text": "Les comptes s’ecartent de la courbe plus que la binomiale ne l’autorise ; les variances sont donc multipliees par le facteur d’heterogeneite {factor} et les intervalles prennent le t de Student, comme le prescrit le Probit Analysis de Finney. Un essai dont les comptes se dispersent ainsi revele quelque chose que la dose seule n’explique pas.",
+      "status": "machineDraft"
+    },
+    "report.quantal.leftOut": {
+      "text": "{product} n’a pas de courbe : {reason}",
+      "status": "machineDraft"
+    },
+    "report.quantal.title": {
+      "text": "Proportion qui repond selon la dose de {product}",
+      "status": "machineDraft"
+    },
+    "report.quantal.axis": {
+      "text": "Proportion qui repond",
+      "status": "machineDraft"
+    },
+    "report.quantal.caption": {
+      "text": "Chaque point est la proportion qui repond a une dose, sur toutes ses parcelles ; les doses sont sur un axe logarithmique.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"

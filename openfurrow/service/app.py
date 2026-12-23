@@ -11,7 +11,7 @@ from flask import Flask, Response, request
 from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from openfurrow.analysis import DoseResponse, Environments, ReplicationQuestion
+from openfurrow.analysis import DoseResponse, Environments, QuantalLink, ReplicationQuestion
 from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
@@ -437,6 +437,13 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     if asked is not None and asked not in (DoseResponse.fourParameters.value, DoseResponse.threeParameters.value):
       raise AnalysisError("model is 'fourParameters' or 'threeParameters'")
     return _json(workspace.analyzeDoseResponse(trialCode, assessmentCode, None if asked is None else DoseResponse(asked)))
+
+  @application.get("/api/v1/trials/<trialCode>/quantal/<assessmentCode>")
+  def analyzeQuantal(trialCode: str, assessmentCode: str) -> Response:
+    asked = request.args.get("link")
+    if asked is not None and asked not in (QuantalLink.probit.value, QuantalLink.logit.value):
+      raise AnalysisError("link is 'probit' or 'logit'")
+    return _json(workspace.analyzeQuantal(trialCode, assessmentCode, None if asked is None else QuantalLink(asked)))
 
   @application.get("/api/v1/trials/<trialCode>/correlations")
   def analyzeCorrelations(trialCode: str) -> Response:

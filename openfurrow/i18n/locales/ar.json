@@ -2821,6 +2821,62 @@
       "text": "{date}، {by}",
       "status": "machineDraft"
     },
+    "report.quantal.heading": {
+      "text": "الجرعة التي تستجيب عندها نسبة",
+      "status": "machineDraft"
+    },
+    "report.quantal.note.probit": {
+      "text": "تُقدر نسبة الاستجابة من العدد المحصى على الجرعة بطريقة الإمكان الأعظم على مقياس البروبت، مع إزالة أثر المكررات. والشاهد غير المعامل ليس جزءًا من المنحنى، إذ لا جرعة له. والجرعة المميتة 50 هي الجرعة التي يستجيب عندها نصف المعاملين، ومجالها بمبرهنة فايلر.",
+      "status": "machineDraft"
+    },
+    "report.quantal.note.logit": {
+      "text": "تُقدر نسبة الاستجابة من العدد المحصى على الجرعة بطريقة الإمكان الأعظم على مقياس اللوجت، مع إزالة أثر المكررات. والشاهد غير المعامل ليس جزءًا من المنحنى، إذ لا جرعة له. والجرعة المميتة 50 هي الجرعة التي يستجيب عندها نصف المعاملين، ومجالها بمبرهنة فايلر.",
+      "status": "machineDraft"
+    },
+    "report.quantal.slope": {
+      "text": "الميل لكل لوغاريتم طبيعي للجرعة",
+      "status": "machineDraft"
+    },
+    "report.quantal.intercept": {
+      "text": "التقاطع",
+      "status": "machineDraft"
+    },
+    "report.quantal.lethal": {
+      "text": "الجرعة المميتة {percent} ({unit})",
+      "status": "machineDraft"
+    },
+    "report.quantal.counted": {
+      "text": "المحصى: استجاب {responded} من {whole} على {plots} قطعة.",
+      "status": "machineDraft"
+    },
+    "report.quantal.fit": {
+      "text": "جودة المطابقة: مربع كاي = {statistic} بـ {freedom} درجة حرية، الاحتمال {probability}",
+      "status": "machineDraft"
+    },
+    "report.quantal.fits": {
+      "text": "لا تبتعد الأعداد عن المنحنى أكثر مما تبعدها المصادفة.",
+      "status": "machineDraft"
+    },
+    "report.quantal.heterogeneous": {
+      "text": "تبتعد الأعداد عن المنحنى أكثر مما يسمح به التوزيع ذو الحدين، فتُضرب التباينات في معامل التباين {factor} وتأخذ المجالات توزيع ستودنت، كما ينص عليه كتاب فيني في تحليل البروبت.",
+      "status": "machineDraft"
+    },
+    "report.quantal.leftOut": {
+      "text": "{product} بلا منحنى: {reason}",
+      "status": "machineDraft"
+    },
+    "report.quantal.title": {
+      "text": "نسبة الاستجابة بحسب جرعة {product}",
+      "status": "machineDraft"
+    },
+    "report.quantal.axis": {
+      "text": "نسبة الاستجابة",
+      "status": "machineDraft"
+    },
+    "report.quantal.caption": {
+      "text": "كل نقطة هي نسبة الاستجابة عند جرعة عبر كل قطعها؛ والجرعات على محور لوغاريتمي.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"

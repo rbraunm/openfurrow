@@ -5,6 +5,13 @@ import numpy
 import pytest
 
 from openfurrow.analysis import AnalysisError
+from openfurrow.i18n import translatorFor
+from openfurrow.identity import Actor
+from openfurrow.reports import buildReport
+from openfurrow.reports.report import buildReportWithCharts
+from openfurrow.service import createApp
+from openfurrow.workspace import Workspace
+from storeHelpers import standardStudy
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.quantal import QuantalLink, analyzeQuantal, curveFrom
 from openfurrow.design import generateLayout
@@ -147,3 +154,42 @@ def testTheSameShareAtEveryRateLeavesNoCurve():
 def testAShareThatFallsAsTheRateRisesIsRefused():
   [reason] = curvesOf(trialOf({5: [18, 17, 19], 10: [11, 10, 12], 20: [3, 4, 2]}), probit).leftOut.values()
   assert "falls as the rate rises" in reason
+
+
+def testTheReportShowsTheCurveWhereAsked():
+  document = trialOf(scattered)
+  held = (document.package, generateLayout(document.package), document.observations)
+  assert "### Rate at which a share responds" not in buildReport(*held)
+  report = buildReport(*held, quantalCurve=probit)
+  assert "### Rate at which a share responds" in report and "Counted: 134 of 240 responded over 12 plots." in report
+  assert "| LD50 (mg/l) | 11.75 | 2.264 | 6.196 to 19.47 |" in report
+  assert "| LD10 (mg/l), beyond the rates given | 3.507 |" in report
+  assert "- Goodness of fit: chi-square = 43.63 on 8 degrees of freedom, P < 0.0001" in report
+  assert "the variances are multiplied by the heterogeneity factor 4.87" in report
+  byLogit = buildReport(*held, quantalCurve=logit)
+  assert "| LD50 (mg/l) | 11.67 | 2.319 |" in byLogit and "on the logit scale" in byLogit and "on the probit scale" not in byLogit
+  for locale in ("en-GB", "es", "fr", "ar"):
+    assert f"### {translatorFor(locale).text('report.quantal.heading')}" in buildReport(*held, locale=locale, quantalCurve=probit)
+
+
+def testTheChartPutsTheSharesAndTheCurveOverTheLogarithmOfTheRate():
+  document = trialOf(scattered)
+  built = buildReportWithCharts(document.package, generateLayout(document.package), document.observations, "chartHere", quantalCurve=probit)
+  chart = next(one for one in built.charts if type(one).__name__ == "CurveChart")
+  assert [round(one.value, 4) for one in chart.means] == [0.2, 0.4167, 0.7167, 0.9]
+  assert len(chart.curve) == 81 and chart.curve[0].value < chart.curve[-1].value
+  assert chart.halfLabel.startswith("LD50 11.7") and chart.half is not None and chart.half.value == 0.5
+
+
+def testThePagesAndTheAPIHaveIt(newStore):
+  location = newStore("quantal")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  code = workspace.addDocument(trialOf(scattered), standardStudy(workspace))
+  client = createApp(location).test_client()
+  assert client.get(f"/api/v1/trials/{code}/quantal/DEAD").json["link"] == "probit"
+  assert client.get(f"/api/v1/trials/{code}/quantal/DEAD?link=logit").json["curves"][0]["link"] == "logit"
+  assert client.get(f"/api/v1/trials/{code}/quantal/DEAD?link=fourParameters").status_code == 400
+  workspace.setSetting("server", "analysis.quantalCurve", "probit")
+  page = client.get(f"/trials/{code}/report").text
+  assert "curve-chart" in page and "LD50 11.7" in page
+  workspace.close()

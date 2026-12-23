@@ -47,6 +47,8 @@ from openfurrow.analysis import (
   GeneralizedResult,
   DoseResponse,
   DoseResponseResult,
+  QuantalLink,
+  QuantalResult,
   PlannedDesign,
   ReplicationPlan,
   ReplicationQuestion,
@@ -60,6 +62,7 @@ from openfurrow.analysis import (
   analyzeRandomBlocks as _analyzeRandomBlocks,
   analyzeCorrelations as _analyzeCorrelations,
   analyzeDoseResponse as _analyzeDoseResponse,
+  analyzeQuantal as _analyzeQuantal,
   analyzeGeneralized as _analyzeGeneralized,
   planReplications as _planReplications,
   summarizeValues as _summarizeValues,
@@ -474,6 +477,7 @@ class AnalysisSettings:
   correlations: CorrelationTables
   doseResponse: DoseResponse
   countModels: CountModel
+  quantalCurve: QuantalLink
   sections: str
   letterhead: str | None
   boxPlots: bool
@@ -906,7 +910,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _loadPlotNotes(session, trialCode))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1946,6 +1950,13 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return _analyzeDoseResponse(assessmentCode, trial.package, trial.layout, trial.observations, DoseResponse.fourParameters if chosen is DoseResponse.none else chosen,
                                 trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
 
+  def analyzeQuantal(self, trialCode: str, assessmentCode: str, link: QuantalLink | None = None) -> QuantalResult:
+    """The quantal curves of one assessment; the trial's setting says the scale, or the probit where it asks for none."""
+    trial = self._analysed(trialCode)
+    chosen = link or trial.settings.quantalCurve
+    return _analyzeQuantal(assessmentCode, trial.package, trial.layout, trial.observations, QuantalLink.probit if chosen is QuantalLink.none else chosen,
+                           trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
+
   def analyzeCorrelations(self, trialCode: str) -> CorrelationResult:
     """How every two numeric assessments of a trial go together."""
     trial = self._analysed(trialCode)
@@ -1969,7 +1980,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
-      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "deviations": trial.deviations,
+      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "plotNotes": trial.plotNotes,
     }

@@ -65,6 +65,7 @@ class QuantalCurve(BaseModel):
 
   product: str
   unit: str
+  link: QuantalLink
   treatmentCodes: list[str]
   doses: list[float]
   responded: list[int]
@@ -220,7 +221,7 @@ def curveFrom(product: str, unit: str, treatmentCodes: Sequence[str], doses: num
                       withinRates=distinct[0] <= dose <= distinct[-1])
 
   return QuantalCurve(
-    product=product, unit=unit, treatmentCodes=list(treatmentCodes), doses=distinct,
+    product=product, unit=unit, link=link, treatmentCodes=list(treatmentCodes), doses=distinct,
     responded=[int(responded[doses == dose].sum()) for dose in distinct], wholes=[int(wholes[doses == dose].sum()) for dose in distinct], plotCount=int(doses.size),
     intercept=estimate(0), slope=estimate(1), lethalDoses=[lethal(percent) for percent in effects],
     deviance=fit.deviance, degreesOfFreedom=freedom, deviancePValue=deviancePValue, pearson=fit.pearson, heterogeneity=factor if heterogeneous else None)
@@ -238,6 +239,11 @@ def _curveOf(series: DoseSeries, link: QuantalLink, plots: Sequence[PlotAssignme
     series.product, series.unit, [code for code, dose in series.doses.items() if dose > 0.0],
     numpy.array([series.doses[plot.treatmentCode] for plot in treated]), numpy.array([held[plot.plotNumber][0] for plot in treated]),
     numpy.array([held[plot.plotNumber][1] for plot in treated]), _placeColumns(treated, designType), link, significanceLevel)
+
+
+def shareOn(curve: QuantalCurve, dose: float) -> float:
+  """The share the curve says responds at a rate."""
+  return float(_share(curve.link, numpy.array([curve.intercept.value + curve.slope.value * math.log(dose)]))[0])
 
 
 def analyzeQuantal(

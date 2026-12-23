@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, QuantalResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis
@@ -141,6 +141,8 @@ operations: dict[str, Operation] = {
   "analyzeGeneralized": Operation("Analysis", "A count by a generalized linear model: Poisson, negative binomial, or binomial for a count out of a whole.", GeneralizedResult),
   "analyzeDoseResponse": Operation("Analysis", "The log-logistic curve of an assessment over the rates of each product, with ED10, ED50 and ED90.", DoseResponseResult, query={
     "model": (str, "fourParameters or threeParameters (lower limit 0); default: the trial's setting, or four.")}),
+  "analyzeQuantal": Operation("Analysis", "The probit or logit curve of a count out of a whole over the rates of each product, with the rates at which 10, 50 and 90 per cent respond.",
+                              QuantalResult, query={"link": (str, "probit or logit; default: the trial's setting, or the probit.")}),
   "analyzeCorrelations": Operation("Analysis", "How every two numeric assessments go together: over plots, over treatment means, and beside treatments and blocks.", CorrelationResult),
   "analyzeRandomBlocks": Operation("Analysis", "The mixed model with blocks and whole plots random: variances by REML, tests, adjusted means.", RandomBlocksResult),
   "analyzeOverTime": Operation("Analysis", "A rating taken several times on the same plots, analysed over time.", OverTimeResult),

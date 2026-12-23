@@ -57,6 +57,7 @@ from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, mult
 from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPolicy, SumsOfSquares
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.doseResponse import DoseCurve, valueOn
+from openfurrow.analysis.quantal import QuantalCurve, QuantalLink, analyzeQuantal, shareOn
 from openfurrow.analysis.generalized import CountFamily
 from openfurrow.analysis.plotValues import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
@@ -186,6 +187,7 @@ def buildReport(
   correlations: CorrelationTables = CorrelationTables.none,
   boxPlots: bool = False,
   doseResponse: DoseResponse = DoseResponse.none,
+  quantalCurve: QuantalLink = QuantalLink.none,
   countModels: CountModel = CountModel.none,
   otherUnits: bool = False,
   batches: Sequence[Batch] = (),
@@ -210,7 +212,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, blocks, rankTests, boxPlots, doseResponse, countModels, translator,
+        missingPlots, blocks, rankTests, boxPlots, doseResponse, countModels, quantalCurve, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -1033,7 +1035,8 @@ def _plainQuantity(value: float, unit: str, translator: Translator, written: str
 
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
-  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, countModels: CountModel, translator: Translator,
+  missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, countModels: CountModel, quantalCurve: QuantalLink,
+  translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
@@ -1050,7 +1053,9 @@ def _assessmentSection(
   ranks = lambda: _rankLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, translator) if rankTests.analysed(rating.dataType) else []
   counts = lambda: _countModelLines(assessment.assessmentCode, package, layout, observations, deviations, countModels, significanceLevel, meanComparison, missingPlots, translator) if (
     countModels.analysed(assessment, rating)) else []
-  byRanks = lambda: ranks() + counts() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
+  quantal = lambda: ([] if quantalCurve is QuantalLink.none or assessment.outOf is None else _quantalLines(
+    assessment.assessmentCode, package, layout, observations, deviations, quantalCurve, significanceLevel, missingPlots, translator))
+  byRanks = lambda: ranks() + counts() + quantal() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
     assessment.assessmentCode, package, layout, observations, deviations, doseResponse, significanceLevel, missingPlots, translator))
   if rating.dataType is not AssessmentDataType.numeric:
     return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
@@ -1213,6 +1218,47 @@ def _doseResponseLines(assessmentCode: str, package: TrialPackage, layout, obser
                 "", text("fits" if curve.lackOfFitPValue > significanceLevel else "fitsNot")]
     lines += ["", *_chartLines(_curveChartOf(assessmentCode, package, curve, translator))]
   return lines + [line for name, reason in result.leftOut.items() for line in (text("leftOut", product=name, reason=reason), "")]
+
+
+def _quantalLines(assessmentCode: str, package: TrialPackage, layout, observations, deviations, link: QuantalLink, significanceLevel, missingPlots,
+                  translator: Translator) -> list[str]:
+  """Each product's quantal curve: the line it was fitted on, the rates at which 10, 50 and 90 per cent respond, and whether the counts fit it."""
+  text = lambda key, **values: translator.text(f"report.quantal.{key}", **values)
+  heading = f"### {text('heading')}"
+  try:
+    result = analyzeQuantal(assessmentCode, package, layout, observations, link, missingPlots, deviations, significanceLevel)
+  except AnalysisError as error:
+    return [heading, "", translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  number = lambda value: translator.significant(value)
+  level = translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
+  lines = [heading, "", text(f"note.{link.value}"), ""]
+  for curve in result.curves:
+    rows = [(text("intercept"), curve.intercept.value, curve.intercept), (text("slope"), curve.slope.value, curve.slope),
+            *((text("lethal", percent=translator.integer(one.effectPercent), unit=curve.unit) + ("" if one.withinRates else f", {translator.text('report.dose.beyond')}"),
+               one.dose, one) for one in curve.lethalDoses)]
+    lines += [f"#### {translator.text('report.dose.product', product=curve.product, unit=curve.unit)}", "",
+              text("counted", responded=translator.integer(sum(curve.responded)), whole=translator.integer(sum(curve.wholes)), plots=translator.integer(curve.plotCount)), "",
+              f"| {translator.text('report.dose.parameter')} | {translator.text('report.dose.estimate')} | {translator.text('report.means.column.standardError')} "
+              f"| {translator.text('report.contrasts.column.interval', level=level)} |", "|---|---:|---:|---:|",
+              *(f"| {name} | {number(value)} | {number(one.standardError)} | {translator.text('report.contrasts.between', lower=number(one.low), upper=number(one.high))} |"
+                for name, value, one in rows), "",
+              "- " + text("fit", statistic=translator.number(curve.deviance, decimals=2), freedom=translator.integer(curve.degreesOfFreedom),
+                           probability=_probabilityStatement(curve.deviancePValue, translator)), "",
+              text("fits") if curve.heterogeneity is None else text("heterogeneous", factor=translator.number(curve.heterogeneity, decimals=2)), "",
+              *_chartLines(_quantalChartOf(curve, translator))]
+  return lines + [line for name, reason in result.leftOut.items() for line in (text("leftOut", product=name, reason=reason), "")]
+
+
+def _quantalChartOf(curve: QuantalCurve, translator: Translator) -> CurveChart:
+  low, high = math.log(curve.doses[0]), math.log(curve.doses[-1])
+  along = [math.exp(low + (high - low) * step / 80) for step in range(81)]
+  half = next(one for one in curve.lethalDoses if one.effectPercent == 50)
+  return CurveChart(
+    title=translator.text("report.quantal.title", product=curve.product), axisTitle=translator.text("report.quantal.axis"),
+    doseTitle=f"{curve.product} ({curve.unit})", caption=translator.text("report.quantal.caption"), decimals=3,
+    means=[CurvePoint(dose=dose, value=responded / whole) for dose, responded, whole in zip(curve.doses, curve.responded, curve.wholes)],
+    curve=[CurvePoint(dose=dose, value=shareOn(curve, dose)) for dose in along],
+    half=CurvePoint(dose=half.dose, value=0.5) if half.withinRates else None, halfLabel=f"LD50 {translator.significant(half.dose, 3)}")
 
 
 def _curveChartOf(assessmentCode: str, package: TrialPackage, curve: DoseCurve, translator: Translator) -> CurveChart:
