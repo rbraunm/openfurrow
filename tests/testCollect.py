@@ -261,3 +261,19 @@ def testAPictureOfAScoreNamesAnAssessmentThatIsScored(newStore):
   client = createApp(location).test_client()
   answer = client.post(f"/trials/{code}/attachments", data={"files": (io.BytesIO(pngOf(1, 2, 3)), "spots.png"), "assessmentCode": "SEV", "score": "9"}, content_type="multipart/form-data")
   assert answer.status_code == 400 and "has no score 9" in answer.text
+
+
+def testAPlotWithNothingToRecordIsKeptAndCountedAsDone(client, location):
+  results = send(client, {"plot": 101, "value": None, "notAvailable": True}, {"plot": 102, "value": 3.5})
+  assert [one["status"] for one in results] == ["saved", "saved"]
+  workspace = Workspace.open(location)
+  held = {one.plotNumber: one for one in workspace.loadObservations("KIT-1") if one.assessmentCode == "SEV"}
+  assert (held[101].value, held[101].notAvailable) == (None, True) and (held[102].value, held[102].notAvailable) == (3.5, False)
+  data = client.get("/trials/KIT-1/collect/data").get_json()
+  plots = {one["plot"]: one for one in data["plots"]}
+  assert plots[101]["values"] == [None] and plots[101]["absent"] == [True]
+  assert plots[102]["values"] == [3.5] and plots[102]["absent"] == [False]
+  assert plots[103]["absent"] == [False] and plots[103]["values"] == [None], "a plot nobody reached is told apart from one with nothing to record"
+  [refusal] = send(client, {"plot": 101, "value": 7.0, "notAvailable": True})
+  assert refusal["status"] == "refused" and "not both true" in refusal["message"], "a value and the mark are not both given"
+  workspace.close()

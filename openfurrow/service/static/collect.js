@@ -98,7 +98,11 @@ const valueAt = (plot, slot) => {
   const held = waiting.size ? waiting.get(keyOf(plot, slot)) : undefined;
   return held ? held.value : plot.values[slot.index];
 };
-const isDone = (plot) => slots.every((slot) => valueAt(plot, slot) !== null);
+const absentAt = (plot, slot) => {
+  const held = waiting.size ? waiting.get(keyOf(plot, slot)) : undefined;
+  return held ? Boolean(held.notAvailable) : Boolean(plot.absent && plot.absent[slot.index]);
+};
+const isDone = (plot) => slots.every((slot) => valueAt(plot, slot) !== null || absentAt(plot, slot));
 const undone = new Set();
 const noteDone = (plot) => (isDone(plot) ? undone.delete(plot.plot) : undone.add(plot.plot));
 const countDone = () => trial.plots.forEach(noteDone);
@@ -259,6 +263,9 @@ function buildFields() {
 }
 
 function showValues(plot) {
+  const absent = slots.every((slot) => absentAt(plot, slot));
+  part("absent").hidden = !absent;
+  part("nothing").setAttribute("aria-pressed", String(absent));
   for (const slot of slots) {
     const value = valueAt(plot, slot);
     if (slot.refresh) slot.refresh(plot);
@@ -338,12 +345,12 @@ function read(text) {
 
 const outside = ({ minimum, maximum }, value) => typeof value === "number" && ((minimum !== null && value < minimum) || (maximum !== null && value > maximum));
 
-async function keep(plot, slot, value, confirmed) {
+async function keep(plot, slot, value, confirmed, notAvailable = false) {
   const key = keyOf(plot, slot);
-  if (value === plot.values[slot.index] && !waiting.has(key)) return;
+  if (value === plot.values[slot.index] && notAvailable === absentAt(plot, slot) && !waiting.has(key)) return;
   const entry = {
     key, trialCode: trial.trialCode, assessment: slot.assessment.code, address: addresses.values, page: page.dataset.page, plot: plot.plot, subsample: slot.subsample,
-    value, confirmed, opened: waiting.has(key) ? waiting.get(key).opened : plot.values[slot.index], observedAt: new Date().toISOString(),
+    value, confirmed, notAvailable, opened: waiting.has(key) ? waiting.get(key).opened : plot.values[slot.index], observedAt: new Date().toISOString(),
     observedBy: part("who").value.trim() || null,
   };
   // Before anything is awaited: the answer to the value before this one may come meanwhile.
@@ -355,6 +362,18 @@ async function keep(plot, slot, value, confirmed) {
   showStatus();
   if (navigator.vibrate) navigator.vibrate(15);
   send();
+}
+
+async function markNothing() {
+  const plot = trial.plots[at];
+  const absent = slots.every((slot) => absentAt(plot, slot));
+  for (const slot of slots) {
+    if (absent) await keep(plot, slot, null, false, false);
+    else await keep(plot, slot, null, false, true);
+  }
+  showValues(plot);
+  showList();
+  if (!absent) onward(1);
 }
 
 async function keepShown(confirmed) {
@@ -391,8 +410,8 @@ const step = (by, confirmed = false) => inTurn(async () => { if (await keepShown
 async function post(batch) {
   const answer = await ask(batch[0].address, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ values: batch.map(({ assessment, plot, subsample, value, confirmed, opened: before, observedAt, observedBy, reason }) => (
-      { assessment, plot, subsample, value, confirmed, opened: before, observedAt, observedBy, reason: reason || null })) }),
+    body: JSON.stringify({ values: batch.map(({ assessment, plot, subsample, value, confirmed, notAvailable, opened: before, observedAt, observedBy, reason }) => (
+      { assessment, plot, subsample, value, confirmed, notAvailable: Boolean(notAvailable), opened: before, observedAt, observedBy, reason: reason || null })) }),
   });
   if (answer.redirected || answer.status === 401 || answer.status === 403) return null;
   if (answer.ok) return (await answer.json()).results;
@@ -403,7 +422,10 @@ async function post(batch) {
 function applySent(entry) {
   const slot = slotOf(entry);
   const plot = slot && trial.plots.find((one) => one.plot === entry.plot);
-  if (plot) plot.values[slot.index] = entry.value;
+  if (!plot) return;
+  plot.values[slot.index] = entry.value;
+  if (!plot.absent) plot.absent = slots.map(() => false);
+  plot.absent[slot.index] = Boolean(entry.notAvailable);
 }
 
 async function settleBatch(batch, results) {
@@ -606,6 +628,7 @@ async function start() {
   part("keepTheirs").addEventListener("click", () => settle(false));
   part("saveFile").addEventListener("click", saveFile);
   part("photo").addEventListener("change", takePhoto);
+  part("nothing").addEventListener("click", () => inTurn(markNothing));
   part("noteSend").addEventListener("click", () => inTurn(keepNote));
   part("plots").addEventListener("toggle", showList);
   part("toMissing").addEventListener("click", () => show(trial.plots.findIndex((plot) => undone.has(plot.plot) && !plot.excluded)));

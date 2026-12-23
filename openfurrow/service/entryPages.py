@@ -8,7 +8,7 @@ from collections.abc import Callable
 
 from flask import Blueprint, Response, redirect, render_template, request, url_for
 
-from openfurrow.importers.entry import EntryRefused, readEntry, writeEntry
+from openfurrow.importers.entry import EntryRefused, NothingToRecord, readEntry, writeEntry
 from openfurrow.schema.assessment import AssessmentDataType, Rating
 from openfurrow.schema.document import isOutOfRange
 from openfurrow.schema.observation import Observation
@@ -99,7 +99,7 @@ def registerEntryPages(
       row["cells"] = []
       for subsample in numbers:
         observation = stored.get((row["plotNumber"], subsample))
-        text = writeEntry(observation.value if observation else None, separator)
+        text = writeEntry(observation.value if observation else None, separator, bool(observation and observation.notAvailable))
         row["cells"].append({
           "name": cellName(row["plotNumber"], subsample), "subsample": subsample, "text": text, "opened": text,
           "confirmed": bool(observation and observation.outOfRangeConfirmed), "problem": None, "flagged": False, "conflict": None,
@@ -128,13 +128,15 @@ def registerEntryPages(
             cell["problem"] = translator.text(refusal.reasonKey, **refusal.placeholders)
             refused = True
             continue
+          absent = isinstance(value, NothingToRecord)
+          value = None if absent else value
           outside = isinstance(value, float) and isOutOfRange(rating, value)
           cell["confirmed"] = outside and ticked
           if outside and not ticked:
             cell["flagged"] = flagged = True
-          opened[key] = HeldValue(value=before)
+          opened[key] = HeldValue(value=None if isinstance(before, NothingToRecord) else before)
           entered.append(Observation(
-            plotNumber=key[0], assessmentCode=assessmentCode, value=value, outOfRangeConfirmed=outside, subsample=key[1]))
+            plotNumber=key[0], assessmentCode=assessmentCode, value=value, outOfRangeConfirmed=outside, subsample=key[1], notAvailable=absent))
       if not refused and not flagged:
         try:
           count = workspace.recordValues(trialCode, assessmentCode, entered, reason, opened)

@@ -42,6 +42,7 @@ class CollectedValue(BaseModel):
   plot: int
   subsample: int | None = None
   value: float | str | None
+  notAvailable: bool = False
   confirmed: bool = False
   opened: float | str | None
   observedAt: datetime.datetime | None = None
@@ -123,7 +124,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     workspace.require(Permission.enterValues, f"trial:{trialCode}")
     translator = translatorOf()
     package, chosen = ratedIn(trialCode)
-    held = {(one.assessmentCode, one.plotNumber, one.subsample): one.value for one in workspace.loadObservations(trialCode)}
+    held = {(one.assessmentCode, one.plotNumber, one.subsample): one for one in workspace.loadObservations(trialCode)}
     excluded: set[int] = set()
     for assessment in chosen:
       try:
@@ -133,7 +134,9 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
     slots = [(one.assessmentCode, number) for one in chosen for number in ([None] if one.subsamples is None else range(1, one.subsamples.count + 1))]
     plots = walkingOrder(workspace.layoutFor(trialCode))
     for plot in plots:
-      plot["values"] = [held.get((code, plot["plot"], number)) for code, number in slots]
+      found = [held.get((code, plot["plot"], number)) for code, number in slots]
+      plot["values"] = [None if one is None else one.value for one in found]
+      plot["absent"] = [bool(one is not None and one.notAvailable) for one in found]
       plot["excluded"] = plot["plot"] in excluded
       if request.args.get("blind"):
         plot["treatment"], plot["check"] = None, False
@@ -170,7 +173,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       try:
         workspace.recordValues(
           trialCode, code, [Observation(plotNumber=one.plot, assessmentCode=code, value=one.value, subsample=one.subsample,
-                                        outOfRangeConfirmed=outside and one.confirmed)],
+                                        outOfRangeConfirmed=outside and one.confirmed, notAvailable=one.notAvailable)],
           one.reason, {key: HeldValue(value=one.opened)},
           {key: Circumstance(observedAt=None if one.observedAt is None else one.observedAt.isoformat(timespec="seconds"), observedBy=one.observedBy)})
       except ValueConflict as conflict:
@@ -196,8 +199,9 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         for (code, reason), values in grouped.items():
           rating = package.ratingFor(code)
           workspace.recordValues(
-            trialCode, code, [Observation(plotNumber=one.plot, assessmentCode=code, value=one.value, subsample=one.subsample, outOfRangeConfirmed=(
-              isinstance(one.value, float) and isOutOfRange(rating, one.value) and one.confirmed)) for one in values], reason,
+            trialCode, code, [Observation(plotNumber=one.plot, assessmentCode=code, value=one.value, subsample=one.subsample, notAvailable=one.notAvailable,
+                                          outOfRangeConfirmed=(isinstance(one.value, float) and isOutOfRange(rating, one.value) and one.confirmed))
+                              for one in values], reason,
             {(one.plot, one.subsample): HeldValue(value=one.opened) for one in values},
             {(one.plot, one.subsample): Circumstance(observedAt=None if one.observedAt is None else one.observedAt.isoformat(timespec="seconds"), observedBy=one.observedBy)
              for one in values})

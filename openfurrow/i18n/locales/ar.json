@@ -5197,6 +5197,10 @@
       "text": "كل القطع (⁦{count}⁩)",
       "status": "machineDraft"
     },
+    "web.entry.nothingToRecord": {
+      "text": "اكتب NA حيث نظر أحدهم ولم يكن هناك ما يُسجل؛ والخانة الفارغة قطعة لم يصل إليها أحد.",
+      "status": "machineDraft"
+    },
     "web.footer.offline": {
       "text": "يعمل دون اتصال. تبقى بياناتك على هذا الجهاز.",
       "status": "machineDraft"
@@ -8695,6 +8699,14 @@
     },
     "web.collect.noteNeedsName": {
       "text": "اكتب اسمك تحت بند من يقيّم وما يُعرض قبل حفظ الملاحظة.",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing.here": {
+      "text": "لا شيء يُسجل هنا",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing.recorded": {
+      "text": "لا شيء يُسجل: نظر أحدهم إلى هذه القطعة فلم يجد ما يُقيّم. أعطِ قيمة لتحل محلها، أو اضغط الزر مرة أخرى لإزالة العلامة.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

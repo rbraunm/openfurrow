@@ -211,6 +211,46 @@ def testANoteAboutAPlotWaitsForAConnectionAndIsKeptWithTheTrial(site, phone):
   assert part(phone, "noteStatus").text_content() == "" and not part(phone, "note").get_attribute("open")
 
 
+def untilStored(phone, site, settled, tries=60):
+  """Wait for the store to hold what the page has sent; the page says it is saved before the server has answered."""
+  for _ in range(tries):
+    plots = sorted(one.plotNumber for one in site.workspace.loadObservations("FIELD-1") if one.assessmentCode == "SEV")
+    if settled(plots):
+      return plots
+    phone.wait_for_timeout(100)
+  raise AssertionError(f"the store still holds {plots}")
+
+
+def testAPlotWithNothingToRecordIsMarkedAndCountedAsDone(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  assert part(phone, "absent").is_hidden()
+  part(phone, "nothing").click()
+  waitUntil(phone, "progress", "1 of 12 plots")
+  waitUntil(phone, "status", "Everything is saved")
+  [marked] = [one for one in site.workspace.loadObservations("FIELD-1") if one.assessmentCode == "SEV"]
+  assert (marked.plotNumber, marked.value, marked.notAvailable) == (101, None, True), "the plot is marked, and holds no value"
+  assert held(site) == {101: None}, "the row is there and holds no value"
+
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV&plot=101")
+  waitUntil(phone, "plot", 101)
+  assert part(phone, "absent").is_visible() and part(phone, "nothing").get_attribute("aria-pressed") == "true"
+  give(phone, "17")
+  waitUntil(phone, "status", "Everything is saved")
+  assert held(site) == {101: 17.0}, "a value replaces the mark"
+  assert [one.notAvailable for one in site.workspace.loadObservations("FIELD-1") if one.assessmentCode == "SEV"] == [False]
+
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV&plot=102")
+  waitUntil(phone, "plot", 102)
+  part(phone, "nothing").click()
+  waitUntil(phone, "plot", 103), "a marked plot is left behind, as a rated one is"
+  untilStored(phone, site, lambda plots: plots == [101, 102])
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV&plot=102")
+  waitUntil(phone, "plot", 102)
+  part(phone, "nothing").click()
+  untilStored(phone, site, lambda plots: plots == [101])
+
+
 @pytest.fixture
 def ownPhone(browser, phone, tmp_path):
   """A phone that keeps pages from one opening to the next, which WebKit does only for a browser with a profile of its own."""

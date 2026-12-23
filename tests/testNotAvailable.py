@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from analysisDocuments import codes, documentOf
 from openfurrow.fieldWork import recordedPlots, workDue
 from openfurrow.identity import Actor
-from openfurrow.schema import Observation, TrialLayout
+from openfurrow.schema import Observation
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
 

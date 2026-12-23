@@ -531,6 +531,8 @@ fieldset { min-width: 0; }
 .collect-photo { display: inline-block; cursor: pointer; padding-top: 0.7rem; padding-bottom: 0.7rem; }
 .collect-photo:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .collect-note textarea { width: 100%; min-height: 4.5rem; font: inherit; }
+.collect-nothing { grid-template-columns: 1fr; margin-bottom: 0; }
+.collect-nothing .button[aria-pressed="true"] { background: var(--panel); border: 2px solid var(--accent); font-weight: 600; }
 .collect-finished { font-size: 1.4rem; font-weight: 600; }
 [data-part="finished"] .button { min-height: 3.4rem; font-size: 1.1rem; margin-block-start: 0.8rem; }
 .collect-links a { display: inline-block; padding: 0.6rem 0.5rem; }

@@ -10,6 +10,17 @@ from openfurrow.schema.assessment import AssessmentDataType, Rating
 _number = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
 
 
+class NothingToRecord:
+  """What a person writes in a box when they looked and there was nothing to record: no plant, no sample, nothing to score."""
+
+  def __repr__(self) -> str:
+    return notAvailableWord
+
+
+nothingToRecord = NothingToRecord()
+notAvailableWord = "NA"
+
+
 class EntryRefused(ValueError):
   """A typed value that cannot be a value of its rating; `reasonKey` names why for display."""
 
@@ -19,11 +30,16 @@ class EntryRefused(ValueError):
     self.placeholders = placeholders
 
 
-def readEntry(text: str, rating: Rating, decimalSeparator: str) -> float | str | None:
-  """The value a typed text stands for; None for an empty box."""
+def readEntry(text: str, rating: Rating, decimalSeparator: str) -> float | str | None | NothingToRecord:
+  """The value a typed text stands for; None for an empty box, and `nothingToRecord` for a plot that was looked at and holds nothing.
+
+  A rating that allows the word itself as a value keeps it: the rating's own values are read first.
+  """
   text = text.strip()
   if not text:
     return None
+  if text.upper() == notAvailableWord and text not in (rating.allowedValues or []):
+    return nothingToRecord
   if rating.dataType is not AssessmentDataType.numeric:
     if text not in rating.allowedValues:
       raise EntryRefused("web.entry.refused.notCategory", values=" / ".join(rating.allowedValues))
@@ -37,8 +53,10 @@ def readEntry(text: str, rating: Rating, decimalSeparator: str) -> float | str |
   return float(text)
 
 
-def writeEntry(value: float | str | None, decimalSeparator: str) -> str:
-  """A stored value as it is shown in an entry box: as entered, in the reader's decimal mark."""
+def writeEntry(value: float | str | None, decimalSeparator: str, notAvailable: bool = False) -> str:
+  """A stored value as it is shown in an entry box: as entered, in the reader's decimal mark; the word where there was nothing to record."""
+  if notAvailable:
+    return notAvailableWord
   if value is None:
     return ""
   if isinstance(value, str):

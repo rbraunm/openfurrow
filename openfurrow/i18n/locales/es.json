@@ -5197,6 +5197,10 @@
       "text": "todas las parcelas ({count})",
       "status": "machineDraft"
     },
+    "web.entry.nothingToRecord": {
+      "text": "Escriba NA donde alguien miro y no habia nada que registrar; una casilla vacia es una parcela a la que nadie ha llegado.",
+      "status": "machineDraft"
+    },
     "web.footer.offline": {
       "text": "Funciona sin conexión. Sus datos permanecen en este equipo.",
       "status": "machineDraft"
@@ -8695,6 +8699,14 @@
     },
     "web.collect.noteNeedsName": {
       "text": "Escriba su nombre en 'Quien evalua y que se muestra' antes de guardar la nota.",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing.here": {
+      "text": "Nada que registrar aqui",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing.recorded": {
+      "text": "Nada que registrar: alguien miro esta parcela y no encontro nada que puntuar. De un valor para sustituirlo, o pulse de nuevo el boton para quitar la marca.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

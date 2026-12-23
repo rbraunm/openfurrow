@@ -5197,6 +5197,10 @@
       "text": "toutes les parcelles ({count})",
       "status": "machineDraft"
     },
+    "web.entry.nothingToRecord": {
+      "text": "Ecrivez NA la ou quelqu’un a regarde sans rien trouver a noter ; une case vide est une parcelle ou personne n’est alle.",
+      "status": "machineDraft"
+    },
     "web.footer.offline": {
       "text": "Fonctionne hors ligne. Vos données restent sur cette machine.",
       "status": "machineDraft"
@@ -8695,6 +8699,14 @@
     },
     "web.collect.noteNeedsName": {
       "text": "Indiquez votre nom sous 'Qui note, et ce qui est affiche' avant de conserver la note.",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing.here": {
+      "text": "Rien a noter ici",
+      "status": "machineDraft"
+    },
+    "web.collect.nothing.recorded": {
+      "text": "Rien a noter : quelqu’un a regarde cette parcelle et n’a rien trouve a noter. Donnez une valeur pour la remplacer, ou appuyez de nouveau sur le bouton pour retirer la marque.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

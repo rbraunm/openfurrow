@@ -21,6 +21,7 @@
 <section class="entry" aria-label="{{ rating.name }}">
   <h2>{{ rating.name }} <span class="code">{{ assessment.assessmentCode }}</span></h2>
   <p class="intro">{{ t.text('web.entry.intro') }}{% if limits %} {{ t.text('web.entry.limits', limits=limits) }}{% endif %}</p>
+  <p class="help">{{ t.text('web.entry.nothingToRecord') }}</p>
   {% if subsampleNumbers %}<p class="intro">{{ t.text('web.entry.subsamples', count=t.integer(subsampleNumbers | length), rule=t.text('web.entry.subsampleRule.' ~ assessment.subsamples.rule.value)) }}</p>{% endif %}
 
   {% if exclusionUnknown %}

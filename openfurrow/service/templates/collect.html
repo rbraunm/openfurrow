@@ -41,6 +41,7 @@
         <p class="collect-treatment code" data-part="treatment"></p>
         <p class="help" data-part="excluded" hidden>{{ t.text('web.collect.excluded') }}</p>
         <div data-part="fields"></div>
+        <p class="help" role="status" data-part="absent" hidden>{{ t.text('web.collect.nothing.recorded') }}</p>
         <p class="field-problem" role="alert" data-part="problem" hidden></p>
         <div class="warning" role="alert" data-part="confirm" hidden>
           <p data-part="confirmText"></p>
@@ -54,6 +55,9 @@
           <button class="button" type="button" data-part="keepOwn">{{ t.text('web.collect.keepOwn') }}</button>
           <button class="button button-quiet" type="button" data-part="keepTheirs">{{ t.text('web.collect.keepTheirs') }}</button>
         </div>
+      </div>
+      <div class="collect-steps collect-nothing">
+        <button class="button button-quiet" type="button" aria-pressed="false" data-part="nothing">{{ t.text('web.collect.nothing.here') }}</button>
       </div>
       <div class="collect-steps">
         <button class="button button-quiet" type="button" data-part="previous">{{ t.text('web.collect.previous') }}</button>

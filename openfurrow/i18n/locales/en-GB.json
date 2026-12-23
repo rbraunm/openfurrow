@@ -7981,6 +7981,10 @@
       "text": "every plot ({count})",
       "status": "humanApproved"
     },
+    "web.entry.nothingToRecord": {
+      "text": "Write NA where somebody looked and there was nothing to record; an empty box is a plot nobody has reached.",
+      "status": "humanApproved"
+    },
     "web.history.heading": {
       "text": "History of values",
       "status": "humanApproved"
@@ -8695,6 +8699,14 @@
     },
     "web.collect.noteNeedsName": {
       "text": "Put your name under 'Who rates, and what is shown' before keeping the note.",
+      "status": "humanApproved"
+    },
+    "web.collect.nothing.here": {
+      "text": "Nothing to record here",
+      "status": "humanApproved"
+    },
+    "web.collect.nothing.recorded": {
+      "text": "Nothing to record: somebody looked at this plot and found nothing to score. Give a value to replace it, or tap the button again to take the mark off.",
       "status": "humanApproved"
     },
     "web.labels.heading": {
