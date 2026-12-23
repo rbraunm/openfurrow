@@ -369,7 +369,7 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
     general: list[tuple[str, str]] = []
     consequences: list[tuple[str, str]] = []
     refusal = outcome = None
-    status = 200
+    status, stale = 200, False
     if request.method == "GET":
       items, typed = form.stored(request.args)
     else:
@@ -399,9 +399,12 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
       except EditRefused as refused:
         refusal = refused.phrase.said(translator)
         status = 409
+        # The record moved under this page: show what is stored now, so that saving again cannot put back what the
+        # page was holding and undo somebody else's words.
+        stale = refused.phrase.key == "web.record.outOfDate"
       if problemsOf or general or (refusal and status == 200):
         status = 400
-      if outcome is not None:
+      if outcome is not None or stale:
         package = workspace.loadPackage(trialCode)
         form = type(form)(parts[part], package, translator, instruments)
         items, typed = form.stored({})

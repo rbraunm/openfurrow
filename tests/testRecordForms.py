@@ -33,7 +33,9 @@ from openfurrow.schema.product import Product
 from openfurrow.service.modelForm import FieldGroup, FieldKind, enumerationOf, fields, formItems, modelsIn, shapeOf, under
 from openfurrow.service.recordPages import parts, recordModels
 from openfurrow.service.recordWords import choiceKey, helpKey, labelKey
-from recordHelpers import RecordPages, recordForm, text
+from werkzeug.datastructures import MultiDict
+
+from recordHelpers import RecordPages, filled, recordForm, text
 from storeHelpers import standardStudy
 
 trialCode = "ESV-2025-01"
@@ -528,3 +530,18 @@ def testAnEditOfARecordSomebodyElseChangedSavesNothingAndSaysSo(setup):
   ben.save("details", {"trial.site": "What Ben typed"})
   assert store.loadPackage(trialCode).trial.site == "What Ben typed"
   assert store.loadPackage(trialCode).trial.objective == "What Ana typed"
+
+
+def testTheRefusedPageShowsWhatIsStoredSoNothingIsSavedOverIt(setup):
+  """The refusal says nothing was saved and to open the page again; the page it leaves must not be armed to overwrite."""
+  store, client, _ = setup
+  ana, ben = RecordPages(client, trialCode), RecordPages(client, trialCode)
+  anaPage, benPage = ana.show("details"), ben.show("details")
+  ana.save("details", {"trial.objective": "What Ana typed"}, page=anaPage)
+  refused = ben.send("details", {"trial.site": "What Ben typed"}, page=benPage)
+  assert refused.status_code == 409
+  # Saving again from the page the refusal left must not write over Ana's record.
+  again = client.post(ben.address("details"), data=MultiDict(filled(recordForm(text(refused)), {}, True)))
+  assert store.loadPackage(trialCode).trial.objective == "What Ana typed"
+  assert again.status_code in (200, 409)
+  assert store.loadPackage(trialCode).trial.site != "What Ben typed"
