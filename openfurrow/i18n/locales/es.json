@@ -3109,6 +3109,18 @@
       "text": "dias",
       "status": "machineDraft"
     },
+    "report.text.heading": {
+      "text": "Lo que se escribio en cada parcela",
+      "status": "machineDraft"
+    },
+    "report.text.noValues": {
+      "text": "No hay nada escrito para esta evaluacion.",
+      "status": "machineDraft"
+    },
+    "report.text.column.written": {
+      "text": "Escrito",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -5273,6 +5285,10 @@
       "text": "Una fecha se escribe con el ano, el mes y el dia: 2026-04-30.",
       "status": "machineDraft"
     },
+    "web.entry.refused.tooLong": {
+      "text": "Un valor de texto admite como maximo {most} caracteres.",
+      "status": "machineDraft"
+    },
     "web.entry.refusedHeading": {
       "text": "No se guardó nada: los valores marcados no se pueden aceptar.",
       "status": "machineDraft"
@@ -5403,6 +5419,10 @@
     },
     "web.form.dataType.date": {
       "text": "fechas",
+      "status": "machineDraft"
+    },
+    "web.form.dataType.text": {
+      "text": "texto",
       "status": "machineDraft"
     },
     "web.form.designHeading": {
@@ -8995,6 +9015,18 @@
     },
     "web.collect.lockedHere": {
       "text": "Bloqueado: los valores de esta parcela no se pueden cambiar aqui.",
+      "status": "machineDraft"
+    },
+    "web.collect.scan": {
+      "text": "Escanear",
+      "status": "machineDraft"
+    },
+    "web.collect.scanning": {
+      "text": "Mantenga el codigo frente a la camara.",
+      "status": "machineDraft"
+    },
+    "web.collect.scanFailed": {
+      "text": "No se pudo usar la camara para escanear aqui.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

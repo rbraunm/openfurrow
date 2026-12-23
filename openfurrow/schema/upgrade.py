@@ -31,6 +31,7 @@ steps: dict[str, tuple[str, Callable[[dict[str, Any]], None]]] = {
   "0.25.0": ("0.26.0", _addsOnly),
   "0.26.0": ("0.27.0", _addsOnly),
   "0.27.0": ("0.28.0", _addsOnly),
+  "0.28.0": ("0.29.0", _addsOnly),
 }
 
 

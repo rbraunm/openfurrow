@@ -36,6 +36,7 @@ def documentOf(design, factors=None, treatments=None, ratings=None, assessments=
         observations.append(Observation(
           plotNumber=plot.plotNumber, assessmentCode=assessment.assessmentCode,
           value=value if rating.dataType.value == "numeric" else f"2026-05-{10 + position % 20:02d}" if rating.dataType.value == "date"
+          else f"{assessment.assessmentCode}-{plot.plotNumber}" if rating.dataType.value == "text"
           else rating.allowedValues[position % len(rating.allowedValues)]))
   return TrialDocument(package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=observations, deviations=list(deviations))
 

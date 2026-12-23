@@ -103,7 +103,7 @@ def testTheFieldPageAndTheStoreCarryTheDay(newStore):
   assert workspace.loadObservations(trialCode)[0].value in [str(one.value) for one in document.observations]
   client = createApp(location).test_client()
   told = client.get(f"/trials/{trialCode}/collect/data?assessment=FLWR").get_json()
-  assert told["assessments"][0]["day"] is True and told["assessments"][0]["counted"] is False and told["assessments"][0]["allowedValues"] is None
+  assert told["assessments"][0]["day"] is True and told["assessments"][0]["counted"] is False and told["assessments"][0]["written"] is False and told["assessments"][0]["allowedValues"] is None
   held = next(str(one.value) for one in workspace.loadObservations(trialCode) if one.plotNumber == first)
   answer = client.post(f"/trials/{trialCode}/collect/values", json={"values": [{"plot": first, "assessment": "FLWR", "value": "2026-06-01", "opened": held}]},
                        headers={"Origin": "http://localhost"})
@@ -178,3 +178,79 @@ def testTheMixedModelAndTheUnusualValuesCountDaysToo():
   far = [one if one is not first else one.model_copy(update={"value": "2026-09-30"}) for one in document.observations]
   [found] = unusualValues("FLWR", document.package, layout, far)
   assert found.plotNumber == first.plotNumber and found.value == float((date(2026, 9, 30) - date(2026, 4, 1)).days)
+
+
+def bagNumbers(**more):
+  """A trial whose one assessment is the number written on each plot's bag."""
+  return documentOf({"designType": "rcbd", "replications": 4}, treatments=codes,
+                    ratings=[{"ratingCode": "BAG", "name": "Bag number", "dataType": "text"}],
+                    assessments=[{"assessmentCode": "BAG", "ratingCode": "BAG"}], **more)
+
+
+@pytest.mark.parametrize(("given", "message"), [
+  ({"unit": "kg"}, "takes no unit"),
+  ({"allowedValues": ["a", "b"]}, "takes no allowedValues"),
+  ({"transform": "log10"}, "cannot declare a transform"),
+])
+def testTextTakesNoneOfWhatANumberOrACategoryTakes(given, message):
+  with pytest.raises(ValidationError, match=message):
+    Rating.model_validate({"ratingCode": "BAG", "name": "Bag number", "dataType": "text"} | given)
+
+
+@pytest.mark.parametrize(("value", "refused"), [("A-1194/7", False), ("x" * 200, False), ("x" * 201, True), ("   ", True), (12.0, True)]) 
+def testATextValueIsSomethingWrittenAndNotTooLong(value, refused):
+  document = bagNumbers()
+  given = {"package": document.package.model_dump(mode="json"), "layout": [one.model_dump(mode="json") for one in document.layout],
+           "observations": [{"plotNumber": document.layout[0].plotNumber, "assessmentCode": "BAG", "value": value}]}
+  if refused:
+    with pytest.raises(ValidationError, match="is no text to record"):
+      TrialDocument.model_validate(given)
+  else:
+    assert TrialDocument.model_validate(given).observations[0].value == value
+
+
+def testTheEntryTableAndTheFileImporterTakeTheText(tmp_path):
+  rating = Rating.model_validate({"ratingCode": "BAG", "name": "Bag number", "dataType": "text"})
+  assert readEntry(" A-1194/7 ", rating, ".") == "A-1194/7"
+  with pytest.raises(EntryRefused) as refusal:
+    readEntry("x" * 201, rating, ".")
+  assert refusal.value.reasonKey == "web.entry.refused.tooLong"
+  document = bagNumbers()
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  first = document.layout[0].plotNumber
+  path = tmp_path / "bags.csv"
+  path.write_text(f"plotNumber,assessmentCode,value\n{first},BAG,A-1194/7\n", encoding="utf-8")
+  held = importObservations(str(path), document.package, layout, ImportProfile())
+  assert [(one.plotNumber, one.value) for one in held.observations] == [(first, "A-1194/7")]
+
+
+def testTheReportListsWhatWasWrittenAtEachPlot():
+  document = bagNumbers()
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  written = [Observation(plotNumber=plot.plotNumber, assessmentCode="BAG", value=f"BAG-{plot.plotNumber}") for plot in layout.plots[:3]]
+  report = buildReport(document.package, layout, written)
+  assert "### What was written at each plot" in report and "| Plot | Treatment | Written |" in report
+  for plot in layout.plots[:3]:
+    assert f"| {plot.plotNumber} | Treatment {plot.treatmentCode} | BAG-{plot.plotNumber} |" in report
+  assert "Analysis of variance" not in report and "No value" not in report
+  assert "Nothing is written for this assessment." in buildReport(document.package, layout, [])
+
+
+def testTheFieldPageTakesTheTextAndOtherProgramsAreToldItIsText(newStore):
+  location = newStore("bags")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = bagNumbers()
+  trialCode = workspace.addDocument(document, standardStudy(workspace))
+  first = document.layout[0].plotNumber
+  client = createApp(location).test_client()
+  told = client.get(f"/trials/{trialCode}/collect/data?assessment=BAG").get_json()
+  assert told["assessments"][0]["written"] is True and told["assessments"][0]["day"] is False
+  held = next(str(one.value) for one in workspace.loadObservations(trialCode) if one.plotNumber == first)
+  answer = client.post(f"/trials/{trialCode}/collect/values", json={"values": [{"plot": first, "assessment": "BAG", "value": "A-1194/7", "opened": held}]},
+                       headers={"Origin": "http://localhost"})
+  assert answer.status_code == 200 and [one["status"] for one in answer.get_json()["results"]] == ["saved"], answer.text[:300]
+  assert [one.value for one in workspace.loadObservations(trialCode) if one.plotNumber == first] == ["A-1194/7"]
+  trait = _traitRow("BAG", document.package.ratingFor("BAG"), 1)
+  assert trait[1] == "text" and trait[6] == ""
+  assert variable(document.package, document.package.assessmentFor("BAG"))["scale"]["dataType"] == "Text"
+  workspace.close()

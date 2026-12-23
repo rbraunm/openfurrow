@@ -14,6 +14,7 @@ from openfurrow.schema.quantity import Quantity, requirePositive
 
 
 mostScores = 21
+longestText = 200
 
 
 class AssessmentDataType(str, Enum):
@@ -23,6 +24,7 @@ class AssessmentDataType(str, Enum):
   categorical = "categorical"
   ordinal = "ordinal"
   date = "date"
+  text = "text"
 
   @property
   def isEnumerated(self) -> bool:
@@ -169,14 +171,15 @@ class Rating(BaseModel):
         raise ValueError(f"rating '{code}': minValue {self.minValue} exceeds maxValue {self.maxValue}")
       if self.scoreMeanings is not None:
         self._requireAMeaningForEachScore()
-    elif self.dataType is AssessmentDataType.date:
+    elif self.dataType in (AssessmentDataType.date, AssessmentDataType.text):
       given = [name for name in ("unit", "minValue", "maxValue", "scoreMeanings", "allowedValues") if getattr(self, name) is not None]
       if given:
-        raise ValueError(f"rating '{code}': a date is a day of the calendar, so it takes no {', '.join(given)}")
+        what = "a date is a day of the calendar" if self.dataType is AssessmentDataType.date else "text is written as it is"
+        raise ValueError(f"rating '{code}': {what}, so it takes no {', '.join(given)}")
       if self.transform is not Transform.none:
-        raise ValueError(f"rating '{code}': date type cannot declare a transform")
+        raise ValueError(f"rating '{code}': {self.dataType.value} type cannot declare a transform")
       if self.measurementKind is not MeasurementKind.unspecified:
-        raise ValueError(f"rating '{code}': date type cannot declare a measurementKind")
+        raise ValueError(f"rating '{code}': {self.dataType.value} type cannot declare a measurementKind")
     else:
       if self.scoreMeanings is not None:
         raise ValueError(f"rating '{code}': {self.dataType.value} type takes no scoreMeanings; its allowedValues say what they mean")

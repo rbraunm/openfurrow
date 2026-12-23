@@ -282,6 +282,49 @@ function dayField(slot, label) {
 }
 
 
+function writtenField(slot, label) {
+  const row = made("div", "collect-day");
+  const input = Object.assign(document.createElement("input"), { type: "text", autocomplete: "off", enterKeyHint: "next", dir: "auto" });
+  input.setAttribute("aria-label", label);
+  slot.input = input;
+  row.append(input);
+  if (typeof BarcodeDetector === "function") row.append(scanButton(input));
+  return row;
+}
+
+
+function scanButton(input) {
+  const button = made("button", "button button-quiet collect-today", said("scan"));
+  button.type = "button";
+  button.addEventListener("click", () => scanInto(input).catch(() => { part("problem").hidden = false; part("problem").textContent = said("scanFailed"); }));
+  return button;
+}
+
+
+async function scanInto(input) {
+  const detector = new BarcodeDetector();
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+  const video = Object.assign(document.createElement("video"), { srcObject: stream, playsInline: true, muted: true });
+  part("problem").hidden = false;
+  part("problem").textContent = said("scanning");
+  try {
+    await video.play();
+    for (let tries = 0; tries < 200; tries += 1) {
+      const [found] = await detector.detect(video);
+      if (found) {
+        input.value = found.rawValue;
+        part("problem").hidden = true;
+        return;
+      }
+      await new Promise((settle) => setTimeout(settle, 100));
+    }
+    part("problem").textContent = said("scanFailed");
+  } finally {
+    for (const track of stream.getTracks()) track.stop();
+  }
+}
+
+
 function buildFields() {
   slots = [];
   const several = trial.assessments.length > 1;
@@ -297,7 +340,7 @@ function buildFields() {
       const { subsample } = slot;
       const label = subsample === null ? assessment.name : `${assessment.name}, ${said("subsample", { number: subsample })}`;
       const field = assessment.scores ? singleScore(slot, label) : assessment.allowedValues ? choiceButtons(slot, label)
-        : assessment.day ? dayField(slot, label) : numberField(slot, label);
+        : assessment.day ? dayField(slot, label) : assessment.written ? writtenField(slot, label) : numberField(slot, label);
       if (subsample !== null) field.prepend(made("span", "collect-subsample", subsample));
       fields.append(field);
     }
@@ -442,6 +485,7 @@ function read(slot, text) {
   const typed = text.trim();
   if (typed === "") return { value: null };
   if (slot.assessment.day) return /^\d{4}-\d{2}-\d{2}$/.test(typed) ? { value: typed } : { problem: said("notADay", { text: typed }) };
+  if (slot.assessment.written) return { value: typed };
   // A phone's number keys follow the phone's language, not the page's: the other sign is taken too, unless it could part thousands.
   const isThousands = new RegExp(`\\d[${separator === "." ? "," : "."}]\\d{3}$`).test(typed);
   const plain = typed.replace(",", ".");

@@ -3109,6 +3109,18 @@
       "text": "jours",
       "status": "machineDraft"
     },
+    "report.text.heading": {
+      "text": "Ce qui a ete inscrit a chaque parcelle",
+      "status": "machineDraft"
+    },
+    "report.text.noValues": {
+      "text": "Rien n’est inscrit pour cette evaluation.",
+      "status": "machineDraft"
+    },
+    "report.text.column.written": {
+      "text": "Inscrit",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -5273,6 +5285,10 @@
       "text": "Une date s’ecrit avec l’annee, le mois et le jour : 2026-04-30.",
       "status": "machineDraft"
     },
+    "web.entry.refused.tooLong": {
+      "text": "Une valeur de texte contient au plus {most} caracteres.",
+      "status": "machineDraft"
+    },
     "web.entry.refusedHeading": {
       "text": "Rien n’a été enregistré : les valeurs signalées ne peuvent pas être acceptées.",
       "status": "machineDraft"
@@ -5403,6 +5419,10 @@
     },
     "web.form.dataType.date": {
       "text": "dates",
+      "status": "machineDraft"
+    },
+    "web.form.dataType.text": {
+      "text": "texte",
       "status": "machineDraft"
     },
     "web.form.designHeading": {
@@ -8995,6 +9015,18 @@
     },
     "web.collect.lockedHere": {
       "text": "Verrouille : les valeurs de cette parcelle ne peuvent pas etre changees ici.",
+      "status": "machineDraft"
+    },
+    "web.collect.scan": {
+      "text": "Scanner",
+      "status": "machineDraft"
+    },
+    "web.collect.scanning": {
+      "text": "Tenez le code devant la camera.",
+      "status": "machineDraft"
+    },
+    "web.collect.scanFailed": {
+      "text": "La camera n’a pas pu servir au scan ici.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

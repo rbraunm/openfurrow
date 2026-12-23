@@ -1897,6 +1897,10 @@
       "text": "dates",
       "status": "source"
     },
+    "web.form.dataType.text": {
+      "text": "text",
+      "status": "source"
+    },
     "web.form.assessmentsHelp": {
       "text": "For numbers, give the unit and the lowest and highest values expected. For categories, list them separated by commas.",
       "status": "source"
@@ -2119,6 +2123,10 @@
     },
     "web.entry.refused.notADay": {
       "text": "A date is written as the year, the month and the day: 2026-04-30.",
+      "status": "source"
+    },
+    "web.entry.refused.tooLong": {
+      "text": "A text value holds at most {most} characters.",
       "status": "source"
     },
     "web.import.heading": {
@@ -7917,6 +7925,18 @@
       "text": "days",
       "status": "source"
     },
+    "report.text.heading": {
+      "text": "What was written at each plot",
+      "status": "source"
+    },
+    "report.text.noValues": {
+      "text": "Nothing is written for this assessment.",
+      "status": "source"
+    },
+    "report.text.column.written": {
+      "text": "Written",
+      "status": "source"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "source"
@@ -8995,6 +9015,18 @@
     },
     "web.collect.lockedHere": {
       "text": "Locked: this plot's values cannot be changed here.",
+      "status": "source"
+    },
+    "web.collect.scan": {
+      "text": "Scan",
+      "status": "source"
+    },
+    "web.collect.scanning": {
+      "text": "Hold the code in front of the camera.",
+      "status": "source"
+    },
+    "web.collect.scanFailed": {
+      "text": "The camera could not be used for scanning here.",
       "status": "source"
     },
     "web.labels.heading": {

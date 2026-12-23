@@ -32,7 +32,7 @@ pageHours = 12
 mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay", "countUp", "countDown", "position", "incompleteBlock", "mainPlot",
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay", "countUp", "countDown", "position", "incompleteBlock", "mainPlot", "scan", "scanning", "scanFailed",
           *(f"fact.{name}" for name in ("block", "place", "position", "incompleteBlock", "mainPlot", "treatment", "treatmentName", "factors")))
 
 
@@ -162,7 +162,8 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         "scores": [{"value": score, "meaning": meaning, "picture": pictures.get((assessment.assessmentCode, score))} for score, meaning in rating.scores.items()] or None,
         "subsamples": None if assessment.subsamples is None else assessment.subsamples.count,
         "day": rating.dataType is AssessmentDataType.date,
-        "counted": rating.measurementKind is MeasurementKind.count and not rating.scores})
+        "counted": rating.measurementKind is MeasurementKind.count and not rating.scores,
+        "written": rating.dataType is AssessmentDataType.text})
     return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots, "facts": facts,
                                "treatments": {} if request.args.get("blind") else treatments}), mimetype="application/json")
 

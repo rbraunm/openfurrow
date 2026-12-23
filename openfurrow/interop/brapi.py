@@ -37,7 +37,7 @@ missingValue = "NA"
 plotLevel, sampleLevel = "plot", "sample"
 _levelOrders = {"block": 0, "sub-block": 1, plotLevel: 2, sampleLevel: 3}
 _dataTypes = {AssessmentDataType.numeric: "Numerical", AssessmentDataType.ordinal: "Ordinal", AssessmentDataType.categorical: "Nominal",
-              AssessmentDataType.date: "Date"}
+              AssessmentDataType.date: "Date", AssessmentDataType.text: "Text"}
 
 
 class BrAPIError(ValueError):
@@ -242,7 +242,7 @@ def germplasm(study: Study, package: TrialPackage) -> list[Candidate]:
 def _scale(rating: Rating) -> dict[str, Any]:
   if rating.dataType.isEnumerated:
     valid = {"categories": [{"label": value, "value": value} for value in rating.allowedValues]}
-  elif rating.dataType is AssessmentDataType.date:
+  elif rating.dataType in (AssessmentDataType.date, AssessmentDataType.text):
     valid = None
   else:
     valid = _told({"minimumValue": None if rating.minValue is None else _number(rating.minValue), "maximumValue": None if rating.maxValue is None else _number(rating.maxValue)})

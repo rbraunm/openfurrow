@@ -3109,6 +3109,18 @@
       "text": "يوما",
       "status": "machineDraft"
     },
+    "report.text.heading": {
+      "text": "ما كتب عند كل قطعة",
+      "status": "machineDraft"
+    },
+    "report.text.noValues": {
+      "text": "لا يوجد شيء مكتوب لهذا التقييم.",
+      "status": "machineDraft"
+    },
+    "report.text.column.written": {
+      "text": "المكتوب",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -5273,6 +5285,10 @@
       "text": "تكتب التاريخ بالسنة فالشهر فاليوم: 2026-04-30.",
       "status": "machineDraft"
     },
+    "web.entry.refused.tooLong": {
+      "text": "تحمل القيمة النصية {most} حرفا على الاكثر.",
+      "status": "machineDraft"
+    },
     "web.entry.refusedHeading": {
       "text": "لم يُحفظ شيء: لا يمكن قبول القيم المعلَّمة.",
       "status": "machineDraft"
@@ -5403,6 +5419,10 @@
     },
     "web.form.dataType.date": {
       "text": "تواريخ",
+      "status": "machineDraft"
+    },
+    "web.form.dataType.text": {
+      "text": "نص",
       "status": "machineDraft"
     },
     "web.form.designHeading": {
@@ -8995,6 +9015,18 @@
     },
     "web.collect.lockedHere": {
       "text": "مقفل: لا يمكن تغيير قيم هذه القطعة هنا.",
+      "status": "machineDraft"
+    },
+    "web.collect.scan": {
+      "text": "مسح",
+      "status": "machineDraft"
+    },
+    "web.collect.scanning": {
+      "text": "امسك الرمز امام الكاميرا.",
+      "status": "machineDraft"
+    },
+    "web.collect.scanFailed": {
+      "text": "تعذر استخدام الكاميرا للمسح هنا.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

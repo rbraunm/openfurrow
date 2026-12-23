@@ -1070,6 +1070,8 @@ def _assessmentSection(
     assessment.assessmentCode, package, layout, observations, deviations, quantalCurve, significanceLevel, missingPlots, translator))
   byRanks = lambda: ranks() + counts() + quantal() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
     assessment.assessmentCode, package, layout, observations, deviations, doseResponse, significanceLevel, missingPlots, translator))
+  if rating.dataType is AssessmentDataType.text:
+    return lines + _writtenLines(assessment, package, layout, observations, exclusions, translator), None
   if rating.dataType is AssessmentDataType.date:
     lines += _dayLines(assessment, package, layout, observations, exclusions, translator)
     sown = None if package.planting is None else package.planting.sowingDate
@@ -1347,6 +1349,20 @@ def _dayLines(assessment, package: TrialPackage, layout: TrialLayout, observatio
       continue
     lines.append(f"| {cellText(names[code])} | {translator.integer(len(held))} | {held[0]} | {held[(len(held) - 1) // 2]} | {held[-1]} |")
   return [*lines, ""]
+
+
+def _writtenLines(assessment, package: TrialPackage, layout: TrialLayout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:
+  """What was written at each plot: a sample's label, a bag's number, whatever the assessment asks for in words."""
+  treatmentOf = {plot.plotNumber: plot.treatmentCode for plot in layout.plots}
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  written = [(one.plotNumber, str(one.value)) for one in withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot)
+             if one.assessmentCode == assessment.assessmentCode and one.value is not None and one.plotNumber in treatmentOf]
+  if not written:
+    return [translator.text("report.text.noValues"), ""]
+  header = [translator.text("web.entry.column.plot"), translator.text("report.means.column.treatment"), translator.text("report.text.column.written")]
+  return [f"### {translator.text('report.text.heading')}", "", f"| {' | '.join(map(cellText, header))} |", "|---:|---|---|",
+          *(f"| {translator.integer(plotNumber)} | {cellText(names[treatmentOf[plotNumber]])} | {cellText(value)} |"
+            for plotNumber, value in sorted(written)), ""]
 
 
 def _valueCountLines(assessment, package: TrialPackage, layout: TrialLayout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:

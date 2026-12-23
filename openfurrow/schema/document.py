@@ -12,6 +12,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from openfurrow.schema.assessment import AssessmentDataType, Rating
+from openfurrow.schema.assessment import longestText
 from openfurrow.schema.dateAndTime import isCalendarDay
 from openfurrow.schema.deviation import Deviation, checkDeviations
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
@@ -137,6 +138,9 @@ def checkObservationValues(package: TrialPackage, observations: list[Observation
     elif rating.dataType is AssessmentDataType.date:
       if not isinstance(value, str) or not isCalendarDay(value):
         raise ValueError(f"{where}: {value!r} is not a day of the calendar, written as 2026-04-30")
+    elif rating.dataType is AssessmentDataType.text:
+      if not isinstance(value, str) or not value.strip() or len(value) > longestText:
+        raise ValueError(f"{where}: {value!r} is no text to record: something that is not blank, of at most {longestText} characters")
     elif not isinstance(value, str) or value not in rating.allowedValues:
       raise ValueError(f"{where}: {value!r} is not one of {rating.allowedValues}")
     whole = package.assessmentFor(observation.assessmentCode).outOf

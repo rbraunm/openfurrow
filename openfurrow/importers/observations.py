@@ -11,7 +11,7 @@ from openfurrow.config.profile import ImportFormat, ImportProfile
 from openfurrow.importers.spreadsheet import SheetTable, SpreadsheetError, readTable
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.dateAndTime import isCalendarDay
-from openfurrow.schema.assessment import AssessmentDataType, Rating
+from openfurrow.schema.assessment import AssessmentDataType, Rating, longestText
 from openfurrow.schema.trialPackage import TrialPackage
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.valueRecord import Circumstance
@@ -326,6 +326,10 @@ def parseValue(
 
   if rating.dataType is AssessmentDataType.numeric:
     return _parseNumeric(text, assessmentCode, rating, profile, rowNumber), None
+  if rating.dataType is AssessmentDataType.text:
+    if len(text) > longestText:
+      raise ObservationImportError(f"row {rowNumber}: value for assessment '{assessmentCode}' is longer than the {longestText} characters a text value holds")
+    return text, None
   if rating.dataType is AssessmentDataType.date:
     if not isCalendarDay(text):
       raise ObservationImportError(f"row {rowNumber}: value '{text}' for assessment '{assessmentCode}' is not a day of the calendar, written as 2026-04-30")
