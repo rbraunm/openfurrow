@@ -35,7 +35,8 @@ def documentOf(design, factors=None, treatments=None, ratings=None, assessments=
         value = round(10 + effect[plot.treatmentCode] + 0.7 * plot.block + chance.gauss(0, 0.8), 2)
         observations.append(Observation(
           plotNumber=plot.plotNumber, assessmentCode=assessment.assessmentCode,
-          value=value if rating.dataType.value == "numeric" else rating.allowedValues[position % len(rating.allowedValues)]))
+          value=value if rating.dataType.value == "numeric" else f"2026-05-{10 + position % 20:02d}" if rating.dataType.value == "date"
+          else rating.allowedValues[position % len(rating.allowedValues)]))
   return TrialDocument(package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=observations, deviations=list(deviations))
 
 

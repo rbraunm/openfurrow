@@ -81,7 +81,7 @@ def fieldBookImportProfile(header: list[str]) -> ImportProfile:
 
 def _traitRow(assessmentCode: str, rating: Rating, position: int) -> list[str]:
   numeric = rating.dataType is AssessmentDataType.numeric
-  traitFormat = "numeric" if numeric else "categorical"
+  traitFormat = "numeric" if numeric else "date" if rating.dataType is AssessmentDataType.date else "categorical"
   minimum = _number(rating.minValue) if numeric else ""
   maximum = _number(rating.maxValue) if numeric else ""
   details = (rating.unit or rating.name) if numeric else rating.name

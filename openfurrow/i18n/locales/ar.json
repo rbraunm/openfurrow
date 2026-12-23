@@ -3077,6 +3077,26 @@
       "text": "لا ينخفض متوسط مربعات الخطا بالتعديل ({without} بدونه و{with} معه): فمواقع القطع لا تقول هنا شيئا لم يزله التصميم اصلا.",
       "status": "machineDraft"
     },
+    "report.days.heading": {
+      "text": "الايام المسجلة",
+      "status": "machineDraft"
+    },
+    "report.days.column.earliest": {
+      "text": "الاسبق",
+      "status": "machineDraft"
+    },
+    "report.days.column.median": {
+      "text": "الاوسط",
+      "status": "machineDraft"
+    },
+    "report.days.column.latest": {
+      "text": "الاحدث",
+      "status": "machineDraft"
+    },
+    "report.days.noValues": {
+      "text": "لا يوجد يوم مسجل لهذا التقييم.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -5237,6 +5257,10 @@
       "text": "مكتوب بنقطة وفاصلة معًا.",
       "status": "machineDraft"
     },
+    "web.entry.refused.notADay": {
+      "text": "تكتب التاريخ بالسنة فالشهر فاليوم: 2026-04-30.",
+      "status": "machineDraft"
+    },
     "web.entry.refusedHeading": {
       "text": "لم يُحفظ شيء: لا يمكن قبول القيم المعلَّمة.",
       "status": "machineDraft"
@@ -5363,6 +5387,10 @@
     },
     "web.form.dataType.ordinal": {
       "text": "فئات مرتبة",
+      "status": "machineDraft"
+    },
+    "web.form.dataType.date": {
+      "text": "تواريخ",
       "status": "machineDraft"
     },
     "web.form.designHeading": {
@@ -8871,6 +8899,14 @@
     },
     "web.collect.findNone": {
       "text": "لا توجد قطعة في هذه التجربة تطابق {text}.",
+      "status": "machineDraft"
+    },
+    "web.collect.today": {
+      "text": "اليوم",
+      "status": "machineDraft"
+    },
+    "web.collect.notADay": {
+      "text": "\"{text}\" ليس يوما من التقويم. وتكتب التاريخ بالسنة فالشهر فاليوم: 2026-04-30.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from openfurrow.config.profile import ImportFormat, ImportProfile
 from openfurrow.importers.spreadsheet import SheetTable, SpreadsheetError, readTable
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.dateAndTime import isCalendarDay
 from openfurrow.schema.assessment import AssessmentDataType, Rating
 from openfurrow.schema.trialPackage import TrialPackage
 from openfurrow.schema.layout import TrialLayout
@@ -325,6 +326,10 @@ def parseValue(
 
   if rating.dataType is AssessmentDataType.numeric:
     return _parseNumeric(text, assessmentCode, rating, profile, rowNumber), None
+  if rating.dataType is AssessmentDataType.date:
+    if not isCalendarDay(text):
+      raise ObservationImportError(f"row {rowNumber}: value '{text}' for assessment '{assessmentCode}' is not a day of the calendar, written as 2026-04-30")
+    return text, None
   return _parseCategorical(text, assessmentCode, rating, rowNumber), None
 
 

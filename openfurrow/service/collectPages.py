@@ -16,6 +16,7 @@ from openfurrow.editing import EditRefused
 from openfurrow.identity.model import ActorKind, Permission
 from openfurrow.reports.qrCode import qrSVG
 from openfurrow.schema import TrialPackage
+from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.document import isOutOfRange
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
@@ -30,7 +31,7 @@ pageHours = 12
 mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone")
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay")
 
 
 class CollectedValue(BaseModel):
@@ -149,7 +150,8 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         "code": assessment.assessmentCode, "name": rating.name, "unit": rating.unit, "allowedValues": rating.allowedValues, "minimum": rating.minValue,
         "maximum": rating.maxValue, "limits": limitsText(rating, translator) or "", "how": ". ".join(one for one in (rating.partRated, rating.method) if one),
         "scores": [{"value": score, "meaning": meaning, "picture": pictures.get((assessment.assessmentCode, score))} for score, meaning in rating.scores.items()] or None,
-        "subsamples": None if assessment.subsamples is None else assessment.subsamples.count})
+        "subsamples": None if assessment.subsamples is None else assessment.subsamples.count,
+        "day": rating.dataType is AssessmentDataType.date})
     return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots}), mimetype="application/json")
 
   @blueprint.post("/trials/<trialCode>/collect/values")

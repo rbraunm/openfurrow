@@ -1330,7 +1330,7 @@ def _ratingLine(rating) -> str:
       parts.append(f"range=[{low},{high}]")
     parts.append(f"transform={rating.transform.value}")
     parts.append(f"kind={rating.measurementKind.value}")
-  else:
+  elif rating.dataType.isEnumerated:
     parts.append("values=" + "/".join(rating.allowedValues))
   return "  ".join(parts)
 

@@ -1070,6 +1070,8 @@ def _assessmentSection(
     assessment.assessmentCode, package, layout, observations, deviations, quantalCurve, significanceLevel, missingPlots, translator))
   byRanks = lambda: ranks() + counts() + quantal() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
     assessment.assessmentCode, package, layout, observations, deviations, doseResponse, significanceLevel, missingPlots, translator))
+  if rating.dataType is AssessmentDataType.date:
+    return lines + _dayLines(assessment, package, layout, observations, exclusions, translator), None
   if rating.dataType is not AssessmentDataType.numeric:
     return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
   if assessment.calculation is not None:
@@ -1320,6 +1322,27 @@ def _spreadLines(assessmentCode: str, package: TrialPackage, layout, observation
           "|---|" + "---:|" * 6, *(
             f"| {cellText(names[one.treatmentCode])} | {translator.integer(one.plotCount)} | {number(one.lowest)} | {number(one.lowerQuartile, 1)} | {number(one.median, 1)} | {number(one.upperQuartile, 1)} | {number(one.highest)} |"
             for one in found.treatments), "", *_chartLines(boxChartOf(assessmentCode, package, found, translator))]
+
+
+def _dayLines(assessment, package: TrialPackage, layout: TrialLayout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:
+  """The days each treatment's plots were marked on: the earliest, the middle one and the latest."""
+  treatmentOf = {plot.plotNumber: plot.treatmentCode for plot in layout.plots}
+  days: dict[str, list[str]] = {}
+  for one in withoutExcluded(assessment.assessmentCode, observations, exclusions.byPlot):
+    if one.assessmentCode == assessment.assessmentCode and one.value is not None and one.plotNumber in treatmentOf:
+      days.setdefault(treatmentOf[one.plotNumber], []).append(str(one.value))
+  if not days:
+    return [translator.text("report.days.noValues"), ""]
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  header = [translator.text("report.means.column.treatment"), translator.text("report.means.column.plots"),
+            *(translator.text(f"report.days.column.{column}") for column in ("earliest", "median", "latest"))]
+  lines = [f"### {translator.text('report.days.heading')}", "", f"| {' | '.join(map(cellText, header))} |", "|---|---:|---:|---:|---:|"]
+  for code in package.analysedTreatmentCodes(assessment.assessmentCode):
+    held = sorted(days.get(code, []))
+    if not held:
+      continue
+    lines.append(f"| {cellText(names[code])} | {translator.integer(len(held))} | {held[0]} | {held[(len(held) - 1) // 2]} | {held[-1]} |")
+  return [*lines, ""]
 
 
 def _valueCountLines(assessment, package: TrialPackage, layout: TrialLayout, observations, exclusions: _Exclusions, translator: Translator) -> list[str]:

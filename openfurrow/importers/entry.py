@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 
+from openfurrow.schema.dateAndTime import isCalendarDay
 from openfurrow.schema.assessment import AssessmentDataType, Rating
 
 _number = re.compile(r"^[+-]?(\d+(\.\d*)?|\.\d+)$")
@@ -40,6 +41,10 @@ def readEntry(text: str, rating: Rating, decimalSeparator: str) -> float | str |
     return None
   if text.upper() == notAvailableWord and text not in (rating.allowedValues or []):
     return nothingToRecord
+  if rating.dataType is AssessmentDataType.date:
+    if not isCalendarDay(text):
+      raise EntryRefused("web.entry.refused.notADay")
+    return text
   if rating.dataType is not AssessmentDataType.numeric:
     if text not in rating.allowedValues:
       raise EntryRefused("web.entry.refused.notCategory", values=" / ".join(rating.allowedValues))

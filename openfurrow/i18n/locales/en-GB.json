@@ -1893,6 +1893,10 @@
       "text": "ordered categories",
       "status": "humanApproved"
     },
+    "web.form.dataType.date": {
+      "text": "dates",
+      "status": "humanApproved"
+    },
     "web.form.assessmentsHelp": {
       "text": "For numbers, give the unit and the lowest and highest values expected. For categories, list them separated by commas.",
       "status": "humanApproved"
@@ -2111,6 +2115,10 @@
     },
     "web.entry.refused.notCategory": {
       "text": "Not one of: {values}.",
+      "status": "humanApproved"
+    },
+    "web.entry.refused.notADay": {
+      "text": "A date is written as the year, the month and the day: 2026-04-30.",
       "status": "humanApproved"
     },
     "web.import.heading": {
@@ -7877,6 +7885,26 @@
       "text": "The error mean square does not fall by the adjustment ({without} without it, {with} with it): the plots' places say nothing here that the design has not already taken out.",
       "status": "humanApproved"
     },
+    "report.days.heading": {
+      "text": "The days recorded",
+      "status": "humanApproved"
+    },
+    "report.days.column.earliest": {
+      "text": "Earliest",
+      "status": "humanApproved"
+    },
+    "report.days.column.median": {
+      "text": "Middle",
+      "status": "humanApproved"
+    },
+    "report.days.column.latest": {
+      "text": "Latest",
+      "status": "humanApproved"
+    },
+    "report.days.noValues": {
+      "text": "No day is recorded for this assessment.",
+      "status": "humanApproved"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "humanApproved"
@@ -8871,6 +8899,14 @@
     },
     "web.collect.findNone": {
       "text": "No plot of this trial matches {text}.",
+      "status": "humanApproved"
+    },
+    "web.collect.today": {
+      "text": "Today",
+      "status": "humanApproved"
+    },
+    "web.collect.notADay": {
+      "text": "\"{text}\" is not a day of the calendar. A date is written as the year, the month and the day: 2026-04-30.",
       "status": "humanApproved"
     },
     "web.labels.heading": {

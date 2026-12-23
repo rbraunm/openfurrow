@@ -3077,6 +3077,26 @@
       "text": "Le carre moyen de l’erreur ne baisse pas avec l’ajustement ({without} sans lui, {with} avec lui) : l’emplacement des parcelles ne dit rien ici que le dispositif n’ait deja retire.",
       "status": "machineDraft"
     },
+    "report.days.heading": {
+      "text": "Les jours enregistres",
+      "status": "machineDraft"
+    },
+    "report.days.column.earliest": {
+      "text": "Le plus tot",
+      "status": "machineDraft"
+    },
+    "report.days.column.median": {
+      "text": "Median",
+      "status": "machineDraft"
+    },
+    "report.days.column.latest": {
+      "text": "Le plus tard",
+      "status": "machineDraft"
+    },
+    "report.days.noValues": {
+      "text": "Aucun jour n’est enregistre pour cette evaluation.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -5237,6 +5257,10 @@
       "text": "Écrit avec un point et une virgule à la fois.",
       "status": "machineDraft"
     },
+    "web.entry.refused.notADay": {
+      "text": "Une date s’ecrit avec l’annee, le mois et le jour : 2026-04-30.",
+      "status": "machineDraft"
+    },
     "web.entry.refusedHeading": {
       "text": "Rien n’a été enregistré : les valeurs signalées ne peuvent pas être acceptées.",
       "status": "machineDraft"
@@ -5363,6 +5387,10 @@
     },
     "web.form.dataType.ordinal": {
       "text": "des catégories ordonnées",
+      "status": "machineDraft"
+    },
+    "web.form.dataType.date": {
+      "text": "dates",
       "status": "machineDraft"
     },
     "web.form.designHeading": {
@@ -8871,6 +8899,14 @@
     },
     "web.collect.findNone": {
       "text": "Aucune parcelle de cet essai ne correspond a {text}.",
+      "status": "machineDraft"
+    },
+    "web.collect.today": {
+      "text": "Aujourd’hui",
+      "status": "machineDraft"
+    },
+    "web.collect.notADay": {
+      "text": "\"{text}\" n’est pas un jour du calendrier. Une date s’ecrit avec l’annee, le mois et le jour : 2026-04-30.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

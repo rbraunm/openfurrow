@@ -1893,6 +1893,10 @@
       "text": "ordered categories",
       "status": "source"
     },
+    "web.form.dataType.date": {
+      "text": "dates",
+      "status": "source"
+    },
     "web.form.assessmentsHelp": {
       "text": "For numbers, give the unit and the lowest and highest values expected. For categories, list them separated by commas.",
       "status": "source"
@@ -2111,6 +2115,10 @@
     },
     "web.entry.refused.notCategory": {
       "text": "Not one of: {values}.",
+      "status": "source"
+    },
+    "web.entry.refused.notADay": {
+      "text": "A date is written as the year, the month and the day: 2026-04-30.",
       "status": "source"
     },
     "web.import.heading": {
@@ -7877,6 +7885,26 @@
       "text": "The error mean square does not fall by the adjustment ({without} without it, {with} with it): the plots' places say nothing here that the design has not already taken out.",
       "status": "source"
     },
+    "report.days.heading": {
+      "text": "The days recorded",
+      "status": "source"
+    },
+    "report.days.column.earliest": {
+      "text": "Earliest",
+      "status": "source"
+    },
+    "report.days.column.median": {
+      "text": "Middle",
+      "status": "source"
+    },
+    "report.days.column.latest": {
+      "text": "Latest",
+      "status": "source"
+    },
+    "report.days.noValues": {
+      "text": "No day is recorded for this assessment.",
+      "status": "source"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "source"
@@ -8871,6 +8899,14 @@
     },
     "web.collect.findNone": {
       "text": "No plot of this trial matches {text}.",
+      "status": "source"
+    },
+    "web.collect.today": {
+      "text": "Today",
+      "status": "source"
+    },
+    "web.collect.notADay": {
+      "text": "\"{text}\" is not a day of the calendar. A date is written as the year, the month and the day: 2026-04-30.",
       "status": "source"
     },
     "web.labels.heading": {

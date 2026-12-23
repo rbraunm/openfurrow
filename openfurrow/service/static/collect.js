@@ -107,6 +107,10 @@ const undone = new Set();
 const noteDone = (plot) => (isDone(plot) ? undone.delete(plot.plot) : undone.add(plot.plot));
 const countDone = () => trial.plots.forEach(noteDone);
 const written = (value) => (value === null ? "" : String(value).replace(".", separator));
+const today = () => {
+  const day = new Date();
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+};
 const isUndecided = (key) => conflicts.has(key) || refusals.has(key);
 
 function showStatus() {
@@ -250,6 +254,19 @@ function numberField(slot, label) {
   return row;
 }
 
+function dayField(slot, label) {
+  const row = made("div", "collect-day");
+  const input = Object.assign(document.createElement("input"), { type: "date", autocomplete: "off" });
+  input.setAttribute("aria-label", label);
+  const now = made("button", "button button-quiet collect-today", said("today"));
+  now.type = "button";
+  now.addEventListener("click", () => { input.value = today(); });
+  slot.input = input;
+  row.append(input, now);
+  return row;
+}
+
+
 function buildFields() {
   slots = [];
   const several = trial.assessments.length > 1;
@@ -264,7 +281,8 @@ function buildFields() {
     else for (const slot of own) {
       const { subsample } = slot;
       const label = subsample === null ? assessment.name : `${assessment.name}, ${said("subsample", { number: subsample })}`;
-      const field = assessment.scores ? singleScore(slot, label) : assessment.allowedValues ? choiceButtons(slot, label) : numberField(slot, label);
+      const field = assessment.scores ? singleScore(slot, label) : assessment.allowedValues ? choiceButtons(slot, label)
+        : assessment.day ? dayField(slot, label) : numberField(slot, label);
       if (subsample !== null) field.prepend(made("span", "collect-subsample", subsample));
       fields.append(field);
     }
@@ -346,9 +364,10 @@ function showFinished() {
 
 // --- giving a value
 
-function read(text) {
+function read(slot, text) {
   const typed = text.trim();
   if (typed === "") return { value: null };
+  if (slot.assessment.day) return /^\d{4}-\d{2}-\d{2}$/.test(typed) ? { value: typed } : { problem: said("notADay", { text: typed }) };
   // A phone's number keys follow the phone's language, not the page's: the other sign is taken too, unless it could part thousands.
   const isThousands = new RegExp(`\\d[${separator === "." ? "," : "."}]\\d{3}$`).test(typed);
   const plain = typed.replace(",", ".");
@@ -391,7 +410,7 @@ async function markNothing() {
 
 async function keepShown(confirmed) {
   const plot = trial.plots[at];
-  const given = slots.filter((slot) => slot.input).map((slot) => ({ slot, ...read(slot.input.value) }));
+  const given = slots.filter((slot) => slot.input).map((slot) => ({ slot, ...read(slot, slot.input.value) }));
   const broken = given.find((one) => one.problem);
   part("problem").hidden = !broken;
   if (broken) {
@@ -567,9 +586,7 @@ async function keepNote() {
     part("noteStatus").textContent = said(wrote ? "noteNeedsName" : "noteNeedsWords");
     return;
   }
-  const day = new Date();
-  const writtenOn = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
-  const written = { plot: trial.plots[at].plot, assessment: slots.length === 1 ? slots[0].assessment.code : null, text: wrote, writtenOn, writtenBy: who };
+  const written = { plot: trial.plots[at].plot, assessment: slots.length === 1 ? slots[0].assessment.code : null, text: wrote, writtenOn: today(), writtenBy: who };
   await stored("notes", "readwrite", (store) => store.add({ address: addresses.note, written }));
   part("noteText").value = "";
   part("noteStatus").textContent = said("noteKept");

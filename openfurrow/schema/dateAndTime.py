@@ -29,5 +29,16 @@ def _requireWrittenTime(value: object) -> object:
   raise ValueError(f"a time of day is written HH:MM or HH:MM:SS, got {value!r}")
 
 
+def isCalendarDay(value: str) -> bool:
+  """Whether the text is a day of the calendar, written YYYY-MM-DD."""
+  if not _writtenDate.fullmatch(value):
+    return False
+  try:
+    datetime.date.fromisoformat(value)
+  except ValueError:
+    return False
+  return True
+
+
 CalendarDate = Annotated[datetime.date, BeforeValidator(_requireWrittenDate)]
 ClockTime = Annotated[datetime.time, BeforeValidator(_requireWrittenTime)]

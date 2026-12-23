@@ -22,6 +22,12 @@ class AssessmentDataType(str, Enum):
   numeric = "numeric"
   categorical = "categorical"
   ordinal = "ordinal"
+  date = "date"
+
+  @property
+  def isEnumerated(self) -> bool:
+    """Whether the rating's values are the ones it lists."""
+    return self in (AssessmentDataType.categorical, AssessmentDataType.ordinal)
 
 
 class MeasurementKind(str, Enum):
@@ -163,6 +169,14 @@ class Rating(BaseModel):
         raise ValueError(f"rating '{code}': minValue {self.minValue} exceeds maxValue {self.maxValue}")
       if self.scoreMeanings is not None:
         self._requireAMeaningForEachScore()
+    elif self.dataType is AssessmentDataType.date:
+      given = [name for name in ("unit", "minValue", "maxValue", "scoreMeanings", "allowedValues") if getattr(self, name) is not None]
+      if given:
+        raise ValueError(f"rating '{code}': a date is a day of the calendar, so it takes no {', '.join(given)}")
+      if self.transform is not Transform.none:
+        raise ValueError(f"rating '{code}': date type cannot declare a transform")
+      if self.measurementKind is not MeasurementKind.unspecified:
+        raise ValueError(f"rating '{code}': date type cannot declare a measurementKind")
     else:
       if self.scoreMeanings is not None:
         raise ValueError(f"rating '{code}': {self.dataType.value} type takes no scoreMeanings; its allowedValues say what they mean")

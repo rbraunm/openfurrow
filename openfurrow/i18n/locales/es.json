@@ -3077,6 +3077,26 @@
       "text": "El cuadrado medio del error no baja con el ajuste ({without} sin el, {with} con el): los lugares de las parcelas no dicen aqui nada que el diseno no haya quitado ya.",
       "status": "machineDraft"
     },
+    "report.days.heading": {
+      "text": "Los dias registrados",
+      "status": "machineDraft"
+    },
+    "report.days.column.earliest": {
+      "text": "Mas temprano",
+      "status": "machineDraft"
+    },
+    "report.days.column.median": {
+      "text": "Intermedio",
+      "status": "machineDraft"
+    },
+    "report.days.column.latest": {
+      "text": "Mas tardio",
+      "status": "machineDraft"
+    },
+    "report.days.noValues": {
+      "text": "No hay ningun dia registrado para esta evaluacion.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -5237,6 +5257,10 @@
       "text": "Escrito con punto y coma a la vez.",
       "status": "machineDraft"
     },
+    "web.entry.refused.notADay": {
+      "text": "Una fecha se escribe con el ano, el mes y el dia: 2026-04-30.",
+      "status": "machineDraft"
+    },
     "web.entry.refusedHeading": {
       "text": "No se guardó nada: los valores marcados no se pueden aceptar.",
       "status": "machineDraft"
@@ -5363,6 +5387,10 @@
     },
     "web.form.dataType.ordinal": {
       "text": "categorías ordenadas",
+      "status": "machineDraft"
+    },
+    "web.form.dataType.date": {
+      "text": "fechas",
       "status": "machineDraft"
     },
     "web.form.designHeading": {
@@ -8871,6 +8899,14 @@
     },
     "web.collect.findNone": {
       "text": "Ninguna parcela de este ensayo coincide con {text}.",
+      "status": "machineDraft"
+    },
+    "web.collect.today": {
+      "text": "Hoy",
+      "status": "machineDraft"
+    },
+    "web.collect.notADay": {
+      "text": "\"{text}\" no es un dia del calendario. Una fecha se escribe con el ano, el mes y el dia: 2026-04-30.",
       "status": "machineDraft"
     },
     "web.labels.heading": {

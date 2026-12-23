@@ -159,6 +159,7 @@ def registerEntryPages(
     context |= {
       "assessment": package.assessmentFor(assessmentCode), "rating": rating,
       "numeric": rating.dataType is AssessmentDataType.numeric, "limits": limitsText(rating, translator), "rows": rows,
+      "days": rating.dataType is AssessmentDataType.date,
       "subsampleNumbers": [number for number in numbers if number is not None],
       "entered": sum(1 for row in every if any((stored.get((row["plotNumber"], number)) or Observation(
         plotNumber=row["plotNumber"], assessmentCode=assessmentCode, value=None)).value is not None for number in numbers)),
