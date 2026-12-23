@@ -1,6 +1,14 @@
 {
   "locale": "fr",
   "messages": {
+    "web.apiGuide.takes": {
+      "text": "Prend",
+      "status": "machineDraft"
+    },
+    "web.apiGuide.answers": {
+      "text": "Répond",
+      "status": "machineDraft"
+    },
     "sample.where": {
       "text": "l’échantillon '{sample}'",
       "status": "machineDraft"

@@ -1,6 +1,14 @@
 {
   "locale": "ar",
   "messages": {
+    "web.apiGuide.takes": {
+      "text": "يأخذ",
+      "status": "machineDraft"
+    },
+    "web.apiGuide.answers": {
+      "text": "يجيب",
+      "status": "machineDraft"
+    },
     "sample.where": {
       "text": "العينة '⁦{sample}⁩'",
       "status": "machineDraft"

@@ -1,6 +1,14 @@
 {
   "locale": "en-US",
   "messages": {
+    "web.apiGuide.takes": {
+      "text": "Takes",
+      "status": "source"
+    },
+    "web.apiGuide.answers": {
+      "text": "Answers",
+      "status": "source"
+    },
     "sample.where": {
       "text": "sample '{sample}'",
       "status": "source"

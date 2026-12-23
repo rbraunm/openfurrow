@@ -1,6 +1,14 @@
 {
   "locale": "en-GB",
   "messages": {
+    "web.apiGuide.takes": {
+      "text": "Takes",
+      "status": "humanApproved"
+    },
+    "web.apiGuide.answers": {
+      "text": "Answers",
+      "status": "humanApproved"
+    },
     "sample.where": {
       "text": "sample '{sample}'",
       "status": "humanApproved"
