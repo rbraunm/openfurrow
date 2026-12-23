@@ -3,6 +3,14 @@
 
 from __future__ import annotations
 
+from openfurrow.schema import TrialPackage
+
+# Eight colours told apart by every kind of colour vision (Okabe and Ito, 2008), the eighth a grey for whatever comes after them.
+treatmentPalette = [
+  "#E69F00", "#56B4E9", "#009E73", "#F0E442",
+  "#0072B2", "#D55E00", "#CC79A7", "#7F7F7F",
+]
+
 
 def fieldBlocks(layout, package) -> list[dict]:
   """The layout as the field is walked: blocks, the main plots of a split plot, and the plots."""
@@ -42,3 +50,18 @@ def fieldRows(layout) -> list[dict]:
              for check in layout.checkPlots if check.row is not None}
   columns = range(1, max(column for _, column in placed) + 1)
   return [{"row": row, "cells": [placed.get((row, column)) for column in columns]} for row in range(1, max(row for row, _ in placed) + 1)]
+
+
+def treatmentColors(package: TrialPackage) -> dict[str, str]:
+  return {
+    treatment.treatmentCode: treatmentPalette[index % len(treatmentPalette)]
+    for index, treatment in enumerate(package.treatments)
+  }
+
+
+def legendOf(package: TrialPackage) -> list[dict]:
+  colors = treatmentColors(package)
+  return [
+    {"code": treatment.treatmentCode, "name": treatment.name, "color": colors[treatment.treatmentCode]}
+    for treatment in package.treatments
+  ]

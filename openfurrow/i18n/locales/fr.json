@@ -5001,6 +5001,14 @@
       "text": "Entrée et les flèches passent d’une parcelle à l’autre. Une colonne copiée d’un tableur peut être collée dans la première case qui lui revient.",
       "status": "machineDraft"
     },
+    "web.entry.blocks": {
+      "text": "Bloc",
+      "status": "machineDraft"
+    },
+    "web.entry.everyBlock": {
+      "text": "toutes les parcelles ({count})",
+      "status": "machineDraft"
+    },
     "web.footer.offline": {
       "text": "Fonctionne hors ligne. Vos données restent sur cette machine.",
       "status": "machineDraft"
@@ -6367,6 +6375,10 @@
     },
     "web.trial.underGLPOpenSignIn": {
       "text": "Cet essai est soumis aux BPL, et quiconque atteint ce serveur peut enregistrer des valeurs sans s’identifier. Les BPL exigent que celui qui saisit une valeur soit identifié au moment de la saisie : un administrateur devrait mettre identity.signInMode sur accounts.",
+      "status": "machineDraft"
+    },
+    "web.trial.mapOfItsOwn": {
+      "text": "Cet essai compte {count} parcelles, sa carte est donc sur une page à elle.",
       "status": "machineDraft"
     },
     "web.trials.column.code": {

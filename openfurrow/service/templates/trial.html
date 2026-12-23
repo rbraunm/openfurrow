@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "fieldMapParts.html" as fieldMapParts with context %}
 {% block title %}{{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
 {% block content %}
 {% from "actor.html" import actor with context %}
@@ -68,70 +69,11 @@
     {% endfor %}
   </ul>
 
-  {% if fieldRows %}
-  <div class="table-scroll">
-  <table class="field-map">
-    <caption class="help">{{ t.text('web.trial.mapCaption') }}</caption>
-    <thead><tr><th scope="col">{{ t.text('web.trial.mapRow') }}</th>{% for cell in fieldRows[0].cells %}<th scope="col">{{ t.integer(loop.index) }}</th>{% endfor %}</tr></thead>
-    <tbody>
-      {% for row in fieldRows %}
-      <tr>
-        <th scope="row">{{ t.integer(row.row) }}</th>
-        {% for cell in row.cells %}
-        {% if cell is none %}<td></td>
-        {% else %}
-        {% set mark = plotDeviations.get(cell.plotNumber) %}
-        <td class="plot{% if cell.isCheck %} plot-check{% endif %}{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %} block-{{ 'odd' if cell.block is odd else 'even' }}"{% if not cell.isCheck %} style="--treatment: {{ colorOf[cell.treatmentCode] }}"{% endif %}>
-          <span class="plot-number code">{{ cell.plotNumber }}</span>
-          <span class="plot-treatment{% if not cell.isCheck %} code{% endif %}">{{ t.text('web.trial.untreated') if cell.isCheck else cell.treatmentCode }}</span>
-          {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
-        </td>
-        {% endif %}
-        {% endfor %}
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  </div>
+  {% if plotCount <= 240 %}
+  {{ fieldMapParts.fieldMap(fieldRows, blocks, package, colorOf, plotDeviations) }}
   {% else %}
-  <div class="field">
-    {% for block in blocks %}
-    <div class="block">
-      <div class="block-label code">{% if package.design.designType.value == 'crd' %}{{ t.text('web.trial.allPlots') }}{% else %}{{ t.text('web.trial.blockLabel', block=t.integer(block.block)) }}{% endif %}</div>
-      <ol class="plots">
-        {% for group in block.groups %}
-        {% set grouped = group.mainPlot is not none or group.incompleteBlock is not none %}
-        {% if grouped %}
-        <li class="main-plot">
-          <span class="main-plot-label">{% if group.incompleteBlock is not none %}{{ t.text('web.trial.incompleteBlockLabel', number=t.integer(group.incompleteBlock)) }}{% else %}{{ t.text('web.trial.mainPlotLabel', number=t.integer(group.mainPlot), level=group.level) }}{% endif %}</span>
-          <ol class="plots">
-        {% endif %}
-        {% for cell in group.cells %}
-        {% set mark = plotDeviations.get(cell.plotNumber) %}
-        {% if cell.isCheck %}
-        <li class="plot plot-check{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %}">
-          <span class="plot-number code">{{ cell.plotNumber }}</span>
-          <span class="plot-treatment">{{ t.text('web.trial.untreated') }}</span>
-          {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
-        </li>
-        {% else %}
-        {% set color = colorOf[cell.treatmentCode] %}
-        <li class="plot{% if mark %} plot-deviation{% endif %}{% if mark and mark.excluding %} plot-excluded{% endif %}" style="--treatment: {{ color }}">
-          <span class="plot-number code">{{ cell.plotNumber }}</span>
-          <span class="plot-treatment code">{{ cell.treatmentCode }}</span>
-          {% if mark %}<span class="plot-mark">{{ t.text('web.deviations.plotMarkExcluded' if mark.excluding else 'web.deviations.plotMark', numbers=mark.numbers) }}</span>{% endif %}
-        </li>
-        {% endif %}
-        {% endfor %}
-        {% if grouped %}
-          </ol>
-        </li>
-        {% endif %}
-        {% endfor %}
-      </ol>
-    </div>
-    {% endfor %}
-  </div>
+  <p class="intro">{{ t.text('web.trial.mapOfItsOwn', count=t.integer(plotCount)) }}</p>
+  <p><a class="button button-quiet" href="{{ url_for('web.fieldMapPage', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.layoutHeading') }}</a></p>
   {% endif %}
   {% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
   </details>

@@ -50,6 +50,10 @@ def _rows(layout) -> list[dict]:
   return sorted(rows, key=lambda row: row["plotNumber"])
 
 
+# A table of more plots than this is typed block by block: a page of two thousand rows is slow to open and hard to keep a place in.
+atATime = 240
+
+
 def registerEntryPages(
   blueprint: Blueprint, workspace: Workspace, translatorOf: Callable, contextOf: Callable, localized: Callable,
 ) -> None:
@@ -80,7 +84,12 @@ def registerEntryPages(
       one.plotNumber for one in workspace.valueHistory(trialCode, assessmentCode) if one.revision > 1)
     excludedBy, exclusionUnknown = entryExclusions(workspace, trialCode, assessmentCode)
     numbers = [None] if subsamples is None else list(range(1, subsamples.count + 1))
-    rows = _rows(workspace.layoutFor(trialCode))
+    every = _rows(workspace.layoutFor(trialCode))
+    blocks = sorted({row["block"] for row in every})
+    asked = request.args.get("block", type=int)
+    everyPlot = request.args.get("plots") == "all" or len(blocks) < 2
+    chosen = None if everyPlot else (asked if asked in blocks else (blocks[0] if len(every) > atATime else None))
+    rows = every if chosen is None else [row for row in every if row["block"] == chosen]
     for row in rows:
       row["excludedBy"] = excludedBy.get(row["plotNumber"])
       row["changes"] = changes.get(row["plotNumber"], 0)
@@ -126,8 +135,9 @@ def registerEntryPages(
       if not refused and not flagged:
         try:
           count = workspace.recordValues(trialCode, assessmentCode, entered, reason, opened)
-          return redirect(localized(
-            url_for("web.entry", trialCode=trialCode, assessment=assessmentCode, saved=count), translator))
+          return redirect(localized(url_for(
+            "web.entry", trialCode=trialCode, assessment=assessmentCode, saved=count,
+            block=chosen, plots="all" if chosen is None and len(blocks) > 1 else None), translator))
         except ReasonNeeded:
           failure = translator.text("web.entry.reasonNeeded")
         except ValueConflict as conflict:
@@ -145,9 +155,12 @@ def registerEntryPages(
       "assessment": package.assessmentFor(assessmentCode), "rating": rating,
       "numeric": rating.dataType is AssessmentDataType.numeric, "limits": limitsText(rating, translator), "rows": rows,
       "subsampleNumbers": [number for number in numbers if number is not None],
-      "entered": sum(1 for row in rows if any(cell["text"].strip() for cell in row["cells"])),
+      "entered": sum(1 for row in every if any((stored.get((row["plotNumber"], number)) or Observation(
+        plotNumber=row["plotNumber"], assessmentCode=assessmentCode, value=None)).value is not None for number in numbers)),
+      "total": len(every),
       "saved": saved, "refused": refused, "flagged": flagged, "conflicting": conflicting, "failure": failure, "reason": reason,
       "holdsValues": any(cell["opened"] for row in rows for cell in row["cells"]), "exclusionUnknown": exclusionUnknown,
+      "blocks": blocks, "block": chosen, "plotsInAll": len(every), "paging": len(every) > atATime or chosen is not None,
     }
     status = 409 if conflicting else 400 if refused or failure else 200
     return Response(render_template("entry.html", **context, **contextOf(translator)), status=status)

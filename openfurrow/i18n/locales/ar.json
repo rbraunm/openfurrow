@@ -5001,6 +5001,14 @@
       "text": "ينقلك زر الإدخال وأسهم الاتجاه بين القطع. يمكن لصق عمود منسوخ من جدول بيانات في أول خانة تخصه.",
       "status": "machineDraft"
     },
+    "web.entry.blocks": {
+      "text": "القطاع",
+      "status": "machineDraft"
+    },
+    "web.entry.everyBlock": {
+      "text": "كل القطع (⁦{count}⁩)",
+      "status": "machineDraft"
+    },
     "web.footer.offline": {
       "text": "يعمل دون اتصال. تبقى بياناتك على هذا الجهاز.",
       "status": "machineDraft"
@@ -6367,6 +6375,10 @@
     },
     "web.trial.underGLPOpenSignIn": {
       "text": "تخضع هذه التجربة لممارسات المختبر الجيدة، ومع ذلك يستطيع كل من يصل إلى هذا الخادم تسجيل القيم دون تسجيل دخول. وهذه الممارسات تقتضي تحديد من يُدخل القيمة وقت إدخالها، فينبغي لمسؤول أن يضبط identity.signInMode على accounts.",
+      "status": "machineDraft"
+    },
+    "web.trial.mapOfItsOwn": {
+      "text": "لهذه التجربة ⁦{count}⁩ قطعة، لذا فخريطتها في صفحة خاصة بها.",
       "status": "machineDraft"
     },
     "web.trials.column.code": {

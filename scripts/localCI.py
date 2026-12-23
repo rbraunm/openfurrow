@@ -61,6 +61,8 @@ jobs = {
   "wheel": ("3.13", pinned, "python scripts/productSmoke.py"),
   "service": ("3.13", pinned, "python -m pytest tests/testServiceInstall.py -q --service-install -n0 -p no:cacheprovider --durations=10"),
   "container": ("3.14", pinned, ""),
+  "benchmark-sqlite": ("3.14", pinned, "python scripts/benchmark.py --trials 100"),
+  "benchmark-postgresql": ("3.14", pinned, "python scripts/benchmark.py --trials 100 --store \"$OPENFURROW_TEST_POSTGRES\""),
 }
 
 
@@ -116,7 +118,7 @@ def runJob(job: str) -> bool:
     return runUnderSystemd(image, command)
   if job == "browser":
     image = buildImage(f"{image}-browsers", browserRecipe.format(image=image))
-  if job.startswith("postgresql"):
+  if job.startswith("postgresql") or job == "benchmark-postgresql":
     return runOnPostgreSQL(image, command)
   return docker("run", "--rm", "--init", image, "sh", "-c", command, check=False).returncode == 0
 

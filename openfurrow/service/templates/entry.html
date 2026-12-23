@@ -27,7 +27,7 @@
   <div class="warning" role="note">{{ t.text('web.entry.exclusionUnknown') }}<p class="verify-hash"><span dir="auto">{{ exclusionUnknown }}</span></p></div>
   {% endif %}
   {% if saved is not none %}
-  <div class="notice" role="status">{{ t.text('web.entry.savedCount', count=t.integer(saved)) if saved else t.text('web.entry.savedNothing') }} {{ t.text('web.entry.completeness', entered=t.integer(entered), total=t.integer(rows | length)) }}</div>
+  <div class="notice" role="status">{{ t.text('web.entry.savedCount', count=t.integer(saved)) if saved else t.text('web.entry.savedNothing') }} {{ t.text('web.entry.completeness', entered=t.integer(entered), total=t.integer(total)) }}</div>
   {% elif refused %}
   <div class="error" role="alert">{{ t.text('web.entry.refusedHeading') }}</div>
   {% elif failure %}
@@ -37,10 +37,21 @@
   {% elif flagged %}
   <div class="warning" role="alert">{{ t.text('web.entry.confirmHeading') }}</div>
   {% else %}
-  <p class="completeness">{{ t.text('web.entry.completeness', entered=t.integer(entered), total=t.integer(rows | length)) }}</p>
+  <p class="completeness">{{ t.text('web.entry.completeness', entered=t.integer(entered), total=t.integer(total)) }}</p>
   {% endif %}
 
-  <form method="post" action="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, locale=locale if locale != 'en-US' else none) }}">
+  {% if paging %}
+  <nav class="pager" aria-label="{{ t.text('web.entry.blocks') }}">
+    <span>{{ t.text('web.entry.blocks') }}</span>
+    {% for one in blocks %}
+    {% if one == block %}<span class="code" aria-current="page">{{ t.integer(one) }}</span>
+    {% else %}<a class="code" href="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, block=one, locale=locale if locale != 'en-US' else none) }}">{{ t.integer(one) }}</a>{% endif %}
+    {% endfor %}
+    {% if block is none %}<span aria-current="page">{{ t.text('web.entry.everyBlock', count=t.integer(plotsInAll)) }}</span>
+    {% else %}<a href="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, plots='all', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.entry.everyBlock', count=t.integer(plotsInAll)) }}</a>{% endif %}
+  </nav>
+  {% endif %}
+  <form method="post" action="{{ url_for('web.entry', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, block=block, plots='all' if block is none and blocks | length > 1 else none, locale=locale if locale != 'en-US' else none) }}">
     <div class="table-scroll">
     <table class="entry-table" data-entry-grid>
       <thead>

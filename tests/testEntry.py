@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from openfurrow import Observation, TrialDocument, TrialPackage, Workspace, schemaVersion
 from openfurrow.design import generateLayout
+from openfurrow.i18n import translatorFor
 from openfurrow.importers.entry import EntryRefused, readEntry, writeEntry
 from openfurrow.schema import Rating
 from openfurrow.service import createApp
@@ -29,6 +30,29 @@ def packageDict():
     "ratings": [severity.model_dump(mode="json"), lodging.model_dump(mode="json")],
     "assessments": [{"assessmentCode": "SEV", "ratingCode": "SEV"}, {"assessmentCode": "LODGE", "ratingCode": "LODGE"}],
   }
+
+
+english = translatorFor("en-US")
+origin = {"Origin": "http://localhost"}
+
+
+@pytest.fixture
+def bigger(newStore):
+  """A trial of ten blocks of fifty plots, more than one page of typing."""
+  blocks, perBlock = 10, 50
+  location = newStore("bigger")
+  workspace = Workspace.create(location)
+  package = {
+    "schemaVersion": schemaVersion,
+    "trial": {"trialCode": "BIG-1", "title": "A big trial", "crop": "Wheat", "season": "2026", "site": "North", "objective": "Compare many"},
+    "treatments": [{"treatmentCode": f"T{index:02d}", "name": f"Treatment {index}"} for index in range(perBlock)],
+    "design": {"designType": "rcbd", "replications": blocks, "randomizationMethod": "sha256FisherYates1", "randomizationSeed": 7},
+    "ratings": [{"ratingCode": "Y", "name": "Yield", "dataType": "numeric", "unit": "kg/ha", "minValue": 0.0}],
+    "assessments": [{"assessmentCode": "Y", "ratingCode": "Y"}],
+  }
+  workspace.addPackage(TrialPackage.model_validate(package), standardStudy(workspace))
+  yield workspace, location, blocks, perBlock
+  workspace.close()
 
 
 @pytest.fixture
@@ -246,3 +270,37 @@ def testFieldMapOutlinesMainPlotsAndDrawsChecks(tmp_path, newStore):
   for plot in layout.plots:
     assert order[order.index(plot.plotNumber) + 1] == 10000 + plot.plotNumber
   assert sum(1 for check, _ in cells if check) == len(layout.plots)
+
+
+def testABigTrialIsTypedBlockByBlock(bigger):
+  workspace, location, blocks, perBlock = bigger
+  client = createApp(location).test_client()
+  first = client.get("/trials/BIG-1/entry?assessment=Y")
+  page = first.get_data(as_text=True)
+  assert first.status_code == 200
+  assert page.count('name="value-') == perBlock, "the first block alone"
+  assert 'class="pager"' in page and english.text("web.entry.everyBlock", count=english.integer(blocks * perBlock)) in page
+  assert english.text("web.entry.completeness", entered=english.integer(0), total=english.integer(blocks * perBlock)) in page
+
+  second = client.get("/trials/BIG-1/entry?assessment=Y&block=2").get_data(as_text=True)
+  assert second.count('name="value-') == perBlock and second != page
+  assert 'action="/trials/BIG-1/entry?assessment=Y&amp;block=2"' in second
+
+  every = client.get("/trials/BIG-1/entry?assessment=Y&plots=all").get_data(as_text=True)
+  assert every.count('name="value-') == blocks * perBlock
+
+  inBlockTwo = sorted(plot.plotNumber for plot in workspace.layoutFor("BIG-1").plots if plot.block == 2)
+  assert len(inBlockTwo) == perBlock
+  saved = client.post("/trials/BIG-1/entry?assessment=Y&block=2", data={f"value-{inBlockTwo[0]}": "1234"}, headers=origin)
+  assert saved.status_code == 302 and "block=2" in saved.headers["Location"]
+  assert [(one.plotNumber, one.value) for one in workspace.loadObservations("BIG-1")] == [(inBlockTwo[0], 1234.0)]
+  after = client.get(saved.headers["Location"]).get_data(as_text=True)
+  assert english.text("web.entry.completeness", entered=english.integer(1), total=english.integer(blocks * perBlock)) in after
+
+
+def testASmallTrialKeepsEveryPlotOnOnePage(served):
+  workspace, client = served
+  page = client.get("/trials/ENT-1/entry?assessment=SEV").get_data(as_text=True)
+  assert 'class="pager"' not in page, "one page of typing needs no block to choose"
+  layout = workspace.layoutFor("ENT-1")
+  assert page.count('name="value-') == len(layout.plots) + len(layout.checkPlots)

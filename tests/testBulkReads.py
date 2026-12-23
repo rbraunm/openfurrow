@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import event
 
 from openfurrow import Observation, TrialPackage, Workspace
+from openfurrow.i18n import translatorFor
 from openfurrow.service import createApp
 from openfurrow.store.database import TrialNotFoundError, openEngine
 from openfurrow.store.repository import loadPackage, loadPackages, readAgain, sessionScope
@@ -15,6 +16,7 @@ from openfurrow.store.trialList import plotCounts, valuesRecorded
 from storeHelpers import standardPath, standardStudy
 
 trials = 12
+english = translatorFor("en-US")
 
 
 @pytest.fixture
@@ -124,3 +126,26 @@ def testTheValuesOfAWholeAssessmentAreWrittenWithoutARowAtATime(store):
   assert {one.value for one in [one for one in workspace.loadObservations("T-00") if one.assessmentCode == "SEV"]} == {"high"}
   revisions = [one for one in workspace.valueHistory("T-00") if one.assessmentCode == "SEV"]
   assert len(revisions) == 2 * len(plots) and max(one.revision for one in revisions) == 2
+
+
+def testABigTrialsMapIsOnAPageOfItsOwn(newStore):
+  """A map of 2,000 plots is hundreds of kilobytes: the trial's page links to it instead of carrying it."""
+  location = newStore("map")
+  workspace = Workspace.create(location)
+  standardStudy(workspace)
+  package = {
+    "schemaVersion": __import__("openfurrow").schemaVersion,
+    "trial": {"trialCode": "MAP-BIG", "title": "A big trial", "crop": "Wheat", "season": "2026", "site": "North", "objective": "Compare many"},
+    "treatments": [{"treatmentCode": f"T{index:02d}", "name": f"Treatment {index}"} for index in range(50)],
+    "design": {"designType": "rcbd", "replications": 6, "randomizationMethod": "sha256FisherYates1", "randomizationSeed": 7},
+    "ratings": [{"ratingCode": "Y", "name": "Yield", "dataType": "numeric"}],
+    "assessments": [{"assessmentCode": "Y", "ratingCode": "Y"}],
+  }
+  workspace.addPackage(TrialPackage.model_validate(package), standardPath)
+  client = createApp(location).test_client()
+  page = client.get("/trials/MAP-BIG").get_data(as_text=True)
+  assert page.count('class="plot-number code"') == 0 and "/trials/MAP-BIG/map" in page
+  assert english.text("web.trial.mapOfItsOwn", count=english.integer(300)) in page
+  map = client.get("/trials/MAP-BIG/map")
+  assert map.status_code == 200 and map.get_data(as_text=True).count('class="plot-number code"') == 300
+  workspace.close()

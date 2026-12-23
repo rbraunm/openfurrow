@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "fieldMapParts.html" as fieldMapParts with context %}
+{% block title %}{{ t.text('web.trial.layoutHeading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.trial.layoutHeading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+{% if package.design.randomizationSeed is none %}
+<p class="intro">{{ t.text('web.trial.layoutIntroSupplied') }}</p>
+{% else %}
+<p class="intro">{{ t.text('web.trial.layoutIntro', seed=t.integer(package.design.randomizationSeed)) }}</p>
+{% endif %}
+<ul class="legend" aria-label="{{ t.text('web.trial.legendHeading') }}">
+  {% for item in legend %}
+  <li><span class="swatch" style="background: {{ item.color }}" aria-hidden="true"></span><span class="code">{{ item.code }}</span> {{ item.name }}</li>
+  {% endfor %}
+</ul>
+{{ fieldMapParts.fieldMap(fieldRows, blocks, package, colorOf, plotDeviations) }}
+{% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
+{% endblock %}

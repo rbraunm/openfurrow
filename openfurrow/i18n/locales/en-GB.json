@@ -4773,6 +4773,10 @@
       "text": "This trial runs under GLP, and anyone who reaches this server may record values without signing in. GLP asks that whoever enters a value is identified when they enter it, so an administrator should set identity.signInMode to accounts.",
       "status": "humanApproved"
     },
+    "web.trial.mapOfItsOwn": {
+      "text": "This trial has {count} plots, so its map is on a page of its own.",
+      "status": "humanApproved"
+    },
     "web.received.heading": {
       "text": "Files as received",
       "status": "humanApproved"
@@ -7659,6 +7663,14 @@
     },
     "web.entry.keys": {
       "text": "Enter and the arrow keys move between plots. A column copied from a spreadsheet can be pasted into the first box it belongs in.",
+      "status": "humanApproved"
+    },
+    "web.entry.blocks": {
+      "text": "Block",
+      "status": "humanApproved"
+    },
+    "web.entry.everyBlock": {
+      "text": "every plot ({count})",
       "status": "humanApproved"
     },
     "web.history.heading": {

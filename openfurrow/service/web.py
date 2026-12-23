@@ -40,7 +40,7 @@ from openfurrow.service.transferPages import registerTransferPages
 from openfurrow.service.calendarPages import registerCalendarPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
-from openfurrow.service.fieldMap import fieldBlocks, fieldRows
+from openfurrow.service.fieldMap import fieldBlocks, fieldRows, legendOf
 from openfurrow.service.importPages import registerImportPages
 from openfurrow.service.entryPages import registerEntryPages
 from openfurrow.service.invitationPages import registerInvitationPages
@@ -66,12 +66,6 @@ from openfurrow.workspace import (
   Workspace,
 )
 from pydantic import ValidationError
-
-_treatmentPalette = [
-  "#E69F00", "#56B4E9", "#009E73", "#F0E442",
-  "#0072B2", "#D55E00", "#CC79A7", "#7F7F7F",
-]
-
 
 @functools.cache
 def assetVersion(name: str) -> str:
@@ -173,7 +167,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     layout = workspace.layoutFor(trialCode)
     held = workspace.permissionsAt(f"trial:{trialCode}")
     rules = {setting.key: setting for setting in workspace.effectiveSettings(f"trial:{trialCode}")}
-    legend = _legend(package)
+    legend = legendOf(package)
     batches = workspace.batchesInTheMixtures(trialCode)
     underGLP = rules["records.underGLP"].value
     done = request.args.get("done")
@@ -847,21 +841,6 @@ def _localized(path: str, translator) -> str:
     return path
   separator = "&" if "?" in path else "?"
   return f"{path}{separator}locale={translator.locale}"
-
-
-def _treatmentColors(package: TrialPackage) -> dict[str, str]:
-  return {
-    treatment.treatmentCode: _treatmentPalette[index % len(_treatmentPalette)]
-    for index, treatment in enumerate(package.treatments)
-  }
-
-
-def _legend(package: TrialPackage) -> list[dict]:
-  colors = _treatmentColors(package)
-  return [
-    {"code": treatment.treatmentCode, "name": treatment.name, "color": colors[treatment.treatmentCode]}
-    for treatment in package.treatments
-  ]
 
 
 def _examplePackageJson() -> str:

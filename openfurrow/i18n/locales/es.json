@@ -5001,6 +5001,14 @@
       "text": "Intro y las flechas pasan de una parcela a otra. Una columna copiada de una hoja de cálculo puede pegarse en la primera casilla que le corresponde.",
       "status": "machineDraft"
     },
+    "web.entry.blocks": {
+      "text": "Bloque",
+      "status": "machineDraft"
+    },
+    "web.entry.everyBlock": {
+      "text": "todas las parcelas ({count})",
+      "status": "machineDraft"
+    },
     "web.footer.offline": {
       "text": "Funciona sin conexión. Sus datos permanecen en este equipo.",
       "status": "machineDraft"
@@ -6367,6 +6375,10 @@
     },
     "web.trial.underGLPOpenSignIn": {
       "text": "Este ensayo se rige por las BPL, y cualquiera que llegue a este servidor puede registrar valores sin identificarse. Las BPL exigen identificar a quien introduce un valor en el momento de introducirlo, así que un administrador debería poner identity.signInMode en accounts.",
+      "status": "machineDraft"
+    },
+    "web.trial.mapOfItsOwn": {
+      "text": "Este ensayo tiene {count} parcelas, así que su mapa está en una página propia.",
       "status": "machineDraft"
     },
     "web.trials.column.code": {

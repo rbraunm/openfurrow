@@ -17,7 +17,8 @@ from openfurrow.reports.report import boxChartOf, spreadDecimals
 from openfurrow.schema import TrialPackage
 from openfurrow.service.collectPages import dueNow
 from openfurrow.service.entryPages import limitsText
-from openfurrow.service.fieldMap import fieldBlocks, fieldRows
+from openfurrow.service.deviationPages import deviationContext
+from openfurrow.service.fieldMap import fieldBlocks, fieldRows, legendOf
 from openfurrow.workspace import NotFoundError, StoreError, Workspace
 
 
@@ -72,6 +73,16 @@ def registerQualityPages(blueprint: Blueprint, workspace: Workspace, translatorO
       valueOf={plot.plotNumber: plot for plot in found.plots} if found else {}, decimals=spreadDecimals(found) if found else 0, lowest=min(shown, default=None), highest=max(shown, default=None),
       furthest=max((abs(plot.difference) for plot in found.plots if plot.difference is not None), default=0.0) if found else 0.0,
       blocks=fieldBlocks(layout, package), rows=fieldRows(layout), **contextOf(translator)))
+
+  @blueprint.get("/trials/<trialCode>/map")
+  def fieldMapPage(trialCode: str) -> Response:
+    """The field map on a page of its own, for a trial of more plots than its own page shows."""
+    translator = translatorOf()
+    package = workspace.loadPackage(trialCode)
+    layout = workspace.layoutFor(trialCode)
+    return Response(render_template(
+      "fieldMapPage.html", package=package, legend=legendOf(package), colorOf={item["code"]: item["color"] for item in legendOf(package)},
+      blocks=fieldBlocks(layout, package), fieldRows=fieldRows(layout), **deviationContext(workspace, trialCode), **contextOf(translator)))
 
   @blueprint.get("/trials/<trialCode>/field-sheet")
   def fieldSheet(trialCode: str) -> Response:
