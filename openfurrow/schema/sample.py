@@ -124,16 +124,6 @@ def samplesAwaited(samples: Sequence[Sample], submissions: Sequence[Submission])
   return [sample for sample in samples if sample.sampleCode in pending]
 
 
-def determinedAssessmentCodes(samples: Sequence[Sample]) -> list[str]:
-  """Every assessment any sample is to be determined for, in the order first named."""
-  codes: list[str] = []
-  for sample in samples:
-    for code in sample.assessmentCodes:
-      if code not in codes:
-        codes.append(code)
-  return codes
-
-
 def checkSamples(
   package: TrialPackage, layout: TrialLayout, samples: Sequence[Sample], submissions: Sequence[Submission],
 ) -> None:
