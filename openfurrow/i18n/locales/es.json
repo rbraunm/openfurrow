@@ -217,6 +217,14 @@
       "text": "Columnas dentro de repeticiones",
       "status": "machineDraft"
     },
+    "report.anova.source.nearestNeighbour": {
+      "text": "Donde estuvieron las parcelas (vecinas)",
+      "status": "machineDraft"
+    },
+    "report.anova.source.rowAndColumnTrend": {
+      "text": "Donde estuvieron las parcelas (tendencia)",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "Analizado en la escala {scale}; la tabla, la media general y el CV siguientes están en esa escala.",
       "status": "machineDraft"
@@ -3021,6 +3029,54 @@
       "text": "No hay respuesta al ambiente que mostrar: {reason}",
       "status": "machineDraft"
     },
+    "report.spatial.heading": {
+      "text": "Ajustado por donde estuvieron las parcelas",
+      "status": "machineDraft"
+    },
+    "report.spatial.nearestNeighbour": {
+      "text": "El propio campo como covariable (Papadakis, 1937): cada parcela lleva la media de los residuos de las parcelas que la tocan a lo largo de su fila y a traves de las filas, tomados del analisis anterior. Un ensayo cuyas parcelas vecinas concuerdan mas de lo que dicen sus bloques tiene asi parte de su error explicada por donde estuvieron sus parcelas.",
+      "status": "machineDraft"
+    },
+    "report.spatial.rowAndColumnTrend": {
+      "text": "La posicion de cada parcela como covariable: a que distancia estuvo a lo largo de su fila y a traves de las filas, y los cuadrados de ambas donde el campo tiene lugares suficientes para una curva. Un gradiente de fertilidad que atraviesa el ensayo sale asi del error.",
+      "status": "machineDraft"
+    },
+    "report.spatial.column.covariate": {
+      "text": "Covariable",
+      "status": "machineDraft"
+    },
+    "report.spatial.column.coefficient": {
+      "text": "Pendiente",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.neighbour": {
+      "text": "Media de los residuos de las vecinas",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.rowLinear": {
+      "text": "A traves de las filas",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.rowQuadratic": {
+      "text": "A traves de las filas, al cuadrado",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.columnLinear": {
+      "text": "A lo largo de la fila",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.columnQuadratic": {
+      "text": "A lo largo de la fila, al cuadrado",
+      "status": "machineDraft"
+    },
+    "report.spatial.efficiency": {
+      "text": "El cuadrado medio del error baja de {without} a {with} con el ajuste, de modo que el ensayo mide con la misma precision que uno sin ajustar con {efficiency} veces las parcelas.",
+      "status": "machineDraft"
+    },
+    "report.spatial.noGain": {
+      "text": "El cuadrado medio del error no baja con el ajuste ({without} sin el, {with} con el): los lugares de las parcelas no dicen aqui nada que el diseno no haya quitado ya.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -4535,6 +4591,10 @@
     },
     "web.administration.setting.analysis.stability": {
       "text": "Si el informe de varios ensayos analizados juntos dice tambien como responde cada tratamiento al ambiente: su regresion sobre las medias de los ambientes (Finlay y Wilkinson, Eberhart y Russell), los componentes principales de la interaccion (AMMI) con sus puntuaciones, y que ambientes concuerdan. stability: lo dice, cuando hay tres ambientes o mas. none: no lo dice. Es lo que un ensayo de variedades a lo largo de sitios y anos busca averiguar, de modo que esta activado salvo que un departamento lo desactive.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.spatial": {
+      "text": "Si el informe de un ensayo lo analiza tambien ajustado por donde estuvieron sus parcelas, lo que requiere la fila y la columna de cada parcela. nearestNeighbour: cada parcela lleva la media de los residuos de las parcelas que la tocan (Papadakis, 1937), de modo que un campo irregular sale del error. rowAndColumnTrend: la posicion a lo largo de la fila y a traves de las filas, y los cuadrados de ambas, de modo que un gradiente que atraviesa el campo sale de el. none: sin ajuste. Un campo largo y estrecho, o un ensayo de muchas variedades con bloques grandes, es donde esto vale la pena; el informe dice cuanto valio el ajuste.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

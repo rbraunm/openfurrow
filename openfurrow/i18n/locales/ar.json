@@ -217,6 +217,14 @@
       "text": "الاعمدة داخل المكررات",
       "status": "machineDraft"
     },
+    "report.anova.source.nearestNeighbour": {
+      "text": "مواقع القطع (المجاورة)",
+      "status": "machineDraft"
+    },
+    "report.anova.source.rowAndColumnTrend": {
+      "text": "مواقع القطع (التدرج)",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "حُلل على مقياس {scale}؛ الجدول والمتوسط العام ومعامل الاختلاف أدناه على ذلك المقياس.",
       "status": "machineDraft"
@@ -3021,6 +3029,54 @@
       "text": "لا توجد استجابة للبيئة لعرضها: {reason}",
       "status": "machineDraft"
     },
+    "report.spatial.heading": {
+      "text": "معدل حسب مواقع القطع",
+      "status": "machineDraft"
+    },
+    "report.spatial.nearestNeighbour": {
+      "text": "الحقل نفسه كمتغير مصاحب (بابادكيس، 1937): تحمل كل قطعة متوسط بواقي القطع الملاصقة لها على طول صفها وعبر الصفوف، ماخوذة من التحليل اعلاه. فالتجربة التي تتوافق قطعها المتجاورة بما يزيد عما تقوله كتلها يفسر جزء من خطاها بمواقع قطعها.",
+      "status": "machineDraft"
+    },
+    "report.spatial.rowAndColumnTrend": {
+      "text": "موقع كل قطعة كمتغير مصاحب: بعدها على طول صفها وعبر الصفوف، ومربعا الاثنين حيث يتسع الحقل لانحناء. وبذلك يخرج تدرج الخصوبة العابر للتجربة من الخطا.",
+      "status": "machineDraft"
+    },
+    "report.spatial.column.covariate": {
+      "text": "المتغير المصاحب",
+      "status": "machineDraft"
+    },
+    "report.spatial.column.coefficient": {
+      "text": "الميل",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.neighbour": {
+      "text": "متوسط بواقي القطع المجاورة",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.rowLinear": {
+      "text": "عبر الصفوف",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.rowQuadratic": {
+      "text": "عبر الصفوف، تربيعا",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.columnLinear": {
+      "text": "على طول الصف",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.columnQuadratic": {
+      "text": "على طول الصف، تربيعا",
+      "status": "machineDraft"
+    },
+    "report.spatial.efficiency": {
+      "text": "ينخفض متوسط مربعات الخطا من {without} الى {with} بالتعديل، فتقيس التجربة بدقة تجربة غير معدلة ذات {efficiency} اضعاف القطع.",
+      "status": "machineDraft"
+    },
+    "report.spatial.noGain": {
+      "text": "لا ينخفض متوسط مربعات الخطا بالتعديل ({without} بدونه و{with} معه): فمواقع القطع لا تقول هنا شيئا لم يزله التصميم اصلا.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -4535,6 +4591,10 @@
     },
     "web.administration.setting.analysis.stability": {
       "text": "ما إذا كان تقرير عدة تجارب محللة معًا يذكر كذلك كيف يستجيب كل معاملة للبيئة. stability: يذكره عند ثلاث بيئات فأكثر. none: لا يذكره.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.spatial": {
+      "text": "هل يحلل تقرير التجربة ايضا بعد تعديلها حسب مواقع قطعها، وهو ما يتطلب صف كل قطعة وعمودها. nearestNeighbour: تحمل كل قطعة متوسط بواقي القطع الملاصقة لها (بابادكيس، 1937)، فيخرج الحقل غير المتجانس من الخطا. rowAndColumnTrend: الموقع على طول الصف وعبر الصفوف ومربعاهما، فيخرج التدرج العابر للحقل منه. none: بلا تعديل. والحقل الطويل الضيق، او تجربة الاصناف الكثيرة ذات الكتل الكبيرة، هو موضع الفائدة؛ ويذكر التقرير ما افاده التعديل.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

@@ -8,7 +8,7 @@ import json
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openfurrow.analysis import BlockEffects, CorrelationTables, CountModel, DoseResponse, QuantalLink, RankTests
+from openfurrow.analysis import BlockEffects, CorrelationTables, CountModel, DoseResponse, QuantalLink, RankTests, SpatialMethod
 from openfurrow.analysisRuns import AnalysisRun, RunCheck, RunError, computeResults, differencesBetween, environment, hashOf, written
 from openfurrow.exchange import CarriedRun
 from openfurrow.i18n import sourceLocale
@@ -119,7 +119,7 @@ class AnalysisRunOperations:
       meanComparison=values["analysis.meanComparison"], locale=locale, settingsUsed=effective,
       missingPlots=values["analysis.missingPlots"], deviations=document.deviations, blocks=values.get("analysis.blocks", BlockEffects.fixed),
       rankTests=values.get("analysis.rankTests", RankTests.ordinal),
-      correlations=values.get("analysis.correlations", CorrelationTables.none), doseResponse=values.get("analysis.doseResponse", DoseResponse.none), countModels=values.get("analysis.countModels", CountModel.none), quantalCurve=values.get("analysis.quantalCurve", QuantalLink.none),
+      correlations=values.get("analysis.correlations", CorrelationTables.none), doseResponse=values.get("analysis.doseResponse", DoseResponse.none), countModels=values.get("analysis.countModels", CountModel.none), quantalCurve=values.get("analysis.quantalCurve", QuantalLink.none), spatial=values.get("analysis.spatial", SpatialMethod.none),
       otherUnits=values.get("report.otherUnits", False))
 
   def publishAnalysis(self, trialCode: str, number: int, published: bool) -> AnalysisRun:

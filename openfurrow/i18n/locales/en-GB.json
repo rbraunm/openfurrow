@@ -1209,6 +1209,14 @@
       "text": "Columns within replications",
       "status": "humanApproved"
     },
+    "report.anova.source.nearestNeighbour": {
+      "text": "Where the plots stood (neighbours)",
+      "status": "humanApproved"
+    },
+    "report.anova.source.rowAndColumnTrend": {
+      "text": "Where the plots stood (trend)",
+      "status": "humanApproved"
+    },
     "report.anova.grandMean": {
       "text": "Grand mean",
       "status": "humanApproved"
@@ -4055,6 +4063,10 @@
     },
     "web.administration.setting.analysis.stability": {
       "text": "Whether the report of several trials analysed together also says how each treatment answers the environment: its regression on the environments' means (Finlay and Wilkinson, Eberhart and Russell), the interaction's principal components (AMMI) with their scores, and which environments agree. stability: it does, where there are three environments or more. none: it does not. This is what a variety trial over sites and years is run to find out, so it is on unless a department turns it off.",
+      "status": "humanApproved"
+    },
+    "web.administration.setting.analysis.spatial": {
+      "text": "Whether a trial's report also analyses it adjusted for where its plots stood, which needs every plot's row and column. nearestNeighbour: each plot carries the mean of the residuals of the plots touching it (Papadakis, 1937), so that a patchy field leaves the error. rowAndColumnTrend: the position along the row and across the rows, and the squares of both, so that a gradient running through the field leaves it. none: no adjustment. A long thin field, or a trial of many varieties whose blocks are large, is where this is worth having; the report says what the adjustment was worth.",
       "status": "humanApproved"
     },
     "web.administration.setting.identity.signInMode": {
@@ -7815,6 +7827,54 @@
     },
     "report.stability.notTold": {
       "text": "There is no answer to the environment to show: {reason}",
+      "status": "humanApproved"
+    },
+    "report.spatial.heading": {
+      "text": "Adjusted for where the plots stood",
+      "status": "humanApproved"
+    },
+    "report.spatial.nearestNeighbour": {
+      "text": "The field itself as a covariate (Papadakis, 1937): each plot carries the mean of the residuals of the plots touching it along its row and across the rows, taken from the analysis above. A trial whose neighbouring plots agree beyond what its blocks say then has part of its error explained by where its plots stood.",
+      "status": "humanApproved"
+    },
+    "report.spatial.rowAndColumnTrend": {
+      "text": "The position of each plot as a covariate: how far along its row it stood and how far across the rows, and the squares of both where the field has places enough for a bend. A fertility gradient running through the trial then leaves the error.",
+      "status": "humanApproved"
+    },
+    "report.spatial.column.covariate": {
+      "text": "Covariate",
+      "status": "humanApproved"
+    },
+    "report.spatial.column.coefficient": {
+      "text": "Slope",
+      "status": "humanApproved"
+    },
+    "report.spatial.term.neighbour": {
+      "text": "Mean of the neighbours' residuals",
+      "status": "humanApproved"
+    },
+    "report.spatial.term.rowLinear": {
+      "text": "Across the rows",
+      "status": "humanApproved"
+    },
+    "report.spatial.term.rowQuadratic": {
+      "text": "Across the rows, squared",
+      "status": "humanApproved"
+    },
+    "report.spatial.term.columnLinear": {
+      "text": "Along the row",
+      "status": "humanApproved"
+    },
+    "report.spatial.term.columnQuadratic": {
+      "text": "Along the row, squared",
+      "status": "humanApproved"
+    },
+    "report.spatial.efficiency": {
+      "text": "The error mean square falls from {without} to {with} by the adjustment, so the trial measures as closely as an unadjusted one of {efficiency} times the plots.",
+      "status": "humanApproved"
+    },
+    "report.spatial.noGain": {
+      "text": "The error mean square does not fall by the adjustment ({without} without it, {with} with it): the plots' places say nothing here that the design has not already taken out.",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

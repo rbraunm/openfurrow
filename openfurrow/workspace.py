@@ -49,6 +49,9 @@ from openfurrow.analysis import (
   DoseResponseResult,
   QuantalLink,
   QuantalResult,
+  SpatialMethod,
+  SpatialResult,
+  analyzeSpatially as _analyzeSpatially,
   PlannedDesign,
   ReplicationPlan,
   ReplicationQuestion,
@@ -480,6 +483,7 @@ class AnalysisSettings:
   doseResponse: DoseResponse
   countModels: CountModel
   quantalCurve: QuantalLink
+  spatial: SpatialMethod
   sections: str
   letterhead: str | None
   boxPlots: bool
@@ -919,7 +923,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _loadPlotNotes(session, trialCode))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
@@ -1966,6 +1970,14 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return _analyzeQuantal(assessmentCode, trial.package, trial.layout, trial.observations, QuantalLink.probit if chosen is QuantalLink.none else chosen,
                            trial.settings.missingPlots, trial.deviations, trial.settings.significanceLevel)
 
+  def analyzeSpatially(self, trialCode: str, assessmentCode: str, method: SpatialMethod | None = None) -> SpatialResult:
+    """One assessment adjusted for where its plots stood; the trial's setting says how, or the nearest neighbours where it asks for none."""
+    trial = self._analysed(trialCode)
+    chosen = method or trial.settings.spatial
+    return _analyzeSpatially(assessmentCode, trial.package, trial.layout, trial.observations,
+                             SpatialMethod.nearestNeighbour if chosen is SpatialMethod.none else chosen,
+                             trial.settings.missingPlots, trial.deviations)
+
   def analyzeCorrelations(self, trialCode: str) -> CorrelationResult:
     """How every two numeric assessments of a trial go together."""
     trial = self._analysed(trialCode)
@@ -1989,7 +2001,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
-      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "deviations": trial.deviations,
+      "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "spatial": settings.spatial, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "plotNotes": trial.plotNotes,
     }

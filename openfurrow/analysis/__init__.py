@@ -64,6 +64,7 @@ from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
 from openfurrow.analysis.partialReplication import analyzePartiallyReplicated
 from openfurrow.analysis.rcbd import analyzeRcbd
 from openfurrow.analysis.rowColumn import analyzeRowColumn
+from openfurrow.analysis.spatial import SpatialMethod, SpatialResult, SpatialTerm, analyzeSpatially
 from openfurrow.analysis.valueSummary import ValueSummary, summarizeValues
 from openfurrow.analysis.splitPlot import (
   FactorSeparation,
@@ -121,6 +122,10 @@ __all__ = [
   "analyzeLatinSquare",
   "analyzePartiallyReplicated",
   "analyzeRowColumn",
+  "analyzeSpatially",
+  "SpatialMethod",
+  "SpatialResult",
+  "SpatialTerm",
   "analyzeTreatments",
   "CombinedResult",
   "Environments",

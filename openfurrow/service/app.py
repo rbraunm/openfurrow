@@ -11,7 +11,7 @@ from flask import Flask, Response, request
 from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from openfurrow.analysis import DoseResponse, Environments, QuantalLink, ReplicationQuestion
+from openfurrow.analysis import DoseResponse, Environments, QuantalLink, SpatialMethod, ReplicationQuestion
 from openfurrow.store.trialSearch import asked as searchFields
 from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
@@ -445,6 +445,13 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     if asked is not None and asked not in (QuantalLink.probit.value, QuantalLink.logit.value):
       raise AnalysisError("link is 'probit' or 'logit'")
     return _json(workspace.analyzeQuantal(trialCode, assessmentCode, None if asked is None else QuantalLink(asked)))
+
+  @application.get("/api/v1/trials/<trialCode>/spatial/<assessmentCode>")
+  def analyzeSpatially(trialCode: str, assessmentCode: str) -> Response:
+    asked = request.args.get("method")
+    if asked is not None and asked not in (SpatialMethod.nearestNeighbour.value, SpatialMethod.rowAndColumnTrend.value):
+      raise AnalysisError("method is 'nearestNeighbour' or 'rowAndColumnTrend'")
+    return _json(workspace.analyzeSpatially(trialCode, assessmentCode, None if asked is None else SpatialMethod(asked)))
 
   @application.get("/api/v1/trials/<trialCode>/correlations")
   def analyzeCorrelations(trialCode: str) -> Response:

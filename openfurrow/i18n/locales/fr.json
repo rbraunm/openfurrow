@@ -217,6 +217,14 @@
       "text": "Colonnes dans les repetitions",
       "status": "machineDraft"
     },
+    "report.anova.source.nearestNeighbour": {
+      "text": "Emplacement des parcelles (voisines)",
+      "status": "machineDraft"
+    },
+    "report.anova.source.rowAndColumnTrend": {
+      "text": "Emplacement des parcelles (tendance)",
+      "status": "machineDraft"
+    },
     "report.anova.transformedScale": {
       "text": "Analysé sur l’échelle {scale} ; le tableau, la moyenne générale et le CV ci-dessous sont sur cette échelle.",
       "status": "machineDraft"
@@ -3021,6 +3029,54 @@
       "text": "Il n’y a pas de reponse au milieu a montrer : {reason}",
       "status": "machineDraft"
     },
+    "report.spatial.heading": {
+      "text": "Ajuste selon l’emplacement des parcelles",
+      "status": "machineDraft"
+    },
+    "report.spatial.nearestNeighbour": {
+      "text": "Le champ lui-meme comme covariable (Papadakis, 1937) : chaque parcelle porte la moyenne des residus des parcelles qui la touchent le long de sa ligne et en travers des lignes, pris de l’analyse ci-dessus. Un essai dont les parcelles voisines concordent au-dela de ce que disent ses blocs voit ainsi une partie de son erreur expliquee par l’emplacement de ses parcelles.",
+      "status": "machineDraft"
+    },
+    "report.spatial.rowAndColumnTrend": {
+      "text": "La position de chaque parcelle comme covariable : sa distance le long de sa ligne et en travers des lignes, et les carres des deux la ou le champ a assez de places pour une courbure. Un gradient de fertilite traversant l’essai quitte ainsi l’erreur.",
+      "status": "machineDraft"
+    },
+    "report.spatial.column.covariate": {
+      "text": "Covariable",
+      "status": "machineDraft"
+    },
+    "report.spatial.column.coefficient": {
+      "text": "Pente",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.neighbour": {
+      "text": "Moyenne des residus des voisines",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.rowLinear": {
+      "text": "En travers des lignes",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.rowQuadratic": {
+      "text": "En travers des lignes, au carre",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.columnLinear": {
+      "text": "Le long de la ligne",
+      "status": "machineDraft"
+    },
+    "report.spatial.term.columnQuadratic": {
+      "text": "Le long de la ligne, au carre",
+      "status": "machineDraft"
+    },
+    "report.spatial.efficiency": {
+      "text": "Le carre moyen de l’erreur passe de {without} a {with} grace a l’ajustement, de sorte que l’essai mesure aussi finement qu’un essai non ajuste comptant {efficiency} fois plus de parcelles.",
+      "status": "machineDraft"
+    },
+    "report.spatial.noGain": {
+      "text": "Le carre moyen de l’erreur ne baisse pas avec l’ajustement ({without} sans lui, {with} avec lui) : l’emplacement des parcelles ne dit rien ici que le dispositif n’ait deja retire.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -4535,6 +4591,10 @@
     },
     "web.administration.setting.analysis.stability": {
       "text": "Si le rapport de plusieurs essais analyses ensemble dit aussi comment chaque traitement repond au milieu : sa regression sur les moyennes des milieux (Finlay et Wilkinson, Eberhart et Russell), les composantes principales de l’interaction (AMMI) avec leurs scores, et quels milieux s’accordent. stability : il le dit, des qu’il y a trois milieux ou plus. none : il ne le dit pas. C’est ce qu’un essai varietal mene sur des sites et des annees cherche a savoir, donc c’est actif sauf si un departement le desactive.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.spatial": {
+      "text": "Si le rapport d’un essai l’analyse aussi en l’ajustant selon l’emplacement de ses parcelles, ce qui exige la ligne et la colonne de chaque parcelle. nearestNeighbour : chaque parcelle porte la moyenne des residus des parcelles qui la touchent (Papadakis, 1937), de sorte qu’un champ irregulier quitte l’erreur. rowAndColumnTrend : la position le long de la ligne et en travers des lignes, et les carres des deux, de sorte qu’un gradient traversant le champ la quitte. none : aucun ajustement. Un champ long et etroit, ou un essai de nombreuses varietes aux blocs etendus, est la ou cela vaut la peine ; le rapport dit ce que l’ajustement a apporte.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

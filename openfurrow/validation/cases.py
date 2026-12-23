@@ -179,6 +179,28 @@ def _latinSquare() -> TrialDocument:
     observations=[Observation(plotNumber=row * 100 + column, assessmentCode=code, value=value) for row, column, _, value in places])
 
 
+def _nebraskaNursery() -> TrialDocument:
+  """The wheat nursery as it was grown: the replication of every plot and where it stood are part of the data."""
+  rows = _rows("stroupNIN.csv")
+  package = TrialPackage.model_validate({
+    "schemaVersion": schemaVersion,
+    "trial": {"trialCode": "PUBLISHED", "title": "Wheat varieties", "crop": "-", "season": "-", "site": "-", "objective": "Reproduce a published analysis"},
+    "treatments": [{"treatmentCode": name, "name": name} for name in dict.fromkeys(row["gen"] for row in rows)],
+    "design": {"designType": "rcbd", "replications": 4, "randomizationMethod": "imported"},
+    "ratings": [{"ratingCode": code, "name": "Grain yield", "dataType": "numeric", "unit": "bu/acre"}],
+    "assessments": [{"assessmentCode": code, "ratingCode": code}],
+  })
+  places = [(int(row["rep"][1:]), int(row["row"]), int(row["col"]), row["gen"], float(row["yield"])) for row in rows]
+  positions: dict[int, int] = {}
+  layout, observations = [], []
+  for block, row, column, name, value in places:
+    positions[block] = positions.get(block, 0) + 1
+    number = row * 100 + column
+    layout.append(PlotAssignment(plotNumber=number, block=block, positionInBlock=positions[block], treatmentCode=name, row=row, column=column))
+    observations.append(Observation(plotNumber=number, assessmentCode=code, value=value))
+  return TrialDocument(package=package, layout=layout, observations=observations)
+
+
 def _by(analyze: Callable, *more: Any) -> Callable[[TrialDocument], Any]:
   def analyse(document: TrialDocument) -> Any:
     layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)

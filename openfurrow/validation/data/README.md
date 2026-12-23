@@ -45,6 +45,21 @@ the suite entered with the layout it was grown in instead of a generated one.
 - Published ANOVA: block df 2 SS 9.78 MS 4.89 F 12.22; variety df 3 SS 6.63 MS 2.21
   F 5.52; error df 6 SS 2.40 MS 0.40; variety means 6.50, 7.60, 6.60, 8.30.
 
+## stroupNIN.csv
+
+The Nebraska Intrastate Nursery wheat trial: 56 varieties in 4 replications, 224 plots in a
+field of 11 rows and 22 columns, grain yield in bushels per acre, with the row and column of
+every plot (`rep, gen, row, col, yield`). The trial the literature on spatial adjustment is
+worked on, and the second trial in the suite entered with the layout it was grown in.
+
+- Source: Stroup, Baenziger & Mulitze (1994), Removing spatial variation from wheat yield
+  trials: a comparison of methods, Journal of Production Agriculture 7:339-349; via agridat
+  1.25 (MIT), dataset `stroup.nin`. The 18 filler plots of the field, which have no
+  replication and no yield, are left out; the 224 plots of the trial are all recorded.
+- Known answer (from the agridat documentation and the paper): the trial is laid out as four
+  replications of 56 plots each, and the randomized-complete-block analysis of it is the one
+  the paper improves on by taking the field's variation out.
+
 ## gomezSeedRate.csv
 
 A randomized complete block design of six rice seeding rates (25 to 150 kg seed/ha) in 4

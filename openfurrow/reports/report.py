@@ -58,6 +58,7 @@ from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPoli
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.doseResponse import DoseCurve, valueOn
 from openfurrow.analysis.quantal import QuantalCurve, QuantalLink, analyzeQuantal, shareOn
+from openfurrow.analysis.spatial import SpatialMethod, analyzeSpatially
 from openfurrow.analysis.generalized import CountFamily
 from openfurrow.analysis.plotValues import missingSubsamples, plotValues
 from openfurrow.analysis.transforms import backTransformInterval, backTransformMean
@@ -188,6 +189,7 @@ def buildReport(
   boxPlots: bool = False,
   doseResponse: DoseResponse = DoseResponse.none,
   quantalCurve: QuantalLink = QuantalLink.none,
+  spatial: SpatialMethod = SpatialMethod.none,
   countModels: CountModel = CountModel.none,
   otherUnits: bool = False,
   batches: Sequence[Batch] = (),
@@ -212,7 +214,7 @@ def buildReport(
         excludedValues[assessment.assessmentCode] = exclusions
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
-        missingPlots, blocks, rankTests, boxPlots, doseResponse, countModels, quantalCurve, translator,
+        missingPlots, blocks, rankTests, boxPlots, doseResponse, countModels, quantalCurve, spatial, translator,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -1045,11 +1047,13 @@ def _plainQuantity(value: float, unit: str, translator: Translator, written: str
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
   missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, countModels: CountModel, quantalCurve: QuantalLink,
-  translator: Translator,
+  spatial: SpatialMethod, translator: Translator,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
     blocks.analysed(package.design.designType)) else []
+  overTheField = lambda: [] if spatial is SpatialMethod.none else _spatialLines(
+    assessment.assessmentCode, package, layout, observations, deviations, spatial, significanceLevel, meanComparison, missingPlots, unit, translator)
   rating = package.ratingFor(assessment.assessmentCode)
   lines = [
     f"## {translator.text('report.heading.assessment', name=rating.name, code=assessment.assessmentCode)}",
@@ -1155,7 +1159,7 @@ def _assessmentSection(
     )
   elif assessment.efficacy is not None:
     lines += _efficacySubsection(assessment, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator, "###")
-  return lines + withRandomBlocks() + byRanks(), result
+  return lines + overTheField() + withRandomBlocks() + byRanks(), result
 
 
 def _augmentedDifferenceLines(result: AnovaResult, package: TrialPackage, layout: TrialLayout, significanceLevel: float, translator: Translator) -> list[str]:
@@ -1386,6 +1390,32 @@ def _correlationLines(package: TrialPackage, layout, observations, deviations, s
   return lines
 
 
+def _spatialLines(assessmentCode, package: TrialPackage, layout, observations, deviations, method: SpatialMethod, significanceLevel, meanComparison,
+                  missingPlots, unit: str, translator: Translator) -> list[str]:
+  """The analysis with the field as a covariate: the covariates fitted, the table that follows and the adjusted means."""
+  lines = [f"### {translator.text('report.spatial.heading')}", ""]
+  try:
+    result = analyzeSpatially(assessmentCode, package, layout, observations, method, missingPlots, deviations)
+  except AnalysisError as error:
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  number = lambda value, decimals=4: translator.number(value, decimals=decimals)
+  lines += [translator.text(f"report.spatial.{method.value}"), ""]
+  lines += [f"| {' | '.join(translator.text(f'report.{key}') for key in ('spatial.column.covariate', 'spatial.column.coefficient', 'contrasts.column.standardError', 'checks.column.t', 'anova.column.probability'))} |",
+            "|---|---:|---:|---:|---:|"]
+  lines += [f"| {cellText(translator.text(f'report.spatial.term.{term.name}'))} | {number(term.coefficient)} | {number(term.standardError)} "
+            f"| {number(term.tStatistic, 2)} | {_probabilityCell(term.pValue, translator)} |" for term in result.terms]
+  lines.append("")
+  lines += _anovaTable(result.analysis.table, {row.source: translator.text(f"report.anova.source.{row.source}") for row in result.analysis.table}, translator)
+  lines.append("")
+  without, with_ = number(result.errorMeanSquareUnadjusted), number(result.analysis.errorMeanSquare)
+  gained = result.relativeEfficiency > 1.0
+  lines += [translator.text("report.spatial.efficiency" if gained else "report.spatial.noGain", **{"without": without, "with": with_}
+                            | ({"efficiency": translator.number(result.relativeEfficiency, decimals=2)} if gained else {})), ""]
+  lines += _treatmentMeansLines(result.analysis, package, significanceLevel, meanComparison, unit, 3, translator,
+                                meanLabel=translator.text("report.means.column.adjustedMean", unit=unit), heading="####")
+  return lines
+
+
 def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator: Translator) -> list[str]:
   """The mixed model: how much blocks and whole plots vary, the tests, and the means with letters."""
   lines = [f"### {translator.text('report.randomBlocks.heading')}", ""]
@@ -1458,7 +1488,7 @@ def _overTimeSection(
     [own] = derived.ratings
     derived = derived.model_copy(update={"ratings": [own.model_copy(update={"name": translator.text("report.overTime.areaName", rating=rating.name)})]})
     section, _ = _assessmentSection(
-      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, DoseResponse.none, CountModel.none, QuantalLink.none, translator)
+      derived.assessmentFor(areaCode(ratingCode)), derived, layout, areas, (), _Exclusions({}), significanceLevel, meanComparison, missingPlots, blocks, RankTests.ordinal, False, DoseResponse.none, CountModel.none, QuantalLink.none, SpatialMethod.none, translator)
     lines += section
   return lines
 
