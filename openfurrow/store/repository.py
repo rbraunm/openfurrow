@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-from sqlalchemy import delete, event, func, inspect, select
+from sqlalchemy import delete, event, func, inspect, select, tuple_
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, selectinload
 
@@ -727,14 +727,18 @@ def loadCheckPlots(session: Session, trialCode: str) -> list[CheckPlot]:
 
 
 def _observationRows(session: Session, trialCode: str, observations: list[Observation],
-                     removed: list[tuple[int, str, int | None]] = []) -> dict[tuple[int, str, int], ObservationRow]:
-  """The rows of a trial that hold the values named, by plot, assessment and subsample, read in one query for each assessment."""
+                     removed: list[tuple[int, str, int | None]] = []) -> dict[tuple[int, str, int], Observation]:
+  """The values a trial holds of the assessments named, by plot, assessment and subsample, read in one query for each assessment."""
   assessments = {one.assessmentCode for one in observations} | {assessmentCode for _, assessmentCode, _ in removed}
   if not assessments:
     return {}
-  rows = session.execute(select(ObservationRow).where(
-    ObservationRow.trialCode == trialCode, ObservationRow.assessmentCode.in_(sorted(assessments)))).scalars().all()
-  return {(row.plotNumber, row.assessmentCode, row.subsample): row for row in rows}
+  rows = session.execute(select(
+    ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample, ObservationRow.numericValue,
+    ObservationRow.textValue, ObservationRow.outOfRangeConfirmed,
+  ).where(ObservationRow.trialCode == trialCode, ObservationRow.assessmentCode.in_(sorted(assessments)))).all()
+  return {(row.plotNumber, row.assessmentCode, row.subsample): Observation(
+    plotNumber=row.plotNumber, assessmentCode=row.assessmentCode, value=_joinValue(row.numericValue, row.textValue),
+    subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed) for row in rows}
 
 
 def saveObservations(session: Session, trialCode: str, observations: list[Observation]) -> None:
@@ -762,11 +766,6 @@ def _observationValues(trialCode: str, observation: Observation) -> dict:
     "subsample": observation.subsample or 0, "numericValue": numericValue, "textValue": textValue,
     "outOfRangeConfirmed": observation.outOfRangeConfirmed,
   }
-
-
-def _observationOf(row: ObservationRow) -> Observation:
-  return Observation(plotNumber=row.plotNumber, assessmentCode=row.assessmentCode, value=_joinValue(row.numericValue, row.textValue),
-                     subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed)
 
 
 def valueCounts(session: Session, trialCode: str) -> dict[str, int]:
@@ -806,35 +805,46 @@ def changeObservations(
   """Write each value given over the one its plot has, and take out each one removed."""
   # What a trial weighs changes by the values that change: weighing the whole trial for each value of a rater would hold everyone up.
   held = session.scalar(select(func.count()).select_from(ObservationRow).where(ObservationRow.trialCode == trialCode))
-  rows = _observationRows(session, trialCode, observations, removed)
+  stored = _observationRows(session, trialCode, observations, removed)
   gone, change = 0, 0
   session.info[_byItsValues] = trialCode
   try:
+    leaving = []
     for plotNumber, assessmentCode, subsample in removed:
-      row = rows.get((plotNumber, assessmentCode, subsample or 0))
-      if row is not None:
+      was = stored.get((plotNumber, assessmentCode, subsample or 0))
+      if was is not None:
         gone += 1
-        change -= _bytesOf(_observationOf(row))
-        session.delete(row)
+        change -= _bytesOf(was)
+        leaving.append((trialCode, plotNumber, assessmentCode, subsample or 0))
     added, written = [], []
     for observation in observations:
-      row = rows.get((observation.plotNumber, observation.assessmentCode, observation.subsample or 0))
-      if row is None:
+      was = stored.get((observation.plotNumber, observation.assessmentCode, observation.subsample or 0))
+      if was is None:
         added.append(_observationValues(trialCode, observation))
         continue
       gone += 1
-      change -= _bytesOf(_observationOf(row))
+      change -= _bytesOf(was)
       written.append(_observationValues(trialCode, observation))
-      session.expunge(row)
+    _removeObservations(session, leaving)
     insertRows(session, ObservationRow, added)
     changeRows(session, ObservationRow, ("trialCode", "plotNumber", "assessmentCode", "subsample"), written)
     session.flush()
+    trial = session.get(TrialRow, trialCode)
+    if trial is not None:
+      session.expire(trial, ["observations"])
   finally:
     session.info.pop(_byItsValues, None)
   after = held - gone + len(observations)
   change += sum(_bytesOf(one) for one in observations) + max(after - 1, 0) - max(held - 1, 0)
   changes = session.info.setdefault(_sizeChanges, {})
   changes[trialCode] = changes.get(trialCode, 0) + change
+
+
+def _removeObservations(session: Session, keys: list[tuple[str, int, str, int]]) -> None:
+  """Take out the values the keys name, in as few statements as the database allows."""
+  held = (ObservationRow.trialCode, ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample)
+  for start in range(0, len(keys), _atATime):
+    session.execute(delete(ObservationRow).where(tuple_(*held).in_(keys[start:start + _atATime])))
 
 
 def _bytesOf(observation: Observation) -> int:

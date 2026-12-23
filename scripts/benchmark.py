@@ -135,8 +135,10 @@ def main() -> None:
     lines.append((f"{name} ({size // 1024} kB)", took(lambda address=address: client.get(address), cold=True)))
 
   if given.profile:
+    # Values that differ from the ones already recorded: writing the same ones again changes nothing and would profile a refusal to work.
+    third = [one.model_copy(update={"value": (one.value or 0.0) + 7.0}) for one in values]
     for name, work in (("a trial of 2,000 plots added", lambda: _addedAgain(workspace, big, place)),
-                       ("2,000 values recorded over them", lambda: workspace.recordValues("BENCH-BIG", "Y", again, reason="Profiled"))):
+                       ("2,000 values recorded over them", lambda: workspace.recordValues("BENCH-BIG", "Y", third, reason="Profiled"))):
       print(f"\nWhere the time goes: {name}")
       print(_profiled(work))
   width = max(len(name) for name, _ in lines)
