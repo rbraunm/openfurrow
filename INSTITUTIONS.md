@@ -73,6 +73,29 @@ What is **not** tested: real hardware. The sizes and the engines above are Playw
 Android phone or Chromebook has been held in a hand and used in a field. Nor has a screen reader. A pilot that does
 either is worth more than any of the above, and we would like to hear what it found.
 
+## How many people at once
+
+A value is written in one transaction, and the store serialises those: SQLite with the write lock on the file,
+PostgreSQL with one on the row. That, and not the server's threads, is the ceiling. Raising the threads from 16 to 64
+changed what one server took in a second by three per cent.
+
+Measured with `python scripts/loadTest.py`, which anyone can point at their own server, on one ordinary workstation
+with the store on SQLite:
+
+| At once, for a minute | What they waited |
+|---|---|
+| 30 recording | median 63 ms, 95 % within 355 ms, none failed |
+| 100 recording | about 16 values a second, median 1.0 s; the store's lock, not the threads |
+| 5 opening reports, beside the 30 | median 527 ms |
+
+A station is nowhere near the second row: a person gives a value every few seconds at most, so thirty technicians at
+once are thirty values in a few seconds. A department that wants a hundred people recording at the same moment runs
+the store on PostgreSQL, where a write locks a row and not the store.
+
+How many trials the store holds matters to one page only: the list a person lands on and the calendar beside it both
+ask every open trial what it is waiting for. On a store of 300 open trials the list takes 607 ms and the calendar
+539 ms (`python scripts/benchmark.py --trials 300`); a trial's own page takes 67 ms whatever else is there.
+
 ## The numbers
 
 [VALIDATION.md](VALIDATION.md) sets every figure of published worked analyses beside what OpenFurrow computes and what R computes. Anyone can repeat it on the machine it
