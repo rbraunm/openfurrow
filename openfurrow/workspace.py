@@ -170,7 +170,7 @@ from openfurrow.schema.deviation import (
   excludedPlots as _excludedPlots,
   numbered as _numbered,
 )
-from openfurrow.schema.document import checkObservationValues as _checkObservationValues
+from openfurrow.schema.document import ValueRefused as _ValueRefused, checkObservationValues as _checkObservationValues
 from openfurrow.schema.plotNote import (
   PlotNote,
   PlotNoteError,
@@ -2458,6 +2458,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None and not one.notAvailable]
     try:
       _checkObservationValues(package, written)
+    except _ValueRefused as refused:
+      raise ObservationImportError(str(refused), refused.phrase) from refused
     except ValueError as error:
       raise ObservationImportError(str(error)) from error
     replacing = any(state(stored.get(key))[0] is not None for key in changed)

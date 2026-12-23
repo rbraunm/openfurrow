@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import datetime
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import Enum
 from typing import Any
 
@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from openfurrow.design import generateLayout
 from openfurrow.i18n import sourceLocale, translatorFor
+from openfurrow.i18n.phrase import Phrase
 from openfurrow.identity.model import Permission
 from openfurrow.schema import CheckPlot, Deviation, Observation, PlotAssignment, RandomizationMethod, TrialLayout, TrialPackage
 from openfurrow.schema.deviation import DeviationError, checkDeviations
@@ -74,26 +75,6 @@ def checkedRule(area: EditArea, rule: EditRule) -> EditRule:
     taken = ", ".join(taken.value for taken in EditRule if taken in rulesOf[area])
     raise ValueError(f"{area.value} are not edited {rule.value}: the first value entered would lock them; they take {taken}")
   return rule
-
-
-@dataclass(frozen=True)
-class Phrase:
-  """A message of the catalog and what fills it: text, a date, a list of codes, or another phrase."""
-
-  key: str
-  values: dict[str, Any] = field(default_factory=dict)
-
-  def said(self, translator) -> str:
-    def shown(value) -> str:
-      if isinstance(value, Phrase):
-        return value.said(translator)
-      if isinstance(value, datetime.date):
-        return translator.date(value)
-      if isinstance(value, (list, tuple)):
-        return ", ".join(str(item) for item in value)
-      return str(value)
-
-    return translator.text(self.key, **{name: shown(value) for name, value in self.values.items()})
 
 
 class EditRefused(ValueError):

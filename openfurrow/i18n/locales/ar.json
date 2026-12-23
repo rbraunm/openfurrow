@@ -1,6 +1,70 @@
 {
   "locale": "ar",
   "messages": {
+    "value.where": {
+      "text": "القطعة ⁦{plot}⁩، التقييم '⁦{assessment}⁩'",
+      "status": "machineDraft"
+    },
+    "value.whereSubsample": {
+      "text": "القطعة ⁦{plot}⁩، التقييم '⁦{assessment}⁩'، العينة الفرعية ⁦{subsample}⁩",
+      "status": "machineDraft"
+    },
+    "value.noSuchAssessment": {
+      "text": "{where}: {said}",
+      "status": "machineDraft"
+    },
+    "value.workedOut": {
+      "text": "{where}: تُحسَب قيمه من تقييمات أخرى؛ فلا تُسجّل أي قيمة",
+      "status": "machineDraft"
+    },
+    "value.noSubsamples": {
+      "text": "{where}: ذُكرت العينة الفرعية ⁦{subsample}⁩، والتقييم لا يأخذ عينات فرعية",
+      "status": "machineDraft"
+    },
+    "value.subsampleNeeded": {
+      "text": "{where}: يأخذ التقييم ⁦{count}⁩ عينات فرعية؛ والقيمة بلا رقم عينة فرعية",
+      "status": "machineDraft"
+    },
+    "value.subsampleBeyond": {
+      "text": "{where}: العينة الفرعية ⁦{subsample}⁩ تتجاوز الـ⁦{count}⁩ التي يأخذها التقييم",
+      "status": "machineDraft"
+    },
+    "value.twice": {
+      "text": "{where}: ذُكر مرتين",
+      "status": "machineDraft"
+    },
+    "value.notANumber": {
+      "text": "{where}: ⁦{value}⁩ ليس عددًا منتهيًا",
+      "status": "machineDraft"
+    },
+    "value.notADay": {
+      "text": "{where}: ⁦{value}⁩ ليس يومًا من التقويم، يُكتب ⁦2026-04-30⁩",
+      "status": "machineDraft"
+    },
+    "value.noText": {
+      "text": "{where}: ⁦{value}⁩ ليس نصًا يُسجّل: شيء غير فارغ، بـ⁦{most}⁩ حرفًا على الأكثر",
+      "status": "machineDraft"
+    },
+    "value.notACategory": {
+      "text": "{where}: ⁦{value}⁩ ليس من ⁦{values}⁩",
+      "status": "machineDraft"
+    },
+    "value.noCount": {
+      "text": "{where}: ⁦{value}⁩ ليس عددًا معدودًا",
+      "status": "machineDraft"
+    },
+    "value.noCountOutOf": {
+      "text": "{where}: ⁦{value}⁩ ليس عددًا من ⁦{number}⁩",
+      "status": "machineDraft"
+    },
+    "value.outsideLimits": {
+      "text": "{where}: ⁦{value}⁩ خارج حدود المتغير ولم يُؤكّد",
+      "status": "machineDraft"
+    },
+    "value.confirmedButInside": {
+      "text": "{where}: سُجّل تأكيد لقيمة ليست خارج الحدود",
+      "status": "machineDraft"
+    },
     "diagnostic.equalVariance.clear": {
       "text": "لا يوجد دليل على عدم تجانس التباين",
       "status": "machineDraft"

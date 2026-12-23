@@ -1,6 +1,70 @@
 {
   "locale": "es",
   "messages": {
+    "value.where": {
+      "text": "parcela {plot}, evaluación '{assessment}'",
+      "status": "machineDraft"
+    },
+    "value.whereSubsample": {
+      "text": "parcela {plot}, evaluación '{assessment}', submuestra {subsample}",
+      "status": "machineDraft"
+    },
+    "value.noSuchAssessment": {
+      "text": "{where}: {said}",
+      "status": "machineDraft"
+    },
+    "value.workedOut": {
+      "text": "{where}: sus valores se calculan a partir de otras evaluaciones; no se registra ninguno",
+      "status": "machineDraft"
+    },
+    "value.noSubsamples": {
+      "text": "{where}: se indica la submuestra {subsample}, pero la evaluación no toma submuestras",
+      "status": "machineDraft"
+    },
+    "value.subsampleNeeded": {
+      "text": "{where}: la evaluación toma {count} submuestras; el valor no lleva número de submuestra",
+      "status": "machineDraft"
+    },
+    "value.subsampleBeyond": {
+      "text": "{where}: la submuestra {subsample} supera las {count} que toma la evaluación",
+      "status": "machineDraft"
+    },
+    "value.twice": {
+      "text": "{where}: indicado dos veces",
+      "status": "machineDraft"
+    },
+    "value.notANumber": {
+      "text": "{where}: {value} no es un número finito",
+      "status": "machineDraft"
+    },
+    "value.notADay": {
+      "text": "{where}: {value} no es un día del calendario, escrito como 2026-04-30",
+      "status": "machineDraft"
+    },
+    "value.noText": {
+      "text": "{where}: {value} no es texto que registrar: algo no vacío, de {most} caracteres como máximo",
+      "status": "machineDraft"
+    },
+    "value.notACategory": {
+      "text": "{where}: {value} no es ninguno de {values}",
+      "status": "machineDraft"
+    },
+    "value.noCount": {
+      "text": "{where}: {value} no es un recuento",
+      "status": "machineDraft"
+    },
+    "value.noCountOutOf": {
+      "text": "{where}: {value} no es un recuento sobre {number}",
+      "status": "machineDraft"
+    },
+    "value.outsideLimits": {
+      "text": "{where}: {value} queda fuera de los límites de la variable y no se confirmó",
+      "status": "machineDraft"
+    },
+    "value.confirmedButInside": {
+      "text": "{where}: se registra una confirmación para un valor que no queda fuera de los límites",
+      "status": "machineDraft"
+    },
     "diagnostic.equalVariance.clear": {
       "text": "Sin evidencia de varianzas desiguales",
       "status": "machineDraft"

@@ -8,6 +8,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from openfurrow.config.profile import ImportFormat, ImportProfile
+from openfurrow.i18n.phrase import Phrase
 from openfurrow.importers.spreadsheet import SheetTable, SpreadsheetError, readTable
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.dateAndTime import isCalendarDay
@@ -20,7 +21,11 @@ _observed = ("observedAt", "observedBy", "observedWhere")
 
 
 class ObservationImportError(ValueError):
-  """An observation file is malformed or contains invalid data."""
+  """An observation file is malformed, or a value does not fit its rating; `phrase` says why where a rater reads it."""
+
+  def __init__(self, message: str, phrase: Phrase | None = None) -> None:
+    super().__init__(message)
+    self.phrase = phrase
 
 
 class ImportWarning(BaseModel):

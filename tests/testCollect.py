@@ -280,3 +280,19 @@ def testAPlotWithNothingToRecordIsKeptAndCountedAsDone(client, location):
   [refusal] = send(client, {"plot": 101, "value": 7.0, "notAvailable": True})
   assert refusal["status"] == "refused" and "not both true" in refusal["message"], "a value and the mark are not both given"
   workspace.close()
+
+
+@pytest.mark.parametrize("locale, said", [
+  ("es", "no es un número finito"), ("fr", "n’est pas un nombre fini"),
+  ("ar", "ليس عددًا منتهيًا"),
+])
+def testARefusedValueIsSaidInTheRatersOwnLanguage(client, location, locale, said):
+  """A field technician reads the page in their language; the rule that refused their value is in it too."""
+  answer = client.post(f"/trials/KIT-1/collect/values?locale={locale}",
+                       data=json.dumps({"values": [{"opened": None, "assessment": "SEV", "plot": 101, "value": "a word"}]}))
+  [result] = answer.get_json()["results"]
+  assert result["status"] == "refused" and said in result["message"]
+  assert "is not a finite number" not in result["message"]
+  english = client.post("/trials/KIT-1/collect/values?locale=en-US",
+                        data=json.dumps({"values": [{"opened": None, "assessment": "SEV", "plot": 102, "value": "a word"}]}))
+  assert "'a word' is not a finite number" in english.get_json()["results"][0]["message"]

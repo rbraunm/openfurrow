@@ -1,6 +1,70 @@
 {
   "locale": "fr",
   "messages": {
+    "value.where": {
+      "text": "parcelle {plot}, évaluation '{assessment}'",
+      "status": "machineDraft"
+    },
+    "value.whereSubsample": {
+      "text": "parcelle {plot}, évaluation '{assessment}', sous-échantillon {subsample}",
+      "status": "machineDraft"
+    },
+    "value.noSuchAssessment": {
+      "text": "{where} : {said}",
+      "status": "machineDraft"
+    },
+    "value.workedOut": {
+      "text": "{where} : ses valeurs sont calculées à partir d’autres évaluations ; aucune ne s’enregistre",
+      "status": "machineDraft"
+    },
+    "value.noSubsamples": {
+      "text": "{where} : le sous-échantillon {subsample} est indiqué, mais l’évaluation n’en prend pas",
+      "status": "machineDraft"
+    },
+    "value.subsampleNeeded": {
+      "text": "{where} : l’évaluation prend {count} sous-échantillons ; la valeur n’en porte aucun numéro",
+      "status": "machineDraft"
+    },
+    "value.subsampleBeyond": {
+      "text": "{where} : le sous-échantillon {subsample} dépasse les {count} que prend l’évaluation",
+      "status": "machineDraft"
+    },
+    "value.twice": {
+      "text": "{where} : donné deux fois",
+      "status": "machineDraft"
+    },
+    "value.notANumber": {
+      "text": "{where} : {value} n’est pas un nombre fini",
+      "status": "machineDraft"
+    },
+    "value.notADay": {
+      "text": "{where} : {value} n’est pas un jour du calendrier, écrit 2026-04-30",
+      "status": "machineDraft"
+    },
+    "value.noText": {
+      "text": "{where} : {value} n’est pas un texte à enregistrer : quelque chose qui n’est pas vide, de {most} caractères au plus",
+      "status": "machineDraft"
+    },
+    "value.notACategory": {
+      "text": "{where} : {value} n’est aucun de {values}",
+      "status": "machineDraft"
+    },
+    "value.noCount": {
+      "text": "{where} : {value} n’est pas un compte",
+      "status": "machineDraft"
+    },
+    "value.noCountOutOf": {
+      "text": "{where} : {value} n’est pas un compte sur {number}",
+      "status": "machineDraft"
+    },
+    "value.outsideLimits": {
+      "text": "{where} : {value} est hors des limites de la variable et n’a pas été confirmé",
+      "status": "machineDraft"
+    },
+    "value.confirmedButInside": {
+      "text": "{where} : une confirmation est enregistrée pour une valeur qui n’est pas hors des limites",
+      "status": "machineDraft"
+    },
     "diagnostic.equalVariance.clear": {
       "text": "Aucun signe d’inégalité des variances",
       "status": "machineDraft"

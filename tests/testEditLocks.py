@@ -183,7 +183,7 @@ def testWhatWouldBreakRecordedDataIsRefusedWhateverTheSettingsSay(setup):
     workspace.editPackage(trialCode, changed(workspace, lambda data: data["ratings"][1].update(allowedValues=["none", "high"])),
                           frozenset({"valuesRead:SEV"}))
   page = pages.send("ratings", {"ratings.1.allowedValues": "none\nhigh", "confirm": "valuesRead:SEV"})
-  assert page.status_code == 400 and "is not one of [&#39;none&#39;, &#39;high&#39;]" in text(page)
+  assert page.status_code == 400 and "is not one of none, high" in text(page)
 
   said = refusal(workspace, fewerBlocks, frozenset({"layoutRedrawn"}))
   assert said == ("This change draws the layout again, and plots 401, 402, 403 hold values. Values are kept by plot, so "

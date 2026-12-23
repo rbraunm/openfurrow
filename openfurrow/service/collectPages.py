@@ -201,7 +201,10 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         return {"status": "reason", "message": translatorOf().text("web.entry.reasonNeeded")}
       except EditRefused as refused:
         return {"status": "refused", "message": refused.phrase.said(translatorOf())}
-      except (ObservationImportError, ValidationError) as error:
+      except ObservationImportError as error:
+        return {"status": "refused",
+                "message": error.phrase.said(translatorOf()) if error.phrase is not None else str(error)}
+      except ValidationError as error:
         return {"status": "refused", "message": str(error)}
       return {"status": "saved"}
 

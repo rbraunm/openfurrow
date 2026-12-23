@@ -1,6 +1,70 @@
 {
   "locale": "en-US",
   "messages": {
+    "value.where": {
+      "text": "plot {plot}, assessment '{assessment}'",
+      "status": "source"
+    },
+    "value.whereSubsample": {
+      "text": "plot {plot}, assessment '{assessment}', subsample {subsample}",
+      "status": "source"
+    },
+    "value.noSuchAssessment": {
+      "text": "{where}: {said}",
+      "status": "source"
+    },
+    "value.workedOut": {
+      "text": "{where}: its values are worked out from other assessments; none is recorded",
+      "status": "source"
+    },
+    "value.noSubsamples": {
+      "text": "{where}: subsample {subsample} given, but the assessment takes no subsamples",
+      "status": "source"
+    },
+    "value.subsampleNeeded": {
+      "text": "{where}: the assessment takes {count} subsamples; the value has no subsample number",
+      "status": "source"
+    },
+    "value.subsampleBeyond": {
+      "text": "{where}: subsample {subsample} is beyond the {count} the assessment takes",
+      "status": "source"
+    },
+    "value.twice": {
+      "text": "{where}: given twice",
+      "status": "source"
+    },
+    "value.notANumber": {
+      "text": "{where}: {value} is not a finite number",
+      "status": "source"
+    },
+    "value.notADay": {
+      "text": "{where}: {value} is not a day of the calendar, written as 2026-04-30",
+      "status": "source"
+    },
+    "value.noText": {
+      "text": "{where}: {value} is no text to record: something that is not blank, of at most {most} characters",
+      "status": "source"
+    },
+    "value.notACategory": {
+      "text": "{where}: {value} is not one of {values}",
+      "status": "source"
+    },
+    "value.noCount": {
+      "text": "{where}: {value} is no count",
+      "status": "source"
+    },
+    "value.noCountOutOf": {
+      "text": "{where}: {value} is no count out of {number}",
+      "status": "source"
+    },
+    "value.outsideLimits": {
+      "text": "{where}: {value} is outside the rating's limits and was not confirmed",
+      "status": "source"
+    },
+    "value.confirmedButInside": {
+      "text": "{where}: a confirmation is recorded for a value that is not outside the limits",
+      "status": "source"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "source"

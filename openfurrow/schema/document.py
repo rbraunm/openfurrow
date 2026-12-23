@@ -11,6 +11,8 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from openfurrow.i18n import sourceLocale, translatorFor
+from openfurrow.i18n.phrase import Phrase
 from openfurrow.schema.assessment import AssessmentDataType, Rating
 from openfurrow.schema.assessment import longestText
 from openfurrow.schema.dateAndTime import isCalendarDay
@@ -115,29 +117,39 @@ def isOutOfRange(rating: Rating, value: float) -> bool:
   )
 
 
+class ValueRefused(ValueError):
+  """A value that is not recorded; `phrase` says why in the reader's language, since a rater reads it."""
+
+  def __init__(self, phrase: Phrase) -> None:
+    super().__init__(phrase.said(translatorFor(sourceLocale)))
+    self.phrase = phrase
+
+
 def checkObservationValues(package: TrialPackage, observations: list[Observation]) -> None:
   """Raise unless every value fits its assessment's rating."""
   seen = set()
   for observation in observations:
-    where = f"plot {observation.plotNumber}, assessment '{observation.assessmentCode}'"
+    where = Phrase("value.where", {"plot": observation.plotNumber, "assessment": observation.assessmentCode})
+    refuse = lambda key, **values: ValueRefused(Phrase(key, {"where": where} | values))
     try:
       rating = package.ratingFor(observation.assessmentCode)
     except KeyError as error:
-      raise ValueError(f"{where}: {error.args[0]}") from error
+      raise refuse("value.noSuchAssessment", said=error.args[0]) from error
     if package.assessmentFor(observation.assessmentCode).calculation is not None:
-      raise ValueError(f"{where}: its values are worked out from other assessments; none is recorded")
+      raise refuse("value.workedOut")
     subsamples = package.assessmentFor(observation.assessmentCode).subsamples
     if subsamples is None and observation.subsample is not None:
-      raise ValueError(f"{where}: subsample {observation.subsample} given, but the assessment takes no subsamples")
+      raise refuse("value.noSubsamples", subsample=observation.subsample)
     if subsamples is not None:
       if observation.subsample is None:
-        raise ValueError(f"{where}: the assessment takes {subsamples.count} subsamples; the value has no subsample number")
+        raise refuse("value.subsampleNeeded", count=subsamples.count)
       if observation.subsample > subsamples.count:
-        raise ValueError(f"{where}: subsample {observation.subsample} is beyond the {subsamples.count} the assessment takes")
-      where += f", subsample {observation.subsample}"
+        raise refuse("value.subsampleBeyond", subsample=observation.subsample, count=subsamples.count)
+      where = Phrase("value.whereSubsample", {"plot": observation.plotNumber, "assessment": observation.assessmentCode,
+                                              "subsample": observation.subsample})
     key = (observation.plotNumber, observation.assessmentCode, observation.subsample)
     if key in seen:
-      raise ValueError(f"{where}: given twice")
+      raise refuse("value.twice")
     seen.add(key)
     value = observation.value
     outside = False
@@ -145,23 +157,24 @@ def checkObservationValues(package: TrialPackage, observations: list[Observation
       pass
     elif rating.dataType is AssessmentDataType.numeric:
       if isinstance(value, str) or not math.isfinite(value):
-        raise ValueError(f"{where}: {value!r} is not a finite number")
+        raise refuse("value.notANumber", value=repr(value))
       outside = isOutOfRange(rating, value)
     elif rating.dataType is AssessmentDataType.date:
       if not isinstance(value, str) or not isCalendarDay(value):
-        raise ValueError(f"{where}: {value!r} is not a day of the calendar, written as 2026-04-30")
+        raise refuse("value.notADay", value=repr(value))
     elif rating.dataType is AssessmentDataType.text:
       if not isinstance(value, str) or not value.strip() or len(value) > longestText:
-        raise ValueError(f"{where}: {value!r} is no text to record: something that is not blank, of at most {longestText} characters")
+        raise refuse("value.noText", value=repr(value), most=longestText)
     elif not isinstance(value, str) or value not in rating.allowedValues:
-      raise ValueError(f"{where}: {value!r} is not one of {rating.allowedValues}")
+      raise refuse("value.notACategory", value=repr(value), values=rating.allowedValues)
     whole = package.assessmentFor(observation.assessmentCode).outOf
     if whole is not None and value is not None and (not float(value).is_integer() or value < 0 or (whole.number is not None and value > whole.number)):
-      raise ValueError(f"{where}: {value:g} is no count" + (f" out of {whole.number}" if whole.number is not None else ""))
+      raise (refuse("value.noCountOutOf", value=f"{value:g}", number=whole.number) if whole.number is not None
+             else refuse("value.noCount", value=f"{value:g}"))
     if outside and not observation.outOfRangeConfirmed:
-      raise ValueError(f"{where}: {value} is outside the rating's limits and was not confirmed")
+      raise refuse("value.outsideLimits", value=value)
     if observation.outOfRangeConfirmed and not outside:
-      raise ValueError(f"{where}: a confirmation is recorded for a value that is not outside the limits")
+      raise refuse("value.confirmedButInside")
 
 
 def _byPlotNumber(plots: list[PlotAssignment] | list[CheckPlot]) -> dict[int, PlotAssignment | CheckPlot]:

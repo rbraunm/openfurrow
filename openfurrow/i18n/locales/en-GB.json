@@ -1,6 +1,70 @@
 {
   "locale": "en-GB",
   "messages": {
+    "value.where": {
+      "text": "plot {plot}, assessment '{assessment}'",
+      "status": "humanApproved"
+    },
+    "value.whereSubsample": {
+      "text": "plot {plot}, assessment '{assessment}', subsample {subsample}",
+      "status": "humanApproved"
+    },
+    "value.noSuchAssessment": {
+      "text": "{where}: {said}",
+      "status": "humanApproved"
+    },
+    "value.workedOut": {
+      "text": "{where}: its values are worked out from other assessments; none is recorded",
+      "status": "humanApproved"
+    },
+    "value.noSubsamples": {
+      "text": "{where}: subsample {subsample} given, but the assessment takes no subsamples",
+      "status": "humanApproved"
+    },
+    "value.subsampleNeeded": {
+      "text": "{where}: the assessment takes {count} subsamples; the value has no subsample number",
+      "status": "humanApproved"
+    },
+    "value.subsampleBeyond": {
+      "text": "{where}: subsample {subsample} is beyond the {count} the assessment takes",
+      "status": "humanApproved"
+    },
+    "value.twice": {
+      "text": "{where}: given twice",
+      "status": "humanApproved"
+    },
+    "value.notANumber": {
+      "text": "{where}: {value} is not a finite number",
+      "status": "humanApproved"
+    },
+    "value.notADay": {
+      "text": "{where}: {value} is not a day of the calendar, written as 2026-04-30",
+      "status": "humanApproved"
+    },
+    "value.noText": {
+      "text": "{where}: {value} is no text to record: something that is not blank, of at most {most} characters",
+      "status": "humanApproved"
+    },
+    "value.notACategory": {
+      "text": "{where}: {value} is not one of {values}",
+      "status": "humanApproved"
+    },
+    "value.noCount": {
+      "text": "{where}: {value} is no count",
+      "status": "humanApproved"
+    },
+    "value.noCountOutOf": {
+      "text": "{where}: {value} is no count out of {number}",
+      "status": "humanApproved"
+    },
+    "value.outsideLimits": {
+      "text": "{where}: {value} is outside the rating's limits and was not confirmed",
+      "status": "humanApproved"
+    },
+    "value.confirmedButInside": {
+      "text": "{where}: a confirmation is recorded for a value that is not outside the limits",
+      "status": "humanApproved"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "humanApproved"
