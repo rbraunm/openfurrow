@@ -130,7 +130,7 @@ def testTheStepsMakeTheSameTablesOnTheEngineTheStoreIsOn(newStore):
   with engine.begin() as connection:
     # In this order: a table goes before the one it points at, which PostgreSQL insists on.
     for table in ("runFile", "auditForward", "contrast", "signOff", "invitationUse", "invitation", "trialHold", "analysisRun", "brapiImage", "attachment", "serviceRecord", "instrument",
-                  "archiveRemoval", "archivedTrial", "inspection", "mixAnalysis", "batchMovement", "batch", "protocol", "product", "plotNote", "approval", "deposit"):
+                  "archiveRemoval", "archivedTrial", "inspection", "mixAnalysis", "batchMovement", "batch", "protocol", "product", "plotNote", "approval", "deposit", "traitVariable"):
       connection.execute(text(f'DROP TABLE "{table}"'))
     connection.execute(text(
       'CREATE TABLE "retentionHold" ("trialCode" VARCHAR PRIMARY KEY REFERENCES trial ("trialCode"), "reason" TEXT NOT NULL, '

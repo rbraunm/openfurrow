@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 54
+storeVersion = 55
 log = logging.getLogger("openfurrow.store")
 
 
@@ -1147,6 +1147,35 @@ class ApprovalRow(Base):
   signedByKind: Mapped[str]
   signedByName: Mapped[str | None]
   signedAt: Mapped[datetime.datetime]
+
+
+class TraitVariableRow(Base):
+  """One variable of a crop's trait dictionary, as the dictionary publishes it."""
+
+  __tablename__ = "traitVariable"
+
+  variableIdentifier: Mapped[str] = mapped_column(primary_key=True)
+  variableName: Mapped[str]
+  crop: Mapped[str] = mapped_column(index=True)
+  traitIdentifier: Mapped[str | None]
+  traitName: Mapped[str]
+  traitClass: Mapped[str | None]
+  traitDescription: Mapped[str] = mapped_column(Text)
+  entity: Mapped[str | None]
+  methodIdentifier: Mapped[str | None]
+  methodName: Mapped[str | None]
+  methodClass: Mapped[str | None]
+  methodDescription: Mapped[str] = mapped_column(Text)
+  scaleIdentifier: Mapped[str | None]
+  scaleName: Mapped[str | None]
+  scaleClass: Mapped[str]
+  decimalPlaces: Mapped[int | None]
+  lowerLimit: Mapped[float | None]
+  upperLimit: Mapped[float | None]
+  categoriesText: Mapped[str] = mapped_column(Text)
+  addedByKind: Mapped[str]
+  addedByName: Mapped[str | None]
+  addedAt: Mapped[datetime.datetime]
 
 
 class DepositRow(Base):

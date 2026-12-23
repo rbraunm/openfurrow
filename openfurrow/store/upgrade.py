@@ -522,7 +522,37 @@ def _to54(connection: Connection) -> None:
   ).create(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54}
+def _to55(connection: Connection) -> None:
+  """The variables of a crop's trait dictionary."""
+  tables = MetaData()
+  Table(
+    "traitVariable", tables,
+    Column("variableIdentifier", String, primary_key=True),
+    Column("variableName", String, nullable=False),
+    Column("crop", String, nullable=False, index=True),
+    Column("traitIdentifier", String),
+    Column("traitName", String, nullable=False),
+    Column("traitClass", String),
+    Column("traitDescription", Text, nullable=False),
+    Column("entity", String),
+    Column("methodIdentifier", String),
+    Column("methodName", String),
+    Column("methodClass", String),
+    Column("methodDescription", Text, nullable=False),
+    Column("scaleIdentifier", String),
+    Column("scaleName", String),
+    Column("scaleClass", String, nullable=False),
+    Column("decimalPlaces", Integer),
+    Column("lowerLimit", Float),
+    Column("upperLimit", Float),
+    Column("categoriesText", Text, nullable=False),
+    Column("addedByKind", String, nullable=False),
+    Column("addedByName", String),
+    Column("addedAt", DateTime, nullable=False),
+  ).create(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54, 54: _to55}
 
 
 def versionOf(location: str) -> int:

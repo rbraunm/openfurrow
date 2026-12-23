@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import datetime
 import io
+import tempfile
 from collections.abc import Callable
+from pathlib import Path
 
 from flask import Blueprint, Response, redirect, render_template, request, send_file, url_for
 from pydantic import ValidationError
 
 from openfurrow.attachments import heardTypes, shownTypes
+from openfurrow.importers.traitDictionary import TraitDictionaryError
 from openfurrow.identity.model import Permission
 from openfurrow.reports import planMarkdown
 from openfurrow.schema.product import Product
@@ -179,6 +182,29 @@ def registerRegistryPages(blueprint: Blueprint, workspace: Workspace, translator
         problem = _said(error, translator)
     return show("trialProtocol.html", translator, 400 if problem else 200, trialCode=trialCode, package=package, typed=typed, problem=problem,
                 differences=workspace.protocolDifferences(trialCode), mayManage=mayManage())
+
+  # --- the crops' trait dictionaries
+
+  @blueprint.route("/trait-dictionaries", methods=["GET", "POST"])
+  def traitDictionaries() -> Response:
+    """The crops a trait dictionary is held for, the variables of one, and the form a dictionary is read in with."""
+    translator = translatorOf()
+    problem, kept, status = None, None, 200
+    if request.method == "POST":
+      workspace.require(Permission.manageRegistry, "server")
+      upload = request.files.get("file")
+      try:
+        if not upload or not upload.filename:
+          raise StoreError(translator.text("web.attachments.chooseFile"))
+        with tempfile.TemporaryDirectory() as folder:
+          path = Path(folder) / Path(upload.filename).name
+          path.write_bytes(upload.read())
+          kept = workspace.importTraitDictionary(path)
+      except (TraitDictionaryError, StoreError) as error:
+        problem, status = _said(error, translator), 400
+    crop, find = request.args.get("crop", "").strip(), request.args.get("find", "").strip()
+    return show("traitDictionaries.html", translator, status, crops=workspace.traitCrops(), crop=crop, find=find, kept=kept, problem=problem,
+                mayManage=mayManage(), variables=workspace.traitVariables(crop or None, find) if crop or find else [])
 
   # --- the product catalog
 

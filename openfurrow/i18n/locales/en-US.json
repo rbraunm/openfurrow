@@ -11164,6 +11164,58 @@
     "web.approvals.text": {
       "text": "The text approved",
       "status": "source"
+    },
+    "web.traits.heading": {
+      "text": "Trait dictionaries",
+      "status": "source"
+    },
+    "web.traits.intro": {
+      "text": "A crop's trait dictionary says what is measured, how, and on what scale, and gives each variable an identifier a public ontology holds. A rating made from a variable carries that identifier, so the same thing measured in two trials is known to be the same thing. Crop Ontology publishes a dictionary for each crop at cropontology.org; the file it gives (its report, a workbook of template 5) is what is read here, and a comma-separated file with the same columns is read too.",
+      "status": "source"
+    },
+    "web.traits.nothing": {
+      "text": "No trait dictionary is held yet.",
+      "status": "source"
+    },
+    "web.traits.import": {
+      "text": "Read a dictionary in",
+      "status": "source"
+    },
+    "web.traits.imported": {
+      "text": "{count} variables were read in.",
+      "status": "source"
+    },
+    "web.traits.column.crop": {
+      "text": "Crop",
+      "status": "source"
+    },
+    "web.traits.column.variables": {
+      "text": "Variables",
+      "status": "source"
+    },
+    "web.traits.column.variable": {
+      "text": "Variable",
+      "status": "source"
+    },
+    "web.traits.column.trait": {
+      "text": "What is measured",
+      "status": "source"
+    },
+    "web.traits.column.method": {
+      "text": "How",
+      "status": "source"
+    },
+    "web.traits.column.scale": {
+      "text": "Scale",
+      "status": "source"
+    },
+    "web.traits.find": {
+      "text": "Find a variable",
+      "status": "source"
+    },
+    "web.traits.noValues": {
+      "text": "This variable's scale names no values, so no rating is made from it as it stands.",
+      "status": "source"
     }
   }
 }

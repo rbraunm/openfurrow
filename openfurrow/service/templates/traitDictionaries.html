@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.traits.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="page-head"><h1>{{ t.text('web.traits.heading') }}</h1></div>
+<p class="intro">{{ t.text('web.traits.intro') }}</p>
+{% if problem %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+{% if kept %}<div class="notice" role="status"><p>{{ t.text('web.traits.imported', count=t.integer(kept)) }}</p></div>{% endif %}
+{% if crops %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr><th scope="col">{{ t.text('web.traits.column.crop') }}</th><th scope="col">{{ t.text('web.traits.column.variables') }}</th></tr></thead>
+  <tbody>
+    {% for crop, count in crops %}
+    <tr><th scope="row"><a href="{{ url_for('web.traitDictionaries', crop=crop, locale=localeArgument) }}" dir="auto">{{ crop }}</a></th>
+      <td>{{ t.integer(count) }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="notice">{{ t.text('web.traits.nothing') }}</p>{% endif %}
+<form method="get" class="find-form">
+  <label><span class="field-label" for="find">{{ t.text('web.traits.find') }}</span>
+    <input type="search" id="find" name="find" value="{{ find }}" dir="auto" autocomplete="off"></label>
+  {% if crop %}<input type="hidden" name="crop" value="{{ crop }}">{% endif %}
+  <button class="button button-quiet" type="submit">{{ t.text('web.traits.find') }}</button>
+</form>
+{% if variables %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.traits.column.variable') }}</th><th scope="col">{{ t.text('web.traits.column.trait') }}</th>
+    <th scope="col">{{ t.text('web.traits.column.method') }}</th><th scope="col">{{ t.text('web.traits.column.scale') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in variables %}
+    <tr>
+      <th scope="row"><a class="code" href="https://cropontology.org/term/{{ one.variableIdentifier }}" dir="ltr">{{ one.variableIdentifier }}</a>
+        <span dir="auto">{{ one.variableName }}</span></th>
+      <td dir="auto">{{ one.traitName }}{% if one.traitClass %} <span class="help">{{ one.traitClass }}</span>{% endif %}</td>
+      <td dir="auto">{{ one.methodName or '' }}</td>
+      <td dir="auto">{{ one.scaleName or '' }} <span class="code">{{ one.scaleClass.value }}</span>
+        {% if one.usable %}<span class="help">{{ t.text('web.traits.noValues') }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% if mayManage %}
+<section aria-labelledby="read">
+  <h2 id="read">{{ t.text('web.traits.import') }}</h2>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('web.traitDictionaries', locale=localeArgument) }}">
+    <input type="file" name="file" accept=".xlsx,.csv" required>
+    <button class="button" type="submit">{{ t.text('web.traits.import') }}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -11164,6 +11164,58 @@
     "web.approvals.text": {
       "text": "النص الموافق عليه",
       "status": "machineDraft"
+    },
+    "web.traits.heading": {
+      "text": "قواميس الصفات",
+      "status": "machineDraft"
+    },
+    "web.traits.intro": {
+      "text": "يقول قاموس صفات المحصول ما يقاس وكيف وعلى اي مقياس، ويعطي كل متغير معرفا تحفظه انطولوجيا عامة. والتقييم المصنوع من متغير يحمل ذلك المعرف، فيعرف ان الشيء نفسه المقاس في تجربتين هو الشيء نفسه. وتنشر Crop Ontology قاموسا لكل محصول على cropontology.org؛ والملف الذي تعطيه (تقريرها، مصنف القالب 5) هو ما يقرا هنا، ويقرا كذلك ملف مفصول بفواصل بالاعمدة نفسها.",
+      "status": "machineDraft"
+    },
+    "web.traits.nothing": {
+      "text": "لا يوجد قاموس صفات بعد.",
+      "status": "machineDraft"
+    },
+    "web.traits.import": {
+      "text": "قراءة قاموس",
+      "status": "machineDraft"
+    },
+    "web.traits.imported": {
+      "text": "قرئ {count} متغيرا.",
+      "status": "machineDraft"
+    },
+    "web.traits.column.crop": {
+      "text": "المحصول",
+      "status": "machineDraft"
+    },
+    "web.traits.column.variables": {
+      "text": "المتغيرات",
+      "status": "machineDraft"
+    },
+    "web.traits.column.variable": {
+      "text": "المتغير",
+      "status": "machineDraft"
+    },
+    "web.traits.column.trait": {
+      "text": "ما يقاس",
+      "status": "machineDraft"
+    },
+    "web.traits.column.method": {
+      "text": "كيف",
+      "status": "machineDraft"
+    },
+    "web.traits.column.scale": {
+      "text": "المقياس",
+      "status": "machineDraft"
+    },
+    "web.traits.find": {
+      "text": "ابحث عن متغير",
+      "status": "machineDraft"
+    },
+    "web.traits.noValues": {
+      "text": "لا يسمي مقياس هذا المتغير اي قيم، فلا يصنع منه تقييم كما هو.",
+      "status": "machineDraft"
     }
   }
 }

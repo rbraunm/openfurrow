@@ -11164,6 +11164,58 @@
     "web.approvals.text": {
       "text": "Le texte approuve",
       "status": "machineDraft"
+    },
+    "web.traits.heading": {
+      "text": "Dictionnaires de caracteres",
+      "status": "machineDraft"
+    },
+    "web.traits.intro": {
+      "text": "Le dictionnaire de caracteres d’une culture dit ce qui est mesure, comment et sur quelle echelle, et donne a chaque variable un identifiant tenu par une ontologie publique. Une evaluation faite a partir d’une variable porte cet identifiant, de sorte que la meme chose mesuree dans deux essais est reconnue comme la meme. Crop Ontology publie un dictionnaire par culture sur cropontology.org ; le fichier qu’il fournit (son rapport, un classeur du modele 5) est ce qui est lu ici, ainsi qu’un fichier separe par des virgules ayant les memes colonnes.",
+      "status": "machineDraft"
+    },
+    "web.traits.nothing": {
+      "text": "Aucun dictionnaire de caracteres n’est encore detenu.",
+      "status": "machineDraft"
+    },
+    "web.traits.import": {
+      "text": "Lire un dictionnaire",
+      "status": "machineDraft"
+    },
+    "web.traits.imported": {
+      "text": "{count} variables ont ete lues.",
+      "status": "machineDraft"
+    },
+    "web.traits.column.crop": {
+      "text": "Culture",
+      "status": "machineDraft"
+    },
+    "web.traits.column.variables": {
+      "text": "Variables",
+      "status": "machineDraft"
+    },
+    "web.traits.column.variable": {
+      "text": "Variable",
+      "status": "machineDraft"
+    },
+    "web.traits.column.trait": {
+      "text": "Ce qui est mesure",
+      "status": "machineDraft"
+    },
+    "web.traits.column.method": {
+      "text": "Comment",
+      "status": "machineDraft"
+    },
+    "web.traits.column.scale": {
+      "text": "Echelle",
+      "status": "machineDraft"
+    },
+    "web.traits.find": {
+      "text": "Trouver une variable",
+      "status": "machineDraft"
+    },
+    "web.traits.noValues": {
+      "text": "L’echelle de cette variable ne nomme aucune valeur, de sorte qu’aucune evaluation n’en est faite telle quelle.",
+      "status": "machineDraft"
     }
   }
 }

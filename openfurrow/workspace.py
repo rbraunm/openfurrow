@@ -329,6 +329,7 @@ from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
 from openfurrow.operations.approvals import ApprovalOperations
 from openfurrow.operations.deposits import DepositOperations
+from openfurrow.operations.traitDictionary import TraitDictionaryOperations
 from openfurrow.operations.attachments import AttachmentOperations
 from openfurrow.operations.brapi import BrAPIOperations
 from openfurrow.operations.brapiImages import BrAPIImageOperations
@@ -562,7 +563,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
                 DepositOperations,
                 BrAPIOperations, BrAPIImageOperations,
                 InspectionOperations, InstrumentOperations, HealthOperations, InvitationOperations, QualificationOperations, QualityOperations, RegistryOperations,
-                ResponsibilityOperations):
+                ResponsibilityOperations, TraitDictionaryOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,

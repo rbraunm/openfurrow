@@ -11164,6 +11164,58 @@
     "web.approvals.text": {
       "text": "El texto aprobado",
       "status": "machineDraft"
+    },
+    "web.traits.heading": {
+      "text": "Diccionarios de caracteres",
+      "status": "machineDraft"
+    },
+    "web.traits.intro": {
+      "text": "El diccionario de caracteres de un cultivo dice que se mide, como y en que escala, y da a cada variable un identificador que mantiene una ontologia publica. Una evaluacion hecha a partir de una variable lleva ese identificador, de modo que lo mismo medido en dos ensayos se reconoce como lo mismo. Crop Ontology publica un diccionario por cultivo en cropontology.org; el archivo que entrega (su informe, un libro de la plantilla 5) es lo que se lee aqui, y tambien un archivo separado por comas con las mismas columnas.",
+      "status": "machineDraft"
+    },
+    "web.traits.nothing": {
+      "text": "Todavia no hay ningun diccionario de caracteres.",
+      "status": "machineDraft"
+    },
+    "web.traits.import": {
+      "text": "Leer un diccionario",
+      "status": "machineDraft"
+    },
+    "web.traits.imported": {
+      "text": "Se leyeron {count} variables.",
+      "status": "machineDraft"
+    },
+    "web.traits.column.crop": {
+      "text": "Cultivo",
+      "status": "machineDraft"
+    },
+    "web.traits.column.variables": {
+      "text": "Variables",
+      "status": "machineDraft"
+    },
+    "web.traits.column.variable": {
+      "text": "Variable",
+      "status": "machineDraft"
+    },
+    "web.traits.column.trait": {
+      "text": "Que se mide",
+      "status": "machineDraft"
+    },
+    "web.traits.column.method": {
+      "text": "Como",
+      "status": "machineDraft"
+    },
+    "web.traits.column.scale": {
+      "text": "Escala",
+      "status": "machineDraft"
+    },
+    "web.traits.find": {
+      "text": "Buscar una variable",
+      "status": "machineDraft"
+    },
+    "web.traits.noValues": {
+      "text": "La escala de esta variable no nombra valores, por lo que no se hace ninguna evaluacion a partir de ella tal cual.",
+      "status": "machineDraft"
     }
   }
 }
