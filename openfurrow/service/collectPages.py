@@ -32,7 +32,7 @@ pageHours = 12
 mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay", "countUp", "countDown", "position", "incompleteBlock", "mainPlot", "scan", "scanning", "scanFailed",
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay", "countUp", "countDown", "position", "incompleteBlock", "mainPlot", "scan", "scanning", "scanFailed", "record", "recordStop", "recordKept", "recordFailed",
           *(f"fact.{name}" for name in ("block", "place", "position", "incompleteBlock", "mainPlot", "treatment", "treatmentName", "factors")))
 
 

@@ -19,6 +19,7 @@
   {% set address = url_for('web.attachment', trialCode=trialCode, attachmentID=file.attachmentID) %}
   <li>
     {% if file.isPicture %}<a href="{{ address }}"><img src="{{ address }}" alt="{{ file.caption or file.fileName }}" loading="lazy"></a>{% endif %}
+    {% if file.isRecording %}<audio controls preload="none" src="{{ address }}"></audio>{% endif %}
     <div>
       <p dir="auto">{{ file.caption or file.fileName }}</p>
       <p class="help">

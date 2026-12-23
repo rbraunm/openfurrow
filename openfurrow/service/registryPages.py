@@ -10,7 +10,7 @@ from collections.abc import Callable
 from flask import Blueprint, Response, redirect, render_template, request, send_file, url_for
 from pydantic import ValidationError
 
-from openfurrow.attachments import shownTypes
+from openfurrow.attachments import heardTypes, shownTypes
 from openfurrow.identity.model import Permission
 from openfurrow.reports import planMarkdown
 from openfurrow.schema.product import Product
@@ -94,10 +94,10 @@ def registerRegistryPages(blueprint: Blueprint, workspace: Workspace, translator
 
   @blueprint.get("/trials/<trialCode>/attachments/<int:attachmentID>")
   def attachment(trialCode: str, attachmentID: int) -> Response:
-    """An attachment's bytes: a picture to look at, anything else to save."""
+    """An attachment's bytes: a picture to look at, a recording to listen to, anything else to save."""
     held, content = workspace.attachment(trialCode, attachmentID)
-    picture = held.mediaType in shownTypes and request.args.get("save") != "yes"
-    response = send_file(io.BytesIO(content), mimetype=held.mediaType if picture else "application/octet-stream", as_attachment=not picture,
+    shown = held.mediaType in (shownTypes | heardTypes) and request.args.get("save") != "yes"
+    response = send_file(io.BytesIO(content), mimetype=held.mediaType if shown else "application/octet-stream", as_attachment=not shown,
                          download_name=held.fileName)
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response

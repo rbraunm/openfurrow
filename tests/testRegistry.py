@@ -155,6 +155,25 @@ def testAnAttachmentIsKeptByteForByteAndTravelsWithTheTrial(store, newStore):
   assert (gone.action, gone.detail["reason"], gone.detail["sha256"]) == ("attachment.remove", "Wrong plot", added.sha256)
 
 
+@pytest.mark.parametrize(("content", "kind", "heard"), [
+  (bytes((0x1A, 0x45, 0xDF, 0xA3)) + b"x" * 30 + b"A_OPUS", "audio/webm", True),
+  (bytes((0x1A, 0x45, 0xDF, 0xA3)) + b"x" * 30 + b"V_VP9" + b"A_OPUS", "video/webm", False),
+  (b"RIFF" + bytes(4) + b"WAVE" + b"x" * 20, "audio/wav", True),
+  (bytes(4) + b"ftypM4A " + b"x" * 20 + b"mp4a", "audio/mp4", True),
+  (bytes(4) + b"ftypisom" + b"x" * 20 + b"avc1mp4a", "video/mp4", False),
+  (b"OggS" + b"x" * 20, "audio/ogg", True),
+])
+def testARecordingOfAPlotIsKnownBySoundAndPlayedBack(store, location, content, kind, heard):
+  """What a file is comes from its bytes: a container that holds sound alone is a recording, one that also holds pictures is not."""
+  added = store.addAttachment("KIT-1", "said.bin", content, "What the plot looked like", None, 101)
+  assert (added.mediaType, added.isRecording, added.isPicture) == (kind, heard, False)
+  page = createApp(location).test_client().get(f"/trials/KIT-1/attachments")
+  assert (f'<audio controls preload="none" src="/trials/KIT-1/attachments/{added.attachmentID}">' in page.get_data(as_text=True)) is heard
+  served = createApp(location).test_client().get(f"/trials/KIT-1/attachments/{added.attachmentID}")
+  assert served.mimetype == (kind if heard else "application/octet-stream")
+  store.removeAttachment("KIT-1", added.attachmentID, "test")
+
+
 @pytest.mark.parametrize("arguments, message", [
   (("a.jpg", b""), "'a.jpg' is empty"), (("a\t.jpg", photo), "is not a file name to keep"), (("a.jpg", photo, "", None, 999), "has no plot 999"),
   (("a.jpg", photo, "", None, None, "NOPE"), "has no assessment 'NOPE'"),

@@ -9029,6 +9029,22 @@
       "text": "No se pudo usar la camara para escanear aqui.",
       "status": "machineDraft"
     },
+    "web.collect.record": {
+      "text": "Grabar lo que ve",
+      "status": "machineDraft"
+    },
+    "web.collect.recordStop": {
+      "text": "Detener la grabacion",
+      "status": "machineDraft"
+    },
+    "web.collect.recordKept": {
+      "text": "La grabacion queda con la parcela.",
+      "status": "machineDraft"
+    },
+    "web.collect.recordFailed": {
+      "text": "No se pudo usar el microfono aqui.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Etiquetas de parcela",
       "status": "machineDraft"

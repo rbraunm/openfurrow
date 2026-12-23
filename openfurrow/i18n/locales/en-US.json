@@ -9029,6 +9029,22 @@
       "text": "The camera could not be used for scanning here.",
       "status": "source"
     },
+    "web.collect.record": {
+      "text": "Record what you see",
+      "status": "source"
+    },
+    "web.collect.recordStop": {
+      "text": "Stop recording",
+      "status": "source"
+    },
+    "web.collect.recordKept": {
+      "text": "The recording is kept with the plot.",
+      "status": "source"
+    },
+    "web.collect.recordFailed": {
+      "text": "The microphone could not be used here.",
+      "status": "source"
+    },
     "web.labels.heading": {
       "text": "Plot labels",
       "status": "source"

@@ -9029,6 +9029,22 @@
       "text": "La camera n’a pas pu servir au scan ici.",
       "status": "machineDraft"
     },
+    "web.collect.record": {
+      "text": "Enregistrer ce que vous voyez",
+      "status": "machineDraft"
+    },
+    "web.collect.recordStop": {
+      "text": "Arreter l’enregistrement",
+      "status": "machineDraft"
+    },
+    "web.collect.recordKept": {
+      "text": "L’enregistrement est garde avec la parcelle.",
+      "status": "machineDraft"
+    },
+    "web.collect.recordFailed": {
+      "text": "Le microphone n’a pas pu etre utilise ici.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Étiquettes de parcelle",
       "status": "machineDraft"

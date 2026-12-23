@@ -9029,6 +9029,22 @@
       "text": "تعذر استخدام الكاميرا للمسح هنا.",
       "status": "machineDraft"
     },
+    "web.collect.record": {
+      "text": "سجل ما تراه",
+      "status": "machineDraft"
+    },
+    "web.collect.recordStop": {
+      "text": "اوقف التسجيل",
+      "status": "machineDraft"
+    },
+    "web.collect.recordKept": {
+      "text": "التسجيل محفوظ مع القطعة.",
+      "status": "machineDraft"
+    },
+    "web.collect.recordFailed": {
+      "text": "تعذر استخدام الميكروفون هنا.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "ملصقات القطع",
       "status": "machineDraft"

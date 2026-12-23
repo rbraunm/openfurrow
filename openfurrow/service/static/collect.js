@@ -683,6 +683,40 @@ async function takePhoto(event) {
   sendPhotos().catch(() => { offline = true; showPhotos(); });
 }
 
+let recorder = null;
+
+
+async function recordOrStop() {
+  if (recorder) {
+    recorder.stop();
+    return;
+  }
+  const { plot } = trial.plots[at];
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch {
+    part("photoStatus").textContent = said("recordFailed");
+    return;
+  }
+  const pieces = [];
+  recorder = new MediaRecorder(stream);
+  recorder.addEventListener("dataavailable", (event) => pieces.push(event.data));
+  recorder.addEventListener("stop", async () => {
+    for (const track of stream.getTracks()) track.stop();
+    recorder = null;
+    part("record").textContent = said("record");
+    const content = await new Blob(pieces).arrayBuffer();
+    const name = `recording-${plot}-${Date.now()}.${(pieces[0] && pieces[0].type.includes("mp4")) ? "mp4" : "webm"}`;
+    await stored("photos", "readwrite", (store) => store.add({ address: addresses.photo, plot, name, takenOn: today(), content }));
+    part("photoStatus").textContent = said("recordKept");
+    sendPhotos().catch(() => { offline = true; showPhotos(); });
+  });
+  recorder.start();
+  part("record").textContent = said("recordStop");
+}
+
+
 async function sendNotes() {
   let sent = 0;
   for (const note of await stored("notes", "readonly", (store) => store.getAll())) {
@@ -781,6 +815,10 @@ async function start() {
   part("keepTheirs").addEventListener("click", () => settle(false));
   part("saveFile").addEventListener("click", saveFile);
   part("photo").addEventListener("change", takePhoto);
+  if (typeof MediaRecorder === "function" && navigator.mediaDevices) {
+    part("record").hidden = false;
+    part("record").addEventListener("click", () => recordOrStop());
+  }
   part("nothing").addEventListener("click", () => inTurn(markNothing));
   part("noteSend").addEventListener("click", () => inTurn(keepNote));
   part("plots").addEventListener("toggle", showList);
