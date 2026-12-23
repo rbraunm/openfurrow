@@ -1205,6 +1205,10 @@
       "text": "parcelle {plot} (traitement {treatment}, ligne {block})",
       "status": "machineDraft"
     },
+    "report.missing.lookedAt": {
+      "text": "Parmi les parcelles sans valeur, quelqu’un a regarde celles-ci et n’a rien trouve a noter : {plots}.",
+      "status": "machineDraft"
+    },
     "report.pairs.column.criticalDifference": {
       "text": "Écart critique",
       "status": "machineDraft"

@@ -1085,6 +1085,7 @@ def _assessmentSection(
   lines.append("")
   lines += _excludedCheckLines(assessment, package, layout, observations, exclusions, translator)
   lines += _missingPlotLines(result, translator)
+  lines += _lookedAtLines(assessment.assessmentCode, observations, translator)
   if result.transform is not Transform.none:
     lines.append(
       translator.text("report.anova.transformedScale", scale=_scaleName(result.transform, result.transformOffset, translator))
@@ -1506,6 +1507,14 @@ def _missingCellText(cell, designType: DesignType, translator: Translator) -> st
   return translator.text(
     "report.missing.cellExcluded", cell=text, deviations=_deviationNumbers(cell.excludedBy, translator),
   )
+
+
+def _lookedAtLines(assessmentCode: str, observations: Sequence[Observation], translator: Translator) -> list[str]:
+  """The plots somebody looked at and found nothing to record: missing in the analysis, but not unvisited."""
+  plots = sorted({one.plotNumber for one in observations if one.assessmentCode == assessmentCode and one.notAvailable})
+  if not plots:
+    return []
+  return [translator.text("report.missing.lookedAt", plots=", ".join(translator.integer(number) for number in plots)), ""]
 
 
 def _missingPlotLines(result: AnovaResult, translator: Translator) -> list[str]:

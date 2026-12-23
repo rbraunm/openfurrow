@@ -1205,6 +1205,10 @@
       "text": "القطعة {plot} (المعاملة {treatment}، الصف {block})",
       "status": "machineDraft"
     },
+    "report.missing.lookedAt": {
+      "text": "من بين القطع بلا قيمة، نظر أحدهم إلى هذه فلم يجد ما يُسجل: {plots}.",
+      "status": "machineDraft"
+    },
     "report.pairs.column.criticalDifference": {
       "text": "الفرق الحرج",
       "status": "machineDraft"

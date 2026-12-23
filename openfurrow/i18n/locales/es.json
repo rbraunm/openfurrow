@@ -1205,6 +1205,10 @@
       "text": "parcela {plot} (tratamiento {treatment}, fila {block})",
       "status": "machineDraft"
     },
+    "report.missing.lookedAt": {
+      "text": "De las parcelas sin valor, alguien miro estas y no encontro nada que registrar: {plots}.",
+      "status": "machineDraft"
+    },
     "report.pairs.column.criticalDifference": {
       "text": "Diferencia crítica",
       "status": "machineDraft"

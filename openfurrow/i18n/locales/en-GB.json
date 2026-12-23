@@ -6689,6 +6689,10 @@
       "text": "plot {plot} (treatment {treatment}, row {block})",
       "status": "humanApproved"
     },
+    "report.missing.lookedAt": {
+      "text": "Of the plots without a value, somebody looked at these and found nothing to record: {plots}.",
+      "status": "humanApproved"
+    },
     "report.reproducibility.excludedValues": {
       "text": "Values excluded by deviations",
       "status": "humanApproved"

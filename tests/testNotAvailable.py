@@ -72,3 +72,14 @@ def testTheAnalysisTreatsAMarkedPlotAsMissing(store):
   workspace.setSetting("server", "analysis.missingPlots", "leastSquares")
   held = workspace.analyze("KIT-1", "YIELD")
   assert [one.plotNumber for one in held.missingCells] == [plot], "it is a missing plot, left out as any other"
+
+
+def testTheReportSaysWhichPlotsWereLookedAt(store):
+  workspace, document = store
+  plot = document.layout[0].plotNumber
+  workspace.setSetting("server", "analysis.missingPlots", "leastSquares")
+  assert "nothing to record" not in workspace.buildReport("KIT-1")
+  workspace.recordValues("KIT-1", "YIELD", [Observation(plotNumber=plot, assessmentCode="YIELD", value=None, notAvailable=True)], "grazed")
+  report = workspace.buildReport("KIT-1")
+  assert f"somebody looked at these and found nothing to record: {plot}." in report
+  assert f"plot {plot}" in report.lower(), "and it is named among the missing plots too"
