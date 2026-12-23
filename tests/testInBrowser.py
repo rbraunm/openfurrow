@@ -652,7 +652,7 @@ def axe():
 
 
 # WCAG 1.4.11, which axe leaves to people: the edge of a field or a button stands out from what is behind it, 3 to 1.
-faintControls = """() => {
+faintControls = r"""() => {
   const light = (color) => { const [r, g, b] = color.match(/[\d.]+/g).map(Number).map((one) => one / 255).map((one) => (one <= 0.04045 ? one / 12.92 : ((one + 0.055) / 1.055) ** 2.4));
     return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const behind = (one) => { for (let at = one; at; at = at.parentElement) { const color = getComputedStyle(at).backgroundColor; if (!/, 0\)$/.test(color) && color !== "transparent") return color; } return "rgb(255, 255, 255)"; };
@@ -759,7 +759,7 @@ def testAllCanBeDoneWithTheKeyboardAlone(site, browser):
   context.close()
 
 
-fieldPages = [f"/trials/FIELD-1/collect?{both}", "/trials/FIELD-1/entry", "/trials/FIELD-1", "/"]
+fieldPages = [f"/trials/FIELD-1/collect?{both}", "/trials/FIELD-1/entry", "/trials/FIELD-1/samples", "/trials/FIELD-1", "/"]
 
 
 @pytest.mark.parametrize("width, height", [(360, 640), (640, 360), (800, 1280), (912, 1368), (1366, 768)],
