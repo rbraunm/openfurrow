@@ -10160,6 +10160,54 @@
     "web.transfer.there": {
       "text": "هناك",
       "status": "machineDraft"
+    },
+    "web.notes.heading": {
+      "text": "ملاحظات من الحقل",
+      "status": "machineDraft"
+    },
+    "web.notes.intro": {
+      "text": "ما كتبه العاملون عند قطع بعينها أثناء العمل. الملاحظة تذكر ما شوهد بكلمات صاحبها؛ وهي لا تغير أي قيمة ولا تستبعد شيئًا. اقرأها وقرر ما إذا كانت انحرافًا.",
+      "status": "machineDraft"
+    },
+    "web.notes.none": {
+      "text": "لم يكتب أحد ملاحظة عن أي قطعة من هذه التجربة.",
+      "status": "machineDraft"
+    },
+    "web.notes.count": {
+      "text": "ملاحظات من الحقل: {count}",
+      "status": "machineDraft"
+    },
+    "web.notes.column.number": {
+      "text": "رقم",
+      "status": "machineDraft"
+    },
+    "web.notes.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "web.notes.column.written": {
+      "text": "كتبت",
+      "status": "machineDraft"
+    },
+    "web.notes.column.what": {
+      "text": "ما شوهد",
+      "status": "machineDraft"
+    },
+    "web.notes.written": {
+      "text": "{date} بواسطة {by}",
+      "status": "machineDraft"
+    },
+    "web.notes.aboutAssessment": {
+      "text": "أثناء تقييم {code}",
+      "status": "machineDraft"
+    },
+    "web.notes.action.deviation": {
+      "text": "تسجيل انحراف انطلاقًا من الملاحظة {number}",
+      "status": "machineDraft"
+    },
+    "web.notes.fromNote": {
+      "text": "يحمل النموذج أدناه ما تقوله الملاحظة {number}. بيّن نوع الانحراف وما يعنيه للتحليل، وغيّر الكلمات حيث يلزم.",
+      "status": "machineDraft"
     }
   }
 }

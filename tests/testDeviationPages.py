@@ -9,7 +9,7 @@ import re
 import pytest
 from markupsafe import escape
 
-from openfurrow import Observation, Workspace
+from openfurrow import Observation, PlotNoteFacts, Workspace
 from openfurrow.cli.main import main
 from openfurrow.i18n import availableLocales, translatorFor
 from openfurrow.schema.deviation import factsFrom, withdrawalFrom
@@ -77,6 +77,51 @@ def testTheTrialPageListsDeviationsAndMarksTheirPlotsOnTheMap(served):
                "None: every value is analyzed as recorded", f"plots {plot}", "blocks 2", "In force"):
     assert said in page
   assert f'href="/trials/{trialCode}/deviations/2"' in page and f'href="/trials/{trialCode}/deviations"' in page
+
+
+def testANoteFromTheFieldIsListedAndADeviationIsStatedFromIt(served):
+  workspace, layout, _, client = served
+  address = f"/trials/{trialCode}/deviations"
+  plot = firstOfBlock(layout, 1)
+  assert "Nobody has written a note about a plot of this trial." in text(client.get(address))
+  assert english.text("web.notes.count", count="1") not in text(client.get(f"/trials/{trialCode}"))
+
+  workspace.recordPlotNote(trialCode, PlotNoteFacts(
+    plotNumber=plot, assessmentCode="JULY", text="Flooded; the water stood over half the plot",
+    writtenOn="2026-07-02", writtenBy="R. Ortiz"))
+  page = text(client.get(address))
+  assert "Flooded; the water stood over half the plot" in page and "7/2/2026 by R. Ortiz" in page
+  assert "while rating JULY" in page and english.text("web.notes.action.deviation", number="1") in page
+  assert english.text("web.notes.count", count="1") in text(client.get(f"/trials/{trialCode}"))
+
+  fromNote = formWith(text(client.get(f"{address}?fromNote=1")), "noticedBy")
+  assert fromNote == {"kind": "", "noticedOn": "2026-07-02", "noticedBy": "R. Ortiz", "extent": "plots",
+                      "description": "Flooded; the water stood over half the plot", "numbers": str(plot),
+                      "applicationCode": "", "assessmentCode": "JULY", "appliedTreatmentCode": "", "excludedFrom": ""}
+  assert english.text("web.notes.fromNote", number="1") in text(client.get(f"{address}?fromNote=1"))
+  assert client.get(f"{address}?fromNote=2").status_code == 404
+
+  recorded = client.post(address, data=typedDeviation(layout) | {
+    "noticedOn": fromNote["noticedOn"], "noticedBy": fromNote["noticedBy"], "description": fromNote["description"],
+    "assessmentCode": "", "excludedAssessmentCodes": ["JULY"]})
+  assert recorded.status_code == 302
+  [deviation] = workspace.deviations(trialCode)
+  assert (deviation.description, deviation.noticedBy, deviation.plotNumbers) == (fromNote["description"], "R. Ortiz", [plot])
+  assert len(workspace.plotNotes(trialCode)) == 1
+
+
+def testTheEntryTableSaysAPlotHasANote(served):
+  workspace, layout, _, client = served
+  plot = firstOfBlock(layout, 1)
+  address = f"/trials/{trialCode}/entry?assessment=JULY&plots=all"
+  assert "entry-noted" not in text(client.get(address))
+  workspace.recordPlotNote(trialCode, PlotNoteFacts(
+    plotNumber=plot, text="Sprayer missed the south end", writtenOn="2026-07-02", writtenBy="R. Ortiz"))
+  workspace.recordPlotNote(trialCode, PlotNoteFacts(
+    plotNumber=plot, text="Still bare a week later", writtenOn="2026-07-09", writtenBy="R. Ortiz"))
+  page = text(client.get(address))
+  assert page.count('class="entry-noted"') == 1 and "Still bare a week later" in page
+  assert "Sprayer missed the south end" not in page
 
 
 def testADeviationIsRecordedChangedAndWithdrawnOnItsPages(served):

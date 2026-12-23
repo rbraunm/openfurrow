@@ -83,6 +83,7 @@ def registerEntryPages(
     changes = Counter(
       one.plotNumber for one in workspace.valueHistory(trialCode, assessmentCode) if one.revision > 1)
     excludedBy, exclusionUnknown = entryExclusions(workspace, trialCode, assessmentCode)
+    noted = workspace.notesByPlot(trialCode)
     numbers = [None] if subsamples is None else list(range(1, subsamples.count + 1))
     every = _rows(workspace.layoutFor(trialCode))
     blocks = sorted({row["block"] for row in every})
@@ -92,6 +93,8 @@ def registerEntryPages(
     rows = every if chosen is None else [row for row in every if row["block"] == chosen]
     for row in rows:
       row["excludedBy"] = excludedBy.get(row["plotNumber"])
+      written = noted.get(row["plotNumber"], [])
+      row["noted"] = written[-1].text if written else None
       row["changes"] = changes.get(row["plotNumber"], 0)
       row["cells"] = []
       for subsample in numbers:

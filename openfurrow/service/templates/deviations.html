@@ -2,6 +2,7 @@
 {% block title %}{{ t.text('web.deviations.heading') }} - {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
 {% block content %}
 {% import "deviationParts.html" as parts with context %}
+{% import "plotNoteParts.html" as noteParts with context %}
 <p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
 
 <div class="page-head">
@@ -12,6 +13,16 @@
 
 {% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
 
+<section class="plot-notes" id="notes" aria-label="{{ t.text('web.notes.heading') }}">
+  <h2>{{ t.text('web.notes.heading') }}</h2>
+  <p class="intro">{{ t.text('web.notes.intro') }}</p>
+  {% if plotNotes %}
+  {{ noteParts.table(plotNotes, package.trial.trialCode, mayRecordDeviations) }}
+  {% else %}
+  <p class="notice">{{ t.text('web.notes.none') }}</p>
+  {% endif %}
+</section>
+
 <section class="deviations" aria-label="{{ t.text('web.deviations.heading') }}">
   {% if deviations %}
   {{ parts.table(deviations, package.trial.trialCode) }}
@@ -21,8 +32,9 @@
 </section>
 
 {% if mayRecordDeviations %}
-<section class="deviation-record" aria-label="{{ t.text('web.deviations.record.heading') }}">
+<section class="deviation-record" id="record" aria-label="{{ t.text('web.deviations.record.heading') }}">
   <h2>{{ t.text('web.deviations.record.heading') }}</h2>
+  {% if fromNote %}<p class="notice">{{ t.text('web.notes.fromNote', number=t.integer(fromNote)) }}</p>{% endif %}
   {% if problem %}<div class="error" role="alert"><span dir="auto">{{ problem }}</span></div>{% endif %}
   <form class="import-form" method="post" action="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">
     {% include "deviationFields.html" %}

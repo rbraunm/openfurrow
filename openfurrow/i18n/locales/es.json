@@ -10160,6 +10160,54 @@
     "web.transfer.there": {
       "text": "allí",
       "status": "machineDraft"
+    },
+    "web.notes.heading": {
+      "text": "Notas del campo",
+      "status": "machineDraft"
+    },
+    "web.notes.intro": {
+      "text": "Lo que las personas escribieron en parcelas concretas mientras trabajaban. Una nota dice lo que se vio con las palabras de la persona; no cambia ningun valor ni excluye nada. Leala y decida si es una desviacion.",
+      "status": "machineDraft"
+    },
+    "web.notes.none": {
+      "text": "Nadie ha escrito una nota sobre una parcela de este ensayo.",
+      "status": "machineDraft"
+    },
+    "web.notes.count": {
+      "text": "Notas del campo: {count}",
+      "status": "machineDraft"
+    },
+    "web.notes.column.number": {
+      "text": "N.º",
+      "status": "machineDraft"
+    },
+    "web.notes.column.plot": {
+      "text": "Parcela",
+      "status": "machineDraft"
+    },
+    "web.notes.column.written": {
+      "text": "Escrita",
+      "status": "machineDraft"
+    },
+    "web.notes.column.what": {
+      "text": "Lo que se vio",
+      "status": "machineDraft"
+    },
+    "web.notes.written": {
+      "text": "{date} por {by}",
+      "status": "machineDraft"
+    },
+    "web.notes.aboutAssessment": {
+      "text": "al evaluar {code}",
+      "status": "machineDraft"
+    },
+    "web.notes.action.deviation": {
+      "text": "Registrar una desviacion a partir de la nota {number}",
+      "status": "machineDraft"
+    },
+    "web.notes.fromNote": {
+      "text": "El formulario de abajo contiene lo que dice la nota {number}. Indique de que clase de desviacion se trata y que significa para el analisis, y cambie las palabras donde haga falta.",
+      "status": "machineDraft"
     }
   }
 }

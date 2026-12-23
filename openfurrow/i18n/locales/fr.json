@@ -10160,6 +10160,54 @@
     "web.transfer.there": {
       "text": "là-bas",
       "status": "machineDraft"
+    },
+    "web.notes.heading": {
+      "text": "Notes du terrain",
+      "status": "machineDraft"
+    },
+    "web.notes.intro": {
+      "text": "Ce que les personnes ont ecrit sur des parcelles precises pendant leur travail. Une note dit ce qui a ete vu avec les mots de la personne ; elle ne change aucune valeur et n’exclut rien. Lisez-la et decidez s’il s’agit d’un ecart.",
+      "status": "machineDraft"
+    },
+    "web.notes.none": {
+      "text": "Personne n’a ecrit de note sur une parcelle de cet essai.",
+      "status": "machineDraft"
+    },
+    "web.notes.count": {
+      "text": "Notes du terrain : {count}",
+      "status": "machineDraft"
+    },
+    "web.notes.column.number": {
+      "text": "N°",
+      "status": "machineDraft"
+    },
+    "web.notes.column.plot": {
+      "text": "Parcelle",
+      "status": "machineDraft"
+    },
+    "web.notes.column.written": {
+      "text": "Ecrite",
+      "status": "machineDraft"
+    },
+    "web.notes.column.what": {
+      "text": "Ce qui a ete vu",
+      "status": "machineDraft"
+    },
+    "web.notes.written": {
+      "text": "{date} par {by}",
+      "status": "machineDraft"
+    },
+    "web.notes.aboutAssessment": {
+      "text": "lors de la notation de {code}",
+      "status": "machineDraft"
+    },
+    "web.notes.action.deviation": {
+      "text": "Enregistrer un ecart a partir de la note {number}",
+      "status": "machineDraft"
+    },
+    "web.notes.fromNote": {
+      "text": "Le formulaire ci-dessous reprend ce que dit la note {number}. Indiquez de quel type d’ecart il s’agit et ce qu’il signifie pour l’analyse, et modifiez les mots la ou il le faut.",
+      "status": "machineDraft"
     }
   }
 }

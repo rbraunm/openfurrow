@@ -438,6 +438,7 @@ table.audit td { vertical-align: top; font-size: 0.9rem; }
 textarea.deviation-description { font-family: var(--sans); font-size: 1rem; }
 .entry-table tr.excluded { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .entry-excluded { display: block; font-weight: 600; }
+.entry-noted { display: block; }
 
 .level { padding: 0.1rem 0.5rem; border: 1px solid var(--line); border-radius: var(--radius); font-size: 0.9rem; }
 .level-ok { border-color: var(--accent); color: var(--accent-ink); }

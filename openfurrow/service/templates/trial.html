@@ -87,6 +87,7 @@
   {% else %}
   <p class="notice">{{ t.text('report.deviations.none') }}</p>
   {% endif %}
+  {% if plotNotes %}<p class="notice"><a href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}#notes">{{ t.text('web.notes.count', count=t.integer(plotNotes | length)) }}</a></p>{% endif %}
   <p><a class="button button-quiet" href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.deviations.manage' if mayRecordDeviations else 'web.deviations.review') }}</a></p>
 </section>
 

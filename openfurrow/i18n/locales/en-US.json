@@ -10160,6 +10160,54 @@
     "web.transfer.there": {
       "text": "there",
       "status": "source"
+    },
+    "web.notes.heading": {
+      "text": "Notes from the field",
+      "status": "source"
+    },
+    "web.notes.intro": {
+      "text": "What people wrote at single plots while they worked. A note states what was seen in the person's own words; it changes no value and excludes nothing. Read it and decide whether it is a deviation.",
+      "status": "source"
+    },
+    "web.notes.none": {
+      "text": "Nobody has written a note about a plot of this trial.",
+      "status": "source"
+    },
+    "web.notes.count": {
+      "text": "Notes from the field: {count}",
+      "status": "source"
+    },
+    "web.notes.column.number": {
+      "text": "No.",
+      "status": "source"
+    },
+    "web.notes.column.plot": {
+      "text": "Plot",
+      "status": "source"
+    },
+    "web.notes.column.written": {
+      "text": "Written",
+      "status": "source"
+    },
+    "web.notes.column.what": {
+      "text": "What was seen",
+      "status": "source"
+    },
+    "web.notes.written": {
+      "text": "{date} by {by}",
+      "status": "source"
+    },
+    "web.notes.aboutAssessment": {
+      "text": "while rating {code}",
+      "status": "source"
+    },
+    "web.notes.action.deviation": {
+      "text": "Record a deviation from note {number}",
+      "status": "source"
+    },
+    "web.notes.fromNote": {
+      "text": "The form below holds what note {number} says. Say what kind of deviation it is and what it means for the analysis, and change the words where they need it.",
+      "status": "source"
     }
   }
 }

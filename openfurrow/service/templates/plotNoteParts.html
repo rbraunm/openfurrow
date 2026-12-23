@@ -1,0 +1,27 @@
+{# What the pages of a trial say about the notes written at its plots. #}
+{% macro table(notes, trialCode, mayRecordDeviations) %}
+<div class="table-scroll">
+  <table class="trials notes-table">
+    <thead>
+      <tr>
+        <th scope="col" class="num">{{ t.text('web.notes.column.number') }}</th>
+        <th scope="col" class="num">{{ t.text('web.notes.column.plot') }}</th>
+        <th scope="col">{{ t.text('web.notes.column.written') }}</th>
+        <th scope="col">{{ t.text('web.notes.column.what') }}</th>
+        <th scope="col"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for note in notes %}
+      <tr>
+        <td class="num code">{{ t.integer(note.number) }}</td>
+        <td class="num code">{{ t.integer(note.plotNumber) }}</td>
+        <td><span dir="auto">{{ t.text('web.notes.written', date=t.date(note.writtenOn), by=note.writtenBy) }}</span>{% if note.assessmentCode %}, <span dir="auto">{{ t.text('web.notes.aboutAssessment', code=note.assessmentCode) }}</span>{% endif %}</td>
+        <td><span dir="auto">{{ note.text }}</span></td>
+        <td class="row-action">{% if mayRecordDeviations %}<a href="{{ url_for('web.deviations', trialCode=trialCode, fromNote=note.number, locale=locale if locale != 'en-US' else none) }}#record">{{ t.text('web.notes.action.deviation', number=t.integer(note.number)) }}</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

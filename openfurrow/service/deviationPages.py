@@ -8,11 +8,19 @@ from collections.abc import Callable
 from flask import Blueprint, Response, redirect, render_template, request, url_for
 
 from openfurrow.identity.model import Permission
-from openfurrow.schema import AnalysisConsequence, Deviation, DeviationExtent, DeviationKind
+from openfurrow.schema import AnalysisConsequence, Deviation, DeviationExtent, DeviationKind, PlotNote
 from openfurrow.schema.deviation import factsFrom, withdrawalFrom
 from openfurrow.workspace import DeviationError, NotFoundError, Workspace
 
 _done = ("recorded", "changed", "withdrawn")
+
+
+def statedFromNote(note: PlotNote) -> dict:
+  """A deviation as a note leaves it: what was seen, where and by whom, with the kind and the consequence still to say."""
+  return _blank | {
+    "noticedOn": note.writtenOn.isoformat(), "noticedBy": note.writtenBy, "description": note.text,
+    "extent": DeviationExtent.plots.value, "numbers": str(note.plotNumber), "assessmentCode": note.assessmentCode or "",
+  }
 
 
 def deviationContext(workspace: Workspace, trialCode: str, held: frozenset | None = None) -> dict:
@@ -25,6 +33,7 @@ def deviationContext(workspace: Workspace, trialCode: str, held: frozenset | Non
     }
   return {
     "deviations": workspace.deviations(trialCode),
+    "plotNotes": workspace.plotNotes(trialCode),
     "plotDeviations": marks,
     "mayRecordDeviations": Permission.editRecord in (workspace.permissionsAt(f"trial:{trialCode}") if held is None else held),
   }
@@ -128,6 +137,8 @@ def registerDeviationPages(blueprint: Blueprint, workspace: Workspace, translato
       "extents": [extent.value for extent in DeviationExtent],
       "consequences": [consequence.value for consequence in AnalysisConsequence],
       "mayRecordDeviations": Permission.editRecord in workspace.permissionsAt(f"trial:{trialCode}"),
+      "plotNotes": workspace.plotNotes(trialCode),
+      "fromNote": None,
     }
 
   def facts(typed: dict, translator):
@@ -141,6 +152,12 @@ def registerDeviationPages(blueprint: Blueprint, workspace: Workspace, translato
     """A trial's deviations, and the form that records one."""
     translator = translatorOf()
     context = choices(trialCode) | {"typed": _blank, "problem": None, "notice": None}
+    asked = request.args.get("fromNote", type=int)
+    if asked is not None and request.method == "GET":
+      note = next((one for one in context["plotNotes"] if one.number == asked), None)
+      if note is None:
+        raise NotFoundError(f"trial '{trialCode}' has no note {asked}")
+      context |= {"typed": statedFromNote(note), "fromNote": asked}
     if request.method == "POST":
       context["typed"] = _typed(request.form)
       try:

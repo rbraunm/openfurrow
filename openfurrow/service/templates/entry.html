@@ -82,6 +82,7 @@
           <td id="note-{{ row.plotNumber }}">
             {% if row.changes %}<a class="entry-history" href="{{ url_for('web.valueHistory', trialCode=package.trial.trialCode, assessment=assessment.assessmentCode, plot=row.plotNumber, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.entry.changedTimes', count=t.integer(row.changes)) }}</a>{% endif %}
             {% if row.excludedBy %}<span class="entry-excluded">{{ t.text('web.entry.excluded', numbers=row.excludedBy) }}</span>{% endif %}
+            {% if row.noted %}<a class="entry-noted" href="{{ url_for('web.deviations', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}#notes" dir="auto">{{ row.noted }}</a>{% endif %}
             {% for cell in row.cells %}
             {% if cell.problem %}<span class="entry-problem">{% if cell.subsample %}{{ t.integer(cell.subsample) }}: {% endif %}{{ cell.problem }}</span>{% endif %}
             {% if cell.conflict %}<span class="entry-problem">{% if cell.subsample %}{{ t.integer(cell.subsample) }}: {% endif %}{{ cell.conflict }}</span>{% endif %}
