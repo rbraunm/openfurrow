@@ -71,7 +71,8 @@ in the ground -- comes in whole with `import-json`: a trial document whose packa
 position and treatment. Its plot numbers and assignments are kept exactly as supplied.
 
 Other commands: `list`, `info` (design, transforms, and content hash), `delete`,
-`import-json` (import a trial document into the store), and `serve` (below). The analysis settings
+`import-json` (import a trial document into the store), `sample` (what was taken from a plot, the
+laboratory it went to and the result that came back), and `serve` (below). The analysis settings
 (significance level, mean-comparison test, missing plots) are set for the server, for a place or for
 a trial, on the settings pages or with `openfurrow setting`; the defaults are ARM's conventional
 alpha 0.05 and protected LSD.

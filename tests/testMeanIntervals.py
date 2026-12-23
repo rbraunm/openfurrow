@@ -65,6 +65,8 @@ def testEveryIntervalIsTheOneEmmeansGives(newStore, tmp_path):
     + 'write.csv(held[, c("treatment", "emmean", "lower.CL", "upper.CL")], "interval.csv", row.names = FALSE)' + chr(10),
     encoding="utf-8")
   done = subprocess.run([findRscript(), "interval.R"], cwd=tmp_path, capture_output=True, text=True)
+  if "there is no package called" in done.stderr:
+    pytest.skip("emmeans is not installed in this R")
   assert done.returncode == 0, done.stderr[-2000:]
   told = {}
   for line in (tmp_path / "interval.csv").read_text(encoding="utf-8").splitlines()[1:]:
