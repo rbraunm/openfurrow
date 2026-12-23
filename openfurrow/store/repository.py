@@ -478,6 +478,10 @@ def takeWriteLock(session: Session, trialCode: str) -> None:
   next number, and one would lose its write. Writing to the trial's own row first, before anything is read, takes the
   lock: SQLite's on the store, PostgreSQL's on that row, and in both the second writer waits for the first instead of
   reading beside it. The row is written as it stands, so nothing about the trial changes and no cache of it is stale.
+
+  It must be the transaction's first write, and SQLite must still be left to open its transaction on the first write
+  rather than on the first read: a transaction that begins by reading and then asks to write is refused at once, with
+  no wait, because SQLite will not let two readers both think they may become the writer.
   """
   session.execute(update(TrialRow).where(TrialRow.trialCode == trialCode).values(recordMark=TrialRow.recordMark))
 

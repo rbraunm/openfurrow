@@ -6,7 +6,8 @@ import threading
 
 from analysisDocuments import codes, documentOf
 from openfurrow import DeviationFacts, Observation, PlotNoteFacts, Sample, SampleError, Submission, Workspace
-from openfurrow.identity import Actor
+from openfurrow.identity import Actor, RoleAssignment
+from openfurrow.identity.model import ActorKind
 from openfurrow.workspace import ValueConflict
 from storeHelpers import standardStudy
 
@@ -197,4 +198,41 @@ def testTwoProtocolVersionsAddedAtOnceTakeTwoNumbers(newStore):
   assert not faults, faults
   later = Workspace.open(location, Actor.operator("t"))
   assert sorted(one.version for one in later.protocolVersions("SERIES")) == [1, 2, 3, 4, 5, 6]
+  later.close()
+
+
+def testTheSameHoldsForPeopleSignedInRatherThanTheOperator(newStore):
+  """The operator's own reads ask the store nothing, so this is the path a page takes: accounts, whose permissions are read first."""
+  location = newStore("raceAccounts")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  plot = trialIn(workspace)[0]
+  actors = []
+  for number in range(1, 7):
+    account = workspace.createAccount(f"hand{number}", f"Hand {number}", password="aLongEnoughPassword1")
+    workspace.assignRole(RoleAssignment(userName=account.userName, roleCode="dataCollector", scope="server"))
+    actors.append(Actor(kind=ActorKind.account, accountID=account.accountID, userName=account.userName, surface="web"))
+  workspace.close()
+  faults: list[str] = []
+  start = threading.Barrier(len(actors))
+
+  def write(actor: Actor) -> None:
+    own = Workspace.open(location).actingAs(actor)
+    try:
+      start.wait(timeout=30)
+      for round_ in range(3):
+        own.recordPlotNote(trialCode, PlotNoteFacts(
+          plotNumber=plot, text=f"{actor.userName}-{round_}", writtenOn="2026-05-11", writtenBy=actor.userName))
+    except Exception as error:
+      faults.append(f"{type(error).__name__}: {error}")
+    finally:
+      own.close()
+
+  hands = [threading.Thread(target=write, args=(one,), daemon=True) for one in actors]
+  for one in hands:
+    one.start()
+  for one in hands:
+    one.join(180)
+  assert not faults, faults
+  later = Workspace.open(location, Actor.operator("t"))
+  assert [one.number for one in later.plotNotes(trialCode)] == list(range(1, 3 * len(actors) + 1))
   later.close()
