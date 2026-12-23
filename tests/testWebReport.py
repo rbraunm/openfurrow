@@ -124,7 +124,8 @@ def testReportRendersAsHtmlTable(client, populated):
   response = client.get("/trials/D2-1/report")
   assert response.status_code == 200
   body = response.get_data(as_text=True)
-  assert "<table>" in body
+  # A table of a report is focusable: a narrow screen makes a wide one scroll, and a keyboard must be able to scroll it.
+  assert '<table tabindex="0">' in body
   assert "<th" in body
   assert "Analysis of variance" in body
   assert "Grand mean" in body
@@ -178,7 +179,7 @@ def testReportEscapesHtmlInTrialFields(client, workspace, tmp_path):
 
 def testReportStillRendersLiteralLessThan(client, populated):
   body = client.get("/trials/D2-1/report").get_data(as_text=True)
-  assert "<table>" in body
+  assert '<table tabindex="0">' in body
 
 
 def testWhatSomeoneTypedMakesNoLinkImageOrTagInTheReport():

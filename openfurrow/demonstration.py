@@ -2,16 +2,18 @@
 """Trials to look around in: a lettuce variety trial for Fusarium wilt, finished, and the next season's, ready to rate.
 
 Every number is invented. Only the shape is that of real trials: twelve varieties in four replicates, fifty plants scored from 0 to 4 in
-each plot, and the share of marketable heads.
+each plot, the share of marketable heads, and a soil sample of every plot sent to a laboratory before sowing to count the pathogen in it.
 """
 
 from __future__ import annotations
 
+import datetime
 import random
 import statistics
 
 from openfurrow.schema import Observation, TrialPackage
 from openfurrow.schema.deviation import DeviationFacts
+from openfurrow.schema.sample import Sample, Submission
 from openfurrow.schema.trialPackage import TrialMetadata
 from openfurrow.version import schemaVersion
 from openfurrow.workspace import Workspace
@@ -44,11 +46,15 @@ def varietyTrial() -> TrialPackage:
          "No symptoms", "Outer leaves slightly yellow, a little small", "More leaves yellow, clearly small", "Very small and yellow, no head", "Dead or nearly"]},
       {"ratingCode": "HEADS", "name": "Marketable heads", "ratingType": "yield", "method": "Heads wider than 5 inches without ill leaves, of 50 plants",
        "dataType": "numeric", "unit": "%", "minValue": 0, "maxValue": 100, "measurementKind": "proportion"},
+      {"ratingCode": "INOCULUM", "name": "Fusarium in the soil", "ratingType": "pathogen population", "partRated": "Soil, 0 to 12 inches",
+       "targetCode": "FUS", "method": "Colony-forming units on a selective medium, by a laboratory", "dataType": "numeric",
+       "unit": "cfu/g", "minValue": 0, "measurementKind": "count"},
     ],
     "assessments": [
       {"assessmentCode": "WILT75", "ratingCode": "WILT", "timing": "75 days after the first irrigation", "date": "2025-12-01",
        "subsamples": {"count": plantsScored, "rule": "mean"}},
       {"assessmentCode": "HEADS75", "ratingCode": "HEADS", "timing": "At harvest", "date": "2025-12-08", "sampleSize": {"value": plantsScored, "unit": "plants"}},
+      {"assessmentCode": "SOIL0", "ratingCode": "INOCULUM", "timing": "Before the first irrigation", "date": "2025-09-15"},
     ],
   })
 
@@ -76,6 +82,22 @@ def inventedValues(plots: dict[int, tuple[int, str]]) -> list[Observation]:
 placeNames = (("demonstration", "Demonstration"), ("lettuce", "Lettuce"), ("wilt", "Fusarium wilt trials"))
 
 
+def _sampledSoil(workspace: Workspace, code: str, plots: list[int]) -> None:
+  """A soil sample of every plot, sent to a laboratory, reported, and its counts written onto the plots."""
+  workspace.takeSamples(code, [Sample(
+    sampleCode=f"S{number}", plotNumber=number, material="Soil, 0 to 12 inches, five cores bulked", takenOn="2025-09-15",
+    takenBy="Demonstration", amount={"value": 500, "unit": "g"}, storage="Chilled at 4 C", assessmentCodes=["SOIL0"],
+  ) for number in plots])
+  workspace.submitSamples(code, Submission(
+    submissionCode="SOIL-2025", laboratory="Demonstration plant pathology laboratory", sentOn="2025-09-16",
+    sentBy="Demonstration", sampleCodes=[f"S{number}" for number in plots]))
+  workspace.recordLaboratoryReceipt(code, "SOIL-2025", datetime.date(2025, 9, 18))
+  workspace.recordLaboratoryReport(code, "SOIL-2025", datetime.date(2025, 9, 29), "DPPL-2025-0917")
+  chance = random.Random("invented inoculum")
+  workspace.recordLaboratoryResults(code, "SOIL-2025", {
+    f"S{number}": {"SOIL0": float(round(chance.uniform(120, 480)))} for number in plots})
+
+
 def addDemonstration(workspace: Workspace) -> str:
   """Add both trials in a place of their own, one below the other to the hierarchy's last level; the finished one's code."""
   parent, held = None, {place.path for place in workspace.places()}
@@ -97,6 +119,7 @@ def addDemonstration(workspace: Workspace) -> str:
   workspace.recordDeviation(code, DeviationFacts(
     kind="plotLostOrDamaged", noticedOn="2025-11-20", noticedBy="Demonstration", description="A broken pipe flooded the plot; its plants rotted.",
     extent="plots", plotNumbers=[floodedPlot], consequence="valuesExcluded", excludedFrom="2025-11-20"))
+  _sampledSoil(workspace, code, sorted(plots))
   workspace.keepAnalysis(code, "For the field day")
   workspace.protocolFromTrial(code, "LFW", note)
   workspace.addTrialFromProtocol("LFW", 1, TrialMetadata.model_validate({

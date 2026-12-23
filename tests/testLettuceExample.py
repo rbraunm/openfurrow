@@ -27,7 +27,11 @@ def testTheDemonstrationShowsWhatItsGuidePromises(location):
   assert [code for code, _ in workspace.listTrials()] == ["LFW-2025", "LFW-2026"]
   assert all("invented numbers" in title for _, title in workspace.listTrials())
   observations = workspace.loadObservations("LFW-2025")
-  assert len(observations) == 47 * 51 and {one.plotNumber for one in observations} == {plot.plotNumber for plot in workspace.layoutFor("LFW-2025").plots} - {307}
+  numbers = {plot.plotNumber for plot in workspace.layoutFor("LFW-2025").plots}
+  # 47 plots rated plant by plant and at harvest, and a soil sample of every plot, 307 among them: it was taken before the flood.
+  assert len(observations) == 47 * 51 + len(numbers)
+  assert {one.plotNumber for one in observations} == numbers
+  assert {one.plotNumber for one in observations if one.assessmentCode != "SOIL0"} == numbers - {307}
   report = workspace.buildReport("LFW-2025")
   assert "Scores of Disease severity: 0 = No symptoms;" in report and "plot 307 (treatment V09, block 3), excluded by deviation 1" in report
   assert "| Error | 32 | 1.2422 | 0.0388 |" in report and "| V12 | Variety 12 | 3.055 | 4 | 0.099 | a |" in report
@@ -64,4 +68,22 @@ def testAnEmptyStoreOffersTheDemonstrationOnceToWhoeverMayManageIt(newStore):
   workspace.setSetting("server", "identity.signInMode", "accounts")
   client.post("/signin", data={"userName": "vic", "password": "a long enough password"}, headers=origin)
   assert 'action="/demonstration"' not in client.get("/").get_data(as_text=True) and client.post("/demonstration", headers=origin).status_code == 403
+  workspace.close()
+
+
+def testTheDemonstrationSendsASoilSampleOfEveryPlotToALaboratory(location):
+  workspace = Workspace.open(location, Actor.operator("test"))
+  numbers = sorted(plot.plotNumber for plot in workspace.layoutFor("LFW-2025").plots)
+  samples = workspace.samples("LFW-2025")
+  assert [one.sampleCode for one in samples] == [f"S{number}" for number in numbers]
+  assert {one.assessmentCodes[0] for one in samples} == {"SOIL0"}
+  [sent] = workspace.submissions("LFW-2025")
+  assert sent.laboratory == "Demonstration plant pathology laboratory" and sent.reportReference == "DPPL-2025-0917"
+  assert len(sent.sampleCodes) == len(numbers) and sent.isReported
+  counted = [one for one in workspace.loadObservations("LFW-2025") if one.assessmentCode == "SOIL0"]
+  assert sorted(one.plotNumber for one in counted) == numbers
+  report = workspace.buildReport("LFW-2025")
+  assert "| S101 | 101 | Soil, 0 to 12 inches, five cores bulked |" in report
+  # The point of the pre-sowing count: the infested soil was the same under every variety.
+  assert "## Assessment: Fusarium in the soil (SOIL0)" in report and "(P = 0.4811)" in report
   workspace.close()
