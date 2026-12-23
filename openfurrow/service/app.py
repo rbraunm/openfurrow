@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import tempfile
 from pathlib import Path
@@ -27,6 +28,7 @@ from openfurrow.service.brapiRoutes import brapiPrefix, registerBrAPIRoutes
 from openfurrow.service.givenValues import GivenValues
 from openfurrow.service.openapi import registerOpenAPI
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
+from openfurrow.service.lifecycleRoutes import registerLifecycleRoutes
 from openfurrow.service.sampleRoutes import registerSampleRoutes
 from openfurrow.service.registryRoutes import registerRegistryRoutes
 from openfurrow.service.providerRoutes import installProvisioning
@@ -43,6 +45,7 @@ from openfurrow.workspace import (
   NotPermitted,
   AnalysisError,
   DeviationError,
+  ConfirmationNeeded,
   EditRefused,
   PlotNoteError,
   SampleError,
@@ -75,6 +78,7 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   _registerRoutes(application, workspace, settings)
   registerDeviationRoutes(application, workspace, _json)
   registerSampleRoutes(application, workspace, _json)
+  registerLifecycleRoutes(application, workspace, _json)
   registerResponsibilityRoutes(application, workspace, _json)
   registerBrAPIRoutes(application, workspace)
   recordReadings(application, workspace)
@@ -100,6 +104,8 @@ def _json(payload: object, status: int = 200) -> Response:
 def _serializable(payload: object) -> object:
   if isinstance(payload, BaseModel):
     return payload.model_dump(mode="json")
+  if isinstance(payload, datetime.date):
+    return payload.isoformat()
   if isinstance(payload, list):
     return [_serializable(item) for item in payload]
   if isinstance(payload, dict):
@@ -141,6 +147,10 @@ def _registerErrorHandlers(application: Flask) -> None:
   @application.errorhandler(ReasonNeeded)
   def reasonNeeded(error: ReasonNeeded) -> Response:
     return _error(str(error), 400)
+
+  @application.errorhandler(ConfirmationNeeded)
+  def confirmationNeeded(error: ConfirmationNeeded) -> Response:
+    return _json({"error": str(error), "confirm": [one.token for one in error.consequences]}, 409)
 
   @application.errorhandler(EditRefused)
   def editFailure(error: EditRefused) -> Response:

@@ -39,6 +39,7 @@ from openfurrow.schema.trialPackage import TrialMetadata
 from openfurrow.schema.valueRecord import ValueRevision
 from openfurrow.operations.responsibility import HandedOver
 from openfurrow.service.givenValues import GivenValues
+from openfurrow.service.lifecycleRoutes import Archiving, Closing, TakingOut
 from openfurrow.service.responsibilityPages import HandOver
 from openfurrow.store.registry import ProtocolSummary, ProtocolVersion
 from openfurrow.version import softwareVersion
@@ -138,6 +139,15 @@ operations: dict[str, Operation] = {
   "trialInArchive": Operation("The record", "Where a trial is held in the archive, and what has been taken out of it.",
                               {"type": "object", "properties": {"trialCode": _text, "archived": {"anyOf": [ArchivedTrial, {"type": "null"}]}, "removals": {"type": "array", "items": ArchiveRemoval}},
                                "required": ["trialCode", "archived", "removals"]}),
+  "closeTrial": Operation(
+    "Trials", "Record the day the trial was closed, today or earlier. Where a laboratory has not reported on a "
+    "consignment the answer is 409 and names what to confirm, as recordValues names a value changed under it.",
+    _facts(trialCode=_text, closedOn={"type": ["string", "null"], "format": "date"}), takes=Closing),
+  "reopenTrial": Operation("Trials", "Clear the trial's closed date; refused while it is in the archive.",
+                           _facts(trialCode=_text, closedOn={"type": ["string", "null"], "format": "date"})),
+  "archiveTrial": Operation("The record", "Put a closed trial in the archive, saying where what belongs to it is held.",
+                            ArchivedTrial, 201, Archiving),
+  "takeOutOfArchive": Operation("The record", "Take a trial out of the archive, saying why.", ArchivedTrial, takes=TakingOut),
   "instruments": Operation("The record", "The instruments of the store, by their codes.", list[Instrument]),
   "serviceRecords": Operation("The record", "The calibrations, maintenance, inspections and repairs of the instruments, the latest first.", list[ServiceRecord],
                               query={"instrument": (str, "One instrument's records only.")}),

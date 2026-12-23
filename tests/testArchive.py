@@ -331,3 +331,36 @@ def testClosingAndHoldingStillWorkBesideTheArchive(store):
   store.reopenTrial(code)
   with pytest.raises(ArchiveError, match="is not closed, so it is not archived"):
     store.archiveTrial(code, "Cabinet 3, shelf B")
+
+
+def testTheAPIClosesArchivesAndTakesOutOneTrial(store, location):
+  """What the command line does at the end of a trial's life, an institution's own system does too."""
+  client = createApp(location).test_client()
+  closed = client.post(f"/api/v1/trials/{code}/closed", json={"closedOn": closedDay.isoformat()})
+  assert closed.status_code == 200 and closed.get_json() == {"trialCode": code, "closedOn": closedDay.isoformat()}
+  assert store.closedOn(code) == closedDay
+  put = client.post(f"/api/v1/trials/{code}/archive", json={"rawDataAt": "Cabinet 3, shelf B", "reportAt": "Folder 11"})
+  assert put.status_code == 201 and put.get_json()["rawDataAt"] == "Cabinet 3, shelf B"
+  assert client.delete(f"/api/v1/trials/{code}/closed").status_code == 400, "an archived trial stays closed"
+  out = client.delete(f"/api/v1/trials/{code}/archive", json={"reason": "A correction"})
+  assert out.status_code == 200 and out.get_json()["rawDataAt"] == "Cabinet 3, shelf B"
+  assert client.get(f"/api/v1/trials/{code}/archive").get_json()["archived"] is None
+  assert [one.detail["reason"] for one in store.auditEvents(limit=50) if one.action == "archive.take"] == ["A correction"]
+  reopened = client.delete(f"/api/v1/trials/{code}/closed")
+  assert reopened.status_code == 200 and store.closedOn(code) is None
+  document = client.get("/api/v1/openapi.json").get_json()
+  assert "/trials/{trialCode}/closed" in document["paths"]
+
+
+def testTheAPISaysWhatToConfirmWhenALaboratoryHasNotReported(store, location):
+  from testSamples import sampleOf, submissionOf
+  store.takeSamples(code, [sampleOf(plotNumber=plots(store)[0], assessmentCodes=["YIELD"])])
+  store.submitSamples(code, submissionOf())
+  client = createApp(location).test_client()
+  asked = client.post(f"/api/v1/trials/{code}/closed", json={"closedOn": closedDay.isoformat()})
+  assert asked.status_code == 409 and asked.get_json()["confirm"] == ["samplesAwaited"]
+  assert "has not reported on L-1" in asked.get_json()["error"]
+  assert store.closedOn(code) is None
+  again = client.post(f"/api/v1/trials/{code}/closed",
+                      json={"closedOn": closedDay.isoformat(), "confirm": ["samplesAwaited"]})
+  assert again.status_code == 200 and store.closedOn(code) == closedDay
