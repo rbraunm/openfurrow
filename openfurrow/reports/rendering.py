@@ -25,8 +25,12 @@ def renderMarkdown(text: str) -> str:
 
 
 def reportHTML(built: ReportWithCharts, translator: Translator) -> str:
-  """A report as HTML, each chart in its place."""
-  body = renderMarkdown(built.markdown)
+  """A report as HTML, each chart in its place.
+
+  Every table is focusable: a narrow screen makes a wide one a scrollable region, and a region nobody can focus is
+  one a keyboard cannot scroll (WCAG 2.1.1).
+  """
+  body = renderMarkdown(built.markdown).replace("<table>", '<table tabindex="0">')
   for index, chart in enumerate(built.charts):
     paragraph = f"<p>{built.markerFor(index)}</p>"
     if body.count(paragraph) != 1:

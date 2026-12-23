@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from analysisDocuments import codes, documentOf
+from openfurrow import Sample, Submission
 from openfurrow.config import defaultConfig
 from openfurrow.identity import Actor
 from openfurrow.service import createApp, phones
@@ -88,6 +89,13 @@ def site(tmp_path):
   workspace = Workspace.create(path, Actor.operator("test"))
   place = standardStudy(workspace)
   workspace.addDocument(fieldTrial("FIELD-1", codes, 3), place)
+  plots = [plot.plotNumber for plot in workspace.layoutFor("FIELD-1").plots[:2]]
+  workspace.takeSamples("FIELD-1", [Sample(
+    sampleCode=f"S-{number}", plotNumber=number, material="grain", takenOn="2026-09-14", takenBy="R. Ortiz",
+    amount={"value": 500, "unit": "g"}, storage="dried at 60 C", assessmentCodes=["SEV"]) for number in plots])
+  workspace.submitSamples("FIELD-1", Submission(
+    submissionCode="L-1", laboratory="State Seed Laboratory", sentOn="2026-09-16", sentBy="R. Ortiz",
+    consignment="1Z999AA10123456784", sampleCodes=[f"S-{plots[0]}"]))
   config = defaultConfig()
   server = makeServer(createApp(path), config.model_copy(update={"service": config.service.model_copy(update={"port": 0})}))
   threading.Thread(target=server.run, daemon=True).start()
@@ -624,7 +632,10 @@ def testTheFieldPageKeepsItsBudgetsOnACheapPhoneWithTwoThousandPlots(site, brows
 
 pages = ["/", "/places", "/protocols", "/products", "/trials/new", "/tasks", "/administration", "/across-trials", "/trials/FIELD-1", "/trials/FIELD-1/report",
          "/trials/FIELD-1/entry", f"/trials/FIELD-1/collect?{both}", "/trials/FIELD-1/labels", "/trials/FIELD-1/invitations", "/trials/FIELD-1/deviations",
-         "/trials/FIELD-1/analyses", "/trials/FIELD-1/dataset", "/api-guide", "/trials/FIELD-1/move", "/trials/FIELD-1/quality", "/trials/FIELD-1/field-sheet", "/trials/FIELD-1/attachments", "/trials/FIELD-1/record/ratings"]
+         "/trials/FIELD-1/analyses", "/trials/FIELD-1/dataset", "/api-guide", "/trials/FIELD-1/move", "/trials/FIELD-1/quality", "/trials/FIELD-1/field-sheet", "/trials/FIELD-1/attachments", "/trials/FIELD-1/record/ratings",
+         "/trials/FIELD-1/approvals", "/trials/FIELD-1/inspections", "/trials/FIELD-1/samples", "/trials/FIELD-1/samples/labels",
+         "/trials/FIELD-1/submissions/L-1", "/trials/FIELD-1/map", "/trials/FIELD-1/signs", "/trials/FIELD-1/tour", "/trials/FIELD-1/values",
+         "/trait-dictionaries"]
 
 
 @pytest.fixture(scope="session")

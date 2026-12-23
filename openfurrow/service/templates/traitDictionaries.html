@@ -47,7 +47,8 @@
 <section aria-labelledby="read">
   <h2 id="read">{{ t.text('web.traits.import') }}</h2>
   <form method="post" enctype="multipart/form-data" action="{{ url_for('web.traitDictionaries', locale=localeArgument) }}">
-    <input type="file" name="file" accept=".xlsx,.csv" required>
+    <label><span class="field-label" for="traits-file">{{ t.text('web.traits.file') }}</span>
+      <input type="file" id="traits-file" name="file" accept=".xlsx,.csv" required></label>
     <button class="button" type="submit">{{ t.text('web.traits.import') }}</button>
   </form>
 </section>

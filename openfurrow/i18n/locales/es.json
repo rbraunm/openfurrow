@@ -11620,6 +11620,10 @@
     "web.samples.everySample": {
       "text": "todas las muestras",
       "status": "machineDraft"
+    },
+    "web.traits.file": {
+      "text": "El archivo del diccionario",
+      "status": "machineDraft"
     }
   }
 }

@@ -11620,6 +11620,10 @@
     "web.samples.everySample": {
       "text": "كل العينات",
       "status": "machineDraft"
+    },
+    "web.traits.file": {
+      "text": "ملف المعجم",
+      "status": "machineDraft"
     }
   }
 }
