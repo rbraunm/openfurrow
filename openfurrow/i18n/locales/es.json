@@ -3413,6 +3413,10 @@
       "text": "Cada cambio, quién lo hizo, desde dónde y qué cambió, del más reciente al más antiguo.",
       "status": "machineDraft"
     },
+    "web.administration.about.words": {
+      "text": "Las palabras que puede tener un campo del registro del ensayo, para que dos ensayos digan lo mismo de la misma manera.",
+      "status": "machineDraft"
+    },
     "web.administration.about.groups": {
       "text": "Cuentas reunidas para dar un rol a todas a la vez. Un grupo reflejado desde un proveedor de identidad solo lo cambia ese proveedor.",
       "status": "machineDraft"
@@ -4727,6 +4731,50 @@
     },
     "web.administration.section.audit": {
       "text": "Registro de auditoría",
+      "status": "machineDraft"
+    },
+    "web.words.words": {
+      "text": "Palabras, una por línea",
+      "status": "machineDraft"
+    },
+    "web.words.set": {
+      "text": "Establecer las palabras de un campo",
+      "status": "machineDraft"
+    },
+    "web.words.anything": {
+      "text": "cualquier palabra",
+      "status": "machineDraft"
+    },
+    "web.words.remove": {
+      "text": "Permitir cualquier palabra",
+      "status": "machineDraft"
+    },
+    "web.words.change": {
+      "text": "Cambiar",
+      "status": "machineDraft"
+    },
+    "web.words.column.change": {
+      "text": "Cambiar la lista",
+      "status": "machineDraft"
+    },
+    "web.words.column.words": {
+      "text": "Lo que puede tener",
+      "status": "machineDraft"
+    },
+    "web.words.column.count": {
+      "text": "Palabras",
+      "status": "machineDraft"
+    },
+    "web.words.column.field": {
+      "text": "Campo",
+      "status": "machineDraft"
+    },
+    "web.words.intro": {
+      "text": "Un campo con lista solo admite sus palabras, y un ensayo que tenga otra se rechaza al guardarlo, nombrando la palabra y la lista. Un campo sin lista admite lo que cualquiera escriba, que es como empieza cada campo.",
+      "status": "machineDraft"
+    },
+    "web.administration.section.words": {
+      "text": "Palabras que un campo puede tener",
       "status": "machineDraft"
     },
     "web.administration.section.groups": {

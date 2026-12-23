@@ -11,6 +11,7 @@ from openfurrow.identity import Actor
 from openfurrow.schema.product import Product
 from openfurrow.schema.protocol import Protocol
 from openfurrow.schema.trialPackage import TrialMetadata
+from openfurrow.schema.wordList import ListedField
 from openfurrow.store.registry import productsAsJSON
 from openfurrow.workspace import Workspace
 
@@ -53,6 +54,15 @@ def addRegistryCommands(sub) -> None:
   _with(commands.add_parser("delete", help="take a product out of the catalog"), _productDelete, ("name", ""))
   _with(commands.add_parser("check", help="hold a trial's planned rates against the catalog's labels"), _productCheck, ("trialCode", ""))
 
+  words = sub.add_parser("words", help="the words a field of the trial record may hold, where an institution says what they are")
+  commands = words.add_subparsers(dest="wordsCommand", required=True)
+  _with(commands.add_parser("list", help="every field that has a list, with its words"), _wordsList)
+  _with(commands.add_parser("set", help="make a file's lines the words a field may hold"), _wordsSet,
+        ("field", "such as trial.crop"), ("file", "a text file, one word to a line"))
+  _with(commands.add_parser("remove", help="let a field hold again whatever anybody types"), _wordsRemove,
+        ("field", "such as trial.crop"))
+  commands.add_parser("fields", help="the fields a list may be made for").set_defaults(handler=_wordsFields)
+
   attachment = sub.add_parser("attachment", help="photographs and documents kept with a trial")
   commands = attachment.add_subparsers(dest="attachmentCommand", required=True)
   _with(commands.add_parser("list", help="a trial's attachments"), _attachmentList, ("trialCode", ""))
@@ -67,6 +77,33 @@ def addRegistryCommands(sub) -> None:
   remove = _with(commands.add_parser("remove", help="take an attachment out"), _attachmentRemove, ("trialCode", ""))
   remove.add_argument("attachmentID", type=int)
   remove.add_argument("reason")
+
+
+def _wordsList(args) -> int:
+  held = _operator(args).wordLists()
+  for field, words in held.items():
+    print(f"{field.value}	{len(words)}	{', '.join(words)}")
+  if not held:
+    print("(no lists; every field holds whatever anybody types)")
+  return 0
+
+
+def _wordsSet(args) -> int:
+  words = [line.strip() for line in Path(args.file).read_text(encoding="utf-8").splitlines() if line.strip()]
+  print(f"{args.field}: {_operator(args).setWordList(args.field, words)} words")
+  return 0
+
+
+def _wordsRemove(args) -> int:
+  _operator(args).removeWordList(args.field)
+  print(f"{args.field} holds again whatever anybody types")
+  return 0
+
+
+def _wordsFields(args) -> int:
+  for field in ListedField:
+    print(field.value)
+  return 0
 
 
 def _operator(args) -> Workspace:

@@ -3197,6 +3197,50 @@
       "text": "Audit log",
       "status": "humanApproved"
     },
+    "web.words.words": {
+      "text": "Words, one to a line",
+      "status": "humanApproved"
+    },
+    "web.words.set": {
+      "text": "Set the words of a field",
+      "status": "humanApproved"
+    },
+    "web.words.anything": {
+      "text": "anything",
+      "status": "humanApproved"
+    },
+    "web.words.remove": {
+      "text": "Let it hold anything",
+      "status": "humanApproved"
+    },
+    "web.words.change": {
+      "text": "Change",
+      "status": "humanApproved"
+    },
+    "web.words.column.change": {
+      "text": "Change the list",
+      "status": "humanApproved"
+    },
+    "web.words.column.words": {
+      "text": "What it may hold",
+      "status": "humanApproved"
+    },
+    "web.words.column.count": {
+      "text": "Words",
+      "status": "humanApproved"
+    },
+    "web.words.column.field": {
+      "text": "Field",
+      "status": "humanApproved"
+    },
+    "web.words.intro": {
+      "text": "A field with a list holds only its words, and a trial that holds another is refused when it is saved, naming the word and the list. A field with no list holds whatever anybody types, which is how every field starts.",
+      "status": "humanApproved"
+    },
+    "web.administration.section.words": {
+      "text": "Words a field may hold",
+      "status": "humanApproved"
+    },
     "web.administration.about.accounts": {
       "text": "The people who sign in here: add an account, set a password, deactivate one, link it to an identity provider.",
       "status": "humanApproved"
@@ -3235,6 +3279,10 @@
     },
     "web.administration.about.audit": {
       "text": "Every change, who made it, from where and what it changed, newest first.",
+      "status": "humanApproved"
+    },
+    "web.administration.about.words": {
+      "text": "The words a field of the trial record may hold, so that two trials say the same thing the same way.",
       "status": "humanApproved"
     },
     "web.administration.done.created": {

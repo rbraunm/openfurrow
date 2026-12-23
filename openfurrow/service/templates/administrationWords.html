@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.administration.section.words') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+{% import "administrationParts.html" as parts with context %}
+{{ parts.nav('words') }}
+<div class="page-head"><h1>{{ t.text('web.administration.section.words') }}</h1></div>
+<p class="intro">{{ t.text('web.words.intro') }}</p>
+{{ parts.messages() }}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.words.column.field') }}</th>
+    <th scope="col">{{ t.text('web.words.column.count') }}</th>
+    <th scope="col">{{ t.text('web.words.column.words') }}</th>
+    <th scope="col"><span class="visually-hidden">{{ t.text('web.words.column.change') }}</span></th>
+  </tr></thead>
+  <tbody>
+    {% for field, words in lists %}
+    <tr>
+      <th scope="row"><span class="code" dir="ltr">{{ field.value }}</span></th>
+      <td>{% if words %}{{ t.integer(words | length) }}{% else %}<span class="help">{{ t.text('web.words.anything') }}</span>{% endif %}</td>
+      <td dir="auto">{{ words | join(', ') }}</td>
+      <td>
+        <a class="button button-quiet" href="{{ url_for('web.administrationWords', field=field.value, locale=localeArgument) }}#set">{{ t.text('web.words.change') }}</a>
+        {% if words %}
+        <form method="post" action="{{ url_for('web.administrationWords', locale=localeArgument) }}">
+          <input type="hidden" name="field" value="{{ field.value }}">
+          <input type="hidden" name="remove" value="yes">
+          <button class="button button-quiet" type="submit">{{ t.text('web.words.remove') }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+<section aria-labelledby="set">
+  <h2 id="set">{{ t.text('web.words.set') }}</h2>
+  <form method="post" action="{{ url_for('web.administrationWords', locale=localeArgument) }}">
+    <label><span class="field-label" for="words-field">{{ t.text('web.words.column.field') }}</span>
+      <select id="words-field" name="field" required>
+        {% for field, words in lists %}
+        <option value="{{ field.value }}" {% if field.value == chosen %}selected{% endif %}>{{ field.value }}</option>
+        {% endfor %}
+      </select></label>
+    <label><span class="field-label" for="words-words">{{ t.text('web.words.words') }}</span>
+      <textarea id="words-words" name="words" rows="8" dir="auto" required>{% for field, words in lists %}{% if field.value == chosen %}{{ words | join('\n') }}{% endif %}{% endfor %}</textarea></label>
+    <button class="button" type="submit">{{ t.text('web.words.set') }}</button>
+  </form>
+</section>
+{% endblock %}

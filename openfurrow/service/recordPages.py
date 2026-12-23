@@ -13,6 +13,7 @@ from openfurrow.editing import EditArea, EditRule, Phrase, permissionOf, setting
 from openfurrow.identity.model import Permission
 from openfurrow.importers.entry import writeEntry
 from openfurrow.schema import TrialPackage
+from openfurrow.schema.wordList import ListedField
 from openfurrow.service.modelForm import (
   FieldGroup,
   FieldKind,
@@ -99,8 +100,21 @@ def problemText(found: dict, translator) -> str:
   return translator.text("web.record.problem.rule", reason=str(context["error"]) if "error" in context else found["msg"])
 
 
-def references(package: TrialPackage, instruments: tuple[str, ...] = ()) -> dict[str, tuple[str, ...]]:
-  """The codes a field that names another part may take, by the field's path."""
+ownerShapes = {"trial": "trial", "target": "targets", "application": "applications"}
+
+
+def listedShapes(lists: dict[ListedField, list[str]]) -> dict[str, tuple[str, ...]]:
+  """The words a listed field may hold, by the path the form posts it under."""
+  shapes = {}
+  for field, words in lists.items():
+    owner, _, name = field.value.partition(".")
+    shapes[f"{ownerShapes[owner]}.{name}"] = tuple(words)
+  return shapes
+
+
+def references(package: TrialPackage, instruments: tuple[str, ...] = (),
+               lists: dict[ListedField, list[str]] | None = None) -> dict[str, tuple[str, ...]]:
+  """The codes a field that names another part may take, and the words a listed field may hold, by the field's path."""
   applications = tuple(application.applicationCode for application in package.applications)
   factors = tuple(factor.factorCode for factor in package.factors)
   return {
@@ -117,6 +131,7 @@ def references(package: TrialPackage, instruments: tuple[str, ...] = ()) -> dict
     "contrasts.terms.treatmentCode": tuple(treatment.treatmentCode for treatment in package.treatments),
     "design.mainPlotFactor": factors,
     "design.subPlotFactor": factors,
+    **listedShapes(lists or {}),
   }
 
 
@@ -134,13 +149,14 @@ class PartForm:
 
   template = "recordPart.html"
 
-  def __init__(self, part: RecordPart, package: TrialPackage, translator, instruments: tuple[str, ...] = ()) -> None:
+  def __init__(self, part: RecordPart, package: TrialPackage, translator, instruments: tuple[str, ...] = (),
+               lists: dict[ListedField, list[str]] | None = None) -> None:
     self.part = part
     self.package = package
     self.data = package.model_dump(mode="json")
     self.separator = translator.decimalSeparator
     self.chosen = under(*part.paths, without=part.without)
-    self.choices = references(package, instruments)
+    self.choices = references(package, instruments, lists)
 
   def _choicesOf(self, shape: str) -> tuple[str, ...]:
     return self.choices.get(shape, ())
@@ -364,7 +380,7 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
     if part not in parts:
       raise NotFoundError(translator.text("web.record.noSuchPart", part=part))
     instruments = tuple(one.instrumentCode for one in workspace.instruments())
-    form = _formOf.get(part, PartForm)(parts[part], package, translator, instruments)
+    form = _formOf.get(part, PartForm)(parts[part], package, translator, instruments, workspace.wordLists())
     problemsOf: dict[str, list[str]] = {}
     general: list[tuple[str, str]] = []
     consequences: list[tuple[str, str]] = []

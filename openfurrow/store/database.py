@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 58
+storeVersion = 59
 log = logging.getLogger("openfurrow.store")
 
 
@@ -1206,6 +1206,18 @@ class ApprovalRow(Base):
   signedByKind: Mapped[str]
   signedByName: Mapped[str | None]
   signedAt: Mapped[datetime.datetime]
+
+
+class WordListRow(Base):
+  """One word a field of the trial record may hold, where an institution says what its words are."""
+
+  __tablename__ = "wordListEntry"
+
+  field: Mapped[str] = mapped_column(primary_key=True)
+  word: Mapped[str] = mapped_column(primary_key=True)
+  setByKind: Mapped[str]
+  setByName: Mapped[str | None]
+  setAt: Mapped[datetime.datetime]
 
 
 class TraitVariableRow(Base):

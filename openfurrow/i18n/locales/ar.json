@@ -3413,6 +3413,10 @@
       "text": "كل تغيير، ومن أجراه، ومن أين، وما الذي غيّره، الأحدث أولًا.",
       "status": "machineDraft"
     },
+    "web.administration.about.words": {
+      "text": "الكلمات التي يجوز أن يحملها حقل من سجل التجربة، لتقول تجربتان الشيء نفسه بالطريقة نفسها.",
+      "status": "machineDraft"
+    },
     "web.administration.about.groups": {
       "text": "حسابات مجمّعة ليُمنح الدور لها كلها دفعة واحدة. المجموعة المنسوخة عن مزوّد هوية لا يغيّرها إلا ذلك المزوّد.",
       "status": "machineDraft"
@@ -4727,6 +4731,50 @@
     },
     "web.administration.section.audit": {
       "text": "سجل التدقيق",
+      "status": "machineDraft"
+    },
+    "web.words.words": {
+      "text": "الكلمات، واحدة في كل سطر",
+      "status": "machineDraft"
+    },
+    "web.words.set": {
+      "text": "تحديد كلمات حقل",
+      "status": "machineDraft"
+    },
+    "web.words.anything": {
+      "text": "أي كلمة",
+      "status": "machineDraft"
+    },
+    "web.words.remove": {
+      "text": "اسمح له بأي كلمة",
+      "status": "machineDraft"
+    },
+    "web.words.change": {
+      "text": "تغيير",
+      "status": "machineDraft"
+    },
+    "web.words.column.change": {
+      "text": "تغيير القائمة",
+      "status": "machineDraft"
+    },
+    "web.words.column.words": {
+      "text": "ما يجوز أن يحمله",
+      "status": "machineDraft"
+    },
+    "web.words.column.count": {
+      "text": "الكلمات",
+      "status": "machineDraft"
+    },
+    "web.words.column.field": {
+      "text": "الحقل",
+      "status": "machineDraft"
+    },
+    "web.words.intro": {
+      "text": "الحقل الذي له قائمة لا يحمل إلا كلماتها، وتُرفض تجربة تحمل غيرها عند حفظها، مع ذكر الكلمة والقائمة. والحقل بلا قائمة يحمل ما يكتبه أي أحد، وهكذا يبدأ كل حقل.",
+      "status": "machineDraft"
+    },
+    "web.administration.section.words": {
+      "text": "الكلمات التي يجوز أن يحملها حقل",
       "status": "machineDraft"
     },
     "web.administration.section.groups": {

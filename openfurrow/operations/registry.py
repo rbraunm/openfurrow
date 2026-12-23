@@ -10,6 +10,7 @@ from openfurrow.identity.model import Permission
 from openfurrow.schema.product import Product, labelFindings
 from openfurrow.schema.protocol import Protocol, differencesFrom
 from openfurrow.schema.trialPackage import TrialMetadata, TrialPackage
+from openfurrow.schema.wordList import ListedField, WordList
 from openfurrow.store import registry
 from openfurrow.store.database import NotFoundError
 from openfurrow.store.repository import loadPackage, sessionScope
@@ -111,3 +112,25 @@ class RegistryOperations:
       for treatment in package.treatments]
     return package.model_copy(update={"treatments": treatments})
 
+
+  def setWordList(self, field: ListedField | str, words: list[str]) -> int:
+    """Make `words` the words a field of the trial record may hold; how many there now are."""
+    listed = WordList(field=ListedField(field), words=words)
+    with self._acting(Permission.manageRegistry, "server") as session:
+      count = registry.setWordList(session, listed.field, listed.words, self.actor, self._clock())
+      self._audit(session, "wordList.set", "server", {"field": listed.field.value, "words": count})
+      return count
+
+  def removeWordList(self, field: ListedField | str) -> None:
+    """Let a field hold again whatever anybody types."""
+    chosen = ListedField(field)
+    with self._acting(Permission.manageRegistry, "server") as session:
+      if chosen not in registry.wordLists(session):
+        raise NotFoundError(f"no list of words is held for {chosen.value}")
+      registry.setWordList(session, chosen, [], self.actor, self._clock())
+      self._audit(session, "wordList.remove", "server", {"field": chosen.value})
+
+  def wordLists(self) -> dict[ListedField, list[str]]:
+    """Each field of the trial record that has a list, with the words it may hold."""
+    with self._actingAnywhere(Permission.view) as session:
+      return registry.wordLists(session)

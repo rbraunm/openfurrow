@@ -152,6 +152,7 @@ from openfurrow.schema import (
 )
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.treatment import TreatmentRole
+from openfurrow.schema.wordList import wordsRefused as _wordsRefused
 from openfurrow.schema.trialPackage import DesignType, Knowledge
 from openfurrow.schema.deviation import (
   Deviation,
@@ -208,6 +209,7 @@ from openfurrow.store.attachments import addAttachment as _addAttachment, attach
 from openfurrow.store.audit import (
   AuditEvent, EventFilter, clearAddresses as _clearAddresses, events as _auditEvents, eventsForwarded as _eventsForwarded, eventsToForward as _eventsToForward, record as _record)
 from openfurrow.store.database import TrialRow, readSnapshot as _readSnapshot
+from openfurrow.store.registry import wordLists as _wordLists
 from openfurrow.store.reshape import LevelAddition, Reshaping, addLevel as _addLevel, removeLevel as _removeLevel
 from openfurrow.store.identity import (
   accountsHolding as _accountsHolding,
@@ -710,8 +712,16 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   def _recordAs(self, session, actor: Actor, action: str, scope: str, detail: dict) -> None:
     _record(session, actor, action, scope, detail, self._clock())
 
+  def _requireListedWords(self, session, package: TrialPackage) -> None:
+    """Refuse a trial that holds words the lists of its fields do not."""
+    refusals = _wordsRefused(package, _wordLists(session))
+    if refusals:
+      raise StoreError(
+        f"trial '{package.trial.trialCode}' holds words its fields' lists do not: " + "; ".join(refusals))
+
   def _savePackage(self, session, package: TrialPackage, layout, checkPlots, place: str | None) -> None:
     """Store a trial; whoever adds it with an account answers for it until it is handed over."""
+    self._requireListedWords(session, package)
     _savePackage(session, package, layout, checkPlots, place)
     if self.actor.kind is ActorKind.account:
       session.get(TrialRow, package.trial.trialCode).responsibleID = self.actor.accountID
@@ -1883,6 +1893,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
                                deviations=deviations)
       if any(consequence.token not in confirmed for consequence in plan.consequences):
         raise ConfirmationNeeded(plan.consequences)
+      self._requireListedWords(session, package)
       _replacePackage(session, package)
       if plan.redrawn:
         _replaceLayout(session, trialCode, plan.plots, plan.checkPlots)

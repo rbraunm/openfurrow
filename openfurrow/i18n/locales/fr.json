@@ -3413,6 +3413,10 @@
       "text": "Chaque modification, qui l’a faite, d’où et ce qu’elle a changé, la plus récente d’abord.",
       "status": "machineDraft"
     },
+    "web.administration.about.words": {
+      "text": "Les mots qu’un champ du dossier de l’essai peut porter, pour que deux essais disent la même chose de la même façon.",
+      "status": "machineDraft"
+    },
     "web.administration.about.groups": {
       "text": "Des comptes réunis pour qu’un rôle leur soit donné à tous en une fois. Un groupe reflété depuis un fournisseur d’identité n’est modifié que par ce fournisseur.",
       "status": "machineDraft"
@@ -4727,6 +4731,50 @@
     },
     "web.administration.section.audit": {
       "text": "Journal d’audit",
+      "status": "machineDraft"
+    },
+    "web.words.words": {
+      "text": "Mots, un par ligne",
+      "status": "machineDraft"
+    },
+    "web.words.set": {
+      "text": "Définir les mots d’un champ",
+      "status": "machineDraft"
+    },
+    "web.words.anything": {
+      "text": "tout mot",
+      "status": "machineDraft"
+    },
+    "web.words.remove": {
+      "text": "Lui laisser porter tout mot",
+      "status": "machineDraft"
+    },
+    "web.words.change": {
+      "text": "Modifier",
+      "status": "machineDraft"
+    },
+    "web.words.column.change": {
+      "text": "Modifier la liste",
+      "status": "machineDraft"
+    },
+    "web.words.column.words": {
+      "text": "Ce qu’il peut porter",
+      "status": "machineDraft"
+    },
+    "web.words.column.count": {
+      "text": "Mots",
+      "status": "machineDraft"
+    },
+    "web.words.column.field": {
+      "text": "Champ",
+      "status": "machineDraft"
+    },
+    "web.words.intro": {
+      "text": "Un champ qui a une liste ne porte que ses mots, et un essai qui en porte un autre est refusé à l’enregistrement, le mot et la liste nommés. Un champ sans liste porte ce que l’on y tape, comme chaque champ au départ.",
+      "status": "machineDraft"
+    },
+    "web.administration.section.words": {
+      "text": "Mots qu’un champ peut porter",
       "status": "machineDraft"
     },
     "web.administration.section.groups": {

@@ -30,6 +30,7 @@ sectionEndpoints = {
   "qualification": "web.administrationQualification",
   "retention": "web.administrationRetention",
   "audit": "web.administrationAudit",
+  "words": "web.administrationWords",
 }
 doneCodes = frozenset({
   "created", "passwordSet", "deactivated", "reactivated", "linked", "joined", "left", "deleted", "defined", "saved",
@@ -85,6 +86,7 @@ class Pages:
       "qualification": Permission.manageTasks in held,
       "retention": Permission.manageRetention in held,
       "audit": bool(self.workspace.scopesGranting(Permission.viewAudit)),
+      "words": Permission.manageRegistry in held,
     }
     return [(section, endpoint) for section, endpoint in sectionEndpoints.items() if may[section]]
 

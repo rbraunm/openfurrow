@@ -12,6 +12,7 @@ from openfurrow.service.administration.auditPages import registerAuditPages
 from openfurrow.service.administration.pages import Pages
 from openfurrow.service.administration.providerPages import registerProviderPages
 from openfurrow.service.administration.retentionPages import registerRetentionPages
+from openfurrow.service.administration.wordListPages import registerWordListPages
 from openfurrow.service.administration.settingPages import registerSettingPages
 from openfurrow.service.administration.qualificationPages import registerQualificationPages
 from openfurrow.service.administration.statusPages import registerStatusPages
@@ -46,4 +47,5 @@ def registerAdministration(blueprint: Blueprint, workspace: Workspace, translato
   registerStatusPages(blueprint, workspace, pages, certificateFile)
   registerQualificationPages(blueprint, workspace, pages, certificateFile)
   registerRetentionPages(blueprint, workspace, pages)
+  registerWordListPages(blueprint, workspace, pages)
   registerAuditPages(blueprint, workspace, pages)

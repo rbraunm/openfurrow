@@ -7,13 +7,14 @@ import datetime
 import json
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import Actor
 from openfurrow.schema.product import Product
 from openfurrow.schema.protocol import Protocol
-from openfurrow.store.database import NotFoundError, ProductRow, ProtocolRow, StoreError, TrialRow
+from openfurrow.schema.wordList import ListedField
+from openfurrow.store.database import NotFoundError, ProductRow, ProtocolRow, StoreError, TrialRow, WordListRow
 from openfurrow.store.tasks import aware, stored
 
 
@@ -129,3 +130,20 @@ def deleteProduct(session: Session, name: str) -> Product:
 
 def productsAsJSON(products: list[Product]) -> str:
   return json.dumps([product.model_dump(mode="json", exclude_defaults=True) for product in products], indent=2, ensure_ascii=False) + "\n"
+
+
+def setWordList(session: Session, field: ListedField, words: list[str], actor: Actor, at: datetime.datetime) -> int:
+  """Make `words` the words that field may hold, in place of whatever it held before; how many there now are."""
+  session.execute(delete(WordListRow).where(WordListRow.field == field.value))
+  for word in words:
+    session.add(WordListRow(field=field.value, word=word, setByKind=actor.kind.value, setByName=actor.name, setAt=stored(at)))
+  session.flush()
+  return len(words)
+
+
+def wordLists(session: Session) -> dict[ListedField, list[str]]:
+  """Every field that has a list, with its words; a field without one is not in it."""
+  held: dict[ListedField, list[str]] = {}
+  for field, word in session.execute(select(WordListRow.field, WordListRow.word).order_by(WordListRow.field, WordListRow.word)).all():
+    held.setdefault(ListedField(field), []).append(word)
+  return held
