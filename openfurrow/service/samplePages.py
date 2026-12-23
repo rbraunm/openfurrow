@@ -122,7 +122,8 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
         context["problem"], context["problemOf"] = _said(error), action
       else:
         return redirect(localized(url_for("web.samples", trialCode=trialCode), translator))
-    return Response(render_template("samples.html", **(context | listing(trialCode)), **contextOf(translator)),
+    # The page is drawn only where nothing was written: a round, a sample or a consignment that went in redirects.
+    return Response(render_template("samples.html", **context, **contextOf(translator)),
                     status=400 if context["problem"] else 200)
 
   @blueprint.get("/trials/<trialCode>/samples/labels")
@@ -179,7 +180,6 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
     written = request.args.get("values", type=int)
     if written is not None:
       context["notice"] = translator.text("web.samples.done.results", values=written)
-    context |= listing(trialCode)
     context["submission"] = next(one for one in context["submissions"] if one.submissionCode == submissionCode)
     context["carried"] = [one for one in context["samples"] if one.sampleCode in context["submission"].sampleCodes]
     return Response(render_template("submission.html", **context, **contextOf(translator)),
