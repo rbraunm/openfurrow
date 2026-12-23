@@ -134,7 +134,14 @@ def trialPlaceID(session: Session, placePath: str | None) -> int | None:
       raise StoreError("the store has no hierarchy levels, so a trial goes in no place")
     return None
   if placePath is None:
-    raise StoreError(f"a trial goes in a place of the last level, a {levels[-1]}; name its path")
+    ready = [place.path for place in listPlaces(session) if place.levelCode == levels[-1]]
+    if not ready:
+      raise StoreError(
+        f"a trial goes in a place of the last level, a {levels[-1]}, and this store has none yet; make one first, "
+        f"a place of each level down to it: " + ", ".join(f"'{code}'" for code in levels))
+    raise StoreError(
+      f"a trial goes in a place of the last level, a {levels[-1]}; name its path, one of: " + ", ".join(
+        f"'{path}'" for path in ready[:8]) + (f" and {len(ready) - 8} more" if len(ready) > 8 else ""))
   row = placeRowFor(session, placePath)
   if row.levelCode != levels[-1]:
     raise StoreError(f"'{placePath}' is a {row.levelCode}; a trial goes in a {levels[-1]}")

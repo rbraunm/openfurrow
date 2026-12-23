@@ -30,7 +30,7 @@ def testTheDefaultHierarchyHoldsTrialsInStudies(newStore, validPackageDict):
 
 
 @pytest.mark.parametrize("place, message", [
-  (None, "a trial goes in a place of the last level, a study; name its path"),
+  (None, "a trial goes in a place of the last level, a study; name its path, one of: 'station/trials/study'"),
   ("station/trials", "'station/trials' is a project; a trial goes in a study"),
   ("station/other/study", "no place 'station/other'"),
 ])
@@ -39,6 +39,17 @@ def testATrialGoesInAPlaceOfTheLastLevel(newStore, validPackageDict, place, mess
   standardStudy(workspace)
   with pytest.raises(StoreError, match=message):
     workspace.addPackage(package(validPackageDict), place)
+  assert workspace.listTrials() == []
+
+
+def testAStoreWithNoStudyYetSaysToMakeOne(newStore, validPackageDict):
+  """The first thing somebody does with an empty store is add a trial; the refusal must say what is missing."""
+  workspace = Workspace.create(newStore("h"))
+  with pytest.raises(StoreError) as refused:
+    workspace.addPackage(package(validPackageDict), None)
+  said = str(refused.value)
+  assert "this store has none yet; make one first" in said
+  assert "'organization', 'project', 'study'" in said
   assert workspace.listTrials() == []
 
 
