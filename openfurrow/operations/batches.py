@@ -3,11 +3,23 @@
 
 from __future__ import annotations
 
+from pydantic import BaseModel, ConfigDict
+
 from openfurrow.identity.model import Permission
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis, MovementKind
 from openfurrow.store import batches as kept
 from openfurrow.store.database import StoreError, TrialNotFoundError, TrialRow
 from openfurrow.store.registry import productNamed
+
+
+class BatchesOfATrial(BaseModel):
+  """What a trial says of the batches its mixtures were made from."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  batches: list[Batch]
+  missing: list[str]
+  reserveSamplesDue: list[str]
 
 
 class BatchOperations:
@@ -78,29 +90,33 @@ class BatchOperations:
         raise StoreError("a lot is a lot of one product; name the product with it")
       return kept.mixAnalyses(session, product, batchCode, trialCode)
 
-  def batchesOf(self, trialCode: str) -> list[Batch]:
-    """The batches the trial's applications say its mixtures were made from, by product and lot."""
-    named = {(one.product, one.batchCode) for application in self.loadPackage(trialCode).applications for one in application.mix}
+  def batchesInTheMixtures(self, trialCode: str) -> BatchesOfATrial:
+    """What a trial says of the batches its mixtures were made from: those the store holds, those it does not, and the reserve samples due."""
+    package = self.loadPackage(trialCode)
+    named = sorted({(one.product, one.batchCode) for application in package.applications for one in application.mix})
+    if not named:
+      return BatchesOfATrial(batches=[], missing=[], reserveSamplesDue=[])
+    days = [application.date for application in package.applications if application.date is not None]
+    days += [assessment.date for assessment in package.assessments if assessment.date is not None]
+    overFourWeeks = len(days) >= 2 and (max(days) - min(days)).days > 28
     with self._actingAnywhere(Permission.view) as session:
       held = {(batch.product.casefold(), batch.batchCode): batch for batch in kept.listBatches(session)}
-    return [held[(product.casefold(), batchCode)] for product, batchCode in sorted(named) if (product.casefold(), batchCode) in held]
+      reserved = ({(one.product.casefold(), one.batchCode) for one in kept.movements(session, trialCode=trialCode)
+                   if one.kind is MovementKind.reserved} if overFourWeeks else set())
+    return BatchesOfATrial(
+      batches=[held[(product.casefold(), batchCode)] for product, batchCode in named if (product.casefold(), batchCode) in held],
+      missing=[f"{product} {batchCode}" for product, batchCode in named if (product.casefold(), batchCode) not in held],
+      reserveSamplesDue=([f"{product} {batchCode}" for product, batchCode in named if (product.casefold(), batchCode) not in reserved]
+                         if overFourWeeks else []))
+
+  def batchesOf(self, trialCode: str) -> list[Batch]:
+    """The batches the trial's applications say its mixtures were made from, by product and lot."""
+    return self.batchesInTheMixtures(trialCode).batches
 
   def batchesMissing(self, trialCode: str) -> list[str]:
     """The lots the trial's applications name that the store holds no batch for."""
-    named = {(one.product, one.batchCode) for application in self.loadPackage(trialCode).applications for one in application.mix}
-    with self._actingAnywhere(Permission.view) as session:
-      held = {(batch.product.casefold(), batch.batchCode) for batch in kept.listBatches(session)}
-    return [f"{product} {batchCode}" for product, batchCode in sorted(named) if (product.casefold(), batchCode) not in held]
+    return self.batchesInTheMixtures(trialCode).missing
 
   def reserveSamplesDue(self, trialCode: str) -> list[str]:
     """The batches of a trial whose work ran over four weeks and which no reserve sample is recorded for."""
-    package = self.loadPackage(trialCode)
-    days = sorted(application.date for application in package.applications if application.date is not None)
-    days += sorted(assessment.date for assessment in package.assessments if assessment.date is not None)
-    if len(days) < 2 or (max(days) - min(days)).days <= 28:
-      return []
-    with self._actingAnywhere(Permission.view) as session:
-      reserved = {(one.product.casefold(), one.batchCode) for one in kept.movements(session, trialCode=trialCode)
-                  if one.kind is MovementKind.reserved}
-    named = {(one.product, one.batchCode) for application in package.applications for one in application.mix}
-    return [f"{product} {batchCode}" for product, batchCode in sorted(named) if (product.casefold(), batchCode) not in reserved]
+    return self.batchesInTheMixtures(trialCode).reserveSamplesDue

@@ -15,7 +15,7 @@ from openfurrow.workspace import DeviationError, NotFoundError, Workspace
 _done = ("recorded", "changed", "withdrawn")
 
 
-def deviationContext(workspace: Workspace, trialCode: str) -> dict:
+def deviationContext(workspace: Workspace, trialCode: str, held: frozenset | None = None) -> dict:
   """What the trial page shows of the trial's deviations: the list, and the mark each plot of the map carries."""
   marks = {}
   for plotNumber, concerning in workspace.plotDeviations(trialCode).items():
@@ -26,7 +26,7 @@ def deviationContext(workspace: Workspace, trialCode: str) -> dict:
   return {
     "deviations": workspace.deviations(trialCode),
     "plotDeviations": marks,
-    "mayRecordDeviations": Permission.editRecord in workspace.permissionsAt(f"trial:{trialCode}"),
+    "mayRecordDeviations": Permission.editRecord in (workspace.permissionsAt(f"trial:{trialCode}") if held is None else held),
   }
 
 

@@ -730,13 +730,24 @@ def loadCheckPlots(session: Session, trialCode: str) -> list[CheckPlot]:
     for row in sorted(trial.checkPlots, key=lambda row: row.plotNumber)]))
 
 
+def _observationRows(session: Session, trialCode: str, observations: list[Observation],
+                     removed: list[tuple[int, str, int | None]] = []) -> dict[tuple[int, str, int], ObservationRow]:
+  """The rows of a trial that hold the values named, by plot, assessment and subsample, read in one query for each assessment."""
+  assessments = {one.assessmentCode for one in observations} | {assessmentCode for _, assessmentCode, _ in removed}
+  if not assessments:
+    return {}
+  rows = session.execute(select(ObservationRow).where(
+    ObservationRow.trialCode == trialCode, ObservationRow.assessmentCode.in_(sorted(assessments)))).scalars().all()
+  return {(row.plotNumber, row.assessmentCode, row.subsample): row for row in rows}
+
+
 def saveObservations(session: Session, trialCode: str, observations: list[Observation]) -> None:
   """Persist observations for an existing trial."""
   if session.get(TrialRow, trialCode) is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found; save the package first")
+  held = _observationRows(session, trialCode, observations)
   for observation in observations:
-    key = (trialCode, observation.plotNumber, observation.assessmentCode, observation.subsample or 0)
-    if session.get(ObservationRow, key) is not None:
+    if (observation.plotNumber, observation.assessmentCode, observation.subsample or 0) in held:
       raise TrialExistsError(
         f"observation already exists for plot {observation.plotNumber}, "
         f"assessment '{observation.assessmentCode}' subsample {observation.subsample} in trial '{trialCode}'"
@@ -752,6 +763,11 @@ def saveObservations(session: Session, trialCode: str, observations: list[Observ
       outOfRangeConfirmed=observation.outOfRangeConfirmed,
     ))
   session.flush()
+
+
+def _observationOf(row: ObservationRow) -> Observation:
+  return Observation(plotNumber=row.plotNumber, assessmentCode=row.assessmentCode, value=_joinValue(row.numericValue, row.textValue),
+                     subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed)
 
 
 def valueCounts(session: Session, trialCode: str) -> dict[str, int]:
@@ -791,20 +807,29 @@ def changeObservations(
   """Write each value given over the one its plot has, and take out each one removed."""
   # What a trial weighs changes by the values that change: weighing the whole trial for each value of a rater would hold everyone up.
   held = session.scalar(select(func.count()).select_from(ObservationRow).where(ObservationRow.trialCode == trialCode))
+  rows = _observationRows(session, trialCode, observations, removed)
   gone, change = 0, 0
   session.info[_byItsValues] = trialCode
   try:
-    for plotNumber, assessmentCode, subsample in (
-      *((o.plotNumber, o.assessmentCode, o.subsample) for o in observations), *removed,
-    ):
-      row = session.get(ObservationRow, (trialCode, plotNumber, assessmentCode, subsample or 0))
+    for plotNumber, assessmentCode, subsample in removed:
+      row = rows.get((plotNumber, assessmentCode, subsample or 0))
       if row is not None:
         gone += 1
-        change -= _bytesOf(Observation(plotNumber=row.plotNumber, assessmentCode=row.assessmentCode, value=_joinValue(row.numericValue, row.textValue),
-                                       subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed))
+        change -= _bytesOf(_observationOf(row))
         session.delete(row)
+    for observation in observations:
+      row = rows.get((observation.plotNumber, observation.assessmentCode, observation.subsample or 0))
+      if row is None:
+        session.add(ObservationRow(
+          trialCode=trialCode, plotNumber=observation.plotNumber, assessmentCode=observation.assessmentCode,
+          subsample=observation.subsample or 0, numericValue=_splitValue(observation.value)[0], textValue=_splitValue(observation.value)[1],
+          outOfRangeConfirmed=observation.outOfRangeConfirmed))
+        continue
+      gone += 1
+      change -= _bytesOf(_observationOf(row))
+      row.numericValue, row.textValue = _splitValue(observation.value)
+      row.outOfRangeConfirmed = observation.outOfRangeConfirmed
     session.flush()
-    saveObservations(session, trialCode, observations)
   finally:
     session.info.pop(_byItsValues, None)
   after = held - gone + len(observations)

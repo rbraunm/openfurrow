@@ -99,3 +99,28 @@ def testTheCalendarShowsTheWorkOfEveryOpenTrial(store):
   assert "T-05" not in {one.trialCode for one in workspace.workDue()}
   page = createApp(location).test_client().get("/calendar").get_data(as_text=True)
   assert "T-04" in page and "T-05" not in page
+
+
+def testTheValuesOfAWholeAssessmentAreWrittenWithoutARowAtATime(store):
+  workspace, location = store
+  plots = sorted(plot.plotNumber for plot in workspace.layoutFor("T-00").plots)
+  values = [Observation(plotNumber=plot, assessmentCode="SEV", value="low") for plot in plots]
+  engine = openEngine(location)
+  try:
+    (changed, statements) = counted(engine, lambda: workspace.recordValues("T-00", "SEV", values))
+  finally:
+    engine.dispose()
+  assert changed == len(plots)
+  assert statements < len(plots), f"{statements} statements for {len(plots)} values"
+  assert {one.value for one in [one for one in workspace.loadObservations("T-00") if one.assessmentCode == "SEV"]} == {"low"}
+
+  engine = openEngine(location)
+  try:
+    (changed, again) = counted(engine, lambda: workspace.recordValues(
+      "T-00", "SEV", [Observation(plotNumber=plot, assessmentCode="SEV", value="high") for plot in plots], reason="Read again"))
+  finally:
+    engine.dispose()
+  assert changed == len(plots) and again < len(plots)
+  assert {one.value for one in [one for one in workspace.loadObservations("T-00") if one.assessmentCode == "SEV"]} == {"high"}
+  revisions = [one for one in workspace.valueHistory("T-00") if one.assessmentCode == "SEV"]
+  assert len(revisions) == 2 * len(plots) and max(one.revision for one in revisions) == 2

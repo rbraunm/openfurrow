@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import Actor
@@ -34,18 +34,23 @@ def writeRevisions(
     .group_by(ObservationRevisionRow.plotNumber, ObservationRevisionRow.assessmentCode, ObservationRevisionRow.subsample)
   ).all())
   states = [((o.plotNumber, o.assessmentCode, o.subsample), o) for o in observations] + [(key, None) for key in removed]
+  written = []
   for key, observation in states:
     plotNumber, assessmentCode, subsample = key
     numericValue, textValue = _split(observation.value if observation is not None else None)
     own = (circumstances or {}).get(key) or Circumstance()
-    session.add(ObservationRevisionRow(
-      trialCode=trialCode, plotNumber=plotNumber, assessmentCode=assessmentCode, subsample=subsample or 0,
-      revision=latest.get(f"{plotNumber}|{assessmentCode}|{subsample or 0}", 0) + 1,
-      numericValue=numericValue, textValue=textValue, removed=observation is None,
-      outOfRangeConfirmed=observation is not None and observation.outOfRangeConfirmed,
-      recordedAt=stored(at), actorKind=actor.kind.value, actorName=actor.name, surface=actor.surface, source=source.value,
-      reason=reason, observedAt=own.observedAt, observedBy=own.observedBy, observedWhere=own.observedWhere,
-    ))
+    written.append({
+      "trialCode": trialCode, "plotNumber": plotNumber, "assessmentCode": assessmentCode, "subsample": subsample or 0,
+      "revision": latest.get(f"{plotNumber}|{assessmentCode}|{subsample or 0}", 0) + 1,
+      "numericValue": numericValue, "textValue": textValue, "removed": observation is None,
+      "outOfRangeConfirmed": observation is not None and observation.outOfRangeConfirmed,
+      "recordedAt": stored(at), "actorKind": actor.kind.value, "actorName": actor.name, "surface": actor.surface,
+      "source": source.value, "reason": reason, "observedAt": own.observedAt, "observedBy": own.observedBy,
+      "observedWhere": own.observedWhere,
+    })
+  if written:
+    # A revision is written once and read back by its own queries: the rows go in together, without the session making an object of each.
+    session.execute(insert(ObservationRevisionRow), written)
   session.flush()
 
 

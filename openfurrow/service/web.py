@@ -158,9 +158,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   def _serverZone() -> str:
     return {setting.key: setting.value for setting in workspace.effectiveSettings("server")}["tasks.timeZone"]
 
-  def _retentionWords(translator) -> dict:
+  def _retentionWords(translator, zone: str | None = None) -> dict:
     """What the trial page says rules, sources and moments with."""
-    zone = _serverZone()
+    zone = zone or _serverZone()
     return {
       "ruleText": lambda rule: ruleText(rule, translator),
       "sourceText": lambda source: _sourceText(source, translator),
@@ -173,6 +173,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     layout = workspace.layoutFor(trialCode)
     held = workspace.permissionsAt(f"trial:{trialCode}")
     rules = {setting.key: setting for setting in workspace.effectiveSettings(f"trial:{trialCode}")}
+    legend = _legend(package)
+    batches = workspace.batchesInTheMixtures(trialCode)
+    underGLP = rules["records.underGLP"].value
     done = request.args.get("done")
     return {
       "package": package,
@@ -181,8 +184,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "plotCount": len(layout.plots),
       "blocks": fieldBlocks(layout, package),
       "fieldRows": fieldRows(layout),
-      "legend": _legend(package),
-      "colorOf": {item["code"]: item["color"] for item in _legend(package)},
+      "legend": legend,
+      "colorOf": {item["code"]: item["color"] for item in legend},
       "weatherResult": None,
       "weatherError": None,
       "verifyResult": None,
@@ -192,8 +195,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "holds": workspace.holdsOn(trialCode),
       "archived": workspace.archiveOf(trialCode),
       "mayArchive": Permission.manageArchive in held,
-      "underGLP": rules["records.underGLP"].value,
-      "signInOpen": {setting.key: setting.value for setting in workspace.effectiveSettings("server")}["identity.signInMode"].value == "open",
+      "underGLP": underGLP,
+      "signInOpen": rules["identity.signInMode"].value.value == "open",
       "mayClose": Permission.manageTrials in held,
       "mayManageRetention": Permission.manageRetention in held,
       "retentionRules": [(area, rules[settingKey(area)]) for area in trialBoundAreas],
@@ -201,13 +204,13 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "attachmentCount": len(workspace.attachments(trialCode)),
       "protocolDifferences": workspace.protocolDifferences(trialCode),
       "labelFindings": workspace.labelFindings(trialCode),
-      "trialBatches": workspace.batchesOf(trialCode),
-      "batchesMissing": workspace.batchesMissing(trialCode),
-      "reserveSamplesDue": workspace.reserveSamplesDue(trialCode) if rules["records.underGLP"].value else [],
+      "trialBatches": batches.batches,
+      "batchesMissing": batches.missing,
+      "reserveSamplesDue": batches.reserveSamplesDue if underGLP else [],
       "inspectionCount": len(workspace.inspections(trialCode)),
       "mayInspect": Permission.inspectQuality in held,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
-    } | _retentionWords(translator) | deviationContext(workspace, trialCode)
+    } | _retentionWords(translator, rules["tasks.timeZone"].value) | deviationContext(workspace, trialCode, held)
 
   def _trialPage(trialCode: str, translator, status: int = 200, **changed) -> Response:
     context = _trialContext(trialCode, translator) | changed

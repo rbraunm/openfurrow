@@ -173,7 +173,9 @@ def testAStoreAmongOtherFilesIsRefusedBecauseItsFolderIsGivenToTheServices(store
 
 def testAStoresOwnCompanionsAreNotOtherFiles(store):
   for name in ("trials.db-journal", "trials.db-wal", "trials.db-shm", "openfurrow.env"):
-    (store.parent / name).write_bytes(b"")
+    held = store.parent / name
+    if not held.exists():  # a store in use keeps its own -wal and -shm, and Windows will not let them be written here
+      held.write_bytes(b"")
   (store.parent / "logs").mkdir()
   deployment = installedOn(store, MemoryManager(), environmentFile=str(store.parent / "openfurrow.env"))
   assert deployment.storeFile == store.resolve()
