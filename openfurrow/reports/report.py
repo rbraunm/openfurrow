@@ -50,7 +50,7 @@ from openfurrow.analysis import (
   separateMeans,
   seriesOf,
 )
-from openfurrow.analysis.anova import AnovaResult, differenceStandardError, exclusionsFor, withoutExcluded
+from openfurrow.analysis.anova import AnovaResult, differenceStandardError, exclusionsFor, meanStandardError, withoutExcluded
 from openfurrow.analysis.distributions import tCriticalValue
 from openfurrow.analysis.splitPlot import SplitPlotResult
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, multipleRange, ownTreatmentsOnly
@@ -191,6 +191,7 @@ def buildReport(
   rankTests: RankTests = RankTests.ordinal,
   correlations: CorrelationTables = CorrelationTables.none,
   boxPlots: bool = False,
+  meanIntervals: bool = False,
   doseResponse: DoseResponse = DoseResponse.none,
   quantalCurve: QuantalLink = QuantalLink.none,
   spatial: SpatialMethod = SpatialMethod.none,
@@ -225,6 +226,7 @@ def buildReport(
       section, result = _assessmentSection(
         assessment, package, layout, observations, deviations, exclusions, significanceLevel, meanComparison,
         missingPlots, blocks, rankTests, boxPlots, doseResponse, countModels, quantalCurve, spatial, translator,
+        meanIntervals,
       )
       lines += section
       if result is not None and result.missingCells:
@@ -1125,7 +1127,7 @@ def _plainQuantity(value: float, unit: str, translator: Translator, written: str
 def _assessmentSection(
   assessment, package, layout, observations, deviations, exclusions: _Exclusions, significanceLevel, meanComparison,
   missingPlots, blocks: BlockEffects, rankTests: RankTests, boxPlots: bool, doseResponse: DoseResponse, countModels: CountModel, quantalCurve: QuantalLink,
-  spatial: SpatialMethod, translator: Translator,
+  spatial: SpatialMethod, translator: Translator, meanIntervals: bool = False,
 ) -> tuple[list[str], AnovaResult | None]:
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
@@ -1227,7 +1229,7 @@ def _assessmentSection(
       _variationText(result.coefficientOfVariation, translator)))
   lines.append("")
 
-  lines += _treatmentMeansLines(result, package, significanceLevel, meanComparison, unit, 3, translator)
+  lines += _treatmentMeansLines(result, package, significanceLevel, meanComparison, unit, 3, translator, intervals=meanIntervals)
   if package.design.designType is DesignType.augmentedBlocks:
     lines += _augmentedDifferenceLines(result, package, layout, significanceLevel, translator)
   lines += _contrastLines(result, package, significanceLevel, unit, translator)
@@ -2292,7 +2294,7 @@ def _reproducibilitySection(
 
 def _treatmentMeansLines(
   result, package, significanceLevel, meanComparison, unit: str, decimals: int, translator: Translator,
-  meanLabel: str | None = None, heading: str = "###",
+  meanLabel: str | None = None, heading: str = "###", intervals: bool = False,
 ) -> list[str]:
   """The treatment means after an ANOVA: lettered groups, or each against the check by Dunnett."""
   alpha = _alphaText(significanceLevel, translator)
@@ -2321,17 +2323,27 @@ def _treatmentMeansLines(
   names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
   named = any(name != code for code, name in names.items())
 
+  indexOf = {mean.treatmentCode: index for index, mean in enumerate(result.treatmentMeans)}
+  spread = tCriticalValue(significanceLevel / 2, result.errorDegreesOfFreedom) if intervals else 0.0
+
+  def interval(treatmentCode: str, mean: float) -> str:
+    """The mean's confidence interval at the trial's level, back-transformed with the mean where it was transformed."""
+    reach = spread * meanStandardError(result, indexOf[treatmentCode])
+    return f"| {shown(mean - reach)} | {shown(mean + reach)} "
+
   def meanCells(treatmentCode: str, mean: float, standardError: float) -> str:
     treatment = f"{treatmentCode} | {cellText(names[treatmentCode])}" if named else treatmentCode
-    if not adjusted:
-      return f"| {treatment} | {shown(mean)} "
-    return f"| {treatment} | {shown(mean)} | {translator.integer(plotsOf[treatmentCode])} | {figure(standardError)} "
+    held = f"| {treatment} | {shown(mean)} "
+    if adjusted:
+      held += f"| {translator.integer(plotsOf[treatmentCode])} | {figure(standardError)} "
+    return held + (interval(treatmentCode, mean) if intervals else "")
 
   nameHeader = f"| {translator.text('report.ratings.column.name')} " if named else ""
   meanHeaders = f"| {translator.text('report.means.column.treatment')} {nameHeader}| {meanHeader} " + (
     f"| {translator.text('report.means.column.plots')} | {errorHeader} " if adjusted else ""
-  )
-  meanAlignment = "|---|" + ("---|" if named else "") + "---:|" + ("---:|---:|" if adjusted else "")
+  ) + (f"| {translator.text('report.means.column.lower', level=_levelText(significanceLevel, translator))} "
+       f"| {translator.text('report.means.column.upper')} " if intervals else "")
+  meanAlignment = "|---|" + ("---|" if named else "") + "---:|" + ("---:|---:|" if adjusted else "") + ("---:|---:|" if intervals else "")
 
   def differenceByItem(differences: list[float]) -> str:
     return translator.text("report.value.range", low=figure(min(differences)), high=figure(max(differences)))
@@ -2546,6 +2558,11 @@ def _excludedCheckLines(assessment, package, layout, observations, exclusions: _
     else translator.text("report.value.absent")
   )
   return [translator.text("report.check.excluded", check=check, mean=mean), ""]
+
+
+def _levelText(significanceLevel: float, translator: Translator) -> str:
+  """The confidence a level leaves, as a percentage: 0.05 is 95."""
+  return translator.number(100 * (1 - significanceLevel), decimals=_authoredDecimals(round(100 * (1 - significanceLevel), 6)))
 
 
 def _alphaText(significanceLevel: float, translator: Translator) -> str:

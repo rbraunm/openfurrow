@@ -533,6 +533,7 @@ class AnalysisSettings:
   sections: str
   letterhead: str | None
   boxPlots: bool
+  meanIntervals: bool
   otherUnits: bool
   paperSize: PaperSize
   effective: list[EffectiveSetting]
@@ -1038,7 +1039,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], paperSize=values["report.paperSize"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], meanIntervals=values["report.meanIntervals"], otherUnits=values["report.otherUnits"], paperSize=values["report.paperSize"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _keptApprovals(session, trialCode),
         _keptDeposits(session, trialCode), _loadPlotNotes(session, trialCode), _loadSamples(session, trialCode),
         _loadSubmissions(session, trialCode))
@@ -2163,7 +2164,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "spatial": settings.spatial, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
-      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "approvals": trial.approvals, "deposits": trial.deposits, "plotNotes": trial.plotNotes, "samples": trial.samples, "submissions": trial.submissions,
+      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "meanIntervals": settings.meanIntervals, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "approvals": trial.approvals, "deposits": trial.deposits, "plotNotes": trial.plotNotes, "samples": trial.samples, "submissions": trial.submissions,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:

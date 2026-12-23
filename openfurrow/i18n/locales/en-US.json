@@ -11668,6 +11668,18 @@
     "web.record.help.Assessment.analysed": {
       "text": "Leave this off for what is recorded only as a circumstance: a plot's weight behind a yield, the area harvested, a soil test before sowing. Its values are kept and exported, and the report leaves out its analysis.",
       "status": "source"
+    },
+    "report.means.column.lower": {
+      "text": "{level}% interval, from",
+      "status": "source"
+    },
+    "report.means.column.upper": {
+      "text": "to",
+      "status": "source"
+    },
+    "web.administration.setting.report.meanIntervals": {
+      "text": "Whether the table of treatment means also gives each mean's confidence interval, at the trial's significance level. A mean's own interval says how well it is known; it is not a test between two treatments, which the mean separation is.",
+      "status": "source"
     }
   }
 }

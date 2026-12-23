@@ -11668,6 +11668,18 @@
     "web.record.help.Assessment.analysed": {
       "text": "Laissez ceci de cote pour ce qui n’est enregistre que comme circonstance : le poids d’une parcelle derriere un rendement, la surface recoltee, une analyse de sol avant le semis. Ses valeurs sont conservees et exportees, et le rapport omet son analyse.",
       "status": "machineDraft"
+    },
+    "report.means.column.lower": {
+      "text": "Intervalle a {level}%, de",
+      "status": "machineDraft"
+    },
+    "report.means.column.upper": {
+      "text": "a",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.meanIntervals": {
+      "text": "Si le tableau des moyennes par traitement donne aussi l’intervalle de confiance de chaque moyenne, au seuil de l’essai. L’intervalle d’une moyenne dit avec quelle precision elle est connue ; ce n’est pas un test entre deux traitements, ce que fait la separation des moyennes.",
+      "status": "machineDraft"
     }
   }
 }

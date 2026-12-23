@@ -11668,6 +11668,18 @@
     "web.record.help.Assessment.analysed": {
       "text": "اتركه معطّلًا لما يُسجّل كظرف فحسب: وزن القطعة خلف الغلة، والمساحة المحصودة، وتحليل التربة قبل الزراعة. تُحفظ قيمه وتُصدّر، ويترك التقرير تحليله.",
       "status": "machineDraft"
+    },
+    "report.means.column.lower": {
+      "text": "فترة {level}%، من",
+      "status": "machineDraft"
+    },
+    "report.means.column.upper": {
+      "text": "إلى",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.report.meanIntervals": {
+      "text": "ما إذا كان جدول متوسطات المعاملات يعطي أيضًا فترة الثقة لكل متوسط، عند مستوى معنوية التجربة. فترة المتوسط تقول كم هو معروف؛ وليست اختبارًا بين معاملتين، وهذا ما تفعله مقارنة المتوسطات.",
+      "status": "machineDraft"
     }
   }
 }

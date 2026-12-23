@@ -111,6 +111,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition("report.sections", TypeAdapter(Annotated[str, AfterValidator(checkedSections)]), ", ".join(sections), everyScope),
     SettingDefinition("report.otherUnits", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.boxPlots", TypeAdapter(bool), False, everyScope),
+    SettingDefinition("report.meanIntervals", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),
     SettingDefinition("report.paperSize", TypeAdapter(PaperSize), PaperSize.letter, everyScope),
     SettingDefinition("identity.signInMode", TypeAdapter(SignInMode), SignInMode.open, frozenset({SettingScope.server})),
