@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-from sqlalchemy import event, func, inspect, select
+from sqlalchemy import delete, event, func, insert, inspect, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, selectinload
 
@@ -115,10 +115,10 @@ def savePackage(
 
   trial = TrialRow(trialCode=trialCode, placeID=trialPlaceID(session, placePath), **_trialColumns(package))
   _fillPackage(trial, package)
-  _fillLayout(trial, layout, checkPlots)
   trial.recordMark = uuid.uuid4().hex
   session.add(trial)
   session.flush()
+  _fillLayout(session, trial, layout, checkPlots)
 
 
 def _trialColumns(package: TrialPackage) -> dict:
@@ -154,25 +154,21 @@ def _listText(held: list) -> str | None:
   return json.dumps([one.model_dump(mode="json") for one in held]) if held else None
 
 
-def _fillLayout(trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
+def _fillLayout(session: Session, trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
+  """The plots of a trial as rows; a layout of thousands costs more as objects of the session than the rows are worth."""
   trialCode = trial.trialCode
-  for check in checkPlots:
-    trial.checkPlots.append(CheckPlotRow(
-      trialCode=trialCode, plotNumber=check.plotNumber, block=check.block,
-      pairedPlots=json.dumps(check.pairedPlots), fieldRow=check.row, fieldColumn=check.column,
-    ))
-  for plot in layout:
-    trial.plots.append(PlotRow(
-      trialCode=trialCode,
-      plotNumber=plot.plotNumber,
-      block=plot.block,
-      positionInBlock=plot.positionInBlock,
-      mainPlot=plot.mainPlot,
-      incompleteBlock=plot.incompleteBlock,
-      treatmentCode=plot.treatmentCode,
-      fieldRow=plot.row,
-      fieldColumn=plot.column,
-    ))
+  if checkPlots:
+    session.execute(insert(CheckPlotRow), [{
+      "trialCode": trialCode, "plotNumber": check.plotNumber, "block": check.block,
+      "pairedPlots": json.dumps(check.pairedPlots), "fieldRow": check.row, "fieldColumn": check.column,
+    } for check in checkPlots])
+  if layout:
+    session.execute(insert(PlotRow), [{
+      "trialCode": trialCode, "plotNumber": plot.plotNumber, "block": plot.block, "positionInBlock": plot.positionInBlock,
+      "mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock, "treatmentCode": plot.treatmentCode,
+      "fieldRow": plot.row, "fieldColumn": plot.column,
+    } for plot in layout])
+  session.expire(trial, ["plots", "checkPlots"])
 
 
 def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
@@ -408,10 +404,10 @@ def replaceLayout(session: Session, trialCode: str, layout: list[PlotAssignment]
   trial = session.get(TrialRow, trialCode)
   if trial is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
-  trial.plots.clear()
-  trial.checkPlots.clear()
-  session.flush()
-  _fillLayout(trial, layout, checkPlots)
+  for table in (PlotRow, CheckPlotRow):
+    session.execute(delete(table).where(table.trialCode == trialCode))
+  session.expire(trial, ["plots", "checkPlots"])
+  _fillLayout(session, trial, layout, checkPlots)
   trial.recordMark = uuid.uuid4().hex
   session.flush()
 
