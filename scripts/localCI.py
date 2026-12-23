@@ -16,7 +16,9 @@ label = "openfurrow-local-ci"
 
 imageRecipe = """
 FROM python:{python}-slim
-RUN apt-get update -q && apt-get install -qy --no-install-recommends git r-base-core postgresql-common ca-certificates \
+# emmeans and lmerTest are the oracles of the adjusted means and the mixed models; Debian has both built, so
+# the testbed checks those numbers where the workflow's own machine, which installs base R alone, cannot.
+RUN apt-get update -q && apt-get install -qy --no-install-recommends git r-base-core r-cran-emmeans r-cran-lmertest postgresql-common ca-certificates \
   && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y && apt-get install -qy --no-install-recommends postgresql-client-18 \
   && rm -rf /var/lib/apt/lists/* && useradd --create-home openfurrow
 COPY constraints.txt pyproject.toml scripts/lowestConstraints.py /requirements/
