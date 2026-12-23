@@ -89,6 +89,23 @@ def _sender(parameters: AuditForwardParameters) -> Iterator[Callable[[list[Audit
         messages = [syslogMessage(event, host) for event in events]
         connection.sendall(b"".join(b"%d %s" % (len(message), message) for message in messages))
       yield stream
+      _sentEverything(connection)
+
+
+def _sentEverything(connection: socket.socket) -> None:
+  """Tell the far end there is no more, before the connection is closed.
+
+  A close with nothing said first can reach the far end as a reset, and a reader that has not yet taken what was sent
+  loses it; the audit trail's whole promise is that every event goes on. Where the far end has closed first there is
+  nothing to tell it, and nothing of ours was lost by that.
+  """
+  try:
+    if isinstance(connection, ssl.SSLSocket):
+      connection.unwrap()
+    else:
+      connection.shutdown(socket.SHUT_WR)
+  except OSError:
+    return
 
 
 def _run(context: RunContext, parameters: AuditForwardParameters) -> str:
