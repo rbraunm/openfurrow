@@ -229,6 +229,36 @@ def testThePlotShowsTheFactsThePersonPicks(site, phone):
   assert phone.get_by_label("Treatment name").is_checked() and not phone.get_by_label("Block", exact=True).is_checked()
 
 
+def testALockHoldsTheValuesOfThisPhone(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  give(phone, "12")
+  waitUntil(phone, "plot", 102)
+  untilStored(phone, site, lambda found: [one.value for one in found] == [12.0])
+
+  phone.get_by_text("Who rates, and what is shown").click()
+  phone.get_by_label("Only a plot that holds none").check()
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV&plot=101")
+  waitUntil(phone, "plot", 101)
+  assert part(phone, "locked").is_visible() and phone.locator('[data-part="fields"] input').first.is_editable() is False
+  assert part(phone, "nothing").is_disabled(), "a plot that holds a value cannot be marked either"
+  part(phone, "next").click()
+  waitUntil(phone, "plot", 102)
+  assert part(phone, "locked").is_hidden(), "a plot with no value is open under this lock"
+  give(phone, "15")
+  untilStored(phone, site, lambda found: sorted(one.value for one in found) == [12.0, 15.0])
+  assert held(site) == {101: 12.0, 102: 15.0}, "what was already there is untouched and the empty plot takes a value"
+
+  phone.get_by_text("Who rates, and what is shown").click()
+  phone.get_by_label("Nothing", exact=True).check()
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV&plot=103")
+  waitUntil(phone, "plot", 103)
+  assert part(phone, "locked").is_visible() and part(phone, "nothing").is_disabled()
+  part(phone, "next").click()
+  waitUntil(phone, "plot", 104)
+  assert held(site) == {101: 12.0, 102: 15.0}, "nothing at all is recorded while it is shut"
+
+
 def testAPlotIsFoundByAnythingItKnows(site, phone):
   phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
   waitUntil(phone, "plot", 101)

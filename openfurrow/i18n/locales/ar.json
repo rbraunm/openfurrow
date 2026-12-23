@@ -8973,6 +8973,30 @@
       "text": "القطعة الرئيسية {mainPlot}",
       "status": "machineDraft"
     },
+    "web.collect.lockHeading": {
+      "text": "ما يمكن تغييره هنا",
+      "status": "machineDraft"
+    },
+    "web.collect.lockOpen": {
+      "text": "اي قيمة",
+      "status": "machineDraft"
+    },
+    "web.collect.lockNewOnly": {
+      "text": "القطعة الخالية فقط",
+      "status": "machineDraft"
+    },
+    "web.collect.lockClosed": {
+      "text": "لا شيء",
+      "status": "machineDraft"
+    },
+    "web.collect.lockHelp": {
+      "text": "القفل يسري على هذا الهاتف وحده، كي لا يغير جيب او لمسة عابرة ما سجل فعلا. وهو لا يحبس ما ينتظر الارسال، والملاحظات والصور غير مقفلة.",
+      "status": "machineDraft"
+    },
+    "web.collect.lockedHere": {
+      "text": "مقفل: لا يمكن تغيير قيم هذه القطعة هنا.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "ملصقات القطع",
       "status": "machineDraft"

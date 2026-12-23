@@ -8973,6 +8973,30 @@
       "text": "Main plot {mainPlot}",
       "status": "humanApproved"
     },
+    "web.collect.lockHeading": {
+      "text": "What may be changed here",
+      "status": "humanApproved"
+    },
+    "web.collect.lockOpen": {
+      "text": "Any value",
+      "status": "humanApproved"
+    },
+    "web.collect.lockNewOnly": {
+      "text": "Only a plot that holds none",
+      "status": "humanApproved"
+    },
+    "web.collect.lockClosed": {
+      "text": "Nothing",
+      "status": "humanApproved"
+    },
+    "web.collect.lockHelp": {
+      "text": "A lock holds on this phone only, so that a pocket or a stray tap cannot change what is already recorded. It does not hold up what is waiting to be sent, and notes and photographs are not locked.",
+      "status": "humanApproved"
+    },
+    "web.collect.lockedHere": {
+      "text": "Locked: this plot's values cannot be changed here.",
+      "status": "humanApproved"
+    },
     "web.labels.heading": {
       "text": "Plot labels",
       "status": "humanApproved"

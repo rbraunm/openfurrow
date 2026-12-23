@@ -309,6 +309,7 @@ function buildFields() {
 }
 
 function showValues(plot) {
+  applyLock(plot);
   const absent = slots.every((slot) => absentAt(plot, slot));
   part("absent").hidden = !absent;
   part("nothing").setAttribute("aria-pressed", String(absent));
@@ -319,6 +320,25 @@ function showValues(plot) {
     else if (slot.group) for (const button of slot.group.children) button.setAttribute("aria-pressed", String(value !== null && button.dataset.value === String(value)));
   }
 }
+
+function lockState() {
+  return localStorage.getItem("openfurrowLock") || "open";
+}
+
+
+function applyLock(plot) {
+  const lock = lockState();
+  const held = slots.some((slot) => valueAt(plot, slot) !== null || absentAt(plot, slot));
+  const shut = lock === "closed" || (lock === "newOnly" && held);
+  for (const slot of slots) {
+    if (slot.input) slot.input.readOnly = shut;
+    for (const button of slot.group ? slot.group.children : []) button.disabled = shut;
+  }
+  part("nothing").disabled = shut;
+  part("locked").hidden = !shut;
+  return shut;
+}
+
 
 function chosenFacts() {
   const kept = localStorage.getItem("openfurrowFacts");
@@ -452,6 +472,7 @@ async function keep(plot, slot, value, confirmed, notAvailable = false) {
 
 async function markNothing() {
   const plot = trial.plots[at];
+  if (applyLock(plot)) return;
   const absent = slots.every((slot) => absentAt(plot, slot));
   for (const slot of slots) {
     if (absent) await keep(plot, slot, null, false, false);
@@ -464,6 +485,7 @@ async function markNothing() {
 
 async function keepShown(confirmed) {
   const plot = trial.plots[at];
+  if (applyLock(plot)) return true;
   const given = slots.filter((slot) => slot.input).map((slot) => ({ slot, ...read(slot, slot.input.value) }));
   const broken = given.find((one) => one.problem);
   part("problem").hidden = !broken;
@@ -698,6 +720,13 @@ async function start() {
   if (!part("who").value && remembered) part("who").value = remembered;
   part("who").addEventListener("change", () => localStorage.setItem("openfurrowObserver", part("who").value.trim()));
   buildFacts();
+  for (const button of document.querySelectorAll("[data-lock]")) {
+    button.checked = button.dataset.lock === lockState();
+    button.addEventListener("change", () => {
+      localStorage.setItem("openfurrowLock", button.dataset.lock);
+      show(at, false);
+    });
+  }
   part("form").addEventListener("submit", (event) => { event.preventDefault(); step(1); });
   part("previous").addEventListener("click", () => step(-1));
   for (const name of ["previous", "next"]) part(name).addEventListener("mousedown", (event) => event.preventDefault());

@@ -8973,6 +8973,30 @@
       "text": "Parcela principal {mainPlot}",
       "status": "machineDraft"
     },
+    "web.collect.lockHeading": {
+      "text": "Que se puede cambiar aqui",
+      "status": "machineDraft"
+    },
+    "web.collect.lockOpen": {
+      "text": "Cualquier valor",
+      "status": "machineDraft"
+    },
+    "web.collect.lockNewOnly": {
+      "text": "Solo una parcela que no tiene ninguno",
+      "status": "machineDraft"
+    },
+    "web.collect.lockClosed": {
+      "text": "Nada",
+      "status": "machineDraft"
+    },
+    "web.collect.lockHelp": {
+      "text": "El bloqueo rige solo en este telefono, para que un bolsillo o un toque accidental no cambien lo ya registrado. No retiene lo que espera ser enviado, y las notas y las fotografias no se bloquean.",
+      "status": "machineDraft"
+    },
+    "web.collect.lockedHere": {
+      "text": "Bloqueado: los valores de esta parcela no se pueden cambiar aqui.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Etiquetas de parcela",
       "status": "machineDraft"

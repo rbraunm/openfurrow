@@ -8973,6 +8973,30 @@
       "text": "Parcelle principale {mainPlot}",
       "status": "machineDraft"
     },
+    "web.collect.lockHeading": {
+      "text": "Ce qui peut etre change ici",
+      "status": "machineDraft"
+    },
+    "web.collect.lockOpen": {
+      "text": "N’importe quelle valeur",
+      "status": "machineDraft"
+    },
+    "web.collect.lockNewOnly": {
+      "text": "Seulement une parcelle qui n’en a aucune",
+      "status": "machineDraft"
+    },
+    "web.collect.lockClosed": {
+      "text": "Rien",
+      "status": "machineDraft"
+    },
+    "web.collect.lockHelp": {
+      "text": "Le verrou ne vaut que sur ce telephone, afin qu’une poche ou une tape involontaire ne change pas ce qui est deja enregistre. Il ne retient pas ce qui attend d’etre envoye, et les notes et les photographies ne sont pas verrouillees.",
+      "status": "machineDraft"
+    },
+    "web.collect.lockedHere": {
+      "text": "Verrouille : les valeurs de cette parcelle ne peuvent pas etre changees ici.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Étiquettes de parcelle",
       "status": "machineDraft"

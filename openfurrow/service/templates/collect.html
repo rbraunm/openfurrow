@@ -41,6 +41,7 @@
         <p class="help" data-part="excluded" hidden>{{ t.text('web.collect.excluded') }}</p>
         <div data-part="fields"></div>
         <p class="help" role="status" data-part="absent" hidden>{{ t.text('web.collect.nothing.recorded') }}</p>
+        <p class="help" role="status" data-part="locked" hidden>{{ t.text('web.collect.lockedHere') }}</p>
         <p class="field-problem" role="alert" data-part="problem" hidden></p>
         <div class="warning" role="alert" data-part="confirm" hidden>
           <p data-part="confirmText"></p>
@@ -90,6 +91,13 @@
     <details>
       <summary>{{ t.text('web.collect.options') }}</summary>
       <div class="field-row"><label class="field-label" for="collect-who">{{ t.text('web.collect.who') }}</label><input type="text" id="collect-who" data-part="who" dir="auto" autocomplete="name" value="{{ observer }}"></div>
+      <fieldset>
+        <legend>{{ t.text('web.collect.lockHeading') }}</legend>
+        {% for value, word in (('open', 'lockOpen'), ('newOnly', 'lockNewOnly'), ('closed', 'lockClosed')) %}
+        <label class="choice"><input type="radio" name="lock" value="{{ value }}" data-lock="{{ value }}"{% if value == 'open' %} checked{% endif %}> {{ t.text('web.collect.' + word) }}</label>
+        {% endfor %}
+        <p class="help">{{ t.text('web.collect.lockHelp') }}</p>
+      </fieldset>
       <fieldset data-part="factsBox">
         <legend>{{ t.text('web.collect.showHeading') }}</legend>
         <div data-part="facts"></div>
