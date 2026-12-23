@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.approvals.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.approvals.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.approvals.intro') }}</p>
+{% if not approvals %}<p class="notice">{{ t.text('web.approvals.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('report.approvals.column.approvedOn') }}</th><th scope="col">{{ t.text('report.approvals.column.what') }}</th>
+    <th scope="col">{{ t.text('report.approvals.column.approvedBy') }}</th><th scope="col">{{ t.text('report.approvals.column.position') }}</th>
+    <th scope="col">{{ t.text('web.approvals.signedBy') }}</th><th scope="col">{{ t.text('web.approvals.text') }}</th>
+    <th scope="col">{{ t.text('web.approvals.changes') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in approvals %}
+    <tr>
+      <th scope="row">{{ t.date(one.approvedOn) }}</th>
+      <td>{{ t.text('report.approvals.of.' ~ one.what.value) }}{% if one.protocolCode %} <span class="code">{{ one.protocolCode }} {{ t.integer(one.protocolVersion) }}</span>{% elif one.runNumber %} <span class="code">{{ t.integer(one.runNumber) }}</span>{% endif %}</td>
+      <td dir="auto">{{ one.approvedBy }}</td><td dir="auto">{{ one.position }}</td>
+      <td class="code" dir="ltr">{{ one.signedBy.name or one.signedBy.kind.value }}</td>
+      <td class="code" dir="ltr">{{ one.contentHash }}</td>
+      <td dir="auto">{{ one.changes or '' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% if mayApprove %}
+<section aria-labelledby="add">
+  <h2 id="add">{{ t.text('web.approvals.add') }}</h2>
+  <p class="intro">{{ t.text('web.approvals.addIntro') }}</p>
+  {% if problem %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+  {% if not package.trial.protocol %}<p class="notice">{{ t.text('web.approvals.noProtocol') }}</p>{% endif %}
+  {% if not runs %}<p class="notice">{{ t.text('web.approvals.noRuns') }}</p>{% endif %}
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.approvals', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    <fieldset>
+      <legend>{{ t.text('web.approvals.what') }}</legend>
+      {% for one in kinds %}
+      <label class="choice"><input type="radio" name="what" value="{{ one.value }}"{% if loop.first %} checked{% endif %}> {{ t.text('report.approvals.of.' ~ one.value) }}</label>
+      {% endfor %}
+    </fieldset>
+    {% if versions %}
+    <label><span class="field-label" for="approval-version">{{ t.text('web.approvals.version') }}</span>
+      <select id="approval-version" name="protocolVersion">{% for one in versions %}<option value="{{ one }}"{% if one == versions[-1] %} selected{% endif %}>{{ t.integer(one) }}</option>{% endfor %}</select></label>
+    {% endif %}
+    {% if runs %}
+    <label><span class="field-label" for="approval-run">{{ t.text('web.approvals.run') }}</span>
+      <select id="approval-run" name="runNumber">{% for one in runs %}<option value="{{ one.number }}"{% if one.number == runs[-1].number %} selected{% endif %}>{{ t.integer(one.number) }}{% if one.note %} - {{ one.note }}{% endif %}</option>{% endfor %}</select></label>
+    {% endif %}
+    <label><span class="field-label" for="approval-by">{{ t.text('web.approvals.approvedBy') }}</span>
+      <input type="text" id="approval-by" name="approvedBy" dir="auto" autocomplete="name" value="{{ typed.approvedBy }}" required></label>
+    <label><span class="field-label" for="approval-position">{{ t.text('web.approvals.position') }}</span>
+      <input type="text" id="approval-position" name="position" dir="auto" value="{{ typed.position }}" required></label>
+    <label><span class="field-label" for="approval-day">{{ t.text('web.approvals.approvedOn') }}</span>
+      <input type="date" id="approval-day" name="approvedOn" value="{{ typed.approvedOn }}"></label>
+    <label><span class="field-label" for="approval-changes">{{ t.text('web.approvals.changes') }}</span>
+      <textarea id="approval-changes" name="changes" dir="auto" rows="3">{{ typed.changes }}</textarea></label>
+    <button class="button" type="submit">{{ t.text('web.approvals.add') }}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

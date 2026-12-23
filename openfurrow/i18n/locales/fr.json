@@ -3197,6 +3197,70 @@
       "text": "Traitements sous l’erreur ajustee : F({numerator}, {denominator}) = {statistic}, P {probability}. Les degres de liberte du denominateur sont ceux du residu, ce qui est une approximation lorsque l’erreur est estimee.",
       "status": "machineDraft"
     },
+    "report.approvals.heading": {
+      "text": "Approbations",
+      "status": "machineDraft"
+    },
+    "report.approvals.note": {
+      "text": "Qui a approuve quoi, quand, et de quel texte. L’empreinte est celle que le depot calcule pour le texte approuve ; lorsque ce n’est plus le texte que l’essai detient, la ligne le dit.",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.what": {
+      "text": "Approuve",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.approvedBy": {
+      "text": "Par",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.position": {
+      "text": "Fonction",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.approvedOn": {
+      "text": "Le",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.text": {
+      "text": "Texte approuve",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.protocol": {
+      "text": "Le protocole",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.protocolChange": {
+      "text": "Une modification du protocole",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.finalReport": {
+      "text": "Le rapport final",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.reportAmendment": {
+      "text": "Un avenant au rapport final",
+      "status": "machineDraft"
+    },
+    "report.approvals.stillTheText": {
+      "text": "toujours celui de l’essai",
+      "status": "machineDraft"
+    },
+    "report.approvals.changedSince": {
+      "text": "l’essai a change depuis",
+      "status": "machineDraft"
+    },
+    "report.approvals.changes": {
+      "text": "Ce qu’il change et pourquoi : {changes}",
+      "status": "machineDraft"
+    },
+    "report.approvals.none": {
+      "text": "Rien n’est approuve pour cet essai.",
+      "status": "machineDraft"
+    },
+    "report.approvals.unapproved": {
+      "text": "Le protocole de cet essai ne porte aucune approbation. 40 CFR 160.120(a)(14) exige la signature datee du directeur de l’etude.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -4099,6 +4163,10 @@
     },
     "web.administration.permission.inspectQuality": {
       "text": "Inspecter des études pour l’unité d’assurance qualité",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.approveStudy": {
+      "text": "Approuver le protocole, ses modifications et le rapport final",
       "status": "machineDraft"
     },
     "web.administration.provider.about.cas": {
@@ -10991,6 +11059,70 @@
     },
     "web.find.rated": {
       "text": "note",
+      "status": "machineDraft"
+    },
+    "web.approvals.heading": {
+      "text": "Approbations",
+      "status": "machineDraft"
+    },
+    "web.approvals.intro": {
+      "text": "Qui a approuve le protocole, une modification de celui-ci ou un rapport final, et de quel texte. Une approbation n’est jamais modifiee par la suite, et le rapport de l’essai la porte.",
+      "status": "machineDraft"
+    },
+    "web.approvals.nothing": {
+      "text": "Rien n’est encore approuve pour cet essai.",
+      "status": "machineDraft"
+    },
+    "web.approvals.add": {
+      "text": "Approuver",
+      "status": "machineDraft"
+    },
+    "web.approvals.addIntro": {
+      "text": "Votre compte signe ceci : le registre garde l’identite sous laquelle vous etes connecte, le moment ou le serveur l’a enregistre et l’empreinte du texte exact que vous approuvez. Indiquez le nom tel que vous le signez et votre fonction dans l’etude.",
+      "status": "machineDraft"
+    },
+    "web.approvals.what": {
+      "text": "Ce qui est approuve",
+      "status": "machineDraft"
+    },
+    "web.approvals.version": {
+      "text": "Quelle version du protocole",
+      "status": "machineDraft"
+    },
+    "web.approvals.run": {
+      "text": "Quelle analyse conservee",
+      "status": "machineDraft"
+    },
+    "web.approvals.approvedBy": {
+      "text": "Le nom tel qu’il est signe",
+      "status": "machineDraft"
+    },
+    "web.approvals.position": {
+      "text": "Sa fonction dans l’etude",
+      "status": "machineDraft"
+    },
+    "web.approvals.approvedOn": {
+      "text": "Le jour de l’approbation",
+      "status": "machineDraft"
+    },
+    "web.approvals.changes": {
+      "text": "Ce qu’il change et pourquoi",
+      "status": "machineDraft"
+    },
+    "web.approvals.noRuns": {
+      "text": "Aucune analyse n’est encore conservee, il n’y a donc pas de rapport final a approuver. Conservez-en une depuis la page de l’essai d’abord.",
+      "status": "machineDraft"
+    },
+    "web.approvals.noProtocol": {
+      "text": "Cet essai n’est mene sous aucun protocole, il n’y en a donc aucun a approuver.",
+      "status": "machineDraft"
+    },
+    "web.approvals.signedBy": {
+      "text": "Connecte en tant que",
+      "status": "machineDraft"
+    },
+    "web.approvals.text": {
+      "text": "Le texte approuve",
       "status": "machineDraft"
     }
   }

@@ -479,7 +479,30 @@ def _to52(connection: Connection) -> None:
   _addColumns(connection, "trial", {"replicatedEntries": Integer})
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52}
+def _to53(connection: Connection) -> None:
+  """The approvals of a protocol, of its changes and of a final report."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "approval", tables,
+    Column("approvalID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("what", String, nullable=False),
+    Column("contentHash", String, nullable=False),
+    Column("protocolCode", String),
+    Column("protocolVersion", Integer),
+    Column("runNumber", Integer),
+    Column("approvedOn", Date, nullable=False),
+    Column("approvedBy", String, nullable=False),
+    Column("position", String, nullable=False),
+    Column("changes", Text, nullable=False),
+    Column("signedByKind", String, nullable=False),
+    Column("signedByName", String),
+    Column("signedAt", DateTime, nullable=False),
+  ).create(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53}
 
 
 def versionOf(location: str) -> int:

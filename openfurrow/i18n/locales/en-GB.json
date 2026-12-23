@@ -3681,6 +3681,10 @@
       "text": "Inspect studies for the quality assurance unit",
       "status": "humanApproved"
     },
+    "web.administration.permission.approveStudy": {
+      "text": "Approve the protocol, its changes and the final report",
+      "status": "humanApproved"
+    },
     "web.administration.role.viewer": {
       "text": "Viewer",
       "status": "humanApproved"
@@ -8013,6 +8017,70 @@
       "text": "Treatments under the fitted error: F({numerator}, {denominator}) = {statistic}, P {probability}. The denominator's degrees of freedom are those of the residual, which is an approximation where the error is estimated.",
       "status": "humanApproved"
     },
+    "report.approvals.heading": {
+      "text": "Approvals",
+      "status": "humanApproved"
+    },
+    "report.approvals.note": {
+      "text": "Who approved what, when, and of which text. The hash is the store's own of the text approved; where it is no longer the text the trial holds, the line says so.",
+      "status": "humanApproved"
+    },
+    "report.approvals.column.what": {
+      "text": "Approved",
+      "status": "humanApproved"
+    },
+    "report.approvals.column.approvedBy": {
+      "text": "By",
+      "status": "humanApproved"
+    },
+    "report.approvals.column.position": {
+      "text": "Position",
+      "status": "humanApproved"
+    },
+    "report.approvals.column.approvedOn": {
+      "text": "On",
+      "status": "humanApproved"
+    },
+    "report.approvals.column.text": {
+      "text": "Text approved",
+      "status": "humanApproved"
+    },
+    "report.approvals.of.protocol": {
+      "text": "The protocol",
+      "status": "humanApproved"
+    },
+    "report.approvals.of.protocolChange": {
+      "text": "A change to the protocol",
+      "status": "humanApproved"
+    },
+    "report.approvals.of.finalReport": {
+      "text": "The final report",
+      "status": "humanApproved"
+    },
+    "report.approvals.of.reportAmendment": {
+      "text": "An amendment of the final report",
+      "status": "humanApproved"
+    },
+    "report.approvals.stillTheText": {
+      "text": "still the trial's own",
+      "status": "humanApproved"
+    },
+    "report.approvals.changedSince": {
+      "text": "the trial has changed since",
+      "status": "humanApproved"
+    },
+    "report.approvals.changes": {
+      "text": "What it changes and why: {changes}",
+      "status": "humanApproved"
+    },
+    "report.approvals.none": {
+      "text": "Nothing is approved for this trial.",
+      "status": "humanApproved"
+    },
+    "report.approvals.unapproved": {
+      "text": "The protocol of this trial carries no approval. 40 CFR 160.120(a)(14) asks for the study director's dated signature on it.",
+      "status": "humanApproved"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "humanApproved"
@@ -10991,6 +11059,70 @@
     },
     "web.find.rated": {
       "text": "rated",
+      "status": "humanApproved"
+    },
+    "web.approvals.heading": {
+      "text": "Approvals",
+      "status": "humanApproved"
+    },
+    "web.approvals.intro": {
+      "text": "Who approved the protocol, a change to it, or a final report, and of which text. An approval is never changed afterwards, and the report of the trial carries it.",
+      "status": "humanApproved"
+    },
+    "web.approvals.nothing": {
+      "text": "Nothing is approved for this trial yet.",
+      "status": "humanApproved"
+    },
+    "web.approvals.add": {
+      "text": "Approve",
+      "status": "humanApproved"
+    },
+    "web.approvals.addIntro": {
+      "text": "Your account signs this: the record keeps who you are signed in as, the moment the server kept it, and the hash of the exact text you approve. Say the name as you sign it and what you hold in the study.",
+      "status": "humanApproved"
+    },
+    "web.approvals.what": {
+      "text": "What is approved",
+      "status": "humanApproved"
+    },
+    "web.approvals.version": {
+      "text": "Which version of the protocol",
+      "status": "humanApproved"
+    },
+    "web.approvals.run": {
+      "text": "Which kept analysis",
+      "status": "humanApproved"
+    },
+    "web.approvals.approvedBy": {
+      "text": "The name as it is signed",
+      "status": "humanApproved"
+    },
+    "web.approvals.position": {
+      "text": "What they hold in the study",
+      "status": "humanApproved"
+    },
+    "web.approvals.approvedOn": {
+      "text": "The day it was approved",
+      "status": "humanApproved"
+    },
+    "web.approvals.changes": {
+      "text": "What it changes and why",
+      "status": "humanApproved"
+    },
+    "web.approvals.noRuns": {
+      "text": "No analysis is kept yet, so there is no final report to approve. Keep one from the trial's page first.",
+      "status": "humanApproved"
+    },
+    "web.approvals.noProtocol": {
+      "text": "This trial is run under no protocol, so there is none to approve.",
+      "status": "humanApproved"
+    },
+    "web.approvals.signedBy": {
+      "text": "Signed in as",
+      "status": "humanApproved"
+    },
+    "web.approvals.text": {
+      "text": "The text approved",
       "status": "humanApproved"
     }
   }

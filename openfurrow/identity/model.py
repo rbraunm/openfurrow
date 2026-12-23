@@ -32,6 +32,7 @@ class Permission(str, Enum):
   manageRetention = "manageRetention"
   manageArchive = "manageArchive"
   inspectQuality = "inspectQuality"
+  approveStudy = "approveStudy"
   viewAudit = "viewAudit"
   manageTasks = "manageTasks"
 
@@ -189,7 +190,8 @@ _collector = _viewer | {Permission.enterValues}
 _analyst = _collector | {Permission.importValues, Permission.readReceivedFiles, Permission.keepAnalyses}
 _archivist = _viewer | {Permission.manageArchive, Permission.readReceivedFiles}
 _inspector = _viewer | {Permission.inspectQuality, Permission.readReceivedFiles, Permission.viewAudit}
-_manager = _analyst | {Permission.editRecord, Permission.editDesign, Permission.manageTrials, Permission.changeSettings, Permission.manageRegistry}
+_manager = _analyst | {Permission.editRecord, Permission.editDesign, Permission.manageTrials, Permission.changeSettings, Permission.manageRegistry,
+                       Permission.approveStudy}
 
 builtInRoles: dict[str, RoleDefinition] = {
   role.roleCode: role for role in (

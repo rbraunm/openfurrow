@@ -3197,6 +3197,70 @@
       "text": "المعاملات في ظل الخطا الملائم: F({numerator}, {denominator}) = {statistic}، P {probability}. ودرجات حرية المقام هي درجات البواقي، وهو تقريب حين يقدر الخطا.",
       "status": "machineDraft"
     },
+    "report.approvals.heading": {
+      "text": "الموافقات",
+      "status": "machineDraft"
+    },
+    "report.approvals.note": {
+      "text": "من وافق على ماذا ومتى وعلى اي نص. والبصمة هي بصمة المخزن للنص الموافق عليه؛ واذا لم يعد هو النص الذي تحمله التجربة قالت السطر ذلك.",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.what": {
+      "text": "الموافق عليه",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.approvedBy": {
+      "text": "بواسطة",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.position": {
+      "text": "الصفة",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.approvedOn": {
+      "text": "في",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.text": {
+      "text": "النص الموافق عليه",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.protocol": {
+      "text": "البروتوكول",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.protocolChange": {
+      "text": "تغيير في البروتوكول",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.finalReport": {
+      "text": "التقرير النهائي",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.reportAmendment": {
+      "text": "تعديل على التقرير النهائي",
+      "status": "machineDraft"
+    },
+    "report.approvals.stillTheText": {
+      "text": "لا يزال نص التجربة",
+      "status": "machineDraft"
+    },
+    "report.approvals.changedSince": {
+      "text": "تغيرت التجربة منذ ذلك الحين",
+      "status": "machineDraft"
+    },
+    "report.approvals.changes": {
+      "text": "ما يغيره ولماذا: {changes}",
+      "status": "machineDraft"
+    },
+    "report.approvals.none": {
+      "text": "لا شيء موافق عليه لهذه التجربة.",
+      "status": "machineDraft"
+    },
+    "report.approvals.unapproved": {
+      "text": "لا يحمل بروتوكول هذه التجربة اي موافقة. ويطلب 40 CFR 160.120(a)(14) توقيع مدير الدراسة مؤرخا عليه.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -4099,6 +4163,10 @@
     },
     "web.administration.permission.inspectQuality": {
       "text": "تفتيش الدراسات لحساب وحدة ضمان الجودة",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.approveStudy": {
+      "text": "الموافقة على البروتوكول وتغييراته والتقرير النهائي",
       "status": "machineDraft"
     },
     "web.administration.provider.about.cas": {
@@ -10991,6 +11059,70 @@
     },
     "web.find.rated": {
       "text": "مُقيّم",
+      "status": "machineDraft"
+    },
+    "web.approvals.heading": {
+      "text": "الموافقات",
+      "status": "machineDraft"
+    },
+    "web.approvals.intro": {
+      "text": "من وافق على البروتوكول او على تغيير فيه او على تقرير نهائي، وعلى اي نص. والموافقة لا تغير بعد اعطائها، ويحملها تقرير التجربة.",
+      "status": "machineDraft"
+    },
+    "web.approvals.nothing": {
+      "text": "لا شيء موافق عليه لهذه التجربة بعد.",
+      "status": "machineDraft"
+    },
+    "web.approvals.add": {
+      "text": "الموافقة",
+      "status": "machineDraft"
+    },
+    "web.approvals.addIntro": {
+      "text": "يوقع حسابك على هذا: يحفظ السجل من انت بحسب دخولك، واللحظة التي حفظها فيها الخادم، وبصمة النص الذي توافق عليه بالضبط. فاذكر الاسم كما توقعه وصفتك في الدراسة.",
+      "status": "machineDraft"
+    },
+    "web.approvals.what": {
+      "text": "ما يوافق عليه",
+      "status": "machineDraft"
+    },
+    "web.approvals.version": {
+      "text": "اي اصدار من البروتوكول",
+      "status": "machineDraft"
+    },
+    "web.approvals.run": {
+      "text": "اي تحليل محفوظ",
+      "status": "machineDraft"
+    },
+    "web.approvals.approvedBy": {
+      "text": "الاسم كما يوقع",
+      "status": "machineDraft"
+    },
+    "web.approvals.position": {
+      "text": "صفته في الدراسة",
+      "status": "machineDraft"
+    },
+    "web.approvals.approvedOn": {
+      "text": "يوم الموافقة",
+      "status": "machineDraft"
+    },
+    "web.approvals.changes": {
+      "text": "ما يغيره ولماذا",
+      "status": "machineDraft"
+    },
+    "web.approvals.noRuns": {
+      "text": "لا يوجد تحليل محفوظ بعد، فلا تقرير نهائي للموافقة عليه. احفظ واحدا من صفحة التجربة اولا.",
+      "status": "machineDraft"
+    },
+    "web.approvals.noProtocol": {
+      "text": "لا تجري هذه التجربة تحت بروتوكول، فلا بروتوكول للموافقة عليه.",
+      "status": "machineDraft"
+    },
+    "web.approvals.signedBy": {
+      "text": "داخل باسم",
+      "status": "machineDraft"
+    },
+    "web.approvals.text": {
+      "text": "النص الموافق عليه",
       "status": "machineDraft"
     }
   }

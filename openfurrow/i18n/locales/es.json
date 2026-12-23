@@ -3197,6 +3197,70 @@
       "text": "Tratamientos bajo el error ajustado: F({numerator}, {denominator}) = {statistic}, P {probability}. Los grados de libertad del denominador son los del residuo, lo que es una aproximacion cuando el error se estima.",
       "status": "machineDraft"
     },
+    "report.approvals.heading": {
+      "text": "Aprobaciones",
+      "status": "machineDraft"
+    },
+    "report.approvals.note": {
+      "text": "Quien aprobo que, cuando y de que texto. El hash es el propio del almacen para el texto aprobado; cuando ya no es el texto que tiene el ensayo, la linea lo dice.",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.what": {
+      "text": "Aprobado",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.approvedBy": {
+      "text": "Por",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.position": {
+      "text": "Cargo",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.approvedOn": {
+      "text": "El",
+      "status": "machineDraft"
+    },
+    "report.approvals.column.text": {
+      "text": "Texto aprobado",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.protocol": {
+      "text": "El protocolo",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.protocolChange": {
+      "text": "Un cambio del protocolo",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.finalReport": {
+      "text": "El informe final",
+      "status": "machineDraft"
+    },
+    "report.approvals.of.reportAmendment": {
+      "text": "Una enmienda del informe final",
+      "status": "machineDraft"
+    },
+    "report.approvals.stillTheText": {
+      "text": "sigue siendo el del ensayo",
+      "status": "machineDraft"
+    },
+    "report.approvals.changedSince": {
+      "text": "el ensayo ha cambiado desde entonces",
+      "status": "machineDraft"
+    },
+    "report.approvals.changes": {
+      "text": "Que cambia y por que: {changes}",
+      "status": "machineDraft"
+    },
+    "report.approvals.none": {
+      "text": "No hay nada aprobado para este ensayo.",
+      "status": "machineDraft"
+    },
+    "report.approvals.unapproved": {
+      "text": "El protocolo de este ensayo no lleva aprobacion. 40 CFR 160.120(a)(14) exige la firma fechada del director del estudio.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -4099,6 +4163,10 @@
     },
     "web.administration.permission.inspectQuality": {
       "text": "Inspeccionar estudios para la unidad de garantía de calidad",
+      "status": "machineDraft"
+    },
+    "web.administration.permission.approveStudy": {
+      "text": "Aprobar el protocolo, sus cambios y el informe final",
       "status": "machineDraft"
     },
     "web.administration.provider.about.cas": {
@@ -10991,6 +11059,70 @@
     },
     "web.find.rated": {
       "text": "evaluado",
+      "status": "machineDraft"
+    },
+    "web.approvals.heading": {
+      "text": "Aprobaciones",
+      "status": "machineDraft"
+    },
+    "web.approvals.intro": {
+      "text": "Quien aprobo el protocolo, un cambio del mismo o un informe final, y de que texto. Una aprobacion no se cambia despues, y el informe del ensayo la lleva.",
+      "status": "machineDraft"
+    },
+    "web.approvals.nothing": {
+      "text": "Todavia no hay nada aprobado para este ensayo.",
+      "status": "machineDraft"
+    },
+    "web.approvals.add": {
+      "text": "Aprobar",
+      "status": "machineDraft"
+    },
+    "web.approvals.addIntro": {
+      "text": "Su cuenta firma esto: el registro guarda como esta identificado, el momento en que el servidor lo guardo y el hash del texto exacto que aprueba. Indique el nombre tal como lo firma y su cargo en el estudio.",
+      "status": "machineDraft"
+    },
+    "web.approvals.what": {
+      "text": "Que se aprueba",
+      "status": "machineDraft"
+    },
+    "web.approvals.version": {
+      "text": "Que version del protocolo",
+      "status": "machineDraft"
+    },
+    "web.approvals.run": {
+      "text": "Que analisis guardado",
+      "status": "machineDraft"
+    },
+    "web.approvals.approvedBy": {
+      "text": "El nombre tal como se firma",
+      "status": "machineDraft"
+    },
+    "web.approvals.position": {
+      "text": "Su cargo en el estudio",
+      "status": "machineDraft"
+    },
+    "web.approvals.approvedOn": {
+      "text": "El dia en que se aprobo",
+      "status": "machineDraft"
+    },
+    "web.approvals.changes": {
+      "text": "Que cambia y por que",
+      "status": "machineDraft"
+    },
+    "web.approvals.noRuns": {
+      "text": "Aun no hay ningun analisis guardado, por lo que no hay informe final que aprobar. Guarde uno desde la pagina del ensayo primero.",
+      "status": "machineDraft"
+    },
+    "web.approvals.noProtocol": {
+      "text": "Este ensayo no se realiza bajo ningun protocolo, por lo que no hay ninguno que aprobar.",
+      "status": "machineDraft"
+    },
+    "web.approvals.signedBy": {
+      "text": "Identificado como",
+      "status": "machineDraft"
+    },
+    "web.approvals.text": {
+      "text": "El texto aprobado",
       "status": "machineDraft"
     }
   }

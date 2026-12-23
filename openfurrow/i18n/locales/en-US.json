@@ -3681,6 +3681,10 @@
       "text": "Inspect studies for the quality assurance unit",
       "status": "source"
     },
+    "web.administration.permission.approveStudy": {
+      "text": "Approve the protocol, its changes and the final report",
+      "status": "source"
+    },
     "web.administration.role.viewer": {
       "text": "Viewer",
       "status": "source"
@@ -8013,6 +8017,70 @@
       "text": "Treatments under the fitted error: F({numerator}, {denominator}) = {statistic}, P {probability}. The denominator's degrees of freedom are those of the residual, which is an approximation where the error is estimated.",
       "status": "source"
     },
+    "report.approvals.heading": {
+      "text": "Approvals",
+      "status": "source"
+    },
+    "report.approvals.note": {
+      "text": "Who approved what, when, and of which text. The hash is the store's own of the text approved; where it is no longer the text the trial holds, the line says so.",
+      "status": "source"
+    },
+    "report.approvals.column.what": {
+      "text": "Approved",
+      "status": "source"
+    },
+    "report.approvals.column.approvedBy": {
+      "text": "By",
+      "status": "source"
+    },
+    "report.approvals.column.position": {
+      "text": "Position",
+      "status": "source"
+    },
+    "report.approvals.column.approvedOn": {
+      "text": "On",
+      "status": "source"
+    },
+    "report.approvals.column.text": {
+      "text": "Text approved",
+      "status": "source"
+    },
+    "report.approvals.of.protocol": {
+      "text": "The protocol",
+      "status": "source"
+    },
+    "report.approvals.of.protocolChange": {
+      "text": "A change to the protocol",
+      "status": "source"
+    },
+    "report.approvals.of.finalReport": {
+      "text": "The final report",
+      "status": "source"
+    },
+    "report.approvals.of.reportAmendment": {
+      "text": "An amendment of the final report",
+      "status": "source"
+    },
+    "report.approvals.stillTheText": {
+      "text": "still the trial's own",
+      "status": "source"
+    },
+    "report.approvals.changedSince": {
+      "text": "the trial has changed since",
+      "status": "source"
+    },
+    "report.approvals.changes": {
+      "text": "What it changes and why: {changes}",
+      "status": "source"
+    },
+    "report.approvals.none": {
+      "text": "Nothing is approved for this trial.",
+      "status": "source"
+    },
+    "report.approvals.unapproved": {
+      "text": "The protocol of this trial carries no approval. 40 CFR 160.120(a)(14) asks for the study director's dated signature on it.",
+      "status": "source"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "source"
@@ -10991,6 +11059,70 @@
     },
     "web.find.rated": {
       "text": "rated",
+      "status": "source"
+    },
+    "web.approvals.heading": {
+      "text": "Approvals",
+      "status": "source"
+    },
+    "web.approvals.intro": {
+      "text": "Who approved the protocol, a change to it, or a final report, and of which text. An approval is never changed afterwards, and the report of the trial carries it.",
+      "status": "source"
+    },
+    "web.approvals.nothing": {
+      "text": "Nothing is approved for this trial yet.",
+      "status": "source"
+    },
+    "web.approvals.add": {
+      "text": "Approve",
+      "status": "source"
+    },
+    "web.approvals.addIntro": {
+      "text": "Your account signs this: the record keeps who you are signed in as, the moment the server kept it, and the hash of the exact text you approve. Say the name as you sign it and what you hold in the study.",
+      "status": "source"
+    },
+    "web.approvals.what": {
+      "text": "What is approved",
+      "status": "source"
+    },
+    "web.approvals.version": {
+      "text": "Which version of the protocol",
+      "status": "source"
+    },
+    "web.approvals.run": {
+      "text": "Which kept analysis",
+      "status": "source"
+    },
+    "web.approvals.approvedBy": {
+      "text": "The name as it is signed",
+      "status": "source"
+    },
+    "web.approvals.position": {
+      "text": "What they hold in the study",
+      "status": "source"
+    },
+    "web.approvals.approvedOn": {
+      "text": "The day it was approved",
+      "status": "source"
+    },
+    "web.approvals.changes": {
+      "text": "What it changes and why",
+      "status": "source"
+    },
+    "web.approvals.noRuns": {
+      "text": "No analysis is kept yet, so there is no final report to approve. Keep one from the trial's page first.",
+      "status": "source"
+    },
+    "web.approvals.noProtocol": {
+      "text": "This trial is run under no protocol, so there is none to approve.",
+      "status": "source"
+    },
+    "web.approvals.signedBy": {
+      "text": "Signed in as",
+      "status": "source"
+    },
+    "web.approvals.text": {
+      "text": "The text approved",
       "status": "source"
     }
   }

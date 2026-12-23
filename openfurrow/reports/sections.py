@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-sections = ("details", "protocol", "qualityAssurance", "site", "planting", "design", "targets", "treatments", "substances", "applications", "soil", "weather", "ratings",
+sections = ("details", "protocol", "approvals", "qualityAssurance", "site", "planting", "design", "targets", "treatments", "substances", "applications", "soil", "weather", "ratings",
             "assessments", "contrasts", "deviations", "plotNotes", "results", "overTime", "attachments", "reproducibility")
 # What happened that the plan did not foresee, and where the numbers come from, are part of every report.
 required = ("deviations", "results", "reproducibility")

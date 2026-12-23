@@ -318,11 +318,14 @@ from openfurrow.operations.inspections import InspectionOperations
 from openfurrow.operations.qualification import QualificationOperations
 from openfurrow.schema.batch import Batch
 from openfurrow.store.batches import listBatches as _listBatches
+from openfurrow.schema.approval import Approval, ApprovalOf
 from openfurrow.schema.inspection import Inspection
+from openfurrow.store.approvals import approvals as _keptApprovals
 from openfurrow.store.inspections import inspections as _keptInspections
 from openfurrow.operations.acrossTrials import AcrossTrialsOperations
 from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
+from openfurrow.operations.approvals import ApprovalOperations
 from openfurrow.operations.attachments import AttachmentOperations
 from openfurrow.operations.brapi import BrAPIOperations
 from openfurrow.operations.brapiImages import BrAPIImageOperations
@@ -506,6 +509,7 @@ class AnalysedTrial:
   protocolDifferences: list[str] | None
   batches: list[Batch]
   inspections: list[Inspection]
+  approvals: list[Approval]
   plotNotes: list[PlotNote]
 
 
@@ -550,7 +554,8 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, ArchiveOperations, AttachmentOperations, BatchOperations, BrAPIOperations, BrAPIImageOperations,
+class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, ApprovalOperations, ArchiveOperations, AttachmentOperations, BatchOperations,
+                BrAPIOperations, BrAPIImageOperations,
                 InspectionOperations, InstrumentOperations, HealthOperations, InvitationOperations, QualificationOperations, QualityOperations, RegistryOperations,
                 ResponsibilityOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
@@ -926,7 +931,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
           rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
-        ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _loadPlotNotes(session, trialCode))
+        ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _keptApprovals(session, trialCode),
+        _loadPlotNotes(session, trialCode))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -2011,7 +2017,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "spatial": settings.spatial, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
-      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "plotNotes": trial.plotNotes,
+      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "approvals": trial.approvals, "plotNotes": trial.plotNotes,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:

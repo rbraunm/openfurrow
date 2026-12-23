@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 52
+storeVersion = 53
 log = logging.getLogger("openfurrow.store")
 
 
@@ -1126,6 +1126,27 @@ class InspectionRow(Base):
   recordedByKind: Mapped[str]
   recordedByName: Mapped[str | None]
   recordedAt: Mapped[datetime.datetime]
+
+
+class ApprovalRow(Base):
+  """One approval of a trial's protocol, of a change to it, or of a final report; never updated."""
+
+  __tablename__ = "approval"
+
+  approvalID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  what: Mapped[str]
+  contentHash: Mapped[str]
+  protocolCode: Mapped[str | None]
+  protocolVersion: Mapped[int | None]
+  runNumber: Mapped[int | None]
+  approvedOn: Mapped[datetime.date]
+  approvedBy: Mapped[str]
+  position: Mapped[str]
+  changes: Mapped[str] = mapped_column(Text)
+  signedByKind: Mapped[str]
+  signedByName: Mapped[str | None]
+  signedAt: Mapped[datetime.datetime]
 
 
 class BatchRow(Base):

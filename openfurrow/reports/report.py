@@ -68,6 +68,7 @@ from openfurrow.design.alphaLattice import averageEfficiency, blocksOf
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
 from openfurrow.schema.batch import Batch
+from openfurrow.schema.approval import Approval
 from openfurrow.schema.inspection import Inspection
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
 from openfurrow.schema.document import TrialDocument, contentHash
@@ -195,6 +196,7 @@ def buildReport(
   otherUnits: bool = False,
   batches: Sequence[Batch] = (),
   inspections: Sequence[Inspection] = (),
+  approvals: Sequence[Approval] = (),
   plotNotes: Sequence[PlotNote] = (),
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
@@ -233,6 +235,7 @@ def buildReport(
     "targets": _targetsSection(package, translator),
     "treatments": _treatmentsSection(package, translator),
     "substances": _substancesSection(batches, translator),
+    "approvals": _approvalsSection(approvals, package, layout, observations, deviations, translator),
     "qualityAssurance": _qualityAssuranceSection(inspections, translator),
     "applications": _applicationsSection(package, translator),
     "soil": _soilSection(package, translator),
@@ -722,6 +725,36 @@ def _substanceText(substance: ActiveSubstance, translator: Translator) -> str:
   if substance.concentration is None:
     return substance.name
   return f"{substance.name} {_quantityText(substance.concentration, translator)}"
+
+
+def _approvalsSection(
+  approvals: Sequence[Approval], package: TrialPackage, layout: TrialLayout, observations, deviations, translator: Translator,
+) -> list[str]:
+  """Who approved what and when, of which text, and whether that text is still the trial's own (40 CFR 160.120(a)(14), 160.185(b))."""
+  if not approvals and package.trial.protocol is None:
+    return []
+  lines = [f"## {translator.text('report.approvals.heading')}", ""]
+  if not approvals:
+    return lines + [translator.text("report.approvals.unapproved"), ""]
+  held = contentHash(TrialDocument(package=package, layout=layout.plots, checkPlots=layout.checkPlots, observations=list(observations),
+                                   deviations=list(deviations)))
+  names = ("what", "approvedBy", "position", "approvedOn", "text")
+  rows = []
+  for one in sorted(approvals, key=lambda one: (one.approvedOn, one.approvalID)):
+    what = translator.text(f"report.approvals.of.{one.what.value}")
+    if one.protocolCode is not None:
+      what += f" ({one.protocolCode} {translator.integer(one.protocolVersion)})"
+    elif one.runNumber is not None:
+      what += f" ({translator.integer(one.runNumber)})"
+    rows.append([what, one.approvedBy, one.position, translator.date(one.approvedOn), f"`{one.contentHash}`"])
+  lines += [translator.text("report.approvals.note"), "", *_table([translator.text(f"report.approvals.column.{name}") for name in names], rows, translator), ""]
+  reports = [one for one in approvals if not one.what.isOfAProtocol]
+  if reports:
+    latest = max(reports, key=lambda one: (one.approvedOn, one.approvalID))
+    lines += [translator.text("report.approvals.changedSince" if latest.contentHash != held else "report.approvals.stillTheText").capitalize() + ".", ""]
+  for one in sorted((one for one in approvals if one.changes), key=lambda one: (one.approvedOn, one.approvalID)):
+    lines += [translator.text("report.approvals.changes", changes=one.changes), ""]
+  return lines
 
 
 def _qualityAssuranceSection(inspections: Sequence[Inspection], translator: Translator) -> list[str]:
