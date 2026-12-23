@@ -11232,6 +11232,330 @@
     "web.traits.otherCrops": {
       "text": "لا يوجد قاموس لمحصول هذه التجربة ({crop})، لذا تعرض متغيرات كل المحاصيل.",
       "status": "machineDraft"
+    },
+    "web.samples.heading": {
+      "text": "العينات",
+      "status": "machineDraft"
+    },
+    "web.samples.intro": {
+      "text": "ما أُخذ من قطعة ليحدده مختبر، والشحنة التي حملته، وما عاد. تُسجّل النتيجة على القطعة التي جاءت منها عينتها.",
+      "status": "machineDraft"
+    },
+    "web.samples.nothing": {
+      "text": "لم تُؤخذ أي عينة من هذه التجربة بعد.",
+      "status": "machineDraft"
+    },
+    "web.samples.submissions": {
+      "text": "الشحنات",
+      "status": "machineDraft"
+    },
+    "web.samples.noSubmissions": {
+      "text": "لم يُرسل شيء إلى مختبر بعد.",
+      "status": "machineDraft"
+    },
+    "web.samples.take": {
+      "text": "أخذ عينة",
+      "status": "machineDraft"
+    },
+    "web.samples.takeIntro": {
+      "text": "قطعة واحدة لكل عينة. اكتب الرمز على الوعاء، وسمِّ كل تقييم على المختبر أن يملأه منها.",
+      "status": "machineDraft"
+    },
+    "web.samples.send": {
+      "text": "إرسال إلى مختبر",
+      "status": "machineDraft"
+    },
+    "web.samples.sendIntro": {
+      "text": "تُرسل العينة مرة واحدة. اختر ما يذهب في هذه الشحنة؛ ويبقى الباقي هنا.",
+      "status": "machineDraft"
+    },
+    "web.samples.nothingHeld": {
+      "text": "أُرسلت كل عينة أُخذت.",
+      "status": "machineDraft"
+    },
+    "web.samples.sampleCode": {
+      "text": "الرمز على الوعاء",
+      "status": "machineDraft"
+    },
+    "web.samples.plotNumber": {
+      "text": "القطعة التي جاءت منها",
+      "status": "machineDraft"
+    },
+    "web.samples.choosePlot": {
+      "text": "اختر قطعة",
+      "status": "machineDraft"
+    },
+    "web.samples.subsample": {
+      "text": "أي عينة فرعية، حيث يأخذها التقييم",
+      "status": "machineDraft"
+    },
+    "web.samples.material": {
+      "text": "ممّ هي",
+      "status": "machineDraft"
+    },
+    "web.samples.takenOn": {
+      "text": "يوم أخذها",
+      "status": "machineDraft"
+    },
+    "web.samples.takenBy": {
+      "text": "من أخذها",
+      "status": "machineDraft"
+    },
+    "web.samples.amount": {
+      "text": "كم المقدار",
+      "status": "machineDraft"
+    },
+    "web.samples.amountUnit": {
+      "text": "بأي وحدة",
+      "status": "machineDraft"
+    },
+    "web.samples.storage": {
+      "text": "كيف تُحفظ",
+      "status": "machineDraft"
+    },
+    "web.samples.determines": {
+      "text": "ما على المختبر تحديده",
+      "status": "machineDraft"
+    },
+    "web.samples.note": {
+      "text": "أي شيء آخر عنها",
+      "status": "machineDraft"
+    },
+    "web.samples.submissionCode": {
+      "text": "رمز هذه الشحنة",
+      "status": "machineDraft"
+    },
+    "web.samples.laboratory": {
+      "text": "المختبر",
+      "status": "machineDraft"
+    },
+    "web.samples.sentOn": {
+      "text": "يوم الإرسال",
+      "status": "machineDraft"
+    },
+    "web.samples.sentBy": {
+      "text": "من أرسلها",
+      "status": "machineDraft"
+    },
+    "web.samples.consignment": {
+      "text": "مرجع التتبع لدى الناقل",
+      "status": "machineDraft"
+    },
+    "web.samples.choose": {
+      "text": "ما يذهب فيها",
+      "status": "machineDraft"
+    },
+    "web.samples.ofPlot": {
+      "text": "القطعة {plot}",
+      "status": "machineDraft"
+    },
+    "web.samples.receivedOn": {
+      "text": "يوم استلام المختبر لها",
+      "status": "machineDraft"
+    },
+    "web.samples.reportedOn": {
+      "text": "يوم إبلاغه بالنتائج",
+      "status": "machineDraft"
+    },
+    "web.samples.reportReference": {
+      "text": "مرجع تقريره",
+      "status": "machineDraft"
+    },
+    "web.samples.state.held": {
+      "text": "محفوظة هنا",
+      "status": "machineDraft"
+    },
+    "web.samples.state.sent": {
+      "text": "في الطريق",
+      "status": "machineDraft"
+    },
+    "web.samples.state.received": {
+      "text": "في المختبر منذ {day}",
+      "status": "machineDraft"
+    },
+    "web.samples.state.reported": {
+      "text": "أُبلِغ في {day}",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sampleCode": {
+      "text": "العينة",
+      "status": "machineDraft"
+    },
+    "web.samples.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "web.samples.column.material": {
+      "text": "ممّ",
+      "status": "machineDraft"
+    },
+    "web.samples.column.takenOn": {
+      "text": "أُخذت",
+      "status": "machineDraft"
+    },
+    "web.samples.column.takenBy": {
+      "text": "بواسطة",
+      "status": "machineDraft"
+    },
+    "web.samples.column.amount": {
+      "text": "المقدار",
+      "status": "machineDraft"
+    },
+    "web.samples.column.storage": {
+      "text": "الحفظ",
+      "status": "machineDraft"
+    },
+    "web.samples.column.determines": {
+      "text": "يحدد",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sentIn": {
+      "text": "أُرسلت في",
+      "status": "machineDraft"
+    },
+    "web.samples.column.submissionCode": {
+      "text": "الشحنة",
+      "status": "machineDraft"
+    },
+    "web.samples.column.laboratory": {
+      "text": "المختبر",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sentOn": {
+      "text": "أُرسل",
+      "status": "machineDraft"
+    },
+    "web.samples.column.samples": {
+      "text": "العينات",
+      "status": "machineDraft"
+    },
+    "web.samples.column.state": {
+      "text": "أين وصلت",
+      "status": "machineDraft"
+    },
+    "web.samples.problem.noFile": {
+      "text": "اختر الملف الذي أعاده المختبر.",
+      "status": "machineDraft"
+    },
+    "web.samples.done.results": {
+      "text": "القيم المسجّلة من ملف المختبر: {values}.",
+      "status": "machineDraft"
+    },
+    "web.submission.heading": {
+      "text": "شحنة إلى مختبر",
+      "status": "machineDraft"
+    },
+    "web.submission.custody": {
+      "text": "ما رافق الصندوق",
+      "status": "machineDraft"
+    },
+    "web.submission.custodyIntro": {
+      "text": "اطبع هذا وأرسله مع العينات؛ فهو سجل ما خرج وفي عهدة من.",
+      "status": "machineDraft"
+    },
+    "web.submission.print": {
+      "text": "طباعة",
+      "status": "machineDraft"
+    },
+    "web.submission.received": {
+      "text": "المختبر استلمها",
+      "status": "machineDraft"
+    },
+    "web.submission.receivedIntro": {
+      "text": "سجّل اليوم الذي أكّد فيه المختبر وصول العينات.",
+      "status": "machineDraft"
+    },
+    "web.submission.reported": {
+      "text": "أبلغ بالنتائج",
+      "status": "machineDraft"
+    },
+    "web.submission.reportedIntro": {
+      "text": "سجّل تاريخ التقرير ومرجعه؛ ثم يمكن قراءة النتائج بعد ذلك.",
+      "status": "machineDraft"
+    },
+    "web.submission.results": {
+      "text": "استيراد نتائجه",
+      "status": "machineDraft"
+    },
+    "web.submission.resultsIntro": {
+      "text": "ملف csv. أو xlsx. بصف لكل عينة: عمود يسمّي العينة، وعمود باسم كل تقييم يملأه. يُحفظ الملف كما ورد.",
+      "status": "machineDraft"
+    },
+    "web.submission.file": {
+      "text": "الملف الذي أعاده المختبر",
+      "status": "machineDraft"
+    },
+    "web.submission.reason": {
+      "text": "السبب، حيث تُستبدل قيمة",
+      "status": "machineDraft"
+    },
+    "web.trial.samples": {
+      "text": "العينات والمختبرات",
+      "status": "machineDraft"
+    },
+    "web.trial.samplesAwaited": {
+      "text": "{count} لا تزال خارجًا",
+      "status": "machineDraft"
+    },
+    "report.samples.heading": {
+      "text": "العينات والمختبرات",
+      "status": "machineDraft"
+    },
+    "report.samples.note": {
+      "text": "ما أُخذ من قطعة ليحدده مختبر، وإلى أين ذهبت كل عينة، ومتى أبلغ. تُسجّل النتيجة قيمةً للقطعة التي جاءت منها عينتها.",
+      "status": "machineDraft"
+    },
+    "report.samples.ofSubsample": {
+      "text": "{plot} / {subsample}",
+      "status": "machineDraft"
+    },
+    "report.samples.column.sampleCode": {
+      "text": "العينة",
+      "status": "machineDraft"
+    },
+    "report.samples.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "report.samples.column.material": {
+      "text": "ممّ",
+      "status": "machineDraft"
+    },
+    "report.samples.column.takenOn": {
+      "text": "أُخذت",
+      "status": "machineDraft"
+    },
+    "report.samples.column.takenBy": {
+      "text": "بواسطة",
+      "status": "machineDraft"
+    },
+    "report.samples.column.amount": {
+      "text": "المقدار",
+      "status": "machineDraft"
+    },
+    "report.samples.column.determines": {
+      "text": "يحدد",
+      "status": "machineDraft"
+    },
+    "report.samples.column.laboratory": {
+      "text": "المختبر",
+      "status": "machineDraft"
+    },
+    "report.samples.column.reportedOn": {
+      "text": "أُبلِغ",
+      "status": "machineDraft"
+    },
+    "report.samples.held": {
+      "text": "أُخذت ولم تُرسل بعد إلى مختبر: {samples}.",
+      "status": "machineDraft"
+    },
+    "report.samples.awaited": {
+      "text": "في مختبر لم يُبلِغ بعد: {samples}.",
+      "status": "machineDraft"
+    },
+    "report.samples.reference": {
+      "text": "الشحنة {submission} إلى {laboratory} مُبلّغ عنها تحت {reference}.",
+      "status": "machineDraft"
     }
   }
 }

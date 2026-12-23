@@ -336,3 +336,29 @@ def testOnlyTheSamplesOfThatSubmissionAreReadFromItsFile(newStore):
   with pytest.raises(SampleError, match="'S-002' is no sample of this trial"):
     workspace.importLaboratoryFile("KIT-1", "L-1", "results.csv", b"Sample,YIELD\nS-002,5.1\n")
   workspace.close()
+
+
+def testTheReportSaysWhatWentToALaboratoryAndWhatIsStillOut(newStore):
+  workspace = Workspace.create(newStore("samplesReport"), Actor.operator("t"))
+  document = trialIn(workspace)
+  plots = [one.plotNumber for one in document.layout[:3]]
+  for number, plot in enumerate(plots, start=1):
+    workspace.takeSample("KIT-1", sampleOf(f"S-{number:03d}", plotNumber=plot, amount={"value": 500, "unit": "g"}))
+  workspace.submitSamples("KIT-1", submissionOf(sampleCodes=("S-001", "S-002")))
+  report = workspace.buildReport("KIT-1")
+  assert "## Samples and laboratories" in report
+  assert "| S-001 | 101 | grain |" in report
+  assert "At a laboratory that has not reported: S-001, S-002." in report
+  assert "Taken and not yet sent to a laboratory: S-003." in report
+  workspace.recordLaboratoryReport("KIT-1", "L-1", datetime.date(2026, 10, 2), "SSL-2026-4471")
+  reported = workspace.buildReport("KIT-1")
+  assert "At a laboratory that has not reported" not in reported
+  assert "Consignment L-1 to State Seed Laboratory is reported under SSL-2026-4471." in reported
+  workspace.close()
+
+
+def testATrialWithNoSampleHasNoSuchSection(newStore):
+  workspace = Workspace.create(newStore("samplesNoSection"), Actor.operator("t"))
+  trialIn(workspace)
+  assert "Samples and laboratories" not in workspace.buildReport("KIT-1")
+  workspace.close()

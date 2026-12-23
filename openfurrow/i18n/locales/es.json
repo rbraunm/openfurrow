@@ -11232,6 +11232,330 @@
     "web.traits.otherCrops": {
       "text": "No hay ningun diccionario para el cultivo de este ensayo ({crop}), por lo que se muestran las variables de todos los cultivos.",
       "status": "machineDraft"
+    },
+    "web.samples.heading": {
+      "text": "Muestras",
+      "status": "machineDraft"
+    },
+    "web.samples.intro": {
+      "text": "Lo que se tomo de una parcela para que un laboratorio lo determine, el envio que lo llevo y lo que regreso. Un resultado se asienta en la parcela de la que vino su muestra.",
+      "status": "machineDraft"
+    },
+    "web.samples.nothing": {
+      "text": "Todavia no se ha tomado ninguna muestra de este ensayo.",
+      "status": "machineDraft"
+    },
+    "web.samples.submissions": {
+      "text": "Envios",
+      "status": "machineDraft"
+    },
+    "web.samples.noSubmissions": {
+      "text": "Todavia no se ha enviado nada a un laboratorio.",
+      "status": "machineDraft"
+    },
+    "web.samples.take": {
+      "text": "Tomar una muestra",
+      "status": "machineDraft"
+    },
+    "web.samples.takeIntro": {
+      "text": "Una parcela por muestra. Escriba el codigo en el recipiente y nombre cada evaluacion que el laboratorio debe llenar con ella.",
+      "status": "machineDraft"
+    },
+    "web.samples.send": {
+      "text": "Enviar a un laboratorio",
+      "status": "machineDraft"
+    },
+    "web.samples.sendIntro": {
+      "text": "Una muestra se envia una sola vez. Elija lo que va en este envio; el resto se queda aqui.",
+      "status": "machineDraft"
+    },
+    "web.samples.nothingHeld": {
+      "text": "Todas las muestras tomadas han sido enviadas.",
+      "status": "machineDraft"
+    },
+    "web.samples.sampleCode": {
+      "text": "El codigo en el recipiente",
+      "status": "machineDraft"
+    },
+    "web.samples.plotNumber": {
+      "text": "La parcela de la que vino",
+      "status": "machineDraft"
+    },
+    "web.samples.choosePlot": {
+      "text": "Elija una parcela",
+      "status": "machineDraft"
+    },
+    "web.samples.subsample": {
+      "text": "Que submuestra, cuando la evaluacion las toma",
+      "status": "machineDraft"
+    },
+    "web.samples.material": {
+      "text": "De que es",
+      "status": "machineDraft"
+    },
+    "web.samples.takenOn": {
+      "text": "El dia en que se tomo",
+      "status": "machineDraft"
+    },
+    "web.samples.takenBy": {
+      "text": "Quien la tomo",
+      "status": "machineDraft"
+    },
+    "web.samples.amount": {
+      "text": "Cuanto",
+      "status": "machineDraft"
+    },
+    "web.samples.amountUnit": {
+      "text": "En que unidad",
+      "status": "machineDraft"
+    },
+    "web.samples.storage": {
+      "text": "Como se conserva",
+      "status": "machineDraft"
+    },
+    "web.samples.determines": {
+      "text": "Lo que el laboratorio debe determinar",
+      "status": "machineDraft"
+    },
+    "web.samples.note": {
+      "text": "Cualquier otra cosa sobre ella",
+      "status": "machineDraft"
+    },
+    "web.samples.submissionCode": {
+      "text": "El codigo de este envio",
+      "status": "machineDraft"
+    },
+    "web.samples.laboratory": {
+      "text": "El laboratorio",
+      "status": "machineDraft"
+    },
+    "web.samples.sentOn": {
+      "text": "El dia en que se envio",
+      "status": "machineDraft"
+    },
+    "web.samples.sentBy": {
+      "text": "Quien lo envio",
+      "status": "machineDraft"
+    },
+    "web.samples.consignment": {
+      "text": "La referencia de seguimiento del transportista",
+      "status": "machineDraft"
+    },
+    "web.samples.choose": {
+      "text": "Lo que va dentro",
+      "status": "machineDraft"
+    },
+    "web.samples.ofPlot": {
+      "text": "parcela {plot}",
+      "status": "machineDraft"
+    },
+    "web.samples.receivedOn": {
+      "text": "El dia en que el laboratorio lo recibio",
+      "status": "machineDraft"
+    },
+    "web.samples.reportedOn": {
+      "text": "El dia en que informo",
+      "status": "machineDraft"
+    },
+    "web.samples.reportReference": {
+      "text": "La referencia de su informe",
+      "status": "machineDraft"
+    },
+    "web.samples.state.held": {
+      "text": "aqui",
+      "status": "machineDraft"
+    },
+    "web.samples.state.sent": {
+      "text": "en camino",
+      "status": "machineDraft"
+    },
+    "web.samples.state.received": {
+      "text": "en el laboratorio desde el {day}",
+      "status": "machineDraft"
+    },
+    "web.samples.state.reported": {
+      "text": "informado el {day}",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sampleCode": {
+      "text": "Muestra",
+      "status": "machineDraft"
+    },
+    "web.samples.column.plot": {
+      "text": "Parcela",
+      "status": "machineDraft"
+    },
+    "web.samples.column.material": {
+      "text": "De que",
+      "status": "machineDraft"
+    },
+    "web.samples.column.takenOn": {
+      "text": "Tomada",
+      "status": "machineDraft"
+    },
+    "web.samples.column.takenBy": {
+      "text": "Por",
+      "status": "machineDraft"
+    },
+    "web.samples.column.amount": {
+      "text": "Cantidad",
+      "status": "machineDraft"
+    },
+    "web.samples.column.storage": {
+      "text": "Conservada",
+      "status": "machineDraft"
+    },
+    "web.samples.column.determines": {
+      "text": "Determina",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sentIn": {
+      "text": "Enviada en",
+      "status": "machineDraft"
+    },
+    "web.samples.column.submissionCode": {
+      "text": "Envio",
+      "status": "machineDraft"
+    },
+    "web.samples.column.laboratory": {
+      "text": "Laboratorio",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sentOn": {
+      "text": "Enviado",
+      "status": "machineDraft"
+    },
+    "web.samples.column.samples": {
+      "text": "Muestras",
+      "status": "machineDraft"
+    },
+    "web.samples.column.state": {
+      "text": "Como esta",
+      "status": "machineDraft"
+    },
+    "web.samples.problem.noFile": {
+      "text": "Elija el archivo que devolvio el laboratorio.",
+      "status": "machineDraft"
+    },
+    "web.samples.done.results": {
+      "text": "Valores registrados del archivo del laboratorio: {values}.",
+      "status": "machineDraft"
+    },
+    "web.submission.heading": {
+      "text": "Envio a un laboratorio",
+      "status": "machineDraft"
+    },
+    "web.submission.custody": {
+      "text": "Lo que fue con la caja",
+      "status": "machineDraft"
+    },
+    "web.submission.custodyIntro": {
+      "text": "Imprima esto y enviela con las muestras; es el registro de lo que salio y en manos de quien.",
+      "status": "machineDraft"
+    },
+    "web.submission.print": {
+      "text": "Imprimir",
+      "status": "machineDraft"
+    },
+    "web.submission.received": {
+      "text": "El laboratorio lo tiene",
+      "status": "machineDraft"
+    },
+    "web.submission.receivedIntro": {
+      "text": "Registre el dia en que el laboratorio confirmo que las muestras le llegaron.",
+      "status": "machineDraft"
+    },
+    "web.submission.reported": {
+      "text": "Ha informado",
+      "status": "machineDraft"
+    },
+    "web.submission.reportedIntro": {
+      "text": "Registre la fecha del informe y su referencia; los resultados se pueden leer despues.",
+      "status": "machineDraft"
+    },
+    "web.submission.results": {
+      "text": "Importar sus resultados",
+      "status": "machineDraft"
+    },
+    "web.submission.resultsIntro": {
+      "text": "Un archivo .csv o .xlsx con una fila por muestra: una columna que nombra la muestra y una columna por cada evaluacion que llena. El archivo se conserva tal como se recibio.",
+      "status": "machineDraft"
+    },
+    "web.submission.file": {
+      "text": "El archivo que devolvio el laboratorio",
+      "status": "machineDraft"
+    },
+    "web.submission.reason": {
+      "text": "Por que, cuando se reemplaza un valor",
+      "status": "machineDraft"
+    },
+    "web.trial.samples": {
+      "text": "Muestras y laboratorios",
+      "status": "machineDraft"
+    },
+    "web.trial.samplesAwaited": {
+      "text": "{count} aun fuera",
+      "status": "machineDraft"
+    },
+    "report.samples.heading": {
+      "text": "Muestras y laboratorios",
+      "status": "machineDraft"
+    },
+    "report.samples.note": {
+      "text": "Lo que se tomo de una parcela para que un laboratorio lo determine, adonde fue cada muestra y cuando informo. Un resultado se registra como valor de la parcela de la que vino su muestra.",
+      "status": "machineDraft"
+    },
+    "report.samples.ofSubsample": {
+      "text": "{plot} / {subsample}",
+      "status": "machineDraft"
+    },
+    "report.samples.column.sampleCode": {
+      "text": "Muestra",
+      "status": "machineDraft"
+    },
+    "report.samples.column.plot": {
+      "text": "Parcela",
+      "status": "machineDraft"
+    },
+    "report.samples.column.material": {
+      "text": "De que",
+      "status": "machineDraft"
+    },
+    "report.samples.column.takenOn": {
+      "text": "Tomada",
+      "status": "machineDraft"
+    },
+    "report.samples.column.takenBy": {
+      "text": "Por",
+      "status": "machineDraft"
+    },
+    "report.samples.column.amount": {
+      "text": "Cantidad",
+      "status": "machineDraft"
+    },
+    "report.samples.column.determines": {
+      "text": "Determina",
+      "status": "machineDraft"
+    },
+    "report.samples.column.laboratory": {
+      "text": "Laboratorio",
+      "status": "machineDraft"
+    },
+    "report.samples.column.reportedOn": {
+      "text": "Informado",
+      "status": "machineDraft"
+    },
+    "report.samples.held": {
+      "text": "Tomadas y aun no enviadas a un laboratorio: {samples}.",
+      "status": "machineDraft"
+    },
+    "report.samples.awaited": {
+      "text": "En un laboratorio que todavia no ha informado: {samples}.",
+      "status": "machineDraft"
+    },
+    "report.samples.reference": {
+      "text": "El envio {submission} a {laboratory} se informa con la referencia {reference}.",
+      "status": "machineDraft"
     }
   }
 }

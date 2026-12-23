@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}{{ submission.submissionCode }} - {{ t.text('web.samples.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back no-print"><a href="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.samples.heading') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.submission.heading') }}</h1>
+  <p class="code trial-code">{{ submission.submissionCode }}</p>
+</div>
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{% if problem %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+<section aria-labelledby="custody">
+  <h2 id="custody">{{ t.text('web.submission.custody') }}</h2>
+  <p class="intro no-print">{{ t.text('web.submission.custodyIntro') }}</p>
+  <dl class="detail">
+    <dt>{{ t.text('report.field.trialCode') }}</dt><dd class="code">{{ package.trial.trialCode }}</dd>
+    <dt>{{ t.text('web.trials.column.title') }}</dt><dd dir="auto">{{ package.trial.title }}</dd>
+    <dt>{{ t.text('web.samples.laboratory') }}</dt><dd dir="auto">{{ submission.laboratory }}</dd>
+    <dt>{{ t.text('web.samples.sentOn') }}</dt><dd>{{ t.date(submission.sentOn) }}</dd>
+    <dt>{{ t.text('web.samples.sentBy') }}</dt><dd dir="auto">{{ submission.sentBy }}</dd>
+    {% if submission.consignment %}<dt>{{ t.text('web.samples.consignment') }}</dt><dd class="code" dir="ltr">{{ submission.consignment }}</dd>{% endif %}
+    {% if submission.receivedOn %}<dt>{{ t.text('web.samples.receivedOn') }}</dt><dd>{{ t.date(submission.receivedOn) }}</dd>{% endif %}
+    {% if submission.reportedOn %}<dt>{{ t.text('web.samples.reportedOn') }}</dt><dd>{{ t.date(submission.reportedOn) }}</dd>{% endif %}
+    {% if submission.reportReference %}<dt>{{ t.text('web.samples.reportReference') }}</dt><dd class="code" dir="ltr">{{ submission.reportReference }}</dd>{% endif %}
+  </dl>
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.samples.column.sampleCode') }}</th><th scope="col">{{ t.text('web.samples.column.plot') }}</th>
+      <th scope="col">{{ t.text('web.samples.column.material') }}</th><th scope="col">{{ t.text('web.samples.column.takenOn') }}</th>
+      <th scope="col">{{ t.text('web.samples.column.amount') }}</th><th scope="col">{{ t.text('web.samples.column.storage') }}</th>
+      <th scope="col">{{ t.text('web.samples.column.determines') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for one in carried %}
+      <tr>
+        <th scope="row" class="code">{{ one.sampleCode }}</th>
+        <td>{{ t.integer(one.plotNumber) }}{% if one.subsample %} / {{ t.integer(one.subsample) }}{% endif %}</td>
+        <td dir="auto">{{ one.material }}</td>
+        <td>{{ t.date(one.takenOn) }}</td>
+        <td>{% if one.amount %}<span dir="ltr">{{ t.significant(one.amount.value) }} {{ one.amount.unit }}</span>{% endif %}</td>
+        <td dir="auto">{{ one.storage or '' }}</td>
+        <td class="code">{{ one.assessmentCodes | join(', ') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="no-print"><button class="button button-quiet" type="button" onclick="window.print()">{{ t.text('web.submission.print') }}</button></p>
+</section>
+{% if maySample %}
+{% if not submission.receivedOn %}
+<section aria-labelledby="received" class="no-print">
+  <h2 id="received">{{ t.text('web.submission.received') }}</h2>
+  <p class="intro">{{ t.text('web.submission.receivedIntro') }}</p>
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=submission.submissionCode, locale=localeArgument) }}">
+    <input type="hidden" name="action" value="received">
+    <label><span class="field-label" for="received-day">{{ t.text('web.samples.receivedOn') }}</span>
+      <input type="date" id="received-day" name="receivedOn" value="{{ typedReturn.receivedOn }}" required></label>
+    <button class="button" type="submit">{{ t.text('web.submission.received') }}</button>
+  </form>
+</section>
+{% endif %}
+{% if not submission.reportedOn %}
+<section aria-labelledby="reported" class="no-print">
+  <h2 id="reported">{{ t.text('web.submission.reported') }}</h2>
+  <p class="intro">{{ t.text('web.submission.reportedIntro') }}</p>
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=submission.submissionCode, locale=localeArgument) }}">
+    <input type="hidden" name="action" value="reported">
+    <label><span class="field-label" for="reported-day">{{ t.text('web.samples.reportedOn') }}</span>
+      <input type="date" id="reported-day" name="reportedOn" value="{{ typedReturn.reportedOn }}" required></label>
+    <label><span class="field-label" for="reported-reference">{{ t.text('web.samples.reportReference') }}</span>
+      <input type="text" id="reported-reference" name="reportReference" dir="ltr" value="{{ typedReturn.reportReference }}"></label>
+    <button class="button" type="submit">{{ t.text('web.submission.reported') }}</button>
+  </form>
+</section>
+{% else %}
+<section aria-labelledby="results" class="no-print">
+  <h2 id="results">{{ t.text('web.submission.results') }}</h2>
+  <p class="intro">{{ t.text('web.submission.resultsIntro') }}</p>
+  <form class="trial-form record-form" method="post" enctype="multipart/form-data" action="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=submission.submissionCode, locale=localeArgument) }}">
+    <input type="hidden" name="action" value="results">
+    <label><span class="field-label" for="results-file">{{ t.text('web.submission.file') }}</span>
+      <input type="file" id="results-file" name="file" accept=".csv,.xlsx" required></label>
+    <label><span class="field-label" for="results-reason">{{ t.text('web.submission.reason') }}</span>
+      <input type="text" id="results-reason" name="reason" dir="auto" value="{{ typedReturn.reason }}"></label>
+    <button class="button" type="submit">{{ t.text('web.submission.results') }}</button>
+  </form>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

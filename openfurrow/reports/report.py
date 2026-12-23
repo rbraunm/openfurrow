@@ -77,6 +77,7 @@ from openfurrow.schema.factor import Factor
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.plotNote import PlotNote
+from openfurrow.schema.sample import Sample, Submission, samplesAwaited, samplesHeld, submissionOfSample
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
@@ -200,6 +201,8 @@ def buildReport(
   approvals: Sequence[Approval] = (),
   deposits: Sequence[DepositRecord] = (),
   plotNotes: Sequence[PlotNote] = (),
+  samples: Sequence[Sample] = (),
+  submissions: Sequence[Submission] = (),
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -247,6 +250,7 @@ def buildReport(
     "contrasts": _contrastsSection(package, translator),
     "deviations": _deviationsSection(deviations, translator),
     "plotNotes": _plotNotesSection(plotNotes, translator),
+    "samples": _samplesSection(samples, submissions, translator),
     "results": results(),
     "overTime": _overTimeSection(package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, blocks, translator) if "overTime" in sections else [],
     "attachments": _attachmentsSection(attachments, translator),
@@ -756,6 +760,37 @@ def _approvalsSection(
     lines += [translator.text("report.approvals.changedSince" if latest.contentHash != held else "report.approvals.stillTheText").capitalize() + ".", ""]
   for one in sorted((one for one in approvals if one.changes), key=lambda one: (one.approvedOn, one.approvalID)):
     lines += [translator.text("report.approvals.changes", changes=one.changes), ""]
+  return lines
+
+
+def _samplesSection(samples: Sequence[Sample], submissions: Sequence[Submission], translator: Translator) -> list[str]:
+  """What was taken from a plot for a laboratory, where each went, and what has not come back."""
+  if not samples:
+    return []
+  lines = [f"## {translator.text('report.samples.heading')}", "", translator.text("report.samples.note"), ""]
+  names = ("sampleCode", "plot", "material", "takenOn", "takenBy", "amount", "determines", "laboratory", "reportedOn")
+  rows = []
+  for sample in sorted(samples, key=lambda one: (one.takenOn, one.sampleCode)):
+    sent = submissionOfSample(sample.sampleCode, submissions)
+    plot = translator.integer(sample.plotNumber)
+    if sample.subsample is not None:
+      plot = translator.text("report.samples.ofSubsample", plot=plot, subsample=translator.integer(sample.subsample))
+    rows.append([
+      sample.sampleCode, plot, sample.material, translator.date(sample.takenOn), sample.takenBy,
+      None if sample.amount is None else _quantityText(sample.amount, translator),
+      ", ".join(sample.assessmentCodes),
+      None if sent is None else sent.laboratory,
+      None if sent is None or sent.reportedOn is None else translator.date(sent.reportedOn),
+    ])
+  lines += [*_table([translator.text(f"report.samples.column.{name}") for name in names], rows, translator), ""]
+  held, awaited = samplesHeld(samples, submissions), samplesAwaited(samples, submissions)
+  for key, outstanding in (("held", held), ("awaited", awaited)):
+    if outstanding:
+      lines += [translator.text(f"report.samples.{key}", samples=", ".join(one.sampleCode for one in outstanding)), ""]
+  for sent in sorted(submissions, key=lambda one: (one.sentOn, one.submissionCode)):
+    if sent.reportReference is not None:
+      lines += [translator.text("report.samples.reference", submission=sent.submissionCode,
+                                laboratory=sent.laboratory, reference=sent.reportReference), ""]
   return lines
 
 

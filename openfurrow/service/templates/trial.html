@@ -113,6 +113,7 @@
   {% if underGLP or inspectionCount or mayInspect %}
   <p><a href="{{ url_for('web.inspections', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.inspections.heading') }}</a> ({{ t.integer(inspectionCount) }})</p>
   {% endif %}
+  <p><a href="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.samples') }}</a> ({{ t.integer(sampleCount) }}){% if awaitedCount %} <span class="help">{{ t.text('web.trial.samplesAwaited', count=t.integer(awaitedCount)) }}</span>{% endif %}</p>
   {% if trialBatches %}
   <p>{{ t.text('web.batches.heading') }}: {% for one in trialBatches %}<a class="code" href="{{ url_for('web.batch', product=one.product, batch=one.batchCode, locale=locale if locale != 'en-US' else none) }}">{{ one.batchCode }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
   {% endif %}

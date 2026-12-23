@@ -11232,6 +11232,330 @@
     "web.traits.otherCrops": {
       "text": "No dictionary is held for this trial's crop ({crop}), so the variables of every crop are shown.",
       "status": "source"
+    },
+    "web.samples.heading": {
+      "text": "Samples",
+      "status": "source"
+    },
+    "web.samples.intro": {
+      "text": "What was taken from a plot for a laboratory to determine, which consignment carried it, and what came back. A result lands on the plot its sample came from.",
+      "status": "source"
+    },
+    "web.samples.nothing": {
+      "text": "No sample has been taken from this trial yet.",
+      "status": "source"
+    },
+    "web.samples.submissions": {
+      "text": "Consignments",
+      "status": "source"
+    },
+    "web.samples.noSubmissions": {
+      "text": "Nothing has been sent to a laboratory yet.",
+      "status": "source"
+    },
+    "web.samples.take": {
+      "text": "Take a sample",
+      "status": "source"
+    },
+    "web.samples.takeIntro": {
+      "text": "One plot per sample. Write the code on the container, and name every assessment the laboratory is to fill from it.",
+      "status": "source"
+    },
+    "web.samples.send": {
+      "text": "Send to a laboratory",
+      "status": "source"
+    },
+    "web.samples.sendIntro": {
+      "text": "A sample is sent once. Choose what goes in this consignment; the rest stays here.",
+      "status": "source"
+    },
+    "web.samples.nothingHeld": {
+      "text": "Every sample taken has been sent.",
+      "status": "source"
+    },
+    "web.samples.sampleCode": {
+      "text": "The code on the container",
+      "status": "source"
+    },
+    "web.samples.plotNumber": {
+      "text": "The plot it came from",
+      "status": "source"
+    },
+    "web.samples.choosePlot": {
+      "text": "Choose a plot",
+      "status": "source"
+    },
+    "web.samples.subsample": {
+      "text": "Which subsample, where the assessment takes them",
+      "status": "source"
+    },
+    "web.samples.material": {
+      "text": "What it is of",
+      "status": "source"
+    },
+    "web.samples.takenOn": {
+      "text": "The day it was taken",
+      "status": "source"
+    },
+    "web.samples.takenBy": {
+      "text": "Who took it",
+      "status": "source"
+    },
+    "web.samples.amount": {
+      "text": "How much",
+      "status": "source"
+    },
+    "web.samples.amountUnit": {
+      "text": "In which unit",
+      "status": "source"
+    },
+    "web.samples.storage": {
+      "text": "How it is kept",
+      "status": "source"
+    },
+    "web.samples.determines": {
+      "text": "What the laboratory is to determine",
+      "status": "source"
+    },
+    "web.samples.note": {
+      "text": "Anything else about it",
+      "status": "source"
+    },
+    "web.samples.submissionCode": {
+      "text": "The code of this consignment",
+      "status": "source"
+    },
+    "web.samples.laboratory": {
+      "text": "The laboratory",
+      "status": "source"
+    },
+    "web.samples.sentOn": {
+      "text": "The day it was sent",
+      "status": "source"
+    },
+    "web.samples.sentBy": {
+      "text": "Who sent it",
+      "status": "source"
+    },
+    "web.samples.consignment": {
+      "text": "The carrier's tracking reference",
+      "status": "source"
+    },
+    "web.samples.choose": {
+      "text": "What goes in it",
+      "status": "source"
+    },
+    "web.samples.ofPlot": {
+      "text": "plot {plot}",
+      "status": "source"
+    },
+    "web.samples.receivedOn": {
+      "text": "The day the laboratory had it",
+      "status": "source"
+    },
+    "web.samples.reportedOn": {
+      "text": "The day it reported",
+      "status": "source"
+    },
+    "web.samples.reportReference": {
+      "text": "The reference of its report",
+      "status": "source"
+    },
+    "web.samples.state.held": {
+      "text": "held here",
+      "status": "source"
+    },
+    "web.samples.state.sent": {
+      "text": "on its way",
+      "status": "source"
+    },
+    "web.samples.state.received": {
+      "text": "at the laboratory since {day}",
+      "status": "source"
+    },
+    "web.samples.state.reported": {
+      "text": "reported {day}",
+      "status": "source"
+    },
+    "web.samples.column.sampleCode": {
+      "text": "Sample",
+      "status": "source"
+    },
+    "web.samples.column.plot": {
+      "text": "Plot",
+      "status": "source"
+    },
+    "web.samples.column.material": {
+      "text": "Of what",
+      "status": "source"
+    },
+    "web.samples.column.takenOn": {
+      "text": "Taken",
+      "status": "source"
+    },
+    "web.samples.column.takenBy": {
+      "text": "By",
+      "status": "source"
+    },
+    "web.samples.column.amount": {
+      "text": "Amount",
+      "status": "source"
+    },
+    "web.samples.column.storage": {
+      "text": "Kept",
+      "status": "source"
+    },
+    "web.samples.column.determines": {
+      "text": "Determines",
+      "status": "source"
+    },
+    "web.samples.column.sentIn": {
+      "text": "Sent in",
+      "status": "source"
+    },
+    "web.samples.column.submissionCode": {
+      "text": "Consignment",
+      "status": "source"
+    },
+    "web.samples.column.laboratory": {
+      "text": "Laboratory",
+      "status": "source"
+    },
+    "web.samples.column.sentOn": {
+      "text": "Sent",
+      "status": "source"
+    },
+    "web.samples.column.samples": {
+      "text": "Samples",
+      "status": "source"
+    },
+    "web.samples.column.state": {
+      "text": "Where it stands",
+      "status": "source"
+    },
+    "web.samples.problem.noFile": {
+      "text": "Choose the file the laboratory returned.",
+      "status": "source"
+    },
+    "web.samples.done.results": {
+      "text": "Values recorded from the laboratory's file: {values}.",
+      "status": "source"
+    },
+    "web.submission.heading": {
+      "text": "Consignment to a laboratory",
+      "status": "source"
+    },
+    "web.submission.custody": {
+      "text": "What went with the box",
+      "status": "source"
+    },
+    "web.submission.custodyIntro": {
+      "text": "Print this and send it with the samples; it is the record of what left and in whose hands.",
+      "status": "source"
+    },
+    "web.submission.print": {
+      "text": "Print",
+      "status": "source"
+    },
+    "web.submission.received": {
+      "text": "The laboratory has it",
+      "status": "source"
+    },
+    "web.submission.receivedIntro": {
+      "text": "Record the day the laboratory confirmed the samples reached it.",
+      "status": "source"
+    },
+    "web.submission.reported": {
+      "text": "It reported",
+      "status": "source"
+    },
+    "web.submission.reportedIntro": {
+      "text": "Record the day the report is dated and its reference; the results can be read in afterwards.",
+      "status": "source"
+    },
+    "web.submission.results": {
+      "text": "Read in its results",
+      "status": "source"
+    },
+    "web.submission.resultsIntro": {
+      "text": "A .csv or .xlsx file with a row per sample: one column naming the sample, and a column named after each assessment it fills. The file is kept as it was received.",
+      "status": "source"
+    },
+    "web.submission.file": {
+      "text": "The file the laboratory returned",
+      "status": "source"
+    },
+    "web.submission.reason": {
+      "text": "Why, where a value is replaced",
+      "status": "source"
+    },
+    "web.trial.samples": {
+      "text": "Samples and laboratories",
+      "status": "source"
+    },
+    "web.trial.samplesAwaited": {
+      "text": "{count} still out",
+      "status": "source"
+    },
+    "report.samples.heading": {
+      "text": "Samples and laboratories",
+      "status": "source"
+    },
+    "report.samples.note": {
+      "text": "What was taken from a plot for a laboratory to determine, where each went, and when it reported. A result is recorded as a value of the plot its sample came from.",
+      "status": "source"
+    },
+    "report.samples.ofSubsample": {
+      "text": "{plot} / {subsample}",
+      "status": "source"
+    },
+    "report.samples.column.sampleCode": {
+      "text": "Sample",
+      "status": "source"
+    },
+    "report.samples.column.plot": {
+      "text": "Plot",
+      "status": "source"
+    },
+    "report.samples.column.material": {
+      "text": "Of what",
+      "status": "source"
+    },
+    "report.samples.column.takenOn": {
+      "text": "Taken",
+      "status": "source"
+    },
+    "report.samples.column.takenBy": {
+      "text": "By",
+      "status": "source"
+    },
+    "report.samples.column.amount": {
+      "text": "Amount",
+      "status": "source"
+    },
+    "report.samples.column.determines": {
+      "text": "Determines",
+      "status": "source"
+    },
+    "report.samples.column.laboratory": {
+      "text": "Laboratory",
+      "status": "source"
+    },
+    "report.samples.column.reportedOn": {
+      "text": "Reported",
+      "status": "source"
+    },
+    "report.samples.held": {
+      "text": "Taken and not yet sent to a laboratory: {samples}.",
+      "status": "source"
+    },
+    "report.samples.awaited": {
+      "text": "At a laboratory that has not reported: {samples}.",
+      "status": "source"
+    },
+    "report.samples.reference": {
+      "text": "Consignment {submission} to {laboratory} is reported under {reference}.",
+      "status": "source"
     }
   }
 }

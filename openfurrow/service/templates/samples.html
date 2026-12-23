@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.samples.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.samples.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.samples.intro') }}</p>
+{% if not samples %}<p class="notice">{{ t.text('web.samples.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.samples.column.sampleCode') }}</th><th scope="col">{{ t.text('web.samples.column.plot') }}</th>
+    <th scope="col">{{ t.text('web.samples.column.material') }}</th><th scope="col">{{ t.text('web.samples.column.takenOn') }}</th>
+    <th scope="col">{{ t.text('web.samples.column.takenBy') }}</th><th scope="col">{{ t.text('web.samples.column.amount') }}</th>
+    <th scope="col">{{ t.text('web.samples.column.determines') }}</th><th scope="col">{{ t.text('web.samples.column.sentIn') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in samples %}
+    <tr>
+      <th scope="row" class="code">{{ one.sampleCode }}</th>
+      <td>{{ t.integer(one.plotNumber) }}{% if one.subsample %} / {{ t.integer(one.subsample) }}{% endif %}</td>
+      <td dir="auto">{{ one.material }}</td>
+      <td>{{ t.date(one.takenOn) }}</td>
+      <td dir="auto">{{ one.takenBy }}</td>
+      <td>{% if one.amount %}<span dir="ltr">{{ t.significant(one.amount.value) }} {{ one.amount.unit }}</span>{% endif %}</td>
+      <td class="code">{{ one.assessmentCodes | join(', ') }}</td>
+      <td>{% set sent = sentIn[one.sampleCode] %}{% if sent %}<a href="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=sent.submissionCode, locale=localeArgument) }}" class="code">{{ sent.submissionCode }}</a>{% else %}{{ t.text('web.samples.state.held') }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+<section aria-labelledby="submissions">
+  <h2 id="submissions">{{ t.text('web.samples.submissions') }}</h2>
+  {% if not submissions %}<p class="notice">{{ t.text('web.samples.noSubmissions') }}</p>{% else %}
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.samples.column.submissionCode') }}</th><th scope="col">{{ t.text('web.samples.column.laboratory') }}</th>
+      <th scope="col">{{ t.text('web.samples.column.sentOn') }}</th><th scope="col">{{ t.text('web.samples.column.samples') }}</th>
+      <th scope="col">{{ t.text('web.samples.column.state') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for one in submissions %}
+      <tr>
+        <th scope="row"><a href="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=one.submissionCode, locale=localeArgument) }}" class="code">{{ one.submissionCode }}</a></th>
+        <td dir="auto">{{ one.laboratory }}</td>
+        <td>{{ t.date(one.sentOn) }}</td>
+        <td>{{ t.integer(one.sampleCodes | length) }}</td>
+        <td>{% if one.reportedOn %}{{ t.text('web.samples.state.reported', day=t.date(one.reportedOn)) }}{% elif one.receivedOn %}{{ t.text('web.samples.state.received', day=t.date(one.receivedOn)) }}{% else %}{{ t.text('web.samples.state.sent') }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+{% if maySample %}
+<section aria-labelledby="take">
+  <h2 id="take">{{ t.text('web.samples.take') }}</h2>
+  <p class="intro">{{ t.text('web.samples.takeIntro') }}</p>
+  {% if problem and problemOf == 'take' %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    <input type="hidden" name="action" value="take">
+    <label><span class="field-label" for="sample-code">{{ t.text('web.samples.sampleCode') }}</span>
+      <input type="text" id="sample-code" name="sampleCode" dir="ltr" value="{{ typedSample.sampleCode }}" required></label>
+    <label><span class="field-label" for="sample-plot">{{ t.text('web.samples.plotNumber') }}</span>
+      <select id="sample-plot" name="plotNumber" required>
+        <option value="">{{ t.text('web.samples.choosePlot') }}</option>
+        {% for number in plots %}<option value="{{ number }}"{% if typedSample.plotNumber == number | string %} selected{% endif %}>{{ t.integer(number) }}</option>{% endfor %}
+      </select></label>
+    <label><span class="field-label" for="sample-subsample">{{ t.text('web.samples.subsample') }}</span>
+      <input type="number" id="sample-subsample" name="subsample" min="1" step="1" value="{{ typedSample.subsample }}"></label>
+    <label><span class="field-label" for="sample-material">{{ t.text('web.samples.material') }}</span>
+      <input type="text" id="sample-material" name="material" dir="auto" value="{{ typedSample.material }}" required></label>
+    <label><span class="field-label" for="sample-day">{{ t.text('web.samples.takenOn') }}</span>
+      <input type="date" id="sample-day" name="takenOn" value="{{ typedSample.takenOn }}" required></label>
+    <label><span class="field-label" for="sample-by">{{ t.text('web.samples.takenBy') }}</span>
+      <input type="text" id="sample-by" name="takenBy" dir="auto" autocomplete="name" value="{{ typedSample.takenBy }}" required></label>
+    <label><span class="field-label" for="sample-amount">{{ t.text('web.samples.amount') }}</span>
+      <input type="text" id="sample-amount" name="amountValue" dir="ltr" inputmode="decimal" value="{{ typedSample.amountValue }}"></label>
+    <label><span class="field-label" for="sample-unit">{{ t.text('web.samples.amountUnit') }}</span>
+      <input type="text" id="sample-unit" name="amountUnit" dir="ltr" value="{{ typedSample.amountUnit }}"></label>
+    <label><span class="field-label" for="sample-storage">{{ t.text('web.samples.storage') }}</span>
+      <input type="text" id="sample-storage" name="storage" dir="auto" value="{{ typedSample.storage }}"></label>
+    <fieldset>
+      <legend>{{ t.text('web.samples.determines') }}</legend>
+      {% for one in assessments %}
+      <label class="choice"><input type="checkbox" name="assessmentCodes" value="{{ one.assessmentCode }}"> <span class="code">{{ one.assessmentCode }}</span>{% if one.timing %} - {{ one.timing }}{% endif %}</label>
+      {% endfor %}
+    </fieldset>
+    <label><span class="field-label" for="sample-note">{{ t.text('web.samples.note') }}</span>
+      <textarea id="sample-note" name="note" dir="auto" rows="2">{{ typedSample.note }}</textarea></label>
+    <button class="button" type="submit">{{ t.text('web.samples.take') }}</button>
+  </form>
+</section>
+<section aria-labelledby="send">
+  <h2 id="send">{{ t.text('web.samples.send') }}</h2>
+  <p class="intro">{{ t.text('web.samples.sendIntro') }}</p>
+  {% if problem and problemOf == 'submit' %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+  {% if not held %}<p class="notice">{{ t.text('web.samples.nothingHeld') }}</p>{% else %}
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    <input type="hidden" name="action" value="submit">
+    <label><span class="field-label" for="submission-code">{{ t.text('web.samples.submissionCode') }}</span>
+      <input type="text" id="submission-code" name="submissionCode" dir="ltr" value="{{ typedSubmission.submissionCode }}" required></label>
+    <label><span class="field-label" for="submission-laboratory">{{ t.text('web.samples.laboratory') }}</span>
+      <input type="text" id="submission-laboratory" name="laboratory" dir="auto" value="{{ typedSubmission.laboratory }}" required></label>
+    <label><span class="field-label" for="submission-day">{{ t.text('web.samples.sentOn') }}</span>
+      <input type="date" id="submission-day" name="sentOn" value="{{ typedSubmission.sentOn }}" required></label>
+    <label><span class="field-label" for="submission-by">{{ t.text('web.samples.sentBy') }}</span>
+      <input type="text" id="submission-by" name="sentBy" dir="auto" autocomplete="name" value="{{ typedSubmission.sentBy }}" required></label>
+    <label><span class="field-label" for="submission-consignment">{{ t.text('web.samples.consignment') }}</span>
+      <input type="text" id="submission-consignment" name="consignment" dir="ltr" value="{{ typedSubmission.consignment }}"></label>
+    <fieldset>
+      <legend>{{ t.text('web.samples.choose') }}</legend>
+      {% for one in held %}
+      <label class="choice"><input type="checkbox" name="sampleCodes" value="{{ one.sampleCode }}" checked> <span class="code">{{ one.sampleCode }}</span> - {{ t.text('web.samples.ofPlot', plot=t.integer(one.plotNumber)) }}, <span dir="auto">{{ one.material }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <button class="button" type="submit">{{ t.text('web.samples.send') }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

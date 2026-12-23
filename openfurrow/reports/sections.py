@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 sections = ("details", "protocol", "approvals", "qualityAssurance", "site", "planting", "design", "targets", "treatments", "substances", "applications", "soil", "weather", "ratings",
-            "assessments", "contrasts", "deviations", "plotNotes", "results", "overTime", "attachments", "reproducibility")
+            "assessments", "contrasts", "deviations", "plotNotes", "samples", "results", "overTime", "attachments", "reproducibility")
 # What happened that the plan did not foresee, and where the numbers come from, are part of every report.
 required = ("deviations", "results", "reproducibility")
 longestLetterhead = 200

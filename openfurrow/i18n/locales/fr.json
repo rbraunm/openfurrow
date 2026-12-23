@@ -11232,6 +11232,330 @@
     "web.traits.otherCrops": {
       "text": "Aucun dictionnaire n’est detenu pour la culture de cet essai ({crop}), donc les variables de toutes les cultures sont montrees.",
       "status": "machineDraft"
+    },
+    "web.samples.heading": {
+      "text": "Echantillons",
+      "status": "machineDraft"
+    },
+    "web.samples.intro": {
+      "text": "Ce qui a ete preleve sur une parcelle pour analyse en laboratoire, l’envoi qui l’a transporte et ce qui est revenu. Un resultat se pose sur la parcelle d’ou vient son echantillon.",
+      "status": "machineDraft"
+    },
+    "web.samples.nothing": {
+      "text": "Aucun echantillon n’a encore ete preleve sur cet essai.",
+      "status": "machineDraft"
+    },
+    "web.samples.submissions": {
+      "text": "Envois",
+      "status": "machineDraft"
+    },
+    "web.samples.noSubmissions": {
+      "text": "Rien n’a encore ete envoye a un laboratoire.",
+      "status": "machineDraft"
+    },
+    "web.samples.take": {
+      "text": "Prelever un echantillon",
+      "status": "machineDraft"
+    },
+    "web.samples.takeIntro": {
+      "text": "Une parcelle par echantillon. Inscrivez le code sur le contenant et nommez chaque evaluation que le laboratoire doit remplir a partir de lui.",
+      "status": "machineDraft"
+    },
+    "web.samples.send": {
+      "text": "Envoyer a un laboratoire",
+      "status": "machineDraft"
+    },
+    "web.samples.sendIntro": {
+      "text": "Un echantillon est envoye une seule fois. Choisissez ce qui part dans cet envoi ; le reste demeure ici.",
+      "status": "machineDraft"
+    },
+    "web.samples.nothingHeld": {
+      "text": "Tous les echantillons preleves ont ete envoyes.",
+      "status": "machineDraft"
+    },
+    "web.samples.sampleCode": {
+      "text": "Le code sur le contenant",
+      "status": "machineDraft"
+    },
+    "web.samples.plotNumber": {
+      "text": "La parcelle d’ou il vient",
+      "status": "machineDraft"
+    },
+    "web.samples.choosePlot": {
+      "text": "Choisissez une parcelle",
+      "status": "machineDraft"
+    },
+    "web.samples.subsample": {
+      "text": "Quel sous-echantillon, lorsque l’evaluation en prend",
+      "status": "machineDraft"
+    },
+    "web.samples.material": {
+      "text": "De quoi il s’agit",
+      "status": "machineDraft"
+    },
+    "web.samples.takenOn": {
+      "text": "Le jour du prelevement",
+      "status": "machineDraft"
+    },
+    "web.samples.takenBy": {
+      "text": "Qui l’a preleve",
+      "status": "machineDraft"
+    },
+    "web.samples.amount": {
+      "text": "Quelle quantite",
+      "status": "machineDraft"
+    },
+    "web.samples.amountUnit": {
+      "text": "Dans quelle unite",
+      "status": "machineDraft"
+    },
+    "web.samples.storage": {
+      "text": "Comment il est conserve",
+      "status": "machineDraft"
+    },
+    "web.samples.determines": {
+      "text": "Ce que le laboratoire doit determiner",
+      "status": "machineDraft"
+    },
+    "web.samples.note": {
+      "text": "Toute autre precision",
+      "status": "machineDraft"
+    },
+    "web.samples.submissionCode": {
+      "text": "Le code de cet envoi",
+      "status": "machineDraft"
+    },
+    "web.samples.laboratory": {
+      "text": "Le laboratoire",
+      "status": "machineDraft"
+    },
+    "web.samples.sentOn": {
+      "text": "Le jour de l’envoi",
+      "status": "machineDraft"
+    },
+    "web.samples.sentBy": {
+      "text": "Qui l’a envoye",
+      "status": "machineDraft"
+    },
+    "web.samples.consignment": {
+      "text": "La reference de suivi du transporteur",
+      "status": "machineDraft"
+    },
+    "web.samples.choose": {
+      "text": "Ce qui part dedans",
+      "status": "machineDraft"
+    },
+    "web.samples.ofPlot": {
+      "text": "parcelle {plot}",
+      "status": "machineDraft"
+    },
+    "web.samples.receivedOn": {
+      "text": "Le jour ou le laboratoire l’a recu",
+      "status": "machineDraft"
+    },
+    "web.samples.reportedOn": {
+      "text": "Le jour ou il a rendu ses resultats",
+      "status": "machineDraft"
+    },
+    "web.samples.reportReference": {
+      "text": "La reference de son rapport",
+      "status": "machineDraft"
+    },
+    "web.samples.state.held": {
+      "text": "ici",
+      "status": "machineDraft"
+    },
+    "web.samples.state.sent": {
+      "text": "en route",
+      "status": "machineDraft"
+    },
+    "web.samples.state.received": {
+      "text": "au laboratoire depuis le {day}",
+      "status": "machineDraft"
+    },
+    "web.samples.state.reported": {
+      "text": "rendu le {day}",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sampleCode": {
+      "text": "Echantillon",
+      "status": "machineDraft"
+    },
+    "web.samples.column.plot": {
+      "text": "Parcelle",
+      "status": "machineDraft"
+    },
+    "web.samples.column.material": {
+      "text": "De quoi",
+      "status": "machineDraft"
+    },
+    "web.samples.column.takenOn": {
+      "text": "Prelevé",
+      "status": "machineDraft"
+    },
+    "web.samples.column.takenBy": {
+      "text": "Par",
+      "status": "machineDraft"
+    },
+    "web.samples.column.amount": {
+      "text": "Quantite",
+      "status": "machineDraft"
+    },
+    "web.samples.column.storage": {
+      "text": "Conserve",
+      "status": "machineDraft"
+    },
+    "web.samples.column.determines": {
+      "text": "Determine",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sentIn": {
+      "text": "Envoye dans",
+      "status": "machineDraft"
+    },
+    "web.samples.column.submissionCode": {
+      "text": "Envoi",
+      "status": "machineDraft"
+    },
+    "web.samples.column.laboratory": {
+      "text": "Laboratoire",
+      "status": "machineDraft"
+    },
+    "web.samples.column.sentOn": {
+      "text": "Envoye",
+      "status": "machineDraft"
+    },
+    "web.samples.column.samples": {
+      "text": "Echantillons",
+      "status": "machineDraft"
+    },
+    "web.samples.column.state": {
+      "text": "Ou il en est",
+      "status": "machineDraft"
+    },
+    "web.samples.problem.noFile": {
+      "text": "Choisissez le fichier renvoye par le laboratoire.",
+      "status": "machineDraft"
+    },
+    "web.samples.done.results": {
+      "text": "Valeurs enregistrees depuis le fichier du laboratoire : {values}.",
+      "status": "machineDraft"
+    },
+    "web.submission.heading": {
+      "text": "Envoi a un laboratoire",
+      "status": "machineDraft"
+    },
+    "web.submission.custody": {
+      "text": "Ce qui accompagne le colis",
+      "status": "machineDraft"
+    },
+    "web.submission.custodyIntro": {
+      "text": "Imprimez ceci et joignez-le aux echantillons ; c’est le registre de ce qui est parti et entre quelles mains.",
+      "status": "machineDraft"
+    },
+    "web.submission.print": {
+      "text": "Imprimer",
+      "status": "machineDraft"
+    },
+    "web.submission.received": {
+      "text": "Le laboratoire l’a recu",
+      "status": "machineDraft"
+    },
+    "web.submission.receivedIntro": {
+      "text": "Enregistrez le jour ou le laboratoire a confirme la reception des echantillons.",
+      "status": "machineDraft"
+    },
+    "web.submission.reported": {
+      "text": "Il a rendu ses resultats",
+      "status": "machineDraft"
+    },
+    "web.submission.reportedIntro": {
+      "text": "Enregistrez la date du rapport et sa reference ; les resultats pourront ensuite etre importes.",
+      "status": "machineDraft"
+    },
+    "web.submission.results": {
+      "text": "Importer ses resultats",
+      "status": "machineDraft"
+    },
+    "web.submission.resultsIntro": {
+      "text": "Un fichier .csv ou .xlsx avec une ligne par echantillon : une colonne nommant l’echantillon et une colonne portant le nom de chaque evaluation qu’il remplit. Le fichier est conserve tel que recu.",
+      "status": "machineDraft"
+    },
+    "web.submission.file": {
+      "text": "Le fichier renvoye par le laboratoire",
+      "status": "machineDraft"
+    },
+    "web.submission.reason": {
+      "text": "Pourquoi, lorsqu’une valeur est remplacee",
+      "status": "machineDraft"
+    },
+    "web.trial.samples": {
+      "text": "Echantillons et laboratoires",
+      "status": "machineDraft"
+    },
+    "web.trial.samplesAwaited": {
+      "text": "{count} encore dehors",
+      "status": "machineDraft"
+    },
+    "report.samples.heading": {
+      "text": "Echantillons et laboratoires",
+      "status": "machineDraft"
+    },
+    "report.samples.note": {
+      "text": "Ce qui a ete preleve sur une parcelle pour analyse en laboratoire, ou chaque echantillon est parti et quand le laboratoire a rendu ses resultats. Un resultat est enregistre comme valeur de la parcelle d’ou vient son echantillon.",
+      "status": "machineDraft"
+    },
+    "report.samples.ofSubsample": {
+      "text": "{plot} / {subsample}",
+      "status": "machineDraft"
+    },
+    "report.samples.column.sampleCode": {
+      "text": "Echantillon",
+      "status": "machineDraft"
+    },
+    "report.samples.column.plot": {
+      "text": "Parcelle",
+      "status": "machineDraft"
+    },
+    "report.samples.column.material": {
+      "text": "De quoi",
+      "status": "machineDraft"
+    },
+    "report.samples.column.takenOn": {
+      "text": "Preleve",
+      "status": "machineDraft"
+    },
+    "report.samples.column.takenBy": {
+      "text": "Par",
+      "status": "machineDraft"
+    },
+    "report.samples.column.amount": {
+      "text": "Quantite",
+      "status": "machineDraft"
+    },
+    "report.samples.column.determines": {
+      "text": "Determine",
+      "status": "machineDraft"
+    },
+    "report.samples.column.laboratory": {
+      "text": "Laboratoire",
+      "status": "machineDraft"
+    },
+    "report.samples.column.reportedOn": {
+      "text": "Rendu",
+      "status": "machineDraft"
+    },
+    "report.samples.held": {
+      "text": "Preleves et pas encore envoyes a un laboratoire : {samples}.",
+      "status": "machineDraft"
+    },
+    "report.samples.awaited": {
+      "text": "Dans un laboratoire qui n’a pas encore rendu ses resultats : {samples}.",
+      "status": "machineDraft"
+    },
+    "report.samples.reference": {
+      "text": "L’envoi {submission} a {laboratory} est rapporte sous la reference {reference}.",
+      "status": "machineDraft"
     }
   }
 }

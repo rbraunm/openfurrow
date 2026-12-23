@@ -27,6 +27,7 @@ from openfurrow.reports.rendering import renderMarkdown, reportHTML
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
 from openfurrow.schema import RandomizationMethod, TrialPackage
+from openfurrow.schema.sample import samplesAwaited
 from openfurrow.store.trialSearch import asked as searchFields
 from openfurrow.version import schemaVersion
 from openfurrow.identity.model import PasswordSignIn, Permission, SignInMode
@@ -36,6 +37,7 @@ from openfurrow.service.administration.pages import tokenRows
 from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
+from openfurrow.service.samplePages import registerSamplePages
 from openfurrow.service.archivePages import registerArchivePages
 from openfurrow.service.batchPages import registerBatchPages
 from openfurrow.service.approvalPages import registerApprovalPages
@@ -208,6 +210,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "inspectionCount": len(workspace.inspections(trialCode)),
       "mayInspect": Permission.inspectQuality in held,
       "approvalCount": len(workspace.approvals(trialCode)),
+      "sampleCount": len(workspace.samples(trialCode)),
+      "awaitedCount": len(samplesAwaited(workspace.samples(trialCode), workspace.submissions(trialCode))),
       "mayApprove": Permission.approveStudy in held,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator, rules["tasks.timeZone"].value) | deviationContext(workspace, trialCode, held)
@@ -551,6 +555,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   registerRefusalPages(blueprint, _translator, _localeContext)
   registerDeviationPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerSamplePages(blueprint, workspace, _translator, _localeContext, _localized)
   registerEntryPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerInvitationPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _withSession)
   registerCollectPages(blueprint, workspace, _translator, _localeContext)
