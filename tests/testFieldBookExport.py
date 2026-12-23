@@ -2,6 +2,8 @@
 """Tests for Field Book export (E1a): the field-import CSV and the legacy .trt file."""
 
 import csv
+import io
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -14,7 +16,9 @@ from openfurrow.interop.fieldbook import (
   writeFieldImport,
   writeTraitFile,
 )
+from openfurrow.cli.main import main
 from openfurrow.schema import TrialPackage
+from openfurrow.service import createApp
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
 
@@ -122,3 +126,25 @@ def testFacadeExportWritesBothFiles(package, tmp_path, newStore):
   writeTraitFile(package, directTrait)
   assert fieldPath.read_text(encoding="utf-8") == directField.read_text(encoding="utf-8")
   assert traitPath.read_text(encoding="utf-8") == directTrait.read_text(encoding="utf-8")
+
+
+def testTheFilesComeOutOfEverySurface(package, tmp_path, newStore, capsys):
+  """A researcher who collects in Field Book gets the files from the page, the command line or the API."""
+  location = newStore("fieldBookOut")
+  workspace = Workspace.create(location)
+  workspace.addPackage(package, standardStudy(workspace))
+  client = createApp(location).test_client()
+  answer = client.get("/api/v1/trials/FB-1/field-book")
+  assert answer.status_code == 200 and answer.mimetype == "application/zip"
+  with zipfile.ZipFile(io.BytesIO(answer.data)) as archive:
+    assert archive.namelist() == ["FB-1-field.csv", "FB-1-traits.trt"]
+    field = archive.read("FB-1-field.csv").decode("utf-8")
+    traits = archive.read("FB-1-traits.trt").decode("utf-8")
+  page = client.get("/trials/FB-1/field-book")
+  assert page.status_code == 200 and page.headers["Content-Disposition"].endswith('filename=FB-1-field-book.zip')
+  assert main(["export", location, "FB-1", "--field-book", str(tmp_path)]) == 0
+  assert "FB-1-traits.trt" in capsys.readouterr().out
+  assert (tmp_path / "FB-1-field.csv").read_bytes().decode("utf-8") == field
+  assert (tmp_path / "FB-1-traits.trt").read_bytes().decode("utf-8") == traits
+  assert field.endswith(chr(13) + chr(10)), "Field Book reads the rows Windows-style, as its own export writes them"
+  workspace.close()

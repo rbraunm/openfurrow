@@ -3,12 +3,16 @@
 
 from openfurrow.interop.fieldbook import (
   fieldBookImportProfile,
+  fieldImportText,
+  traitFileText,
   writeFieldImport,
   writeTraitFile,
 )
 
 __all__ = [
   "fieldBookImportProfile",
+  "fieldImportText",
+  "traitFileText",
   "writeFieldImport",
   "writeTraitFile",
 ]

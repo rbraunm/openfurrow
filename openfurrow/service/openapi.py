@@ -176,6 +176,9 @@ operations: dict[str, Operation] = {
       "environments": (str, "`random` (the default) or `fixed`.")}, required=("trial", "assessment")),
   "report": Operation("Analysis", "The report as Markdown.", "text/markdown", query=_locale),
   "wordReport": Operation("Analysis", "The report as a Word file.", wordContentType, query=_locale),
+  "fieldBookFiles": Operation(
+    "Values", "The field-import CSV and the trait file to load into Field Book, in a zip archive. A trial run blind "
+    "carries no treatment in them, whoever asks.", "application/zip"),
   "analysisFiles": Operation("Analysis", "The data with programs for R and SAS and an Excel workbook, as a zip archive.", "application/zip"),
   "miappe": Operation("Trials", "The trial after MIAPPE 1.2 as an Excel workbook, naming what the checklist asks for and the trial lacks.",
                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),

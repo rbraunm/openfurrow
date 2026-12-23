@@ -8709,6 +8709,10 @@
       "text": "Archivos para R, SAS y Excel",
       "status": "machineDraft"
     },
+    "web.exports.fieldBook": {
+      "text": "Archivos para Field Book",
+      "status": "machineDraft"
+    },
     "web.exports.miappe": {
       "text": "Libro MIAPPE 1.2",
       "status": "machineDraft"

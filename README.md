@@ -220,7 +220,8 @@ openfurrow serve trials.db     # then open http://127.0.0.1:8420
 
 The same loop with a face: browse trials, add one from a package, see the randomized
 field layout as a plot map, import observations (OpenFurrow CSV or a Field Book export),
-read the AOV Means Table in the browser, and run the reproducibility check. Everything is
+take away the files that load the trial into Field Book, read the AOV Means Table in the
+browser, and run the reproducibility check. Everything is
 served locally with no external assets, so it works offline, and the report renders in
 any shipped locale. The same process exposes a JSON API under `/api/v1` for scripting: the page `/api-guide` lists its
 calls, and `/api/v1/openapi.json` describes them to machines (OpenAPI 3.1).

@@ -560,6 +560,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def analysisFiles(trialCode: str) -> Response:
     return Response(workspace.analysisFiles(trialCode), status=200, mimetype="application/zip")
 
+  @application.get("/api/v1/trials/<trialCode>/field-book")
+  def fieldBookFiles(trialCode: str) -> Response:
+    return Response(workspace.fieldBookFiles(trialCode), status=200, mimetype="application/zip")
+
   registerRegistryRoutes(application, workspace, _json)
 
   @application.post("/api/v1/bundles")

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import csv
+import io
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -31,10 +32,10 @@ _traitHeader = [
 _forbiddenHeaderChars = set('/?<>\\*|"')
 
 
-def writeFieldImport(
-  package: TrialPackage, layout: TrialLayout, path: str | Path, deviations: Sequence[Deviation] = (),
-) -> None:
-  """Write the Field Book field-import CSV: one row per plot and per check plot, by plot number.
+def fieldImportText(
+  package: TrialPackage, layout: TrialLayout, deviations: Sequence[Deviation] = (),
+) -> str:
+  """The Field Book field-import CSV: one row per plot and per check plot, by plot number.
 
   A trial run blind carries no treatment in this file whoever exports it: the file exists to be loaded into the tablet
   of whoever rates the plots, and they are not told.
@@ -45,29 +46,43 @@ def writeFieldImport(
   header += fieldPlaceColumns if placed else []
   _rejectForbiddenHeaders(header)
   concerning = deviationsByPlot(layout, deviations)
-  with open(path, "w", encoding="utf-8", newline="") as handle:
-    writer = csv.writer(handle)
-    writer.writerow(header)
-    positionOf = {plot.plotNumber: plot.positionInBlock for plot in layout.plots}
-    rows = [[plot.plotNumber, plot.block, plot.positionInBlock, plot.treatmentCode if shows else ""] for plot in layout.plots]
-    placeOf = {plot.plotNumber: [plot.row or "", plot.column or ""] for plot in [*layout.plots, *layout.checkPlots]}
-    rows += [
-      [check.plotNumber, check.block, positionOf[check.pairedPlots[0]],
-       "untreated check of " + " ".join(str(number) for number in check.pairedPlots) if shows else ""]
-      for check in layout.checkPlots
-    ]
-    for row in sorted(rows, key=lambda row: row[0]):
-      deviating = " ".join(str(deviation.number) for deviation in concerning.get(row[0], []))
-      writer.writerow(row + [deviating] + (placeOf[row[0]] if placed else []))
+  handle = io.StringIO(newline="")
+  writer = csv.writer(handle)
+  writer.writerow(header)
+  positionOf = {plot.plotNumber: plot.positionInBlock for plot in layout.plots}
+  rows = [[plot.plotNumber, plot.block, plot.positionInBlock, plot.treatmentCode if shows else ""] for plot in layout.plots]
+  placeOf = {plot.plotNumber: [plot.row or "", plot.column or ""] for plot in [*layout.plots, *layout.checkPlots]}
+  rows += [
+    [check.plotNumber, check.block, positionOf[check.pairedPlots[0]],
+     "untreated check of " + " ".join(str(number) for number in check.pairedPlots) if shows else ""]
+    for check in layout.checkPlots
+  ]
+  for row in sorted(rows, key=lambda row: row[0]):
+    deviating = " ".join(str(deviation.number) for deviation in concerning.get(row[0], []))
+    writer.writerow(row + [deviating] + (placeOf[row[0]] if placed else []))
+  return handle.getvalue()
+
+
+def traitFileText(package: TrialPackage) -> str:
+  """The legacy `.trt` trait list: one fully-quoted row per assessment."""
+  handle = io.StringIO(newline="")
+  writer = csv.writer(handle, quoting=csv.QUOTE_ALL)
+  writer.writerow(_traitHeader)
+  for position, assessment in enumerate(package.recordedAssessments, start=1):
+    writer.writerow(_traitRow(assessment.assessmentCode, package.ratingFor(assessment.assessmentCode), position))
+  return handle.getvalue()
+
+
+def writeFieldImport(
+  package: TrialPackage, layout: TrialLayout, path: str | Path, deviations: Sequence[Deviation] = (),
+) -> None:
+  """Write the field-import CSV where it is asked for."""
+  Path(path).write_text(fieldImportText(package, layout, deviations), encoding="utf-8", newline="")
 
 
 def writeTraitFile(package: TrialPackage, path: str | Path) -> None:
-  """Write the legacy `.trt` trait list: one fully-quoted row per assessment."""
-  with open(path, "w", encoding="utf-8", newline="") as handle:
-    writer = csv.writer(handle, quoting=csv.QUOTE_ALL)
-    writer.writerow(_traitHeader)
-    for position, assessment in enumerate(package.recordedAssessments, start=1):
-      writer.writerow(_traitRow(assessment.assessmentCode, package.ratingFor(assessment.assessmentCode), position))
+  """Write the trait list where it is asked for."""
+  Path(path).write_text(traitFileText(package), encoding="utf-8", newline="")
 
 
 def fieldBookImportProfile(header: list[str]) -> ImportProfile:

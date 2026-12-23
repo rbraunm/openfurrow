@@ -221,6 +221,8 @@ def _buildParser() -> argparse.ArgumentParser:
   exportParser.add_argument("--bundle", dest="bundlePath",
                             help="write the trial document and its files as received to this zip file")
   exportParser.add_argument("--analysis", dest="analysisPath", help="a zip archive for R, SAS and Excel: plots, columns explained, scripts")
+  exportParser.add_argument("--field-book", dest="fieldBookFolder",
+                            help="write the field-import CSV and the trait file to load into Field Book, in this folder")
   exportParser.add_argument("--miappe", dest="miappePath", help="a workbook after MIAPPE 1.2, for repositories of plant phenotyping data")
   exportParser.add_argument("--xlsx", dest="workbookPath", help="an Excel workbook of the trial")
   exportParser.add_argument("--dataset", dest="datasetPath", help="a dataset to publish: tables, dictionary, methods, licence, checksums, without people's names")
@@ -1411,8 +1413,9 @@ def _commandReport(args) -> int:
 
 
 def _commandExport(args) -> int:
-  if not (args.jsonPath or args.csvPath or args.bundlePath or args.analysisPath or args.miappePath or args.workbookPath or args.datasetPath):
-    print("error: specify --json, --csv, --bundle, --analysis, --miappe, --xlsx and/or --dataset", file=sys.stderr)
+  if not (args.jsonPath or args.csvPath or args.bundlePath or args.analysisPath or args.miappePath or args.workbookPath
+          or args.datasetPath or args.fieldBookFolder):
+    print("error: specify --json, --csv, --bundle, --analysis, --field-book, --miappe, --xlsx and/or --dataset", file=sys.stderr)
     return 2
   workspace = Workspace.open(args.database, Actor.operator("cli"))
   if args.jsonPath:
@@ -1427,6 +1430,12 @@ def _commandExport(args) -> int:
   if args.analysisPath:
     Path(args.analysisPath).write_bytes(workspace.analysisFiles(args.trialCode))
     print(f"Wrote {args.analysisPath}")
+  if args.fieldBookFolder:
+    folder = Path(args.fieldBookFolder)
+    field, traits = folder / f"{args.trialCode}-field.csv", folder / f"{args.trialCode}-traits.trt"
+    workspace.exportFieldBook(args.trialCode, str(field), str(traits))
+    print(f"Wrote {field}")
+    print(f"Wrote {traits}")
   if args.datasetPath:
     if not args.creators:
       print("error: a dataset is by someone: name them with --creator 'Family, Given; ORCID iD; affiliation'", file=sys.stderr)

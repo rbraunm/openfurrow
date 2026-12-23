@@ -8709,6 +8709,10 @@
       "text": "Fichiers pour R, SAS et Excel",
       "status": "machineDraft"
     },
+    "web.exports.fieldBook": {
+      "text": "Fichiers pour Field Book",
+      "status": "machineDraft"
+    },
     "web.exports.miappe": {
       "text": "Classeur MIAPPE 1.2",
       "status": "machineDraft"

@@ -8709,6 +8709,10 @@
       "text": "Files for R, SAS and Excel",
       "status": "humanApproved"
     },
+    "web.exports.fieldBook": {
+      "text": "Files for Field Book",
+      "status": "humanApproved"
+    },
     "web.exports.miappe": {
       "text": "MIAPPE 1.2 workbook",
       "status": "humanApproved"

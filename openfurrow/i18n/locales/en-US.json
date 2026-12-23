@@ -8709,6 +8709,10 @@
       "text": "Files for R, SAS and Excel",
       "status": "source"
     },
+    "web.exports.fieldBook": {
+      "text": "Files for Field Book",
+      "status": "source"
+    },
     "web.exports.miappe": {
       "text": "MIAPPE 1.2 workbook",
       "status": "source"

@@ -8,10 +8,12 @@ import dataclasses
 import datetime
 import hashlib
 import hmac
+import io
 import json
 import random
 import tempfile
 import time
+import zipfile
 from collections.abc import Callable
 from typing import Any
 from contextlib import contextmanager
@@ -137,6 +139,8 @@ from openfurrow.importers import (
 )
 from openfurrow.interop.fieldbook import (
   fieldBookImportProfile as _fieldBookImportProfile,
+  fieldImportText as _fieldImportText,
+  traitFileText as _traitFileText,
   writeFieldImport as _writeFieldImport,
   writeTraitFile as _writeTraitFile,
 )
@@ -2381,6 +2385,19 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     package, layout, deviations = trial.package, trial.layout, trial.deviations
     _writeFieldImport(package, layout, fieldPath, deviations)
     _writeTraitFile(package, traitPath)
+
+  def fieldBookFiles(self, trialCode: str) -> bytes:
+    """The same two files in a zip archive, for a surface that hands a file over rather than writing one."""
+    trial = self._analysed(trialCode)
+    held = {f"{trialCode}-field.csv": _fieldImportText(trial.package, trial.layout, trial.deviations),
+            f"{trialCode}-traits.trt": _traitFileText(trial.package)}
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as archive:
+      for name, text in held.items():
+        info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type, info.create_system, info.external_attr = zipfile.ZIP_DEFLATED, 3, 0o644 << 16
+        archive.writestr(info, text.encode("utf-8"))
+    return out.getvalue()
 
   def _writeRevisions(
     self, session, trialCode: str, observations: list[Observation], source: ValueSource, removed: list[_ValueKey] = [],

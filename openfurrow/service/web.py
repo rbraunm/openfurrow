@@ -746,6 +746,11 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     """The trial's data and scripts for R, SAS and Excel."""
     return _attachment(workspace.analysisFiles(trialCode), f"{trialCode}-analysis-files.zip", "application/zip")
 
+  @blueprint.get("/trials/<trialCode>/field-book")
+  def fieldBookFiles(trialCode: str) -> Response:
+    """The field-import CSV and the trait file to load into Field Book."""
+    return _attachment(workspace.fieldBookFiles(trialCode), f"{trialCode}-field-book.zip", "application/zip")
+
   @blueprint.route("/trials/<trialCode>/dataset", methods=["GET", "POST"])
   def dataset(trialCode: str) -> Response:
     """What a dataset to publish says about itself, the dataset, and depositing it with a repository that gives it a DOI."""
