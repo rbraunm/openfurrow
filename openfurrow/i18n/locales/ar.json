@@ -1021,6 +1021,10 @@
       "text": "ضمان الجودة",
       "status": "machineDraft"
     },
+    "report.heading.plotNotes": {
+      "text": "ملاحظات من الحقل",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2783,6 +2787,38 @@
     },
     "report.quality.notReported": {
       "text": "لم تُبلَّغ ⁦{count}⁩ من عمليات التفتيش إلى كل من الإدارة ومدير الدراسة.",
+      "status": "machineDraft"
+    },
+    "report.notes.none": {
+      "text": "لم تُكتب أي ملاحظة عن أي قطعة.",
+      "status": "machineDraft"
+    },
+    "report.notes.note": {
+      "text": "تذكر الملاحظة ما رآه شخص عند قطعة واحدة بكلماته. وهي لا تغير أي قيمة ولا تستبعد شيئًا؛ وحيث كان لما تقوله أثر في التحليل، يذكره انحراف.",
+      "status": "machineDraft"
+    },
+    "report.notes.column.number": {
+      "text": "رقم",
+      "status": "machineDraft"
+    },
+    "report.notes.column.plot": {
+      "text": "القطعة",
+      "status": "machineDraft"
+    },
+    "report.notes.column.written": {
+      "text": "كتبت",
+      "status": "machineDraft"
+    },
+    "report.notes.column.assessment": {
+      "text": "أثناء تقييم",
+      "status": "machineDraft"
+    },
+    "report.notes.column.what": {
+      "text": "ما شوهد",
+      "status": "machineDraft"
+    },
+    "report.notes.written": {
+      "text": "{date}، {by}",
       "status": "machineDraft"
     },
     "web.account.heading": {

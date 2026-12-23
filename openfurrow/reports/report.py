@@ -71,6 +71,7 @@ from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.factor import Factor
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.plotNote import PlotNote
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.trialConditions import SoilLayer
 from openfurrow.schema.treatment import ActiveSubstance, TreatmentLine, TreatmentRole
@@ -189,6 +190,7 @@ def buildReport(
   otherUnits: bool = False,
   batches: Sequence[Batch] = (),
   inspections: Sequence[Inspection] = (),
+  plotNotes: Sequence[PlotNote] = (),
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -234,6 +236,7 @@ def buildReport(
     "assessments": _assessmentsSection(package, translator),
     "contrasts": _contrastsSection(package, translator),
     "deviations": _deviationsSection(deviations, translator),
+    "plotNotes": _plotNotesSection(plotNotes, translator),
     "results": results(),
     "overTime": _overTimeSection(package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, blocks, translator) if "overTime" in sections else [],
     "attachments": _attachmentsSection(attachments, translator),
@@ -324,6 +327,25 @@ def _deviationsSection(deviations: Sequence[Deviation], translator: Translator) 
     for deviation in sorted(deviations, key=lambda deviation: deviation.number)
   ]
   return lines + [translator.text("report.deviations.note"), "", *_table(header, rows, translator), ""]
+
+
+def _plotNotesSection(notes: Sequence[PlotNote], translator: Translator) -> list[str]:
+  """Every note written about a plot, in the order they were written."""
+  lines = [f"## {translator.text('report.heading.plotNotes')}", ""]
+  if not notes:
+    return lines + [translator.text("report.notes.none"), ""]
+  header = [translator.text(f"report.notes.column.{column}") for column in ("number", "plot", "written", "assessment", "what")]
+  rows = [
+    [
+      translator.integer(note.number),
+      translator.integer(note.plotNumber),
+      translator.text("report.notes.written", date=translator.date(note.writtenOn), by=note.writtenBy),
+      note.assessmentCode or "",
+      note.text,
+    ]
+    for note in sorted(notes, key=lambda note: note.number)
+  ]
+  return lines + [translator.text("report.notes.note"), "", *_table(header, rows, translator), ""]
 
 
 def _deviationConcerns(deviation: Deviation, translator: Translator) -> str:

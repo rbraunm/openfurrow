@@ -6441,6 +6441,10 @@
       "text": "Quality assurance",
       "status": "source"
     },
+    "report.heading.plotNotes": {
+      "text": "Notes from the field",
+      "status": "source"
+    },
     "report.deviations.none": {
       "text": "No deviation from the plan is recorded.",
       "status": "source"
@@ -7439,6 +7443,38 @@
     },
     "report.quality.notReported": {
       "text": "{count} inspection(s) have not been reported to both management and the study director.",
+      "status": "source"
+    },
+    "report.notes.none": {
+      "text": "No note was written about a plot.",
+      "status": "source"
+    },
+    "report.notes.note": {
+      "text": "A note says what a person saw at one plot, in their own words. It changes no value and excludes nothing; where what it says mattered to the analysis, a deviation states it.",
+      "status": "source"
+    },
+    "report.notes.column.number": {
+      "text": "No.",
+      "status": "source"
+    },
+    "report.notes.column.plot": {
+      "text": "Plot",
+      "status": "source"
+    },
+    "report.notes.column.written": {
+      "text": "Written",
+      "status": "source"
+    },
+    "report.notes.column.assessment": {
+      "text": "While rating",
+      "status": "source"
+    },
+    "report.notes.column.what": {
+      "text": "What was seen",
+      "status": "source"
+    },
+    "report.notes.written": {
+      "text": "{date}, {by}",
       "status": "source"
     },
     "web.deviations.heading": {

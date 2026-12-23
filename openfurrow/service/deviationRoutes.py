@@ -7,8 +7,10 @@ import json
 from collections.abc import Callable
 
 from flask import Flask, Response, request
+from pydantic import ValidationError
 
 from openfurrow.schema.deviation import factsFrom, withdrawalFrom
+from openfurrow.schema.plotNote import PlotNoteError, PlotNoteFacts
 from openfurrow.workspace import DeviationError, Workspace
 
 
@@ -32,6 +34,18 @@ def registerDeviationRoutes(application: Flask, workspace: Workspace, jsonOf: Ca
   @application.get("/api/v1/trials/<trialCode>/deviations")
   def listDeviations(trialCode: str) -> Response:
     return jsonOf(workspace.deviations(trialCode))
+
+  @application.get("/api/v1/trials/<trialCode>/notes")
+  def listPlotNotes(trialCode: str) -> Response:
+    return jsonOf(workspace.plotNotes(trialCode))
+
+  @application.post("/api/v1/trials/<trialCode>/notes")
+  def recordPlotNote(trialCode: str) -> Response:
+    try:
+      facts = PlotNoteFacts.model_validate(_stated())
+    except ValidationError as error:
+      raise PlotNoteError(error.errors()[0]["msg"]) from error
+    return jsonOf({"trialCode": trialCode, "note": workspace.recordPlotNote(trialCode, facts)}, 201)
 
   @application.post("/api/v1/trials/<trialCode>/deviations")
   def recordDeviation(trialCode: str) -> Response:

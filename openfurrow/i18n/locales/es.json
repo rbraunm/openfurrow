@@ -1021,6 +1021,10 @@
       "text": "Garantía de calidad",
       "status": "machineDraft"
     },
+    "report.heading.plotNotes": {
+      "text": "Notas del campo",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2783,6 +2787,38 @@
     },
     "report.quality.notReported": {
       "text": "{count} inspección(es) no se han comunicado tanto a la dirección como al director del estudio.",
+      "status": "machineDraft"
+    },
+    "report.notes.none": {
+      "text": "No se escribio ninguna nota sobre una parcela.",
+      "status": "machineDraft"
+    },
+    "report.notes.note": {
+      "text": "Una nota dice lo que una persona vio en una parcela, con sus propias palabras. No cambia ningun valor ni excluye nada; cuando lo que dice importa para el analisis, lo declara una desviacion.",
+      "status": "machineDraft"
+    },
+    "report.notes.column.number": {
+      "text": "N.º",
+      "status": "machineDraft"
+    },
+    "report.notes.column.plot": {
+      "text": "Parcela",
+      "status": "machineDraft"
+    },
+    "report.notes.column.written": {
+      "text": "Escrita",
+      "status": "machineDraft"
+    },
+    "report.notes.column.assessment": {
+      "text": "Al evaluar",
+      "status": "machineDraft"
+    },
+    "report.notes.column.what": {
+      "text": "Lo que se vio",
+      "status": "machineDraft"
+    },
+    "report.notes.written": {
+      "text": "{date}, {by}",
       "status": "machineDraft"
     },
     "web.account.heading": {

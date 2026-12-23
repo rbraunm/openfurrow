@@ -334,6 +334,26 @@ def testArabicPagesAreRightToLeftWithCodesAndDatesKeptLeftToRight(served):
   assert '<textarea id="deviation-description" class="deviation-description" name="description" dir="auto" rows="3">' in page
 
 
+def testTheAPIWritesAndListsNotesAndTheyLeaveTheContentHashAlone(served):
+  workspace, layout, _, client = served
+  plot = firstOfBlock(layout, 1)
+  address = f"/api/v1/trials/{trialCode}/notes"
+  assert json.loads(client.get(address).get_data()) == []
+  before = workspace.contentHashFor(trialCode)
+  said = {"plotNumber": plot, "assessmentCode": "JULY", "text": "Flooded; the water stood over half the plot",
+          "writtenOn": "2026-07-02", "writtenBy": "R. Ortiz"}
+  written = client.post(address, data=json.dumps(said))
+  answer = json.loads(written.get_data())
+  assert written.status_code == 201 and answer["trialCode"] == trialCode and answer["note"]["number"] == 1
+  assert workspace.contentHashFor(trialCode) == before
+  assert json.loads(client.get(address).get_data()) == [workspace.plotNotes(trialCode)[0].model_dump(mode="json")]
+  document = json.loads(client.get(f"/api/v1/trials/{trialCode}/document").get_data())
+  assert [row["text"] for row in document["plotNotes"]] == [said["text"]]
+  assert client.post(address, data=json.dumps(said | {"plotNumber": 10 ** 6})).status_code == 400
+  assert client.delete(f"{address}/1").status_code in (404, 405) and len(workspace.plotNotes(trialCode)) == 1
+  assert [event.action for event in reversed(workspace.auditEvents()) if event.action.startswith("plotNote.")] == ["plotNote.record"]
+
+
 def testTheAPIRecordsChangesAndWithdrawsAndHasNoDelete(served):
   workspace, layout, _, client = served
   plot = firstOfBlock(layout, 1)

@@ -1021,6 +1021,10 @@
       "text": "Assurance qualité",
       "status": "machineDraft"
     },
+    "report.heading.plotNotes": {
+      "text": "Notes du terrain",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label} : {value}",
       "status": "machineDraft"
@@ -2783,6 +2787,38 @@
     },
     "report.quality.notReported": {
       "text": "{count} inspection(s) n’ont pas été communiquées à la fois à la direction et au directeur de l’étude.",
+      "status": "machineDraft"
+    },
+    "report.notes.none": {
+      "text": "Aucune note n’a ete ecrite sur une parcelle.",
+      "status": "machineDraft"
+    },
+    "report.notes.note": {
+      "text": "Une note dit ce qu’une personne a vu sur une parcelle, avec ses propres mots. Elle ne change aucune valeur et n’exclut rien ; lorsque ce qu’elle dit importe pour l’analyse, un ecart le declare.",
+      "status": "machineDraft"
+    },
+    "report.notes.column.number": {
+      "text": "N°",
+      "status": "machineDraft"
+    },
+    "report.notes.column.plot": {
+      "text": "Parcelle",
+      "status": "machineDraft"
+    },
+    "report.notes.column.written": {
+      "text": "Ecrite",
+      "status": "machineDraft"
+    },
+    "report.notes.column.assessment": {
+      "text": "Lors de la notation de",
+      "status": "machineDraft"
+    },
+    "report.notes.column.what": {
+      "text": "Ce qui a ete vu",
+      "status": "machineDraft"
+    },
+    "report.notes.written": {
+      "text": "{date}, {by}",
       "status": "machineDraft"
     },
     "web.account.heading": {

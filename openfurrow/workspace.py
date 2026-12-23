@@ -141,6 +141,7 @@ from openfurrow.schema.deviation import (
 from openfurrow.schema.document import checkObservationValues as _checkObservationValues
 from openfurrow.schema.plotNote import (
   PlotNote,
+  PlotNoteError,
   PlotNoteFacts,
   checkPlotNotes as _checkPlotNotes,
   notesByPlot as _notesByPlot,
@@ -408,6 +409,7 @@ __all__ = [
   "NotFoundError",
   "NotPermitted",
   "ObservationImportError",
+  "PlotNoteError",
   "RetentionError",
   "RoundTripCheck",
   "SignOutOutcome",
@@ -1969,7 +1971,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
-      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections,
+      "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "plotNotes": trial.plotNotes,
     }
 
   def buildReport(self, trialCode: str, locale: str = sourceLocale) -> str:

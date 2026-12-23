@@ -30,6 +30,7 @@ from openfurrow.received import ReceivedFile
 from openfurrow.retention import PruneReport, RetentionStatus
 from openfurrow.schema import Deviation, Observation, TrialDocument, TrialLayout, TrialPackage
 from openfurrow.schema.deviation import DeviationFacts, Withdrawal
+from openfurrow.schema.plotNote import PlotNote, PlotNoteFacts
 from openfurrow.schema.product import Product
 from openfurrow.schema.protocol import Protocol
 from openfurrow.schema.trialPackage import TrialMetadata
@@ -161,6 +162,9 @@ operations: dict[str, Operation] = {
   "recordDeviation": Operation("The record", "Record a deviation; it takes the next number.", _deviation, 201, DeviationFacts),
   "changeDeviation": Operation("The record", "Change what a deviation states.", _deviation, takes=DeviationFacts),
   "withdrawDeviation": Operation("The record", "Say that a deviation was recorded in error; it stays, withdrawn.", _deviation, takes=Withdrawal),
+  "listPlotNotes": Operation("The record", "What people wrote at single plots; a note changes no value and excludes nothing.", list[PlotNote]),
+  "recordPlotNote": Operation("The record", "Write a note about a plot; it takes the next number. Whoever may enter a value may write one.",
+                              {"type": "object", "properties": {"trialCode": _text, "note": PlotNote}, "required": ["trialCode", "note"]}, 201, PlotNoteFacts),
   "listAttachments": Operation("The record", "Photographs and documents kept with the trial.", list[Attachment]),
   "addAttachment": Operation("The record", "Keep the request's body as a file of the trial.", Attachment, 201, _file, {
     "fileName": (str, "Its name."), "caption": (str, "What it shows."), "takenOn": (str, "The day it is of, YYYY-MM-DD."), "plot": (int, "The plot it is of."),

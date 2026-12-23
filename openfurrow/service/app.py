@@ -42,6 +42,7 @@ from openfurrow.workspace import (
   AnalysisError,
   DeviationError,
   EditRefused,
+  PlotNoteError,
   ReasonNeeded,
   ValueConflict,
   ExchangeError,
@@ -183,6 +184,10 @@ def _registerErrorHandlers(application: Flask) -> None:
 
   @application.errorhandler(DeviationError)
   def deviationFailure(error: DeviationError) -> Response:
+    return _error(str(error), 400)
+
+  @application.errorhandler(PlotNoteError)
+  def plotNoteFailure(error: PlotNoteError) -> Response:
     return _error(str(error), 400)
 
   @application.errorhandler(MessageError)

@@ -129,3 +129,20 @@ def testTheNotesOfEachPlotKeepTheOrderTheyWereWritten():
            PlotNote(number=2, **noteOf(202, text="other plot").model_dump())]
   assert [one.text for one in notesByPlot(notes)[101]] == ["first", "third"]
   assert [one.text for one in notesByPlot(notes)[202]] == ["other plot"]
+
+
+def testTheReportSaysWhatWasSeenAtEachNotedPlot(newStore):
+  location = newStore("plotNotesReport")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = trialIn(workspace)
+  plot = document.layout[0].plotNumber
+  assert "No note was written about a plot." in workspace.buildReport("KIT-1")
+  workspace.recordPlotNote("KIT-1", noteOf(plot, assessmentCode="YIELD"))
+  workspace.recordPlotNote("KIT-1", noteOf(document.layout[1].plotNumber, text="Sprayer missed the south end"))
+  report = workspace.buildReport("KIT-1")
+  section = report.split("## Notes from the field")[1].split("## ")[0]
+  assert "No note was written" not in section
+  assert noteOf().text in section and "Sprayer missed the south end" in section
+  assert "YIELD" in section and "R. Ortiz" in section
+  assert f"| 1 | {plot} |" in section.replace("  ", " ")
+  workspace.close()

@@ -6441,6 +6441,10 @@
       "text": "Quality assurance",
       "status": "humanApproved"
     },
+    "report.heading.plotNotes": {
+      "text": "Notes from the field",
+      "status": "humanApproved"
+    },
     "report.deviations.none": {
       "text": "No deviation from the plan is recorded.",
       "status": "humanApproved"
@@ -7439,6 +7443,38 @@
     },
     "report.quality.notReported": {
       "text": "{count} inspection(s) have not been reported to both management and the study director.",
+      "status": "humanApproved"
+    },
+    "report.notes.none": {
+      "text": "No note was written about a plot.",
+      "status": "humanApproved"
+    },
+    "report.notes.note": {
+      "text": "A note says what a person saw at one plot, in their own words. It changes no value and excludes nothing; where what it says mattered to the analysis, a deviation states it.",
+      "status": "humanApproved"
+    },
+    "report.notes.column.number": {
+      "text": "No.",
+      "status": "humanApproved"
+    },
+    "report.notes.column.plot": {
+      "text": "Plot",
+      "status": "humanApproved"
+    },
+    "report.notes.column.written": {
+      "text": "Written",
+      "status": "humanApproved"
+    },
+    "report.notes.column.assessment": {
+      "text": "While rating",
+      "status": "humanApproved"
+    },
+    "report.notes.column.what": {
+      "text": "What was seen",
+      "status": "humanApproved"
+    },
+    "report.notes.written": {
+      "text": "{date}, {by}",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

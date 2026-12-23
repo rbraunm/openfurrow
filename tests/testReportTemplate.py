@@ -26,7 +26,7 @@ def headings(report):
 
 def testASponsorsTemplateHoldsForThePlaceAndATrialMayHaveItsOwn(store):
   whole = store.buildReport("KIT-1")
-  assert headings(whole) == ["Design", "Treatments", "Ratings", "Assessments", "Deviations", "Assessment: Grain yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in whole
+  assert headings(whole) == ["Design", "Treatments", "Ratings", "Assessments", "Deviations", "Notes from the field", "Assessment: Grain yield (YIELD)", "Reproducibility"] and "- Trial code: KIT-1" in whole
   store.setSetting(f"place:{standardPath}", "report.sections", "results,design , deviations, reproducibility")
   store.setSetting(f"place:{standardPath}", "report.letterhead", "State University |  Plant Sciences")
   short = store.buildReport("KIT-1")
