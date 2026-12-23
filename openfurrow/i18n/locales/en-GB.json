@@ -2065,6 +2065,14 @@
       "text": "Place",
       "status": "humanApproved"
     },
+    "web.trials.column.state": {
+      "text": "State",
+      "status": "humanApproved"
+    },
+    "web.trials.column.due": {
+      "text": "Waiting for",
+      "status": "humanApproved"
+    },
     "web.trials.find": {
       "text": "Look for",
       "status": "humanApproved"
@@ -2079,6 +2087,22 @@
     },
     "web.trials.noneFound": {
       "text": "No trial fits what is looked for.",
+      "status": "humanApproved"
+    },
+    "web.trials.closedOn": {
+      "text": "Closed {date}",
+      "status": "humanApproved"
+    },
+    "web.trials.dueFrom": {
+      "text": "{count}, from {date}",
+      "status": "humanApproved"
+    },
+    "web.trials.dueCount": {
+      "text": "{count}, no day set",
+      "status": "humanApproved"
+    },
+    "web.trials.dueNone": {
+      "text": "nothing",
       "status": "humanApproved"
     },
     "web.place.label": {

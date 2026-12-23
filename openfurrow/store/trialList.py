@@ -28,11 +28,12 @@ class TrialEntry(BaseModel):
   protocolVersion: int | None
   closedOn: datetime.date | None
 
-  def holds(self, find: str = "", year: str = "", crop: str = "", protocol: str = "") -> bool:
+  def holds(self, find: str = "", year: str = "", crop: str = "", protocol: str = "", state: str = "") -> bool:
     """Whether the entry is among those looked for; the words of `find` are looked for in its code, title, site, season and place."""
     told = " ".join((self.trialCode, self.title, self.site, self.season, self.place or "")).casefold()
+    standing = {"open": self.closedOn is None, "closed": self.closedOn is not None}.get(state, True)
     return (all(word in told for word in find.casefold().split()) and (not year or str(self.year) == year) and (not crop or self.crop == crop)
-            and (not protocol or self.protocolCode == protocol))
+            and (not protocol or self.protocolCode == protocol) and standing)
 
 
 def trialEntries(session: Session) -> list[TrialEntry]:

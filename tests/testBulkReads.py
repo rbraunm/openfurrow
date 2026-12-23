@@ -2,6 +2,7 @@
 """Reading many trials at once: the same packages as one at a time, in a few queries instead of fifteen each."""
 
 import copy
+import datetime
 
 import pytest
 from sqlalchemy import event
@@ -167,3 +168,23 @@ def testRowsOfTwoShapesAreRefusedRatherThanWrittenWrong(store):
           {"trialCode": "T-00", "plotNumber": 902, "assessmentCode": "YIELD", "subsample": 0, "textValue": "low"}])
   finally:
     engine.dispose()
+
+
+def testTheTrialsListSaysWhereEachTrialStandsAndWhatItWaitsFor(store):
+  workspace, location = store
+  client = createApp(location).test_client()
+  page = client.get("/").get_data(as_text=True)
+  assert english.text("web.trials.column.state") in page and english.text("web.trials.column.due") in page
+  # Each trial of this store has two assessments, one of them with a value on some plots.
+  assert english.text("web.trials.dueCount", count=english.integer(3)) in page, "an application without a day counts too"
+
+  workspace.closeTrial("T-03", datetime.date(2026, 6, 30))
+  page = client.get("/").get_data(as_text=True)
+  assert english.text("web.trials.closedOn", date=english.date(datetime.date(2026, 6, 30))) in page
+  assert page.count(english.text("web.trial.open")) >= trials - 1
+
+  onlyOpen = client.get("/?state=open").get_data(as_text=True)
+  assert "T-03" not in onlyOpen and "T-04" in onlyOpen
+  onlyClosed = client.get("/?state=closed").get_data(as_text=True)
+  assert "T-03" in onlyClosed and "T-04" not in onlyClosed
+  assert english.text("web.trials.dueNone") not in onlyClosed, "a closed trial is waiting for nothing"

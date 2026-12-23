@@ -6401,6 +6401,14 @@
       "text": "Titre",
       "status": "machineDraft"
     },
+    "web.trials.column.state": {
+      "text": "État",
+      "status": "machineDraft"
+    },
+    "web.trials.column.due": {
+      "text": "En attente de",
+      "status": "machineDraft"
+    },
     "web.trials.count": {
       "text": "{count} essais",
       "status": "machineDraft"
@@ -6431,6 +6439,22 @@
     },
     "web.trials.noneFound": {
       "text": "Aucun essai ne correspond à la recherche.",
+      "status": "machineDraft"
+    },
+    "web.trials.closedOn": {
+      "text": "Clôturé le {date}",
+      "status": "machineDraft"
+    },
+    "web.trials.dueFrom": {
+      "text": "{count}, depuis le {date}",
+      "status": "machineDraft"
+    },
+    "web.trials.dueCount": {
+      "text": "{count}, sans date",
+      "status": "machineDraft"
+    },
+    "web.trials.dueNone": {
+      "text": "rien",
       "status": "machineDraft"
     },
     "web.verify.action": {

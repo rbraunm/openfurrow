@@ -18,6 +18,9 @@
 <form class="trial-filter" method="get" action="{{ url_for('web.index') }}" role="search">
   {% if locale != 'en-US' %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
   <label><span class="field-label">{{ t.text('web.trials.find') }}</span><input type="search" name="find" dir="auto" value="{{ chosen.find }}"></label>
+  <label><span class="field-label">{{ t.text('web.trials.column.state') }}</span>
+    <select name="state"><option value="">{{ t.text('web.trials.all') }}</option>
+      {% for one in ('open', 'closed') %}<option value="{{ one }}"{% if one == chosen.state %} selected{% endif %}>{{ t.text('web.trial.' ~ one) }}</option>{% endfor %}</select></label>
   {% for name, label in (('year', 'report.field.year'), ('crop', 'report.field.crop'), ('protocol', 'report.field.protocol')) %}
   {% if choices[name] %}
   <label><span class="field-label">{{ t.text(label) }}</span>
@@ -41,6 +44,8 @@
       <th scope="col">{{ t.text('report.field.season') }}</th>
       <th scope="col">{{ t.text('report.field.site') }}</th>
       <th scope="col" class="num">{{ t.text('web.trials.column.plots') }}</th>
+      <th scope="col">{{ t.text('web.trials.column.state') }}</th>
+      <th scope="col">{{ t.text('web.trials.column.due') }}</th>
       <th scope="col"></th>
     </tr>
   </thead>
@@ -54,6 +59,8 @@
       <td>{{ row.season }}{% if row.year and (row.year | string) not in row.season %} ({{ row.year }}){% endif %}</td>
       <td>{{ row.site }}</td>
       <td class="num code">{{ t.integer(row.plotCount) }}</td>
+      <td>{% if row.closedOn %}{{ t.text('web.trials.closedOn', date=t.date(row.closedOn)) }}{% else %}{{ t.text('web.trial.open') }}{% endif %}</td>
+      <td>{% if row.closedOn %}{% elif dueCount.get(row.trialCode) %}<a href="{{ url_for('web.calendar', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trials.dueFrom', count=t.integer(dueCount[row.trialCode]), date=t.date(dueFrom[row.trialCode])) if dueFrom.get(row.trialCode) else t.text('web.trials.dueCount', count=t.integer(dueCount[row.trialCode])) }}</a>{% else %}{{ t.text('web.trials.dueNone') }}{% endif %}</td>
       <td class="row-action"><a href="{{ url_for('web.trial', trialCode=row.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trials.open') }}</a></td>
     </tr>
     {% endfor %}

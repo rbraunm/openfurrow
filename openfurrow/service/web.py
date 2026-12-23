@@ -214,14 +214,19 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   def index() -> Response:
     """The trials, those chosen by what is looked for, the year, the crop and the protocol."""
     translator = _translator()
-    chosen = {name: request.args.get(name, "").strip() for name in ("find", "year", "crop", "protocol")}
+    chosen = {name: request.args.get(name, "").strip() for name in ("find", "year", "crop", "protocol", "state")}
     listed = workspace.trialList()
     trials = [one for one in listed if one.holds(**chosen)]
+    due: dict[str, list] = {}
+    for item in workspace.workDue():
+      due.setdefault(item.trialCode, []).append(item)
     choices = {
       "year": sorted({str(one.year) for one in listed if one.year is not None}, reverse=True),
       "crop": sorted({one.crop for one in listed}), "protocol": sorted({one.protocolCode for one in listed if one.protocolCode}),
     }
-    return Response(render_template("trials.html", trials=trials, total=len(listed), chosen=chosen, choices=choices, mayDemonstrate=not listed and workspace.permissionsAt("server").issuperset(demonstrating),
+    return Response(render_template("trials.html", trials=trials, total=len(listed), chosen=chosen, choices=choices,
+                                    dueCount={code: len(items) for code, items in due.items()},
+                                    dueFrom={code: min((item.dueOn for item in items if item.dueOn is not None), default=None) for code, items in due.items()}, mayDemonstrate=not listed and workspace.permissionsAt("server").issuperset(demonstrating),
                                     **_localeContext(translator)))
 
   demonstrating = (Permission.manageTrials, Permission.manageStructure, Permission.changeSettings)

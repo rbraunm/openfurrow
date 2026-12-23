@@ -2065,6 +2065,14 @@
       "text": "Place",
       "status": "source"
     },
+    "web.trials.column.state": {
+      "text": "State",
+      "status": "source"
+    },
+    "web.trials.column.due": {
+      "text": "Waiting for",
+      "status": "source"
+    },
     "web.trials.find": {
       "text": "Look for",
       "status": "source"
@@ -2079,6 +2087,22 @@
     },
     "web.trials.noneFound": {
       "text": "No trial fits what is looked for.",
+      "status": "source"
+    },
+    "web.trials.closedOn": {
+      "text": "Closed {date}",
+      "status": "source"
+    },
+    "web.trials.dueFrom": {
+      "text": "{count}, from {date}",
+      "status": "source"
+    },
+    "web.trials.dueCount": {
+      "text": "{count}, no day set",
+      "status": "source"
+    },
+    "web.trials.dueNone": {
+      "text": "nothing",
       "status": "source"
     },
     "web.place.label": {

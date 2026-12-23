@@ -6401,6 +6401,14 @@
       "text": "العنوان",
       "status": "machineDraft"
     },
+    "web.trials.column.state": {
+      "text": "الحالة",
+      "status": "machineDraft"
+    },
+    "web.trials.column.due": {
+      "text": "في انتظار",
+      "status": "machineDraft"
+    },
     "web.trials.count": {
       "text": "{count} تجارب",
       "status": "machineDraft"
@@ -6431,6 +6439,22 @@
     },
     "web.trials.noneFound": {
       "text": "لا توجد تجربة تطابق البحث.",
+      "status": "machineDraft"
+    },
+    "web.trials.closedOn": {
+      "text": "أُغلقت في ⁦{date}⁩",
+      "status": "machineDraft"
+    },
+    "web.trials.dueFrom": {
+      "text": "⁦{count}⁩، منذ ⁦{date}⁩",
+      "status": "machineDraft"
+    },
+    "web.trials.dueCount": {
+      "text": "⁦{count}⁩، دون تاريخ",
+      "status": "machineDraft"
+    },
+    "web.trials.dueNone": {
+      "text": "لا شيء",
       "status": "machineDraft"
     },
     "web.verify.action": {
