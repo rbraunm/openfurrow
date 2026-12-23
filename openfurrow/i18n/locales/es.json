@@ -3097,6 +3097,18 @@
       "text": "No hay ningun dia registrado para esta evaluacion.",
       "status": "machineDraft"
     },
+    "report.days.fromSowing": {
+      "text": "El analisis siguiente cuenta cada dia como los dias desde la siembra el {day}.",
+      "status": "machineDraft"
+    },
+    "report.days.notCounted": {
+      "text": "Los dias no se analizan: eso los cuenta desde el dia de la siembra, que este ensayo no registra.",
+      "status": "machineDraft"
+    },
+    "report.days.unit": {
+      "text": "dias",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"

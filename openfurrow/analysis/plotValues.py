@@ -3,13 +3,26 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Container
 
-from openfurrow.analysis.anova import AnalysisError
-from openfurrow.schema.assessment import Assessment, SubsampleRule
+from openfurrow.analysis.anova import AnalysisError, sowingDay
+from openfurrow.schema.assessment import Assessment, AssessmentDataType, SubsampleRule
 from openfurrow.schema.formula import FormulaError, formulaOf
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import TrialPackage
+
+
+def analysedValues(
+  assessmentCode: str, package: TrialPackage, observations: list[Observation], excluded: Container[int] = (),
+) -> dict[int, float | str | None]:
+  """Every plot's value as an analysis measures it: a number as it was recorded, a date as the days from the day the trial was sown."""
+  held = plotValues(assessmentCode, package, observations, excluded)
+  if package.ratingFor(assessmentCode).dataType is not AssessmentDataType.date:
+    return held
+  sown = sowingDay(assessmentCode, package, "the analysis")
+  return {plotNumber: None if value is None else float((datetime.date.fromisoformat(str(value)) - sown).days)
+          for plotNumber, value in held.items()}
 
 
 def plotValues(

@@ -3097,6 +3097,18 @@
       "text": "Aucun jour n’est enregistre pour cette evaluation.",
       "status": "machineDraft"
     },
+    "report.days.fromSowing": {
+      "text": "L’analyse ci-dessous compte chaque jour comme les jours depuis le semis du {day}.",
+      "status": "machineDraft"
+    },
+    "report.days.notCounted": {
+      "text": "Les jours ne sont pas analyses : cela les compte depuis le jour du semis, que cet essai n’enregistre pas.",
+      "status": "machineDraft"
+    },
+    "report.days.unit": {
+      "text": "jours",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"

@@ -1071,8 +1071,12 @@ def _assessmentSection(
   byRanks = lambda: ranks() + counts() + quantal() + ([] if doseResponse is DoseResponse.none or rating.dataType is not AssessmentDataType.numeric else _doseResponseLines(
     assessment.assessmentCode, package, layout, observations, deviations, doseResponse, significanceLevel, missingPlots, translator))
   if rating.dataType is AssessmentDataType.date:
-    return lines + _dayLines(assessment, package, layout, observations, exclusions, translator), None
-  if rating.dataType is not AssessmentDataType.numeric:
+    lines += _dayLines(assessment, package, layout, observations, exclusions, translator)
+    sown = None if package.planting is None else package.planting.sowingDate
+    if sown is None:
+      return lines + [translator.text("report.days.notCounted"), ""], None
+    lines += [translator.text("report.days.fromSowing", day=translator.date(sown)), ""]
+  if rating.dataType.isEnumerated:
     return lines + _valueCountLines(assessment, package, layout, observations, exclusions, translator) + byRanks(), None
   if assessment.calculation is not None:
     lines += [translator.text("report.assessments.calculated", assessment=assessment.assessmentCode, formula=f"`{assessment.calculation.told()}`"), ""]
@@ -1093,7 +1097,7 @@ def _assessmentSection(
     lines.append("")
     return lines + byRanks(), None
 
-  unit = f" ({rating.unit})" if rating.unit else ""
+  unit = f" ({translator.text('report.days.unit')})" if rating.dataType is AssessmentDataType.date else f" ({rating.unit})" if rating.unit else ""
 
   lines.append(f"### {translator.text('report.heading.anova')}")
   lines.append("")

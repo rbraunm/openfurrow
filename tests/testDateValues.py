@@ -5,6 +5,11 @@ import pytest
 from pydantic import ValidationError
 
 from analysisDocuments import codes, documentOf
+from datetime import date
+
+from openfurrow.analysis import AnalysisError, analyzeRandomBlocks, analyzeTreatments
+from openfurrow.analysis.plotValues import analysedValues
+from openfurrow.analysis.unusual import unusualValues
 from openfurrow.config import ImportProfile
 from openfurrow.identity import Actor
 from openfurrow.importers import ObservationImportError, importObservations
@@ -116,3 +121,60 @@ def testOtherProgramsAreToldItIsADate():
   assert trait[1] == "date" and trait[3] == "" and trait[4] == "" and trait[6] == ""
   told = variable(package, package.assessmentFor("FLWR"))
   assert told["scale"]["dataType"] == "Date" and "validValues" not in told["scale"] and "units" not in told["scale"]
+
+
+def sown(document, day="2026-04-01"):
+  """The same trial, with the day it was sown."""
+  given = document.package.model_dump(mode="json")
+  given["planting"] = dict(given.get("planting") or {}, sowingDate=day)
+  return document.model_copy(update={"package": TrialPackage.model_validate(given)})
+
+
+def testTheAnalysisCountsTheDaysFromSowing():
+  """Every value becomes the days from the day the trial was sown, and the analysis is that of those numbers."""
+  document = sown(flowering())
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  days = analysedValues("FLWR", document.package, document.observations)
+  byPlot = {one.plotNumber: str(one.value) for one in document.observations}
+  assert days == {plot: float((date.fromisoformat(byPlot[plot]) - date(2026, 4, 1)).days) for plot in byPlot}
+  held = analyzeTreatments("FLWR", document.package, layout, document.observations)
+  asNumbers = documentOf({"designType": "rcbd", "replications": 4}, treatments=codes,
+                         ratings=[{"ratingCode": "FLWR", "name": "Days to flowering", "dataType": "numeric", "unit": "days"}],
+                         assessments=[{"assessmentCode": "FLWR", "ratingCode": "FLWR"}])
+  same = [Observation(plotNumber=plot, assessmentCode="FLWR", value=value) for plot, value in days.items()]
+  numeric = analyzeTreatments("FLWR", asNumbers.package, TrialLayout.forPackage(asNumbers.package, asNumbers.layout, asNumbers.checkPlots), same)
+  assert [(one.source, one.degreesOfFreedom, one.sumOfSquares) for one in held.table] == [(one.source, one.degreesOfFreedom, one.sumOfSquares) for one in numeric.table]
+  assert [one.mean for one in held.treatmentMeans] == [one.mean for one in numeric.treatmentMeans]
+
+
+def testWithoutTheDayItWasSownTheDaysAreNotAnalysed():
+  document = flowering()
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  with pytest.raises(AnalysisError, match="which this trial does not record"):
+    analyzeTreatments("FLWR", document.package, layout, document.observations)
+  with pytest.raises(AnalysisError, match="which this trial does not record"):
+    analysedValues("FLWR", document.package, document.observations)
+  report = buildReport(document.package, layout, document.observations)
+  assert "The days are not analysed" in report and "Analysis of variance" not in report
+
+
+def testTheReportCountsTheDaysAndSaysWhatFrom():
+  document = sown(flowering())
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  report = buildReport(document.package, layout, document.observations)
+  held = analyzeTreatments("FLWR", document.package, layout, document.observations)
+  assert "### The days recorded" in report and "### Analysis of variance" in report
+  assert "counts each day as the days from sowing on 4/1/2026" in report
+  assert f"- Grand mean: {held.grandMean:.3f} (days)" in report and "| Treatment | Name | Mean (days) | Group |" in report
+
+
+def testTheMixedModelAndTheUnusualValuesCountDaysToo():
+  document = sown(flowering())
+  layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+  mixed = analyzeRandomBlocks("FLWR", document.package, layout, document.observations)
+  held = analyzeTreatments("FLWR", document.package, layout, document.observations)
+  assert mixed.components[-1].variance == pytest.approx(held.errorMeanSquare, rel=1e-9)
+  first = document.observations[0]
+  far = [one if one is not first else one.model_copy(update={"value": "2026-09-30"}) for one in document.observations]
+  [found] = unusualValues("FLWR", document.package, layout, far)
+  assert found.plotNumber == first.plotNumber and found.value == float((date(2026, 9, 30) - date(2026, 4, 1)).days)

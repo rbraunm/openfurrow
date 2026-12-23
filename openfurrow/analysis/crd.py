@@ -18,7 +18,7 @@ from openfurrow.analysis.anova import (
   exclusionsFor,
   missingValuesError,
   coefficientOfVariation,
-  numericRating,
+  measuredRating,
   onAnalysedScale,
   requireError,
   residualSumOfSquares,
@@ -32,7 +32,7 @@ from openfurrow.analysis.missingPlots import (
   MissingPlotPolicy,
   SumsOfSquares,
 )
-from openfurrow.analysis.plotValues import plotValues
+from openfurrow.analysis.plotValues import analysedValues
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -60,7 +60,7 @@ def collectCRDGroups(
   """A CRD assessment's values by treatment, refused unless complete or its missing plots can be handled."""
   if layout.designType is not DesignType.crd:
     raise AnalysisError(f"analyzeCrd requires a completely randomized layout, got {layout.designType.value}")
-  rating = numericRating(assessmentCode, package, "the ANOVA")
+  rating = measuredRating(assessmentCode, package, "the ANOVA")
   treatmentCodes = package.analysedTreatmentCodes(assessmentCode)
   plotNumbers = [
     sorted(plot.plotNumber for plot in layout.plots if plot.treatmentCode == code) for code in treatmentCodes
@@ -68,7 +68,7 @@ def collectCRDGroups(
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   recorded = {
     plotNumber: float(value)
-    for plotNumber, value in plotValues(assessmentCode, package, observations, excludedBy).items()
+    for plotNumber, value in analysedValues(assessmentCode, package, observations, excludedBy).items()
     if value is not None
   }
   present = [[number for number in numbers if number in recorded] for numbers in plotNumbers]

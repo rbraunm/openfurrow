@@ -3097,6 +3097,18 @@
       "text": "لا يوجد يوم مسجل لهذا التقييم.",
       "status": "machineDraft"
     },
+    "report.days.fromSowing": {
+      "text": "يعد التحليل ادناه كل يوم كعدد الايام منذ الزراعة في {day}.",
+      "status": "machineDraft"
+    },
+    "report.days.notCounted": {
+      "text": "لا تحلل الايام: فذلك يعدها من يوم زراعة التجربة، وهو ما لا تسجله هذه التجربة.",
+      "status": "machineDraft"
+    },
+    "report.days.unit": {
+      "text": "يوما",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"

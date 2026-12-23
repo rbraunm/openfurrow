@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import datetime
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -175,6 +176,27 @@ def numericRating(assessmentCode: str, package: TrialPackage, analysis: str):
   return rating
 
 
+def sowingDay(assessmentCode: str, package: TrialPackage, analysis: str) -> datetime.date:
+  """The day the trial was sown, which a date is counted from; a trial that does not give it cannot have its dates analysed."""
+  sown = None if package.planting is None else package.planting.sowingDate
+  if sown is None:
+    raise AnalysisError(f"assessment '{assessmentCode}' is a date; {analysis} counts it in days from the day the trial was sown, "
+                        "which this trial does not record (planting.sowingDate)")
+  return sown
+
+
+def measuredRating(assessmentCode: str, package: TrialPackage, analysis: str):
+  """The rating of an assessment this analysis can measure: a number, or a date counted in days from sowing."""
+  try:
+    rating = package.ratingFor(assessmentCode)
+  except KeyError as error:
+    raise AnalysisError(error.args[0]) from error
+  if rating.dataType is AssessmentDataType.date:
+    sowingDay(assessmentCode, package, analysis)
+    return rating
+  return numericRating(assessmentCode, package, analysis)
+
+
 def onAnalysedScale(assessmentCode: str, rating, values: list[float]) -> list[float]:
   """Values on the scale the rating declares; a domain or kind violation names the assessment."""
   try:
@@ -194,7 +216,7 @@ def collectBlockTreatmentCells(
   deviations: Sequence[Deviation] = (),
 ) -> BlockTreatmentCells:
   """Validate inputs and lay one assessment's plot values out by block and treatment."""
-  rating = numericRating(assessmentCode, package, "RCBD ANOVA")
+  rating = measuredRating(assessmentCode, package, "RCBD ANOVA")
   if layout.trialCode != package.trial.trialCode:
     raise AnalysisError(
       f"layout trialCode '{layout.trialCode}' does not match package trial '{package.trial.trialCode}'"
@@ -205,12 +227,12 @@ def collectBlockTreatmentCells(
   plotCellByNumber = {plot.plotNumber: (plot.treatmentCode, plot.block) for plot in layout.plots}
   plotNumberByCell = {cell: plotNumber for plotNumber, cell in plotCellByNumber.items()}
 
-  from openfurrow.analysis.plotValues import plotValues
+  from openfurrow.analysis.plotValues import analysedValues
 
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
   checkNumbers = {check.plotNumber for check in layout.checkPlots}
   cellValue: dict[tuple[str, int], float] = {}
-  for plotNumber, value in plotValues(assessmentCode, package, observations, excludedBy).items():
+  for plotNumber, value in analysedValues(assessmentCode, package, observations, excludedBy).items():
     if plotNumber in checkNumbers:
       continue
     cell = plotCellByNumber.get(plotNumber)

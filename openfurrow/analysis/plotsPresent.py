@@ -8,9 +8,9 @@ from dataclasses import dataclass
 
 import numpy
 
-from openfurrow.analysis.anova import exclusionsFor, missingValuesError, numericRating, onAnalysedScale
+from openfurrow.analysis.anova import exclusionsFor, measuredRating, missingValuesError, onAnalysedScale
 from openfurrow.analysis.missingPlots import MissingCell, MissingHandling, MissingPlotPolicy
-from openfurrow.analysis.plotValues import plotValues
+from openfurrow.analysis.plotValues import analysedValues
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
@@ -35,10 +35,10 @@ def plotsPresent(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation], missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation], designName: str,
 ) -> PlotsPresent:
   """The plots with a value; one without is refused unless the policy leaves it out."""
-  rating = numericRating(assessmentCode, package, "the ANOVA")
+  rating = measuredRating(assessmentCode, package, "the ANOVA")
   codes = package.analysedTreatmentCodes(assessmentCode)
   excludedBy = exclusionsFor(assessmentCode, package, layout, deviations)
-  recorded = {plotNumber: float(value) for plotNumber, value in plotValues(assessmentCode, package, observations, excludedBy).items() if value is not None}
+  recorded = {plotNumber: float(value) for plotNumber, value in analysedValues(assessmentCode, package, observations, excludedBy).items() if value is not None}
   plots = [plot for plot in sorted(layout.plots, key=lambda plot: plot.plotNumber) if plot.treatmentCode in codes]
   absent = [plot for plot in plots if plot.plotNumber not in recorded]
   if absent and missingPlots is not MissingPlotPolicy.leastSquares:

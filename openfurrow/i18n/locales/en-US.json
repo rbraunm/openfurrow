@@ -7905,6 +7905,18 @@
       "text": "No day is recorded for this assessment.",
       "status": "source"
     },
+    "report.days.fromSowing": {
+      "text": "The analysis below counts each day as the days from sowing on {day}.",
+      "status": "source"
+    },
+    "report.days.notCounted": {
+      "text": "The days are not analysed: that counts them from the day the trial was sown, which this trial does not record.",
+      "status": "source"
+    },
+    "report.days.unit": {
+      "text": "days",
+      "status": "source"
+    },
     "web.deviations.heading": {
       "text": "Deviations",
       "status": "source"
