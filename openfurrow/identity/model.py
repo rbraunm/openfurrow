@@ -30,6 +30,7 @@ class Permission(str, Enum):
   manageStructure = "manageStructure"
   manageAccess = "manageAccess"
   manageRetention = "manageRetention"
+  manageArchive = "manageArchive"
   viewAudit = "viewAudit"
   manageTasks = "manageTasks"
 
@@ -185,6 +186,7 @@ class RoleDefinition(BaseModel):
 _viewer = frozenset({Permission.view})
 _collector = _viewer | {Permission.enterValues}
 _analyst = _collector | {Permission.importValues, Permission.readReceivedFiles, Permission.keepAnalyses}
+_archivist = _viewer | {Permission.manageArchive, Permission.readReceivedFiles}
 _manager = _analyst | {Permission.editRecord, Permission.editDesign, Permission.manageTrials, Permission.changeSettings, Permission.manageRegistry}
 
 builtInRoles: dict[str, RoleDefinition] = {
@@ -193,6 +195,7 @@ builtInRoles: dict[str, RoleDefinition] = {
     RoleDefinition(roleCode="dataCollector", permissions=_collector, builtIn=True),
     RoleDefinition(roleCode="analyst", permissions=_analyst, builtIn=True),
     RoleDefinition(roleCode="trialManager", permissions=_manager, builtIn=True),
+    RoleDefinition(roleCode="archivist", permissions=_archivist, builtIn=True),
     RoleDefinition(roleCode="administrator", permissions=frozenset(Permission), builtIn=True),
   )
 }

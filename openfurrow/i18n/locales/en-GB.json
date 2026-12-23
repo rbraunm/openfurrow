@@ -3541,6 +3541,10 @@
       "text": "Manage protocols and products",
       "status": "humanApproved"
     },
+    "web.administration.permission.manageArchive": {
+      "text": "Put trials in the archive and take them out",
+      "status": "humanApproved"
+    },
     "web.administration.role.viewer": {
       "text": "Viewer",
       "status": "humanApproved"
@@ -3835,6 +3839,10 @@
     },
     "web.administration.role.delete": {
       "text": "Delete the role",
+      "status": "humanApproved"
+    },
+    "web.administration.role.archivist": {
+      "text": "Archivist",
       "status": "humanApproved"
     },
     "web.administration.settings.scope": {
@@ -5255,6 +5263,10 @@
     },
     "editing.refused.redrawnUnderDeviations": {
       "text": "This change draws the layout anew, and deviations {deviations} name plots or blocks of the present one. What happened to a plot stays with that plot, whatever the edit settings.",
+      "status": "humanApproved"
+    },
+    "editing.refused.archived": {
+      "text": "This edit is held: the trial was put in the archive on {archivedOn}. Nothing of an archived trial changes until the archivist takes it out.",
       "status": "humanApproved"
     },
     "editing.consequence.layoutRedrawn": {
@@ -8975,6 +8987,170 @@
     },
     "web.instruments.change": {
       "text": "Change this instrument",
+      "status": "humanApproved"
+    },
+    "web.archive.heading": {
+      "text": "Archive",
+      "status": "humanApproved"
+    },
+    "web.archive.intro": {
+      "text": "Every trial that has been archived: who answered for it, the days its work ran, where its raw data and its final report are held, and what is held with it. Only the archivist puts a trial in the archive or takes one out.",
+      "status": "humanApproved"
+    },
+    "web.archive.nothing": {
+      "text": "No trial is in the archive yet.",
+      "status": "humanApproved"
+    },
+    "web.archive.download": {
+      "text": "Download the index",
+      "status": "humanApproved"
+    },
+    "web.archive.column.code": {
+      "text": "Trial",
+      "status": "humanApproved"
+    },
+    "web.archive.column.title": {
+      "text": "Title",
+      "status": "humanApproved"
+    },
+    "web.archive.column.studyDirector": {
+      "text": "Study director",
+      "status": "humanApproved"
+    },
+    "web.archive.column.site": {
+      "text": "Site",
+      "status": "humanApproved"
+    },
+    "web.archive.column.crop": {
+      "text": "Crop",
+      "status": "humanApproved"
+    },
+    "web.archive.column.season": {
+      "text": "Season",
+      "status": "humanApproved"
+    },
+    "web.archive.column.firstWorkOn": {
+      "text": "Work began",
+      "status": "humanApproved"
+    },
+    "web.archive.column.lastWorkOn": {
+      "text": "Work ended",
+      "status": "humanApproved"
+    },
+    "web.archive.column.closedOn": {
+      "text": "Closed",
+      "status": "humanApproved"
+    },
+    "web.archive.column.archivedAt": {
+      "text": "Archived",
+      "status": "humanApproved"
+    },
+    "web.archive.column.rawDataAt": {
+      "text": "Raw data held at",
+      "status": "humanApproved"
+    },
+    "web.archive.column.reportAt": {
+      "text": "Final report held at",
+      "status": "humanApproved"
+    },
+    "web.archive.column.alsoHeld": {
+      "text": "Also held with it",
+      "status": "humanApproved"
+    },
+    "web.archive.column.values": {
+      "text": "Values",
+      "status": "humanApproved"
+    },
+    "web.archive.column.attachments": {
+      "text": "Photographs",
+      "status": "humanApproved"
+    },
+    "web.archive.column.receivedFiles": {
+      "text": "Files received",
+      "status": "humanApproved"
+    },
+    "web.archive.column.analyses": {
+      "text": "Analyses kept",
+      "status": "humanApproved"
+    },
+    "web.archive.column.deviations": {
+      "text": "Deviations",
+      "status": "humanApproved"
+    },
+    "web.archive.column.signOffs": {
+      "text": "Sign-offs",
+      "status": "humanApproved"
+    },
+    "web.archive.column.out": {
+      "text": "Out of the archive",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.heading": {
+      "text": "The archive of this trial",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.inArchive": {
+      "text": "This trial is in the archive: nothing of its record changes while it is there.",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.notInArchive": {
+      "text": "This trial is not in the archive.",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.notClosed": {
+      "text": "A trial goes into the archive once it is closed. Close it on the day its work ended first.",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.put": {
+      "text": "Put it in the archive",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.take": {
+      "text": "Take it out of the archive",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.takeIntro": {
+      "text": "A trial taken out of the archive can be changed again. Who took it out, when and why is recorded.",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.removals": {
+      "text": "What has been taken out",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.nothingOut": {
+      "text": "Nothing of this trial has left the archive.",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.recordRemoval": {
+      "text": "Record what was taken out",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.markReturned": {
+      "text": "Record it as back",
+      "status": "humanApproved"
+    },
+    "web.archive.trial.stillOut": {
+      "text": "still out",
+      "status": "humanApproved"
+    },
+    "web.archive.removal.item": {
+      "text": "What was taken",
+      "status": "humanApproved"
+    },
+    "web.archive.removal.reason": {
+      "text": "Why",
+      "status": "humanApproved"
+    },
+    "web.archive.removal.takenBy": {
+      "text": "Who holds it",
+      "status": "humanApproved"
+    },
+    "web.archive.removal.takenAt": {
+      "text": "Taken out",
+      "status": "humanApproved"
+    },
+    "web.archive.removal.returnedAt": {
+      "text": "Back",
       "status": "humanApproved"
     },
     "health.store.ok": {

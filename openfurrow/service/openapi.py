@@ -17,6 +17,7 @@ from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, Correl
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.schema.instrument import Instrument, ServiceRecord
+from openfurrow.store.archive import ArchiveRemoval, ArchivedTrial, IndexEntry
 from openfurrow.attachments import Attachment
 from openfurrow.health import Check
 from openfurrow.interop.wordDocument import contentType as wordContentType
@@ -114,6 +115,10 @@ operations: dict[str, Operation] = {
     "difference": (float, "The difference worth finding, in percent of the mean."), "significanceLevel": (float, "Default: the server's setting analysis.significanceLevel."),
     "power": (float, "The chance of finding it, 0.5 to 0.99; default 0.8.")}, required=("treatments", "coefficientOfVariation", "difference")),
   "summarizeValues": Operation("Analysis", "An assessment's value on every plot with its distance from the treatment's mean, and each treatment's quartiles.", ValueSummary),
+  "archiveIndex": Operation("The record", "The index of the archive: every archived trial, where it is held and what is held with it.", list[IndexEntry]),
+  "trialInArchive": Operation("The record", "Where a trial is held in the archive, and what has been taken out of it.",
+                              {"type": "object", "properties": {"trialCode": _text, "archived": {"anyOf": [ArchivedTrial, {"type": "null"}]}, "removals": {"type": "array", "items": ArchiveRemoval}},
+                               "required": ["trialCode", "archived", "removals"]}),
   "instruments": Operation("The record", "The instruments of the store, by their codes.", list[Instrument]),
   "serviceRecords": Operation("The record", "The calibrations, maintenance, inspections and repairs of the instruments, the latest first.", list[ServiceRecord],
                               query={"instrument": (str, "One instrument's records only.")}),

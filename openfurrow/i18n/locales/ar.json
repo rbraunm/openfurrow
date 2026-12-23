@@ -3585,6 +3585,10 @@
       "text": "إدارة البروتوكولات والمنتجات",
       "status": "machineDraft"
     },
+    "web.administration.permission.manageArchive": {
+      "text": "إيداع التجارب الأرشيف وإخراجها منه",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "تسجيل الدخول عبر خادم Apereo CAS.",
       "status": "machineDraft"
@@ -4023,6 +4027,10 @@
     },
     "web.administration.role.viewer": {
       "text": "مشاهد",
+      "status": "machineDraft"
+    },
+    "web.administration.role.archivist": {
+      "text": "أمين الأرشيف",
       "status": "machineDraft"
     },
     "web.administration.roles.all": {
@@ -6439,6 +6447,10 @@
     },
     "editing.refused.redrawnUnderDeviations": {
       "text": "هذا التغيير يعيد سحب التخطيط، والانحرافات ⁦{deviations}⁩ تسمّي قطعًا أو مكررات من التخطيط الحالي. ما حدث لقطعة يبقى معها، مهما كانت إعدادات التعديل.",
+      "status": "machineDraft"
+    },
+    "editing.refused.archived": {
+      "text": "هذا التعديل ممنوع: أُودعت التجربة الأرشيف في ⁦{archivedOn}⁩. لا يتغير شيء من تجربة مؤرشفة حتى يُخرجها أمين الأرشيف.",
       "status": "machineDraft"
     },
     "editing.consequence.layoutRedrawn": {
@@ -8975,6 +8987,170 @@
     },
     "web.instruments.change": {
       "text": "تعديل هذا الجهاز",
+      "status": "machineDraft"
+    },
+    "web.archive.heading": {
+      "text": "الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.archive.intro": {
+      "text": "كل تجربة أُودعت الأرشيف: من كان مسؤولا عنها، وأيام العمل فيها، وأين تُحفظ بياناتها الخام وتقريرها النهائي، وما يُحفظ معها. لا يُودع التجربة في الأرشيف ولا يُخرجها منه إلا أمين الأرشيف.",
+      "status": "machineDraft"
+    },
+    "web.archive.nothing": {
+      "text": "لا توجد بعد أي تجربة في الأرشيف.",
+      "status": "machineDraft"
+    },
+    "web.archive.download": {
+      "text": "تنزيل الفهرس",
+      "status": "machineDraft"
+    },
+    "web.archive.column.code": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "web.archive.column.title": {
+      "text": "العنوان",
+      "status": "machineDraft"
+    },
+    "web.archive.column.studyDirector": {
+      "text": "مدير الدراسة",
+      "status": "machineDraft"
+    },
+    "web.archive.column.site": {
+      "text": "الموقع",
+      "status": "machineDraft"
+    },
+    "web.archive.column.crop": {
+      "text": "المحصول",
+      "status": "machineDraft"
+    },
+    "web.archive.column.season": {
+      "text": "الموسم",
+      "status": "machineDraft"
+    },
+    "web.archive.column.firstWorkOn": {
+      "text": "بداية العمل",
+      "status": "machineDraft"
+    },
+    "web.archive.column.lastWorkOn": {
+      "text": "نهاية العمل",
+      "status": "machineDraft"
+    },
+    "web.archive.column.closedOn": {
+      "text": "أُغلقت",
+      "status": "machineDraft"
+    },
+    "web.archive.column.archivedAt": {
+      "text": "أُودعت الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.archive.column.rawDataAt": {
+      "text": "مكان حفظ البيانات الخام",
+      "status": "machineDraft"
+    },
+    "web.archive.column.reportAt": {
+      "text": "مكان حفظ التقرير النهائي",
+      "status": "machineDraft"
+    },
+    "web.archive.column.alsoHeld": {
+      "text": "ما يُحفظ معها أيضا",
+      "status": "machineDraft"
+    },
+    "web.archive.column.values": {
+      "text": "القيم",
+      "status": "machineDraft"
+    },
+    "web.archive.column.attachments": {
+      "text": "الصور",
+      "status": "machineDraft"
+    },
+    "web.archive.column.receivedFiles": {
+      "text": "الملفات المستلمة",
+      "status": "machineDraft"
+    },
+    "web.archive.column.analyses": {
+      "text": "التحليلات المحفوظة",
+      "status": "machineDraft"
+    },
+    "web.archive.column.deviations": {
+      "text": "الانحرافات",
+      "status": "machineDraft"
+    },
+    "web.archive.column.signOffs": {
+      "text": "الاعتمادات",
+      "status": "machineDraft"
+    },
+    "web.archive.column.out": {
+      "text": "خارج الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.heading": {
+      "text": "أرشيف هذه التجربة",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.inArchive": {
+      "text": "هذه التجربة في الأرشيف: لا يتغير شيء من سجلها ما دامت فيه.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.notInArchive": {
+      "text": "هذه التجربة ليست في الأرشيف.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.notClosed": {
+      "text": "تدخل التجربة الأرشيف بعد إغلاقها. أغلقها أولا في اليوم الذي انتهى فيه العمل.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.put": {
+      "text": "إيداعها الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.take": {
+      "text": "إخراجها من الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.takeIntro": {
+      "text": "التجربة التي تخرج من الأرشيف يمكن تغييرها من جديد. ويُسجل من أخرجها ومتى ولماذا.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.removals": {
+      "text": "ما أُخرج منه",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.nothingOut": {
+      "text": "لم يخرج شيء من هذه التجربة من الأرشيف.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.recordRemoval": {
+      "text": "تسجيل ما أُخرج",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.markReturned": {
+      "text": "تسجيل إعادته",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.stillOut": {
+      "text": "ما زال خارجه",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.item": {
+      "text": "ما أُخذ",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.reason": {
+      "text": "السبب",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.takenBy": {
+      "text": "من يحتفظ به",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.takenAt": {
+      "text": "تاريخ الإخراج",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.returnedAt": {
+      "text": "تاريخ الإعادة",
       "status": "machineDraft"
     },
     "health.store.ok": {

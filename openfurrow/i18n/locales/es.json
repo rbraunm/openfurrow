@@ -3585,6 +3585,10 @@
       "text": "Gestionar protocolos y productos",
       "status": "machineDraft"
     },
+    "web.administration.permission.manageArchive": {
+      "text": "Meter ensayos en el archivo y sacarlos",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "Inicio de sesión mediante un servidor Apereo CAS.",
       "status": "machineDraft"
@@ -4023,6 +4027,10 @@
     },
     "web.administration.role.viewer": {
       "text": "Lector",
+      "status": "machineDraft"
+    },
+    "web.administration.role.archivist": {
+      "text": "Archivero",
       "status": "machineDraft"
     },
     "web.administration.roles.all": {
@@ -6439,6 +6447,10 @@
     },
     "editing.refused.redrawnUnderDeviations": {
       "text": "Este cambio vuelve a sortear la disposición, y las desviaciones {deviations} nombran parcelas o bloques de la actual. Lo que le ocurrió a una parcela queda con esa parcela, sean cuales sean los ajustes de edición.",
+      "status": "machineDraft"
+    },
+    "editing.refused.archived": {
+      "text": "Este cambio está retenido: el ensayo se metió en el archivo el {archivedOn}. Nada de un ensayo archivado cambia hasta que el archivero lo saque.",
       "status": "machineDraft"
     },
     "editing.consequence.layoutRedrawn": {
@@ -8975,6 +8987,170 @@
     },
     "web.instruments.change": {
       "text": "Cambiar este instrumento",
+      "status": "machineDraft"
+    },
+    "web.archive.heading": {
+      "text": "Archivo",
+      "status": "machineDraft"
+    },
+    "web.archive.intro": {
+      "text": "Todos los ensayos archivados: quién respondía por cada uno, los días en que se trabajó, dónde se guardan sus datos brutos y su informe final, y qué se guarda con ellos. Solo el archivero mete un ensayo en el archivo o lo saca.",
+      "status": "machineDraft"
+    },
+    "web.archive.nothing": {
+      "text": "Todavía no hay ningún ensayo en el archivo.",
+      "status": "machineDraft"
+    },
+    "web.archive.download": {
+      "text": "Descargar el índice",
+      "status": "machineDraft"
+    },
+    "web.archive.column.code": {
+      "text": "Ensayo",
+      "status": "machineDraft"
+    },
+    "web.archive.column.title": {
+      "text": "Título",
+      "status": "machineDraft"
+    },
+    "web.archive.column.studyDirector": {
+      "text": "Director del estudio",
+      "status": "machineDraft"
+    },
+    "web.archive.column.site": {
+      "text": "Sitio",
+      "status": "machineDraft"
+    },
+    "web.archive.column.crop": {
+      "text": "Cultivo",
+      "status": "machineDraft"
+    },
+    "web.archive.column.season": {
+      "text": "Temporada",
+      "status": "machineDraft"
+    },
+    "web.archive.column.firstWorkOn": {
+      "text": "Inicio del trabajo",
+      "status": "machineDraft"
+    },
+    "web.archive.column.lastWorkOn": {
+      "text": "Fin del trabajo",
+      "status": "machineDraft"
+    },
+    "web.archive.column.closedOn": {
+      "text": "Cerrado",
+      "status": "machineDraft"
+    },
+    "web.archive.column.archivedAt": {
+      "text": "Archivado",
+      "status": "machineDraft"
+    },
+    "web.archive.column.rawDataAt": {
+      "text": "Datos brutos guardados en",
+      "status": "machineDraft"
+    },
+    "web.archive.column.reportAt": {
+      "text": "Informe final guardado en",
+      "status": "machineDraft"
+    },
+    "web.archive.column.alsoHeld": {
+      "text": "También guardado con él",
+      "status": "machineDraft"
+    },
+    "web.archive.column.values": {
+      "text": "Valores",
+      "status": "machineDraft"
+    },
+    "web.archive.column.attachments": {
+      "text": "Fotografías",
+      "status": "machineDraft"
+    },
+    "web.archive.column.receivedFiles": {
+      "text": "Archivos recibidos",
+      "status": "machineDraft"
+    },
+    "web.archive.column.analyses": {
+      "text": "Análisis guardados",
+      "status": "machineDraft"
+    },
+    "web.archive.column.deviations": {
+      "text": "Desviaciones",
+      "status": "machineDraft"
+    },
+    "web.archive.column.signOffs": {
+      "text": "Validaciones",
+      "status": "machineDraft"
+    },
+    "web.archive.column.out": {
+      "text": "Fuera del archivo",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.heading": {
+      "text": "El archivo de este ensayo",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.inArchive": {
+      "text": "Este ensayo está en el archivo: nada de su registro cambia mientras esté allí.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.notInArchive": {
+      "text": "Este ensayo no está en el archivo.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.notClosed": {
+      "text": "Un ensayo entra en el archivo una vez cerrado. Ciérrelo primero en el día en que terminó su trabajo.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.put": {
+      "text": "Meterlo en el archivo",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.take": {
+      "text": "Sacarlo del archivo",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.takeIntro": {
+      "text": "Un ensayo sacado del archivo puede volver a cambiarse. Se registra quién lo sacó, cuándo y por qué.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.removals": {
+      "text": "Lo que se ha sacado",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.nothingOut": {
+      "text": "Nada de este ensayo ha salido del archivo.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.recordRemoval": {
+      "text": "Registrar lo que se sacó",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.markReturned": {
+      "text": "Registrar su devolución",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.stillOut": {
+      "text": "todavía fuera",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.item": {
+      "text": "Qué se sacó",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.reason": {
+      "text": "Por qué",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.takenBy": {
+      "text": "Quién lo tiene",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.takenAt": {
+      "text": "Sacado",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.returnedAt": {
+      "text": "Devuelto",
       "status": "machineDraft"
     },
     "health.store.ok": {

@@ -3585,6 +3585,10 @@
       "text": "Gérer les protocoles et les produits",
       "status": "machineDraft"
     },
+    "web.administration.permission.manageArchive": {
+      "text": "Mettre des essais aux archives et les en retirer",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "Connexion par un serveur Apereo CAS.",
       "status": "machineDraft"
@@ -4023,6 +4027,10 @@
     },
     "web.administration.role.viewer": {
       "text": "Lecteur",
+      "status": "machineDraft"
+    },
+    "web.administration.role.archivist": {
+      "text": "Archiviste",
       "status": "machineDraft"
     },
     "web.administration.roles.all": {
@@ -6439,6 +6447,10 @@
     },
     "editing.refused.redrawnUnderDeviations": {
       "text": "Cette modification tire un nouveau plan, et les écarts {deviations} nomment des parcelles ou des blocs du plan actuel. Ce qui est arrivé à une parcelle reste avec elle, quels que soient les réglages de modification.",
+      "status": "machineDraft"
+    },
+    "editing.refused.archived": {
+      "text": "Cette modification est retenue : l’essai a été mis aux archives le {archivedOn}. Rien d’un essai archivé ne change tant que l’archiviste ne l’a pas retiré.",
       "status": "machineDraft"
     },
     "editing.consequence.layoutRedrawn": {
@@ -8975,6 +8987,170 @@
     },
     "web.instruments.change": {
       "text": "Modifier cet instrument",
+      "status": "machineDraft"
+    },
+    "web.archive.heading": {
+      "text": "Archives",
+      "status": "machineDraft"
+    },
+    "web.archive.intro": {
+      "text": "Tous les essais archivés : qui en répondait, les jours où le travail a eu lieu, où sont conservées ses données brutes et son rapport final, et ce qui est conservé avec lui. Seul l’archiviste met un essai aux archives ou l’en retire.",
+      "status": "machineDraft"
+    },
+    "web.archive.nothing": {
+      "text": "Aucun essai n’est encore aux archives.",
+      "status": "machineDraft"
+    },
+    "web.archive.download": {
+      "text": "Télécharger l’index",
+      "status": "machineDraft"
+    },
+    "web.archive.column.code": {
+      "text": "Essai",
+      "status": "machineDraft"
+    },
+    "web.archive.column.title": {
+      "text": "Titre",
+      "status": "machineDraft"
+    },
+    "web.archive.column.studyDirector": {
+      "text": "Directeur de l’étude",
+      "status": "machineDraft"
+    },
+    "web.archive.column.site": {
+      "text": "Site",
+      "status": "machineDraft"
+    },
+    "web.archive.column.crop": {
+      "text": "Culture",
+      "status": "machineDraft"
+    },
+    "web.archive.column.season": {
+      "text": "Saison",
+      "status": "machineDraft"
+    },
+    "web.archive.column.firstWorkOn": {
+      "text": "Début des travaux",
+      "status": "machineDraft"
+    },
+    "web.archive.column.lastWorkOn": {
+      "text": "Fin des travaux",
+      "status": "machineDraft"
+    },
+    "web.archive.column.closedOn": {
+      "text": "Clôturé",
+      "status": "machineDraft"
+    },
+    "web.archive.column.archivedAt": {
+      "text": "Archivé",
+      "status": "machineDraft"
+    },
+    "web.archive.column.rawDataAt": {
+      "text": "Données brutes conservées à",
+      "status": "machineDraft"
+    },
+    "web.archive.column.reportAt": {
+      "text": "Rapport final conservé à",
+      "status": "machineDraft"
+    },
+    "web.archive.column.alsoHeld": {
+      "text": "Conservé aussi avec lui",
+      "status": "machineDraft"
+    },
+    "web.archive.column.values": {
+      "text": "Valeurs",
+      "status": "machineDraft"
+    },
+    "web.archive.column.attachments": {
+      "text": "Photographies",
+      "status": "machineDraft"
+    },
+    "web.archive.column.receivedFiles": {
+      "text": "Fichiers reçus",
+      "status": "machineDraft"
+    },
+    "web.archive.column.analyses": {
+      "text": "Analyses conservées",
+      "status": "machineDraft"
+    },
+    "web.archive.column.deviations": {
+      "text": "Écarts",
+      "status": "machineDraft"
+    },
+    "web.archive.column.signOffs": {
+      "text": "Validations",
+      "status": "machineDraft"
+    },
+    "web.archive.column.out": {
+      "text": "Hors des archives",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.heading": {
+      "text": "Les archives de cet essai",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.inArchive": {
+      "text": "Cet essai est aux archives : rien de son dossier ne change tant qu’il y est.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.notInArchive": {
+      "text": "Cet essai n’est pas aux archives.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.notClosed": {
+      "text": "Un essai entre aux archives une fois clôturé. Clôturez-le d’abord au jour où son travail s’est achevé.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.put": {
+      "text": "Mettre aux archives",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.take": {
+      "text": "Retirer des archives",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.takeIntro": {
+      "text": "Un essai retiré des archives peut de nouveau être modifié. Qui l’a retiré, quand et pourquoi est consigné.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.removals": {
+      "text": "Ce qui a été retiré",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.nothingOut": {
+      "text": "Rien de cet essai n’a quitté les archives.",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.recordRemoval": {
+      "text": "Consigner ce qui a été retiré",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.markReturned": {
+      "text": "Consigner son retour",
+      "status": "machineDraft"
+    },
+    "web.archive.trial.stillOut": {
+      "text": "toujours sorti",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.item": {
+      "text": "Ce qui a été pris",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.reason": {
+      "text": "Pourquoi",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.takenBy": {
+      "text": "Qui le détient",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.takenAt": {
+      "text": "Retiré",
+      "status": "machineDraft"
+    },
+    "web.archive.removal.returnedAt": {
+      "text": "Rendu",
       "status": "machineDraft"
     },
     "health.store.ok": {

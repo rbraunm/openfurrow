@@ -33,6 +33,7 @@ from openfurrow.service.administration.pages import tokenRows
 from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
+from openfurrow.service.archivePages import registerArchivePages
 from openfurrow.service.calendarPages import registerCalendarPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
@@ -186,6 +187,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "mappingText": lambda file: json.dumps(file.mapping, indent=2, sort_keys=True, ensure_ascii=False),
       "closedOn": workspace.closedOn(trialCode), "responsible": workspace.responsibleFor(trialCode),
       "holds": workspace.holdsOn(trialCode),
+      "archived": workspace.archiveOf(trialCode),
+      "mayArchive": Permission.manageArchive in held,
       "underGLP": rules["records.underGLP"].value,
       "signInOpen": {setting.key: setting.value for setting in workspace.effectiveSettings("server")}["identity.signInMode"].value == "open",
       "mayClose": Permission.manageTrials in held,
@@ -526,6 +529,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerAcrossTrialsPages(blueprint, workspace, _translator, _localeContext, _reportHTML)
   registerPlanningPages(blueprint, workspace, _translator, _localeContext)
   registerCalendarPages(blueprint, workspace, _translator, _localeContext, _serverZone)
+  registerArchivePages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone)
   registerSignPages(blueprint, workspace, _translator, _localeContext)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerInstrumentPages(blueprint, workspace, _translator, _localeContext, _localized)

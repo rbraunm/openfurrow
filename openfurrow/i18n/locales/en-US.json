@@ -3541,6 +3541,10 @@
       "text": "Manage protocols and products",
       "status": "source"
     },
+    "web.administration.permission.manageArchive": {
+      "text": "Put trials in the archive and take them out",
+      "status": "source"
+    },
     "web.administration.role.viewer": {
       "text": "Viewer",
       "status": "source"
@@ -3835,6 +3839,10 @@
     },
     "web.administration.role.delete": {
       "text": "Delete the role",
+      "status": "source"
+    },
+    "web.administration.role.archivist": {
+      "text": "Archivist",
       "status": "source"
     },
     "web.administration.settings.scope": {
@@ -5255,6 +5263,10 @@
     },
     "editing.refused.redrawnUnderDeviations": {
       "text": "This change draws the layout anew, and deviations {deviations} name plots or blocks of the present one. What happened to a plot stays with that plot, whatever the edit settings.",
+      "status": "source"
+    },
+    "editing.refused.archived": {
+      "text": "This edit is held: the trial was put in the archive on {archivedOn}. Nothing of an archived trial changes until the archivist takes it out.",
       "status": "source"
     },
     "editing.consequence.layoutRedrawn": {
@@ -8975,6 +8987,170 @@
     },
     "web.instruments.change": {
       "text": "Change this instrument",
+      "status": "source"
+    },
+    "web.archive.heading": {
+      "text": "Archive",
+      "status": "source"
+    },
+    "web.archive.intro": {
+      "text": "Every trial that has been archived: who answered for it, the days its work ran, where its raw data and its final report are held, and what is held with it. Only the archivist puts a trial in the archive or takes one out.",
+      "status": "source"
+    },
+    "web.archive.nothing": {
+      "text": "No trial is in the archive yet.",
+      "status": "source"
+    },
+    "web.archive.download": {
+      "text": "Download the index",
+      "status": "source"
+    },
+    "web.archive.column.code": {
+      "text": "Trial",
+      "status": "source"
+    },
+    "web.archive.column.title": {
+      "text": "Title",
+      "status": "source"
+    },
+    "web.archive.column.studyDirector": {
+      "text": "Study director",
+      "status": "source"
+    },
+    "web.archive.column.site": {
+      "text": "Site",
+      "status": "source"
+    },
+    "web.archive.column.crop": {
+      "text": "Crop",
+      "status": "source"
+    },
+    "web.archive.column.season": {
+      "text": "Season",
+      "status": "source"
+    },
+    "web.archive.column.firstWorkOn": {
+      "text": "Work began",
+      "status": "source"
+    },
+    "web.archive.column.lastWorkOn": {
+      "text": "Work ended",
+      "status": "source"
+    },
+    "web.archive.column.closedOn": {
+      "text": "Closed",
+      "status": "source"
+    },
+    "web.archive.column.archivedAt": {
+      "text": "Archived",
+      "status": "source"
+    },
+    "web.archive.column.rawDataAt": {
+      "text": "Raw data held at",
+      "status": "source"
+    },
+    "web.archive.column.reportAt": {
+      "text": "Final report held at",
+      "status": "source"
+    },
+    "web.archive.column.alsoHeld": {
+      "text": "Also held with it",
+      "status": "source"
+    },
+    "web.archive.column.values": {
+      "text": "Values",
+      "status": "source"
+    },
+    "web.archive.column.attachments": {
+      "text": "Photographs",
+      "status": "source"
+    },
+    "web.archive.column.receivedFiles": {
+      "text": "Files received",
+      "status": "source"
+    },
+    "web.archive.column.analyses": {
+      "text": "Analyses kept",
+      "status": "source"
+    },
+    "web.archive.column.deviations": {
+      "text": "Deviations",
+      "status": "source"
+    },
+    "web.archive.column.signOffs": {
+      "text": "Sign-offs",
+      "status": "source"
+    },
+    "web.archive.column.out": {
+      "text": "Out of the archive",
+      "status": "source"
+    },
+    "web.archive.trial.heading": {
+      "text": "The archive of this trial",
+      "status": "source"
+    },
+    "web.archive.trial.inArchive": {
+      "text": "This trial is in the archive: nothing of its record changes while it is there.",
+      "status": "source"
+    },
+    "web.archive.trial.notInArchive": {
+      "text": "This trial is not in the archive.",
+      "status": "source"
+    },
+    "web.archive.trial.notClosed": {
+      "text": "A trial goes into the archive once it is closed. Close it on the day its work ended first.",
+      "status": "source"
+    },
+    "web.archive.trial.put": {
+      "text": "Put it in the archive",
+      "status": "source"
+    },
+    "web.archive.trial.take": {
+      "text": "Take it out of the archive",
+      "status": "source"
+    },
+    "web.archive.trial.takeIntro": {
+      "text": "A trial taken out of the archive can be changed again. Who took it out, when and why is recorded.",
+      "status": "source"
+    },
+    "web.archive.trial.removals": {
+      "text": "What has been taken out",
+      "status": "source"
+    },
+    "web.archive.trial.nothingOut": {
+      "text": "Nothing of this trial has left the archive.",
+      "status": "source"
+    },
+    "web.archive.trial.recordRemoval": {
+      "text": "Record what was taken out",
+      "status": "source"
+    },
+    "web.archive.trial.markReturned": {
+      "text": "Record it as back",
+      "status": "source"
+    },
+    "web.archive.trial.stillOut": {
+      "text": "still out",
+      "status": "source"
+    },
+    "web.archive.removal.item": {
+      "text": "What was taken",
+      "status": "source"
+    },
+    "web.archive.removal.reason": {
+      "text": "Why",
+      "status": "source"
+    },
+    "web.archive.removal.takenBy": {
+      "text": "Who holds it",
+      "status": "source"
+    },
+    "web.archive.removal.takenAt": {
+      "text": "Taken out",
+      "status": "source"
+    },
+    "web.archive.removal.returnedAt": {
+      "text": "Back",
       "status": "source"
     },
     "health.store.ok": {

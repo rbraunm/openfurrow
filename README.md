@@ -108,6 +108,20 @@ Pruning also runs every day as a scheduled task, when the scheduler (below) is r
 records what went in the audit log. The web interface has the same in its administration
 area (Retention, with the rules under Settings) and on each trial's page.
 
+A closed trial can be put in the archive, which is what a study under Good Laboratory
+Practice is held in: the record stops changing, the trial is neither pruned nor deleted nor
+reopened, and only a holder of `manageArchive` -- the built-in role `archivist` -- puts a
+trial in or takes one out, saying why. Where the raw data and the final report are held is
+recorded with it, and what leaves the archive is recorded until it comes back. The index at
+`/archive`, also a spreadsheet, is the one an inspector is handed: every archived trial with
+its study director, its days, where it is held, and what is held with it.
+
+```bash
+openfurrow archive trials.db MY-TRIAL "Cabinet 3, shelf B" --report "Cabinet 3, folder 11"
+openfurrow archive-index trials.db                           # one line per archived trial
+openfurrow unarchive trials.db MY-TRIAL "A correction the study director asked for"
+```
+
 ### Backups, upgrades and state
 
 ```bash

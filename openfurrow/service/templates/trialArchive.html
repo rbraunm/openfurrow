@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "actor.html" import actor with context %}
+{% block title %}{{ t.text('web.archive.trial.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.archive.trial.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if held %}
+<p class="notice">{{ t.text('web.archive.trial.inArchive') }}</p>
+<dl class="detail">
+  <dt>{{ t.text('web.archive.column.archivedAt') }}</dt><dd><span dir="ltr">{{ moment(held.archivedAt) }}</span>, {{ actor(held.archivedByKind, held.archivedByName) }}</dd>
+  <dt>{{ t.text('web.archive.column.rawDataAt') }}</dt><dd dir="auto">{{ held.rawDataAt }}</dd>
+  <dt>{{ t.text('web.archive.column.reportAt') }}</dt><dd dir="auto">{{ held.reportAt or t.text('report.value.absent') }}</dd>
+  <dt>{{ t.text('web.archive.column.alsoHeld') }}</dt><dd dir="auto">{{ held.alsoHeld or t.text('report.value.absent') }}</dd>
+  <dt>{{ t.text('web.archive.column.studyDirector') }}</dt><dd>{% if responsible %}<span class="code">{{ responsible.userName }}</span>{% else %}{{ t.text('web.handOver.nobody') }}{% endif %}</dd>
+</dl>
+{% else %}
+<p class="intro">{{ t.text('web.archive.trial.notInArchive') }}</p>
+{% endif %}
+{% if mayArchive and not held %}
+<section aria-labelledby="put">
+  <h2 id="put">{{ t.text('web.archive.trial.put') }}</h2>
+  {% if not closedOn %}<p class="notice">{{ t.text('web.archive.trial.notClosed') }}</p>{% endif %}
+  <form class="import-form" method="post" action="{{ url_for('web.trialArchive', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    <input type="hidden" name="asked" value="put">
+    <div class="field-row"><label class="field-label" for="rawDataAt">{{ t.text('web.archive.column.rawDataAt') }}</label><input type="text" id="rawDataAt" name="rawDataAt" dir="auto" size="48" value="{{ typed.rawDataAt }}" required></div>
+    <div class="field-row"><label class="field-label" for="reportAt">{{ t.text('web.archive.column.reportAt') }}</label><input type="text" id="reportAt" name="reportAt" dir="auto" size="48" value="{{ typed.reportAt }}"></div>
+    <div class="field-row"><label class="field-label" for="alsoHeld">{{ t.text('web.archive.column.alsoHeld') }}</label><input type="text" id="alsoHeld" name="alsoHeld" dir="auto" size="48" value="{{ typed.alsoHeld }}"></div>
+    <div class="form-actions"><button class="button" type="submit"{% if not closedOn %} disabled{% endif %}>{{ t.text('web.archive.trial.put') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% if held %}
+<section aria-labelledby="removals">
+  <h2 id="removals">{{ t.text('web.archive.trial.removals') }}</h2>
+  {% if not removals %}<p class="notice">{{ t.text('web.archive.trial.nothingOut') }}</p>{% else %}
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.archive.removal.item') }}</th><th scope="col">{{ t.text('web.archive.removal.reason') }}</th>
+      <th scope="col">{{ t.text('web.archive.removal.takenBy') }}</th><th scope="col">{{ t.text('web.archive.removal.takenAt') }}</th>
+      <th scope="col">{{ t.text('web.archive.removal.returnedAt') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for removal in removals %}
+      <tr>
+        <th scope="row" dir="auto">{{ removal.item }}</th><td dir="auto">{{ removal.reason }}</td><td dir="auto">{{ removal.takenBy }}</td>
+        <td>{{ moment(removal.takenAt) }}</td>
+        <td>{% if removal.returnedAt %}{{ moment(removal.returnedAt) }}{% elif mayArchive %}
+          <form method="post" action="{{ url_for('web.trialArchive', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+            <input type="hidden" name="asked" value="return"><input type="hidden" name="removalID" value="{{ removal.removalID }}">
+            <button class="button" type="submit">{{ t.text('web.archive.trial.markReturned') }}</button>
+          </form>{% else %}{{ t.text('web.archive.trial.stillOut') }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if mayArchive %}
+  <form class="import-form" method="post" action="{{ url_for('web.trialArchive', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    <input type="hidden" name="asked" value="removal">
+    <div class="field-row"><label class="field-label" for="item">{{ t.text('web.archive.removal.item') }}</label><input type="text" id="item" name="item" dir="auto" size="48" value="{{ typed.item }}" required></div>
+    <div class="field-row"><label class="field-label" for="takenBy">{{ t.text('web.archive.removal.takenBy') }}</label><input type="text" id="takenBy" name="takenBy" dir="auto" size="32" value="{{ typed.takenBy }}" required></div>
+    <div class="field-row"><label class="field-label" for="reason">{{ t.text('web.archive.removal.reason') }}</label><input type="text" id="reason" name="reason" dir="auto" size="48" value="{{ typed.reason }}" required></div>
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.archive.trial.recordRemoval') }}</button></div>
+  </form>
+  <section aria-labelledby="take">
+    <h2 id="take">{{ t.text('web.archive.trial.take') }}</h2>
+    <p class="intro">{{ t.text('web.archive.trial.takeIntro') }}</p>
+    <form class="import-form" method="post" action="{{ url_for('web.trialArchive', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+      <input type="hidden" name="asked" value="take">
+      <div class="field-row"><label class="field-label" for="takeReason">{{ t.text('web.archive.removal.reason') }}</label><input type="text" id="takeReason" name="reason" dir="auto" size="48" value="" required></div>
+      <div class="form-actions"><button class="button" type="submit">{{ t.text('web.archive.trial.take') }}</button></div>
+    </form>
+  </section>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

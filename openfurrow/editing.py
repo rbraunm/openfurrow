@@ -120,21 +120,23 @@ class ConfirmationNeeded(ValueError):
 
 @dataclass(frozen=True)
 class TrialState:
-  """What the edit rules look at: the trial's closed date, and how many values each assessment holds."""
+  """What the edit rules look at: the trial's closed date, the day it was archived, and how many values each assessment holds."""
 
   closedOn: datetime.date | None
   valueCounts: dict[str, int]
+  archivedOn: datetime.date | None = None
 
   @property
   def holdsValues(self) -> bool:
     return bool(self.valueCounts)
 
   @classmethod
-  def of(cls, closedOn: datetime.date | None, observations: list[Observation]) -> TrialState:
+  def of(cls, closedOn: datetime.date | None, observations: list[Observation],
+         archivedOn: datetime.date | None = None) -> TrialState:
     counts: dict[str, int] = {}
     for observation in observations:
       counts[observation.assessmentCode] = counts.get(observation.assessmentCode, 0) + 1
-    return cls(closedOn, counts)
+    return cls(closedOn, counts, archivedOn)
 
 
 def sourcePhrase(source: str) -> Phrase:
@@ -148,6 +150,8 @@ def lockOn(area: EditArea, rule: EditRule, source: str, state: TrialState,
   """Why the area's rule holds an edit now, or None when it does not."""
   said = {"area": Phrase(f"editing.area.{area.value}"), "setting": settingKey(area),
           "rule": Phrase(f"editing.rule.{rule.value}"), "source": sourcePhrase(source)}
+  if state.archivedOn is not None:
+    return Phrase("editing.refused.archived", {"archivedOn": state.archivedOn})
   if rule is EditRule.always:
     return None
   if rule is EditRule.never:

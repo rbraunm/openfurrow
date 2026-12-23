@@ -32,6 +32,7 @@ from openfurrow.retention import (
 )
 from openfurrow.schema.document import contentHash
 from openfurrow.settings import definitions
+from openfurrow.store.archive import archivedCodes
 from openfurrow.store.database import (
   AuditEventRow,
   AuthTokenRow,
@@ -430,11 +431,11 @@ def _selectRuns(session: Session, chosen: Selection, rules: _Rules, now: datetim
 
 
 def selection(session: Session, at: datetime.datetime) -> Selection:
-  """What the retention rules let go at `at`."""
+  """What the retention rules let go at `at`; nothing of a trial under a hold or in the archive."""
   chosen = Selection()
   rules = _Rules(session)
   now, day = stored(at), today(session, at)
-  held = set(session.execute(select(TrialHoldRow.trialCode)).scalars().all())
+  held = set(session.execute(select(TrialHoldRow.trialCode)).scalars().all()) | archivedCodes(session)
   _selectTrialsAndFiles(session, chosen, rules, now, day, held)
   _selectEvents(session, chosen, rules, now, day, held)
   _selectSessionsAndTokens(session, chosen, rules, now)

@@ -232,6 +232,9 @@ def _curveOf(series: DoseSeries, model: DoseResponse, plots: Sequence[PlotAssign
   flat, flatFreedom = _errorOf(numpy.hstack([ones, blocks]), values)
   if flat <= 1.0e-20 * float(values @ values):
     raise AnalysisError("all plots have the same value")
+  pure, pureFreedom = _errorOf(numpy.hstack([(doses[:, None] == numpy.array(distinct)).astype(float), blocks]), values)
+  if flat - pure <= 1.0e-12 * flat:
+    raise AnalysisError("the rates make no difference at all: the values are the same at every rate, so there is no curve to draw")
   fit = curve.fitted()
   jacobian = curve.jacobian(fit)
   scale = numpy.sqrt((jacobian ** 2).sum(axis=0))
@@ -263,7 +266,6 @@ def _curveOf(series: DoseSeries, model: DoseResponse, plots: Sequence[PlotAssign
 
   estimate = lambda value, index: Estimate(value=float(value), standardError=error(index), low=float(value) - critical * error(index), high=float(value) + critical * error(index))
   limits = [estimate(fit.linear[place], 2 + place) for place in range(2 if free else 1)]
-  pure, pureFreedom = _errorOf(numpy.hstack([(doses[:, None] == numpy.array(distinct)).astype(float), blocks]), values)
   lack = None
   if pureFreedom >= 1 and freedom > pureFreedom and pure > 1.0e-18 * flat:
     lack = max(fit.errorSumOfSquares - pure, 0.0) / (freedom - pureFreedom) / (pure / pureFreedom)

@@ -289,7 +289,9 @@ from openfurrow.store.retention import (
   status as _retentionStatus,
   written as _written,
 )
+from openfurrow.store.archive import ArchiveError, archiveOf as _archiveOf
 from openfurrow.store.signOffs import restoreSignOff as _restoreSignOff, signOffs as _signOffs
+from openfurrow.operations.archive import ArchiveOperations
 from openfurrow.operations.acrossTrials import AcrossTrialsOperations
 from openfurrow.operations.analysisFiles import AnalysisFileOperations
 from openfurrow.operations.analysisRuns import AnalysisRunOperations
@@ -512,8 +514,8 @@ class RoundTripCheck(BaseModel):
   roundTripHash: str
 
 
-class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, AttachmentOperations, BrAPIOperations, BrAPIImageOperations, InstrumentOperations, HealthOperations, InvitationOperations, QualityOperations,
-                RegistryOperations, ResponsibilityOperations):
+class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, ArchiveOperations, AttachmentOperations, BrAPIOperations, BrAPIImageOperations, InstrumentOperations, HealthOperations,
+                InvitationOperations, QualityOperations, RegistryOperations, ResponsibilityOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
@@ -674,6 +676,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.manageTrials, scope) as session:
       place = _trialPlace(session, trialCode)
+      if _archiveOf(session, trialCode) is not None:
+        raise ArchiveError(f"trial '{trialCode}' is in the archive and is not deleted; the archivist takes it out first")
       standing = _holdsOn(session, trialCode)
       if standing:
         raise RetentionError(f"trial '{trialCode}' is under a hold and is not deleted: {'; '.join(hold.reason for hold in standing)}")
@@ -1634,10 +1638,14 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     effective = {setting.key: setting for setting in _effectiveSettings(session, f"trial:{trialCode}")}
     return {area: effective[_editSettingKey(area)] for area in EditArea}
 
+  def _archivedOn(self, session, trialCode: str) -> datetime.date | None:
+    held = _archiveOf(session, trialCode)
+    return None if held is None else held.archivedAt.date()
+
   def _requireEditable(self, session, trialCode: str, area: EditArea) -> None:
     """Refuse unless the area's edit rule lets the area be edited now."""
     rule = self._editRules(session, trialCode)[area]
-    state = _TrialState(_closedOn(session, trialCode), _valueCounts(session, trialCode))
+    state = _TrialState(_closedOn(session, trialCode), _valueCounts(session, trialCode), self._archivedOn(session, trialCode))
     lock = _lockOn(area, rule.value, rule.source, state)
     if lock is not None:
       raise EditRefused(lock)
@@ -1648,7 +1656,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.view, scope) as session:
       held = _permissionsAt(session, self.actor, scope)
       rules = self._editRules(session, trialCode)
-      state = _TrialState(_closedOn(session, trialCode), _valueCounts(session, trialCode))
+      state = _TrialState(_closedOn(session, trialCode), _valueCounts(session, trialCode), self._archivedOn(session, trialCode))
       return Editing({
         area: AreaEditing(rules[area].value, rules[area].source, _editPermissionOf[area] in held,
                           _lockOn(area, rules[area].value, rules[area].source, state))
@@ -1673,7 +1681,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         self._require(session, _editPermissionOf[area], scope)
       plan = _planEdit(before, package, layout.plots, layout.checkPlots, observations, deviations)
       rules = self._editRules(session, trialCode)
-      state = _TrialState.of(_closedOn(session, trialCode), observations)
+      state = _TrialState.of(_closedOn(session, trialCode), observations, self._archivedOn(session, trialCode))
       touched = _touchedAssessments(before, package)
       for area in areas:
         lock = _lockOn(area, rules[area].value, rules[area].source, state, touched)
@@ -2388,6 +2396,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       before = _closedOn(session, trialCode)
       if before is None:
         raise RetentionError(f"trial '{trialCode}' is not closed")
+      if _archiveOf(session, trialCode) is not None:
+        raise ArchiveError(f"trial '{trialCode}' is in the archive and stays closed; the archivist takes it out first")
       _setClosedOn(session, trialCode, None, self._clock())
       self._audit(session, "trial.reopen", scope, {"before": before.isoformat()})
 

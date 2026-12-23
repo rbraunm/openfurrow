@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.archive.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t.text('web.archive.heading') }}</h1>
+  <a class="download" href="{{ url_for('web.archiveIndexFile', locale=localeArgument) }}">{{ t.text('web.archive.download') }}</a>
+</div>
+<p class="intro">{{ t.text('web.archive.intro') }}</p>
+{% if not entries %}<p class="notice">{{ t.text('web.archive.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    {% for column in columns %}<th scope="col"{% if column in ('values', 'attachments', 'receivedFiles', 'analyses', 'deviations', 'signOffs', 'out') %} class="num"{% endif %}>{{ t.text('web.archive.column.' ~ column) }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr>
+      <th scope="row"><a class="code" href="{{ url_for('web.trialArchive', trialCode=entry.trialCode, locale=localeArgument) }}">{{ entry.trialCode }}</a></th>
+      <td dir="auto">{{ entry.title }}</td>
+      <td>{% if entry.studyDirector %}<span class="code">{{ entry.studyDirector }}</span>{% else %}{{ t.text('web.handOver.nobody') }}{% endif %}</td>
+      <td dir="auto">{{ entry.site }}</td><td dir="auto">{{ entry.crop }}</td><td dir="auto">{{ entry.season }}</td>
+      <td>{{ day(entry.firstWorkOn) }}</td><td>{{ day(entry.lastWorkOn) }}</td><td>{{ day(entry.closedOn) }}</td>
+      <td>{{ moment(entry.archivedAt) }}</td>
+      <td dir="auto">{{ entry.rawDataAt }}</td><td dir="auto">{{ entry.reportAt }}</td><td dir="auto">{{ entry.alsoHeld }}</td>
+      <td class="num">{{ t.integer(entry.values) }}</td><td class="num">{{ t.integer(entry.attachments) }}</td>
+      <td class="num">{{ t.integer(entry.receivedFiles) }}</td><td class="num">{{ t.integer(entry.analyses) }}</td>
+      <td class="num">{{ t.integer(entry.deviations) }}</td><td class="num">{{ t.integer(entry.signOffs) }}</td>
+      <td class="num">{% if entry.out %}<strong>{{ t.integer(entry.out) }}</strong>{% else %}{{ t.integer(0) }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

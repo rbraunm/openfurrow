@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 42
+storeVersion = 43
 
 
 class StoreError(RuntimeError):
@@ -936,6 +936,36 @@ class TrialHoldRow(Base):
   heldByKind: Mapped[str]
   heldByName: Mapped[str | None]
   heldAt: Mapped[datetime.datetime]
+
+
+class ArchivedTrialRow(Base):
+  """A trial in the archive: closed to change, and found again by where its raw data and its report are held."""
+
+  __tablename__ = "archivedTrial"
+
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True)
+  archivedAt: Mapped[datetime.datetime]
+  archivedByKind: Mapped[str]
+  archivedByName: Mapped[str | None]
+  rawDataAt: Mapped[str] = mapped_column(Text)
+  reportAt: Mapped[str] = mapped_column(Text)
+  alsoHeld: Mapped[str] = mapped_column(Text)
+
+
+class ArchiveRemovalRow(Base):
+  """Something of an archived trial that is out of the archive, and the day it came back."""
+
+  __tablename__ = "archiveRemoval"
+
+  removalID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  item: Mapped[str] = mapped_column(Text)
+  reason: Mapped[str] = mapped_column(Text)
+  takenBy: Mapped[str]
+  takenAt: Mapped[datetime.datetime]
+  recordedByKind: Mapped[str]
+  recordedByName: Mapped[str | None]
+  returnedAt: Mapped[datetime.datetime | None]
 
 
 class AnalysisRunRow(Base):

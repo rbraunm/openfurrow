@@ -268,6 +268,22 @@ def _buildParser() -> argparse.ArgumentParser:
   reopenParser.add_argument("trialCode")
   reopenParser.set_defaults(handler=_commandReopen)
 
+  archiveParser = sub.add_parser("archive", help="put a closed trial in the archive, saying where what belongs to it is held")
+  archiveParser.add_argument("database")
+  archiveParser.add_argument("trialCode")
+  archiveParser.add_argument("rawDataAt", help="where the raw data of the trial is held")
+  archiveParser.add_argument("--report", default="", help="where the final report is held")
+  archiveParser.add_argument("--also-held", dest="alsoHeld", default="", help="what else is held with it, such as specimens")
+  archiveParser.set_defaults(handler=_commandArchive)
+  unarchiveParser = sub.add_parser("unarchive", help="take a trial out of the archive, saying why")
+  unarchiveParser.add_argument("database")
+  unarchiveParser.add_argument("trialCode")
+  unarchiveParser.add_argument("reason")
+  unarchiveParser.set_defaults(handler=_commandUnarchive)
+  archiveIndexParser = sub.add_parser("archive-index", help="the index of the archive, one line per trial")
+  archiveIndexParser.add_argument("database")
+  archiveIndexParser.set_defaults(handler=_commandArchiveIndex)
+
   retentionParser = sub.add_parser(
     "retention", help="what the store holds, what its retention rules let go, holds",
     epilog="A rule is the setting retention.<area>: keep, keepFor:<period> or keepUntilClosed:<period>, a period "
@@ -1468,6 +1484,28 @@ def _commandClose(args) -> int:
 def _commandReopen(args) -> int:
   _operator(args.database).reopenTrial(args.trialCode)
   print(f"Trial '{args.trialCode}' is open again")
+  return 0
+
+
+def _commandArchive(args) -> int:
+  held = _operator(args.database).archiveTrial(args.trialCode, args.rawDataAt, args.report, args.alsoHeld)
+  print(f"Trial '{args.trialCode}' is in the archive; its raw data is held at {held.rawDataAt}")
+  return 0
+
+
+def _commandUnarchive(args) -> int:
+  _operator(args.database).takeOutOfArchive(args.trialCode, args.reason)
+  print(f"Trial '{args.trialCode}' is out of the archive")
+  return 0
+
+
+def _commandArchiveIndex(args) -> int:
+  entries = _operator(args.database).archiveIndex()
+  if not entries:
+    print("(the archive is empty)")
+  for entry in entries:
+    print(f"{entry.trialCode}	{entry.title}	{entry.studyDirector or '-'}	{entry.closedOn}	{_when(entry.archivedAt)}	"
+          f"{entry.rawDataAt}	{entry.reportAt or '-'}	{entry.values} values	{entry.out} out")
   return 0
 
 

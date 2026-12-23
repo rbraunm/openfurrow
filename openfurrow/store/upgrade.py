@@ -309,7 +309,36 @@ def _to42(connection: Connection) -> None:
   tables.create_all(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42}
+def _to43(connection: Connection) -> None:
+  """The archive: trials closed to change, and what has been taken out of it."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "archivedTrial", tables,
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True),
+    Column("archivedAt", DateTime, nullable=False),
+    Column("archivedByKind", String, nullable=False),
+    Column("archivedByName", String),
+    Column("rawDataAt", Text, nullable=False),
+    Column("reportAt", Text, nullable=False),
+    Column("alsoHeld", Text, nullable=False),
+  )
+  Table(
+    "archiveRemoval", tables,
+    Column("removalID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("item", Text, nullable=False),
+    Column("reason", Text, nullable=False),
+    Column("takenBy", String, nullable=False),
+    Column("takenAt", DateTime, nullable=False),
+    Column("recordedByKind", String, nullable=False),
+    Column("recordedByName", String),
+    Column("returnedAt", DateTime),
+  )
+  tables.create_all(connection, tables=[tables.tables["archivedTrial"], tables.tables["archiveRemoval"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43}
 
 
 def versionOf(location: str) -> int:
