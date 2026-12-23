@@ -15,6 +15,8 @@ from collections.abc import Callable
 from contextlib import contextmanager
 from pathlib import Path
 
+from sqlalchemy.exc import IntegrityError
+
 from carnelian.cas import CASRefused, Pending as CASPending, readLogoutRequest as _readCASLogout
 from carnelian.ldap import DirectoryRefused
 from carnelian.oidc import Pending as OpenIDConnectPending, SignInRefused
@@ -2327,6 +2329,17 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     byAssessment: dict[str, tuple[list[Observation], str | None, dict[tuple[int, int | None], Circumstance], dict[tuple[int, int | None], HeldValue]]],
   ) -> int:
     """Record values of several assessments, all of them or none, each with its reason, its circumstances and what it was opened as. Returns how many changed."""
+    try:
+      return self._recordedTogether(trialCode, byAssessment)
+    except IntegrityError:
+      # Another writer put a value on one of these plots between this one's read of them and its write: read them again,
+      # and the second pass either writes over that value or says it was changed elsewhere, as it would have at first.
+      return self._recordedTogether(trialCode, byAssessment)
+
+  def _recordedTogether(
+    self, trialCode: str,
+    byAssessment: dict[str, tuple[list[Observation], str | None, dict[tuple[int, int | None], Circumstance], dict[tuple[int, int | None], HeldValue]]],
+  ) -> int:
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
       self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
