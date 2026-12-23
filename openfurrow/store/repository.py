@@ -483,17 +483,22 @@ _packageParts = ("siteDetails", "plotDimensions", "planting", "soil", "weather",
 
 
 def loadPackages(session: Session, trialCodes: Sequence[str]) -> dict[str, TrialPackage]:
-  """The packages of many trials, read in one query for each part rather than fifteen for each trial."""
+  """The packages of many trials, read in one query for each part rather than fifteen for each trial, and none at all for one already read."""
   wanted = [code for code in trialCodes if code]
   if not wanted:
     return {}
+  marks: dict[str, int] = {}
+  for chunk in range(0, len(wanted), _atATime):
+    marks |= dict(session.execute(
+      select(TrialRow.trialCode, TrialRow.recordMark).where(TrialRow.trialCode.in_(wanted[chunk:chunk + _atATime]))
+    ).all())
+  for code in wanted:
+    if code not in marks:
+      raise TrialNotFoundError(f"trial '{code}' not found")
   found: dict[str, TrialPackage] = {}
   asking = []
   for code in wanted:
-    trial = session.get(TrialRow, code)
-    if trial is None:
-      raise TrialNotFoundError(f"trial '{code}' not found")
-    held = _remembered.held("package", trial.recordMark)
+    held = _remembered.held("package", marks[code])
     if held is None:
       asking.append(code)
     else:
