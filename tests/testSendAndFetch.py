@@ -8,6 +8,7 @@ import pytest
 from analysisDocuments import codes, documentOf
 from openfurrow.cli.main import main
 from openfurrow.config import defaultConfig
+from openfurrow.i18n import translatorFor
 from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.schema import DeviationFacts, Observation
 from openfurrow.service import createApp
@@ -16,6 +17,7 @@ from openfurrow.workspace import Workspace
 from storeHelpers import standardPath, standardStudy
 
 password = "a long enough password"
+english = translatorFor("en-US")
 
 
 @pytest.fixture
@@ -168,3 +170,71 @@ def testAStoreWithNoNetworkMergesFromABundle(desk, tmp_path, capsys):
   code, told = said(capsys, "merge", path, "KIT-1", address, "--bundle", str(bundle))
   assert code == 1 and "a server's address or --bundle" in told
   assert said(capsys, "merge", path, "KIT-1")[0] == 1
+
+
+def pageOf(response):
+  return response.get_data(as_text=True)
+
+
+def tokenOf(tokens, name):
+  held = tokens[name]
+  return held if isinstance(held, str) else held[1]
+
+
+def testThePageSendsFetchesAndMergesOneTrial(desk, server, laptop, newStore, capsys):
+  mine, there, address, location = desk
+  token = tokenOf(server[2], "mia")
+  client = createApp(location).test_client()
+  origin = {"Origin": "http://localhost"}
+  page = pageOf(client.get("/trials/KIT-1/transfer"))
+  assert english.text("web.transfer.intro") in page and mine.contentHashFor("KIT-1") in page
+  assert english.text("web.transfer.send") in page and english.text("web.transfer.merge") in page
+
+  already = client.post("/trials/KIT-1/transfer", data={"asked": "send", "server": address, "token": token}, headers=origin)
+  assert already.status_code == 200
+  assert english.text("web.transfer.already", server=address, hash=mine.contentHashFor("KIT-1")[:12]) in pageOf(already)
+
+  valuesIn(there, [101, 102])
+  merged = client.post("/trials/KIT-1/transfer", data={"asked": "merge", "server": address, "token": token}, headers=origin)
+  assert merged.status_code == 200
+  assert english.text("web.transfer.merged", added=english.integer(2), same=english.integer(0), disagreed=english.integer(0)) in pageOf(merged)
+  assert len(mine.loadObservations("KIT-1")) == 2
+
+  valuesIn(there, [103], value=7)
+  valuesIn(mine, [103], value=9)
+  disagreed = pageOf(client.post("/trials/KIT-1/transfer", data={"asked": "merge", "server": address, "token": token}, headers=origin))
+  assert english.text("web.transfer.disagreements") in disagreed and "plot 103" in disagreed
+
+  refused = client.post("/trials/KIT-1/transfer", data={"asked": "nothing", "server": address, "token": token}, headers=origin)
+  assert refused.status_code == 400 and "is not something this page does" in pageOf(refused)
+  noServer = client.post("/trials/KIT-1/transfer", data={"asked": "send", "server": "", "token": token}, headers=origin)
+  assert noServer.status_code == 400 and "named by its address" in pageOf(noServer)
+
+
+def testThePageMergesABundleCarriedOnAStick(desk, tmp_path, capsys):
+  mine, there, address, location = desk
+  valuesIn(there, [101, 102, 103])
+  bundle = tmp_path / "trial.zip"
+  there.exportBundle("KIT-1", str(bundle))
+  client = createApp(location).test_client()
+  answer = client.post("/trials/KIT-1/transfer", data={
+    "asked": "merge", "bundle": (bundle.open("rb"), "trial.zip")}, headers={"Origin": "http://localhost"})
+  assert answer.status_code == 200
+  assert english.text("web.transfer.merged", added=english.integer(3), same=english.integer(0), disagreed=english.integer(0)) in pageOf(answer)
+  assert len(mine.loadObservations("KIT-1")) == 3
+  assert [one.source.value for one in mine.valueHistory("KIT-1")] == ["merged"] * 3
+
+
+def testThePageTakesTheRightToAddTrialsOrEnterValues(desk, newStore):
+  mine, there, address, location = desk
+  mine.createAccount("vic", "Vic", None, password)
+  mine.assignRole(RoleAssignment(roleCode="viewer", scope="server", userName="vic"))
+  mine.createAccount("ada", "Ada", None, password)
+  mine.assignRole(RoleAssignment(roleCode="administrator", scope="server", userName="ada"))
+  mine.setSetting("server", "identity.signInMode", "accounts")
+  client = createApp(location).test_client()
+  assert client.post("/signin", data={"userName": "vic", "password": password}, headers={"Origin": "http://localhost"}).status_code == 302
+  page = pageOf(client.get("/trials/KIT-1/transfer"))
+  assert english.text("web.transfer.notYours") in page and english.text("web.transfer.send") not in page
+  refused = client.post("/trials/KIT-1/transfer", data={"asked": "send", "server": address}, headers={"Origin": "http://localhost"})
+  assert refused.status_code == 403 and "manageTrials" in pageOf(refused)

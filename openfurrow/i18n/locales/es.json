@@ -9992,6 +9992,82 @@
     "qualification.verdict.failed": {
       "text": "Una comprobación ha fallado. Esta instalación no está cualificada hasta que pase.",
       "status": "machineDraft"
+    },
+    "web.transfer.intro": {
+      "text": "Envíe este ensayo a otro OpenFurrow, tráigalo de vuelta o incorpore los valores de la copia que hay allí. No se sobrescribe nada: un ensayo que el otro almacén ya tenga con este código, o un valor en el que discrepe, se informa en su lugar.",
+      "status": "machineDraft"
+    },
+    "web.transfer.server": {
+      "text": "El otro OpenFurrow",
+      "status": "machineDraft"
+    },
+    "web.transfer.token": {
+      "text": "Su token de API",
+      "status": "machineDraft"
+    },
+    "web.transfer.tokenHelp": {
+      "text": "Cree uno en la página de su cuenta allí. Se usa para esta sola petición y nunca se guarda. Un token no se envía por HTTP sin cifrar a otra máquina.",
+      "status": "machineDraft"
+    },
+    "web.transfer.place": {
+      "text": "Dónde va",
+      "status": "machineDraft"
+    },
+    "web.transfer.anyPlace": {
+      "text": "donde lo ponga el otro almacén",
+      "status": "machineDraft"
+    },
+    "web.transfer.send": {
+      "text": "Enviarlo allí",
+      "status": "machineDraft"
+    },
+    "web.transfer.fetch": {
+      "text": "Traerlo de allí",
+      "status": "machineDraft"
+    },
+    "web.transfer.merge": {
+      "text": "Incorporar los valores de allí",
+      "status": "machineDraft"
+    },
+    "web.transfer.bundle": {
+      "text": "O un paquete desde una memoria",
+      "status": "machineDraft"
+    },
+    "web.transfer.bundleHelp": {
+      "text": "Un zip escrito por 'openfurrow export --bundle' o por Exportaciones en la página del ensayo. Con un paquete elegido, la incorporación lo lee en lugar de un servidor.",
+      "status": "machineDraft"
+    },
+    "web.transfer.carried": {
+      "text": "Hecho. {server} y este almacén coinciden en el ensayo; su hash de contenido es {hash}.",
+      "status": "machineDraft"
+    },
+    "web.transfer.already": {
+      "text": "Nada que hacer: {server} tiene este ensayo exactamente como está aquí ({hash}).",
+      "status": "machineDraft"
+    },
+    "web.transfer.merged": {
+      "text": "{added} valores incorporados, {same} ya eran iguales, {disagreed} en discrepancia.",
+      "status": "machineDraft"
+    },
+    "web.transfer.disagreements": {
+      "text": "Estas parcelas tienen valor en ambos almacenes y difieren. No se ha sobrescrito nada; se muestran aquí y allí, en ese orden.",
+      "status": "machineDraft"
+    },
+    "web.transfer.plot": {
+      "text": "parcela {plot}",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationsDiffer": {
+      "text": "Los dos almacenes registran desviaciones distintas. No se incorporan; mire ambas y registre aquí lo que corresponda.",
+      "status": "machineDraft"
+    },
+    "web.transfer.notYours": {
+      "text": "Mover un ensayo requiere el derecho a añadir ensayos o a introducir valores aquí.",
+      "status": "machineDraft"
+    },
+    "web.transfer.heading": {
+      "text": "Enviar o traer este ensayo",
+      "status": "machineDraft"
     }
   }
 }

@@ -9992,6 +9992,82 @@
     "qualification.verdict.failed": {
       "text": "فشل أحد الفحوص. هذا التثبيت غير مؤهل حتى يجتازه.",
       "status": "machineDraft"
+    },
+    "web.transfer.intro": {
+      "text": "أرسل هذه التجربة إلى أوبن‌فارو آخر، أو أعدها، أو أدخل قيم النسخة المحفوظة هناك. لا يُستبدل شيء: التجربة التي يحملها المخزن الآخر بالرمز نفسه، أو القيمة التي يختلف عليها، يُبلَّغ عنها بدلا من ذلك.",
+      "status": "machineDraft"
+    },
+    "web.transfer.server": {
+      "text": "أوبن‌فارو الآخر",
+      "status": "machineDraft"
+    },
+    "web.transfer.token": {
+      "text": "رمز واجهته البرمجية",
+      "status": "machineDraft"
+    },
+    "web.transfer.tokenHelp": {
+      "text": "أنشئ واحدا في صفحة حسابك هناك. يُستعمل لهذا الطلب وحده ولا يُحفظ أبدا. ولا يُرسل رمز عبر HTTP غير مشفر إلى جهاز آخر.",
+      "status": "machineDraft"
+    },
+    "web.transfer.place": {
+      "text": "إلى أين يذهب",
+      "status": "machineDraft"
+    },
+    "web.transfer.anyPlace": {
+      "text": "حيث يضعه المخزن الآخر",
+      "status": "machineDraft"
+    },
+    "web.transfer.send": {
+      "text": "إرسالها إلى هناك",
+      "status": "machineDraft"
+    },
+    "web.transfer.fetch": {
+      "text": "جلبها من هناك",
+      "status": "machineDraft"
+    },
+    "web.transfer.merge": {
+      "text": "دمج القيم من هناك",
+      "status": "machineDraft"
+    },
+    "web.transfer.bundle": {
+      "text": "أو حزمة من ذاكرة محمولة",
+      "status": "machineDraft"
+    },
+    "web.transfer.bundleHelp": {
+      "text": "ملف zip كتبه ‪openfurrow export --bundle‬ أو قسم التصدير في صفحة التجربة. وعند اختيار حزمة، يقرأها الدمج بدلا من خادم.",
+      "status": "machineDraft"
+    },
+    "web.transfer.carried": {
+      "text": "تم. يتفق ⁦{server}⁩ وهذا المخزن على التجربة؛ وبصمة محتواها ⁦{hash}⁩.",
+      "status": "machineDraft"
+    },
+    "web.transfer.already": {
+      "text": "لا شيء ليُفعل: يحمل ⁦{server}⁩ هذه التجربة كما هي هنا تماما (⁦{hash}⁩).",
+      "status": "machineDraft"
+    },
+    "web.transfer.merged": {
+      "text": "أُدخلت ⁦{added}⁩ قيمة، و⁦{same}⁩ كانت متطابقة، و⁦{disagreed}⁩ محل خلاف.",
+      "status": "machineDraft"
+    },
+    "web.transfer.disagreements": {
+      "text": "لهذه القطع قيمة في المخزنين وهما مختلفتان. لم يُستبدل شيء؛ وتُعرض قيمة هنا ثم هناك بهذا الترتيب.",
+      "status": "machineDraft"
+    },
+    "web.transfer.plot": {
+      "text": "القطعة ⁦{plot}⁩",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationsDiffer": {
+      "text": "يسجل المخزنان انحرافات مختلفة. وهي لا تُدمج؛ فانظر في كليهما وسجل هنا ما هو صحيح.",
+      "status": "machineDraft"
+    },
+    "web.transfer.notYours": {
+      "text": "نقل تجربة يتطلب حق إضافة التجارب أو إدخال القيم هنا.",
+      "status": "machineDraft"
+    },
+    "web.transfer.heading": {
+      "text": "إرسال هذه التجربة أو جلبها",
+      "status": "machineDraft"
     }
   }
 }

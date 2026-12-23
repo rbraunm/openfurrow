@@ -82,7 +82,7 @@ def testNoTokenIsStoredAndAWrongOneOpensNothing(store):
 
 
 @pytest.mark.parametrize("arguments, message", [
-  (("administrator", 3), "carries what you do not hold on this trial: manageAccess"), (("nobody", 3), "no role 'nobody'"),
+  (("administrator", 3), "carries what you do not hold on this trial: inspectQuality, manageAccess, manageArchive, manageRetention, manageStructure, manageTasks, viewAudit"), (("nobody", 3), "no role 'nobody'"),
   (("viewer", 0), "open 1 to 366 days"), (("viewer", 3, 201), "for 1 to 200 people"), (("viewer", 3, 1, True), "this server takes no guests"),
 ])
 def testAnInvitationGivesNoMoreThanItsMakerHolds(store, arguments, message):

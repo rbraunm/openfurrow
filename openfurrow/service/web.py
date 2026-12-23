@@ -36,6 +36,7 @@ from openfurrow.service.deviationPages import deviationContext, registerDeviatio
 from openfurrow.service.archivePages import registerArchivePages
 from openfurrow.service.batchPages import registerBatchPages
 from openfurrow.service.inspectionPages import registerInspectionPages
+from openfurrow.service.transferPages import registerTransferPages
 from openfurrow.service.calendarPages import registerCalendarPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
@@ -542,6 +543,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerInstrumentPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerBatchPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerInspectionPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerTransferPages(blueprint, workspace, _translator, _localeContext, settings.service.maxUploadBytes)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerFieldBookPages(blueprint, workspace, _translator, _localeContext)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)

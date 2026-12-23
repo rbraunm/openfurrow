@@ -9992,6 +9992,82 @@
     "qualification.verdict.failed": {
       "text": "Une vérification a échoué. Cette installation n’est pas qualifiée tant qu’elle n’est pas passée.",
       "status": "machineDraft"
+    },
+    "web.transfer.intro": {
+      "text": "Envoyez cet essai à un autre OpenFurrow, rapatriez-le, ou faites entrer les valeurs de la copie qui s’y trouve. Rien n’est écrasé : un essai que l’autre dépôt porte déjà sous ce code, ou une valeur sur laquelle il diverge, est signalé à la place.",
+      "status": "machineDraft"
+    },
+    "web.transfer.server": {
+      "text": "L’autre OpenFurrow",
+      "status": "machineDraft"
+    },
+    "web.transfer.token": {
+      "text": "Son jeton d’API",
+      "status": "machineDraft"
+    },
+    "web.transfer.tokenHelp": {
+      "text": "Créez-en un sur la page de votre compte là-bas. Il sert à cette seule requête et n’est jamais conservé. Un jeton n’est pas envoyé en HTTP clair vers une autre machine.",
+      "status": "machineDraft"
+    },
+    "web.transfer.place": {
+      "text": "Où il va",
+      "status": "machineDraft"
+    },
+    "web.transfer.anyPlace": {
+      "text": "là où l’autre dépôt le place",
+      "status": "machineDraft"
+    },
+    "web.transfer.send": {
+      "text": "L’envoyer là-bas",
+      "status": "machineDraft"
+    },
+    "web.transfer.fetch": {
+      "text": "Le rapatrier de là-bas",
+      "status": "machineDraft"
+    },
+    "web.transfer.merge": {
+      "text": "Fusionner les valeurs de là-bas",
+      "status": "machineDraft"
+    },
+    "web.transfer.bundle": {
+      "text": "Ou une archive depuis une clé",
+      "status": "machineDraft"
+    },
+    "web.transfer.bundleHelp": {
+      "text": "Un zip écrit par « openfurrow export --bundle » ou par Exports sur la page de l’essai. Si une archive est choisie, la fusion la lit au lieu d’un serveur.",
+      "status": "machineDraft"
+    },
+    "web.transfer.carried": {
+      "text": "Fait. {server} et ce dépôt s’accordent sur l’essai ; son empreinte de contenu est {hash}.",
+      "status": "machineDraft"
+    },
+    "web.transfer.already": {
+      "text": "Rien à faire : {server} porte cet essai exactement tel qu’il est ici ({hash}).",
+      "status": "machineDraft"
+    },
+    "web.transfer.merged": {
+      "text": "{added} valeurs reprises, {same} déjà identiques, {disagreed} en désaccord.",
+      "status": "machineDraft"
+    },
+    "web.transfer.disagreements": {
+      "text": "Ces parcelles ont une valeur dans les deux dépôts et les deux diffèrent. Rien n’a été écrasé ; ici puis là-bas, dans cet ordre.",
+      "status": "machineDraft"
+    },
+    "web.transfer.plot": {
+      "text": "parcelle {plot}",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationsDiffer": {
+      "text": "Les deux dépôts consignent des écarts différents. Ils ne sont pas fusionnés ; regardez les deux et consignez ici ce qui convient.",
+      "status": "machineDraft"
+    },
+    "web.transfer.notYours": {
+      "text": "Déplacer un essai demande le droit d’ajouter des essais ou de saisir des valeurs ici.",
+      "status": "machineDraft"
+    },
+    "web.transfer.heading": {
+      "text": "Envoyer ou rapatrier cet essai",
+      "status": "machineDraft"
     }
   }
 }

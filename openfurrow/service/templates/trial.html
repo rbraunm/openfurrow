@@ -162,6 +162,7 @@
   {% if labelFindings %}
   <div class="warning" role="note"><p>{{ t.text('web.products.findings') }}</p><ul dir="ltr">{% for finding in labelFindings %}<li>{{ finding }}</li>{% endfor %}</ul></div>
   {% endif %}
+  <p><a href="{{ url_for('web.transferTrial', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.transfer.heading') }}</a></p>
   {% if underGLP or inspectionCount or mayInspect %}
   <p><a href="{{ url_for('web.inspections', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.inspections.heading') }}</a> ({{ t.integer(inspectionCount) }})</p>
   {% endif %}

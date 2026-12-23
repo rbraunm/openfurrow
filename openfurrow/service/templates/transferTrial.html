@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.transfer.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.transfer.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.transfer.intro') }}</p>
+<p class="hash"><span class="hash-label">{{ t.text('web.trial.contentHash') }}</span> <span class="code hash-value">{{ contentHash }}</span></p>
+{% if problem %}<div class="error" role="alert" dir="auto">{{ problem }}</div>{% endif %}
+{% if moved %}
+<div class="notice" role="status">{{ t.text('web.transfer.' ~ ('carried' if moved.carried else 'already'), server=moved.server, hash=moved.contentHash[:12]) }}</div>
+{% endif %}
+{% if merged %}
+<div class="notice" role="status">{{ t.text('web.transfer.merged', added=t.integer(merged.added), same=t.integer(merged.same), disagreed=t.integer(merged.disagreements | length)) }}</div>
+{% if merged.disagreements %}
+<div class="warning" role="note">
+  <p>{{ t.text('web.transfer.disagreements') }}</p>
+  <ul>{% for one in merged.disagreements %}<li><span class="code">{{ one.assessmentCode }}</span> {{ t.text('web.transfer.plot', plot=t.integer(one.plotNumber)) }}: <bdi>{{ one.here }}</bdi> / <bdi>{{ one.there }}</bdi></li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if merged.deviationsDiffer %}<div class="warning" role="note">{{ t.text('web.transfer.deviationsDiffer') }}</div>{% endif %}
+{% endif %}
+{% if mayManage or mayEnter %}
+<form class="import-form" method="post" enctype="multipart/form-data" action="{{ url_for('web.transferTrial', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+  <div class="field-row"><label class="field-label" for="server">{{ t.text('web.transfer.server') }}</label><input type="url" id="server" name="server" dir="ltr" size="40" value="{{ typed.server }}" placeholder="https://trials.example.edu"></div>
+  <div class="field-row"><label class="field-label" for="token">{{ t.text('web.transfer.token') }}</label><input type="password" id="token" name="token" dir="ltr" size="40" autocomplete="off"></div>
+  <p class="help">{{ t.text('web.transfer.tokenHelp') }}</p>
+  <div class="field-row"><label class="field-label" for="place">{{ t.text('web.transfer.place') }}</label>
+    <select id="place" name="place"><option value="">{{ t.text('web.transfer.anyPlace') }}</option>{% for path in places %}<option value="{{ path }}"{% if path == typed.place %} selected{% endif %}>{{ path }}</option>{% endfor %}</select></div>
+  <div class="form-actions">
+    {% if mayManage %}
+    <button class="button" type="submit" name="asked" value="send">{{ t.text('web.transfer.send') }}</button>
+    <button class="button button-quiet" type="submit" name="asked" value="fetch">{{ t.text('web.transfer.fetch') }}</button>
+    {% endif %}
+    {% if mayEnter %}<button class="button button-quiet" type="submit" name="asked" value="merge">{{ t.text('web.transfer.merge') }}</button>{% endif %}
+  </div>
+  {% if mayEnter %}
+  <div class="field-row"><label class="field-label" for="bundle">{{ t.text('web.transfer.bundle') }}</label><input type="file" id="bundle" name="bundle" accept=".zip"></div>
+  <p class="help">{{ t.text('web.transfer.bundleHelp') }}</p>
+  {% endif %}
+</form>
+{% else %}
+<p class="notice">{{ t.text('web.transfer.notYours') }}</p>
+{% endif %}
+{% endblock %}

@@ -9992,6 +9992,82 @@
     "qualification.verdict.failed": {
       "text": "A check failed. This installation is not qualified until it passes.",
       "status": "humanApproved"
+    },
+    "web.transfer.intro": {
+      "text": "Send this trial to another OpenFurrow, fetch it back, or bring in the values of the copy kept there. Nothing is overwritten: a trial the other store already has under this code, or a value it disagrees about, is reported instead.",
+      "status": "humanApproved"
+    },
+    "web.transfer.server": {
+      "text": "The other OpenFurrow",
+      "status": "humanApproved"
+    },
+    "web.transfer.token": {
+      "text": "Its API token",
+      "status": "humanApproved"
+    },
+    "web.transfer.tokenHelp": {
+      "text": "Make one on the page of your account there. It is used for this one request and never kept. A token is not sent over plain HTTP to another machine.",
+      "status": "humanApproved"
+    },
+    "web.transfer.place": {
+      "text": "Where it goes",
+      "status": "humanApproved"
+    },
+    "web.transfer.anyPlace": {
+      "text": "wherever the other store puts it",
+      "status": "humanApproved"
+    },
+    "web.transfer.send": {
+      "text": "Send it there",
+      "status": "humanApproved"
+    },
+    "web.transfer.fetch": {
+      "text": "Fetch it from there",
+      "status": "humanApproved"
+    },
+    "web.transfer.merge": {
+      "text": "Merge the values from there",
+      "status": "humanApproved"
+    },
+    "web.transfer.bundle": {
+      "text": "Or a bundle from a stick",
+      "status": "humanApproved"
+    },
+    "web.transfer.bundleHelp": {
+      "text": "A zip written by 'openfurrow export --bundle' or by Exports on the trial's page. With a bundle chosen, the merge reads it instead of a server.",
+      "status": "humanApproved"
+    },
+    "web.transfer.carried": {
+      "text": "Done. {server} and this store agree on the trial; its content hash is {hash}.",
+      "status": "humanApproved"
+    },
+    "web.transfer.already": {
+      "text": "Nothing to do: {server} has this trial exactly as it is here ({hash}).",
+      "status": "humanApproved"
+    },
+    "web.transfer.merged": {
+      "text": "{added} values brought in, {same} were already the same, {disagreed} disagreed about.",
+      "status": "humanApproved"
+    },
+    "web.transfer.disagreements": {
+      "text": "These plots have a value in both stores and the two differ. Nothing was overwritten; here and there are shown in that order.",
+      "status": "humanApproved"
+    },
+    "web.transfer.plot": {
+      "text": "plot {plot}",
+      "status": "humanApproved"
+    },
+    "web.transfer.deviationsDiffer": {
+      "text": "The two stores record different deviations. Those are not merged; look at both and record what is right here.",
+      "status": "humanApproved"
+    },
+    "web.transfer.notYours": {
+      "text": "Moving a trial takes the right to add trials or to enter values here.",
+      "status": "humanApproved"
+    },
+    "web.transfer.heading": {
+      "text": "Send or fetch this trial",
+      "status": "humanApproved"
     }
   }
 }

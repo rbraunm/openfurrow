@@ -89,6 +89,13 @@ openfurrow export trials.db MY-TRIAL --bundle trial.zip
 openfurrow import-bundle other.db trial.zip --place station/fungicides/wheat
 ```
 
+A trial also moves through the API: `openfurrow send`, `openfurrow fetch` and
+`openfurrow merge`, each checked by the content hash, and the same three on the trial's own
+page (Send or fetch this trial), where the other server's address and a token are typed and
+the token is never kept. A merge brings in only the values this store lacks: a plot both
+stores have a value for is listed as a disagreement and nothing is overwritten. With no
+network, the merge reads a bundle carried on a stick.
+
 What leaves a store, and when, is said by a retention rule for each storage area. Trial
 records, received files and the audit log are kept until someone decides otherwise; expired
 sessions and tokens leave after 30 days and the records of finished task runs after 90,
