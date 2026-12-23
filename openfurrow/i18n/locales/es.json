@@ -8761,10 +8761,6 @@
       "text": "Su nombre, que se registra con cada valor",
       "status": "machineDraft"
     },
-    "web.collect.showTreatments": {
-      "text": "Mostrar los tratamientos (evaluar a ciegas es más seguro)",
-      "status": "machineDraft"
-    },
     "web.collect.excluded": {
       "text": "Una desviación deja el valor de esta parcela fuera del análisis; se registra igualmente.",
       "status": "machineDraft"
@@ -8927,6 +8923,54 @@
     },
     "web.collect.countDown": {
       "text": "Uno menos",
+      "status": "machineDraft"
+    },
+    "web.collect.showHeading": {
+      "text": "Que mostrar de la parcela",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.block": {
+      "text": "Bloque",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.place": {
+      "text": "Donde esta en el campo",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.position": {
+      "text": "Su lugar en el bloque",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.incompleteBlock": {
+      "text": "Bloque incompleto",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.mainPlot": {
+      "text": "Parcela principal",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.treatment": {
+      "text": "Codigo del tratamiento",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.treatmentName": {
+      "text": "Nombre del tratamiento",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.factors": {
+      "text": "Los factores del tratamiento",
+      "status": "machineDraft"
+    },
+    "web.collect.position": {
+      "text": "Lugar {position}",
+      "status": "machineDraft"
+    },
+    "web.collect.incompleteBlock": {
+      "text": "Bloque incompleto {block}",
+      "status": "machineDraft"
+    },
+    "web.collect.mainPlot": {
+      "text": "Parcela principal {mainPlot}",
       "status": "machineDraft"
     },
     "web.labels.heading": {

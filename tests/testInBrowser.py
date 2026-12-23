@@ -211,6 +211,24 @@ def testANoteAboutAPlotWaitsForAConnectionAndIsKeptWithTheTrial(site, phone):
   assert part(phone, "noteStatus").text_content() == "" and not part(phone, "note").get_attribute("open")
 
 
+def testThePlotShowsTheFactsThePersonPicks(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  assert part(phone, "where").text_content() == "Block 1, row 1, place 1", "block and place to begin with"
+  phone.get_by_text("Who rates, and what is shown").click()
+  for name in ("Treatment name", "Its place in the block"):
+    phone.get_by_label(name).check()
+  phone.get_by_label("Block", exact=True).uncheck()
+  waitUntil(phone, "where", "Place 1")
+  shown = part(phone, "where").text_content()
+  assert "Block 1" not in shown and "row 1, place 1" in shown and "Place 1" in shown and "Treatment " in shown
+
+  phone.reload()
+  waitUntil(phone, "plot", 101)
+  assert part(phone, "where").text_content() == shown, "the choice is remembered on the phone"
+  assert phone.get_by_label("Treatment name").is_checked() and not phone.get_by_label("Block", exact=True).is_checked()
+
+
 def testAPlotIsFoundByAnythingItKnows(site, phone):
   phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
   waitUntil(phone, "plot", 101)

@@ -8761,10 +8761,6 @@
       "text": "Your name, recorded with each value",
       "status": "humanApproved"
     },
-    "web.collect.showTreatments": {
-      "text": "Show the treatments (rating blind is the safer way)",
-      "status": "humanApproved"
-    },
     "web.collect.excluded": {
       "text": "A deviation leaves this plot's value out of the analysis; it is recorded all the same.",
       "status": "humanApproved"
@@ -8927,6 +8923,54 @@
     },
     "web.collect.countDown": {
       "text": "One fewer",
+      "status": "humanApproved"
+    },
+    "web.collect.showHeading": {
+      "text": "What to show about the plot",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.block": {
+      "text": "Block",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.place": {
+      "text": "Where it stands in the field",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.position": {
+      "text": "Its place in the block",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.incompleteBlock": {
+      "text": "Incomplete block",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.mainPlot": {
+      "text": "Main plot",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.treatment": {
+      "text": "Treatment code",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.treatmentName": {
+      "text": "Treatment name",
+      "status": "humanApproved"
+    },
+    "web.collect.fact.factors": {
+      "text": "The factors of the treatment",
+      "status": "humanApproved"
+    },
+    "web.collect.position": {
+      "text": "Place {position}",
+      "status": "humanApproved"
+    },
+    "web.collect.incompleteBlock": {
+      "text": "Incomplete block {block}",
+      "status": "humanApproved"
+    },
+    "web.collect.mainPlot": {
+      "text": "Main plot {mainPlot}",
       "status": "humanApproved"
     },
     "web.labels.heading": {

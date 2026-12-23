@@ -8761,10 +8761,6 @@
       "text": "Votre nom, enregistré avec chaque valeur",
       "status": "machineDraft"
     },
-    "web.collect.showTreatments": {
-      "text": "Montrer les traitements (noter à l’aveugle est plus sûr)",
-      "status": "machineDraft"
-    },
     "web.collect.excluded": {
       "text": "Un écart laisse la valeur de cette parcelle hors de l’analyse ; elle est enregistrée quand même.",
       "status": "machineDraft"
@@ -8927,6 +8923,54 @@
     },
     "web.collect.countDown": {
       "text": "Un de moins",
+      "status": "machineDraft"
+    },
+    "web.collect.showHeading": {
+      "text": "Ce qu’il faut montrer de la parcelle",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.block": {
+      "text": "Bloc",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.place": {
+      "text": "Sa place dans le champ",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.position": {
+      "text": "Sa place dans le bloc",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.incompleteBlock": {
+      "text": "Bloc incomplet",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.mainPlot": {
+      "text": "Parcelle principale",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.treatment": {
+      "text": "Code du traitement",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.treatmentName": {
+      "text": "Nom du traitement",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.factors": {
+      "text": "Les facteurs du traitement",
+      "status": "machineDraft"
+    },
+    "web.collect.position": {
+      "text": "Place {position}",
+      "status": "machineDraft"
+    },
+    "web.collect.incompleteBlock": {
+      "text": "Bloc incomplet {block}",
+      "status": "machineDraft"
+    },
+    "web.collect.mainPlot": {
+      "text": "Parcelle principale {mainPlot}",
       "status": "machineDraft"
     },
     "web.labels.heading": {

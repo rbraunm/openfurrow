@@ -8761,10 +8761,6 @@
       "text": "Your name, recorded with each value",
       "status": "source"
     },
-    "web.collect.showTreatments": {
-      "text": "Show the treatments (rating blind is the safer way)",
-      "status": "source"
-    },
     "web.collect.excluded": {
       "text": "A deviation leaves this plot's value out of the analysis; it is recorded all the same.",
       "status": "source"
@@ -8927,6 +8923,54 @@
     },
     "web.collect.countDown": {
       "text": "One fewer",
+      "status": "source"
+    },
+    "web.collect.showHeading": {
+      "text": "What to show about the plot",
+      "status": "source"
+    },
+    "web.collect.fact.block": {
+      "text": "Block",
+      "status": "source"
+    },
+    "web.collect.fact.place": {
+      "text": "Where it stands in the field",
+      "status": "source"
+    },
+    "web.collect.fact.position": {
+      "text": "Its place in the block",
+      "status": "source"
+    },
+    "web.collect.fact.incompleteBlock": {
+      "text": "Incomplete block",
+      "status": "source"
+    },
+    "web.collect.fact.mainPlot": {
+      "text": "Main plot",
+      "status": "source"
+    },
+    "web.collect.fact.treatment": {
+      "text": "Treatment code",
+      "status": "source"
+    },
+    "web.collect.fact.treatmentName": {
+      "text": "Treatment name",
+      "status": "source"
+    },
+    "web.collect.fact.factors": {
+      "text": "The factors of the treatment",
+      "status": "source"
+    },
+    "web.collect.position": {
+      "text": "Place {position}",
+      "status": "source"
+    },
+    "web.collect.incompleteBlock": {
+      "text": "Incomplete block {block}",
+      "status": "source"
+    },
+    "web.collect.mainPlot": {
+      "text": "Main plot {mainPlot}",
       "status": "source"
     },
     "web.labels.heading": {

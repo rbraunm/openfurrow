@@ -320,17 +320,56 @@ function showValues(plot) {
   }
 }
 
+function chosenFacts() {
+  const kept = localStorage.getItem("openfurrowFacts");
+  if (kept !== null) return new Set(kept.split(",").filter((one) => one));
+  // Before a choice is made: what the page showed before there was a choice.
+  return new Set(["block", "place", ...(localStorage.getItem("openfurrowTreatments") === "shown" ? ["treatment"] : [])]);
+}
+
+
+function buildFacts() {
+  const chosen = chosenFacts();
+  fill(part("facts"), (trial.facts || []).map((name) => {
+    const box = Object.assign(document.createElement("input"), { type: "checkbox", checked: chosen.has(name) });
+    box.dataset.fact = name;
+    box.addEventListener("change", () => {
+      const now = [...part("facts").querySelectorAll("input")].filter((one) => one.checked).map((one) => one.dataset.fact);
+      localStorage.setItem("openfurrowFacts", now.join(","));
+      show(at, false);
+    });
+    const label = made("label", "choice");
+    label.append(box, document.createTextNode(` ${said(`fact.${name}`)}`));
+    return label;
+  }));
+}
+
+
+function factsOf(plot) {
+  const chosen = chosenFacts();
+  const treatment = trial.treatments ? trial.treatments[plot.treatment] : null;
+  const told = {
+    block: () => said("block", { block: plot.block }),
+    place: () => (plot.row === null ? null : said("place", { row: plot.row, column: plot.column })),
+    position: () => (plot.position === null ? null : said("position", { position: plot.position })),
+    incompleteBlock: () => (plot.incompleteBlock === null ? null : said("incompleteBlock", { block: plot.incompleteBlock })),
+    mainPlot: () => (plot.mainPlot === null ? null : said("mainPlot", { mainPlot: plot.mainPlot })),
+    treatment: () => (plot.treatment !== null ? plot.treatment : plot.check ? said("check") : null),
+    treatmentName: () => (treatment ? treatment.name : plot.check ? said("check") : null),
+    factors: () => (treatment ? Object.entries(treatment.levels).map(([factor, level]) => `${factor} ${level}`).join(", ") || null : null),
+  };
+  return (trial.facts || []).filter((name) => chosen.has(name)).map((name) => told[name]()).filter((one) => one);
+}
+
+
 function show(index, focus = true) {
   at = Math.min(Math.max(index, 0), trial.plots.length - 1);
   const plot = trial.plots[at];
   part("form").hidden = false;
   part("finished").hidden = true;
   part("plot").textContent = plot.plot;
-  const where = [said("block", { block: plot.block })];
-  if (plot.row !== null) where.push(said("place", { row: plot.row, column: plot.column }));
-  part("where").textContent = where.join(", ");
-  const treatment = plot.treatment !== null ? plot.treatment : plot.check ? said("check") : null;
-  part("treatment").textContent = part("showTreatments").checked && treatment !== null ? treatment : "";
+  const facts = factsOf(plot);
+  part("where").textContent = facts.join(", ");
   part("excluded").hidden = !plot.excluded;
   part("note").open = false;
   part("noteText").value = "";
@@ -655,14 +694,10 @@ async function start() {
   }
   countDone();
   if (!newer) await keepTrial();
-  const remembered = { who: localStorage.getItem("openfurrowObserver"), treatments: localStorage.getItem("openfurrowTreatments") };
-  if (!part("who").value && remembered.who) part("who").value = remembered.who;
+  const remembered = localStorage.getItem("openfurrowObserver");
+  if (!part("who").value && remembered) part("who").value = remembered;
   part("who").addEventListener("change", () => localStorage.setItem("openfurrowObserver", part("who").value.trim()));
-  part("showTreatments").checked = remembered.treatments === "shown";
-  part("showTreatments").addEventListener("change", (event) => {
-    localStorage.setItem("openfurrowTreatments", event.target.checked ? "shown" : "hidden");
-    show(at, false);
-  });
+  buildFacts();
   part("form").addEventListener("submit", (event) => { event.preventDefault(); step(1); });
   part("previous").addEventListener("click", () => step(-1));
   for (const name of ["previous", "next"]) part(name).addEventListener("mousedown", (event) => event.preventDefault());

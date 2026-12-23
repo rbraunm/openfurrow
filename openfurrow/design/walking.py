@@ -16,7 +16,8 @@ def walkingOrder(layout: TrialLayout) -> list[dict]:
     (plot.row, plot.column if plot.row % 2 else -plot.column) if placed else (plot.plotNumber, 0)))
   walked = []
   for plot in ordered:
-    walked.append({"plot": plot.plotNumber, "block": plot.block, "row": plot.row, "column": plot.column, "treatment": plot.treatmentCode, "check": False})
-    walked += [{"plot": check.plotNumber, "block": check.block, "row": check.row, "column": check.column, "treatment": None, "check": True}
-               for check in checksOf.get(plot.plotNumber, [])]
+    walked.append({"plot": plot.plotNumber, "block": plot.block, "row": plot.row, "column": plot.column, "treatment": plot.treatmentCode, "check": False,
+                   "position": plot.positionInBlock, "incompleteBlock": plot.incompleteBlock, "mainPlot": plot.mainPlot})
+    walked += [{"plot": check.plotNumber, "block": check.block, "row": check.row, "column": check.column, "treatment": None, "check": True,
+                "position": None, "incompleteBlock": None, "mainPlot": None} for check in checksOf.get(plot.plotNumber, [])]
   return walked

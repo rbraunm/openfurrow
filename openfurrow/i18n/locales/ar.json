@@ -8761,10 +8761,6 @@
       "text": "اسمك، ويُسجل مع كل قيمة",
       "status": "machineDraft"
     },
-    "web.collect.showTreatments": {
-      "text": "أظهر المعاملات (التقييم دون معرفتها أسلم)",
-      "status": "machineDraft"
-    },
     "web.collect.excluded": {
       "text": "انحراف مسجل يستبعد قيمة هذه القطعة من التحليل؛ وتُسجل رغم ذلك.",
       "status": "machineDraft"
@@ -8927,6 +8923,54 @@
     },
     "web.collect.countDown": {
       "text": "واحد اقل",
+      "status": "machineDraft"
+    },
+    "web.collect.showHeading": {
+      "text": "ما يعرض عن القطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.block": {
+      "text": "الكتلة",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.place": {
+      "text": "موضعها في الحقل",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.position": {
+      "text": "موضعها في الكتلة",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.incompleteBlock": {
+      "text": "الكتلة غير الكاملة",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.mainPlot": {
+      "text": "القطعة الرئيسية",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.treatment": {
+      "text": "رمز المعاملة",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.treatmentName": {
+      "text": "اسم المعاملة",
+      "status": "machineDraft"
+    },
+    "web.collect.fact.factors": {
+      "text": "عوامل المعاملة",
+      "status": "machineDraft"
+    },
+    "web.collect.position": {
+      "text": "الموضع {position}",
+      "status": "machineDraft"
+    },
+    "web.collect.incompleteBlock": {
+      "text": "الكتلة غير الكاملة {block}",
+      "status": "machineDraft"
+    },
+    "web.collect.mainPlot": {
+      "text": "القطعة الرئيسية {mainPlot}",
       "status": "machineDraft"
     },
     "web.labels.heading": {

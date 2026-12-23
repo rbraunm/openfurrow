@@ -17,6 +17,7 @@ from openfurrow.identity.model import ActorKind, Permission
 from openfurrow.reports.qrCode import qrSVG
 from openfurrow.schema import TrialPackage
 from openfurrow.schema.assessment import AssessmentDataType, MeasurementKind
+from openfurrow.schema.trialPackage import DesignType
 from openfurrow.schema.document import isOutOfRange
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
@@ -31,7 +32,8 @@ pageHours = 12
 mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay", "countUp", "countDown")
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName", "findNone", "today", "notADay", "countUp", "countDown", "position", "incompleteBlock", "mainPlot",
+          *(f"fact.{name}" for name in ("block", "place", "position", "incompleteBlock", "mainPlot", "treatment", "treatmentName", "factors")))
 
 
 class CollectedValue(BaseModel):
@@ -143,6 +145,14 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         plot["treatment"], plot["check"] = None, False
     pictures = {(one.assessmentCode, one.score): url_for("web.attachment", trialCode=trialCode, attachmentID=one.attachmentID)
                 for one in workspace.attachments(trialCode) if one.score is not None and one.isPicture}
+    levelsOf = {treatment.treatmentCode: treatment.factorLevels for treatment in package.treatments}
+    treatments = {treatment.treatmentCode: {"name": treatment.name, "levels": {factor.name: next(
+      level.name for level in factor.levels if level.levelCode == levelsOf[treatment.treatmentCode][factor.factorCode])
+      for factor in package.factors}} for treatment in package.treatments}
+    facts = ["block", *(["place"] if plots and plots[0]["row"] is not None else []), "position",
+             *(["incompleteBlock"] if package.design.designType is DesignType.alphaLattice else []),
+             *(["mainPlot"] if package.design.designType.hasStrata else []),
+             *([] if request.args.get("blind") else ["treatment", "treatmentName", *(["factors"] if package.factors else [])])]
     rules = []
     for assessment in chosen:
       rating = package.ratingFor(assessment.assessmentCode)
@@ -153,7 +163,8 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
         "subsamples": None if assessment.subsamples is None else assessment.subsamples.count,
         "day": rating.dataType is AssessmentDataType.date,
         "counted": rating.measurementKind is MeasurementKind.count and not rating.scores})
-    return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots}), mimetype="application/json")
+    return Response(json.dumps({"trialCode": trialCode, "assessments": rules, "plots": plots, "facts": facts,
+                               "treatments": {} if request.args.get("blind") else treatments}), mimetype="application/json")
 
   @blueprint.post("/trials/<trialCode>/collect/values")
   def collectValues(trialCode: str) -> Response:

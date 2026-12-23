@@ -38,7 +38,6 @@
           <p><span class="collect-number-label">{{ t.text('web.entry.column.plot') }}</span> <span class="collect-plot-number code" data-part="plot" aria-live="polite"></span></p>
           <p class="help" data-part="where"></p>
         </div>
-        <p class="collect-treatment code" data-part="treatment"></p>
         <p class="help" data-part="excluded" hidden>{{ t.text('web.collect.excluded') }}</p>
         <div data-part="fields"></div>
         <p class="help" role="status" data-part="absent" hidden>{{ t.text('web.collect.nothing.recorded') }}</p>
@@ -91,7 +90,10 @@
     <details>
       <summary>{{ t.text('web.collect.options') }}</summary>
       <div class="field-row"><label class="field-label" for="collect-who">{{ t.text('web.collect.who') }}</label><input type="text" id="collect-who" data-part="who" dir="auto" autocomplete="name" value="{{ observer }}"></div>
-      <label class="choice"><input type="checkbox" data-part="showTreatments"> {{ t.text('web.collect.showTreatments') }}</label>
+      <fieldset data-part="factsBox">
+        <legend>{{ t.text('web.collect.showHeading') }}</legend>
+        <div data-part="facts"></div>
+      </fieldset>
       <form method="get" action="{{ url_for('web.collect', trialCode=package.trial.trialCode) }}">
         <fieldset>
           <legend>{{ t.text('web.collect.whatToRate') }}</legend>
