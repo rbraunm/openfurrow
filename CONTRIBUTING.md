@@ -179,9 +179,15 @@ validation status. The oracles, strongest first:
 - **scipy** and **openpyxl** -- test-only cross-checks for the assumption tests and Dunnett's
   distribution (scipy), and for the native `.xlsx` reader (openpyxl).
 - **agricolae** (R) -- a reference for mean-separation behavior (Fisher's Protected LSD,
-  alpha 0.05), consulted for parity, not vendored.
-- **emmeans and lmerTest** (R) -- the adjusted means of an unbalanced or incomplete design and
-  the mixed models, including a mean's own confidence interval.
+  alpha 0.05) and for the partition of a treatment by its environments, consulted for parity,
+  not vendored.
+- **emmeans, lmerTest, lme4 and pbkrtest** (R) -- the adjusted means of an unbalanced,
+  incomplete or spatially adjusted design, a mean's own confidence interval, the mixed models,
+  and Kenward and Roger's correction.
+
+`VALIDATION.md` names every oracle, what each one checks, and which comparisons run in the suite
+as against those whose figures come from a run made once (drc, minpack.lm, MASS, car, ExpDes);
+it is written by `openfurrow validate`, never by hand.
 
 Where an oracle is an R package, the test stands aside when that R has not got it, so the suite
 still runs on a machine with base R or with none. That means a package the workflow does not

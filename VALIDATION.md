@@ -214,6 +214,20 @@ Source: Standard tables of t, F and the studentized range (Harter 1960); Dunnett
 
 ## Independent implementations
 
-The project's tests also compare with other software, on these data and on generated trials: the analyses of variance, least-squares means and their errors with statsmodels and R; the t, F, normal and studentized range distributions, Dunnett's test and the assumption tests with scipy; the log-logistic dose-response curves with R's drc and minpack.lm; the quantal curves of a count out of a whole with R's glm, binomial and quasibinomial on the probit and the logit scale, and with MASS's dose.p, on the beetle mortality of Bliss (1935) as Table 7.2 of Dobson (2001) prints it (`scripts/quantalOracle.R` computes that comparison). `openfurrow validate --with-r` makes the comparison with R on a machine that has it.
+Beside the published figures above, the project's tests hold what it computes against other software, on these data and on generated trials. Some of those comparisons run in the suite itself; the rest are figures from a run made once, kept in the test that uses them and named there with the version that produced them.
+
+Run in the suite, on every machine that has the library:
+
+- **statsmodels**: the analyses of variance of every design, their least-squares means and errors, the residual correlations between assessments, the studentized residuals, the slopes of a treatment on its environments, and the lattice square's own model.
+- **scipy**: the t, F, normal, chi-square and studentized-range distributions, Dunnett's test, Friedman's and Kruskal and Wallis's tests, Bartlett's test of equal variance, Shapiro and Wilk's test, and the correlations between assessments.
+- **openpyxl**: the workbooks this project's own reader reads.
+- **R**, where `Rscript` is on the machine and the package is installed; a test whose package is missing stands aside and says so. *agricolae* for the partition of a treatment by its environments and the stability components; *emmeans* for the adjusted means of an unbalanced or spatially adjusted design and for a mean's own confidence interval; *lmerTest* for the mixed model of a row-column design; *lme4* with *pbkrtest* for Kenward and Roger's correction under an error correlated both ways. `openfurrow validate --with-r` also recomputes every published analysis above from the files `openfurrow export --analysis` writes.
+
+Figures from a run made once, each named in the test that holds them:
+
+- **drc 4.0** and **minpack.lm**: the log-logistic dose-response curves on the ryegrass of Inderjit et al. (2002), the estimates from drc and the standard errors from minpack.lm with car's delta method, since drc takes its errors from the curvature of the likelihood instead of the design.
+- **MASS 7.3-65** with R's glm: the quantal curves of a count out of a whole, binomial and quasibinomial, on the probit and the logit scale, with dose.p and Fieller's theorem on the fitted covariance, on the beetle mortality of Bliss (1935) as Table 7.2 of Dobson (2001) prints it. `scripts/quantalOracle.R` computes that comparison.
+- **car 3.1**: the Type III table of a split or strip plot with plots missing, Greenhouse and Geisser's epsilon for a rating over time, and the test for an outlying plot.
+- **ExpDes 1.2.2**: Levene's test on the residuals of a design with blocks.
 
 SAS has not been used for any comparison: the project has no licence. `openfurrow export --analysis` writes a SAS program for whoever does.
