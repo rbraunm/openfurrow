@@ -18,12 +18,13 @@ from openfurrow.schema.deviation import Deviation, checkDeviations
 from openfurrow.schema.layout import CheckPlot, PlotAssignment, TrialLayout
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.plotNote import PlotNote, checkPlotNotes
+from openfurrow.schema.sample import Sample, Submission, checkSamples
 from openfurrow.schema.trialPackage import RandomizationMethod, TrialPackage
 from openfurrow.schema.upgrade import upgraded
 
 
 class TrialDocument(BaseModel):
-  """A trial package, its layout, its observations, its deviations and the notes written about its plots: the exportable, hashable trial."""
+  """A trial package, its layout, its observations, its deviations, the notes written about its plots and the samples taken from them: the exportable, hashable trial."""
 
   model_config = ConfigDict(extra="forbid")
 
@@ -33,6 +34,8 @@ class TrialDocument(BaseModel):
   observations: list[Observation] = Field(default_factory=list)
   deviations: list[Deviation] = Field(default_factory=list, description="What happened that the plan did not foresee.")
   plotNotes: list[PlotNote] = Field(default_factory=list, description="What people wrote about single plots.")
+  samples: list[Sample] = Field(default_factory=list, description="What was taken from plots for a laboratory.")
+  submissions: list[Submission] = Field(default_factory=list, description="The sets of samples sent to laboratories.")
 
   @model_validator(mode="before")
   @classmethod
@@ -65,10 +68,11 @@ class TrialDocument(BaseModel):
       raise ValueError(f"observations reference plots that are not in the layout: {stray}")
     checkDeviations(self.package, layout, self.deviations)
     checkPlotNotes(self.package, layout, self.plotNotes)
+    checkSamples(self.package, layout, self.samples, self.submissions)
     return self
 
   def canonicalDict(self) -> dict:
-    """A deterministic dict of the document: plots, observations, deviations and notes sorted, JSON-mode values."""
+    """A deterministic dict of the document: plots, observations, deviations, notes and samples sorted, JSON-mode values."""
     return {
       "package": self.package.model_dump(mode="json"),
       "layout": sorted(
@@ -90,6 +94,14 @@ class TrialDocument(BaseModel):
       "plotNotes": sorted(
         (note.model_dump(mode="json") for note in self.plotNotes),
         key=lambda row: row["number"],
+      ),
+      "samples": sorted(
+        (sample.model_dump(mode="json") for sample in self.samples),
+        key=lambda row: row["sampleCode"],
+      ),
+      "submissions": sorted(
+        (submission.model_dump(mode="json") for submission in self.submissions),
+        key=lambda row: row["submissionCode"],
       ),
     }
 
@@ -169,8 +181,10 @@ def contentHash(document: TrialDocument) -> str:
   """A SHA-256 over what the document says.
 
   Fields left at their defaults and the schema's version are not part of it, so a later schema with more fields gives a trial
-  the hash it always had. A field's default therefore never changes. Notes about plots are not part of it either: a note states
-  what someone saw and changes no value, so writing one must not mark every analysis run of the trial as run on older data.
+  the hash it always had. A field's default therefore never changes. Notes about plots, the samples taken from them and the
+  submissions they went in are not part of it either: each states what someone did and changes no value the analysis reads, so
+  writing one must not mark every analysis run of the trial as run on older data. A laboratory's result does change the data,
+  and enters the hash as the observation it is.
   """
   def said(model: BaseModel) -> dict:
     return model.model_dump(mode="json", exclude_defaults=True)

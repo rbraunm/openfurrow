@@ -18,12 +18,14 @@ class ReceivedFileKind(str, Enum):
   observations = "observations"
   weather = "weather"
   layout = "layout"
+  laboratory = "laboratory"
 
 
 _countsOf = {
   ReceivedFileKind.observations: ("values", "missing"),
   ReceivedFileKind.weather: ("days",),
   ReceivedFileKind.layout: ("plots",),
+  ReceivedFileKind.laboratory: ("samples", "values"),
 }
 
 

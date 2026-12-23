@@ -44,6 +44,7 @@ from openfurrow.store.database import (
 from openfurrow.store.deviations import loadDeviations
 from openfurrow.schema.ontology import Ontology, OntologyTerm
 from openfurrow.store.plotNotes import loadPlotNotes
+from openfurrow.store.samples import loadSamples, loadSubmissions
 from openfurrow.schema.application import Application, SoilMoisture
 from openfurrow.schema.assessment import (
   AssessmentDataType,
@@ -921,7 +922,9 @@ def storedDocument(session: Session, trialCode: str) -> TrialDocument:
   return TrialDocument.model_construct(package=package, layout=layout.plots, checkPlots=layout.checkPlots,
                                        observations=loadObservations(session, trialCode),
                                        deviations=loadDeviations(session, trialCode),
-                                       plotNotes=loadPlotNotes(session, trialCode))
+                                       plotNotes=loadPlotNotes(session, trialCode),
+                                       samples=loadSamples(session, trialCode),
+                                       submissions=loadSubmissions(session, trialCode))
 
 
 def weighedBytes(session: Session, trialCode: str) -> int:

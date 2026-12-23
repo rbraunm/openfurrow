@@ -552,7 +552,41 @@ def _to55(connection: Connection) -> None:
   ).create(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54, 54: _to55}
+def _to56(connection: Connection) -> None:
+  """Samples taken from plots and the submissions that carried them to a laboratory."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "sample", tables,
+    Column("trialCode", String, ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True),
+    Column("sampleCode", String, primary_key=True),
+    Column("plotNumber", Integer, nullable=False),
+    Column("subsample", Integer),
+    Column("material", Text, nullable=False),
+    Column("takenOn", Date, nullable=False),
+    Column("takenBy", String, nullable=False),
+    Column("amountValue", Float),
+    Column("amountUnit", String),
+    Column("storage", Text),
+    Column("assessmentCodes", Text, nullable=False),
+    Column("note", Text),
+  ).create(connection)
+  Table(
+    "submission", tables,
+    Column("trialCode", String, ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True),
+    Column("submissionCode", String, primary_key=True),
+    Column("laboratory", String, nullable=False),
+    Column("sentOn", Date, nullable=False),
+    Column("sentBy", String, nullable=False),
+    Column("consignment", String),
+    Column("sampleCodes", Text, nullable=False),
+    Column("receivedOn", Date),
+    Column("reportedOn", Date),
+    Column("reportReference", Text),
+  ).create(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54, 54: _to55, 55: _to56}
 
 
 def versionOf(location: str) -> int:

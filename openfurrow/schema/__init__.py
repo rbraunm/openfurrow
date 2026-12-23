@@ -40,6 +40,7 @@ from openfurrow.schema.layout import (
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.ontology import Ontology, OntologyTerm
 from openfurrow.schema.plotNote import PlotNote, PlotNoteError, PlotNoteFacts, notesByPlot
+from openfurrow.schema.sample import Sample, SampleError, Submission
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.site import PlotDimensions, Setting, SiteDetails
 from openfurrow.schema.target import Target, TargetKind
@@ -93,6 +94,9 @@ __all__ = [
   "PlotNote",
   "PlotNoteError",
   "PlotNoteFacts",
+  "Sample",
+  "SampleError",
+  "Submission",
   "ProductKind",
   "Quantity",
   "RandomizationMethod",

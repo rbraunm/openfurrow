@@ -92,6 +92,7 @@ from openfurrow.editing import (
   settingKey as _editSettingKey,
   touchedAssessments as _touchedAssessments,
 )
+from openfurrow.importers.laboratory import resultsFromFile as _resultsFromFile
 from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _readLayoutCsv
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
@@ -154,6 +155,17 @@ from openfurrow.schema.plotNote import (
   checkPlotNotes as _checkPlotNotes,
   notesByPlot as _notesByPlot,
   numbered as _numberedNote,
+)
+from openfurrow.schema.sample import (
+  Sample,
+  SampleError,
+  Submission,
+  checkSamples as _checkSamples,
+  sampleFrom as _sampleFrom,
+  samplesAwaited as _samplesAwaited,
+  samplesHeld as _samplesHeld,
+  submissionFrom as _submissionFrom,
+  submissionOfSample as _submissionOfSample,
 )
 from openfurrow.identity.model import (
   APIToken,
@@ -283,6 +295,14 @@ from openfurrow.store.deviations import (
 from openfurrow.store.plotNotes import (
   loadPlotNotes as _loadPlotNotes,
   savePlotNotes as _savePlotNotes,
+)
+from openfurrow.store.samples import (
+  loadSamples as _loadSamples,
+  loadSubmissions as _loadSubmissions,
+  replaceSample as _replaceSample,
+  replaceSubmission as _replaceSubmission,
+  saveSamples as _saveSamples,
+  saveSubmissions as _saveSubmissions,
 )
 from openfurrow.store.discovery import (
   discoveryList as _discoveryList,
@@ -516,6 +536,8 @@ class AnalysedTrial:
   approvals: list[Approval]
   deposits: list[DepositRecord]
   plotNotes: list[PlotNote]
+  samples: list[Sample]
+  submissions: list[Submission]
 
 
 mostAppDays = 180
@@ -938,7 +960,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
           rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _keptApprovals(session, trialCode),
-        _keptDeposits(session, trialCode), _loadPlotNotes(session, trialCode))
+        _keptDeposits(session, trialCode), _loadPlotNotes(session, trialCode), _loadSamples(session, trialCode),
+        _loadSubmissions(session, trialCode))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -2062,9 +2085,12 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       self._writeRevisions(session, trialCode, document.observations, ValueSource.document)
       _saveDeviations(session, trialCode, document.deviations)
       _savePlotNotes(session, trialCode, document.plotNotes)
+      _saveSamples(session, trialCode, document.samples)
+      _saveSubmissions(session, trialCode, document.submissions)
       self._audit(session, "trial.add", f"trial:{trialCode}", {
         "place": place, "values": len(document.observations), "deviations": len(document.deviations),
-        "plotNotes": len(document.plotNotes)})
+        "plotNotes": len(document.plotNotes), "samples": len(document.samples),
+        "submissions": len(document.submissions)})
     return trialCode
 
   def mergeValues(self, trialCode: str, other: TrialDocument, fromWhere: str) -> MergeReport:
@@ -2151,6 +2177,8 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       _restoreRevisions(session, trialCode, context.valueHistory)
       _saveDeviations(session, trialCode, document.deviations)
       _savePlotNotes(session, trialCode, document.plotNotes)
+      _saveSamples(session, trialCode, document.samples)
+      _saveSubmissions(session, trialCode, document.submissions)
       for record, content in files:
         _restoreFile(session, trialCode, record, content)
       for record, content in attachments:
@@ -2382,6 +2410,174 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       _savePlotNotes(session, trialCode, [note])
       self._audit(session, "plotNote.record", scope, {"plotNote": note.model_dump(mode="json")})
       return note
+
+  def samples(self, trialCode: str) -> list[Sample]:
+    """The samples taken from the trial's plots, by the day they were taken."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return _loadSamples(session, trialCode)
+
+  def submissions(self, trialCode: str) -> list[Submission]:
+    """The sets of samples the trial sent to laboratories, by the day they were sent."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return _loadSubmissions(session, trialCode)
+
+  def takeSample(self, trialCode: str, sample: Sample) -> Sample:
+    """Record a sample taken from a plot. Whoever may enter a value may take a sample."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      taken = _loadSamples(session, trialCode)
+      _checkSamples(package, self._layoutIn(session, package), taken + [sample], _loadSubmissions(session, trialCode))
+      _saveSamples(session, trialCode, [sample])
+      self._audit(session, "sample.take", scope, {"sample": sample.model_dump(mode="json")})
+      return sample
+
+  def changeSample(self, trialCode: str, sample: Sample) -> Sample:
+    """State a sample anew; one already sent to a laboratory is not changed."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      taken = _loadSamples(session, trialCode)
+      submissions = _loadSubmissions(session, trialCode)
+      current = self._sampleTaken(taken, trialCode, sample.sampleCode)
+      sent = _submissionOfSample(sample.sampleCode, submissions)
+      if sent is not None:
+        raise SampleError(
+          f"sample '{sample.sampleCode}' went to {sent.laboratory} in submission '{sent.submissionCode}' on "
+          f"{sent.sentOn} and is not changed; what the laboratory was told belongs in a deviation"
+        )
+      before, after = current.model_dump(mode="json"), sample.model_dump(mode="json")
+      differing = [name for name in after if before[name] != after[name]]
+      if not differing:
+        raise SampleError(f"sample '{sample.sampleCode}' of trial '{trialCode}' already says exactly that")
+      _checkSamples(
+        package, self._layoutIn(session, package),
+        [sample if one.sampleCode == sample.sampleCode else one for one in taken], submissions,
+      )
+      _replaceSample(session, trialCode, sample)
+      self._audit(session, "sample.change", scope, {
+        "sampleCode": sample.sampleCode, "before": {name: before[name] for name in differing},
+        "after": {name: after[name] for name in differing}})
+      return sample
+
+  def submitSamples(self, trialCode: str, submission: Submission) -> Submission:
+    """Record that samples went to a laboratory."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      _checkSamples(
+        package, self._layoutIn(session, package), _loadSamples(session, trialCode),
+        _loadSubmissions(session, trialCode) + [submission],
+      )
+      _saveSubmissions(session, trialCode, [submission])
+      self._audit(session, "sample.submit", scope, {"submission": submission.model_dump(mode="json")})
+      return submission
+
+  def recordLaboratoryReceipt(self, trialCode: str, submissionCode: str, receivedOn: datetime.date) -> Submission:
+    """Record the day a laboratory said it had a submission."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      current = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
+      changed = _submissionFrom(current.model_dump(mode="json") | {"receivedOn": receivedOn.isoformat()})
+      _replaceSubmission(session, trialCode, changed)
+      self._audit(session, "sample.received", scope, {"submissionCode": submissionCode, "receivedOn": receivedOn.isoformat()})
+      return changed
+
+  def recordLaboratoryReport(
+    self, trialCode: str, submissionCode: str, reportedOn: datetime.date, reportReference: str | None = None,
+  ) -> Submission:
+    """Record the day a laboratory reported on a submission, and the reference of its report."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      current = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
+      changed = _submissionFrom(current.model_dump(mode="json") | {
+        "reportedOn": reportedOn.isoformat(), "reportReference": reportReference})
+      _replaceSubmission(session, trialCode, changed)
+      self._audit(session, "sample.reported", scope, {
+        "submissionCode": submissionCode, "reportedOn": reportedOn.isoformat(), "reportReference": reportReference})
+      return changed
+
+  def recordLaboratoryResults(
+    self, trialCode: str, submissionCode: str, results: dict[str, dict[str, float | str]],
+    reason: str | None = None,
+  ) -> int:
+    """Write a laboratory's results onto the plots its samples came from; returns how many values changed."""
+    with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      submission = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
+      return self._recordResultsIn(session, package, submission, results, reason)
+
+  def importLaboratoryFile(
+    self, trialCode: str, submissionCode: str, fileName: str, data: bytes, sheetName: str | None = None,
+    reason: str | None = None,
+  ) -> int:
+    """Read the file a laboratory returned onto the plots its samples came from, keeping the file as received; returns how many values changed."""
+    self._checkSize(fileName, len(data))
+    with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      submission = self._submissionSent(_loadSubmissions(session, trialCode), trialCode, submissionCode)
+      samples = [one for one in _loadSamples(session, trialCode) if one.sampleCode in submission.sampleCodes]
+      results = _resultsFromFile(fileName, data, package, samples, sheetName)
+      changed = self._recordResultsIn(session, package, submission, results, reason)
+      kept = _keepFile(
+        session, trialCode, ReceivedFileKind.laboratory, fileName, sheetName, data,
+        {"submissionCode": submissionCode, "assessments": sorted({code for one in results.values() for code in one})},
+        {"samples": len(results), "values": changed}, self.actor, self._clock(),
+      )
+      self._audit(session, "sample.results", f"trial:{trialCode}", {
+        "submissionCode": submissionCode, "file": fileName, "samples": len(results), "values": changed,
+        "receivedFile": kept.fileID, "sha256": kept.sha256})
+      return changed
+
+  def _recordResultsIn(
+    self, session, package: TrialPackage, submission: Submission,
+    results: dict[str, dict[str, float | str]], reason: str | None,
+  ) -> int:
+    trialCode = package.trial.trialCode
+    if not submission.isReported:
+      raise SampleError(
+        f"submission '{submission.submissionCode}' of trial '{trialCode}' is not recorded as reported; record the day "
+        f"the laboratory reported, and then its results"
+      )
+    taken = {sample.sampleCode: sample for sample in _loadSamples(session, trialCode)}
+    byAssessment: dict[str, list[Observation]] = {}
+    for sampleCode, values in results.items():
+      if sampleCode not in submission.sampleCodes:
+        where = "no sample of this trial" if sampleCode not in taken else "not in this submission"
+        raise SampleError(f"submission '{submission.submissionCode}': '{sampleCode}' is {where}")
+      sample = taken[sampleCode]
+      for assessmentCode, value in values.items():
+        if assessmentCode not in sample.assessmentCodes:
+          raise SampleError(
+            f"sample '{sampleCode}': the laboratory reported '{assessmentCode}', which the sample was not sent for; "
+            f"it was sent for {sample.assessmentCodes}"
+          )
+        byAssessment.setdefault(assessmentCode, []).append(Observation(
+          plotNumber=sample.plotNumber, assessmentCode=assessmentCode, value=value, subsample=sample.subsample))
+    numbers = _plotNumbersOf(session, trialCode)
+    return sum(self._recordValuesIn(session, package, numbers, code, observations, reason, {}, {})
+               for code, observations in byAssessment.items())
+
+  @staticmethod
+  def _sampleTaken(taken: list[Sample], trialCode: str, sampleCode: str) -> Sample:
+    current = next((sample for sample in taken if sample.sampleCode == sampleCode), None)
+    if current is None:
+      raise NotFoundError(f"trial '{trialCode}' has no sample '{sampleCode}'")
+    return current
+
+  @staticmethod
+  def _submissionSent(submissions: list[Submission], trialCode: str, submissionCode: str) -> Submission:
+    current = next((one for one in submissions if one.submissionCode == submissionCode), None)
+    if current is None:
+      raise NotFoundError(f"trial '{trialCode}' has no submission '{submissionCode}'")
+    return current
 
   def deviations(self, trialCode: str) -> list[Deviation]:
     """The trial's deviations in the order they were recorded, the withdrawn ones among them."""
@@ -2617,4 +2813,5 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return TrialDocument(
       package=trial.package, layout=trial.layout.plots, checkPlots=trial.layout.checkPlots,
       observations=trial.observations, deviations=trial.deviations, plotNotes=trial.plotNotes,
+      samples=trial.samples, submissions=trial.submissions,
     )

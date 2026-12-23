@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 55
+storeVersion = 56
 log = logging.getLogger("openfurrow.store")
 
 
@@ -460,6 +460,12 @@ class TrialRow(Base):
     back_populates="trial", cascade="all, delete-orphan"
   )
   plotNotes: Mapped[list[PlotNoteRow]] = relationship(
+    back_populates="trial", cascade="all, delete-orphan"
+  )
+  samples: Mapped[list[SampleRow]] = relationship(
+    back_populates="trial", cascade="all, delete-orphan"
+  )
+  submissions: Mapped[list[SubmissionRow]] = relationship(
     back_populates="trial", cascade="all, delete-orphan"
   )
 
@@ -906,7 +912,7 @@ class DeviationRow(Base):
 
 
 class PlotNoteRow(Base):
-  """One note about one plot, part of the trial's document and its content hash."""
+  """One note about one plot, part of the trial's document."""
 
   __tablename__ = "plotNote"
 
@@ -921,6 +927,53 @@ class PlotNoteRow(Base):
   writtenBy: Mapped[str]
 
   trial: Mapped[TrialRow] = relationship(back_populates="plotNotes")
+
+
+class SampleRow(Base):
+  """One sample taken from a plot, part of the trial's document."""
+
+  __tablename__ = "sample"
+
+  trialCode: Mapped[str] = mapped_column(
+    ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True
+  )
+  sampleCode: Mapped[str] = mapped_column(primary_key=True)
+  plotNumber: Mapped[int]
+  subsample: Mapped[int | None]
+  material: Mapped[str] = mapped_column(Text)
+  takenOn: Mapped[datetime.date]
+  takenBy: Mapped[str]
+  amountValue: Mapped[float | None]
+  amountUnit: Mapped[str | None]
+  storage: Mapped[str | None] = mapped_column(Text)
+  assessmentCodes: Mapped[str] = mapped_column(Text)
+  note: Mapped[str | None] = mapped_column(Text)
+
+  trial: Mapped[TrialRow] = relationship(back_populates="samples")
+
+
+class SubmissionRow(Base):
+  """One set of samples sent to a laboratory, part of the trial's document."""
+
+  __tablename__ = "submission"
+  __table_args__ = (CheckConstraint(
+    _named("reportReference") <= _named("reportedOn"), name="submissionReferenceWithReport",
+  ),)
+
+  trialCode: Mapped[str] = mapped_column(
+    ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True
+  )
+  submissionCode: Mapped[str] = mapped_column(primary_key=True)
+  laboratory: Mapped[str]
+  sentOn: Mapped[datetime.date]
+  sentBy: Mapped[str]
+  consignment: Mapped[str | None]
+  sampleCodes: Mapped[str] = mapped_column(Text)
+  receivedOn: Mapped[datetime.date | None]
+  reportedOn: Mapped[datetime.date | None]
+  reportReference: Mapped[str | None] = mapped_column(Text)
+
+  trial: Mapped[TrialRow] = relationship(back_populates="submissions")
 
 
 class StagedUploadRow(Base):
