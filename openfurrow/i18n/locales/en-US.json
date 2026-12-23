@@ -46,7 +46,7 @@
       "status": "source"
     },
     "analysis.deviationExplained": {
-      "text": "deviation {number} ({kind}): {description}",
+      "text": "Deviation {number} ({kind}): {description}",
       "status": "source"
     },
     "analysis.why.completeTable": {

@@ -46,7 +46,7 @@
       "status": "machineDraft"
     },
     "analysis.deviationExplained": {
-      "text": "desviación {number} ({kind}): {description}",
+      "text": "Desviación {number} ({kind}): {description}",
       "status": "machineDraft"
     },
     "analysis.why.completeTable": {

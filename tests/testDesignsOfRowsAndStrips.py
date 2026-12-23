@@ -107,7 +107,7 @@ def testAMissingPlotOfASquareIsRefusedUnlessLeastSquaresHandlesIt():
   inputs = held(kinds["Latin square with missing plots"]())
   with pytest.raises(AnalysisError, match="requires every plot while the setting analysis.missingPlots is 'refuse'"):
     analyzeLatinSquare(*inputs)
-  with pytest.raises(AnalysisError, match="'leastSquares' analyses a Latin square without them"):
+  with pytest.raises(AnalysisError, match="'leastSquares' analyses a design of this kind without them"):
     analyzeLatinSquare(*inputs, MissingPlotPolicy.estimate)
   assert len(analyzeLatinSquare(*inputs, MissingPlotPolicy.leastSquares).missingCells) == 2
 

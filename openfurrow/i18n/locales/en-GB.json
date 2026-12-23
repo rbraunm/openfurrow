@@ -46,7 +46,7 @@
       "status": "humanApproved"
     },
     "analysis.deviationExplained": {
-      "text": "deviation {number} ({kind}): {description}",
+      "text": "Deviation {number} ({kind}): {description}",
       "status": "humanApproved"
     },
     "analysis.why.completeTable": {

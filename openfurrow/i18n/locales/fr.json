@@ -46,7 +46,7 @@
       "status": "machineDraft"
     },
     "analysis.deviationExplained": {
-      "text": "écart {number} ({kind}) : {description}",
+      "text": "Écart {number} ({kind}) : {description}",
       "status": "machineDraft"
     },
     "analysis.why.completeTable": {

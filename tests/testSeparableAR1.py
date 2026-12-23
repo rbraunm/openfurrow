@@ -117,7 +117,7 @@ def testTheCorrelationFallsWithEveryPlotApart():
 
 def modelOf(document, layout, assessmentCode):
   """The values, the model and the places, as the fit builds them."""
-  held = plotsPresent(assessmentCode, document.package, layout, document.observations, MissingPlotPolicy.refuse, (), "a test")
+  held = plotsPresent(assessmentCode, document.package, layout, document.observations, MissingPlotPolicy.refuse, ())
   places = designColumns(document.package, layout, held)
   treatments = codedColumns([(len(held.treatmentCodes), held.treatmentIndex)])
   model = numpy.hstack([numpy.ones((held.values.size, 1)), *places.values(), treatments])
