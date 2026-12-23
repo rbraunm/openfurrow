@@ -3205,6 +3205,10 @@
       "text": "Los grados de libertad del denominador son los del residuo, lo que es una aproximacion cuando el error se estima; los de Satterthwaite no se calculan para un ensayo de este tamano.",
       "status": "machineDraft"
     },
+    "report.separable.kenwardRoger": {
+      "text": "La prueba se corrige como la corrigen Kenward y Roger (1997): la covarianza de las estimaciones se infla por haberse estimado el error, el estadistico se escala por {scale}, y su denominador tiene los grados de libertad que lo hacen una F; el residuo habria dejado {residual}.",
+      "status": "machineDraft"
+    },
     "report.approvals.heading": {
       "text": "Aprobaciones",
       "status": "machineDraft"

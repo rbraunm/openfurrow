@@ -13,7 +13,7 @@ from openfurrow.analysis import AnalysisError, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.plotsPresent import plotsPresent
-from openfurrow.analysis.separable import (DegreesOfFreedom, _at, analyzeSeparableAR1, correlationMatrix, contrastGradient, errorDerivatives, gridOf,
+from openfurrow.analysis.separable import (DegreesOfFreedom, kenwardRoger, _at, analyzeSeparableAR1, correlationMatrix, contrastGradient, errorDerivatives, gridOf,
                                            inverseAR1, mostPlots, satterthwaiteDegreesOfFreedom)
 from openfurrow.analysis.spatial import designColumns
 from openfurrow.analysis.spatial import SpatialMethod
@@ -196,7 +196,7 @@ def testTheSettingAddsItToTheReportAndTheAPI(newStore):
   assert f"- Correlation along the rows: {held.rowCorrelation:.3f}" in report
   assert f"- Correlation across the rows: {held.columnCorrelation:.3f}" in report
   assert "The field is correlated" in report and f"F(55, {held.treatmentDenominatorDegreesOfFreedom:.1f}) = {held.treatmentFStatistic:.2f}" in report
-  assert "Satterthwaite's, which take account of the error having been estimated; the residual leaves 165" in report
+  assert "as Kenward and Roger (1997) correct it" in report and "the residual would have left 165" in report
   assert f"| Buckskin | {max(one.mean for one in held.means):.3f} | 4 |" in report
 
   location = newStore("fieldError")
@@ -251,10 +251,100 @@ def testTheVarianceOfAContrastMovesWithTheErrorAsTheGradientSays():
   assert analytic == pytest.approx(byDifference, rel=1e-4), (analytic, byDifference)
 
 
-def testTheNurserysTestIsTakenOnFewerDegreesOfFreedomThanTheResidual():
+def testSatterthwaitesOwnFreedomIsFewerThanTheResiduals():
+  document, layout = nursery()
+  values, model, rows, columns = modelOf(document, layout, "Y")
+  down, across = numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :])
+  held = analyzeSeparableAR1("Y", document.package, layout, document.observations)
+  whole = held.errorVariance * numpy.power(held.rowCorrelation, down) * numpy.power(held.columnCorrelation, across)
+  count = len(held.means)
+  apart = numpy.zeros((count - 1, model.shape[1]))
+  apart[:, model.shape[1] - count + 1 - 1] = 0.0
+  contrasts = numpy.zeros((count, model.shape[1]))
+  contrasts[:, 0] = 1.0
+  contrasts[:, model.shape[1] - count + 1:] = codedColumns([(count, numpy.arange(count))])
+  apart = numpy.zeros((count - 1, count))
+  apart[:, 0], apart[numpy.arange(count - 1), numpy.arange(1, count)] = 1.0, -1.0
+  freedom = satterthwaiteDegreesOfFreedom(model, apart @ contrasts, numpy.linalg.inv(whole),
+                                          errorDerivatives(down, across, held.rowCorrelation, held.columnCorrelation, held.errorVariance))
+  assert 60.0 < freedom < float(values.size - model.shape[1]), "estimating the error costs the test some of the residual's degrees of freedom"
+
+
+KENWARD = """library(lme4)
+library(pbkrtest)
+d <- read.csv("plots.csv", colClasses = c("factor", "factor", "numeric"))
+full <- lmer(y ~ treatment + (1 | block), data = d, REML = TRUE)
+held <- KRmodcomp(full, lmer(y ~ 1 + (1 | block), data = d, REML = TRUE))
+cat("statistic:", format(held$test["Ftest", "stat"], digits = 15), "\n")
+cat("denominator:", format(held$test["Ftest", "ddf"], digits = 15), "\n")
+cat("scaling:", format(held$aux["F.scaling"], digits = 15), "\n")
+held2 <- as.data.frame(lme4::VarCorr(full))
+cat("blockVariance:", format(held2$vcov[1], digits = 15), "\n")
+cat("residualVariance:", format(held2$vcov[2], digits = 15), "\n")
+"""
+
+
+def randomIntercept(members, seed):
+  """A trial of blocks and treatments with the blocks random: the one shape pbkrtest fits, so the correction can be held against it."""
+  chance = numpy.random.default_rng(seed)
+  blockEffect = chance.normal(0.0, 2.0, max(members) + 1)
+  rows = [(block, treatment, round(10.0 + 0.9 * treatment + float(blockEffect[block]) + float(chance.normal(0.0, 1.0)), 5))
+          for block, treatments in members.items() for treatment in treatments]
+  return rows
+
+
+def correctionOf(rows, blockVariance, residualVariance):
+  """The same correction this package makes, on the error R fitted."""
+  block = numpy.array([one[0] for one in rows])
+  treatment = numpy.array([one[1] for one in rows])
+  values = numpy.array([one[2] for one in rows])
+  treatments = int(treatment.max())
+  model = numpy.zeros((values.size, treatments))
+  model[:, 0] = 1.0
+  for index in range(1, treatments):
+    model[:, index] = (treatment == index + 1).astype(float)
+  membership = numpy.zeros((values.size, int(block.max()) + 1))
+  membership[numpy.arange(values.size), block] = 1.0
+  together = membership @ membership.T
+  whole = residualVariance * numpy.eye(values.size) + blockVariance * together
+  error = numpy.linalg.inv(whole)
+  covariance = numpy.linalg.inv(model.T @ error @ model)
+  coefficients = covariance @ model.T @ error @ values
+  contrasts = numpy.zeros((treatments - 1, treatments))
+  contrasts[numpy.arange(treatments - 1), numpy.arange(1, treatments)] = 1.0
+  nothing = [[numpy.zeros_like(whole)] * 2 for _ in range(2)]
+  return kenwardRoger(model, contrasts, coefficients, error, [numpy.eye(values.size), together], nothing)
+
+
+@pytest.mark.parametrize(("members", "seed"), [
+  ({block: [1, 2, 3, 4, 5] for block in range(6)}, 12),
+  ({0: [1, 2, 3], 1: [1, 2, 4], 2: [2, 3, 4], 3: [1, 3, 4], 4: [1, 2, 3, 4], 5: [2, 4], 6: [1, 3]}, 5),
+])
+def testTheCorrectionIsWhatPbkrtestMakesOfTheSameError(members, seed, tmp_path):
+  """Kenward and Roger's own arithmetic, held against pbkrtest 0.5 on the one error shape both can hold: blocks as a random effect, balanced and not."""
+  rscript = findRscript()
+  if rscript is None:
+    pytest.skip("R is not on this machine")
+  rows = randomIntercept(members, seed)
+  (tmp_path / "plots.csv").write_text("block,treatment,y\n" + "\n".join(f"{block},{treatment},{value}" for block, treatment, value in rows) + "\n",
+                                      encoding="utf-8")
+  (tmp_path / "fit.R").write_text(KENWARD, encoding="utf-8")
+  done = subprocess.run([rscript, "fit.R"], cwd=tmp_path, capture_output=True, text=True)
+  if "there is no package called" in done.stderr:
+    pytest.skip("pbkrtest is not installed in this R")
+  assert done.returncode == 0, done.stderr
+  told = {name: float(value) for name, _, value in (line.partition(":") for line in done.stdout.strip().splitlines() if ":" in line)}
+  held = correctionOf(rows, told["blockVariance"], told["residualVariance"])
+  assert held is not None
+  assert held.statistic == pytest.approx(told["statistic"], rel=1e-9)
+  assert held.degreesOfFreedom == pytest.approx(told["denominator"], rel=1e-9)
+  assert held.scale == pytest.approx(told["scaling"], rel=1e-9)
+
+
+def testTheNurserysTestIsCorrectedAndItsMeansCarryTheInflatedError():
   document, layout = nursery()
   held = analyzeSeparableAR1("Y", document.package, layout, document.observations)
-  assert held.degreesOfFreedom is DegreesOfFreedom.satterthwaite
-  assert 60.0 < held.treatmentDenominatorDegreesOfFreedom < 165.0, "estimating the error costs the test some of the residual's degrees of freedom"
-  assert held.treatmentPValue > 0.0001, "and the probability is the larger for it"
-  assert held.treatmentPValue < 0.01
+  assert held.degreesOfFreedom is DegreesOfFreedom.kenwardRoger and held.scale > 0.0
+  assert 60.0 < held.treatmentDenominatorDegreesOfFreedom < 165.0
+  assert 0.0005 < held.treatmentPValue < 0.01, "the correction costs the test some of its certainty, and the varieties still differ"
+  assert held.averageStandardErrorOfDifference > 2.95, "a difference is worth less than the naive error says"

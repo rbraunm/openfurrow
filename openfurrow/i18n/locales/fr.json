@@ -3205,6 +3205,10 @@
       "text": "Les degres de liberte du denominateur sont ceux du residu, ce qui est une approximation lorsque l’erreur est estimee ; ceux de Satterthwaite ne sont pas calcules pour un essai de cette taille.",
       "status": "machineDraft"
     },
+    "report.separable.kenwardRoger": {
+      "text": "Le test est corrige comme Kenward et Roger (1997) le corrigent : la covariance des estimations est gonflee du fait que l’erreur a ete estimee, la statistique est mise a l’echelle par {scale}, et son denominateur a les degres de liberte qui en font un F ; le residu en aurait laisse {residual}.",
+      "status": "machineDraft"
+    },
     "report.approvals.heading": {
       "text": "Approbations",
       "status": "machineDraft"

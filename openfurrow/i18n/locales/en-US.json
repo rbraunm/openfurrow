@@ -8025,6 +8025,10 @@
       "text": "The denominator's degrees of freedom are the residual's, which is an approximation where the error is estimated; Satterthwaite's are not worked out for a trial of this size.",
       "status": "source"
     },
+    "report.separable.kenwardRoger": {
+      "text": "The test is corrected as Kenward and Roger (1997) correct it: the covariance of the estimates is inflated for the error having been estimated, the statistic is scaled by {scale}, and its denominator has the freedom that makes it an F; the residual would have left {residual}.",
+      "status": "source"
+    },
     "report.approvals.heading": {
       "text": "Approvals",
       "status": "source"

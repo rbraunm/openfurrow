@@ -1491,6 +1491,9 @@ def _separableLines(assessmentCode, package: TrialPackage, layout, observations,
     "report.separable.treatmentTest", numerator=translator.integer(result.treatmentNumeratorDegreesOfFreedom),
     denominator=translator.integer(round(freedom)) if float(freedom).is_integer() else number(freedom, 1), statistic=number(result.treatmentFStatistic, 2),
     probability=_probabilityCell(result.treatmentPValue, translator)) + " " + (
+      translator.text("report.separable.kenwardRoger", scale=number(result.scale, 3),
+                       residual=translator.integer(result.plotCount - result.modelColumns))
+      if result.degreesOfFreedom is DegreesOfFreedom.kenwardRoger else
       translator.text("report.separable.satterthwaite", residual=translator.integer(result.plotCount - result.modelColumns))
       if result.degreesOfFreedom is DegreesOfFreedom.satterthwaite else translator.text("report.separable.residualFreedom")), "", translator.text(
     "report.separable.difference", held=number(result.averageStandardErrorOfDifference, 3),

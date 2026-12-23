@@ -52,6 +52,7 @@ class DegreesOfFreedom(str, Enum):
 
   residual = "residual"
   satterthwaite = "satterthwaite"
+  kenwardRoger = "kenwardRoger"
 
 
 class SeparableMean(BaseModel):
@@ -88,6 +89,7 @@ class SeparableResult(BaseModel):
   treatmentNumeratorDegreesOfFreedom: int
   treatmentDenominatorDegreesOfFreedom: float
   degreesOfFreedom: DegreesOfFreedom
+  scale: float
   treatmentFStatistic: float
   treatmentPValue: float
   means: list[SeparableMean]
@@ -329,6 +331,83 @@ def satterthwaiteDegreesOfFreedom(model: numpy.ndarray, contrasts: numpy.ndarray
   return 2.0 * summed / (summed - counted) if summed > counted else None
 
 
+@dataclass(frozen=True)
+class Corrected:
+  """A test corrected as Kenward and Roger correct it: the statistic scaled, the freedom its denominator has, and the scale itself."""
+
+  statistic: float
+  degreesOfFreedom: float
+  scale: float
+  covariance: numpy.ndarray
+
+
+def errorSecondDerivatives(
+  down: numpy.ndarray, across: numpy.ndarray, rowCorrelation: float, columnCorrelation: float, variance: float,
+) -> list[list[numpy.ndarray]]:
+  """How each derivative of the error changes again with each parameter; the variance enters the error once, so its own second derivative is nothing."""
+  rowPower, columnPower = numpy.power(rowCorrelation, down), numpy.power(columnCorrelation, across)
+  stepped = lambda places, value: numpy.where(places > 0, places * numpy.power(value, numpy.maximum(places - 1.0, 0.0)), 0.0)
+  bent = lambda places, value: numpy.where(places > 1, places * (places - 1.0) * numpy.power(value, numpy.maximum(places - 2.0, 0.0)), 0.0)
+  downStep, acrossStep = stepped(down, rowCorrelation), stepped(across, columnCorrelation)
+  nothing = numpy.zeros_like(rowPower)
+  return [[nothing, downStep * columnPower, rowPower * acrossStep],
+          [downStep * columnPower, variance * bent(down, rowCorrelation) * columnPower, variance * downStep * acrossStep],
+          [rowPower * acrossStep, variance * downStep * acrossStep, variance * rowPower * bent(across, columnCorrelation)]]
+
+
+def kenwardRoger(
+  model: numpy.ndarray, contrasts: numpy.ndarray, coefficients: numpy.ndarray, error: numpy.ndarray, changes: Sequence[numpy.ndarray],
+  bends: Sequence[Sequence[numpy.ndarray]],
+) -> Corrected | None:
+  """A test of several contrasts as Kenward and Roger (1997) correct it.
+
+  Their section 2 inflates the covariance of the estimates for the error having been estimated, which a naive generalized least squares takes no account of;
+  their section 4 then scales the statistic and gives its denominator the freedom that makes it an F. `error` is the inverse of the fitted error, `changes`
+  how that error moves with each of its parameters and `bends` how each of those moves again. Nothing where the information cannot be inverted or where the
+  scaling leaves no freedom to speak of.
+  """
+  weighted = error @ model
+  information = model.T @ weighted
+  covariance = numpy.linalg.inv(information)
+  projection = error - weighted @ covariance @ weighted.T
+  count = len(changes)
+  held = numpy.array([[0.5 * float(numpy.einsum("ij,ji->", projection @ changes[one], projection @ changes[other])) for other in range(count)]
+                      for one in range(count)])
+  if numpy.linalg.matrix_rank(held) != count:
+    return None
+  spread = numpy.linalg.inv(held)
+  sides = [weighted.T @ one @ weighted for one in changes]
+  middles = [[weighted.T @ changes[one] @ error @ changes[other] @ weighted for other in range(count)] for one in range(count)]
+  again = [[weighted.T @ bends[one][other] @ weighted for other in range(count)] for one in range(count)]
+  correction = sum(spread[one, other] * (middles[one][other] - sides[one] @ covariance @ sides[other] - 0.25 * again[one][other])
+                   for one in range(count) for other in range(count))
+  adjusted = covariance + 2.0 * covariance @ correction @ covariance
+  rank = contrasts.shape[0]
+  estimate = contrasts @ coefficients
+  statistic = float(estimate @ numpy.linalg.solve(contrasts @ adjusted @ contrasts.T, estimate)) / rank
+  theta = contrasts.T @ numpy.linalg.inv(contrasts @ covariance @ contrasts.T) @ contrasts
+  parts = [theta @ covariance @ one @ covariance for one in sides]
+  first = sum(spread[one, other] * float(numpy.trace(parts[one])) * float(numpy.trace(parts[other])) for one in range(count) for other in range(count))
+  second = sum(spread[one, other] * float(numpy.einsum("ij,ji->", parts[one], parts[other])) for one in range(count) for other in range(count))
+  if not 0.0 < second < rank:
+    return None
+  bulk = (first + 6.0 * second) / (2.0 * rank)
+  gap = ((rank + 1.0) * first - (rank + 4.0) * second) / ((rank + 2.0) * second)
+  under = 3.0 * rank + 2.0 * (1.0 - gap)
+  if under == 0.0:
+    return None
+  shares = (gap / under, (rank - gap) / under, (rank + 2.0 - gap) / under)
+  above, first3, second3 = 1.0 + shares[0] * bulk, 1.0 - shares[1] * bulk, 1.0 - shares[2] * bulk
+  if first3 == 0.0 or second3 == 0.0:
+    return None
+  ratio = ((1.0 - second / rank) / first3) ** 2 * above / second3 / rank
+  if rank * ratio <= 1.0:
+    return None
+  freedom = 4.0 + (rank + 2.0) / (rank * ratio - 1.0)
+  scale = 1.0 if abs(freedom - 2.0) < 0.01 else freedom * (1.0 - second / rank) / (freedom - 2.0)
+  return Corrected(scale * statistic, freedom, scale, adjusted)
+
+
 def analyzeSeparableAR1(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (), significanceLevel: float = 0.05,
@@ -375,12 +454,20 @@ def analyzeSeparableAR1(
   apart[:, 0], apart[numpy.arange(count - 1), numpy.arange(1, count)] = 1.0, -1.0
   spread = apart @ means
   statistic = float(spread @ numpy.linalg.solve(apart @ covariance @ apart.T, spread)) / (count - 1)
-  settled = None
+  settled, corrected = None, None
   if held.values.size <= mostForDegreesOfFreedom:
     distances = (down, across) if grid is None else (numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :]))
     whole = fit.variance * numpy.power(rowCorrelation, distances[0]) * numpy.power(columnCorrelation, distances[1])
-    settled = satterthwaiteDegreesOfFreedom(model, apart @ contrasts, numpy.linalg.inv(whole),
-                                            errorDerivatives(*distances, rowCorrelation, columnCorrelation, fit.variance))
+    inverse = numpy.linalg.inv(whole)
+    changes = errorDerivatives(*distances, rowCorrelation, columnCorrelation, fit.variance)
+    corrected = kenwardRoger(model, apart @ contrasts, fit.coefficients, inverse, changes,
+                             errorSecondDerivatives(*distances, rowCorrelation, columnCorrelation, fit.variance))
+    settled = satterthwaiteDegreesOfFreedom(model, apart @ contrasts, inverse, changes)
+  if corrected is not None:
+    covariance = contrasts @ corrected.covariance @ contrasts.T
+    differences = numpy.array([covariance[one, one] + covariance[other, other] - 2.0 * covariance[one, other]
+                               for one in range(count) for other in range(one + 1, count)])
+    statistic, settled = corrected.statistic, corrected.degreesOfFreedom
   grandMean = float(means.mean())
   averageDifference = float(numpy.sqrt(differences.mean()))
   return SeparableResult(
@@ -390,7 +477,8 @@ def analyzeSeparableAR1(
     likelihoodRatioPValue=chiSquareSurvival(max(ratio, 0.0), 2), grandMean=grandMean,
     coefficientOfVariation=coefficientOfVariation(fit.variance, grandMean),
     treatmentNumeratorDegreesOfFreedom=count - 1, treatmentDenominatorDegreesOfFreedom=settled if settled is not None else float(freedom),
-    degreesOfFreedom=DegreesOfFreedom.residual if settled is None else DegreesOfFreedom.satterthwaite, treatmentFStatistic=statistic,
+    degreesOfFreedom=DegreesOfFreedom.kenwardRoger if corrected is not None else DegreesOfFreedom.residual if settled is None
+    else DegreesOfFreedom.satterthwaite, scale=1.0 if corrected is None else corrected.scale, treatmentFStatistic=statistic,
     treatmentPValue=fDistributionSurvival(statistic, count - 1, settled if settled is not None else freedom),
     means=[SeparableMean(treatmentCode=code, mean=float(mean), standardError=math.sqrt(float(covariance[place, place])), observationCount=held.countOf(place))
            for place, (code, mean) in enumerate(zip(held.treatmentCodes, means))],
