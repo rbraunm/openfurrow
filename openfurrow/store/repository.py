@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-from sqlalchemy import delete, event, func, insert, inspect, select
+from sqlalchemy import delete, event, func, inspect, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, selectinload
 
@@ -38,6 +38,7 @@ from openfurrow.store.database import (
   TreatmentRow,
   TrialRow,
   WeatherRow,
+  insertRows,
 )
 from openfurrow.store.deviations import loadDeviations
 from openfurrow.schema.application import Application, SoilMoisture
@@ -157,17 +158,15 @@ def _listText(held: list) -> str | None:
 def _fillLayout(session: Session, trial: TrialRow, layout: list[PlotAssignment], checkPlots: list[CheckPlot]) -> None:
   """The plots of a trial as rows; a layout of thousands costs more as objects of the session than the rows are worth."""
   trialCode = trial.trialCode
-  if checkPlots:
-    session.execute(insert(CheckPlotRow), [{
-      "trialCode": trialCode, "plotNumber": check.plotNumber, "block": check.block,
-      "pairedPlots": json.dumps(check.pairedPlots), "fieldRow": check.row, "fieldColumn": check.column,
-    } for check in checkPlots])
-  if layout:
-    session.execute(insert(PlotRow), [{
-      "trialCode": trialCode, "plotNumber": plot.plotNumber, "block": plot.block, "positionInBlock": plot.positionInBlock,
-      "mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock, "treatmentCode": plot.treatmentCode,
-      "fieldRow": plot.row, "fieldColumn": plot.column,
-    } for plot in layout])
+  insertRows(session, CheckPlotRow, [{
+    "trialCode": trialCode, "plotNumber": check.plotNumber, "block": check.block,
+    "pairedPlots": json.dumps(check.pairedPlots), "fieldRow": check.row, "fieldColumn": check.column,
+  } for check in checkPlots])
+  insertRows(session, PlotRow, [{
+    "trialCode": trialCode, "plotNumber": plot.plotNumber, "block": plot.block, "positionInBlock": plot.positionInBlock,
+    "mainPlot": plot.mainPlot, "incompleteBlock": plot.incompleteBlock, "treatmentCode": plot.treatmentCode,
+    "fieldRow": plot.row, "fieldColumn": plot.column,
+  } for plot in layout])
   session.expire(trial, ["plots", "checkPlots"])
 
 

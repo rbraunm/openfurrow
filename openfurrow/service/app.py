@@ -251,7 +251,7 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     package = workspace.loadPackage(trialCode)
     return _json({
       "package": package,
-      "observationCount": len(workspace.loadObservations(trialCode)),
+      "observationCount": workspace.valueCount(trialCode),
       "contentHash": workspace.contentHashFor(trialCode),
     })
 

@@ -173,7 +173,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     done = request.args.get("done")
     return {
       "package": package,
-      "observationCount": len(workspace.loadObservations(trialCode)),
+      "observationCount": workspace.valueCount(trialCode),
       "contentHash": workspace.contentHashFor(trialCode),
       "plotCount": len(layout.plots),
       "blocks": fieldBlocks(layout, package),

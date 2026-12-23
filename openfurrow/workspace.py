@@ -671,6 +671,11 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.view, f"trial:{trialCode}") as session:
       return _loadPackage(session, trialCode)
 
+  def valueCount(self, trialCode: str) -> int:
+    """How many values the trial holds, counted in the store rather than read."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return sum(_valueCounts(session, trialCode).values())
+
   def loadObservations(self, trialCode: str) -> list[Observation]:
     """The stored observations for `trialCode` (empty if none imported yet)."""
     with self._acting(Permission.view, f"trial:{trialCode}") as session:

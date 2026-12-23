@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, column, event, inspect, select
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, column, event, insert, inspect, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
@@ -1337,6 +1337,25 @@ def readSnapshot(engine: Engine) -> Iterator[Session]:
     with Session(bind=connection) as session:
       yield session
     connection.rollback()
+
+
+# PostgreSQL answers every statement over the network, so many rows go in one INSERT; its limit is 65,535 placeholders.
+# SQLite is in the same process and reuses a prepared statement, where one INSERT of many values is three times slower
+# than the same rows given to one statement (measured on a layout of 2,000 plots and 2,000 values).
+_valuesAtOnce = {"postgresql": 60000}
+
+
+def insertRows(session: Session, table, rows: list[dict]) -> None:
+  """Add rows in as few statements as the database it is written to answers fastest."""
+  if not rows:
+    return
+  placeholders = _valuesAtOnce.get(session.get_bind().dialect.name)
+  if placeholders is None:
+    session.execute(insert(table), rows)
+    return
+  atATime = max(1, placeholders // max(max(len(row) for row in rows), 1))
+  for start in range(0, len(rows), atATime):
+    session.execute(insert(table).values(rows[start:start + atATime]))
 
 
 def _sqlitePragmas(dbapiConnection, connectionRecord) -> None:

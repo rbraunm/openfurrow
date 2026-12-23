@@ -5,13 +5,13 @@ from __future__ import annotations
 
 import datetime
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from openfurrow.identity.model import Actor
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.valueRecord import Circumstance, ValueRevision, ValueSource
-from openfurrow.store.database import ObservationRevisionRow
+from openfurrow.store.database import ObservationRevisionRow, insertRows
 from openfurrow.store.tasks import stored
 
 ValueKey = tuple[int, str, int | None]
@@ -48,9 +48,8 @@ def writeRevisions(
       "source": source.value, "reason": reason, "observedAt": own.observedAt, "observedBy": own.observedBy,
       "observedWhere": own.observedWhere,
     })
-  if written:
-    # A revision is written once and read back by its own queries: the rows go in together, without the session making an object of each.
-    session.execute(insert(ObservationRevisionRow), written)
+  # A revision is written once and read back by its own queries: the rows go in together, without the session making an object of each.
+  insertRows(session, ObservationRevisionRow, written)
   session.flush()
 
 
