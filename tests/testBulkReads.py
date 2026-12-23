@@ -9,7 +9,7 @@ from sqlalchemy import event
 from openfurrow import Observation, TrialPackage, Workspace
 from openfurrow.i18n import translatorFor
 from openfurrow.service import createApp
-from openfurrow.store.database import TrialNotFoundError, openEngine
+from openfurrow.store.database import ObservationRow, StoreError, TrialNotFoundError, changeRows, insertRows, openEngine
 from openfurrow.store.repository import loadPackage, loadPackages, readAgain, sessionScope
 from openfurrow.store.trialList import plotCounts, valuesRecorded
 
@@ -149,3 +149,21 @@ def testABigTrialsMapIsOnAPageOfItsOwn(newStore):
   map = client.get("/trials/MAP-BIG/map")
   assert map.status_code == 200 and map.get_data(as_text=True).count('class="plot-number code"') == 300
   workspace.close()
+
+
+def testRowsOfTwoShapesAreRefusedRatherThanWrittenWrong(store):
+  """Rows written together are compiled from the first; one that names other columns would be written wrong."""
+  workspace, location = store
+  engine = openEngine(location)
+  try:
+    with sessionScope(engine) as session:
+      with pytest.raises(StoreError, match="written to 'observation' together name"):
+        insertRows(session, ObservationRow, [
+          {"trialCode": "T-00", "plotNumber": 901, "assessmentCode": "YIELD", "subsample": 0, "numericValue": 1.0, "textValue": None, "outOfRangeConfirmed": False},
+          {"trialCode": "T-00", "plotNumber": 902, "assessmentCode": "YIELD", "subsample": 0, "numericValue": 2.0}])
+      with pytest.raises(StoreError, match="written to 'observation' together name"):
+        changeRows(session, ObservationRow, ("trialCode", "plotNumber", "assessmentCode", "subsample"), [
+          {"trialCode": "T-00", "plotNumber": 901, "assessmentCode": "YIELD", "subsample": 0, "numericValue": 1.0},
+          {"trialCode": "T-00", "plotNumber": 902, "assessmentCode": "YIELD", "subsample": 0, "textValue": "low"}])
+  finally:
+    engine.dispose()

@@ -1347,10 +1347,19 @@ def readSnapshot(engine: Engine) -> Iterator[Session]:
 _valuesAtOnce = {"postgresql": 60000}
 
 
+def _sameShape(table, rows: list[dict]) -> None:
+  """Rows written together are compiled from the first, so a row of another shape would be written wrong."""
+  wanted = set(rows[0])
+  odd = next((row for row in rows if set(row) != wanted), None)
+  if odd is not None:
+    raise StoreError(f"rows written to '{table.__tablename__}' together name {sorted(wanted)} and {sorted(odd)}; they are written one shape at a time")
+
+
 def insertRows(session: Session, table, rows: list[dict]) -> None:
   """Add rows in as few statements as the database it is written to answers fastest."""
   if not rows:
     return
+  _sameShape(table, rows)
   placeholders = _valuesAtOnce.get(session.get_bind().dialect.name)
   if placeholders is None:
     session.execute(insert(table), rows)
@@ -1368,6 +1377,7 @@ def changeRows(session: Session, table, keyNames: tuple[str, ...], rows: list[di
   """
   if not rows:
     return
+  _sameShape(table, rows)
   columns = [name for name in rows[0] if name not in keyNames]
   if session.get_bind().dialect.name != "postgresql":
     session.execute(update(table), rows)
