@@ -31,6 +31,10 @@ error <- anova(aov(y ~ environment + environment:factor(rep) + treatment + envir
 pooled <- error["Residuals", "Mean Sq"]
 stab <- stability.par(means, rep = length(unique(plots$rep)), MSerror = pooled, alpha = 0.05)
 held <- stab$analysis
+own <- stab$stability
+for (row in rownames(own))
+  cat("shukla", row, paste(format(as.numeric(own[row, c("Stab.var", "Rank")]), digits = 15), collapse = ","), "
+")
 cat("heterogeneity:", format(held["Heterogeneity", "Sum Sq"], digits = 15), ",", format(held["Heterogeneity", "F value"], digits = 15), "\n")
 cat("residual:", format(held["Residual", "Sum Sq"], digits = 15), ",", format(held["Residual", "F value"], digits = 15), "\n")
 scores <- fit$biplot
@@ -136,7 +140,7 @@ def testTheComponentsAndThePartitionAreAgricolaesOwn(tmp_path):
   assert done.returncode == 0, done.stderr
   lines = done.stdout.strip().splitlines()
   numbers = lambda text: [float(one) for one in text.replace(" ", "").split(",")]
-  told = {name: numbers(values) for name, _, values in (line.partition(":") for line in lines if not line.startswith("score "))}
+  told = {name: numbers(values) for name, _, values in (line.partition(":") for line in lines if not line.startswith(("score ", "shukla ")))}
   scores = {label: numbers(rest) for _, kind, label, rest in (line.split(None, 3) for line in lines if line.startswith("score "))}
     # agricolae rounds its own tables: AMMI's sums of squares to six decimals and its F values to two, stability.par's to four.
   assert [one.sumOfSquares for one in held.components] == pytest.approx(told["componentSums"], abs=5e-7)
@@ -147,6 +151,16 @@ def testTheComponentsAndThePartitionAreAgricolaesOwn(tmp_path):
   assert partition["deviations"].sumOfSquares == pytest.approx(told["residual"][0], abs=5e-5)
   assert partition["regressions"].fStatistic == pytest.approx(told["heterogeneity"][1], abs=5e-3)
   assert partition["deviations"].fStatistic == pytest.approx(told["residual"][1], abs=5e-3)
+  shukla = {label: numbers(rest) for _, label, rest in (line.split(None, 2) for line in lines if line.startswith("shukla "))}
+  ours = {one.treatmentCode: one for one in held.lines}
+  assert set(shukla) == set(ours)
+  assert [ours[code].stabilityVariance for code in shukla] == pytest.approx([values[0] for values in shukla.values()], abs=5e-5)
+  assert all(ours[code].stabilityRank >= 1 and ours[code].yieldRank >= 1 for code in ours)
+  byVariance = sorted(ours, key=lambda code: ours[code].stabilityVariance)
+  assert [ours[code].stabilityRank for code in byVariance] == sorted(ours[code].stabilityRank for code in ours)
+  byMean = sorted(ours, key=lambda code: -ours[code].mean)
+  assert [ours[code].yieldRank for code in byMean] == sorted(ours[code].yieldRank for code in ours)
+  assert all(ours[code].rankSum == ours[code].yieldRank + ours[code].stabilityRank for code in ours)
   # A component's sign is arbitrary in both: what matters is that the treatments and the environments carry the same one.
   for number in (0, 1):
     ours = {code: held.treatmentScores[code][number] for code in held.treatments} | {code: held.environmentScores[code][number] for code in held.environments}
@@ -169,6 +183,8 @@ def testTheReportAndTheAPIHaveIt(newStore):
   assert "## How each treatment answers the environment" in report
   assert "### The interaction's principal components (AMMI)" in report and "| PC1 |" in report
   assert "### Which environments agree" in report and "Behaves" in report
+  assert "### Each treatment's own share of the interaction" in report and "| Stability variance | F | P | Rank by mean |" in report.replace("\n", " ")
+  assert "### The treatments and the environments on the first two components" in report
   workspace.setSetting("server", "analysis.stability", "none")
   assert "answers the environment" not in workspace.reportAcrossTrials(codes, "YIELD").markdown
   workspace.setSetting("server", "analysis.stability", "stability")
@@ -178,6 +194,7 @@ def testTheReportAndTheAPIHaveIt(newStore):
   answer = client.get(f"/api/v1/across-trials/stability?{query}").json
   assert answer["environments"] == codes and len(answer["lines"]) == len(answer["treatments"])
   assert [one["number"] for one in answer["components"]] == [1, 2]
+  assert all(one["stabilityVariance"] is not None and one["rankSum"] == one["yieldRank"] + one["stabilityRank"] for one in answer["lines"])
   assert client.get(f"/api/v1/across-trials/stability?{query}&environments=sometimes").status_code == 400
   two = "&".join([f"trial={codes[0]}", f"trial={codes[1]}", "assessment=YIELD"])
   assert client.get(f"/api/v1/across-trials/stability?{two}").status_code == 400, "two environments tell no answer to the environment"

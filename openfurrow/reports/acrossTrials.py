@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 from openfurrow.analysis import AnalysisError, CombinedResult, MeanComparison, separateMeans
-from openfurrow.analysis.stability import StabilityAnalysis, analyzeStability
+from openfurrow.analysis.stability import StabilityAnalysis, StabilityResult, analyzeStability
 from openfurrow.analysis.acrossTrials import TrialInputs
 from openfurrow.analysis.missingPlots import SumsOfSquares
 from openfurrow.analysis.transforms import backTransformMean
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.reports import report as single
+from openfurrow.reports.biplots import Biplot, BiplotPoint
 from openfurrow.reports.report import ReportWithCharts, interactionChart
 from openfurrow.schema.assessment import Transform
 from openfurrow.schema.document import TrialDocument, contentHash
@@ -119,6 +120,16 @@ def _means(result: CombinedResult, trials: list[TrialInputs], translator: Transl
           *([] if chart is None else single._chartLines(chart))]
 
 
+def _biplotOf(held: StabilityResult, translator: Translator) -> Biplot:
+  """The treatments and the environments on the first two components, each named as the tables name it."""
+  axis = lambda number: translator.text("report.stability.biplotAxis", number=translator.integer(number),
+                                        share=translator.number(held.components[number - 1].sharePercent, decimals=1))
+  return Biplot(
+    title=translator.text("report.stability.biplot"), caption=translator.text("report.stability.biplot"), xTitle=axis(1), yTitle=axis(2), decimals=3,
+    treatments=[BiplotPoint(label=code, x=scores[0], y=scores[1]) for code, scores in held.treatmentScores.items()],
+    environments=[BiplotPoint(label=code, x=scores[0], y=scores[1]) for code, scores in held.environmentScores.items()])
+
+
 def _stabilityLines(result: CombinedResult, significanceLevel: float, translator: Translator) -> list[str]:
   """Each treatment's regression on the environment, the interaction's partition and its components, and which environments agree."""
   text = lambda key, **values: translator.text(f"report.stability.{key}", **values)
@@ -155,11 +166,20 @@ def _stabilityLines(result: CombinedResult, significanceLevel: float, translator
     [[f"PC{one.number}", translator.integer(one.degreesOfFreedom), number(one.sumOfSquares), number(one.meanSquare),
       translator.number(one.fStatistic, decimals=2), single._probabilityCell(one.pValue, translator),
       translator.number(one.sharePercent, decimals=1), translator.number(one.cumulativePercent, decimals=1)] for one in held.components], translator)]
+  if held.lines[0].stabilityVariance is not None:
+    lines += ["", f"### {text('shukla')}", "", text("shuklaNote"), "", *single._table(
+      [translator.text("report.means.column.treatment"), translator.text("report.across.column.mean"), text("column.stabilityVariance"),
+       translator.text("report.anova.column.fStatistic"), translator.text("report.anova.column.probability"), text("column.yieldRank"),
+       text("column.stabilityRank"), text("column.rankSum")],
+      [[one.treatmentCode, number(one.mean), number(one.stabilityVariance), translator.number(one.stabilityFStatistic, decimals=2),
+        single._probabilityCell(one.stabilityPValue, translator), translator.integer(one.yieldRank), translator.integer(one.stabilityRank),
+        translator.integer(one.rankSum)] for one in held.lines], translator)]
   if len(held.components) >= 2:
     lines += ["", f"### {text('scores')}", "", *single._table(
       [text("column.what"), "PC1", "PC2"],
       [[code, translator.number(scores[0], decimals=3), translator.number(scores[1], decimals=3)]
        for code, scores in (*held.treatmentScores.items(), *held.environmentScores.items())], translator)]
+    lines += ["", f"### {text('biplot')}", "", text("biplotNote"), "", *single._chartLines(_biplotOf(held, translator))]
   lines += ["", f"### {text('agreement')}", "", text("agreementNote"), "", *single._table(
     ["", *held.environments],
     [[name, *(translator.number(value, decimals=3) for value in row)] for name, row in zip(held.environments, held.environmentCorrelations)], translator), ""]

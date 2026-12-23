@@ -2985,6 +2985,22 @@
       "text": "معاملة أو بيئة",
       "status": "machineDraft"
     },
+    "report.stability.column.stabilityVariance": {
+      "text": "تباين الثبات",
+      "status": "machineDraft"
+    },
+    "report.stability.column.yieldRank": {
+      "text": "الرتبة بالمتوسط",
+      "status": "machineDraft"
+    },
+    "report.stability.column.stabilityRank": {
+      "text": "الرتبة بالثبات",
+      "status": "machineDraft"
+    },
+    "report.stability.column.rankSum": {
+      "text": "مجموع الرتب",
+      "status": "machineDraft"
+    },
     "report.stability.predictable": {
       "text": "على نحو متوقع",
       "status": "machineDraft"
@@ -3027,6 +3043,26 @@
     },
     "report.stability.notTold": {
       "text": "لا توجد استجابة للبيئة لعرضها: {reason}",
+      "status": "machineDraft"
+    },
+    "report.stability.shukla": {
+      "text": "نصيب كل معاملة من التفاعل",
+      "status": "machineDraft"
+    },
+    "report.stability.shuklaNote": {
+      "text": "تباين الثبات لشوكلا (1972) هو ما تضيفه المعاملة الواحدة الى التفاعل، على مقياس القطعة، ويختبر مقابل الخطا المجمع. والمعاملة ذات التباين الصغير تستجيب لكل بيئة كما تستجيب المعاملة المتوسطة. اما مجموع رتب كانغ (1988) فيجمع الرتبة بالمتوسط والرتبة بذلك التباين: واصغر مجموع هو المعاملة المختارة حين يهم الامران.",
+      "status": "machineDraft"
+    },
+    "report.stability.biplot": {
+      "text": "المعاملات والبيئات على اول مركبتين",
+      "status": "machineDraft"
+    },
+    "report.stability.biplotNote": {
+      "text": "كل بيئة شعاع من المركز: فكلما طال زاد فصل تلك البيئة بين المعاملات. والمعاملة القريبة من المركز تستجيب لكل البيئات سواء؛ والبعيدة على شعاع بيئة تحسن فيها بصورة غير معتادة، والمقابلة لها تسوء كذلك. والبيئتان اللتان يشير شعاعاهما الى الجهة نفسها ترتبان المعاملات ترتيبا واحدا.",
+      "status": "machineDraft"
+    },
+    "report.stability.biplotAxis": {
+      "text": "المركبة {number} ({share}% من التفاعل)",
       "status": "machineDraft"
     },
     "report.spatial.heading": {

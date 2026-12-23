@@ -2985,6 +2985,22 @@
       "text": "Tratamiento o ambiente",
       "status": "machineDraft"
     },
+    "report.stability.column.stabilityVariance": {
+      "text": "Varianza de estabilidad",
+      "status": "machineDraft"
+    },
+    "report.stability.column.yieldRank": {
+      "text": "Rango por media",
+      "status": "machineDraft"
+    },
+    "report.stability.column.stabilityRank": {
+      "text": "Rango por estabilidad",
+      "status": "machineDraft"
+    },
+    "report.stability.column.rankSum": {
+      "text": "Suma de rangos",
+      "status": "machineDraft"
+    },
     "report.stability.predictable": {
       "text": "de forma previsible",
       "status": "machineDraft"
@@ -3027,6 +3043,26 @@
     },
     "report.stability.notTold": {
       "text": "No hay respuesta al ambiente que mostrar: {reason}",
+      "status": "machineDraft"
+    },
+    "report.stability.shukla": {
+      "text": "La parte de la interaccion propia de cada tratamiento",
+      "status": "machineDraft"
+    },
+    "report.stability.shuklaNote": {
+      "text": "La varianza de estabilidad de Shukla (1972) es lo que un tratamiento anade a la interaccion, en la escala de una parcela, contrastada con el error combinado. Un tratamiento con varianza pequena responde a cada ambiente como el tratamiento medio. La suma de rangos de Kang (1988) suma el rango por media y el rango por esa varianza: la suma menor es el tratamiento a elegir cuando importan ambos.",
+      "status": "machineDraft"
+    },
+    "report.stability.biplot": {
+      "text": "Los tratamientos y los ambientes en los dos primeros componentes",
+      "status": "machineDraft"
+    },
+    "report.stability.biplotNote": {
+      "text": "Cada ambiente es un rayo desde el centro: cuanto mas largo, mas separa ese ambiente a los tratamientos. Un tratamiento cerca del centro responde igual a cada ambiente; uno alejado a lo largo del rayo de un ambiente rinde alli inusualmente bien, y uno opuesto inusualmente mal. Dos ambientes cuyos rayos apuntan igual ordenan los tratamientos igual.",
+      "status": "machineDraft"
+    },
+    "report.stability.biplotAxis": {
+      "text": "CP{number} ({share}% de la interaccion)",
       "status": "machineDraft"
     },
     "report.spatial.heading": {

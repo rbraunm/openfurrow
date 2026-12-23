@@ -460,6 +460,16 @@ textarea.deviation-description { font-family: var(--sans); font-size: 1rem; }
 .trial-filter { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: end; margin-block: 1rem; }
 .trial-filter label { display: grid; gap: 0.2rem; }
 
+.biplot-chart { display: block; max-width: none; font-family: var(--sans); }
+.biplot-chart .chart-grid { stroke: var(--line); stroke-width: 1; }
+.biplot-chart .chart-axis { stroke: var(--furrow); stroke-width: 1.5; }
+.biplot-chart .chart-hit { fill: transparent; }
+.biplot-chart .chart-tick, .biplot-chart .chart-label { fill: var(--furrow); font-size: 12px; font-variant-numeric: tabular-nums; }
+.biplot-chart .chart-axis-title { fill: var(--furrow); font-size: 12px; }
+.biplot-chart .chart-point { fill: #005DB9; stroke: var(--paper); stroke-width: 1.5; }
+.biplot-chart .chart-ray-line { fill: none; stroke: #D17400; stroke-width: 1.5; }
+.biplot-chart .chart-ray-head { fill: #D17400; }
+.biplot-chart .chart-ray-label { fill: #8A4B00; }
 .line-chart { display: block; max-width: none; font-family: var(--sans); }
 .line-chart .chart-grid { stroke: var(--line); stroke-width: 1; }
 .line-chart .chart-error { stroke: var(--ink); stroke-width: 1.5; fill: none; }

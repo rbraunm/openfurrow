@@ -2985,6 +2985,22 @@
       "text": "Traitement ou milieu",
       "status": "machineDraft"
     },
+    "report.stability.column.stabilityVariance": {
+      "text": "Variance de stabilite",
+      "status": "machineDraft"
+    },
+    "report.stability.column.yieldRank": {
+      "text": "Rang par moyenne",
+      "status": "machineDraft"
+    },
+    "report.stability.column.stabilityRank": {
+      "text": "Rang par stabilite",
+      "status": "machineDraft"
+    },
+    "report.stability.column.rankSum": {
+      "text": "Somme des rangs",
+      "status": "machineDraft"
+    },
     "report.stability.predictable": {
       "text": "de facon previsible",
       "status": "machineDraft"
@@ -3027,6 +3043,26 @@
     },
     "report.stability.notTold": {
       "text": "Il n’y a pas de reponse au milieu a montrer : {reason}",
+      "status": "machineDraft"
+    },
+    "report.stability.shukla": {
+      "text": "La part d’interaction propre a chaque traitement",
+      "status": "machineDraft"
+    },
+    "report.stability.shuklaNote": {
+      "text": "La variance de stabilite de Shukla (1972) est ce qu’un traitement ajoute a l’interaction, a l’echelle d’une parcelle, testee contre l’erreur groupee. Un traitement dont la variance est petite repond a chaque environnement comme le traitement moyen. La somme des rangs de Kang (1988) additionne le rang par moyenne et le rang par cette variance : la plus petite somme designe le traitement a choisir quand les deux comptent.",
+      "status": "machineDraft"
+    },
+    "report.stability.biplot": {
+      "text": "Les traitements et les environnements sur les deux premieres composantes",
+      "status": "machineDraft"
+    },
+    "report.stability.biplotNote": {
+      "text": "Chaque environnement est un rayon partant du centre : plus il est long, plus cet environnement separe les traitements. Un traitement proche du centre repond de la meme facon a chaque environnement ; un traitement eloigne le long du rayon d’un environnement y reussit exceptionnellement bien, et un traitement oppose exceptionnellement mal. Deux environnements dont les rayons pointent dans le meme sens classent les traitements de la meme facon.",
+      "status": "machineDraft"
+    },
+    "report.stability.biplotAxis": {
+      "text": "CP{number} ({share}% de l’interaction)",
       "status": "machineDraft"
     },
     "report.spatial.heading": {

@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from enum import Enum
 
 import numpy
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from openfurrow.analysis.anova import AnalysisError
 from openfurrow.analysis.distributions import fDistributionSurvival, tDistributionSurvival
@@ -56,6 +56,14 @@ class StabilityLine(BaseModel):
   deviationFStatistic: float
   deviationPValue: float
   settled: bool
+  stabilityVariance: float | None = Field(
+    default=None, description="Shukla's (1972) stability variance: this treatment's own share of the interaction, on the scale of a plot. Absent with fewer "
+                              "than three treatments, which leave it undefined.")
+  stabilityFStatistic: float | None = None
+  stabilityPValue: float | None = None
+  yieldRank: int | None = Field(default=None, description="1 for the highest mean.")
+  stabilityRank: int | None = Field(default=None, description="1 for the smallest stability variance.")
+  rankSum: int | None = Field(default=None, description="Kang's (1988) rank-sum: the two ranks added, the smallest being the treatment to pick.")
 
 
 class Component(BaseModel):
@@ -175,6 +183,7 @@ def analyzeStability(
       fStatistic=ratio, pValue=fDistributionSurvival(ratio, freedom, errorDegreesOfFreedom),
       sharePercent=100.0 * sumOfSquares / total if total > 0.0 else 0.0, cumulativePercent=running))
 
+  lines = _withStabilityVariance(lines, interaction, perMean, errorMeanSquare, errorDegreesOfFreedom)
   left, values, right = numpy.linalg.svd(interaction, full_matrices=False)
   scaled = numpy.sqrt(values[:len(components)])
   treatmentScores = {code: [float(one) for one in left[place, :len(components)] * scaled] for place, code in enumerate(treatments)}
@@ -188,6 +197,36 @@ def analyzeStability(
     partition=_partition(perMean * slopeSums, perMean * deviationSums, len(treatments), len(environments), errorMeanSquare, errorDegreesOfFreedom),
     lines=lines, components=components, treatmentScores=treatmentScores, environmentScores=environmentScores,
     environmentCorrelations=[[float(one) for one in row] for row in numpy.atleast_2d(correlations)], significanceLevel=significanceLevel)
+
+
+def _ranked(values: Sequence[float]) -> list[int]:
+  """Each value's place from the smallest, the same place where they are equal."""
+  order = sorted(range(len(values)), key=lambda place: values[place])
+  places = [0] * len(values)
+  for index, place in enumerate(order):
+    places[place] = index + 1 if index == 0 or values[place] != values[order[index - 1]] else places[order[index - 1]]
+  return places
+
+
+def _withStabilityVariance(
+  lines: list[StabilityLine], interaction: numpy.ndarray, perMean: int, errorMeanSquare: float, errorDegreesOfFreedom: int,
+) -> list[StabilityLine]:
+  """Shukla's stability variance of each treatment, its test against the error, and Kang's rank-sum of yield and stability."""
+  treatments, environments = interaction.shape
+  if treatments < 3:
+    return lines
+  own = (interaction ** 2).sum(axis=1)
+  variances = perMean * (treatments * (treatments - 1) * own - float(own.sum())) / ((environments - 1) * (treatments - 1) * (treatments - 2))
+  stabilityRanks = _ranked([float(one) for one in variances])
+  yieldRanks = _ranked([-one.mean for one in lines])
+  held = []
+  for line, variance, stabilityRank, yieldRank in zip(lines, variances, stabilityRanks, yieldRanks):
+    ratio = float(variance) / errorMeanSquare
+    held.append(line.model_copy(update={
+      "stabilityVariance": float(variance), "stabilityFStatistic": ratio,
+      "stabilityPValue": fDistributionSurvival(ratio, environments - 1, errorDegreesOfFreedom),
+      "yieldRank": yieldRank, "stabilityRank": stabilityRank, "rankSum": yieldRank + stabilityRank}))
+  return held
 
 
 def _partition(slopes: float, deviations: float, treatments: int, environments: int, errorMeanSquare: float, errorDegreesOfFreedom: int) -> list[Partition]:

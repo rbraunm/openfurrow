@@ -7801,6 +7801,22 @@
       "text": "Treatment or environment",
       "status": "source"
     },
+    "report.stability.column.stabilityVariance": {
+      "text": "Stability variance",
+      "status": "source"
+    },
+    "report.stability.column.yieldRank": {
+      "text": "Rank by mean",
+      "status": "source"
+    },
+    "report.stability.column.stabilityRank": {
+      "text": "Rank by stability",
+      "status": "source"
+    },
+    "report.stability.column.rankSum": {
+      "text": "Rank-sum",
+      "status": "source"
+    },
     "report.stability.predictable": {
       "text": "predictably",
       "status": "source"
@@ -7843,6 +7859,26 @@
     },
     "report.stability.notTold": {
       "text": "There is no answer to the environment to show: {reason}",
+      "status": "source"
+    },
+    "report.stability.shukla": {
+      "text": "Each treatment's own share of the interaction",
+      "status": "source"
+    },
+    "report.stability.shuklaNote": {
+      "text": "Shukla's (1972) stability variance is what one treatment adds to the interaction, on the scale of a plot, tested against the pooled error. A treatment whose variance is small answers every environment as the average treatment does. Kang's (1988) rank-sum adds the rank by mean to the rank by that variance: the smallest sum is the treatment to choose where both matter.",
+      "status": "source"
+    },
+    "report.stability.biplot": {
+      "text": "The treatments and the environments on the first two components",
+      "status": "source"
+    },
+    "report.stability.biplotNote": {
+      "text": "Each environment is a ray from the middle: the longer it is, the more that environment sets the treatments apart. A treatment near the middle answers every environment alike; one far out along an environment's ray does unusually well there, and one opposite it unusually badly. Two environments whose rays point the same way rank the treatments alike.",
+      "status": "source"
+    },
+    "report.stability.biplotAxis": {
+      "text": "PC{number} ({share}% of the interaction)",
       "status": "source"
     },
     "report.spatial.heading": {

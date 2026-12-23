@@ -11,6 +11,7 @@ from xml.sax.saxutils import escape
 
 from openfurrow.i18n import Translator
 from openfurrow.interop.workbook import plainText
+from openfurrow.reports.biplots import Biplot, biplotRange
 from openfurrow.reports.boxCharts import BoxChart, boxAxisRange
 from openfurrow.reports.charts import MeansChart, axisRange, tickDecimals
 from openfurrow.reports.curveCharts import CurveChart, curveAxisRange, standIn
@@ -247,8 +248,32 @@ def _curvePlot(chart: CurveChart) -> str:
           f'<c:crossAx val="1"/><c:crosses val="min"/><c:majorUnit val="{step!r}"/></c:valAx>')
 
 
+def _biplotPlot(chart: Biplot) -> str:
+  """The treatments as marks and each environment as a ray from the middle, on two axes of the same reach so that distances and angles are read as drawn."""
+  reach, step = biplotRange(chart)
+  filled = lambda color: f'<a:solidFill><a:srgbClr val="{color}"/></a:solidFill>'
+  treatments, environments = _seriesColors[0], _seriesColors[1]
+  held = [f'<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>{_t(chart.title)}</c:v></c:tx><c:spPr>{_outline(None)}</c:spPr>'
+          f'<c:marker><c:symbol val="circle"/><c:size val="6"/><c:spPr>{filled(treatments)}{_outline(treatments)}</c:spPr></c:marker>'
+          f'{_labels([one.label for one in chart.treatments])}<c:xVal>{_numbers([one.x for one in chart.treatments])}</c:xVal>'
+          f'<c:yVal>{_numbers([one.y for one in chart.treatments])}</c:yVal><c:smooth val="0"/></c:ser>']
+  for index, one in enumerate(chart.environments, start=1):
+    held.append(f'<c:ser><c:idx val="{index}"/><c:order val="{index}"/><c:tx><c:v>{_t(one.label)}</c:v></c:tx><c:spPr>{_outline(environments, 19050)}</c:spPr>'
+                f'<c:marker><c:symbol val="square"/><c:size val="5"/><c:spPr>{filled(environments)}{_outline(environments)}</c:spPr></c:marker>'
+                f'{_labels(["", one.label])}<c:xVal>{_numbers([0.0, one.x])}</c:xVal><c:yVal>{_numbers([0.0, one.y])}</c:yVal><c:smooth val="0"/></c:ser>')
+  axis = lambda identifier, other, words, turned, position: (
+    f'<c:valAx><c:axId val="{identifier}"/><c:scaling><c:orientation val="minMax"/><c:max val="{reach!r}"/><c:min val="{-reach!r}"/></c:scaling><c:delete val="0"/>'
+    f'<c:axPos val="{position}"/><c:majorGridlines><c:spPr>{_outline("E4E0D6")}</c:spPr></c:majorGridlines>'
+    f'<c:title><c:tx><c:rich><a:bodyPr{chr(32) + chr(114) + "ot=" + chr(34) + "-5400000" + chr(34) + " vert=" + chr(34) + "horz" + chr(34) if turned else ""}/>'
+    f'<a:p><a:r><a:rPr lang="en-US" sz="900" b="0"/><a:t>{_t(words)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>'
+    f'<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>'
+    f'<c:spPr>{_outline(_line)}</c:spPr><c:crossAx val="{other}"/><c:crossesAt val="0"/><c:majorUnit val="{step!r}"/></c:valAx>')
+  return (f'<c:scatterChart><c:scatterStyle val="lineMarker"/><c:varyColors val="0"/>{"".join(held)}<c:axId val="1"/><c:axId val="2"/></c:scatterChart>'
+          + axis(1, 2, chart.xTitle, False, "b") + axis(2, 1, chart.yTitle, True, "l"))
+
+
 def _chartPart(chart: Chart) -> str:
-  plot = {MeansChart: _meansPlot, LineChart: _linePlot, BoxChart: _boxPlot, CurveChart: _curvePlot}[type(chart)](chart)
+  plot = {MeansChart: _meansPlot, LineChart: _linePlot, BoxChart: _boxPlot, CurveChart: _curvePlot, Biplot: _biplotPlot}[type(chart)](chart)
   legend = '<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>' if isinstance(chart, LineChart) else ""
   return (f'<c:chartSpace xmlns:c="{_drawing}/chart" xmlns:a="{_drawing}/main" xmlns:r="{_office}"><c:roundedCorners val="0"/><c:chart><c:autoTitleDeleted val="1"/>'
           f'<c:plotArea><c:layout/>{plot}</c:plotArea>{legend}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart>'
@@ -256,7 +281,7 @@ def _chartPart(chart: Chart) -> str:
 
 
 def _chartInText(chart: Chart, number: int, isRightToLeft: bool) -> str:
-  places = 8 if isinstance(chart, CurveChart) else len(chart.places if isinstance(chart, LineChart) else chart.boxes if isinstance(chart, BoxChart) else chart.bars)
+  places = 8 if isinstance(chart, (CurveChart, Biplot)) else len(chart.places if isinstance(chart, LineChart) else chart.boxes if isinstance(chart, BoxChart) else chart.bars)
   width, height = int(min(6.4, max(3.4, 1.1 + 0.52 * places)) * _emuPerInch), int(2.9 * _emuPerInch)
   described = _t(f"{chart.title}. {chart.caption}").replace('"', "&quot;")
   name = _t(chart.title).replace('"', "&quot;")
