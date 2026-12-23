@@ -110,6 +110,21 @@ def testANoteFromTheFieldIsListedAndADeviationIsStatedFromIt(served):
   assert len(workspace.plotNotes(trialCode)) == 1
 
 
+def testTheFieldMapMarksAPlotThatHasANote(served):
+  workspace, layout, _, client = served
+  plot = firstOfBlock(layout, 1)
+  assert "plot-noted" not in text(client.get(f"/trials/{trialCode}"))
+  workspace.recordPlotNote(trialCode, PlotNoteFacts(
+    plotNumber=plot, text="Flooded", writtenOn="2026-07-02", writtenBy="R. Ortiz"))
+  workspace.recordPlotNote(trialCode, PlotNoteFacts(
+    plotNumber=plot, text="Still under water", writtenOn="2026-07-09", writtenBy="R. Ortiz"))
+  for address in (f"/trials/{trialCode}", f"/trials/{trialCode}/map"):
+    page = text(client.get(address))
+    assert page.count("plot-noted") == 1, address
+    assert page.count('<span class="plot-mark plot-note-mark">note 1, 2</span>') == 1, address
+  assert escape(english.text("web.notes.mapNote")) in text(client.get(f"/trials/{trialCode}"))
+
+
 def testTheEntryTableSaysAPlotHasANote(served):
   workspace, layout, _, client = served
   plot = firstOfBlock(layout, 1)

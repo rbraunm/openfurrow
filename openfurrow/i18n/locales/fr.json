@@ -10244,6 +10244,14 @@
     "web.notes.fromNote": {
       "text": "Le formulaire ci-dessous reprend ce que dit la note {number}. Indiquez de quel type d’ecart il s’agit et ce qu’il signifie pour l’analyse, et modifiez les mots la ou il le faut.",
       "status": "machineDraft"
+    },
+    "web.notes.plotMark": {
+      "text": "note {numbers}",
+      "status": "machineDraft"
+    },
+    "web.notes.mapNote": {
+      "text": "Une parcelle marquee \"note\" porte une note du terrain, designee par son numero ; les notes sont listees avec les ecarts.",
+      "status": "machineDraft"
     }
   }
 }

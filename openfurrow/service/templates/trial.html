@@ -70,12 +70,13 @@
   </ul>
 
   {% if plotCount <= 240 %}
-  {{ fieldMapParts.fieldMap(fieldRows, blocks, package, colorOf, plotDeviations) }}
+  {{ fieldMapParts.fieldMap(fieldRows, blocks, package, colorOf, plotDeviations, plotNoteMarks) }}
   {% else %}
   <p class="intro">{{ t.text('web.trial.mapOfItsOwn', count=t.integer(plotCount)) }}</p>
   <p><a class="button button-quiet" href="{{ url_for('web.fieldMapPage', trialCode=package.trial.trialCode, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.trial.layoutHeading') }}</a></p>
   {% endif %}
   {% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
+  {% if plotNoteMarks %}<p class="help">{{ t.text('web.notes.mapNote') }}</p>{% endif %}
   </details>
 </section>
 

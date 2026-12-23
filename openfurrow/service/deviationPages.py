@@ -9,6 +9,7 @@ from flask import Blueprint, Response, redirect, render_template, request, url_f
 
 from openfurrow.identity.model import Permission
 from openfurrow.schema import AnalysisConsequence, Deviation, DeviationExtent, DeviationKind, PlotNote
+from openfurrow.schema.plotNote import notesByPlot
 from openfurrow.schema.deviation import factsFrom, withdrawalFrom
 from openfurrow.workspace import DeviationError, NotFoundError, Workspace
 
@@ -31,9 +32,11 @@ def deviationContext(workspace: Workspace, trialCode: str, held: frozenset | Non
       "numbers": ", ".join(str(deviation.number) for deviation in concerning),
       "excluding": any(deviation.consequence is AnalysisConsequence.valuesExcluded for deviation in concerning),
     }
+  written = workspace.plotNotes(trialCode)
   return {
     "deviations": workspace.deviations(trialCode),
-    "plotNotes": workspace.plotNotes(trialCode),
+    "plotNotes": written,
+    "plotNoteMarks": {plotNumber: ", ".join(str(note.number) for note in notes) for plotNumber, notes in notesByPlot(written).items()},
     "plotDeviations": marks,
     "mayRecordDeviations": Permission.editRecord in (workspace.permissionsAt(f"trial:{trialCode}") if held is None else held),
   }

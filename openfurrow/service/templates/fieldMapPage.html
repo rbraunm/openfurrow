@@ -18,6 +18,6 @@
   <li><span class="swatch" style="background: {{ item.color }}" aria-hidden="true"></span><span class="code">{{ item.code }}</span> {{ item.name }}</li>
   {% endfor %}
 </ul>
-{{ fieldMapParts.fieldMap(fieldRows, blocks, package, colorOf, plotDeviations) }}
+{{ fieldMapParts.fieldMap(fieldRows, blocks, package, colorOf, plotDeviations, plotNoteMarks) }}
 {% if plotDeviations %}<p class="help">{{ t.text('web.deviations.mapNote') }}</p>{% endif %}
 {% endblock %}

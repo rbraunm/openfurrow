@@ -10244,6 +10244,14 @@
     "web.notes.fromNote": {
       "text": "The form below holds what note {number} says. Say what kind of deviation it is and what it means for the analysis, and change the words where they need it.",
       "status": "humanApproved"
+    },
+    "web.notes.plotMark": {
+      "text": "note {numbers}",
+      "status": "humanApproved"
+    },
+    "web.notes.mapNote": {
+      "text": "A plot marked \"note\" has a note from the field, named by its number; the notes are listed with the deviations.",
+      "status": "humanApproved"
     }
   }
 }

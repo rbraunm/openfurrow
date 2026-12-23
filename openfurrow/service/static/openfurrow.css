@@ -430,7 +430,10 @@ table.audit td { vertical-align: top; font-size: 0.9rem; }
 .plot-excluded {
   background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ink) 14%, transparent) 6px 8px);
 }
+.plot-noted { outline: 2px dotted var(--ink); outline-offset: -3px; }
+.plot-deviation.plot-noted { outline-style: dashed; }
 .plot-mark { font-size: 0.68rem; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+.plot-note-mark { font-weight: 400; }
 .deviations { margin-block-start: 2.4rem; }
 .deviations-table tr.deviation-withdrawn td { color: var(--furrow); }
 .deviation-record { margin-block-start: 2rem; }

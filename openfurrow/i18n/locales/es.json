@@ -10244,6 +10244,14 @@
     "web.notes.fromNote": {
       "text": "El formulario de abajo contiene lo que dice la nota {number}. Indique de que clase de desviacion se trata y que significa para el analisis, y cambie las palabras donde haga falta.",
       "status": "machineDraft"
+    },
+    "web.notes.plotMark": {
+      "text": "nota {numbers}",
+      "status": "machineDraft"
+    },
+    "web.notes.mapNote": {
+      "text": "Una parcela marcada con \"nota\" tiene una nota del campo, indicada por su numero; las notas se listan junto a las desviaciones.",
+      "status": "machineDraft"
     }
   }
 }

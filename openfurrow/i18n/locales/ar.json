@@ -10244,6 +10244,14 @@
     "web.notes.fromNote": {
       "text": "يحمل النموذج أدناه ما تقوله الملاحظة {number}. بيّن نوع الانحراف وما يعنيه للتحليل، وغيّر الكلمات حيث يلزم.",
       "status": "machineDraft"
+    },
+    "web.notes.plotMark": {
+      "text": "ملاحظة {numbers}",
+      "status": "machineDraft"
+    },
+    "web.notes.mapNote": {
+      "text": "القطعة الموسومة بـ\"ملاحظة\" عليها ملاحظة من الحقل معرفة برقمها؛ والملاحظات مسرودة مع الانحرافات.",
+      "status": "machineDraft"
     }
   }
 }
