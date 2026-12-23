@@ -17,7 +17,7 @@ from openfurrow.schema.document import TrialDocument
 from openfurrow.schema.ontology import Ontology
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.site import Setting
-from openfurrow.schema.trialPackage import DesignType
+from openfurrow.schema.trialPackage import DesignType, Knowledge
 
 if TYPE_CHECKING:
   from openfurrow.interop.dataset import DatasetFacts
@@ -100,7 +100,9 @@ def _study(document: TrialDocument, closedOn: datetime.date | None) -> dict[str,
     "studyEndDate": closedOn or max(days, default=None), "contactInst": trial.organization, "locationCountry": site and site.country, "siteName": trial.site,
     "locationLatitude": site and site.latitude, "locationLongitude": site and site.longitude, "locationAltitude": site and _said(site.elevation),
     "expeDesignDesc": f"{_design[design.designType]}: {len(package.treatments)} treatments, {design.replications} replications, {plotCount} plots"
-                      + (f"; randomized by {design.randomizationMethod.value} from seed {design.randomizationSeed}" if design.randomizationSeed is not None else ""),
+                      + (f"; randomized by {design.randomizationMethod.value} from seed {design.randomizationSeed}" if design.randomizationSeed is not None else "")
+                      + ("; the assessments were made blind: whoever rated the plots was not told which treatment each had"
+                         if trial.assessmentKnowledge is Knowledge.blind else ""),
     "obsUnitLevelHierarchy": layers + (">subsample" if counts else ""),
     "obsUnitDesc": "Plots" + ("" if size is None or size.grossLength is None or size.grossWidth is None else f" of {_said(size.grossLength)} by {_said(size.grossWidth)}")
                    + (f", up to {max(counts)} subsamples in each" if counts else ""),

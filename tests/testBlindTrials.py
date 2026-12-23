@@ -216,3 +216,19 @@ def testTheNewTrialFormDeclaresABlindTrial(newStore):
   assert made.status_code == 302, text(made)
   assert operator.loadPackage("FORM-1").trial.assessmentKnowledge is Knowledge.blind
   operator.close()
+
+
+def testTheDatasetSaysTheAssessmentsWereMadeBlind(newStore):
+  """A published dataset must say what a reader needs to judge it, and blinding is one of those things."""
+  from openfurrow.interop.miappe import miappeOf
+  location = newStore("blindMiappe")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  workspace.addDocument(blindDocument(), standardStudy(workspace))
+  [study] = miappeOf(workspace._documentFor(trialCode)).rows["Study"]
+  assert "the assessments were made blind" in study["expeDesignDesc"]
+  workspace.close()
+  open_ = Workspace.create(newStore("openMiappe"), Actor.operator("t"))
+  open_.addDocument(blindDocument(Knowledge.open), standardStudy(open_))
+  [plain] = miappeOf(open_._documentFor(trialCode)).rows["Study"]
+  assert "blind" not in plain["expeDesignDesc"]
+  open_.close()
