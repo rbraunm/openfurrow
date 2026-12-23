@@ -42,6 +42,7 @@ from openfurrow.store.database import (
   insertRows,
 )
 from openfurrow.store.deviations import loadDeviations
+from openfurrow.schema.ontology import Ontology, OntologyTerm
 from openfurrow.store.plotNotes import loadPlotNotes
 from openfurrow.schema.application import Application, SoilMoisture
 from openfurrow.schema.assessment import (
@@ -347,6 +348,10 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       scoreMeanings=json.dumps(rating.scoreMeanings) if rating.scoreMeanings is not None else None,
       allowedValues=json.dumps(rating.allowedValues) if rating.allowedValues is not None else None,
       measurementKind=rating.measurementKind.value,
+      termOntology=None if rating.term is None else rating.term.ontology.value,
+      termIdentifier=None if rating.term is None else rating.term.identifier,
+      termLabel=None if rating.term is None else rating.term.label,
+      termRelease=None if rating.term is None else rating.term.release,
       transform=rating.transform.value,
       transformOffset=rating.transformOffset,
     ))
@@ -647,6 +652,8 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
       scoreMeanings=json.loads(row.scoreMeanings) if row.scoreMeanings is not None else None,
       allowedValues=json.loads(row.allowedValues) if row.allowedValues is not None else None,
       measurementKind=MeasurementKind(row.measurementKind),
+      term=None if row.termIdentifier is None else OntologyTerm(
+        ontology=Ontology(row.termOntology), identifier=row.termIdentifier, label=row.termLabel, release=row.termRelease),
       transform=Transform(row.transform),
       transformOffset=row.transformOffset,
     )

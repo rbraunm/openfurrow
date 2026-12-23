@@ -12,7 +12,9 @@ from typing import TYPE_CHECKING, Any
 
 from openfurrow.interop.material import materials
 from openfurrow.interop.workbook import Sheet, workbookBytes
+from openfurrow.schema.assessment import Rating
 from openfurrow.schema.document import TrialDocument
+from openfurrow.schema.ontology import Ontology
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.site import Setting
 from openfurrow.schema.trialPackage import DesignType
@@ -148,6 +150,17 @@ def _events(document: TrialDocument) -> list[dict[str, Any]]:
   return events
 
 
+# Where a term belongs on the checklist's sheet: a crop ontology or agronomy ontology term describes the variable, a plant trait ontology term the trait,
+# and a plant ontology term the thing the trait is of.
+_accessionColumns = {Ontology.cropOntology: "variableAccNumber", Ontology.agronomyOntology: "variableAccNumber", Ontology.plantTrait: "traitAccNumber",
+                     Ontology.plantOntology: "traitEntityAccessionNumber"}
+
+
+def _accession(rating: Rating) -> dict[str, Any]:
+  """The rating's ontology term in the column the checklist keeps for it."""
+  return {} if rating.term is None else {_accessionColumns[rating.term.ontology]: rating.term.identifier}
+
+
 def _variables(document: TrialDocument) -> list[dict[str, Any]]:
   found = []
   for one in document.package.assessments:
@@ -155,7 +168,7 @@ def _variables(document: TrialDocument) -> list[dict[str, Any]]:
     scale = rating.unit or ("; ".join(rating.allowedValues) if rating.allowedValues else "; ".join(f"{score} {meaning}" for score, meaning in rating.scores.items()) or None)
     found.append({
       "variableId": one.assessmentCode, "variableName": rating.name + (f", {one.timing}" if one.timing else ""), "traitName": rating.name, "traitEntity": rating.partRated,
-      "traitCharacteristic": rating.ratingType, "methodName": rating.method,
+      "traitCharacteristic": rating.ratingType, "methodName": rating.method, **_accession(rating),
       "methodDesc": f"worked out from other variables: {one.calculation.told()}" if one.calculation is not None else None if one.subsamples is None else f"{one.subsamples.count} subsamples a plot, combined by their {one.subsamples.rule.value}", "scaleName": scale,
       "timeScale": one.date and f"rated on {one.date.isoformat()}"})
   return found

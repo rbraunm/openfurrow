@@ -1381,12 +1381,20 @@
       "text": "Qué significa cada puntuación",
       "status": "machineDraft"
     },
+    "report.ratings.column.term": {
+      "text": "Termino de ontologia",
+      "status": "machineDraft"
+    },
     "report.ratings.range": {
       "text": "{low} a {high}",
       "status": "machineDraft"
     },
     "report.ratings.scores": {
       "text": "Puntuaciones de {rating}: {scores}.",
+      "status": "machineDraft"
+    },
+    "report.ratings.term": {
+      "text": "{label} ({identifier})",
       "status": "machineDraft"
     },
     "report.reproducibility.crdMethodValue": {
@@ -7297,6 +7305,10 @@
       "text": "Se suma antes de la transformación",
       "status": "machineDraft"
     },
+    "web.record.label.Rating.term": {
+      "text": "El termino de ontologia que mide",
+      "status": "machineDraft"
+    },
     "web.record.label.Assessment.timedFromApplicationCode": {
       "text": "Días contados desde la aplicación",
       "status": "machineDraft"
@@ -7681,6 +7693,22 @@
       "text": "Comunicado al director del estudio el",
       "status": "machineDraft"
     },
+    "web.record.label.OntologyTerm.ontology": {
+      "text": "Ontologia",
+      "status": "machineDraft"
+    },
+    "web.record.label.OntologyTerm.identifier": {
+      "text": "El identificador del termino, como lo escribe la ontologia",
+      "status": "machineDraft"
+    },
+    "web.record.label.OntologyTerm.label": {
+      "text": "La etiqueta que le da la ontologia",
+      "status": "machineDraft"
+    },
+    "web.record.label.OntologyTerm.release": {
+      "text": "La version de la ontologia de la que se tomo",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "el producto formulado",
       "status": "machineDraft"
@@ -7839,6 +7867,22 @@
     },
     "web.record.choice.InspectionKind.finalReport": {
       "text": "El informe final frente a los datos brutos",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.cropOntology": {
+      "text": "Crop Ontology (CO_321:0000020)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.agronomyOntology": {
+      "text": "Agronomy Ontology (AGRO:00000002)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.plantTrait": {
+      "text": "Plant Trait Ontology (TO:0000207)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.plantOntology": {
+      "text": "Plant Ontology (PO:0000003)",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {

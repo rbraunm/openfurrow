@@ -23,6 +23,7 @@ from openfurrow.schema.assessment import Assessment, AssessmentDataType, Rating
 from openfurrow.schema.deviation import Deviation, deviationsByPlot
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.ontology import Ontology, OntologyTerm
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
 from openfurrow.schema.valueRecord import Circumstance, ValueRevision
 
@@ -246,6 +247,22 @@ def _scale(rating: Rating) -> dict[str, Any]:
   return {"scaleDbId": _digest(scale), **scale}
 
 
+# A term of the plant trait or plant ontology describes the trait; one of a crop ontology or the agronomy ontology describes the variable itself.
+_traitOntologies = (Ontology.plantTrait, Ontology.plantOntology)
+_ontologyNames = {Ontology.cropOntology: "Crop Ontology", Ontology.agronomyOntology: "Agronomy Ontology",
+                  Ontology.plantTrait: "Plant Trait Ontology", Ontology.plantOntology: "Plant Ontology"}
+
+
+def _ontology(term: OntologyTerm) -> dict[str, Any]:
+  """The term as BrAPI carries one: where the ontology is published, and the term's own accession beside it."""
+  return {
+    "ontologyReference": {"ontologyDbId": term.identifier.split(":")[0], "ontologyName": _ontologyNames[term.ontology],
+                          **({} if term.release is None else {"version": term.release}),
+                          "documentationLinks": [{"URL": term.address, "type": "OBO" if term.ontology is not Ontology.cropOntology else "WEBPAGE"}]},
+    "externalReferences": [{"referenceId": term.identifier, "referenceSource": _ontologyNames[term.ontology]}],
+  }
+
+
 def variable(package: TrialPackage, assessment: Assessment) -> dict[str, Any]:
   """An assessment as a variable. Trials share one where all of it agrees, so its identifier follows from its code and what it says."""
   rating = package.ratingFor(assessment.assessmentCode)
@@ -253,8 +270,13 @@ def variable(package: TrialPackage, assessment: Assessment) -> dict[str, Any]:
   trait = _told({"traitName": rating.name, "entity": rating.partRated, "attribute": rating.ratingType,
                  "traitDescription": rating.name + (f" ({rating.unit})" if rating.unit else "") + (f": {scores}" if scores else "")})
   method = {"methodName": rating.method or rating.name}
-  told = {"observationVariableName": assessment.assessmentCode, "trait": {"traitDbId": _digest(trait), **trait}, "method": {"methodDbId": _digest(method), **method},
+  held = {"traitDbId": _digest(trait), **trait}
+  if rating.term is not None and rating.term.ontology in _traitOntologies:
+    held |= _ontology(rating.term)
+  told = {"observationVariableName": assessment.assessmentCode, "trait": held, "method": {"methodDbId": _digest(method), **method},
           "scale": _scale(rating), "additionalInfo": {"observationLevelNames": [plotLevel if assessment.subsamples is None else sampleLevel]}}
+  if rating.term is not None and rating.term.ontology not in _traitOntologies:
+    told |= _ontology(rating.term)
   return {"observationVariableDbId": f"{identifier(assessment.assessmentCode)}.{_digest(told)}", **told}
 
 

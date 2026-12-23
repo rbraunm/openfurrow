@@ -867,7 +867,7 @@ def _ratingsSection(package: TrialPackage, translator: Translator) -> list[str]:
   """What is rated: one row for each rating, columns nothing is recorded in left out."""
   header = [
     translator.text(f"report.ratings.column.{column}")
-    for column in ("code", "name", "type", "target", "partRated", "method", "unit", "values", "transform")
+    for column in ("code", "name", "type", "target", "partRated", "method", "unit", "values", "transform", "term")
   ]
   rows = [
     [
@@ -880,6 +880,7 @@ def _ratingsSection(package: TrialPackage, translator: Translator) -> list[str]:
       rating.unit,
       _valuesText(rating, translator),
       None if rating.transform is Transform.none else _scaleName(rating.transform, rating.transformOffset, translator),
+      None if rating.term is None else translator.text("report.ratings.term", label=rating.term.label, identifier=rating.term.identifier),
     ]
     for rating in package.ratings
   ]

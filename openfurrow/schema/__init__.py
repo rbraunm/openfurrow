@@ -38,6 +38,7 @@ from openfurrow.schema.layout import (
   TrialLayout,
 )
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.ontology import Ontology, OntologyTerm
 from openfurrow.schema.plotNote import PlotNote, PlotNoteError, PlotNoteFacts, notesByPlot
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.site import PlotDimensions, Setting, SiteDetails
@@ -84,6 +85,8 @@ __all__ = [
   "FactorLevel",
   "MeasurementKind",
   "Observation",
+  "Ontology",
+  "OntologyTerm",
   "Planting",
   "PlotDimensions",
   "PlotAssignment",

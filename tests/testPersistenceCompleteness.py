@@ -90,7 +90,8 @@ _maximalPackage = {
   "ratings": [
     {"ratingCode": "CT", "name": "Insect count", "ratingType": "pest count", "partRated": "whole plant",
      "method": "Beat sheet, 10 plants", "targetCode": "APHID", "dataType": "numeric", "unit": "per m2", "minValue": 0,
-     "maxValue": 500, "transform": "sqrt", "transformOffset": 0.5, "measurementKind": "count"},
+     "maxValue": 500, "transform": "sqrt", "transformOffset": 0.5, "measurementKind": "count",
+     "term": {"ontology": "plantTrait", "identifier": "TO:0000207", "label": "plant height", "release": "2024-11-27"}},
     {"ratingCode": "SEV", "name": "Severity", "dataType": "ordinal", "allowedValues": ["none", "low", "moderate", "high"]},
     {"ratingCode": "WILT", "name": "Wilt", "dataType": "numeric", "minValue": 0, "maxValue": 2, "scoreMeanings": ["no symptoms", "yellow", "dead"]},
     {"ratingCode": "WEIGHT", "name": "Plot weight", "dataType": "numeric", "unit": "kg"},

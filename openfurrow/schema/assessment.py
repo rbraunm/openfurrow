@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from openfurrow.schema.calculation import Calculation
 from openfurrow.schema.dateAndTime import CalendarDate
+from openfurrow.schema.ontology import OntologyTerm
 from openfurrow.schema.quantity import Quantity, requirePositive
 
 
@@ -142,6 +143,9 @@ class Rating(BaseModel):
   )
   transformOffset: float = Field(
     default=0.0, ge=0.0, description="Added before a log or square-root transform, e.g. 1 for log10(x + 1).",
+  )
+  term: OntologyTerm | None = Field(
+    default=None, description="The term a public ontology gives what this rating measures, so another trial's rating of the same thing can be matched with it.",
   )
 
   @model_validator(mode="after")

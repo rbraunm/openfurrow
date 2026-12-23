@@ -961,6 +961,10 @@
       "text": "What each score means",
       "status": "source"
     },
+    "report.ratings.column.term": {
+      "text": "Ontology term",
+      "status": "source"
+    },
     "report.ratings.range": {
       "text": "{low} to {high}",
       "status": "source"
@@ -975,6 +979,10 @@
     },
     "report.ratings.scores": {
       "text": "Scores of {rating}: {scores}.",
+      "status": "source"
+    },
+    "report.ratings.term": {
+      "text": "{label} ({identifier})",
       "status": "source"
     },
     "report.heading.assessments": {
@@ -5849,6 +5857,10 @@
       "text": "Added before the transform",
       "status": "source"
     },
+    "web.record.label.Rating.term": {
+      "text": "The ontology term it measures",
+      "status": "source"
+    },
     "web.record.label.Assessment.timedFromApplicationCode": {
       "text": "Days counted from application",
       "status": "source"
@@ -6233,6 +6245,22 @@
       "text": "Reported to the study director on",
       "status": "source"
     },
+    "web.record.label.OntologyTerm.ontology": {
+      "text": "Ontology",
+      "status": "source"
+    },
+    "web.record.label.OntologyTerm.identifier": {
+      "text": "The term's identifier, as the ontology writes it",
+      "status": "source"
+    },
+    "web.record.label.OntologyTerm.label": {
+      "text": "The ontology's own label for it",
+      "status": "source"
+    },
+    "web.record.label.OntologyTerm.release": {
+      "text": "The ontology's release it was taken from",
+      "status": "source"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "source"
@@ -6391,6 +6419,22 @@
     },
     "web.record.choice.InspectionKind.finalReport": {
       "text": "The final report against the raw data",
+      "status": "source"
+    },
+    "web.record.choice.Ontology.cropOntology": {
+      "text": "Crop Ontology (CO_321:0000020)",
+      "status": "source"
+    },
+    "web.record.choice.Ontology.agronomyOntology": {
+      "text": "Agronomy Ontology (AGRO:00000002)",
+      "status": "source"
+    },
+    "web.record.choice.Ontology.plantTrait": {
+      "text": "Plant Trait Ontology (TO:0000207)",
+      "status": "source"
+    },
+    "web.record.choice.Ontology.plantOntology": {
+      "text": "Plant Ontology (PO:0000003)",
       "status": "source"
     },
     "web.record.help.Rating.allowedValues": {

@@ -27,7 +27,7 @@ hashesAt24 = {
 indexesSince24 = ("auditEventByScope",)
 addedSince24 = {
   "trial": ("year", "protocolCode", "protocolVersion", "plotsAcross", "walking", "recordMark", "responsibleID", "incompleteBlocks"), "plot": ("fieldRow", "fieldColumn", "incompleteBlock"),
-  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses", "instrumentCode", "mix"), "rating": ("scoreMeanings",), "auditEvent": ("address",), "site": ("country",), "assessment": ("calculation", "outOfNumber", "outOfAssessmentCode", "instrumentCode"),
+  "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses", "instrumentCode", "mix"), "rating": ("scoreMeanings", "termOntology", "termIdentifier", "termLabel", "termRelease"), "auditEvent": ("address",), "site": ("country",), "assessment": ("calculation", "outOfNumber", "outOfAssessmentCode", "instrumentCode"),
 }
 
 

@@ -961,6 +961,10 @@
       "text": "What each score means",
       "status": "humanApproved"
     },
+    "report.ratings.column.term": {
+      "text": "Ontology term",
+      "status": "humanApproved"
+    },
     "report.ratings.range": {
       "text": "{low} to {high}",
       "status": "humanApproved"
@@ -975,6 +979,10 @@
     },
     "report.ratings.scores": {
       "text": "Scores of {rating}: {scores}.",
+      "status": "humanApproved"
+    },
+    "report.ratings.term": {
+      "text": "{label} ({identifier})",
       "status": "humanApproved"
     },
     "report.heading.assessments": {
@@ -5849,6 +5857,10 @@
       "text": "Added before the transform",
       "status": "humanApproved"
     },
+    "web.record.label.Rating.term": {
+      "text": "The ontology term it measures",
+      "status": "humanApproved"
+    },
     "web.record.label.Assessment.timedFromApplicationCode": {
       "text": "Days counted from application",
       "status": "humanApproved"
@@ -6233,6 +6245,22 @@
       "text": "Reported to the study director on",
       "status": "humanApproved"
     },
+    "web.record.label.OntologyTerm.ontology": {
+      "text": "Ontology",
+      "status": "humanApproved"
+    },
+    "web.record.label.OntologyTerm.identifier": {
+      "text": "The term's identifier, as the ontology writes it",
+      "status": "humanApproved"
+    },
+    "web.record.label.OntologyTerm.label": {
+      "text": "The ontology's own label for it",
+      "status": "humanApproved"
+    },
+    "web.record.label.OntologyTerm.release": {
+      "text": "The ontology's release it was taken from",
+      "status": "humanApproved"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "humanApproved"
@@ -6391,6 +6419,22 @@
     },
     "web.record.choice.InspectionKind.finalReport": {
       "text": "The final report against the raw data",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Ontology.cropOntology": {
+      "text": "Crop Ontology (CO_321:0000020)",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Ontology.agronomyOntology": {
+      "text": "Agronomy Ontology (AGRO:00000002)",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Ontology.plantTrait": {
+      "text": "Plant Trait Ontology (TO:0000207)",
+      "status": "humanApproved"
+    },
+    "web.record.choice.Ontology.plantOntology": {
+      "text": "Plant Ontology (PO:0000003)",
       "status": "humanApproved"
     },
     "web.record.help.Rating.allowedValues": {

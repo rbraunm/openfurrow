@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 48
+storeVersion = 49
 log = logging.getLogger("openfurrow.store")
 
 
@@ -746,6 +746,10 @@ class RatingRow(Base):
   scoreMeanings: Mapped[str | None] = mapped_column(Text)
   allowedValues: Mapped[str | None] = mapped_column(Text)
   measurementKind: Mapped[str]
+  termOntology: Mapped[str | None]
+  termIdentifier: Mapped[str | None]
+  termLabel: Mapped[str | None]
+  termRelease: Mapped[str | None]
   transform: Mapped[str]
   transformOffset: Mapped[float]
 

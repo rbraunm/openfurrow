@@ -1381,12 +1381,20 @@
       "text": "معنى كل درجة",
       "status": "machineDraft"
     },
+    "report.ratings.column.term": {
+      "text": "مصطلح أنطولوجي",
+      "status": "machineDraft"
+    },
     "report.ratings.range": {
       "text": "{low} إلى {high}",
       "status": "machineDraft"
     },
     "report.ratings.scores": {
       "text": "درجات {rating}: {scores}.",
+      "status": "machineDraft"
+    },
+    "report.ratings.term": {
+      "text": "{label} ({identifier})",
       "status": "machineDraft"
     },
     "report.reproducibility.crdMethodValue": {
@@ -7297,6 +7305,10 @@
       "text": "يُضاف قبل التحويل",
       "status": "machineDraft"
     },
+    "web.record.label.Rating.term": {
+      "text": "المصطلح الأنطولوجي الذي يقيسه",
+      "status": "machineDraft"
+    },
     "web.record.label.Assessment.timedFromApplicationCode": {
       "text": "الأيام تُحسب من التطبيق",
       "status": "machineDraft"
@@ -7681,6 +7693,22 @@
       "text": "أُبلغ مدير الدراسة في",
       "status": "machineDraft"
     },
+    "web.record.label.OntologyTerm.ontology": {
+      "text": "الأنطولوجيا",
+      "status": "machineDraft"
+    },
+    "web.record.label.OntologyTerm.identifier": {
+      "text": "معرف المصطلح كما تكتبه الأنطولوجيا",
+      "status": "machineDraft"
+    },
+    "web.record.label.OntologyTerm.label": {
+      "text": "التسمية التي تعطيها الأنطولوجيا",
+      "status": "machineDraft"
+    },
+    "web.record.label.OntologyTerm.release": {
+      "text": "إصدار الأنطولوجيا المأخوذ منه",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "المنتج المجهَّز",
       "status": "machineDraft"
@@ -7839,6 +7867,22 @@
     },
     "web.record.choice.InspectionKind.finalReport": {
       "text": "التقرير النهائي مقابل البيانات الخام",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.cropOntology": {
+      "text": "Crop Ontology (CO_321:0000020)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.agronomyOntology": {
+      "text": "Agronomy Ontology (AGRO:00000002)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.plantTrait": {
+      "text": "Plant Trait Ontology (TO:0000207)",
+      "status": "machineDraft"
+    },
+    "web.record.choice.Ontology.plantOntology": {
+      "text": "Plant Ontology (PO:0000003)",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
