@@ -13,6 +13,7 @@ from openfurrow.cli.main import main
 from openfurrow.config import ImportProfile
 from openfurrow.exchange import ExchangeError
 from openfurrow.identity import Actor, RoleAssignment
+from openfurrow.retention import RetentionError
 from openfurrow.schema import AssessmentDataType, Observation, TrialPackage
 from openfurrow.schema.deviation import factsFrom
 from openfurrow.service import createApp
@@ -241,3 +242,16 @@ def testTheAPIKeepsAndReproduces(location):
   assert client.get(f"/api/v1/trials/{oats}/analyses").get_json() == [made.get_json()]
   assert client.get(f"/api/v1/trials/{oats}/analyses/1/reproduction").get_json()["matches"] is True
   assert client.get(f"/api/v1/trials/{oats}/analyses/7").status_code == 404
+
+
+def testATrialWithAPublishedAnalysisIsNotDeleted(store):
+  """Somebody may be reading what was published; the publication is taken back before the trial goes."""
+  kept = store.keepAnalysis(oats, "the one in the paper")
+  store.deleteTrial(efficacy)
+  store.publishAnalysis(oats, kept.number, True)
+  with pytest.raises(RetentionError, match=f"has published analyses somebody may be reading .{kept.number}."):
+    store.deleteTrial(oats)
+  assert [code for code, _ in store.listTrials()] == [oats]
+  store.publishAnalysis(oats, kept.number, False)
+  store.deleteTrial(oats)
+  assert store.listTrials() == []

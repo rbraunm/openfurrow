@@ -10,6 +10,7 @@ import pytest
 
 from analysisDocuments import kinds
 from openfurrow.identity import Actor
+from openfurrow.retention import RetentionError
 from openfurrow.interop.dataset import DatasetFacts
 from openfurrow.interop.deposit import DepositError, DepositTarget, depositDataset, tokenVariable, zenodoMetadata
 from openfurrow.service import createApp
@@ -131,4 +132,14 @@ def testTheReportAndThePageNameTheDOI(newStore):
   client = createApp(location).test_client()
   page = client.get(f"/trials/{trialCode}/dataset").get_data(as_text=True)
   assert "10.5072/zenodo.4711" in page and "Deposit it and get a DOI" in page and tokenVariable in page
+  store.close()
+
+
+def testADepositedTrialIsNotDeleted(newStore):
+  """A DOI names the trial for good; deleting it would leave the record it points at empty."""
+  store, trialCode = study(newStore("deposit"))
+  store.depositDataset(trialCode, facts, DepositTarget.zenodoSandbox, Repository(), token="aToken")
+  with pytest.raises(RetentionError, match="is deposited under 10.5072/zenodo.4711, which names it for good"):
+    store.deleteTrial(trialCode)
+  assert [code for code, _ in store.listTrials()] == [trialCode]
   store.close()

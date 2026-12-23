@@ -17,6 +17,7 @@ from typing import Any
 from contextlib import contextmanager
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from carnelian.cas import CASRefused, Pending as CASPending, readLogoutRequest as _readCASLogout
@@ -209,7 +210,7 @@ from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFo
 from openfurrow.store.attachments import addAttachment as _addAttachment, attachmentContent as _attachmentContent, listAttachments as _listAttachments
 from openfurrow.store.audit import (
   AuditEvent, EventFilter, clearAddresses as _clearAddresses, events as _auditEvents, eventsForwarded as _eventsForwarded, eventsToForward as _eventsToForward, record as _record)
-from openfurrow.store.database import TrialRow, readSnapshot as _readSnapshot
+from openfurrow.store.database import AnalysisRunRow, TrialRow, readSnapshot as _readSnapshot
 from openfurrow.store.registry import wordLists as _wordLists
 from openfurrow.store.reshape import LevelAddition, Reshaping, addLevel as _addLevel, removeLevel as _removeLevel
 from openfurrow.store.identity import (
@@ -849,6 +850,18 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       standing = _holdsOn(session, trialCode)
       if standing:
         raise RetentionError(f"trial '{trialCode}' is under a hold and is not deleted: {'; '.join(hold.reason for hold in standing)}")
+      published = sorted(row.number for row in session.execute(
+        select(AnalysisRunRow).where(AnalysisRunRow.trialCode == trialCode, AnalysisRunRow.published).order_by(
+          AnalysisRunRow.number)).scalars())
+      if published:
+        raise RetentionError(
+          f"trial '{trialCode}' has published analyses somebody may be reading ({', '.join(str(one) for one in published)}); "
+          f"take the publication back first")
+      deposited = _keptDeposits(session, trialCode)
+      if deposited:
+        raise RetentionError(
+          f"trial '{trialCode}' is deposited under {', '.join(one.doi for one in deposited)}, which names it for good; "
+          f"it is not deleted")
       retained = _retained(session, trialCode, self._clock())
       reason = (despiteRule or "").strip()
       if retained is not None:
