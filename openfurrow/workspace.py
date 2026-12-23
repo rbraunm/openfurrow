@@ -97,7 +97,15 @@ from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _re
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
 from openfurrow.fieldWork import WorkItem, workDue as _workDue
-from openfurrow.merge import MergeReport, deviationsToMerge as _deviationsToMerge, notesToMerge as _notesToMerge, partsThatDiffer, valuesToMerge
+from openfurrow.merge import (
+  MergeReport,
+  deviationsToMerge as _deviationsToMerge,
+  notesToMerge as _notesToMerge,
+  partsThatDiffer,
+  samplesToMerge as _samplesToMerge,
+  submissionsToMerge as _submissionsToMerge,
+  valuesToMerge,
+)
 from openfurrow.exchange import (
   BundleContext as _BundleContext,
   CarriedSetting as _CarriedSetting,
@@ -2129,9 +2137,18 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     broughtNotes, notesSame = _notesToMerge(here.plotNotes, other.plotNotes)
     for one in broughtNotes:
       self.recordPlotNote(trialCode, one.facts())
+    broughtSamples, samplesSame, samplesDisagreed = _samplesToMerge(here.samples, other.samples)
+    for one in broughtSamples:
+      self.takeSample(trialCode, one)
+    broughtSubmissions, submissionsSame, submissionsDisagreed = _submissionsToMerge(here.submissions, other.submissions)
+    for one in broughtSubmissions:
+      self.submitSamples(trialCode, one)
     report = MergeReport(trialCode=trialCode, added=len(added), same=same, disagreements=disagreements,
                          deviationsAdded=len(carried), deviationsSame=deviationsSame, deviationsDisagreed=deviationsDisagreed,
-                         notesAdded=len(broughtNotes), notesSame=notesSame)
+                         notesAdded=len(broughtNotes), notesSame=notesSame,
+                         samplesAdded=len(broughtSamples), samplesSame=samplesSame, samplesDisagreed=samplesDisagreed,
+                         submissionsAdded=len(broughtSubmissions), submissionsSame=submissionsSame,
+                         submissionsDisagreed=submissionsDisagreed)
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
       self._audit(session, "values.merge", f"trial:{trialCode}", {
         "from": fromWhere, "added": report.added, "same": report.same, "disagreements": len(report.disagreements),

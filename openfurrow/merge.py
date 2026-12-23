@@ -12,6 +12,7 @@ from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.document import TrialDocument
 from openfurrow.schema.observation import Observation
 from openfurrow.schema.plotNote import PlotNote
+from openfurrow.schema.sample import Sample, Submission
 
 
 class ValueDisagreement(BaseModel):
@@ -38,6 +39,15 @@ class DeviationDisagreement(BaseModel):
   withdrawnThere: bool
 
 
+class SampleDisagreement(BaseModel):
+  """One code under which two stores hold different facts: whoever runs the merge decides which is right."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  code: str
+  differing: list[str]
+
+
 class MergeReport(BaseModel):
   """What merging one trial brought in, what was already the same, and what the two stores disagree about."""
 
@@ -52,10 +62,16 @@ class MergeReport(BaseModel):
   deviationsDisagreed: list[DeviationDisagreement] = []
   notesAdded: int = 0
   notesSame: int = 0
+  samplesAdded: int = 0
+  samplesSame: int = 0
+  samplesDisagreed: list[SampleDisagreement] = []
+  submissionsAdded: int = 0
+  submissionsSame: int = 0
+  submissionsDisagreed: list[SampleDisagreement] = []
 
   @property
   def settled(self) -> bool:
-    return not self.disagreements and not self.deviationsDisagreed
+    return not (self.disagreements or self.deviationsDisagreed or self.samplesDisagreed or self.submissionsDisagreed)
 
 
 def sharedParts(document: TrialDocument) -> dict[str, Any]:
@@ -127,4 +143,48 @@ def valuesToMerge(here: list[Observation], there: list[Observation]) -> tuple[li
       same += 1
     else:
       disagreements.append(ValueDisagreement(plotNumber=one.plotNumber, assessmentCode=one.assessmentCode, subsample=one.subsample, here=own.value, there=one.value))
+  return added, same, disagreements
+
+
+def _differingFacts(own: BaseModel, other: BaseModel) -> list[str]:
+  here, there = own.model_dump(mode="json"), other.model_dump(mode="json")
+  return sorted(name for name in here if here[name] != there[name])
+
+
+def samplesToMerge(here: list[Sample], there: list[Sample]) -> tuple[list[Sample], int, list[SampleDisagreement]]:
+  """The samples of `there` this store lacks, how many it already holds as they are, and the codes whose facts differ."""
+  held = {one.sampleCode: one for one in here}
+  added, same, disagreements = [], 0, []
+  for one in sorted(there, key=lambda one: one.sampleCode):
+    own = held.get(one.sampleCode)
+    if own is None:
+      added.append(one)
+    elif own == one:
+      same += 1
+    else:
+      disagreements.append(SampleDisagreement(code=one.sampleCode, differing=_differingFacts(own, one)))
+  return added, same, disagreements
+
+
+def submissionsToMerge(
+  here: list[Submission], there: list[Submission],
+) -> tuple[list[Submission], int, list[SampleDisagreement]]:
+  """The submissions of `there` this store lacks, how many it already holds as they are, and the codes whose facts differ.
+
+  A sample is sent once, so one that this store already sent under another code is a disagreement, not a second consignment.
+  """
+  held = {one.submissionCode: one for one in here}
+  sent = {code: one.submissionCode for one in here for code in one.sampleCodes}
+  added, same, disagreements = [], 0, []
+  for one in sorted(there, key=lambda one: one.submissionCode):
+    own = held.get(one.submissionCode)
+    if own is not None:
+      if own == one:
+        same += 1
+      else:
+        disagreements.append(SampleDisagreement(code=one.submissionCode, differing=_differingFacts(own, one)))
+    elif any(code in sent for code in one.sampleCodes):
+      disagreements.append(SampleDisagreement(code=one.submissionCode, differing=["sampleCodes"]))
+    else:
+      added.append(one)
   return added, same, disagreements

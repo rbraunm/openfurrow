@@ -12,6 +12,7 @@ from openfurrow.cli.main import main
 from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.identity.model import ActorKind
 from openfurrow.schema.sample import samplesAwaited, samplesHeld, submissionOfSample
+from openfurrow.transfer import mergeFrom
 from openfurrow.workspace import NotFoundError, NotPermitted
 from storeHelpers import standardStudy
 
@@ -417,3 +418,73 @@ def testTheTrialShowsItsSamples(newStore, capsys):
   assert main(["info", location, "KIT-1"]) == 0
   shown = capsys.readouterr().out
   assert "Samples:" in shown and "S-001" in shown and "held here" in shown
+
+
+def testSamplesOfTwoStoresAreBroughtTogether():
+  from openfurrow.merge import samplesToMerge, submissionsToMerge
+  here = [sampleOf("S-001")]
+  there = [sampleOf("S-001"), sampleOf("S-002", plotNumber=102)]
+  added, same, differing = samplesToMerge(here, there)
+  assert [one.sampleCode for one in added] == ["S-002"] and same == 1 and differing == []
+  changed, _, disagreed = samplesToMerge(here, [sampleOf("S-001", material="soil 0-30 cm", takenBy="J. Diaz")])
+  assert changed == [] and [one.code for one in disagreed] == ["S-001"]
+  assert disagreed[0].differing == ["material", "takenBy"]
+
+  sentHere = [submissionOf(sampleCodes=("S-001",))]
+  carried, held, apart = submissionsToMerge(sentHere, [submissionOf("L-2", sampleCodes=("S-002",))])
+  assert [one.submissionCode for one in carried] == ["L-2"] and held == 0 and apart == []
+  _, _, twice = submissionsToMerge(sentHere, [submissionOf("L-9", sampleCodes=("S-001",))])
+  assert [one.code for one in twice] == ["L-9"] and twice[0].differing == ["sampleCodes"]
+
+
+def testASampleTakenElsewhereIsMergedIn(newStore):
+  here = Workspace.create(newStore("samplesMergeHere"), Actor.operator("t"))
+  document = trialIn(here)
+  plots = [one.plotNumber for one in document.layout[:2]]
+  here.takeSample("KIT-1", sampleOf("S-001", plotNumber=plots[0]))
+  there = Workspace.create(newStore("samplesMergeThere"), Actor.operator("t"))
+  standardStudy(there)
+  there.addBundle(here.bundleFor("KIT-1"), "station/trials/study")
+  there.takeSample("KIT-1", sampleOf("S-002", plotNumber=plots[1]))
+  there.submitSamples("KIT-1", submissionOf(sampleCodes=("S-001", "S-002")))
+  report = mergeFrom(here, "KIT-1", there.bundleFor("KIT-1"), "the field laptop")
+  assert report.settled and report.samplesAdded == 1 and report.samplesSame == 1
+  assert report.submissionsAdded == 1 and report.submissionsSame == 0
+  assert [one.sampleCode for one in here.samples("KIT-1")] == ["S-001", "S-002"]
+  assert here.submissions("KIT-1")[0].laboratory == "State Seed Laboratory"
+  again = mergeFrom(here, "KIT-1", there.bundleFor("KIT-1"), "the field laptop")
+  assert again.settled and again.samplesAdded == 0 and again.samplesSame == 2 and again.submissionsSame == 1
+  here.close()
+  there.close()
+
+
+def testEveryFieldOfASampleAndASubmissionSurvivesTheStoreAndTheExchange(newStore, tmp_path):
+  location = newStore("samplesEveryField")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  plain = documentOf({"designType": "rcbd", "replications": 3}, treatments=codes)
+  stated = plain.package.model_dump(mode="json")
+  stated["trial"]["trialCode"] = "KIT-1"
+  stated["assessments"][0]["subsamples"] = {"count": 4, "rule": "mean"}
+  package = plain.package.model_validate(stated)
+  workspace.addPackage(package, standardStudy(workspace))
+  plot = workspace.layoutFor("KIT-1").plots[0].plotNumber
+  sample = Sample(sampleCode="S-001", plotNumber=plot, subsample=3, material="youngest mature leaf",
+                  takenOn="2026-09-14", takenBy="R. Ortiz", amount={"value": 12.5, "unit": "g"},
+                  storage="dried at 60 C, in a paper bag", assessmentCodes=["YIELD"],
+                  note="Taken from the two middle rows only")
+  submission = Submission(submissionCode="L-1", laboratory="State Seed Laboratory", sentOn="2026-09-16",
+                          sentBy="R. Ortiz", consignment="1Z999AA10123456784", sampleCodes=["S-001"],
+                          receivedOn="2026-09-18", reportedOn="2026-10-02", reportReference="SSL-2026-4471")
+  assert all(getattr(sample, name) is not None for name in Sample.model_fields)
+  assert all(getattr(submission, name) is not None for name in Submission.model_fields)
+  workspace.takeSample("KIT-1", sample)
+  workspace.submitSamples("KIT-1", submission)
+  assert workspace.samples("KIT-1") == [sample] and workspace.submissions("KIT-1") == [submission]
+  path = str(tmp_path / "trial.json")
+  workspace.exportDocument("KIT-1", path)
+  workspace.close()
+  elsewhere = Workspace.create(newStore("samplesEveryFieldTo"), Actor.operator("t"))
+  standardStudy(elsewhere)
+  elsewhere.importDocument(path, "station/trials/study")
+  assert elsewhere.samples("KIT-1") == [sample] and elsewhere.submissions("KIT-1") == [submission]
+  elsewhere.close()
