@@ -1,6 +1,42 @@
 {
   "locale": "en-GB",
   "messages": {
+    "sample.where": {
+      "text": "sample '{sample}'",
+      "status": "humanApproved"
+    },
+    "sample.whereSubmission": {
+      "text": "submission '{submission}'",
+      "status": "humanApproved"
+    },
+    "sample.codeTwice": {
+      "text": "sample codes are unique in a trial; {codes} is given twice",
+      "status": "humanApproved"
+    },
+    "sample.noSuchPlot": {
+      "text": "{where}: plot {plot} is not in the trial's layout",
+      "status": "humanApproved"
+    },
+    "sample.noSuchAssessment": {
+      "text": "{where}: assessment '{assessment}' is not declared in the trial",
+      "status": "humanApproved"
+    },
+    "sample.noSubsamples": {
+      "text": "{where}: assessment '{assessment}' takes no subsamples, so the sample names none",
+      "status": "humanApproved"
+    },
+    "sample.subsampleNeeded": {
+      "text": "{where}: assessment '{assessment}' takes subsamples, so the sample says which it is of",
+      "status": "humanApproved"
+    },
+    "sample.subsampleBeyond": {
+      "text": "{where}: assessment '{assessment}' takes {count} subsamples of a plot, not a subsample {subsample}",
+      "status": "humanApproved"
+    },
+    "sample.sentOnce": {
+      "text": "{where}: sample '{sample}' was already sent in submission '{submission}'; a sample is sent once",
+      "status": "humanApproved"
+    },
     "analysis.missingOnPlots": {
       "text": "assessment '{assessment}' has missing values, on plots {plots}, and the setting analysis.missingPlots is 'refuse'",
       "status": "humanApproved"

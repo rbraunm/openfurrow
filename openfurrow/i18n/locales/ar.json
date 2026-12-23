@@ -1,6 +1,42 @@
 {
   "locale": "ar",
   "messages": {
+    "sample.where": {
+      "text": "العينة '⁦{sample}⁩'",
+      "status": "machineDraft"
+    },
+    "sample.whereSubmission": {
+      "text": "الإرسالية '⁦{submission}⁩'",
+      "status": "machineDraft"
+    },
+    "sample.codeTwice": {
+      "text": "رموز العينات فريدة في التجربة؛ {codes} ذُكر مرتين",
+      "status": "machineDraft"
+    },
+    "sample.noSuchPlot": {
+      "text": "{where}: القطعة ⁦{plot}⁩ ليست في تخطيط التجربة",
+      "status": "machineDraft"
+    },
+    "sample.noSuchAssessment": {
+      "text": "{where}: التقييم '⁦{assessment}⁩' غير معلن في التجربة",
+      "status": "machineDraft"
+    },
+    "sample.noSubsamples": {
+      "text": "{where}: التقييم '⁦{assessment}⁩' لا يأخذ عينات فرعية، فلا تسمي العينة أيّا منها",
+      "status": "machineDraft"
+    },
+    "sample.subsampleNeeded": {
+      "text": "{where}: التقييم '⁦{assessment}⁩' يأخذ عينات فرعية، فتقول العينة من أيّها هي",
+      "status": "machineDraft"
+    },
+    "sample.subsampleBeyond": {
+      "text": "{where}: التقييم '⁦{assessment}⁩' يأخذ ⁦{count}⁩ عينات فرعية من قطعة، لا عينة فرعية ⁦{subsample}⁩",
+      "status": "machineDraft"
+    },
+    "sample.sentOnce": {
+      "text": "{where}: العينة '⁦{sample}⁩' أُرسلت بالفعل في الإرسالية '⁦{submission}⁩'؛ والعينة تُرسل مرة واحدة",
+      "status": "machineDraft"
+    },
     "analysis.missingOnPlots": {
       "text": "التقييم '⁦{assessment}⁩' فيه قيم ناقصة، في القطع {plots}، و⁦analysis.missingPlots⁩ يساوي ⁦refuse⁩",
       "status": "machineDraft"

@@ -1,6 +1,42 @@
 {
   "locale": "es",
   "messages": {
+    "sample.where": {
+      "text": "la muestra '{sample}'",
+      "status": "machineDraft"
+    },
+    "sample.whereSubmission": {
+      "text": "el envío '{submission}'",
+      "status": "machineDraft"
+    },
+    "sample.codeTwice": {
+      "text": "los códigos de muestra son únicos en un ensayo; {codes} se indica dos veces",
+      "status": "machineDraft"
+    },
+    "sample.noSuchPlot": {
+      "text": "{where}: la parcela {plot} no está en el diseño del ensayo",
+      "status": "machineDraft"
+    },
+    "sample.noSuchAssessment": {
+      "text": "{where}: la evaluación '{assessment}' no está declarada en el ensayo",
+      "status": "machineDraft"
+    },
+    "sample.noSubsamples": {
+      "text": "{where}: la evaluación '{assessment}' no toma submuestras, así que la muestra no nombra ninguna",
+      "status": "machineDraft"
+    },
+    "sample.subsampleNeeded": {
+      "text": "{where}: la evaluación '{assessment}' toma submuestras, así que la muestra dice de cuál es",
+      "status": "machineDraft"
+    },
+    "sample.subsampleBeyond": {
+      "text": "{where}: la evaluación '{assessment}' toma {count} submuestras de una parcela, no una submuestra {subsample}",
+      "status": "machineDraft"
+    },
+    "sample.sentOnce": {
+      "text": "{where}: la muestra '{sample}' ya se envió en el envío '{submission}'; una muestra se envía una vez",
+      "status": "machineDraft"
+    },
     "analysis.missingOnPlots": {
       "text": "la evaluación '{assessment}' tiene valores que faltan, en las parcelas {plots}, y analysis.missingPlots es 'refuse'",
       "status": "machineDraft"

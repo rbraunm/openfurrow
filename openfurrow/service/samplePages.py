@@ -68,11 +68,12 @@ def _round(typed: dict, plots: list[int], assessmentCodes: list[str], said: str 
     assessmentCodes, said) for number in plots]
 
 
-def _said(error: Exception) -> str:
+def _said(error: Exception, translator) -> str:
   """What went wrong, in the reader's words where the schema is what refused it."""
   if isinstance(error, ValidationError):
     return "; ".join(problem["msg"].removeprefix("Value error, ") for problem in error.errors())
-  return str(error)
+  phrase = getattr(error, "phrase", None)
+  return str(error) if phrase is None else phrase.said(translator)
 
 
 def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf: Callable, contextOf: Callable,
@@ -141,7 +142,7 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
         else:
           raise SampleError(f"unknown action '{action}'")
       except (SampleError, ValidationError, StoreError) as error:
-        context["problem"], context["problemOf"] = _said(error), action
+        context["problem"], context["problemOf"] = _said(error, translator), action
       else:
         return redirect(localized(url_for("web.samples", trialCode=trialCode), translator))
     # The page is drawn only where nothing was written: a round, a sample or a consignment that went in redirects.
@@ -195,7 +196,7 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
         else:
           raise SampleError(f"unknown action '{action}'")
       except (SampleError, ValidationError, StoreError, ObservationImportError, ReasonNeeded) as error:
-        context["problem"] = _said(error)
+        context["problem"] = _said(error, translator)
       else:
         return redirect(localized(url_for("web.submission", trialCode=trialCode, submissionCode=submissionCode),
                                   translator))

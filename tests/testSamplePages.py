@@ -297,3 +297,18 @@ def testASampleIsCorrectedOnThePage(served):
     "takenOn": "2026-09-14", "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]})
   assert refused.status_code == 400 and "L-1" in text(refused)
   assert [one.material for one in workspace.samples("KIT-1")] == ["grain"]
+
+
+def testASampleRefusedOnThePageIsSaidInTheSamplersOwnLanguage(served):
+  """Whoever takes samples in the field reads the page in their language; a refusal is in it too."""
+  workspace, document, client = served
+  plot = document.layout[0].plotNumber
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=plot))
+  form = formWith(text(client.get("/trials/KIT-1/samples?locale=es")), "sampleCode")
+  refused = client.post("/trials/KIT-1/samples?locale=es", data=form | {
+    "action": "take", "sampleCode": "S-001", "plotNumber": str(plot), "material": "grain",
+    "takenOn": "2026-09-14", "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]})
+  said = text(refused)
+  assert refused.status_code == 400
+  assert "los códigos de muestra son únicos en un ensayo" in said
+  assert "sample codes are unique" not in said

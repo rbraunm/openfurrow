@@ -1,6 +1,42 @@
 {
   "locale": "en-US",
   "messages": {
+    "sample.where": {
+      "text": "sample '{sample}'",
+      "status": "source"
+    },
+    "sample.whereSubmission": {
+      "text": "submission '{submission}'",
+      "status": "source"
+    },
+    "sample.codeTwice": {
+      "text": "sample codes are unique in a trial; {codes} is given twice",
+      "status": "source"
+    },
+    "sample.noSuchPlot": {
+      "text": "{where}: plot {plot} is not in the trial's layout",
+      "status": "source"
+    },
+    "sample.noSuchAssessment": {
+      "text": "{where}: assessment '{assessment}' is not declared in the trial",
+      "status": "source"
+    },
+    "sample.noSubsamples": {
+      "text": "{where}: assessment '{assessment}' takes no subsamples, so the sample names none",
+      "status": "source"
+    },
+    "sample.subsampleNeeded": {
+      "text": "{where}: assessment '{assessment}' takes subsamples, so the sample says which it is of",
+      "status": "source"
+    },
+    "sample.subsampleBeyond": {
+      "text": "{where}: assessment '{assessment}' takes {count} subsamples of a plot, not a subsample {subsample}",
+      "status": "source"
+    },
+    "sample.sentOnce": {
+      "text": "{where}: sample '{sample}' was already sent in submission '{submission}'; a sample is sent once",
+      "status": "source"
+    },
     "analysis.missingOnPlots": {
       "text": "assessment '{assessment}' has missing values, on plots {plots}, and the setting analysis.missingPlots is 'refuse'",
       "status": "source"

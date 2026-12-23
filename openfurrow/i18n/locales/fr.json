@@ -1,6 +1,42 @@
 {
   "locale": "fr",
   "messages": {
+    "sample.where": {
+      "text": "l’échantillon '{sample}'",
+      "status": "machineDraft"
+    },
+    "sample.whereSubmission": {
+      "text": "l’envoi '{submission}'",
+      "status": "machineDraft"
+    },
+    "sample.codeTwice": {
+      "text": "les codes d’échantillon sont uniques dans un essai ; {codes} est donné deux fois",
+      "status": "machineDraft"
+    },
+    "sample.noSuchPlot": {
+      "text": "{where} : la parcelle {plot} n’est pas dans le plan de l’essai",
+      "status": "machineDraft"
+    },
+    "sample.noSuchAssessment": {
+      "text": "{where} : l’évaluation '{assessment}' n’est pas déclarée dans l’essai",
+      "status": "machineDraft"
+    },
+    "sample.noSubsamples": {
+      "text": "{where} : l’évaluation '{assessment}' ne prend pas de sous-échantillons, l’échantillon n’en nomme donc aucun",
+      "status": "machineDraft"
+    },
+    "sample.subsampleNeeded": {
+      "text": "{where} : l’évaluation '{assessment}' prend des sous-échantillons, l’échantillon dit donc duquel il est",
+      "status": "machineDraft"
+    },
+    "sample.subsampleBeyond": {
+      "text": "{where} : l’évaluation '{assessment}' prend {count} sous-échantillons d’une parcelle, pas un sous-échantillon {subsample}",
+      "status": "machineDraft"
+    },
+    "sample.sentOnce": {
+      "text": "{where} : l’échantillon '{sample}' a déjà été envoyé dans l’envoi '{submission}' ; un échantillon s’envoie une fois",
+      "status": "machineDraft"
+    },
     "analysis.missingOnPlots": {
       "text": "l’évaluation '{assessment}' a des valeurs manquantes, sur les parcelles {plots}, et analysis.missingPlots vaut 'refuse'",
       "status": "machineDraft"

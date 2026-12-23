@@ -7,6 +7,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from openfurrow.i18n.phrase import Phrase
 from openfurrow.schema.dateAndTime import CalendarDate
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.quantity import Quantity, requirePositive
@@ -17,7 +18,11 @@ longestWords = 400
 
 
 class SampleError(ValueError):
-  """A sample or a submission that does not fit its trial."""
+  """A sample or a submission that does not fit its trial; `phrase` says why where a sampler reads it."""
+
+  def __init__(self, message: str, phrase: Phrase | None = None) -> None:
+    super().__init__(message)
+    self.phrase = phrase
 
 
 class Sample(BaseModel):
@@ -130,32 +135,40 @@ def checkSamples(
   """Raise unless every sample names a plot and assessments of the trial, and every submission samples of it."""
   codes = [sample.sampleCode for sample in samples]
   if len(set(codes)) != len(codes):
-    raise SampleError(f"sample codes are unique in a trial; {sorted({code for code in codes if codes.count(code) > 1})} is given twice")
+    twice = sorted({code for code in codes if codes.count(code) > 1})
+    raise SampleError(f"sample codes are unique in a trial; {twice} is given twice",
+                      Phrase("sample.codeTwice", {"codes": twice}))
   plotNumbers = {plot.plotNumber for plot in layout.plots} | {check.plotNumber for check in layout.checkPlots}
   for sample in samples:
     where = f"sample '{sample.sampleCode}'"
+    said = Phrase("sample.where", {"sample": sample.sampleCode})
     if sample.plotNumber not in plotNumbers:
-      raise SampleError(f"{where}: plot {sample.plotNumber} is not in the trial's layout")
+      raise SampleError(f"{where}: plot {sample.plotNumber} is not in the trial's layout",
+                        Phrase("sample.noSuchPlot", {"where": said, "plot": sample.plotNumber}))
     for code in sample.assessmentCodes:
       try:
         assessment = package.assessmentFor(code)
       except KeyError as error:
-        raise SampleError(f"{where}: assessment '{code}' is not declared in the trial") from error
+        raise SampleError(f"{where}: assessment '{code}' is not declared in the trial",
+                          Phrase("sample.noSuchAssessment", {"where": said, "assessment": code})) from error
       if assessment.calculation is not None:
         raise SampleError(
           f"{where}: assessment '{code}' is worked out from others, so no laboratory fills it; name the assessments "
           f"its calculation reads"
         )
       if assessment.subsamples is None and sample.subsample is not None:
-        raise SampleError(f"{where}: assessment '{code}' takes no subsamples, so the sample names none")
+        raise SampleError(f"{where}: assessment '{code}' takes no subsamples, so the sample names none",
+                          Phrase("sample.noSubsamples", {"where": said, "assessment": code}))
       if assessment.subsamples is not None:
         if sample.subsample is None:
-          raise SampleError(f"{where}: assessment '{code}' takes subsamples, so the sample says which it is of")
+          raise SampleError(f"{where}: assessment '{code}' takes subsamples, so the sample says which it is of",
+                            Phrase("sample.subsampleNeeded", {"where": said, "assessment": code}))
         if sample.subsample > assessment.subsamples.count:
           raise SampleError(
             f"{where}: assessment '{code}' takes {assessment.subsamples.count} subsamples of a plot, not a "
-            f"subsample {sample.subsample}"
-          )
+            f"subsample {sample.subsample}",
+            Phrase("sample.subsampleBeyond", {"where": said, "assessment": code,
+                                              "count": assessment.subsamples.count, "subsample": sample.subsample}))
   submissionCodes = [submission.submissionCode for submission in submissions]
   if len(set(submissionCodes)) != len(submissionCodes):
     raise SampleError(
@@ -166,12 +179,14 @@ def checkSamples(
   sent: dict[str, str] = {}
   for submission in submissions:
     where = f"submission '{submission.submissionCode}'"
+    said = Phrase("sample.whereSubmission", {"submission": submission.submissionCode})
     for code in submission.sampleCodes:
       sample = taken.get(code)
       if sample is None:
         raise SampleError(f"{where}: '{code}' is not a sample of this trial")
       if code in sent:
-        raise SampleError(f"{where}: sample '{code}' was already sent in submission '{sent[code]}'; a sample is sent once")
+        raise SampleError(f"{where}: sample '{code}' was already sent in submission '{sent[code]}'; a sample is sent once",
+                        Phrase("sample.sentOnce", {"where": said, "sample": code, "submission": sent[code]}))
       sent[code] = submission.submissionCode
       if submission.sentOn < sample.takenOn:
         raise SampleError(
