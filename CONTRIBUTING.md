@@ -180,6 +180,14 @@ validation status. The oracles, strongest first:
   distribution (scipy), and for the native `.xlsx` reader (openpyxl).
 - **agricolae** (R) -- a reference for mean-separation behavior (Fisher's Protected LSD,
   alpha 0.05), consulted for parity, not vendored.
+- **emmeans and lmerTest** (R) -- the adjusted means of an unbalanced or incomplete design and
+  the mixed models, including a mean's own confidence interval.
+
+Where an oracle is an R package, the test stands aside when that R has not got it, so the suite
+still runs on a machine with base R or with none. That means a package the workflow does not
+install is checked by hand: the testbed's image carries emmeans and lmerTest, which Debian has
+built, and it is run before anything lands; agricolae has no Debian package and is installed with
+`install.packages` where it is used.
 
 A result that matches no oracle is not trustworthy: the self-authored computation must
 agree with an oracle within a documented tolerance.
