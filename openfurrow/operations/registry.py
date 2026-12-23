@@ -39,6 +39,9 @@ class RegistryOperations:
 
   def addProtocol(self, protocol: Protocol, note: str = "") -> registry.ProtocolVersion:
     """Add a protocol, or the next version of one."""
+    return self._againIfLost(lambda: self._addedProtocol(protocol, note))
+
+  def _addedProtocol(self, protocol: Protocol, note: str) -> registry.ProtocolVersion:
     with self._actingAnywhere(Permission.manageRegistry) as session:
       added = registry.addProtocolVersion(session, protocol, note, self.actor, self._clock())
       self._audit(session, "protocol.add", "server", {"protocol": protocol.protocolCode, "version": added.version, "note": added.note})

@@ -165,3 +165,36 @@ def testASampleCannotGoIntoTwoConsignmentsAtOnce(newStore):
   sent = later.submissions(trialCode)
   assert len(sent) == 1 and sent[0].sampleCodes == ["S-001"]
   later.close()
+
+
+def testTwoProtocolVersionsAddedAtOnceTakeTwoNumbers(newStore):
+  """A protocol's version is the highest it has plus one, which two registrars would both read as the same."""
+  location = newStore("raceProtocol")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  trialIn(workspace)
+  workspace.protocolFromTrial(trialCode, "SERIES", "The first")
+  workspace.close()
+  faults: list[str] = []
+  start = threading.Barrier(5)
+
+  def add(number: int) -> None:
+    own = Workspace.open(location, Actor.operator(f"hand{number}"))
+    try:
+      held = own.protocolVersion("SERIES", 1).protocol
+      changed = held.model_validate(held.model_dump(mode="json") | {"objective": f"What hand {number} typed"})
+      start.wait(timeout=30)
+      own.addProtocol(changed, f"Hand {number}")
+    except Exception as error:
+      faults.append(f"{type(error).__name__}: {error}")
+    finally:
+      own.close()
+
+  hands = [threading.Thread(target=add, args=(number,), daemon=True) for number in range(1, 6)]
+  for one in hands:
+    one.start()
+  for one in hands:
+    one.join(120)
+  assert not faults, faults
+  later = Workspace.open(location, Actor.operator("t"))
+  assert sorted(one.version for one in later.protocolVersions("SERIES")) == [1, 2, 3, 4, 5, 6]
+  later.close()
