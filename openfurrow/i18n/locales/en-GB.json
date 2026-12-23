@@ -5638,7 +5638,7 @@
       "status": "humanApproved"
     },
     "editing.rule.always": {
-      "text": "always",
+      "text": "at any time",
       "status": "humanApproved"
     },
     "editing.rule.untilClosed": {

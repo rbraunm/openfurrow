@@ -5638,7 +5638,7 @@
       "status": "source"
     },
     "editing.rule.always": {
-      "text": "always",
+      "text": "at any time",
       "status": "source"
     },
     "editing.rule.untilClosed": {
