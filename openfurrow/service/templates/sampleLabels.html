@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.samples.labels') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+<div class="no-print">
+  <p class="back"><a href="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.samples.heading') }}</a></p>
+  <div class="page-head">
+    <h1>{{ t.text('web.samples.labels') }}</h1>
+    <p class="code trial-code">{{ package.trial.trialCode }}</p>
+    <button class="button button-quiet print-button" type="button" data-prints hidden>{{ t.text('web.report.print') }}</button>
+  </div>
+  <p class="intro">{{ t.text('web.samples.labelsIntro') }}</p>
+  {% if submissions %}
+  <p class="label-blocks">{% for one in [none] + submissions %}{% set code = one.submissionCode if one else none %}{% if code == shownSubmission %}<strong>{% else %}<a href="{{ url_for('web.sampleLabels', trialCode=package.trial.trialCode, submission=code, locale=localeArgument) }}">{% endif %}{{ t.text('web.samples.everySample') if one is none else code }}{% if code == shownSubmission %}</strong>{% else %}</a>{% endif %} {% endfor %}</p>
+  {% endif %}
+  {% if not labels %}<p class="notice">{{ t.text('web.samples.nothing') }}</p>{% endif %}
+</div>
+<ul class="labels">
+  {% for one in labels %}
+  <li>
+    {{ one.code | safe }}
+    <div>
+      <p class="label-plot code">{{ one.sample.sampleCode }}</p>
+      <p>{{ package.trial.trialCode }} &middot; {{ t.text('web.samples.ofPlot', plot=t.integer(one.sample.plotNumber)) }}{% if one.sample.subsample %} / {{ t.integer(one.sample.subsample) }}{% endif %}</p>
+      <p dir="auto">{{ one.sample.material }} &middot; {{ t.date(one.sample.takenOn) }}</p>
+      <p class="code">{{ one.sample.assessmentCodes | join(', ') }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

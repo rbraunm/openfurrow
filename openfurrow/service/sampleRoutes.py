@@ -13,11 +13,15 @@ from openfurrow.schema.sample import SampleError, sampleFrom, submissionFrom
 from openfurrow.workspace import Workspace
 
 
-def _stated() -> dict:
+def _body() -> object:
   try:
-    stated = json.loads(request.get_data())
+    return json.loads(request.get_data())
   except (UnicodeDecodeError, json.JSONDecodeError) as error:
     raise SampleError(f"the request body is not JSON: {error}") from error
+
+
+def _stated() -> dict:
+  stated = _body()
   if not isinstance(stated, dict):
     raise SampleError("the request body is a JSON object")
   return stated
@@ -42,8 +46,13 @@ def registerSampleRoutes(application: Flask, workspace: Workspace, jsonOf: Calla
 
   @application.post("/api/v1/trials/<trialCode>/samples")
   def takeSample(trialCode: str) -> Response:
-    taken = workspace.takeSample(trialCode, sampleFrom(_stated()))
-    return jsonOf({"trialCode": trialCode, "sample": taken}, 201)
+    stated = _body()
+    if isinstance(stated, list):
+      taken = workspace.takeSamples(trialCode, [sampleFrom(one if isinstance(one, dict) else {}) for one in stated])
+      return jsonOf({"trialCode": trialCode, "samples": taken}, 201)
+    if not isinstance(stated, dict):
+      raise SampleError("the request body states one sample as a JSON object, or a round of them as an array")
+    return jsonOf({"trialCode": trialCode, "samples": [workspace.takeSample(trialCode, sampleFrom(stated))]}, 201)
 
   @application.get("/api/v1/trials/<trialCode>/submissions")
   def listSubmissions(trialCode: str) -> Response:

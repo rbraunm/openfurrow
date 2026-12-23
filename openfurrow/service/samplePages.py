@@ -10,6 +10,7 @@ from flask import Blueprint, Response, redirect, render_template, request, url_f
 from pydantic import ValidationError
 
 from openfurrow.identity.model import Permission
+from openfurrow.reports.qrCode import qrSVG
 from openfurrow.schema.sample import SampleError, sampleFrom, samplesHeld, submissionFrom, submissionOfSample
 from openfurrow.store.database import StoreError
 from openfurrow.workspace import NotFoundError, ObservationImportError, ReasonNeeded, Workspace
@@ -18,6 +19,8 @@ _blankSample = {"sampleCode": "", "plotNumber": "", "subsample": "", "material":
                 "amountValue": "", "amountUnit": "", "storage": "", "note": ""}
 _blankSubmission = {"submissionCode": "", "laboratory": "", "sentOn": "", "sentBy": "", "consignment": ""}
 _blankReturn = {"receivedOn": "", "reportedOn": "", "reportReference": "", "reason": ""}
+_blankRound = {"prefix": "", "block": "", "material": "", "takenOn": "", "takenBy": "", "amountValue": "",
+               "amountUnit": "", "storage": ""}
 
 
 def _typed(form, blank: dict) -> dict:
@@ -43,6 +46,14 @@ def _statedSample(typed: dict, assessmentCodes: list[str]) -> dict:
   }
 
 
+def _round(typed: dict, plots: list[int], assessmentCodes: list[str]) -> list[dict]:
+  """A sample of every plot of the round, each stating what the one form says and taking the plot's number into its code."""
+  return [_statedSample(
+    {name: typed.get(name, "") for name in _blankSample} | {
+      "sampleCode": f"{typed['prefix']}{number}", "plotNumber": str(number), "subsample": "", "note": ""},
+    assessmentCodes) for number in plots]
+
+
 def _said(error: Exception) -> str:
   """What went wrong, in the reader's words where the schema is what refused it."""
   if isinstance(error, ValidationError):
@@ -57,6 +68,10 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
   def listing(trialCode: str) -> dict:
     package = workspace.loadPackage(trialCode)
     taken, sent = workspace.samples(trialCode), workspace.submissions(trialCode)
+    plots = workspace.layoutFor(trialCode).plots
+    ofBlock: dict[int, list[int]] = {}
+    for plot in plots:
+      ofBlock.setdefault(plot.block, []).append(plot.plotNumber)
     return {
       "package": package,
       "samples": taken,
@@ -64,7 +79,9 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
       "sentIn": {one.sampleCode: submissionOfSample(one.sampleCode, sent) for one in taken},
       "paperSize": workspace.paperSizeFor(trialCode).cssSize,
       "held": samplesHeld(taken, sent),
-      "plots": [plot.plotNumber for plot in workspace.layoutFor(trialCode).plots],
+      "plots": [plot.plotNumber for plot in plots],
+      "blocks": sorted(ofBlock),
+      "plotsOfBlock": ofBlock,
       "assessments": [one for one in package.assessments if one.calculation is None],
       "maySample": Permission.enterValues in workspace.permissionsAt(f"trial:{trialCode}"),
     }
@@ -76,6 +93,7 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
     context = listing(trialCode) | {
       "typedSample": _blankSample | {"takenOn": datetime.date.today().isoformat()},
       "typedSubmission": _blankSubmission | {"sentOn": datetime.date.today().isoformat()},
+      "typedRound": _blankRound | {"takenOn": datetime.date.today().isoformat()},
       "problem": None, "problemOf": None,
     }
     if request.method == "POST":
@@ -86,6 +104,12 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
           context["typedSample"] = _typed(request.form, _blankSample)
           chosen = request.form.getlist("assessmentCodes")
           workspace.takeSample(trialCode, sampleFrom(_statedSample(context["typedSample"], chosen)))
+        elif action == "round":
+          context["typedRound"] = _typed(request.form, _blankRound)
+          chosen = request.form.getlist("assessmentCodes")
+          block = context["typedRound"]["block"]
+          plots = context["plots"] if not block else context["plotsOfBlock"].get(int(block), [])
+          workspace.takeSamples(trialCode, [sampleFrom(one) for one in _round(context["typedRound"], plots, chosen)])
         elif action == "submit":
           context["typedSubmission"] = _typed(request.form, _blankSubmission)
           stated = dict(context["typedSubmission"])
@@ -100,6 +124,23 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
         return redirect(localized(url_for("web.samples", trialCode=trialCode), translator))
     return Response(render_template("samples.html", **(context | listing(trialCode)), **contextOf(translator)),
                     status=400 if context["problem"] else 200)
+
+  @blueprint.get("/trials/<trialCode>/samples/labels")
+  def sampleLabels(trialCode: str) -> Response:
+    """A label for each sample's container: its code large, its plot, and that code as a barcode."""
+    translator = translatorOf()
+    context = listing(trialCode)
+    asked = request.args.get("submission")
+    carried = context["samples"]
+    if asked is not None:
+      sent = next((one for one in context["submissions"] if one.submissionCode == asked), None)
+      if sent is None:
+        raise NotFoundError(f"trial '{trialCode}' has no submission '{asked}'")
+      carried = [one for one in carried if one.sampleCode in sent.sampleCodes]
+    labels = [{"sample": one, "code": qrSVG(one.sampleCode, translator.text("web.samples.labelOf", sample=one.sampleCode))}
+              for one in carried]
+    return Response(render_template("sampleLabels.html", **context, labels=labels, shownSubmission=asked,
+                                    **contextOf(translator)))
 
   @blueprint.route("/trials/<trialCode>/submissions/<submissionCode>", methods=["GET", "POST"])
   def submission(trialCode: str, submissionCode: str) -> Response:

@@ -488,3 +488,31 @@ def testEveryFieldOfASampleAndASubmissionSurvivesTheStoreAndTheExchange(newStore
   elsewhere.importDocument(path, "station/trials/study")
   assert elsewhere.samples("KIT-1") == [sample] and elsewhere.submissions("KIT-1") == [submission]
   elsewhere.close()
+
+
+def testTheCommandLineTakesARoundOfSamples(newStore, capsys):
+  location = newStore("samplesCliRound")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = trialIn(workspace)
+  plots = sorted(plot.plotNumber for plot in document.layout)
+  first = sorted(plot.plotNumber for plot in document.layout if plot.block == 1)
+  workspace.close()
+  assert main(["sample", "round", location, "KIT-1", "S-", "--material", "grain", "--on", "2026-09-14",
+               "--by", "R. Ortiz", "--amount", "500 g", "--determines", "YIELD"]) == 0
+  assert f"Took {len(plots)} sample(s)" in capsys.readouterr().out
+  later = Workspace.open(location, Actor.operator("t"))
+  assert [one.sampleCode for one in later.samples("KIT-1")] == [f"S-{number}" for number in plots]
+  later.close()
+  assert main(["sample", "round", location, "KIT-1", "B1-", "--block", "1", "--material", "soil 0-30 cm",
+               "--on", "2026-09-15", "--by", "R. Ortiz", "--determines", "YIELD"]) == 0
+  capsys.readouterr()
+  again = Workspace.open(location, Actor.operator("t"))
+  assert sorted(one.sampleCode for one in again.samples("KIT-1") if one.sampleCode.startswith("B1-")) == sorted(
+    f"B1-{number}" for number in first)
+  again.close()
+  assert main(["sample", "round", location, "KIT-1", "S-", "--material", "grain", "--on", "2026-09-16",
+               "--by", "R. Ortiz", "--determines", "YIELD"]) == 1
+  assert "is given twice" in capsys.readouterr().err
+  assert main(["sample", "round", location, "KIT-1", "X-", "--block", "9", "--material", "grain",
+               "--on", "2026-09-16", "--by", "R. Ortiz", "--determines", "YIELD"]) == 1
+  assert "no plots in block 9" in capsys.readouterr().err

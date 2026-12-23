@@ -39,6 +39,19 @@ def addSampleCommands(sub) -> None:
   take.add_argument("--note")
   take.set_defaults(handler=_commandTake)
 
+  round_ = commands.add_parser("round", help="take one sample from every plot, or from the plots of one block")
+  round_.add_argument("database")
+  round_.add_argument("trialCode")
+  round_.add_argument("prefix", help="what each code starts with; the plot's number follows, e.g. S- gives S-101")
+  round_.add_argument("--block", type=int, help="only the plots of this block")
+  round_.add_argument("--material", required=True, help="what they are of")
+  round_.add_argument("--on", dest="takenOn", required=True, help="the day they were taken, YYYY-MM-DD")
+  round_.add_argument("--by", dest="takenBy", required=True, help="who took them")
+  round_.add_argument("--amount", help="how much of each, e.g. '500 g'")
+  round_.add_argument("--storage", help="how they are kept")
+  round_.add_argument("--determines", required=True, help="the assessments the laboratory is to fill, e.g. PROT,OIL")
+  round_.set_defaults(handler=_commandRound)
+
   send = commands.add_parser("send", help="record that samples went to a laboratory")
   send.add_argument("database")
   send.add_argument("trialCode")
@@ -130,6 +143,21 @@ def _commandTake(args) -> int:
   }))
   print(f"Took sample '{taken.sampleCode}' of '{args.trialCode}'")
   print(_line(taken, None))
+  return 0
+
+
+def _commandRound(args) -> int:
+  workspace = _workspace(args)
+  plots = [plot.plotNumber for plot in workspace.layoutFor(args.trialCode).plots
+           if args.block is None or plot.block == args.block]
+  if not plots:
+    raise SampleError(f"trial '{args.trialCode}' has no plots in block {args.block}")
+  taken = workspace.takeSamples(args.trialCode, [sampleFrom({
+    "sampleCode": f"{args.prefix}{number}", "plotNumber": number, "material": args.material, "takenOn": args.takenOn,
+    "takenBy": args.takenBy, "amount": _quantity(args.amount), "storage": args.storage,
+    "assessmentCodes": _codes(args.determines),
+  }) for number in plots])
+  print(f"Took {len(taken)} sample(s) of '{args.trialCode}', '{taken[0].sampleCode}' to '{taken[-1].sampleCode}'")
   return 0
 
 

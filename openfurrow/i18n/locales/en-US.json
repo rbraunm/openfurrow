@@ -11588,6 +11588,38 @@
     "web.collect.hidden": {
       "text": "This trial is run blind, so the treatment is not shown.",
       "status": "source"
+    },
+    "web.samples.round": {
+      "text": "Take one from every plot",
+      "status": "source"
+    },
+    "web.samples.roundIntro": {
+      "text": "One sample per plot, each taking the plot's number into its code, so a bag written S-101 is the sample of plot 101. The whole round is written or none of it.",
+      "status": "source"
+    },
+    "web.samples.prefix": {
+      "text": "What each code starts with",
+      "status": "source"
+    },
+    "web.samples.ofBlock": {
+      "text": "Which plots",
+      "status": "source"
+    },
+    "web.samples.labels": {
+      "text": "Labels for the containers",
+      "status": "source"
+    },
+    "web.samples.labelsIntro": {
+      "text": "One label per sample, with its code as a barcode so the bag can be scanned into a value in the field or read at the laboratory.",
+      "status": "source"
+    },
+    "web.samples.labelOf": {
+      "text": "sample {sample}",
+      "status": "source"
+    },
+    "web.samples.everySample": {
+      "text": "every sample",
+      "status": "source"
     }
   }
 }

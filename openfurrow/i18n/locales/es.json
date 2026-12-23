@@ -11588,6 +11588,38 @@
     "web.collect.hidden": {
       "text": "Este ensayo es a ciegas, por eso no se muestra el tratamiento.",
       "status": "machineDraft"
+    },
+    "web.samples.round": {
+      "text": "Tomar una de cada parcela",
+      "status": "machineDraft"
+    },
+    "web.samples.roundIntro": {
+      "text": "Una muestra por parcela, cada una con el numero de la parcela en su codigo, de modo que una bolsa marcada S-101 es la muestra de la parcela 101. Se escribe toda la ronda o ninguna.",
+      "status": "machineDraft"
+    },
+    "web.samples.prefix": {
+      "text": "Con que empieza cada codigo",
+      "status": "machineDraft"
+    },
+    "web.samples.ofBlock": {
+      "text": "Que parcelas",
+      "status": "machineDraft"
+    },
+    "web.samples.labels": {
+      "text": "Etiquetas para los recipientes",
+      "status": "machineDraft"
+    },
+    "web.samples.labelsIntro": {
+      "text": "Una etiqueta por muestra, con su codigo como codigo de barras para que la bolsa se pueda escanear a un valor en el campo o leer en el laboratorio.",
+      "status": "machineDraft"
+    },
+    "web.samples.labelOf": {
+      "text": "muestra {sample}",
+      "status": "machineDraft"
+    },
+    "web.samples.everySample": {
+      "text": "todas las muestras",
+      "status": "machineDraft"
     }
   }
 }

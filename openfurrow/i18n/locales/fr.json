@@ -11588,6 +11588,38 @@
     "web.collect.hidden": {
       "text": "Cet essai est mene en aveugle ; le traitement n’est donc pas affiche.",
       "status": "machineDraft"
+    },
+    "web.samples.round": {
+      "text": "Prelever un echantillon par parcelle",
+      "status": "machineDraft"
+    },
+    "web.samples.roundIntro": {
+      "text": "Un echantillon par parcelle, chacun reprenant le numero de la parcelle dans son code, de sorte qu’un sachet marque S-101 est l’echantillon de la parcelle 101. Toute la serie est enregistree, ou aucune.",
+      "status": "machineDraft"
+    },
+    "web.samples.prefix": {
+      "text": "Par quoi commence chaque code",
+      "status": "machineDraft"
+    },
+    "web.samples.ofBlock": {
+      "text": "Quelles parcelles",
+      "status": "machineDraft"
+    },
+    "web.samples.labels": {
+      "text": "Etiquettes pour les contenants",
+      "status": "machineDraft"
+    },
+    "web.samples.labelsIntro": {
+      "text": "Une etiquette par echantillon, avec son code en code-barres pour que le sachet puisse etre scanne dans une valeur au champ ou lu au laboratoire.",
+      "status": "machineDraft"
+    },
+    "web.samples.labelOf": {
+      "text": "echantillon {sample}",
+      "status": "machineDraft"
+    },
+    "web.samples.everySample": {
+      "text": "tous les echantillons",
+      "status": "machineDraft"
     }
   }
 }

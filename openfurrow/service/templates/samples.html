@@ -9,6 +9,7 @@
 </div>
 <p class="intro">{{ t.text('web.samples.intro') }}</p>
 {% if not samples %}<p class="notice">{{ t.text('web.samples.nothing') }}</p>{% else %}
+<p class="no-print"><a href="{{ url_for('web.sampleLabels', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.samples.labels') }}</a></p>
 <div class="table-scroll"><table class="trials">
   <thead><tr>
     <th scope="col">{{ t.text('web.samples.column.sampleCode') }}</th><th scope="col">{{ t.text('web.samples.column.plot') }}</th>
@@ -92,6 +93,40 @@
     <label><span class="field-label" for="sample-note">{{ t.text('web.samples.note') }}</span>
       <textarea id="sample-note" name="note" dir="auto" rows="2">{{ typedSample.note }}</textarea></label>
     <button class="button" type="submit">{{ t.text('web.samples.take') }}</button>
+  </form>
+</section>
+<section aria-labelledby="round">
+  <h2 id="round">{{ t.text('web.samples.round') }}</h2>
+  <p class="intro">{{ t.text('web.samples.roundIntro') }}</p>
+  {% if problem and problemOf == 'round' %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    <input type="hidden" name="action" value="round">
+    <label><span class="field-label" for="round-prefix">{{ t.text('web.samples.prefix') }}</span>
+      <input type="text" id="round-prefix" name="prefix" dir="ltr" value="{{ typedRound.prefix }}" required></label>
+    <label><span class="field-label" for="round-block">{{ t.text('web.samples.ofBlock') }}</span>
+      <select id="round-block" name="block">
+        <option value="">{{ t.text('web.collect.allPlots') }}</option>
+        {% for block in blocks %}<option value="{{ block }}"{% if typedRound.block == block | string %} selected{% endif %}>{{ t.text('web.collect.block', block=t.integer(block)) }}</option>{% endfor %}
+      </select></label>
+    <label><span class="field-label" for="round-material">{{ t.text('web.samples.material') }}</span>
+      <input type="text" id="round-material" name="material" dir="auto" value="{{ typedRound.material }}" required></label>
+    <label><span class="field-label" for="round-day">{{ t.text('web.samples.takenOn') }}</span>
+      <input type="date" id="round-day" name="takenOn" value="{{ typedRound.takenOn }}" required></label>
+    <label><span class="field-label" for="round-by">{{ t.text('web.samples.takenBy') }}</span>
+      <input type="text" id="round-by" name="takenBy" dir="auto" autocomplete="name" value="{{ typedRound.takenBy }}" required></label>
+    <label><span class="field-label" for="round-amount">{{ t.text('web.samples.amount') }}</span>
+      <input type="text" id="round-amount" name="amountValue" dir="ltr" inputmode="decimal" value="{{ typedRound.amountValue }}"></label>
+    <label><span class="field-label" for="round-unit">{{ t.text('web.samples.amountUnit') }}</span>
+      <input type="text" id="round-unit" name="amountUnit" dir="ltr" value="{{ typedRound.amountUnit }}"></label>
+    <label><span class="field-label" for="round-storage">{{ t.text('web.samples.storage') }}</span>
+      <input type="text" id="round-storage" name="storage" dir="auto" value="{{ typedRound.storage }}"></label>
+    <fieldset>
+      <legend>{{ t.text('web.samples.determines') }}</legend>
+      {% for one in assessments %}
+      <label class="choice"><input type="checkbox" name="assessmentCodes" value="{{ one.assessmentCode }}"> <span class="code">{{ one.assessmentCode }}</span>{% if one.timing %} - {{ one.timing }}{% endif %}</label>
+      {% endfor %}
+    </fieldset>
+    <button class="button" type="submit">{{ t.text('web.samples.round') }}</button>
   </form>
 </section>
 <section aria-labelledby="send">

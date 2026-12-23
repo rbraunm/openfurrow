@@ -2476,6 +2476,22 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       self._audit(session, "sample.take", scope, {"sample": sample.model_dump(mode="json")})
       return sample
 
+  def takeSamples(self, trialCode: str, samples: list[Sample]) -> list[Sample]:
+    """Record a round of samples, all of them or none. Whoever may enter a value may take them."""
+    if not samples:
+      raise SampleError("a round of samples takes at least one sample")
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      taken = _loadSamples(session, trialCode)
+      _checkSamples(package, self._layoutIn(session, package), taken + samples, _loadSubmissions(session, trialCode))
+      _saveSamples(session, trialCode, samples)
+      self._audit(session, "sample.round", scope, {
+        "samples": [one.sampleCode for one in samples], "material": samples[0].material,
+        "takenOn": samples[0].takenOn.isoformat()})
+      return samples
+
   def changeSample(self, trialCode: str, sample: Sample) -> Sample:
     """State a sample anew; one already sent to a laboratory is not changed."""
     scope = f"trial:{trialCode}"

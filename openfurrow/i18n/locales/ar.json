@@ -11588,6 +11588,38 @@
     "web.collect.hidden": {
       "text": "تُجرى هذه التجربة عمياء، لذلك لا تُعرض المعاملة.",
       "status": "machineDraft"
+    },
+    "web.samples.round": {
+      "text": "أخذ عينة من كل قطعة",
+      "status": "machineDraft"
+    },
+    "web.samples.roundIntro": {
+      "text": "عينة واحدة لكل قطعة، يحمل رمزها رقم القطعة، فالكيس المكتوب عليه S-101 هو عينة القطعة 101. تُكتب الجولة كاملة أو لا تُكتب.",
+      "status": "machineDraft"
+    },
+    "web.samples.prefix": {
+      "text": "بم يبدأ كل رمز",
+      "status": "machineDraft"
+    },
+    "web.samples.ofBlock": {
+      "text": "أي قطع",
+      "status": "machineDraft"
+    },
+    "web.samples.labels": {
+      "text": "ملصقات للأوعية",
+      "status": "machineDraft"
+    },
+    "web.samples.labelsIntro": {
+      "text": "ملصق لكل عينة، برمزها كرمز شريطي ليُمسح الكيس إلى قيمة في الحقل أو يُقرأ في المختبر.",
+      "status": "machineDraft"
+    },
+    "web.samples.labelOf": {
+      "text": "العينة {sample}",
+      "status": "machineDraft"
+    },
+    "web.samples.everySample": {
+      "text": "كل العينات",
+      "status": "machineDraft"
     }
   }
 }

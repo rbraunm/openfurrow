@@ -131,7 +131,7 @@ def testTheAPITakesSamplesSendsThemAndBringsTheResultsBack(served):
   taken = client.post(samples, data=json.dumps({
     "sampleCode": "S-001", "plotNumber": plot, "material": "grain", "takenOn": "2026-09-14",
     "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]}))
-  assert taken.status_code == 201 and json.loads(taken.get_data())["sample"]["sampleCode"] == "S-001"
+  assert taken.status_code == 201 and [one["sampleCode"] for one in json.loads(taken.get_data())["samples"]] == ["S-001"]
   assert [one["sampleCode"] for one in json.loads(client.get(samples).get_data())] == ["S-001"]
 
   submissions = "/api/v1/trials/KIT-1/submissions"
@@ -176,3 +176,69 @@ def testTheDocumentOverTheAPICarriesTheSamples(served):
   told = json.loads(client.get("/api/v1/trials/KIT-1/document").get_data())
   assert [one["sampleCode"] for one in told["samples"]] == ["S-001"]
   assert [one["submissionCode"] for one in told["submissions"]] == ["L-1"]
+
+
+def testARoundTakesOneSampleFromEveryPlot(served):
+  workspace, document, client = served
+  plots = sorted(plot.plotNumber for plot in document.layout)
+  form = formWith(text(client.get("/trials/KIT-1/samples")), "prefix")
+  taken = client.post("/trials/KIT-1/samples", data=form | {
+    "action": "round", "prefix": "S-", "block": "", "material": "grain", "takenOn": "2026-09-14",
+    "takenBy": "R. Ortiz", "amountValue": "500", "amountUnit": "g", "assessmentCodes": ["YIELD"]})
+  assert taken.status_code == 302
+  held = workspace.samples("KIT-1")
+  assert [one.sampleCode for one in held] == [f"S-{number}" for number in plots]
+  assert [one.plotNumber for one in held] == plots
+  assert {one.material for one in held} == {"grain"} and {one.amount.value for one in held} == {500.0}
+
+
+def testARoundOfOneBlockLeavesTheRest(served):
+  workspace, document, client = served
+  first = sorted(plot.plotNumber for plot in document.layout if plot.block == 1)
+  form = formWith(text(client.get("/trials/KIT-1/samples")), "prefix")
+  assert client.post("/trials/KIT-1/samples", data=form | {
+    "action": "round", "prefix": "B1-", "block": "1", "material": "soil 0-30 cm", "takenOn": "2026-09-14",
+    "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]}).status_code == 302
+  assert [one.plotNumber for one in workspace.samples("KIT-1")] == first
+
+
+def testARoundIsWrittenWholeOrNotAtAll(served):
+  workspace, document, client = served
+  plot = document.layout[0].plotNumber
+  workspace.takeSample("KIT-1", sampleOf(f"S-{plot}", plotNumber=plot))
+  form = formWith(text(client.get("/trials/KIT-1/samples")), "prefix")
+  refused = client.post("/trials/KIT-1/samples", data=form | {
+    "action": "round", "prefix": "S-", "block": "", "material": "grain", "takenOn": "2026-09-14",
+    "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]})
+  assert refused.status_code == 400 and "is given twice" in text(refused)
+  assert [one.sampleCode for one in workspace.samples("KIT-1")] == [f"S-{plot}"]
+
+
+def testEachContainerHasALabelWithItsCodeAsABarcode(served):
+  workspace, document, client = served
+  plots = [one.plotNumber for one in document.layout[:2]]
+  for number, plot in enumerate(plots, start=1):
+    workspace.takeSample("KIT-1", sampleOf(f"S-{number:03d}", plotNumber=plot, material="grain"))
+  workspace.submitSamples("KIT-1", submissionOf(sampleCodes=("S-001",)))
+  page = text(client.get("/trials/KIT-1/samples/labels"))
+  assert "S-001" in page and "S-002" in page and page.count("<svg") == 2
+  assert english.text("web.samples.labelOf", sample="S-001") in html.unescape(page)
+  one = text(client.get("/trials/KIT-1/samples/labels?submission=L-1"))
+  assert "S-001" in one and "S-002" not in one and one.count("<svg") == 1
+  assert client.get("/trials/KIT-1/samples/labels?submission=L-9").status_code == 404
+  assert english.text("web.samples.labels") in text(client.get("/trials/KIT-1/samples"))
+
+
+def testTheAPITakesARoundOfSamplesWholeOrNotAtAll(served):
+  workspace, document, client = served
+  plots = [one.plotNumber for one in document.layout[:3]]
+  stated = [{"sampleCode": f"S-{number}", "plotNumber": number, "material": "grain", "takenOn": "2026-09-14",
+             "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]} for number in plots]
+  taken = client.post("/api/v1/trials/KIT-1/samples", data=json.dumps(stated))
+  assert taken.status_code == 201
+  assert [one["sampleCode"] for one in json.loads(taken.get_data())["samples"]] == [f"S-{number}" for number in plots]
+  again = client.post("/api/v1/trials/KIT-1/samples", data=json.dumps(stated))
+  assert again.status_code == 400 and "is given twice" in json.loads(again.get_data())["error"]
+  assert len(workspace.samples("KIT-1")) == 3
+  empty = client.post("/api/v1/trials/KIT-1/samples", data=json.dumps([]))
+  assert empty.status_code == 400 and "at least one sample" in json.loads(empty.get_data())["error"]
