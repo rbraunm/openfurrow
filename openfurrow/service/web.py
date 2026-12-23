@@ -176,6 +176,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     shows = workspace.showsAllocation(trialCode)
     legend = legendOf(package, shows)
     batches = workspace.batchesInTheMixtures(trialCode)
+    samples = workspace.samples(trialCode)
     underGLP = rules["records.underGLP"].value
     done = request.args.get("done")
     return {
@@ -211,8 +212,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "inspectionCount": len(workspace.inspections(trialCode)),
       "mayInspect": Permission.inspectQuality in held,
       "approvalCount": len(workspace.approvals(trialCode)),
-      "sampleCount": len(workspace.samples(trialCode)),
-      "awaitedCount": len(samplesAwaited(workspace.samples(trialCode), workspace.submissions(trialCode))),
+      "sampleCount": len(samples),
+      "awaitedCount": len(samplesAwaited(samples, workspace.submissions(trialCode))) if samples else 0,
       "mayApprove": Permission.approveStudy in held,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator, rules["tasks.timeZone"].value) | deviationContext(workspace, trialCode, held)
