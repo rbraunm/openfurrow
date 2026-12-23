@@ -13,7 +13,8 @@ from openfurrow.analysis import AnalysisError, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.plotsPresent import plotsPresent
-from openfurrow.analysis.separable import _at, analyzeSeparableAR1, correlationMatrix, gridOf, inverseAR1, mostPlots
+from openfurrow.analysis.separable import (DegreesOfFreedom, _at, analyzeSeparableAR1, correlationMatrix, contrastGradient, errorDerivatives, gridOf,
+                                           inverseAR1, mostPlots, satterthwaiteDegreesOfFreedom)
 from openfurrow.analysis.spatial import designColumns
 from openfurrow.analysis.spatial import SpatialMethod
 from openfurrow.reports.report import buildReport
@@ -194,7 +195,8 @@ def testTheSettingAddsItToTheReportAndTheAPI(newStore):
   assert "### The error of the field itself" not in plain and report.count("### The error of the field itself") == 1
   assert f"- Correlation along the rows: {held.rowCorrelation:.3f}" in report
   assert f"- Correlation across the rows: {held.columnCorrelation:.3f}" in report
-  assert "The field is correlated" in report and f"F(55, 165) = {held.treatmentFStatistic:.2f}" in report
+  assert "The field is correlated" in report and f"F(55, {held.treatmentDenominatorDegreesOfFreedom:.1f}) = {held.treatmentFStatistic:.2f}" in report
+  assert "Satterthwaite's, which take account of the error having been estimated; the residual leaves 165" in report
   assert f"| Buckskin | {max(one.mean for one in held.means):.3f} | 4 |" in report
 
   location = newStore("fieldError")
@@ -206,3 +208,53 @@ def testTheSettingAddsItToTheReportAndTheAPI(newStore):
   assert served["rowCorrelation"] == pytest.approx(held.rowCorrelation, rel=1e-9) and len(served["means"]) == 56
   assert served["likelihoodRatioPValue"] < 1e-10 and served["designType"] == "rcbd"
   workspace.close()
+
+
+def testWhereTheErrorHasOneVarianceTheDegreesOfFreedomAreTheResidualsExactly():
+  """A variance the whole error is proportional to is the one case with a known answer: Satterthwaite's method must give n - k."""
+  document, layout = nursery()
+  values, model, rows, columns = modelOf(document, layout, "Y")
+  down, across = numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :])
+  whole = 3.5 * numpy.power(0.4, down) * numpy.power(0.6, across)
+  error = numpy.linalg.inv(whole)
+  count = model.shape[1]
+  apart = numpy.zeros((4, count))
+  apart[:, 0], apart[numpy.arange(4), numpy.arange(count - 4, count)] = 1.0, -1.0
+  held = satterthwaiteDegreesOfFreedom(model, apart, error, [whole / 3.5])
+  assert held == pytest.approx(float(values.size - count), rel=1e-8)
+
+
+def testTheVarianceOfAContrastMovesWithTheErrorAsTheGradientSays():
+  """The gradient inside the method, against the same derivative taken by differences of the variance itself."""
+  document, layout = nursery()
+  values, model, rows, columns = modelOf(document, layout, "Y")
+  down, across = numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :])
+  variance, pair = 46.5, (0.42, 0.64)
+  row = numpy.zeros(model.shape[1])
+  row[0], row[-1] = 1.0, -1.0
+
+  def varianceOfContrast(variance: float, rowCorrelation: float, columnCorrelation: float) -> float:
+    whole = variance * numpy.power(rowCorrelation, down) * numpy.power(columnCorrelation, across)
+    covariance = numpy.linalg.inv(model.T @ numpy.linalg.solve(whole, model))
+    return float(row @ covariance @ row)
+
+  changes = errorDerivatives(down, across, *pair, variance)
+  error = numpy.linalg.inv(variance * numpy.power(pair[0], down) * numpy.power(pair[1], across))
+  weighted = error @ model
+  covariance = numpy.linalg.inv(model.T @ weighted)
+  analytic = list(contrastGradient(row, covariance, weighted, changes))
+  step = 1.0e-5
+  byDifference = [
+    (varianceOfContrast(variance * (1.0 + step), *pair) - varianceOfContrast(variance * (1.0 - step), *pair)) / (2.0 * step * variance),
+    (varianceOfContrast(variance, pair[0] + step, pair[1]) - varianceOfContrast(variance, pair[0] - step, pair[1])) / (2.0 * step),
+    (varianceOfContrast(variance, pair[0], pair[1] + step) - varianceOfContrast(variance, pair[0], pair[1] - step)) / (2.0 * step)]
+  assert analytic == pytest.approx(byDifference, rel=1e-4), (analytic, byDifference)
+
+
+def testTheNurserysTestIsTakenOnFewerDegreesOfFreedomThanTheResidual():
+  document, layout = nursery()
+  held = analyzeSeparableAR1("Y", document.package, layout, document.observations)
+  assert held.degreesOfFreedom is DegreesOfFreedom.satterthwaite
+  assert 60.0 < held.treatmentDenominatorDegreesOfFreedom < 165.0, "estimating the error costs the test some of the residual's degrees of freedom"
+  assert held.treatmentPValue > 0.0001, "and the probability is the larger for it"
+  assert held.treatmentPValue < 0.01

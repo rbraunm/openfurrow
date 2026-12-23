@@ -3194,7 +3194,15 @@
       "status": "machineDraft"
     },
     "report.separable.treatmentTest": {
-      "text": "المعاملات في ظل الخطا الملائم: F({numerator}, {denominator}) = {statistic}، P {probability}. ودرجات حرية المقام هي درجات البواقي، وهو تقريب حين يقدر الخطا.",
+      "text": "المعاملات في ظل الخطا الملائم: F({numerator}, {denominator}) = {statistic}، P {probability}.",
+      "status": "machineDraft"
+    },
+    "report.separable.satterthwaite": {
+      "text": "درجات حرية المقام هي درجات ساترثويت التي تراعي ان الخطا قدر؛ اما البواقي فتترك {residual}.",
+      "status": "machineDraft"
+    },
+    "report.separable.residualFreedom": {
+      "text": "درجات حرية المقام هي درجات البواقي، وهو تقريب حين يقدر الخطا؛ ودرجات ساترثويت لا تحسب لتجربة بهذا الحجم.",
       "status": "machineDraft"
     },
     "report.approvals.heading": {

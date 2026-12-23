@@ -58,7 +58,7 @@ from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPoli
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.doseResponse import DoseCurve, valueOn
 from openfurrow.analysis.quantal import QuantalCurve, QuantalLink, analyzeQuantal, shareOn
-from openfurrow.analysis.separable import analyzeSeparableAR1
+from openfurrow.analysis.separable import DegreesOfFreedom, analyzeSeparableAR1
 from openfurrow.analysis.spatial import SpatialMethod, analyzeSpatially
 from openfurrow.analysis.generalized import CountFamily
 from openfurrow.analysis.plotValues import missingSubsamples, plotValues
@@ -1486,10 +1486,13 @@ def _separableLines(assessmentCode, package: TrialPackage, layout, observations,
   told = translator.text(
     "report.separable.correlated" if result.likelihoodRatioPValue <= significanceLevel else "report.separable.notCorrelated",
     ratio=number(result.likelihoodRatio, 2), probability=_probabilityCell(result.likelihoodRatioPValue, translator))
+  freedom = result.treatmentDenominatorDegreesOfFreedom
   lines += [told, "", translator.text(
     "report.separable.treatmentTest", numerator=translator.integer(result.treatmentNumeratorDegreesOfFreedom),
-    denominator=translator.integer(result.treatmentDenominatorDegreesOfFreedom), statistic=number(result.treatmentFStatistic, 2),
-    probability=_probabilityCell(result.treatmentPValue, translator)), "", translator.text(
+    denominator=translator.integer(round(freedom)) if float(freedom).is_integer() else number(freedom, 1), statistic=number(result.treatmentFStatistic, 2),
+    probability=_probabilityCell(result.treatmentPValue, translator)) + " " + (
+      translator.text("report.separable.satterthwaite", residual=translator.integer(result.plotCount - result.modelColumns))
+      if result.degreesOfFreedom is DegreesOfFreedom.satterthwaite else translator.text("report.separable.residualFreedom")), "", translator.text(
     "report.separable.difference", held=number(result.averageStandardErrorOfDifference, 3),
     plain=number(result.averageStandardErrorOfDifferenceIndependent, 3), least=number(result.leastSignificantDifference, 3),
     alpha=_alphaText(significanceLevel, translator)), ""]

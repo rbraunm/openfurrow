@@ -3194,7 +3194,15 @@
       "status": "machineDraft"
     },
     "report.separable.treatmentTest": {
-      "text": "Tratamientos bajo el error ajustado: F({numerator}, {denominator}) = {statistic}, P {probability}. Los grados de libertad del denominador son los del residuo, lo que es una aproximacion cuando el error se estima.",
+      "text": "Tratamientos bajo el error ajustado: F({numerator}, {denominator}) = {statistic}, P {probability}.",
+      "status": "machineDraft"
+    },
+    "report.separable.satterthwaite": {
+      "text": "Los grados de libertad del denominador son los de Satterthwaite, que tienen en cuenta que el error fue estimado; el residuo deja {residual}.",
+      "status": "machineDraft"
+    },
+    "report.separable.residualFreedom": {
+      "text": "Los grados de libertad del denominador son los del residuo, lo que es una aproximacion cuando el error se estima; los de Satterthwaite no se calculan para un ensayo de este tamano.",
       "status": "machineDraft"
     },
     "report.approvals.heading": {

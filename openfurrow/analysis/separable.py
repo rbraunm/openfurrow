@@ -18,6 +18,7 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import Enum
 
 import numpy
 from pydantic import BaseModel, ConfigDict
@@ -36,6 +37,7 @@ from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
 mostPlots = 600
 mostCells = 40000
+mostForDegreesOfFreedom = 1200
 _mostEmpty = 0.25
 _widest = 0.98
 _coarse = 7
@@ -43,6 +45,13 @@ _passes = 4
 _step = 2.0 * _widest / (_coarse - 1)
 _tolerance = 1.0e-5
 _goldenRatio = (math.sqrt(5.0) - 1.0) / 2.0
+
+
+class DegreesOfFreedom(str, Enum):
+  """How the denominator's degrees of freedom of the treatment test were reached."""
+
+  residual = "residual"
+  satterthwaite = "satterthwaite"
 
 
 class SeparableMean(BaseModel):
@@ -66,6 +75,7 @@ class SeparableResult(BaseModel):
   transform: Transform
   transformOffset: float
   plotCount: int
+  modelColumns: int
   rowCorrelation: float
   columnCorrelation: float
   errorVariance: float
@@ -76,7 +86,8 @@ class SeparableResult(BaseModel):
   grandMean: float
   coefficientOfVariation: float | None
   treatmentNumeratorDegreesOfFreedom: int
-  treatmentDenominatorDegreesOfFreedom: int
+  treatmentDenominatorDegreesOfFreedom: float
+  degreesOfFreedom: DegreesOfFreedom
   treatmentFStatistic: float
   treatmentPValue: float
   means: list[SeparableMean]
@@ -263,6 +274,61 @@ def _bestCorrelations(values, model, down, across, scale, grid: Grid | None) -> 
   return rowCorrelation, columnCorrelation
 
 
+def errorDerivatives(down: numpy.ndarray, across: numpy.ndarray, rowCorrelation: float, columnCorrelation: float, variance: float) -> list[numpy.ndarray]:
+  """How the error changes with each of its three parameters: the variance, the correlation along the rows, and the one across them."""
+  correlation = numpy.power(rowCorrelation, down) * numpy.power(columnCorrelation, across)
+
+  def byCorrelation(places: numpy.ndarray, value: float, other: numpy.ndarray) -> numpy.ndarray:
+    stepped = numpy.where(places > 0, places * numpy.power(value, numpy.maximum(places - 1.0, 0.0)), 0.0)
+    return variance * stepped * other
+
+  return [correlation,
+          byCorrelation(down, rowCorrelation, numpy.power(columnCorrelation, across)),
+          byCorrelation(across, columnCorrelation, numpy.power(rowCorrelation, down))]
+
+
+def contrastGradient(row: numpy.ndarray, covariance: numpy.ndarray, weighted: numpy.ndarray, changes: Sequence[numpy.ndarray]) -> numpy.ndarray:
+  """How the variance of one contrast moves with each parameter of the error; `weighted` is the model under the inverse of that error."""
+  held = covariance @ (weighted.T @ row if row.size == weighted.shape[0] else row)
+  return numpy.array([float((weighted @ held) @ one @ (weighted @ held)) for one in changes])
+
+
+def satterthwaiteDegreesOfFreedom(model: numpy.ndarray, contrasts: numpy.ndarray, error: numpy.ndarray, changes: Sequence[numpy.ndarray]) -> float | None:
+  """The denominator's degrees of freedom of a test of several contrasts, as Giesbrecht and Burns (1985) and Fai and Cornelius (1996) reach them.
+
+  `error` is the inverse of the fitted error and `changes` how that error moves with each of its parameters. The variance of a contrast moves with them too;
+  how far the parameters themselves are known is the inverse of the residual information, and the two together give each direction of the test its own degrees
+  of freedom, which are then put together as one. Nothing where a direction leaves none to put together. Where the error has one parameter, a variance the
+  whole of it is proportional to, this gives the residual degrees of freedom exactly, which is what the test of that case holds it to.
+  """
+  weighted = error @ model
+  information = model.T @ weighted
+  covariance = numpy.linalg.inv(information)
+  projection = error - weighted @ covariance @ weighted.T
+  projected = [projection @ one for one in changes]
+  held = numpy.array([[0.5 * float(numpy.einsum("ij,ji->", one, other)) for other in projected] for one in projected])
+  if numpy.linalg.matrix_rank(held) != held.shape[0]:
+    return None
+  spread = numpy.linalg.inv(held)
+  shaped = contrasts @ covariance @ contrasts.T
+  sizes, directions = numpy.linalg.eigh(shaped)
+  rows = directions.T @ contrasts
+  summed, counted = 0.0, 0
+  for size, row in zip(sizes, rows):
+    if size <= 1.0e-12 * max(sizes.max(), 1.0):
+      continue
+    counted += 1
+    gradient = contrastGradient(row, covariance, weighted, changes)
+    spreadOfSize = float(gradient @ spread @ gradient)
+    if spreadOfSize <= 0.0:
+      return None
+    freedom = 2.0 * size ** 2 / spreadOfSize
+    if freedom <= 2.0:
+      return None
+    summed += freedom / (freedom - 2.0)
+  return 2.0 * summed / (summed - counted) if summed > counted else None
+
+
 def analyzeSeparableAR1(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (), significanceLevel: float = 0.05,
@@ -309,16 +375,23 @@ def analyzeSeparableAR1(
   apart[:, 0], apart[numpy.arange(count - 1), numpy.arange(1, count)] = 1.0, -1.0
   spread = apart @ means
   statistic = float(spread @ numpy.linalg.solve(apart @ covariance @ apart.T, spread)) / (count - 1)
+  settled = None
+  if held.values.size <= mostForDegreesOfFreedom:
+    distances = (down, across) if grid is None else (numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :]))
+    whole = fit.variance * numpy.power(rowCorrelation, distances[0]) * numpy.power(columnCorrelation, distances[1])
+    settled = satterthwaiteDegreesOfFreedom(model, apart @ contrasts, numpy.linalg.inv(whole),
+                                            errorDerivatives(*distances, rowCorrelation, columnCorrelation, fit.variance))
   grandMean = float(means.mean())
   averageDifference = float(numpy.sqrt(differences.mean()))
   return SeparableResult(
     assessmentCode=assessmentCode, designType=layout.designType, transform=rating.transform, transformOffset=rating.transformOffset,
-    plotCount=held.values.size, rowCorrelation=rowCorrelation, columnCorrelation=columnCorrelation, errorVariance=fit.variance,
+    plotCount=held.values.size, modelColumns=model.shape[1], rowCorrelation=rowCorrelation, columnCorrelation=columnCorrelation, errorVariance=fit.variance,
     logLikelihood=fit.logLikelihood, logLikelihoodIndependent=independent.logLikelihood, likelihoodRatio=ratio,
     likelihoodRatioPValue=chiSquareSurvival(max(ratio, 0.0), 2), grandMean=grandMean,
     coefficientOfVariation=coefficientOfVariation(fit.variance, grandMean),
-    treatmentNumeratorDegreesOfFreedom=count - 1, treatmentDenominatorDegreesOfFreedom=freedom, treatmentFStatistic=statistic,
-    treatmentPValue=fDistributionSurvival(statistic, count - 1, freedom),
+    treatmentNumeratorDegreesOfFreedom=count - 1, treatmentDenominatorDegreesOfFreedom=settled if settled is not None else float(freedom),
+    degreesOfFreedom=DegreesOfFreedom.residual if settled is None else DegreesOfFreedom.satterthwaite, treatmentFStatistic=statistic,
+    treatmentPValue=fDistributionSurvival(statistic, count - 1, settled if settled is not None else freedom),
     means=[SeparableMean(treatmentCode=code, mean=float(mean), standardError=math.sqrt(float(covariance[place, place])), observationCount=held.countOf(place))
            for place, (code, mean) in enumerate(zip(held.treatmentCodes, means))],
     averageStandardErrorOfDifference=averageDifference,

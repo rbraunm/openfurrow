@@ -3194,7 +3194,15 @@
       "status": "machineDraft"
     },
     "report.separable.treatmentTest": {
-      "text": "Traitements sous l’erreur ajustee : F({numerator}, {denominator}) = {statistic}, P {probability}. Les degres de liberte du denominateur sont ceux du residu, ce qui est une approximation lorsque l’erreur est estimee.",
+      "text": "Traitements sous l’erreur ajustee : F({numerator}, {denominator}) = {statistic}, P {probability}.",
+      "status": "machineDraft"
+    },
+    "report.separable.satterthwaite": {
+      "text": "Les degres de liberte du denominateur sont ceux de Satterthwaite, qui tiennent compte de l’erreur estimee ; le residu en laisse {residual}.",
+      "status": "machineDraft"
+    },
+    "report.separable.residualFreedom": {
+      "text": "Les degres de liberte du denominateur sont ceux du residu, ce qui est une approximation lorsque l’erreur est estimee ; ceux de Satterthwaite ne sont pas calcules pour un essai de cette taille.",
       "status": "machineDraft"
     },
     "report.approvals.heading": {

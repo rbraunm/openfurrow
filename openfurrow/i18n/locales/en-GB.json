@@ -8014,7 +8014,15 @@
       "status": "humanApproved"
     },
     "report.separable.treatmentTest": {
-      "text": "Treatments under the fitted error: F({numerator}, {denominator}) = {statistic}, P {probability}. The denominator's degrees of freedom are those of the residual, which is an approximation where the error is estimated.",
+      "text": "Treatments under the fitted error: F({numerator}, {denominator}) = {statistic}, P {probability}.",
+      "status": "humanApproved"
+    },
+    "report.separable.satterthwaite": {
+      "text": "The denominator's degrees of freedom are Satterthwaite's, which take account of the error having been estimated; the residual leaves {residual}.",
+      "status": "humanApproved"
+    },
+    "report.separable.residualFreedom": {
+      "text": "The denominator's degrees of freedom are the residual's, which is an approximation where the error is estimated; Satterthwaite's are not worked out for a trial of this size.",
       "status": "humanApproved"
     },
     "report.approvals.heading": {
