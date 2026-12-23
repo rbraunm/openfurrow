@@ -6,6 +6,7 @@ from __future__ import annotations
 import datetime
 import functools
 import hashlib
+import csv
 import io
 import json
 import secrets
@@ -25,6 +26,7 @@ from openfurrow.reports.rendering import renderMarkdown, reportHTML
 from openfurrow.retention import RetentionError, settingKey, trialBoundAreas
 from openfurrow.service.trialForm import FormProblem, emptyForm, formFromRequest, packageFromForm
 from openfurrow.schema import RandomizationMethod, TrialPackage
+from openfurrow.store.trialSearch import asked as searchFields
 from openfurrow.version import schemaVersion
 from openfurrow.identity.model import PasswordSignIn, Permission, SignInMode
 from openfurrow.identity.providers import ProviderKind
@@ -228,6 +230,24 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
                                     dueCount={code: len(items) for code, items in due.items()},
                                     dueFrom={code: min((item.dueOn for item in items if item.dueOn is not None), default=None) for code, items in due.items()}, mayDemonstrate=not listed and workspace.permissionsAt("server").issuperset(demonstrating),
                                     **_localeContext(translator)))
+
+  @blueprint.get("/trials/find")
+  def findTrials() -> Response:
+    """The trials that answer what is asked of the whole store, and the same answer as a file."""
+    translator = _translator()
+    question = {name: request.args.get(name, "").strip() for name in searchFields}
+    found = workspace.findTrials(question) if any(question.values()) else []
+    if request.args.get("file") == "csv":
+      out = io.StringIO()
+      writer = csv.writer(out, lineterminator="\r\n")
+      writer.writerow(["trialCode", "title", "crop", "season", "year", "site", "closedOn", *searchFields, "rated"])
+      for one in found:
+        writer.writerow([one.trialCode, one.title, one.crop, one.season, one.year or "", one.site, one.closedOn or "",
+                         *("; ".join(one.matched.get(name, [])) for name in searchFields), "; ".join(one.matched.get("rated", []))])
+      return Response("﻿" + out.getvalue(), mimetype="text/csv; charset=utf-8",
+                      headers={"Content-Disposition": "attachment; filename=trialsFound.csv"})
+    return Response(render_template("findTrials.html", question=question, found=found, fields=searchFields,
+                                    asked=any(question.values()), **_localeContext(translator)))
 
   demonstrating = (Permission.manageTrials, Permission.manageStructure, Permission.changeSettings)
 

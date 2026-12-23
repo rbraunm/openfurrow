@@ -10528,6 +10528,74 @@
     "web.notes.mapNote": {
       "text": "A plot marked \"note\" has a note from the field, named by its number; the notes are listed with the deviations.",
       "status": "humanApproved"
+    },
+    "web.find.heading": {
+      "text": "Find trials",
+      "status": "humanApproved"
+    },
+    "web.find.intro": {
+      "text": "Every trial in this store that answers what you ask: the product applied, the treatment, the site, the season, the crop, the protocol, what was rated or what was targeted. Part of a word will do, and each part you fill in must fit.",
+      "status": "humanApproved"
+    },
+    "web.find.field.product": {
+      "text": "Product applied",
+      "status": "humanApproved"
+    },
+    "web.find.field.treatment": {
+      "text": "Treatment",
+      "status": "humanApproved"
+    },
+    "web.find.field.site": {
+      "text": "Site",
+      "status": "humanApproved"
+    },
+    "web.find.field.season": {
+      "text": "Season or year",
+      "status": "humanApproved"
+    },
+    "web.find.field.crop": {
+      "text": "Crop",
+      "status": "humanApproved"
+    },
+    "web.find.field.protocol": {
+      "text": "Protocol",
+      "status": "humanApproved"
+    },
+    "web.find.field.rating": {
+      "text": "What was rated",
+      "status": "humanApproved"
+    },
+    "web.find.field.target": {
+      "text": "Target",
+      "status": "humanApproved"
+    },
+    "web.find.action": {
+      "text": "Find",
+      "status": "humanApproved"
+    },
+    "web.find.none": {
+      "text": "No trial in this store answers all of that.",
+      "status": "humanApproved"
+    },
+    "web.find.ask": {
+      "text": "Fill in at least one field.",
+      "status": "humanApproved"
+    },
+    "web.find.found": {
+      "text": "Trials found: {count}",
+      "status": "humanApproved"
+    },
+    "web.find.column.matched": {
+      "text": "What answered",
+      "status": "humanApproved"
+    },
+    "web.find.file": {
+      "text": "The answer as a file (CSV)",
+      "status": "humanApproved"
+    },
+    "web.find.rated": {
+      "text": "rated",
+      "status": "humanApproved"
     }
   }
 }

@@ -10528,6 +10528,74 @@
     "web.notes.mapNote": {
       "text": "القطعة الموسومة بـ\"ملاحظة\" عليها ملاحظة من الحقل معرفة برقمها؛ والملاحظات مسرودة مع الانحرافات.",
       "status": "machineDraft"
+    },
+    "web.find.heading": {
+      "text": "ابحث عن تجارب",
+      "status": "machineDraft"
+    },
+    "web.find.intro": {
+      "text": "كل تجربة في هذا المخزن تجيب عن سؤالك: المنتج المستعمل، المعاملة، الموقع، الموسم، المحصول، البروتوكول، ما جرى تقييمه أو ما كان مستهدفًا.",
+      "status": "machineDraft"
+    },
+    "web.find.field.product": {
+      "text": "المنتج المستعمل",
+      "status": "machineDraft"
+    },
+    "web.find.field.treatment": {
+      "text": "المعاملة",
+      "status": "machineDraft"
+    },
+    "web.find.field.site": {
+      "text": "الموقع",
+      "status": "machineDraft"
+    },
+    "web.find.field.season": {
+      "text": "الموسم أو السنة",
+      "status": "machineDraft"
+    },
+    "web.find.field.crop": {
+      "text": "المحصول",
+      "status": "machineDraft"
+    },
+    "web.find.field.protocol": {
+      "text": "البروتوكول",
+      "status": "machineDraft"
+    },
+    "web.find.field.rating": {
+      "text": "ما جرى تقييمه",
+      "status": "machineDraft"
+    },
+    "web.find.field.target": {
+      "text": "الهدف",
+      "status": "machineDraft"
+    },
+    "web.find.action": {
+      "text": "ابحث",
+      "status": "machineDraft"
+    },
+    "web.find.none": {
+      "text": "لا توجد تجربة في هذا المخزن تجيب عن ذلك كله.",
+      "status": "machineDraft"
+    },
+    "web.find.ask": {
+      "text": "املأ حقلاً واحداً على الأقل.",
+      "status": "machineDraft"
+    },
+    "web.find.found": {
+      "text": "التجارب الموجودة: {count}",
+      "status": "machineDraft"
+    },
+    "web.find.column.matched": {
+      "text": "ما أجاب",
+      "status": "machineDraft"
+    },
+    "web.find.file": {
+      "text": "الإجابة كملف (CSV)",
+      "status": "machineDraft"
+    },
+    "web.find.rated": {
+      "text": "مُقيّم",
+      "status": "machineDraft"
     }
   }
 }

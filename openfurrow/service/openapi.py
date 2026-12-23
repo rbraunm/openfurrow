@@ -22,6 +22,7 @@ from openfurrow.qualification import QualificationReport
 from openfurrow.operations.inspections import ScheduleEntry
 from openfurrow.schema.instrument import Instrument, ServiceRecord
 from openfurrow.store.archive import ArchiveRemoval, ArchivedTrial, IndexEntry
+from openfurrow.store.trialSearch import TrialMatch, asked as searchFields
 from openfurrow.attachments import Attachment
 from openfurrow.health import Check
 from openfurrow.interop.wordDocument import contentType as wordContentType
@@ -165,6 +166,9 @@ operations: dict[str, Operation] = {
   "getAnalysisRun": Operation("Analysis", "One kept analysis.", AnalysisRun),
   "getKeptReport": Operation("Analysis", "The report as it was kept.", "text/markdown"),
   "reproduceAnalysis": Operation("Analysis", "Compute a kept analysis again and say whether every number is the same.", RunCheck),
+  "findTrials": Operation("Trials", "The trials that answer a question about what was applied, where, when, to which crop, under which protocol, what was "
+                          "rated or what was targeted; part of a word will do, and every part given must fit.", list[TrialMatch],
+                          query={name: (str, f"Part of the {name}.") for name in searchFields}),
   "listDeviations": Operation("The record", "What happened that the plan did not foresee.", list[Deviation]),
   "recordDeviation": Operation("The record", "Record a deviation; it takes the next number.", _deviation, 201, DeviationFacts),
   "changeDeviation": Operation("The record", "Change what a deviation states.", _deviation, takes=DeviationFacts),

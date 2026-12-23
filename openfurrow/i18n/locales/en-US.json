@@ -10528,6 +10528,74 @@
     "web.notes.mapNote": {
       "text": "A plot marked \"note\" has a note from the field, named by its number; the notes are listed with the deviations.",
       "status": "source"
+    },
+    "web.find.heading": {
+      "text": "Find trials",
+      "status": "source"
+    },
+    "web.find.intro": {
+      "text": "Every trial in this store that answers what you ask: the product applied, the treatment, the site, the season, the crop, the protocol, what was rated or what was targeted. Part of a word will do, and each part you fill in must fit.",
+      "status": "source"
+    },
+    "web.find.field.product": {
+      "text": "Product applied",
+      "status": "source"
+    },
+    "web.find.field.treatment": {
+      "text": "Treatment",
+      "status": "source"
+    },
+    "web.find.field.site": {
+      "text": "Site",
+      "status": "source"
+    },
+    "web.find.field.season": {
+      "text": "Season or year",
+      "status": "source"
+    },
+    "web.find.field.crop": {
+      "text": "Crop",
+      "status": "source"
+    },
+    "web.find.field.protocol": {
+      "text": "Protocol",
+      "status": "source"
+    },
+    "web.find.field.rating": {
+      "text": "What was rated",
+      "status": "source"
+    },
+    "web.find.field.target": {
+      "text": "Target",
+      "status": "source"
+    },
+    "web.find.action": {
+      "text": "Find",
+      "status": "source"
+    },
+    "web.find.none": {
+      "text": "No trial in this store answers all of that.",
+      "status": "source"
+    },
+    "web.find.ask": {
+      "text": "Fill in at least one field.",
+      "status": "source"
+    },
+    "web.find.found": {
+      "text": "Trials found: {count}",
+      "status": "source"
+    },
+    "web.find.column.matched": {
+      "text": "What answered",
+      "status": "source"
+    },
+    "web.find.file": {
+      "text": "The answer as a file (CSV)",
+      "status": "source"
+    },
+    "web.find.rated": {
+      "text": "rated",
+      "status": "source"
     }
   }
 }

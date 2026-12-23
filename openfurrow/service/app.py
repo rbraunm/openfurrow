@@ -12,6 +12,7 @@ from pydantic import BaseModel, ValidationError
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from openfurrow.analysis import DoseResponse, Environments, QuantalLink, ReplicationQuestion
+from openfurrow.store.trialSearch import asked as searchFields
 from openfurrow.analysisRuns import RunError
 from openfurrow.config import ImportProfile, OpenFurrowConfig, defaultConfig
 from openfurrow.i18n import MessageError, availableLocales, sourceLocale
@@ -465,6 +466,11 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
     except ValidationError as error:
       raise AnalysisError("; ".join(f"{'.'.join(map(str, problem['loc']))}: {problem['msg']}" for problem in error.errors())) from error
     return _json(workspace.planReplications(question))
+
+  @application.get("/api/v1/trials/find")
+  def findTrials() -> Response:
+    """The trials that answer what is asked: the product, the treatment, the site, the season, the crop, the protocol, the rating or the target."""
+    return _json(workspace.findTrials({name: request.args.get(name, "") for name in searchFields}))
 
   @application.get("/api/v1/across-trials")
   def analyzeAcrossTrials() -> Response:

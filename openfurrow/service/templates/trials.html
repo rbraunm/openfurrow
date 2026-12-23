@@ -29,6 +29,7 @@
   {% endfor %}
   <button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button>
 </form>
+<p><a href="{{ url_for('web.findTrials', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.find.heading') }}</a></p>
 <p><a href="{{ url_for('web.calendar', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.calendar.heading') }}</a></p>
 <p><a href="{{ url_for('web.replications', locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.replications.heading') }}</a></p>
 {% if total > 1 %}<p><a href="{{ url_for('web.acrossTrials', protocol=chosen.protocol or none, locale=locale if locale != 'en-US' else none) }}">{{ t.text('web.across.heading') }}</a></p>{% endif %}

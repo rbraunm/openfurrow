@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block title %}{{ t.text('web.find.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.index', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.trials.heading') }}</a></p>
+
+<div class="page-head">
+  <h1>{{ t.text('web.find.heading') }}</h1>
+</div>
+<p class="intro">{{ t.text('web.find.intro') }}</p>
+
+<form class="import-form" method="get" action="{{ url_for('web.findTrials', locale=localeArgument) }}">
+  {% for name in fields %}
+  <div class="field-row"><label class="field-label" for="find-{{ name }}">{{ t.text('web.find.field.' ~ name) }}</label>
+    <input type="search" id="find-{{ name }}" name="{{ name }}" dir="auto" autocomplete="off" value="{{ question[name] }}"></div>
+  {% endfor %}
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.find.action') }}</button></div>
+</form>
+
+{% if asked %}
+{% if found %}
+<p class="notice" role="status">{{ t.text('web.find.found', count=t.integer(found | length)) }}</p>
+<div class="table-scroll">
+  <table class="trials">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.text('web.trials.column.code') }}</th>
+        <th scope="col">{{ t.text('web.trials.column.title') }}</th>
+        <th scope="col">{{ t.text('web.find.field.crop') }}</th>
+        <th scope="col">{{ t.text('web.find.field.season') }}</th>
+        <th scope="col">{{ t.text('web.find.field.site') }}</th>
+        <th scope="col">{{ t.text('web.find.column.matched') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for one in found %}
+      <tr>
+        <th scope="row"><a class="code" href="{{ url_for('web.trial', trialCode=one.trialCode, locale=localeArgument) }}">{{ one.trialCode }}</a></th>
+        <td dir="auto">{{ one.title }}</td>
+        <td dir="auto">{{ one.crop }}</td>
+        <td dir="auto">{{ one.season }}{% if one.year and one.year | string not in one.season %} ({{ t.integer(one.year) }}){% endif %}</td>
+        <td dir="auto">{{ one.site }}</td>
+        <td><ul class="help">
+          {% for name in fields %}{% if one.matched.get(name) %}<li dir="auto">{{ t.text('web.find.field.' ~ name) }}: {{ one.matched[name] | join(', ') }}</li>{% endif %}{% endfor %}
+          {% if one.matched.get('rated') %}<li><span class="help">{{ t.text('web.find.rated') }}:</span> <span class="code">{{ one.matched['rated'] | join(', ') }}</span></li>{% endif %}
+        </ul></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p><a class="button button-quiet" href="{{ url_for('web.findTrials', file='csv', locale=localeArgument, **question) }}">{{ t.text('web.find.file') }}</a></p>
+{% else %}
+<p class="notice" role="status">{{ t.text('web.find.none') }}</p>
+{% endif %}
+{% else %}
+<p class="help">{{ t.text('web.find.ask') }}</p>
+{% endif %}
+{% endblock %}

@@ -10528,6 +10528,74 @@
     "web.notes.mapNote": {
       "text": "Una parcela marcada con \"nota\" tiene una nota del campo, indicada por su numero; las notas se listan junto a las desviaciones.",
       "status": "machineDraft"
+    },
+    "web.find.heading": {
+      "text": "Buscar ensayos",
+      "status": "machineDraft"
+    },
+    "web.find.intro": {
+      "text": "Todos los ensayos de este almacen que responden a lo que pregunta: el producto aplicado, el tratamiento, el sitio, la campana, el cultivo, el protocolo, lo que se evaluo o lo que se tomo como objetivo. Basta con parte de una palabra, y cada campo que rellene debe encajar.",
+      "status": "machineDraft"
+    },
+    "web.find.field.product": {
+      "text": "Producto aplicado",
+      "status": "machineDraft"
+    },
+    "web.find.field.treatment": {
+      "text": "Tratamiento",
+      "status": "machineDraft"
+    },
+    "web.find.field.site": {
+      "text": "Sitio",
+      "status": "machineDraft"
+    },
+    "web.find.field.season": {
+      "text": "Campana o ano",
+      "status": "machineDraft"
+    },
+    "web.find.field.crop": {
+      "text": "Cultivo",
+      "status": "machineDraft"
+    },
+    "web.find.field.protocol": {
+      "text": "Protocolo",
+      "status": "machineDraft"
+    },
+    "web.find.field.rating": {
+      "text": "Lo que se evaluo",
+      "status": "machineDraft"
+    },
+    "web.find.field.target": {
+      "text": "Objetivo",
+      "status": "machineDraft"
+    },
+    "web.find.action": {
+      "text": "Buscar",
+      "status": "machineDraft"
+    },
+    "web.find.none": {
+      "text": "Ningun ensayo de este almacen responde a todo eso.",
+      "status": "machineDraft"
+    },
+    "web.find.ask": {
+      "text": "Rellene al menos un campo.",
+      "status": "machineDraft"
+    },
+    "web.find.found": {
+      "text": "Ensayos encontrados: {count}",
+      "status": "machineDraft"
+    },
+    "web.find.column.matched": {
+      "text": "Lo que respondio",
+      "status": "machineDraft"
+    },
+    "web.find.file": {
+      "text": "La respuesta como archivo (CSV)",
+      "status": "machineDraft"
+    },
+    "web.find.rated": {
+      "text": "evaluado",
+      "status": "machineDraft"
     }
   }
 }

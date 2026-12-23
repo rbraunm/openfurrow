@@ -338,6 +338,7 @@ from openfurrow.schema.valueRecord import (
   ValueRevision,
   ValueSource,
 )
+from openfurrow.store.trialSearch import TrialMatch, findTrials as _findTrials, ratedBy as _ratedBy
 from openfurrow.store.trialList import TrialEntry, plotCounts as _plotCounts, plotNumbersOf as _plotNumbersOf, trialEntries as _trialEntries, valuesRecorded as _valuesRecorded
 from openfurrow.store.valueHistory import ValueKey as _ValueKey, restoreRevisions as _restoreRevisions, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
@@ -671,6 +672,13 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       )
       self._audit(session, "trial.add", f"trial:{trialCode}", {
         "place": place, "layoutFile": fileName, "receivedFile": kept.fileID, "sha256": kept.sha256})
+
+  def findTrials(self, question: dict[str, str]) -> list[TrialMatch]:
+    """The trials that answer a question about what was applied, where, when, to which crop, under which protocol, what was rated or what was targeted."""
+    with self._acting(Permission.view, "server") as session:
+      found = _findTrials(session, question)
+      rated = _ratedBy(session, [one.trialCode for one in found])
+    return [one.model_copy(update={"matched": one.matched | {"rated": rated.get(one.trialCode, [])}}) for one in found]
 
   def listTrials(self) -> list[tuple[str, str]]:
     """The trials the actor may view, as (trialCode, title) pairs."""

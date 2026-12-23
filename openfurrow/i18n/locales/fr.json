@@ -10528,6 +10528,74 @@
     "web.notes.mapNote": {
       "text": "Une parcelle marquee \"note\" porte une note du terrain, designee par son numero ; les notes sont listees avec les ecarts.",
       "status": "machineDraft"
+    },
+    "web.find.heading": {
+      "text": "Trouver des essais",
+      "status": "machineDraft"
+    },
+    "web.find.intro": {
+      "text": "Tous les essais de ce magasin qui repondent a votre question : le produit applique, le traitement, le site, la campagne, la culture, le protocole, ce qui a ete note ou ce qui etait vise. Une partie d’un mot suffit, et chaque champ rempli doit correspondre.",
+      "status": "machineDraft"
+    },
+    "web.find.field.product": {
+      "text": "Produit applique",
+      "status": "machineDraft"
+    },
+    "web.find.field.treatment": {
+      "text": "Traitement",
+      "status": "machineDraft"
+    },
+    "web.find.field.site": {
+      "text": "Site",
+      "status": "machineDraft"
+    },
+    "web.find.field.season": {
+      "text": "Campagne ou annee",
+      "status": "machineDraft"
+    },
+    "web.find.field.crop": {
+      "text": "Culture",
+      "status": "machineDraft"
+    },
+    "web.find.field.protocol": {
+      "text": "Protocole",
+      "status": "machineDraft"
+    },
+    "web.find.field.rating": {
+      "text": "Ce qui a ete note",
+      "status": "machineDraft"
+    },
+    "web.find.field.target": {
+      "text": "Cible",
+      "status": "machineDraft"
+    },
+    "web.find.action": {
+      "text": "Trouver",
+      "status": "machineDraft"
+    },
+    "web.find.none": {
+      "text": "Aucun essai de ce magasin ne repond a tout cela.",
+      "status": "machineDraft"
+    },
+    "web.find.ask": {
+      "text": "Remplissez au moins un champ.",
+      "status": "machineDraft"
+    },
+    "web.find.found": {
+      "text": "Essais trouves : {count}",
+      "status": "machineDraft"
+    },
+    "web.find.column.matched": {
+      "text": "Ce qui a repondu",
+      "status": "machineDraft"
+    },
+    "web.find.file": {
+      "text": "La reponse en fichier (CSV)",
+      "status": "machineDraft"
+    },
+    "web.find.rated": {
+      "text": "note",
+      "status": "machineDraft"
     }
   }
 }
