@@ -36,6 +36,7 @@ from openfurrow.analysis.correlations import CorrelationResult, CorrelationTable
 from openfurrow.analysis.crd import analyzeCrd
 from openfurrow.analysis.doseResponse import DoseResponse, DoseResponseResult, analyzeDoseResponse, doseSeriesOf
 from openfurrow.analysis.quantal import QuantalLink, QuantalResult, analyzeQuantal
+from openfurrow.analysis.stability import StabilityAnalysis, StabilityResult, analyzeStability
 from openfurrow.analysis.dunnett import (
   CheckComparison,
   DunnettResult,
@@ -139,8 +140,11 @@ __all__ = [
   "DoseResponseResult",
   "QuantalLink",
   "QuantalResult",
+  "StabilityAnalysis",
+  "StabilityResult",
   "analyzeDoseResponse",
   "analyzeQuantal",
+  "analyzeStability",
   "doseSeriesOf",
   "PlannedDesign",
   "PlannedReplications",
