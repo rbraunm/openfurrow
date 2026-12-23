@@ -53,7 +53,7 @@ def testReportSaysTheCheckIsLeftOutAndGivesItsMean():
 
 def testDunnettWithTheCheckLeftOutIsNamedNotRun():
   report = buildReport(*withPolicy("excluded"), meanComparison=MeanComparison.dunnett)
-  assert "Not analyzed: the untreated check 'UTC' is left out of this assessment's analysis" in report
+  assert "Not analyzed: the check 'UTC' is left out of this assessment's analysis" in report
 
 
 def testLeavingTheCheckOutNeedsOneUntreatedControl():
