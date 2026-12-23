@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.traits.forTrial') }} {{ trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.recordPart', trialCode=trialCode, part='ratings', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.traits.forTrial') }}</h1>
+  <p class="code trial-code">{{ trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.traits.forTrialIntro') }}</p>
+{% if problem %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+<form method="get" class="find-form">
+  <label><span class="field-label" for="find">{{ t.text('web.traits.find') }}</span>
+    <input type="search" id="find" name="find" value="{{ find }}" dir="auto" autocomplete="off"></label>
+  <button class="button button-quiet" type="submit">{{ t.text('web.traits.find') }}</button>
+</form>
+{% if variables and not ownCrop %}<p class="notice">{{ t.text('web.traits.otherCrops', crop=package.trial.crop) }}</p>{% endif %}
+{% if not variables %}<p class="notice">{{ t.text('web.traits.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.traits.column.variable') }}</th><th scope="col">{{ t.text('web.traits.column.trait') }}</th>
+    <th scope="col">{{ t.text('web.traits.column.scale') }}</th><th scope="col"></th>
+  </tr></thead>
+  <tbody>
+    {% for one in variables %}
+    <tr>
+      <th scope="row"><a class="code" href="https://cropontology.org/term/{{ one.variableIdentifier }}" dir="ltr">{{ one.variableIdentifier }}</a>
+        <span dir="auto">{{ one.variableName }}</span></th>
+      <td dir="auto">{{ one.traitName }}{% if one.methodName %} <span class="help">{{ one.methodName }}</span>{% endif %}</td>
+      <td dir="auto">{{ one.scaleName or '' }} <span class="code">{{ one.scaleClass.value }}</span>
+        {% if one.categories %}<span class="help" dir="auto">{{ one.categories | join(', ') }}</span>{% endif %}</td>
+      <td>{% if mayEdit and not one.usable %}
+        <form method="post" action="{{ url_for('web.ratingFromDictionary', trialCode=trialCode, locale=localeArgument) }}">
+          <input type="hidden" name="variable" value="{{ one.variableIdentifier }}">
+          <button class="button button-quiet" type="submit">{{ t.text('web.traits.addToTrial') }}</button>
+        </form>
+        {% elif one.usable %}<span class="help">{{ t.text('web.traits.noValues') }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

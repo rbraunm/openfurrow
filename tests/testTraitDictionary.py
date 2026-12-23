@@ -2,19 +2,23 @@
 """A crop's trait dictionary: reading one as Crop Ontology publishes it, what a rating made from a variable says, and the page it is read in on."""
 
 import csv
+import html
 import io
 import zipfile
 
 import pytest
 from pydantic import ValidationError
 
+from analysisDocuments import kinds
 from openfurrow.identity import Actor
 from openfurrow.importers.traitDictionary import TraitDictionaryError, columns, readTraitDictionary
 from openfurrow.schema import Rating
 from openfurrow.schema.assessment import AssessmentDataType
 from openfurrow.schema.traitDictionary import ScaleClass, TraitVariable, codeFor
 from openfurrow.service import createApp
+from openfurrow.store.database import StoreError
 from openfurrow.workspace import Workspace
+from storeHelpers import standardStudy
 
 header = ["curation", *columns.values(), *(f"Category {number}" for number in range(1, 11))]
 # A row of the published template, as the red clover dictionary (CO_374, Crop Ontology, CC BY 4.0) writes one.
@@ -157,3 +161,33 @@ def testThePageReadsADictionaryInAndFindsAVariable(newStore, tmp_path):
   refused = client.post("/trait-dictionaries", headers={"Origin": "http://localhost"},
                         data={"file": (io.BytesIO(b"nothing,of,the,sort" + b"\n"), "other.csv")}, content_type="multipart/form-data")
   assert refused.status_code == 400 and "no trait dictionary of Crop Ontology" in refused.get_data(as_text=True)
+
+
+def testATrialTakesARatingFromAVariableAndThePageOffersIt(newStore, tmp_path):
+  location = newStore("traits")
+  store = Workspace.create(location, Actor.operator("test"))
+  trialCode = store.addDocument(kinds["blocks"](), standardStudy(store))
+  store.importTraitDictionary(dictionaryFile(tmp_path / "d.csv", [flowering, severity, loose]))
+  outcome = store.addRatingFromVariable(trialCode, "CO_374:0000003")
+  assert outcome.changed and outcome.hashBefore != outcome.hashAfter
+  package = store.loadPackage(trialCode)
+  [added] = [one for one in package.ratings if one.term is not None]
+  assert (added.ratingCode, added.name, added.unit) == ("FlowerBegin_DOY_Comp", "Beginning of flowering", "day")
+  assert added.term.identifier == "CO_374:0000003" and added.dataType.value == "numeric"
+  assert [one.assessmentCode for one in package.assessments if one.ratingCode == added.ratingCode] == [added.ratingCode]
+  with pytest.raises(StoreError, match="no variable 'CO_374:0009999' is held"):
+    store.addRatingFromVariable(trialCode, "CO_374:0009999")
+  with pytest.raises(ValueError, match="names no values"):
+    store.addRatingFromVariable(trialCode, "CO_374:0000001")
+
+  client = createApp(location).test_client()
+  page = html.unescape(client.get(f"/trials/{trialCode}/ratings/from-dictionary").get_data(as_text=True))
+  assert "CO_374:0000012" in page and "Add this to the trial" in page
+  assert "This variable's scale names no values" in page, "a variable no rating can be made from says so instead of offering a button"
+  answer = client.post(f"/trials/{trialCode}/ratings/from-dictionary", headers={"Origin": "http://localhost"}, data={"variable": "CO_374:0000012"})
+  assert answer.status_code == 302, answer.get_data(as_text=True)[-400:]
+  held = [one for one in store.loadPackage(trialCode).ratings if one.ratingCode == "CloverRot_Vis_1to9"]
+  assert len(held) == 1 and held[0].allowedValues == ["1=none", "5=some", "9=all"] and held[0].dataType.value == "ordinal"
+  ratings = client.get(f"/trials/{trialCode}/record/ratings").get_data(as_text=True)
+  assert "A rating from a trait dictionary" in ratings
+  store.close()

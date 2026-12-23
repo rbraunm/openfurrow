@@ -7,8 +7,10 @@ from pathlib import Path
 
 from openfurrow.identity.model import Permission
 from openfurrow.importers.traitDictionary import readTraitDictionary
-from openfurrow.schema.traitDictionary import TraitVariable
+from openfurrow.schema.assessment import Assessment, Rating
+from openfurrow.schema.traitDictionary import TraitVariable, codeFor
 from openfurrow.store import traitDictionary as kept
+from openfurrow.store.database import StoreError
 
 
 class TraitDictionaryOperations:
@@ -21,6 +23,19 @@ class TraitDictionaryOperations:
       self._audit(session, "traitDictionary.import", "server", {
         "file": Path(path).name, "variables": count, "crops": crops, "usable": sum(1 for one in variables if one.usable is None)})
       return count
+
+  def addRatingFromVariable(self, trialCode: str, variableIdentifier: str, confirmed: frozenset[str] = frozenset()):
+    """Add a rating to the trial from a dictionary's variable, with an assessment of it, as changing the record does."""
+    variable = self.traitVariable(variableIdentifier)
+    if variable is None:
+      raise StoreError(f"no variable '{variableIdentifier}' is held; read its crop's dictionary in first")
+    package = self.loadPackage(trialCode)
+    taken = {one.ratingCode for one in package.ratings} | {one.assessmentCode for one in package.assessments}
+    rating = Rating.model_validate(variable.rating(codeFor(variable, taken)))
+    after = package.model_copy(update={
+      "ratings": [*package.ratings, rating],
+      "assessments": [*package.assessments, Assessment(assessmentCode=rating.ratingCode, ratingCode=rating.ratingCode)]})
+    return self.editPackage(trialCode, after, confirmed)
 
   def traitVariables(self, crop: str | None = None, words: str = "", most: int = 200) -> list[TraitVariable]:
     """The variables held for a crop, those whose name, trait, class or method hold every word asked for."""

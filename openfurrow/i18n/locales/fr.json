@@ -11216,6 +11216,22 @@
     "web.traits.noValues": {
       "text": "L’echelle de cette variable ne nomme aucune valeur, de sorte qu’aucune evaluation n’en est faite telle quelle.",
       "status": "machineDraft"
+    },
+    "web.traits.addToTrial": {
+      "text": "Ajouter ceci a l’essai",
+      "status": "machineDraft"
+    },
+    "web.traits.forTrial": {
+      "text": "Une evaluation issue d’un dictionnaire de caracteres",
+      "status": "machineDraft"
+    },
+    "web.traits.forTrialIntro": {
+      "text": "Choisissez une variable et l’essai recoit une evaluation de celle-ci, avec son nom, son echelle, ses limites ou ses valeurs, et l’identifiant de la variable comme terme. Les variables de la culture de l’essai sont montrees en premier.",
+      "status": "machineDraft"
+    },
+    "web.traits.otherCrops": {
+      "text": "Aucun dictionnaire n’est detenu pour la culture de cet essai ({crop}), donc les variables de toutes les cultures sont montrees.",
+      "status": "machineDraft"
     }
   }
 }

@@ -13,6 +13,7 @@ from flask import Blueprint, Response, redirect, render_template, request, send_
 from pydantic import ValidationError
 
 from openfurrow.attachments import heardTypes, shownTypes
+from openfurrow.editing import EditRefused
 from openfurrow.importers.traitDictionary import TraitDictionaryError
 from openfurrow.identity.model import Permission
 from openfurrow.reports import planMarkdown
@@ -205,6 +206,24 @@ def registerRegistryPages(blueprint: Blueprint, workspace: Workspace, translator
     crop, find = request.args.get("crop", "").strip(), request.args.get("find", "").strip()
     return show("traitDictionaries.html", translator, status, crops=workspace.traitCrops(), crop=crop, find=find, kept=kept, problem=problem,
                 mayManage=mayManage(), variables=workspace.traitVariables(crop or None, find) if crop or find else [])
+
+  @blueprint.route("/trials/<trialCode>/ratings/from-dictionary", methods=["GET", "POST"])
+  def ratingFromDictionary(trialCode: str) -> Response:
+    """The variables of the trial's crop, and adding a rating to the trial from the one chosen."""
+    translator = translatorOf()
+    package = workspace.loadPackage(trialCode)
+    find = request.args.get("find", "").strip()
+    problem, status = None, 200
+    if request.method == "POST":
+      try:
+        workspace.addRatingFromVariable(trialCode, request.form.get("variable", ""), frozenset(request.form.getlist("confirm")))
+        return back("web.recordPart", translator, trialCode=trialCode, part="ratings")
+      except (ValidationError, StoreError, EditRefused, ValueError) as error:
+        problem, status = _said(error, translator), 400
+    ownCrop = workspace.traitVariables(package.trial.crop, find)
+    held = ownCrop or workspace.traitVariables(None, find)
+    return show("ratingFromDictionary.html", translator, status, trialCode=trialCode, package=package, variables=held, find=find, problem=problem,
+                ownCrop=bool(ownCrop), mayEdit=Permission.editRecord in workspace.permissionsAt(f"trial:{trialCode}"))
 
   # --- the product catalog
 

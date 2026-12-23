@@ -11216,6 +11216,22 @@
     "web.traits.noValues": {
       "text": "La escala de esta variable no nombra valores, por lo que no se hace ninguna evaluacion a partir de ella tal cual.",
       "status": "machineDraft"
+    },
+    "web.traits.addToTrial": {
+      "text": "Anadir esto al ensayo",
+      "status": "machineDraft"
+    },
+    "web.traits.forTrial": {
+      "text": "Una evaluacion de un diccionario de caracteres",
+      "status": "machineDraft"
+    },
+    "web.traits.forTrialIntro": {
+      "text": "Elija una variable y el ensayo recibira una evaluacion de ella, con su nombre, su escala, sus limites o sus valores, y el identificador de la variable como su termino. Primero se muestran las variables del cultivo del ensayo.",
+      "status": "machineDraft"
+    },
+    "web.traits.otherCrops": {
+      "text": "No hay ningun diccionario para el cultivo de este ensayo ({crop}), por lo que se muestran las variables de todos los cultivos.",
+      "status": "machineDraft"
     }
   }
 }

@@ -10,6 +10,9 @@
   <p class="code trial-code">{{ package.trial.trialCode }}</p>
 </div>
 <p class="intro">{{ t.text('web.record.part.' ~ part.name ~ '.intro') }}</p>
+{% if part.name == 'ratings' and not readOnly %}
+<p><a href="{{ url_for('web.ratingFromDictionary', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ t.text('web.traits.forTrial') }}</a></p>
+{% endif %}
 
 {% if outcome %}
 <div class="notice" role="status">

@@ -11216,6 +11216,22 @@
     "web.traits.noValues": {
       "text": "This variable's scale names no values, so no rating is made from it as it stands.",
       "status": "humanApproved"
+    },
+    "web.traits.addToTrial": {
+      "text": "Add this to the trial",
+      "status": "humanApproved"
+    },
+    "web.traits.forTrial": {
+      "text": "A rating from a trait dictionary",
+      "status": "humanApproved"
+    },
+    "web.traits.forTrialIntro": {
+      "text": "Pick a variable and the trial gets a rating of it, with its name, its scale, its limits or its values, and the variable's identifier as its term. The variables of the trial's crop are shown first.",
+      "status": "humanApproved"
+    },
+    "web.traits.otherCrops": {
+      "text": "No dictionary is held for this trial's crop ({crop}), so the variables of every crop are shown.",
+      "status": "humanApproved"
     }
   }
 }

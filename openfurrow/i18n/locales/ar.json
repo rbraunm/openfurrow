@@ -11216,6 +11216,22 @@
     "web.traits.noValues": {
       "text": "لا يسمي مقياس هذا المتغير اي قيم، فلا يصنع منه تقييم كما هو.",
       "status": "machineDraft"
+    },
+    "web.traits.addToTrial": {
+      "text": "اضف هذا الى التجربة",
+      "status": "machineDraft"
+    },
+    "web.traits.forTrial": {
+      "text": "تقييم من قاموس صفات",
+      "status": "machineDraft"
+    },
+    "web.traits.forTrialIntro": {
+      "text": "اختر متغيرا فتحصل التجربة على تقييم له، باسمه ومقياسه وحدوده او قيمه، ومعرف المتغير مصطلحا له. وتعرض متغيرات محصول التجربة اولا.",
+      "status": "machineDraft"
+    },
+    "web.traits.otherCrops": {
+      "text": "لا يوجد قاموس لمحصول هذه التجربة ({crop})، لذا تعرض متغيرات كل المحاصيل.",
+      "status": "machineDraft"
     }
   }
 }
