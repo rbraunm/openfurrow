@@ -38,6 +38,7 @@ from openfurrow.store.database import (
   TreatmentRow,
   TrialRow,
   WeatherRow,
+  changeRows,
   insertRows,
 )
 from openfurrow.store.deviations import loadDeviations
@@ -815,7 +816,7 @@ def changeObservations(
         gone += 1
         change -= _bytesOf(_observationOf(row))
         session.delete(row)
-    added = []
+    added, written = [], []
     for observation in observations:
       row = rows.get((observation.plotNumber, observation.assessmentCode, observation.subsample or 0))
       if row is None:
@@ -823,9 +824,10 @@ def changeObservations(
         continue
       gone += 1
       change -= _bytesOf(_observationOf(row))
-      row.numericValue, row.textValue = _splitValue(observation.value)
-      row.outOfRangeConfirmed = observation.outOfRangeConfirmed
+      written.append(_observationValues(trialCode, observation))
+      session.expunge(row)
     insertRows(session, ObservationRow, added)
+    changeRows(session, ObservationRow, ("trialCode", "plotNumber", "assessmentCode", "subsample"), written)
     session.flush()
   finally:
     session.info.pop(_byItsValues, None)

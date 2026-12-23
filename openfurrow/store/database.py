@@ -11,7 +11,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, column, event, insert, inspect, select
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, column, event, insert, inspect, select, update, values
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
@@ -1356,6 +1356,28 @@ def insertRows(session: Session, table, rows: list[dict]) -> None:
   atATime = max(1, placeholders // max(max(len(row) for row in rows), 1))
   for start in range(0, len(rows), atATime):
     session.execute(insert(table).values(rows[start:start + atATime]))
+
+
+def changeRows(session: Session, table, keyNames: tuple[str, ...], rows: list[dict]) -> None:
+  """Write many rows over the ones their keys name, in as few statements as the database answers fastest.
+
+  On PostgreSQL every statement costs a turn of the network, so the rows are given as values one UPDATE reads from; SQLite
+  takes them one at a time through a statement it prepares once.
+  """
+  if not rows:
+    return
+  columns = [name for name in rows[0] if name not in keyNames]
+  if session.get_bind().dialect.name != "postgresql":
+    session.execute(update(table), rows)
+    return
+  atATime = max(1, _valuesAtOnce["postgresql"] // max(len(rows[0]), 1))
+  held = {column.name: column for column in table.__table__.columns}
+  for start in range(0, len(rows), atATime):
+    chunk = rows[start:start + atATime]
+    given = values(*(column(name, held[name].type) for name in (*keyNames, *columns)), name="given").data(
+      [tuple(row[name] for name in (*keyNames, *columns)) for row in chunk])
+    session.execute(update(table).where(
+      *(held[name] == given.c[name] for name in keyNames)).values({name: given.c[name] for name in columns}))
 
 
 def _sqlitePragmas(dbapiConnection, connectionRecord) -> None:
