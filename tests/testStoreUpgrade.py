@@ -24,6 +24,7 @@ hashesAt24 = {
 }
 
 
+indexesSince24 = ("auditEventByScope",)
 addedSince24 = {
   "trial": ("year", "protocolCode", "protocolVersion", "plotsAcross", "walking", "recordMark", "responsibleID", "incompleteBlocks"), "plot": ("fieldRow", "fieldColumn", "incompleteBlock"),
   "checkPlot": ("fieldRow", "fieldColumn"), "soil": ("layers",), "application": ("actualDoses", "instrumentCode", "mix"), "rating": ("scoreMeanings",), "auditEvent": ("address",), "site": ("country",), "assessment": ("calculation", "outOfNumber", "outOfAssessmentCode", "instrumentCode"),
@@ -134,6 +135,8 @@ def testTheStepsMakeTheSameTablesOnTheEngineTheStoreIsOn(newStore):
     connection.execute(text(
       'CREATE TABLE "retentionHold" ("trialCode" VARCHAR PRIMARY KEY REFERENCES trial ("trialCode"), "reason" TEXT NOT NULL, '
       '"heldByKind" VARCHAR NOT NULL, "heldByName" VARCHAR, "heldAt" TIMESTAMP NOT NULL)'))
+    for index in indexesSince24:
+      connection.execute(text(f'DROP INDEX "{index}"'))
     for table, columns in addedSince24.items():
       for column in columns:
         connection.execute(text(f'ALTER TABLE "{table}" DROP COLUMN "{column}"'))

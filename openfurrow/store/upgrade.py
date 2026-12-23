@@ -15,6 +15,7 @@ from sqlalchemy import (
   Float,
   ForeignKey,
   ForeignKeyConstraint,
+  Index,
   Integer,
   LargeBinary,
   MetaData,
@@ -429,7 +430,18 @@ def _to46(connection: Connection) -> None:
   tables.create_all(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46}
+def _to47(connection: Connection) -> None:
+  """The index the audit log of one trial or place is read by."""
+  tables = MetaData()
+  held = Table(
+    "auditEvent", tables,
+    Column("eventID", Integer, primary_key=True, autoincrement=True),
+    Column("scope", String, nullable=False),
+  )
+  Index("auditEventByScope", held.c.scope, held.c.eventID).create(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47}
 
 
 def versionOf(location: str) -> int:

@@ -11,12 +11,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, column, event, insert, inspect, select, update, values
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, cast, column, event, insert, inspect, select, update, values
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 46
+storeVersion = 47
 log = logging.getLogger("openfurrow.store")
 
 
@@ -329,6 +329,8 @@ class AuditEventRow(Base):
   """One change, who made it and from where; never updated, and removed only by retention."""
 
   __tablename__ = "auditEvent"
+  # The page of one trial's or one place's changes reads the newest first; without this it walks back over every other scope's.
+  __table_args__ = (Index("auditEventByScope", "scope", "eventID"),)
 
   eventID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
   at: Mapped[datetime.datetime]
@@ -1376,8 +1378,9 @@ def changeRows(session: Session, table, keyNames: tuple[str, ...], rows: list[di
     chunk = rows[start:start + atATime]
     given = values(*(column(name, held[name].type) for name in (*keyNames, *columns)), name="given").data(
       [tuple(row[name] for name in (*keyNames, *columns)) for row in chunk])
+    # A column of the values list that is null in every row has no type of its own there, so each is cast to the column's.
     session.execute(update(table).where(
-      *(held[name] == given.c[name] for name in keyNames)).values({name: given.c[name] for name in columns}))
+      *(held[name] == given.c[name] for name in keyNames)).values({name: cast(given.c[name], held[name].type) for name in columns}))
 
 
 def _sqlitePragmas(dbapiConnection, connectionRecord) -> None:
