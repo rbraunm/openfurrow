@@ -255,3 +255,27 @@ def testATrialWithAPublishedAnalysisIsNotDeleted(store):
   store.publishAnalysis(oats, kept.number, False)
   store.deleteTrial(oats)
   assert store.listTrials() == []
+
+
+def testARunKeptBeforeASettingExistedStillReproduces(location):
+  """A setting added later must default to what the build before it did, or every kept run stops reproducing."""
+  store = Workspace.open(location, Actor.operator("test"), lambda: noon)
+  kept = store.keepAnalysis(oats, "kept by an earlier build")
+  store.close()
+  later = ("analysis.dunnettCheck", "analysis.equalVariance")
+  held = json.loads(_settingsOf(location))
+  assert {one["key"] for one in held} >= set(later), "this test watches the settings a later build added"
+  changeRuns(location, "settingsJSON", lambda _: json.dumps([one for one in held if one["key"] not in later]))
+  store = Workspace.open(location, Actor.operator("test"), lambda: noon)
+  check = store.reproduceAnalysis(oats, kept.number)
+  assert check.matches and check.differences == []
+  assert {one["key"] for one in store.analysisRun(oats, kept.number).settings}.isdisjoint(later)
+  store.close()
+
+
+def _settingsOf(location) -> str:
+  engine = openEngine(location)
+  with engine.begin() as connection:
+    held = connection.execute(text('SELECT "settingsJSON" FROM "analysisRun"')).scalar_one()
+  engine.dispose()
+  return held
