@@ -63,3 +63,22 @@ def testTheFlagSurvivesTheStoreAndTheExchange(newStore, tmp_path):
   elsewhere.importDocument(path, "station/trials/study")
   assert [one.analysed for one in elsewhere.loadPackage(trialCode).assessments] == [False, True]
   elsewhere.close()
+
+
+def testTheProgramsForRAndSASCarryTheValuesWithoutAModel(newStore, tmp_path):
+  import zipfile
+  workspace = Workspace.create(newStore("circumstanceFiles"), Actor.operator("t"))
+  workspace.addDocument(trialIn(workspace, False), standardStudy(workspace))
+  with zipfile.ZipFile(__import__("io").BytesIO(workspace.analysisFiles(trialCode))) as archive:
+    written = {name: archive.read(name).decode("utf-8") for name in archive.namelist()
+               if name.endswith((".csv", ".R", ".sas"))}
+  # The weight's values travel; the model fitted is the yield's alone.
+  plots = next(text for name, text in written.items() if name.endswith("plots.csv"))
+  assert "WT" in plots.splitlines()[0] and "YIELD" in plots.splitlines()[0]
+  [script] = [text for name, text in written.items() if name.endswith(".R")]
+  assert 'analyse("YIELD"' in script and 'analyse("WT"' not in script
+  [sas] = [text for name, text in written.items() if name.endswith(".sas")]
+  # The weight keeps its column and its label in both; what it has not is a model.
+  assert "input plot block position treatment $ WT YIELD;" in sas
+  assert "model YIELD = block treatment" in sas and "model WT = " not in sas
+  workspace.close()

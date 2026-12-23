@@ -254,8 +254,10 @@ class _Scripts:
       (design.mainPlotFactor, design.subPlotFactor) if table.strata else table.factorNames)]
     self.blocked = package.design.designType.isBlocked
     self.randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
+    # The programs fit the models the report fits, so an assessment the report leaves out has its values here and no model.
     self.analysed = [(column, column.rating, table.controlNames.get(column.assessment.assessmentCode)) for column in table.columns
-                     if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric]
+                     if column.holds == "value" and column.rating.dataType is AssessmentDataType.numeric
+                     and column.assessment.analysed]
     counted = CountModel(settings.get("analysis.countModels", CountModel.none))
     self.counted = [] if table.strata else [(column, None if column.assessment.outOf is None else str(column.assessment.outOf.number or table.valueNames[column.assessment.outOf.assessmentCode]), (
       "binomial" if column.assessment.outOf is not None else "negativeBinomial" if counted is CountModel.negativeBinomial else "poisson"))
