@@ -19,6 +19,7 @@ from openfurrow.schema import TrialPackage
 from openfurrow.schema.document import isOutOfRange
 from openfurrow.schema.layout import TrialLayout
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.plotNote import PlotNoteError, PlotNoteFacts
 from openfurrow.schema.valueRecord import Circumstance, HeldValue
 from openfurrow.service.entryPages import limitsText
 from openfurrow.service.site import phoneMark
@@ -29,7 +30,7 @@ pageHours = 12
 mostLabelsAtOnce = 500
 _unnamed = {None, ActorKind.everyone.value, ActorKind.operator.value}
 _words = ("allSaved", "undecided", "waiting", "waitingOffline", "progress", "subsample", "block", "place", "check", "save", "next", "conflict", "nothing",
-          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo")
+          "notNumber", "outside", "photoKept", "photosWaiting", "finished", "finishedSaved", "finishedWaiting", "missing", "goThere", "refused", "sample", "samplesDone", "undo", "noteKept", "noteSent", "notesWaiting", "noteNeedsWords", "noteNeedsName")
 
 
 class CollectedValue(BaseModel):
@@ -46,6 +47,18 @@ class CollectedValue(BaseModel):
   observedAt: datetime.datetime | None = None
   observedBy: str | None = None
   reason: str | None = None
+
+
+class CollectedNote(BaseModel):
+  """A note as the phone sends it."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  plot: int
+  assessment: str | None = None
+  text: str
+  writtenOn: datetime.date
+  writtenBy: str
 
 
 class CollectedValues(BaseModel):
@@ -97,7 +110,7 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
       "collect.html", onPhone=onPhone, package=package, chosen=[one.assessmentCode for one in chosen], ratings=[package.ratingFor(one.assessmentCode) for one in chosen],
       observer=signedIn.displayName if signedIn else "", words=json.dumps({word: translator.template(f"web.collect.{word}") for word in _words}),
       dataAddress=url_for("web.collectData", trialCode=trialCode, **asked, locale=request.args.get("locale")), valuesAddress=url_for("web.collectValues", trialCode=trialCode),
-      photoAddress=url_for("web.collectPhoto", trialCode=trialCode),
+      photoAddress=url_for("web.collectPhoto", trialCode=trialCode), noteAddress=url_for("web.collectNote", trialCode=trialCode),
       pageAddress=url_for("web.collect", trialCode=trialCode, **{**request.args.to_dict(flat=False), "plot": None}), **context))
     if onPhone:
       # Without HTTPS a browser runs no worker; the page then opens out of reach from what the browser itself keeps.
@@ -194,6 +207,23 @@ def registerCollectPages(blueprint: Blueprint, workspace: Workspace, translatorO
 
     results = [{"status": "saved"}] * len(given) if together() else [recorded(one) for one in given]
     return Response(json.dumps({"results": results}), mimetype="application/json")
+
+  @blueprint.post("/trials/<trialCode>/collect/note")
+  def collectNote(trialCode: str) -> Response:
+    """What a person saw at one plot, written where they stood."""
+    try:
+      given = CollectedNote.model_validate_json(request.get_data())
+    except ValidationError as error:
+      return Response(json.dumps({"error": error.errors()[0]["msg"]}), 400, mimetype="application/json")
+    try:
+      note = workspace.recordPlotNote(trialCode, PlotNoteFacts(
+        plotNumber=given.plot, assessmentCode=given.assessment, text=given.text,
+        writtenOn=given.writtenOn, writtenBy=given.writtenBy))
+    except (PlotNoteError, ValidationError) as error:
+      return Response(json.dumps({"error": str(error)}), 400, mimetype="application/json")
+    except EditRefused as refused:
+      return Response(json.dumps({"error": refused.phrase.said(translatorOf())}), 409, mimetype="application/json")
+    return Response(json.dumps({"note": note.number}), 201, mimetype="application/json")
 
   @blueprint.post("/trials/<trialCode>/collect/photo")
   def collectPhoto(trialCode: str) -> Response:

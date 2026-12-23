@@ -8377,6 +8377,42 @@
       "text": "عندما لا يمكن إرسالها: استورد الملف في صفحة التجربة.",
       "status": "machineDraft"
     },
+    "web.collect.noteAsk": {
+      "text": "هناك مشكلة في هذه القطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.noteLabel": {
+      "text": "ما تراه في هذه القطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.noteHelp": {
+      "text": "اكتبه بكلماتك. تُحفظ الملاحظة مع التجربة؛ وهي لا تغير أي قيمة، ويقرأها عالم ويقرر ما تعنيه للأرقام.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteSend": {
+      "text": "احفظ الملاحظة",
+      "status": "machineDraft"
+    },
+    "web.collect.noteKept": {
+      "text": "تم حفظ الملاحظة وجارٍ إرسالها.",
+      "status": "machineDraft"
+    },
+    "web.collect.notesWaiting": {
+      "text": "ملاحظات بانتظار الإرسال: {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.noteNeedsWords": {
+      "text": "اكتب ما تراه قبل حفظ الملاحظة.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteSent": {
+      "text": "تم إرسال الملاحظة.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteNeedsName": {
+      "text": "اكتب اسمك تحت بند من يقيّم وما يُعرض قبل حفظ الملاحظة.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "ملصقات القطع",
       "status": "machineDraft"

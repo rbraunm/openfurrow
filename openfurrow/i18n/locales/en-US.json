@@ -8377,6 +8377,42 @@
       "text": "For when they cannot be sent: import the file on the trial's page.",
       "status": "source"
     },
+    "web.collect.noteAsk": {
+      "text": "Something is wrong with this plot",
+      "status": "source"
+    },
+    "web.collect.noteLabel": {
+      "text": "What you see at this plot",
+      "status": "source"
+    },
+    "web.collect.noteHelp": {
+      "text": "Write it in your own words. The note is kept with the trial; it changes no value, and a scientist reads it and decides what it means for the numbers.",
+      "status": "source"
+    },
+    "web.collect.noteSend": {
+      "text": "Keep the note",
+      "status": "source"
+    },
+    "web.collect.noteKept": {
+      "text": "The note is kept and being sent.",
+      "status": "source"
+    },
+    "web.collect.notesWaiting": {
+      "text": "Notes waiting to be sent: {count}",
+      "status": "source"
+    },
+    "web.collect.noteNeedsWords": {
+      "text": "Write what you see before keeping the note.",
+      "status": "source"
+    },
+    "web.collect.noteSent": {
+      "text": "The note is sent.",
+      "status": "source"
+    },
+    "web.collect.noteNeedsName": {
+      "text": "Put your name under 'Who rates, and what is shown' before keeping the note.",
+      "status": "source"
+    },
     "web.labels.heading": {
       "text": "Plot labels",
       "status": "source"

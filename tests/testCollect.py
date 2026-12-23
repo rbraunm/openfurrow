@@ -130,6 +130,46 @@ def testAPhotographOfAPlotIsKeptWithTheTrial(client):
   assert (kept["plotNumber"], kept["fileName"], kept["takenOn"], kept["mediaType"]) == (101, "leaf.jpg", "2026-06-01", "image/jpeg")
 
 
+def testANoteAboutAPlotIsKeptWithTheTrial(client, location):
+  page = client.get("/trials/KIT-1/collect").get_data(as_text=True)
+  assert "Something is wrong with this plot" in page and 'data-part="noteText"' in page
+  said = {"plot": 101, "assessment": "SEV", "text": "Flooded; the water stood over half the plot",
+          "writtenOn": "2026-06-01", "writtenBy": "Ana"}
+  kept = client.post("/trials/KIT-1/collect/note", data=json.dumps(said))
+  assert kept.status_code == 201 and kept.get_json() == {"note": 1}
+  again = client.post("/trials/KIT-1/collect/note", data=json.dumps(said | {"text": "Still under water", "assessment": None}))
+  assert again.get_json() == {"note": 2}
+  workspace = Workspace.open(location)
+  notes = workspace.plotNotes("KIT-1")
+  assert [(one.number, one.plotNumber, one.assessmentCode, one.text) for one in notes] == [
+    (1, 101, "SEV", said["text"]), (2, 101, None, "Still under water")]
+  assert [one.writtenBy for one in notes] == ["Ana", "Ana"] and str(notes[0].writtenOn) == "2026-06-01"
+  workspace.close()
+
+
+def testANoteThatNamesNoPlotOfTheTrialOrNoWordsIsRefused(client):
+  said = {"plot": 101, "text": "Flooded", "writtenOn": "2026-06-01", "writtenBy": "Ana"}
+  for broken, says in ((said | {"plot": 999}, "which this trial does not have"), (said | {"text": " "}, "at least 1 character"),
+                       (said | {"writtenBy": ""}, "at least 1 character"), (said | {"writtenOn": "the ninth"}, "date")):
+    answer = client.post("/trials/KIT-1/collect/note", data=json.dumps(broken))
+    assert answer.status_code == 400, broken
+    assert says in answer.get_json()["error"], (broken, answer.get_json())
+
+
+def testOnlyWhoMayEnterValuesWritesANote(location):
+  workspace = Workspace.open(location, Actor.operator("test"))
+  workspace.createAccount("vic", "Vic", None, "a long enough password")
+  workspace.assignRole(RoleAssignment(roleCode="viewer", scope="trial:KIT-1", userName="vic"))
+  workspace.createAccount("ada", "Ada", None, "a long enough password")
+  workspace.assignRole(RoleAssignment(roleCode="administrator", scope="server", userName="ada"))
+  workspace.setSetting("server", "identity.signInMode", "accounts")
+  workspace.close()
+  client = createApp(location).test_client()
+  client.post("/signin", data={"userName": "vic", "password": "a long enough password"}, headers={"Origin": "http://localhost"})
+  said = {"plot": 101, "text": "Flooded", "writtenOn": "2026-06-01", "writtenBy": "Vic"}
+  assert client.post("/trials/KIT-1/collect/note", data=json.dumps(said)).status_code == 403
+
+
 def testOnlyWhoMayEnterValuesOpensIt(location):
   workspace = Workspace.open(location, Actor.operator("test"))
   for userName, role in (("vic", "viewer"), ("cal", "dataCollector")):

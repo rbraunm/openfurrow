@@ -8377,6 +8377,42 @@
       "text": "Si elles ne peuvent pas être envoyées : importez le fichier sur la page de l’essai.",
       "status": "machineDraft"
     },
+    "web.collect.noteAsk": {
+      "text": "Quelque chose ne va pas sur cette parcelle",
+      "status": "machineDraft"
+    },
+    "web.collect.noteLabel": {
+      "text": "Ce que vous voyez sur cette parcelle",
+      "status": "machineDraft"
+    },
+    "web.collect.noteHelp": {
+      "text": "Ecrivez-le avec vos propres mots. La note est conservee avec l’essai ; elle ne change aucune valeur, et un scientifique la lit et decide de ce qu’elle signifie pour les chiffres.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteSend": {
+      "text": "Conserver la note",
+      "status": "machineDraft"
+    },
+    "web.collect.noteKept": {
+      "text": "La note est conservee et en cours d’envoi.",
+      "status": "machineDraft"
+    },
+    "web.collect.notesWaiting": {
+      "text": "Notes en attente d’envoi : {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.noteNeedsWords": {
+      "text": "Ecrivez ce que vous voyez avant de conserver la note.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteSent": {
+      "text": "La note est envoyee.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteNeedsName": {
+      "text": "Indiquez votre nom sous 'Qui note, et ce qui est affiche' avant de conserver la note.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Étiquettes de parcelle",
       "status": "machineDraft"

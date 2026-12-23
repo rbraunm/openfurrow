@@ -8377,6 +8377,42 @@
       "text": "Por si no se pueden enviar: importe el archivo en la página del ensayo.",
       "status": "machineDraft"
     },
+    "web.collect.noteAsk": {
+      "text": "Algo pasa con esta parcela",
+      "status": "machineDraft"
+    },
+    "web.collect.noteLabel": {
+      "text": "Lo que usted ve en esta parcela",
+      "status": "machineDraft"
+    },
+    "web.collect.noteHelp": {
+      "text": "Escribalo con sus propias palabras. La nota se guarda con el ensayo; no cambia ningun valor, y un cientifico la lee y decide que significa para los numeros.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteSend": {
+      "text": "Guardar la nota",
+      "status": "machineDraft"
+    },
+    "web.collect.noteKept": {
+      "text": "La nota esta guardada y se esta enviando.",
+      "status": "machineDraft"
+    },
+    "web.collect.notesWaiting": {
+      "text": "Notas pendientes de enviar: {count}",
+      "status": "machineDraft"
+    },
+    "web.collect.noteNeedsWords": {
+      "text": "Escriba lo que ve antes de guardar la nota.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteSent": {
+      "text": "La nota se ha enviado.",
+      "status": "machineDraft"
+    },
+    "web.collect.noteNeedsName": {
+      "text": "Escriba su nombre en 'Quien evalua y que se muestra' antes de guardar la nota.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Etiquetas de parcela",
       "status": "machineDraft"

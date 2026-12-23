@@ -177,6 +177,40 @@ def testARatingSurvivesALostConnectionAndAClosedPage(site, phone):
   assert held(site) == {101: 12.5, first: 20.0, second: 21.0}
 
 
+def testANoteAboutAPlotWaitsForAConnectionAndIsKeptWithTheTrial(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  part(phone, "note").locator("summary").click()
+  part(phone, "noteSend").click()
+  waitUntil(phone, "noteStatus", "Write what you see")
+  part(phone, "noteText").fill("Flooded; the water stood over half the plot")
+  part(phone, "noteSend").click()
+  waitUntil(phone, "noteStatus", "Put your name")
+
+  phone.get_by_text("Who rates, and what is shown", exact=True).click()
+  part(phone, "who").fill("Ana")
+  part(phone, "noteSend").click()
+  waitUntil(phone, "noteStatus", "The note is sent")
+  [kept] = site.workspace.plotNotes("FIELD-1")
+  assert (kept.plotNumber, kept.assessmentCode, kept.writtenBy) == (101, "SEV", "Ana")
+  assert kept.text == "Flooded; the water stood over half the plot"
+  assert part(phone, "noteText").input_value() == ""
+
+  site.line.to("cut")
+  part(phone, "noteText").fill("The sprayer missed the south end")
+  part(phone, "noteSend").click()
+  waitUntil(phone, "noteStatus", "Notes waiting to be sent: 1")
+  assert len(site.workspace.plotNotes("FIELD-1")) == 1
+  site.line.to("good")
+  phone.evaluate("dispatchEvent(new Event('online'))")
+  waitUntil(phone, "noteStatus", "The note is sent")
+  assert [one.text for one in site.workspace.plotNotes("FIELD-1")][1] == "The sprayer missed the south end"
+
+  give(phone, "12.5")
+  waitUntil(phone, "plot", 102)
+  assert part(phone, "noteStatus").text_content() == "" and not part(phone, "note").get_attribute("open")
+
+
 @pytest.fixture
 def ownPhone(browser, phone, tmp_path):
   """A phone that keeps pages from one opening to the next, which WebKit does only for a browser with a profile of its own."""

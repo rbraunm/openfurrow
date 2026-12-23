@@ -5,7 +5,7 @@
 
 const page = document.getElementById("collect");
 const words = JSON.parse(page.dataset.words);
-const addresses = { data: page.dataset.data, values: page.dataset.values, photo: page.dataset.photo };
+const addresses = { data: page.dataset.data, values: page.dataset.values, photo: page.dataset.photo, note: page.dataset.note };
 const separator = page.dataset.separator;
 const cacheName = "openfurrow-collect";
 const part = (name) => page.querySelector(`[data-part="${name}"]`);
@@ -28,11 +28,13 @@ const keyOf = (plot, slot) => `${trial.trialCode}|${slot.assessment.code}|${plot
 
 function opened() {
   return new Promise((resolve, reject) => {
-    const asked = indexedDB.open("openfurrowCollect", 1);
+    const asked = indexedDB.open("openfurrowCollect", 2);
     asked.onupgradeneeded = () => {
-      asked.result.createObjectStore("values", { keyPath: "key" });
-      asked.result.createObjectStore("photos", { keyPath: "key", autoIncrement: true });
-      asked.result.createObjectStore("trials");
+      const held = asked.result.objectStoreNames;
+      if (!held.contains("values")) asked.result.createObjectStore("values", { keyPath: "key" });
+      if (!held.contains("photos")) asked.result.createObjectStore("photos", { keyPath: "key", autoIncrement: true });
+      if (!held.contains("notes")) asked.result.createObjectStore("notes", { keyPath: "key", autoIncrement: true });
+      if (!held.contains("trials")) asked.result.createObjectStore("trials");
     };
     asked.onsuccess = () => resolve(asked.result);
     asked.onerror = () => reject(asked.error);
@@ -277,6 +279,9 @@ function show(index, focus = true) {
   const treatment = plot.treatment !== null ? plot.treatment : plot.check ? said("check") : null;
   part("treatment").textContent = part("showTreatments").checked && treatment !== null ? treatment : "";
   part("excluded").hidden = !plot.excluded;
+  part("note").open = false;
+  part("noteText").value = "";
+  part("noteStatus").textContent = "";
   showValues(plot);
   part("problem").hidden = true;
   part("confirm").hidden = true;
@@ -449,6 +454,7 @@ async function send() {
       showStatus();
     }
     await sendPhotos();
+    await sendNotes();
   } catch (failure) {
     offline = true;
   } finally {
@@ -501,6 +507,38 @@ async function takePhoto(event) {
   event.target.value = "";
   part("photoStatus").textContent = said("photoKept");
   sendPhotos().catch(() => { offline = true; showPhotos(); });
+}
+
+async function sendNotes() {
+  let sent = 0;
+  for (const note of await stored("notes", "readonly", (store) => store.getAll())) {
+    if (note.address !== addresses.note) continue;
+    const answer = await fetch(note.address, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(note.written) });
+    if (!answer.ok) throw new Error(`${answer.status}`);
+    await stored("notes", "readwrite", (store) => store.delete(note.key));
+    sent += 1;
+  }
+  await showNotes(sent);
+}
+
+async function showNotes(sent = 0) {
+  const left = (await stored("notes", "readonly", (store) => store.getAll())).filter((note) => note.address === addresses.note).length;
+  part("noteStatus").textContent = left ? said("notesWaiting", { count: left }) : sent ? said("noteSent") : "";
+}
+
+async function keepNote() {
+  const wrote = part("noteText").value.trim(), who = part("who").value.trim();
+  if (!wrote || !who) {
+    part("noteStatus").textContent = said(wrote ? "noteNeedsName" : "noteNeedsWords");
+    return;
+  }
+  const day = new Date();
+  const writtenOn = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  const written = { plot: trial.plots[at].plot, assessment: slots.length === 1 ? slots[0].assessment.code : null, text: wrote, writtenOn, writtenBy: who };
+  await stored("notes", "readwrite", (store) => store.add({ address: addresses.note, written }));
+  part("noteText").value = "";
+  part("noteStatus").textContent = said("noteKept");
+  sendNotes().catch(() => { offline = true; showNotes(); });
 }
 
 async function settle(own) {
@@ -568,6 +606,7 @@ async function start() {
   part("keepTheirs").addEventListener("click", () => settle(false));
   part("saveFile").addEventListener("click", saveFile);
   part("photo").addEventListener("change", takePhoto);
+  part("noteSend").addEventListener("click", () => inTurn(keepNote));
   part("plots").addEventListener("toggle", showList);
   part("toMissing").addEventListener("click", () => show(trial.plots.findIndex((plot) => undone.has(plot.plot) && !plot.excluded)));
   part("again").addEventListener("click", () => show(at));

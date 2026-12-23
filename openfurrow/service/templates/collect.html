@@ -21,7 +21,7 @@
 {% block content %}
 <noscript><div class="error">{{ t.text('web.collect.needsScript') }}{{ otherPage }}</div></noscript>
 
-<div id="collect" class="collect{% if onPhone %} on-phone{% endif %}" data-words="{{ words }}" data-data="{{ dataAddress }}" data-values="{{ valuesAddress }}" data-photo="{{ photoAddress }}"
+<div id="collect" class="collect{% if onPhone %} on-phone{% endif %}" data-words="{{ words }}" data-data="{{ dataAddress }}" data-values="{{ valuesAddress }}" data-photo="{{ photoAddress }}" data-note="{{ noteAddress }}"
      data-page="{{ pageAddress }}" data-worker="{{ url_for('web.collectWorker') }}" data-separator="{{ t.decimalSeparator }}">
   <p class="help" data-part="opening">{{ t.text('web.collect.opening') }}{{ otherPage }}</p>
   <div class="error" role="alert" data-part="cannot" hidden>{{ t.text('web.collect.cannot') }} <span class="code" data-part="cannotReason"></span>{{ otherPage }}</div>
@@ -61,6 +61,14 @@
       </div>
       <label class="collect-photo button button-quiet">{{ t.text('web.collect.photo') }}<input class="visually-hidden" type="file" accept="image/*" capture="environment" data-part="photo"></label>
       <span class="help" role="status" data-part="photoStatus"></span>
+      <details class="collect-note" data-part="note">
+        <summary>{{ t.text('web.collect.noteAsk') }}</summary>
+        <p class="help">{{ t.text('web.collect.noteHelp') }}</p>
+        <div class="field-row"><label class="field-label" for="collect-note">{{ t.text('web.collect.noteLabel') }}</label>
+          <textarea id="collect-note" rows="3" maxlength="2000" dir="auto" data-part="noteText"></textarea></div>
+        <button class="button" type="button" data-part="noteSend">{{ t.text('web.collect.noteSend') }}</button>
+        <span class="help" role="status" data-part="noteStatus"></span>
+      </details>
     </form>
     <div class="collect-card" data-part="finished" role="status" hidden>
       <p class="collect-finished" data-part="finishedText"></p>
