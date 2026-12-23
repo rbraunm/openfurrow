@@ -5989,6 +5989,62 @@
       "text": "تخرج هذه مع سجل التجربة.",
       "status": "machineDraft"
     },
+    "web.retention.destroyed.heading": {
+      "text": "ما تم إتلافه",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.intro": {
+      "text": "كل عملية تقليم كما يطلبها مكتب السجلات: ما الذي أُتلف، وكم، وفي أي يوم، وبأي قاعدة، ومن نفّذها. الجامعة العامة تبلّغ الولاية بإتلاف السجلات؛ وهذه هي القائمة التي تُبلّغ والملف الذي يُرفق.",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.action": {
+      "text": "ما تم إتلافه",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.none": {
+      "text": "لم يُتلف شيء في هذه المدة.",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.from": {
+      "text": "من",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.to": {
+      "text": "إلى",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.show": {
+      "text": "اعرض",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.file": {
+      "text": "القائمة كملف (CSV)",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.what": {
+      "text": "ماذا",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.record": {
+      "text": "السجل",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.when": {
+      "text": "أُتلف",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.authority": {
+      "text": "بموجب",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.closedOn": {
+      "text": "أُغلق {date}",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.season": {
+      "text": "موسم {season}",
+      "status": "machineDraft"
+    },
     "web.signIn.continue": {
       "text": "تم تسجيل دخولك. متابعة",
       "status": "machineDraft"

@@ -2,6 +2,7 @@
 """Retention: what each storage area holds, the three forms of a rule, closing and holding a trial."""
 
 import copy
+import csv
 import datetime
 import hashlib
 import json
@@ -330,7 +331,7 @@ def testATrialsRecordLeavesWholeAPeriodAfterItIsClosedAndItsFilesWithIt(store, c
   assert preview.lines == [
     PruneLine(area=StorageArea.trialRecords, scope="trial:TRIAL-A", count=1, sizeBytes=size, rule=rule, source=source,
               detail={"title": "Fungicide efficacy on winter wheat", "contentHash": hashOfA, "closedOn": "2026-01-10",
-                      "place": standardPath}),
+                      "season": "2025 Spring", "place": standardPath}),
     fileLine("TRIAL-A", ofA, 1, "2026-01-10T12:00:00Z", rule, source, withTheTrialRecord=True),
   ]
   assert store.prune() == preview
@@ -1140,6 +1141,36 @@ def testTheTrialPageClosesReopensHoldsAndReleases(aged, location):
   assert post(action="shred").status_code == 400
 
 
+def testWhatWasDestroyedIsListedForTheRecordsOffice(aged, location):
+  operator, _ = aged
+  client = createApp(location).test_client()
+  listing = f"{retentionPage}/destroyed"
+  assert "Nothing was destroyed in this period." in pageOf(client.get(listing))
+  operator.setSetting("server", "retention.trialRecords", "keepUntilClosed:P1Y")
+  operator.closeTrial("TRIAL-A", datetime.date(2020, 1, 1))
+  [gone] = [line for line in operator.prune().lines if line.area is StorageArea.trialRecords]
+  assert gone.scope == "trial:TRIAL-A"
+
+  page = pageOf(client.get(listing))
+  for said in ("TRIAL-A", "Fungicide efficacy on winter wheat", "season 2025 Spring", "closed 1/1/2020",
+               "Keep until the trial is closed, then for 1 year", "operator"):
+    assert said in page, said
+  assert gone.detail["contentHash"] in page
+  assert "Nothing was destroyed" not in page
+
+  today = datetime.datetime.now(datetime.UTC).date()
+  before = (today - days(3)).isoformat()
+  assert "Nothing was destroyed in this period." in pageOf(client.get(f"{listing}?from={(today - days(9)).isoformat()}&to={before}"))
+  answered = client.get(f"{listing}.csv?from={(today - days(1)).isoformat()}&to={today.isoformat()}")
+  assert answered.mimetype == "text/csv" and answered.headers["Content-Disposition"] == "attachment; filename=destroyedRecords.csv"
+  rows = list(csv.reader(answered.get_data(as_text=True).lstrip("\ufeff").splitlines()))
+  assert rows[0][:5] == ["destroyedAt", "area", "scope", "trialCode", "title"]
+  [row] = [one for one in rows[1:] if one[3] == "TRIAL-A" and one[1] == "trialRecords"]
+  assert row[4:8] == ["Fungicide efficacy on winter wheat", "2025 Spring", "2020-01-01", gone.detail["contentHash"]]
+  assert row[8:] == ["1", str(gone.sizeBytes), "keepUntilClosed:P1Y", "server", "operator"]
+  assert client.get(f"{listing}?from=the+first+of+May").status_code == 400
+
+
 @pytest.mark.parametrize("locale", ["en-US", "en-GB", "es", "fr", "ar"])
 def testEveryRetentionPageRendersInEveryLocale(aged, location, locale):
   operator, _ = aged
@@ -1150,7 +1181,7 @@ def testEveryRetentionPageRendersInEveryLocale(aged, location, locale):
   operator.closeTrial("TRIAL-A", datetime.date(2020, 1, 1))
   operator.holdTrial("TRIAL-B", "Dispute")
   client = createApp(location).test_client()
-  for address in (retentionPage, f"{retentionPage}?preview=yes", prunePage, "/trials/TRIAL-A", "/trials/TRIAL-B",
+  for address in (retentionPage, f"{retentionPage}?preview=yes", prunePage, f"{retentionPage}/destroyed", "/trials/TRIAL-A", "/trials/TRIAL-B",
                   f"/tasks/{retentionTaskName}", f"/administration/tasks/delete/{retentionTaskName}",
                   "/administration/settings", "/administration/settings?scope=trial:TRIAL-B"):
     separator = "&" if "?" in address else "?"

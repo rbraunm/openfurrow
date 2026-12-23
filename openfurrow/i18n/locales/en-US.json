@@ -5221,6 +5221,62 @@
       "text": "What prunings removed, in the audit log",
       "status": "source"
     },
+    "web.retention.destroyed.heading": {
+      "text": "What was destroyed",
+      "status": "source"
+    },
+    "web.retention.destroyed.intro": {
+      "text": "Every pruning, as a records office asks for it: what was destroyed, how much of it, the day, the rule it went under and who ran it. A public university reports the destruction of records to the state; this is the list to report, and the file to attach.",
+      "status": "source"
+    },
+    "web.retention.destroyed.action": {
+      "text": "What was destroyed",
+      "status": "source"
+    },
+    "web.retention.destroyed.none": {
+      "text": "Nothing was destroyed in this period.",
+      "status": "source"
+    },
+    "web.retention.destroyed.from": {
+      "text": "From",
+      "status": "source"
+    },
+    "web.retention.destroyed.to": {
+      "text": "To",
+      "status": "source"
+    },
+    "web.retention.destroyed.show": {
+      "text": "Show",
+      "status": "source"
+    },
+    "web.retention.destroyed.file": {
+      "text": "The list as a file (CSV)",
+      "status": "source"
+    },
+    "web.retention.destroyed.column.what": {
+      "text": "What",
+      "status": "source"
+    },
+    "web.retention.destroyed.column.record": {
+      "text": "Record",
+      "status": "source"
+    },
+    "web.retention.destroyed.column.when": {
+      "text": "Destroyed",
+      "status": "source"
+    },
+    "web.retention.destroyed.column.authority": {
+      "text": "Under",
+      "status": "source"
+    },
+    "web.retention.destroyed.closedOn": {
+      "text": "closed {date}",
+      "status": "source"
+    },
+    "web.retention.destroyed.season": {
+      "text": "season {season}",
+      "status": "source"
+    },
     "editing.area.design": {
       "text": "the design",
       "status": "source"

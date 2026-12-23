@@ -205,7 +205,7 @@ def testTheExportedRProgramFitsTheSameCurve():
   assert 'glm(cbind(DEAD, 20 - DEAD) ~ log(rate) + block, family = binomial(link = "probit")' in program
   assert 'family = quasibinomial(link = "probit")' in program, "the counts may scatter, and then Finney's factor is R's dispersion"
   assert 'options(contrasts = c("contr.sum", "contr.poly"))' in program, "the blocks add up to nothing, so the curve is the average block's"
-  assert "MASS::dose.p(fit, p = 0.5)" in program
+  assert "vcov(fit)[1:2, 1:2]" in program and "MASS" not in program, "base R alone: the rate and its error are the delta method written out"
   assert "quantal" not in rScript(PlotTable(document), settings | {"analysis.quantalCurve": "none"})
   if findRscript() is None:
     pytest.skip("R is not on this machine")

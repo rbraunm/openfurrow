@@ -167,7 +167,8 @@ from openfurrow.identity.model import (
 )
 from openfurrow.attachments import Attachment
 from openfurrow.received import ReceivedFile, ReceivedFileKind
-from openfurrow.retention import Hold, PruneReport, RetainedTrial, RetentionError, RetentionStatus, StorageArea
+from openfurrow.retention import (
+  DestroyedRecord, Hold, PruneReport, RetainedTrial, RetentionError, RetentionStatus, StorageArea, destroyedLines as _destroyedLines)
 from openfurrow.schema.hierarchy import HierarchyLevel, Place
 from openfurrow.settings import EffectiveSetting, definitionFor as _definitionFor, jsonValue as _jsonValue
 from openfurrow.store.attachments import addAttachment as _addAttachment, attachmentContent as _attachmentContent, listAttachments as _listAttachments
@@ -2524,6 +2525,18 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Every storage area's count and size, its retention rule and where that was set, and the holds."""
     with self._acting(Permission.manageRetention, "server") as session:
       return _retentionStatus(session)
+
+  def destroyedRecords(self, since: datetime.datetime, until: datetime.datetime) -> list[DestroyedRecord]:
+    """What was destroyed between two moments, the latest first: the report a records office files. Whoever looks after retention may read it,
+    because it holds the prunings and nothing else of the audit log."""
+    with self._acting(Permission.manageRetention, "server") as session:
+      found = _auditEvents(session, limit=None, chosen=EventFilter(action="retention.prune", since=since, until=until))
+    records = []
+    for event in found:
+      who = event.actorName or event.actorKind
+      for line in _destroyedLines(event):
+        records.append(DestroyedRecord(at=event.at, destroyedBy=who, **line))
+    return records
 
   def previewPruning(self) -> PruneReport:
     """Exactly what a pruning now would remove; nothing is changed."""

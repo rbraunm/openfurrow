@@ -220,6 +220,26 @@ class RetentionStatus(BaseModel):
   holds: list[Hold]
 
 
+class DestroyedRecord(BaseModel):
+  """One thing a pruning destroyed, as a records office asks for it: what it was, how much of it, when, under which rule and by whom."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  at: str
+  area: StorageArea
+  scope: str
+  trialCode: str | None
+  title: str | None
+  season: str | None
+  closedOn: str | None
+  contentHash: str | None
+  count: int
+  sizeBytes: int
+  rule: str
+  ruleSetAt: str
+  destroyedBy: str
+
+
 class PruneLine(BaseModel):
   """What leaves one area at one scope."""
 
@@ -232,6 +252,21 @@ class PruneLine(BaseModel):
   rule: str
   source: str
   detail: dict[str, Any]
+
+
+def destroyedLines(event) -> list[dict]:
+  """The lines of one `retention.prune` audit event: one for every scope it destroyed something at."""
+  detail = dict(event.detail)
+  scopes = detail.pop("scopes", None)
+  if scopes is not None:
+    return [one for held in scopes for one in destroyedLines(event.model_copy(update={"scope": held["scope"], "detail": {**detail, **held}}))]
+  kind, _, name = event.scope.partition(":")
+  return [{
+    "area": StorageArea(detail["area"]), "scope": event.scope, "trialCode": name if kind == "trial" else None,
+    "title": detail.get("title"), "season": detail.get("season"), "closedOn": detail.get("closedOn"),
+    "contentHash": detail.get("contentHash"), "count": int(detail.get("count", 0)), "sizeBytes": int(detail.get("sizeBytes", 0)),
+    "rule": detail.get("rule", ""), "ruleSetAt": detail.get("source", ""),
+  }]
 
 
 class PruneReport(BaseModel):

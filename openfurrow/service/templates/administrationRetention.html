@@ -99,6 +99,7 @@
     <a class="button button-quiet" href="{{ url_for('web.administrationRetention', preview='yes', locale=localeArgument) }}">{{ t.text('web.retention.preview.action') }}</a>
     <a class="delete-link" href="{{ url_for('web.administrationRetentionPrune', locale=localeArgument) }}">{{ t.text('web.retention.prune.action') }}</a>
   </div>
+  <p><a href="{{ url_for('web.administrationRetentionDestroyed', locale=localeArgument) }}">{{ t.text('web.retention.destroyed.action') }}</a></p>
   {% if 'audit' in administrationSections | map(attribute=0) %}
   <p><a href="{{ url_for('web.administrationAudit', action='retention.prune', locale=localeArgument) }}">{{ t.text('web.retention.pruning.audit') }}</a></p>
   {% endif %}

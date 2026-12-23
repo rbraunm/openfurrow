@@ -421,8 +421,11 @@ def _quantalInR(table: PlotTable, shared: _Scripts, column: Column, whole: str, 
           f"  if (pchisq(deviance(fit), df.residual(fit), lower.tail = FALSE) < {shared.alpha!r}) fit <- {fit('quasibinomial')}",
           "  print(summary(fit))",
           f'  record("{column.name}", "quantal", {_r("line " + series.product)}, df.residual(fit), deviance(fit), coef(fit)[[2]], summary(fit)$coefficients[2, 2])',
-          "  half <- MASS::dose.p(fit, p = 0.5)",
-          f'  record("{column.name}", "quantal", {_r("half " + series.product)}, NA, exp(as.numeric(half)), exp(as.numeric(half)) * attr(half, "SE")[1], NA)',
+          "  given <- coef(fit)",
+          f'  middle <- ({"qnorm" if link is QuantalLink.probit else "qlogis"}(0.5) - given[[1]]) / given[[2]]',
+          "  turn <- c(-1 / given[[2]], -middle / given[[2]])",
+          "  spread <- sqrt(as.numeric(t(turn) %*% vcov(fit)[1:2, 1:2] %*% turn))",
+          f'  record("{column.name}", "quantal", {_r("half " + series.product)}, NA, exp(middle), exp(middle) * spread, NA)',
           "})"]
 
 

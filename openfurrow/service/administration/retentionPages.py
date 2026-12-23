@@ -3,9 +3,13 @@
 
 from __future__ import annotations
 
+import csv
+import datetime
+import io
+
 from flask import Blueprint, Response, request
 
-from openfurrow.retention import retentionTaskName
+from openfurrow.retention import RetentionError, retentionTaskName
 from openfurrow.service.administration.pages import Pages
 from openfurrow.service.retentionWords import ruleText
 from openfurrow.workspace import Workspace
@@ -37,6 +41,43 @@ def registerRetentionPages(blueprint: Blueprint, workspace: Workspace, pages: Pa
     status = workspace.retentionStatus()
     preview = workspace.previewPruning() if request.args.get("preview") == "yes" else None
     return pages.render("administrationRetention.html", translator, status=status, preview=preview, **words(translator))
+
+  def asked() -> tuple[datetime.date, datetime.date]:
+    """The days the report covers: a month back from today where the person named none."""
+    today = datetime.datetime.now(datetime.UTC).date()
+    given = [request.args.get(name, "") for name in ("from", "to")]
+    read = lambda text, fallback: datetime.date.fromisoformat(text) if text else fallback
+    try:
+      return read(given[0], today - datetime.timedelta(days=30)), read(given[1], today)
+    except ValueError as error:
+      raise RetentionError(f"a day is written as YYYY-MM-DD: {error}") from error
+
+  def destroyed() -> tuple[datetime.date, datetime.date, list]:
+    since, until = asked()
+    moment = lambda day, hour: datetime.datetime.combine(day, hour, tzinfo=datetime.UTC)
+    return since, until, workspace.destroyedRecords(moment(since, datetime.time.min), moment(until, datetime.time.max))
+
+  @blueprint.get("/administration/retention/destroyed")
+  def administrationRetentionDestroyed() -> Response:
+    """What was destroyed in a period: the list a records office files with the state."""
+    translator = pages.translator()
+    since, until, records = destroyed()
+    return pages.render("administrationRetentionDestroyed.html", translator, since=since, until=until, records=records,
+                        asMoment=datetime.datetime.fromisoformat, asDay=datetime.date.fromisoformat, **words(translator))
+
+  @blueprint.get("/administration/retention/destroyed.csv")
+  def administrationRetentionDestroyedFile() -> Response:
+    """The same list as a file, to attach to a destruction report."""
+    _, _, records = destroyed()
+    out = io.StringIO()
+    writer = csv.writer(out, lineterminator="\r\n")
+    writer.writerow(["destroyedAt", "area", "scope", "trialCode", "title", "season", "closedOn", "contentHash", "count",
+                     "sizeBytes", "rule", "ruleSetAt", "destroyedBy"])
+    for one in records:
+      writer.writerow([one.at, one.area.value, one.scope, one.trialCode or "", one.title or "", one.season or "", one.closedOn or "",
+                       one.contentHash or "", one.count, one.sizeBytes, one.rule, one.ruleSetAt, one.destroyedBy])
+    return Response("﻿" + out.getvalue(), mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": "attachment; filename=destroyedRecords.csv"})
 
   @blueprint.route("/administration/retention/prune", methods=["GET", "POST"])
   def administrationRetentionPrune() -> Response:

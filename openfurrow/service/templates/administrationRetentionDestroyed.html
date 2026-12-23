@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.retention.destroyed.heading') }} - {{ t.text('web.administration.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% import "administrationParts.html" as parts with context %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{{ parts.nav('retention') }}
+<div class="page-head">
+  <h1>{{ t.text('web.retention.destroyed.heading') }}</h1>
+</div>
+<p class="intro">{{ t.text('web.retention.destroyed.intro') }}</p>
+
+<form class="import-form" method="get" action="{{ url_for('web.administrationRetentionDestroyed', locale=localeArgument) }}">
+  <div class="field-row"><label class="field-label" for="destroyedFrom">{{ t.text('web.retention.destroyed.from') }}</label>
+    <input type="date" id="destroyedFrom" name="from" dir="ltr" value="{{ since.isoformat() }}"></div>
+  <div class="field-row"><label class="field-label" for="destroyedTo">{{ t.text('web.retention.destroyed.to') }}</label>
+    <input type="date" id="destroyedTo" name="to" dir="ltr" value="{{ until.isoformat() }}"></div>
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.retention.destroyed.show') }}</button></div>
+</form>
+
+{% if records %}
+<div class="table-scroll">
+  <table class="trials retention-destroyed">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.text('web.retention.destroyed.column.when') }}</th>
+        <th scope="col">{{ t.text('web.retention.destroyed.column.what') }}</th>
+        <th scope="col">{{ t.text('web.retention.destroyed.column.record') }}</th>
+        <th scope="col" class="num">{{ t.text('web.retention.column.count') }}</th>
+        <th scope="col" class="num">{{ t.text('web.retention.column.size') }}</th>
+        <th scope="col">{{ t.text('web.retention.destroyed.column.authority') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for one in records %}
+      <tr>
+        <td><span dir="ltr">{{ moment(asMoment(one.at)) }}</span> <span class="code">{{ zone }}</span><br><span class="help">{{ one.destroyedBy }}</span></td>
+        <td>{{ t.text('web.retention.area.' ~ one.area.value) }}</td>
+        <td>{% if one.trialCode %}<span class="code">{{ one.trialCode }}</span> <span dir="auto">{{ one.title }}</span>
+          <br><span class="help">{% if one.season %}{{ t.text('web.retention.destroyed.season', season=one.season) }}{% endif %}{% if one.closedOn %}, {{ t.text('web.retention.destroyed.closedOn', date=t.date(asDay(one.closedOn))) }}{% endif %}</span>
+          {% if one.contentHash %}<br><span class="help code hash-value">{{ one.contentHash }}</span>{% endif %}
+          {% else %}<span dir="auto">{{ scopeName(one.scope) }}</span>{% endif %}</td>
+        <td class="num code">{{ t.integer(one.count) }}</td>
+        <td class="num">{{ size(one.sizeBytes) }}</td>
+        <td>{{ ruleText(one.rule) }}<br><span class="help" dir="auto">{{ sourceName(one.ruleSetAt) }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p><a class="button button-quiet" href="{{ url_for('web.administrationRetentionDestroyedFile', **{'from': since.isoformat(), 'to': until.isoformat(), 'locale': localeArgument}) }}">{{ t.text('web.retention.destroyed.file') }}</a></p>
+{% else %}
+<p class="notice" role="status">{{ t.text('web.retention.destroyed.none') }}</p>
+{% endif %}
+{% endblock %}

@@ -315,7 +315,7 @@ def _selectTrialsAndFiles(session: Session, chosen: Selection, rules: _Rules, no
   ).all():
     files.setdefault(row.trialCode, []).append(row)
   fileLines = []
-  for trial in session.execute(select(TrialRow.trialCode, TrialRow.title, TrialRow.closedOn, TrialRow.placeID,
+  for trial in session.execute(select(TrialRow.trialCode, TrialRow.title, TrialRow.season, TrialRow.closedOn, TrialRow.placeID,
                                       TrialRow.documentBytes).order_by(TrialRow.trialCode)).all():
     if trial.trialCode in held:
       continue
@@ -328,7 +328,7 @@ def _selectTrialsAndFiles(session: Session, chosen: Selection, rules: _Rules, no
       chosen.trialCodes.append(trial.trialCode)
       chosen.lines.append(_line(StorageArea.trialRecords, scope, 1, trial.documentBytes, ofRecord, {
         "title": trial.title, "contentHash": contentHash(storedDocument(session, trial.trialCode)),
-        "closedOn": trial.closedOn.isoformat(),
+        "closedOn": trial.closedOn.isoformat(), "season": trial.season,
         "place": None if trial.placeID is None else rules.pathOf(trial.placeID),
       }))
       leaving, under, detail = received, ofRecord, {"withTheTrialRecord": True}

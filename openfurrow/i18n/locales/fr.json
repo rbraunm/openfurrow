@@ -5989,6 +5989,62 @@
       "text": "Ceux-ci partent avec le dossier de l’essai.",
       "status": "machineDraft"
     },
+    "web.retention.destroyed.heading": {
+      "text": "Ce qui a ete detruit",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.intro": {
+      "text": "Chaque elagage, tel qu’un service d’archives le demande : ce qui a ete detruit, en quelle quantite, le jour, la regle qui l’a permis et qui l’a execute. Une universite publique declare a l’Etat la destruction de documents ; voici la liste a declarer et le fichier a joindre.",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.action": {
+      "text": "Ce qui a ete detruit",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.none": {
+      "text": "Rien n’a ete detruit pendant cette periode.",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.from": {
+      "text": "Du",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.to": {
+      "text": "Au",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.show": {
+      "text": "Afficher",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.file": {
+      "text": "La liste en fichier (CSV)",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.what": {
+      "text": "Quoi",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.record": {
+      "text": "Document",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.when": {
+      "text": "Detruit",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.authority": {
+      "text": "Selon",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.closedOn": {
+      "text": "cloture {date}",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.season": {
+      "text": "campagne {season}",
+      "status": "machineDraft"
+    },
     "web.signIn.continue": {
       "text": "Vous êtes connecté. Continuer",
       "status": "machineDraft"

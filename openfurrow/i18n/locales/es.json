@@ -5989,6 +5989,62 @@
       "text": "Estos salen con el registro del ensayo.",
       "status": "machineDraft"
     },
+    "web.retention.destroyed.heading": {
+      "text": "Lo que se destruyo",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.intro": {
+      "text": "Cada depuracion, tal como la pide una oficina de archivos: que se destruyo, cuanto, el dia, la regla por la que se fue y quien la ejecuto. Una universidad publica informa al estado de la destruccion de documentos; esta es la lista que se informa y el archivo que se adjunta.",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.action": {
+      "text": "Lo que se destruyo",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.none": {
+      "text": "No se destruyo nada en este periodo.",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.from": {
+      "text": "Desde",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.to": {
+      "text": "Hasta",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.show": {
+      "text": "Mostrar",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.file": {
+      "text": "La lista como archivo (CSV)",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.what": {
+      "text": "Que",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.record": {
+      "text": "Documento",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.when": {
+      "text": "Destruido",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.column.authority": {
+      "text": "Segun",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.closedOn": {
+      "text": "cerrado {date}",
+      "status": "machineDraft"
+    },
+    "web.retention.destroyed.season": {
+      "text": "campana {season}",
+      "status": "machineDraft"
+    },
     "web.signIn.continue": {
       "text": "Ha iniciado sesión. Continuar",
       "status": "machineDraft"
