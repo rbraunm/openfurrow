@@ -144,25 +144,26 @@ def testTheTrialKeepsItsMixtureAndNamesItsBatches(store):
   package = store.loadPackage(code)
   [one] = package.applications[0].mix
   assert (one.product, one.batchCode, one.amount.value, one.amount.unit) == ("Fungicide A", "L-2026-03", 0.5, "L")
-  assert [batch.batchCode for batch in store.batchesOf(code)] == ["L-2026-03"]
-  assert store.batchesMissing(code) == []
+  held = store.batchesInTheMixtures(code)
+  assert [batch.batchCode for batch in held.batches] == ["L-2026-03"] and held.missing == []
   store.deleteBatch("Fungicide A", "L-2026-03")
-  assert store.batchesOf(code) == [] and store.batchesMissing(code) == ["Fungicide A L-2026-03"]
+  gone = store.batchesInTheMixtures(code)
+  assert gone.batches == [] and gone.missing == ["Fungicide A L-2026-03"]
 
 
 def testAReserveSampleIsDueWhereTheWorkRanOverFourWeeks(store, validPackageDict):
   store.saveBatch(aBatch())
-  assert store.reserveSamplesDue(code) == ["Fungicide A L-2026-03"]
+  assert store.batchesInTheMixtures(code).reserveSamplesDue == ["Fungicide A L-2026-03"]
   store.recordMovement(BatchMovement(batchCode="L-2026-03", product="Fungicide A", kind=MovementKind.reserved, happenedOn="2026-03-02",
                                      amount=Quantity(value=0.1, unit="L"), party="Cabinet 2", trialCode=code))
-  assert store.reserveSamplesDue(code) == []
+  assert store.batchesInTheMixtures(code).reserveSamplesDue == []
 
   brief = withMix(validPackageDict)
   brief["trial"]["trialCode"] = "SHORT-1"
   brief["applications"][1]["date"] = "2026-03-10"
   brief["assessments"][0]["date"] = "2026-03-20"
   store.addPackage(TrialPackage.model_validate(brief), standardPath)
-  assert store.reserveSamplesDue("SHORT-1") == []
+  assert store.batchesInTheMixtures("SHORT-1").reserveSamplesDue == []
 
 
 def testTheReportNamesEachBatchAndTheMixtureItWasMadeFrom(store):

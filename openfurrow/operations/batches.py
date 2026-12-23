@@ -109,14 +109,3 @@ class BatchOperations:
       reserveSamplesDue=([f"{product} {batchCode}" for product, batchCode in named if (product.casefold(), batchCode) not in reserved]
                          if overFourWeeks else []))
 
-  def batchesOf(self, trialCode: str) -> list[Batch]:
-    """The batches the trial's applications say its mixtures were made from, by product and lot."""
-    return self.batchesInTheMixtures(trialCode).batches
-
-  def batchesMissing(self, trialCode: str) -> list[str]:
-    """The lots the trial's applications name that the store holds no batch for."""
-    return self.batchesInTheMixtures(trialCode).missing
-
-  def reserveSamplesDue(self, trialCode: str) -> list[str]:
-    """The batches of a trial whose work ran over four weeks and which no reserve sample is recorded for."""
-    return self.batchesInTheMixtures(trialCode).reserveSamplesDue
