@@ -42,6 +42,7 @@ from openfurrow.store.database import (
   insertRows,
 )
 from openfurrow.store.deviations import loadDeviations
+from openfurrow.store.plotNotes import loadPlotNotes
 from openfurrow.schema.application import Application, SoilMoisture
 from openfurrow.schema.assessment import (
   AssessmentDataType,
@@ -907,7 +908,8 @@ def storedDocument(session: Session, trialCode: str) -> TrialDocument:
   layout = TrialLayout.forPackage(package, loadLayout(session, trialCode), loadCheckPlots(session, trialCode))
   return TrialDocument.model_construct(package=package, layout=layout.plots, checkPlots=layout.checkPlots,
                                        observations=loadObservations(session, trialCode),
-                                       deviations=loadDeviations(session, trialCode))
+                                       deviations=loadDeviations(session, trialCode),
+                                       plotNotes=loadPlotNotes(session, trialCode))
 
 
 def weighedBytes(session: Session, trialCode: str) -> int:

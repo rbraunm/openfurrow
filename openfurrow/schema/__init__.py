@@ -38,6 +38,7 @@ from openfurrow.schema.layout import (
   TrialLayout,
 )
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.plotNote import PlotNote, PlotNoteError, PlotNoteFacts, notesByPlot
 from openfurrow.schema.quantity import Quantity
 from openfurrow.schema.site import PlotDimensions, Setting, SiteDetails
 from openfurrow.schema.target import Target, TargetKind
@@ -86,6 +87,9 @@ __all__ = [
   "Planting",
   "PlotDimensions",
   "PlotAssignment",
+  "PlotNote",
+  "PlotNoteError",
+  "PlotNoteFacts",
   "ProductKind",
   "Quantity",
   "RandomizationMethod",
@@ -114,4 +118,5 @@ __all__ = [
   "Withdrawal",
   "canonicalBytes",
   "contentHash",
+  "notesByPlot",
 ]

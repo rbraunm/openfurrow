@@ -441,7 +441,24 @@ def _to47(connection: Connection) -> None:
   Index("auditEventByScope", held.c.scope, held.c.eventID).create(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47}
+def _to48(connection: Connection) -> None:
+  """The notes people write about single plots."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "plotNote", tables,
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True),
+    Column("number", Integer, primary_key=True, autoincrement=False),
+    Column("plotNumber", Integer, nullable=False),
+    Column("assessmentCode", String),
+    Column("text", Text, nullable=False),
+    Column("writtenOn", Date, nullable=False),
+    Column("writtenBy", String, nullable=False),
+  )
+  tables.create_all(connection, tables=[tables.tables["plotNote"]])
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48}
 
 
 def versionOf(location: str) -> int:

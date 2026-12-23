@@ -88,7 +88,7 @@ from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _re
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
 from openfurrow.fieldWork import WorkItem, workDue as _workDue
-from openfurrow.merge import MergeReport, deviationsToMerge as _deviationsToMerge, partsThatDiffer, valuesToMerge
+from openfurrow.merge import MergeReport, deviationsToMerge as _deviationsToMerge, notesToMerge as _notesToMerge, partsThatDiffer, valuesToMerge
 from openfurrow.exchange import (
   BundleContext as _BundleContext,
   CarriedSetting as _CarriedSetting,
@@ -139,6 +139,13 @@ from openfurrow.schema.deviation import (
   numbered as _numbered,
 )
 from openfurrow.schema.document import checkObservationValues as _checkObservationValues
+from openfurrow.schema.plotNote import (
+  PlotNote,
+  PlotNoteFacts,
+  checkPlotNotes as _checkPlotNotes,
+  notesByPlot as _notesByPlot,
+  numbered as _numberedNote,
+)
 from openfurrow.identity.model import (
   APIToken,
   Account,
@@ -262,6 +269,10 @@ from openfurrow.store.deviations import (
   loadDeviations as _loadDeviations,
   replaceDeviation as _replaceDeviation,
   saveDeviations as _saveDeviations,
+)
+from openfurrow.store.plotNotes import (
+  loadPlotNotes as _loadPlotNotes,
+  savePlotNotes as _savePlotNotes,
 )
 from openfurrow.store.discovery import (
   discoveryList as _discoveryList,
@@ -481,6 +492,7 @@ class AnalysedTrial:
   protocolDifferences: list[str] | None
   batches: list[Batch]
   inspections: list[Inspection]
+  plotNotes: list[PlotNote]
 
 
 mostAppDays = 180
@@ -893,7 +905,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
           rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
-        ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode))
+        ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _loadPlotNotes(session, trialCode))
 
   def createAccount(self, userName: str, displayName: str, email: str | None = None, password: str | None = None) -> Account:
     with self._acting(Permission.manageAccess, "server") as session:
@@ -1995,8 +2007,10 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       _saveObservations(session, trialCode, document.observations)
       self._writeRevisions(session, trialCode, document.observations, ValueSource.document)
       _saveDeviations(session, trialCode, document.deviations)
+      _savePlotNotes(session, trialCode, document.plotNotes)
       self._audit(session, "trial.add", f"trial:{trialCode}", {
-        "place": place, "values": len(document.observations), "deviations": len(document.deviations)})
+        "place": place, "values": len(document.observations), "deviations": len(document.deviations),
+        "plotNotes": len(document.plotNotes)})
     return trialCode
 
   def mergeValues(self, trialCode: str, other: TrialDocument, fromWhere: str) -> MergeReport:
@@ -2032,12 +2046,17 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         for one in numbered:
           self._audit(session, "deviation.merge", f"trial:{trialCode}", {
             "deviation": one.model_dump(mode="json"), "from": fromWhere})
+    broughtNotes, notesSame = _notesToMerge(here.plotNotes, other.plotNotes)
+    for one in broughtNotes:
+      self.recordPlotNote(trialCode, one.facts())
     report = MergeReport(trialCode=trialCode, added=len(added), same=same, disagreements=disagreements,
-                         deviationsAdded=len(carried), deviationsSame=deviationsSame, deviationsDisagreed=deviationsDisagreed)
+                         deviationsAdded=len(carried), deviationsSame=deviationsSame, deviationsDisagreed=deviationsDisagreed,
+                         notesAdded=len(broughtNotes), notesSame=notesSame)
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
       self._audit(session, "values.merge", f"trial:{trialCode}", {
         "from": fromWhere, "added": report.added, "same": report.same, "disagreements": len(report.disagreements),
-        "deviationsAdded": report.deviationsAdded, "deviationsSame": report.deviationsSame, "deviationsDisagreed": len(report.deviationsDisagreed)})
+        "deviationsAdded": report.deviationsAdded, "deviationsSame": report.deviationsSame, "deviationsDisagreed": len(report.deviationsDisagreed),
+        "notesAdded": report.notesAdded, "notesSame": report.notesSame})
     return report
 
   def bundleFor(self, trialCode: str) -> bytes:
@@ -2077,6 +2096,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       _saveObservations(session, trialCode, document.observations)
       _restoreRevisions(session, trialCode, context.valueHistory)
       _saveDeviations(session, trialCode, document.deviations)
+      _savePlotNotes(session, trialCode, document.plotNotes)
       for record, content in files:
         _restoreFile(session, trialCode, record, content)
       for record, content in attachments:
@@ -2284,6 +2304,28 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     """Ingest the bytes of a Field Book database (long) export."""
     header = self.readObservationTable(fileName if fileName is not None else unnamedCSV, data).header
     return self.importObservationFile(trialCode, fileName, data, _fieldBookImportProfile(header))
+
+  def plotNotes(self, trialCode: str) -> list[PlotNote]:
+    """The notes written about the trial's plots, in the order they were written."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return _loadPlotNotes(session, trialCode)
+
+  def notesByPlot(self, trialCode: str) -> dict[int, list[PlotNote]]:
+    """The notes of each plot of the trial that has one."""
+    return _notesByPlot(self.plotNotes(trialCode))
+
+  def recordPlotNote(self, trialCode: str, facts: PlotNoteFacts) -> PlotNote:
+    """Write a note about a plot; it takes the next number. Whoever may enter a value may say what they saw."""
+    scope = f"trial:{trialCode}"
+    with self._acting(Permission.enterValues, scope) as session:
+      self._requireEditable(session, trialCode, EditArea.values)
+      package = _loadPackage(session, trialCode)
+      written = _loadPlotNotes(session, trialCode)
+      note = _numberedNote(len(written) + 1, facts)
+      _checkPlotNotes(package, self._layoutIn(session, package), written + [note])
+      _savePlotNotes(session, trialCode, [note])
+      self._audit(session, "plotNote.record", scope, {"plotNote": note.model_dump(mode="json")})
+      return note
 
   def deviations(self, trialCode: str) -> list[Deviation]:
     """The trial's deviations in the order they were recorded, the withdrawn ones among them."""
@@ -2506,5 +2548,5 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
   def _documentOf(trial: AnalysedTrial) -> TrialDocument:
     return TrialDocument(
       package=trial.package, layout=trial.layout.plots, checkPlots=trial.layout.checkPlots,
-      observations=trial.observations, deviations=trial.deviations,
+      observations=trial.observations, deviations=trial.deviations, plotNotes=trial.plotNotes,
     )

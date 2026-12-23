@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 47
+storeVersion = 48
 log = logging.getLogger("openfurrow.store")
 
 
@@ -457,6 +457,9 @@ class TrialRow(Base):
   deviations: Mapped[list[DeviationRow]] = relationship(
     back_populates="trial", cascade="all, delete-orphan"
   )
+  plotNotes: Mapped[list[PlotNoteRow]] = relationship(
+    back_populates="trial", cascade="all, delete-orphan"
+  )
 
 
 class SiteRow(Base):
@@ -893,6 +896,24 @@ class DeviationRow(Base):
   withdrawalReason: Mapped[str | None] = mapped_column(Text)
 
   trial: Mapped[TrialRow] = relationship(back_populates="deviations")
+
+
+class PlotNoteRow(Base):
+  """One note about one plot, part of the trial's document and its content hash."""
+
+  __tablename__ = "plotNote"
+
+  trialCode: Mapped[str] = mapped_column(
+    ForeignKey("trial.trialCode", ondelete="CASCADE"), primary_key=True
+  )
+  number: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
+  plotNumber: Mapped[int]
+  assessmentCode: Mapped[str | None]
+  text: Mapped[str] = mapped_column(Text)
+  writtenOn: Mapped[datetime.date]
+  writtenBy: Mapped[str]
+
+  trial: Mapped[TrialRow] = relationship(back_populates="plotNotes")
 
 
 class StagedUploadRow(Base):

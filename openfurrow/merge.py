@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.document import TrialDocument
 from openfurrow.schema.observation import Observation
+from openfurrow.schema.plotNote import PlotNote
 
 
 class ValueDisagreement(BaseModel):
@@ -49,6 +50,8 @@ class MergeReport(BaseModel):
   deviationsAdded: int = 0
   deviationsSame: int = 0
   deviationsDisagreed: list[DeviationDisagreement] = []
+  notesAdded: int = 0
+  notesSame: int = 0
 
   @property
   def settled(self) -> bool:
@@ -85,6 +88,19 @@ def deviationsToMerge(here: list[Deviation], there: list[Deviation]) -> tuple[li
         hereNumber=own.number, thereNumber=one.number, description=one.description,
         withdrawnHere=own.withdrawal is not None, withdrawnThere=one.withdrawal is not None))
   return added, same, disagreements
+
+
+def notesToMerge(here: list[PlotNote], there: list[PlotNote]) -> tuple[list[PlotNote], int]:
+  """The notes of `there` this store lacks, and how many it already has. A note states what someone saw, so there is nothing
+  for two stores to disagree about: one that is not here is added, one that is here already is the same note."""
+  held = {_noteKey(one) for one in here}
+  added = [one for one in sorted(there, key=lambda one: one.number) if _noteKey(one) not in held]
+  return added, len(there) - len(added)
+
+
+def _noteKey(note: PlotNote) -> str:
+  """What says two stores hold the same note: everything the person wrote, but not its number."""
+  return json.dumps(note.model_dump(mode="json", exclude={"number"}), sort_keys=True)
 
 
 def _deviationKey(deviation: Deviation) -> str:
