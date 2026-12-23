@@ -24,6 +24,10 @@ class StoreError(RuntimeError):
   """A store operation could not be completed as requested."""
 
 
+class NumberTakenError(StoreError):
+  """The number a record was to take is in the store already, because another writer took it first."""
+
+
 class NotFoundError(StoreError):
   """A trial, place or other named thing is not in the store, or not visible to whoever asks."""
 

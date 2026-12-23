@@ -15,7 +15,7 @@ from openfurrow.schema.deviation import (
   DeviationKind,
   Withdrawal,
 )
-from openfurrow.store.database import DeviationRow, StoreError, TrialNotFoundError, TrialRow
+from openfurrow.store.database import DeviationRow, NumberTakenError, StoreError, TrialNotFoundError, TrialRow
 
 
 def _columns(deviation: Deviation) -> dict:
@@ -78,7 +78,7 @@ def saveDeviations(session: Session, trialCode: str, deviations: list[Deviation]
     raise TrialNotFoundError(f"trial '{trialCode}' not found; save the package first")
   for deviation in deviations:
     if session.get(DeviationRow, (trialCode, deviation.number)) is not None:
-      raise StoreError(f"trial '{trialCode}' already holds a deviation {deviation.number}")
+      raise NumberTakenError(f"trial '{trialCode}' already holds a deviation {deviation.number}")
     session.add(DeviationRow(trialCode=trialCode, number=deviation.number, **_columns(deviation)))
   session.flush()
 

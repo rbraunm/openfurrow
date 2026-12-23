@@ -9,9 +9,11 @@ import datetime
 import hashlib
 import hmac
 import json
+import random
 import tempfile
 import time
 from collections.abc import Callable
+from typing import Any
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -424,6 +426,7 @@ from openfurrow.store.settingValues import (
 )
 from openfurrow.store import (
   NotFoundError,
+  NumberTakenError,
   StoreError,
   createDatabase as _createDatabase,
   deleteTrial as _deleteTrial,
@@ -571,6 +574,9 @@ class AnalysedTrial:
 
 
 mostAppDays = 180
+# How often a write that lost a row to another writer reads again before it gives up, and how long it waits between tries.
+_tries = 8
+_waitSeconds = 0.05
 
 
 @dataclasses.dataclass(frozen=True)
@@ -653,6 +659,22 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       kind, _, name = scope.partition(":")
       raise NotFoundError(f"{kind} '{name}' not found")
     raise NotPermitted(self.actor.label, permission, scope)
+
+  @staticmethod
+  def _againIfLost(work: Callable[[], Any]) -> Any:
+    """Run `work`, and again where the store refused the row another writer had taken first.
+
+    Two people recording at the same moment both read a plot without a value, or both read the same next number, and
+    both write; the store keeps one and refuses the other. Reading again is what settles it: the second pass writes
+    over the value that appeared, says it was changed elsewhere, or takes the number after it.
+    """
+    for attempt in range(1, _tries):
+      try:
+        return work()
+      except (IntegrityError, NumberTakenError):
+        # Writers that read again at the same instant collide again; each waits a little, and a different little.
+        time.sleep(random.uniform(0.0, _waitSeconds * attempt))
+    return work()
 
   @contextmanager
   def _acting(self, permission: Permission, scope: str):
@@ -2329,12 +2351,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     byAssessment: dict[str, tuple[list[Observation], str | None, dict[tuple[int, int | None], Circumstance], dict[tuple[int, int | None], HeldValue]]],
   ) -> int:
     """Record values of several assessments, all of them or none, each with its reason, its circumstances and what it was opened as. Returns how many changed."""
-    try:
-      return self._recordedTogether(trialCode, byAssessment)
-    except IntegrityError:
-      # Another writer put a value on one of these plots between this one's read of them and its write: read them again,
-      # and the second pass either writes over that value or says it was changed elsewhere, as it would have at first.
-      return self._recordedTogether(trialCode, byAssessment)
+    return self._againIfLost(lambda: self._recordedTogether(trialCode, byAssessment))
 
   def _recordedTogether(
     self, trialCode: str,
@@ -2498,6 +2515,9 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
 
   def recordPlotNote(self, trialCode: str, facts: PlotNoteFacts) -> PlotNote:
     """Write a note about a plot; it takes the next number. Whoever may enter a value may say what they saw."""
+    return self._againIfLost(lambda: self._recordedPlotNote(trialCode, facts))
+
+  def _recordedPlotNote(self, trialCode: str, facts: PlotNoteFacts) -> PlotNote:
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
@@ -2712,6 +2732,9 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
 
   def recordDeviation(self, trialCode: str, facts: DeviationFacts) -> Deviation:
     """Record a deviation; it takes the next number."""
+    return self._againIfLost(lambda: self._recordedDeviation(trialCode, facts))
+
+  def _recordedDeviation(self, trialCode: str, facts: DeviationFacts) -> Deviation:
     scope = f"trial:{trialCode}"
     with self._acting(Permission.editRecord, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)

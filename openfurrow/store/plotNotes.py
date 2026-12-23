@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from openfurrow.schema.plotNote import PlotNote
-from openfurrow.store.database import PlotNoteRow, StoreError, TrialNotFoundError, TrialRow
+from openfurrow.store.database import NumberTakenError, PlotNoteRow, StoreError, TrialNotFoundError, TrialRow
 
 
 def _noteFrom(row: PlotNoteRow) -> PlotNote:
@@ -31,7 +31,7 @@ def savePlotNotes(session: Session, trialCode: str, notes: list[PlotNote]) -> No
     raise TrialNotFoundError(f"trial '{trialCode}' not found; save the package first")
   for note in notes:
     if session.get(PlotNoteRow, (trialCode, note.number)) is not None:
-      raise StoreError(f"trial '{trialCode}' already holds a note {note.number}")
+      raise NumberTakenError(f"trial '{trialCode}' already holds a note {note.number}")
     session.add(PlotNoteRow(trialCode=trialCode, number=note.number, plotNumber=note.plotNumber,
                             assessmentCode=note.assessmentCode, text=note.text,
                             writtenOn=note.writtenOn, writtenBy=note.writtenBy))

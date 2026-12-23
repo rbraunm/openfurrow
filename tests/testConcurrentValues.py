@@ -5,7 +5,7 @@ and whoever loses the race reads the plot again rather than breaking the server.
 import threading
 
 from analysisDocuments import codes, documentOf
-from openfurrow import Observation, Workspace
+from openfurrow import DeviationFacts, Observation, PlotNoteFacts, Workspace
 from openfurrow.identity import Actor
 from openfurrow.workspace import ValueConflict
 from storeHelpers import standardStudy
@@ -58,4 +58,70 @@ def testManyRatersOnOnePlotAreAllAnsweredAndNoneBreaksTheServer(newStore):
   [held] = [one for one in later.loadObservations(trialCode) if one.assessmentCode == "YIELD"]
   assert held.value in written
   assert len(later.valueHistory(trialCode, "YIELD", plot)) >= 1
+  later.close()
+
+
+def testManyHandsWritingNotesAtOnceAllKeepTheirNoteAndItsNumber(newStore):
+  """A note takes the trial's next number, which two writers would both read as the same: all of them are kept, numbered without a gap."""
+  location = newStore("raceNotes")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  plot = trialIn(workspace)[0]
+  workspace.close()
+  faults: list[str] = []
+  start = threading.Barrier(12)
+
+  def write(number: int) -> None:
+    own = Workspace.open(location, Actor.operator(f"hand{number}"))
+    try:
+      start.wait(timeout=30)
+      for round_ in range(3):
+        own.recordPlotNote(trialCode, PlotNoteFacts(
+          plotNumber=plot, text=f"note {number}-{round_}", writtenOn="2026-05-11", writtenBy=f"Hand {number}"))
+    except Exception as error:
+      faults.append(f"{type(error).__name__}: {error}")
+    finally:
+      own.close()
+
+  hands = [threading.Thread(target=write, args=(number,), daemon=True) for number in range(1, 13)]
+  for one in hands:
+    one.start()
+  for one in hands:
+    one.join(180)
+  assert not faults, faults
+  later = Workspace.open(location, Actor.operator("t"))
+  written = later.plotNotes(trialCode)
+  assert [one.number for one in written] == list(range(1, 37))
+  assert len({one.text for one in written}) == 36
+  later.close()
+
+
+def testADeviationRecordedTwiceAtOnceTakesTwoNumbers(newStore):
+  """The same next-number race, where a lost one used to answer that the trial already held that deviation."""
+  location = newStore("raceDeviations")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  plot = trialIn(workspace)[0]
+  workspace.close()
+  faults: list[str] = []
+  start = threading.Barrier(6)
+
+  def record(number: int) -> None:
+    own = Workspace.open(location, Actor.operator(f"hand{number}"))
+    try:
+      start.wait(timeout=30)
+      own.recordDeviation(trialCode, DeviationFacts(
+        kind="plotLostOrDamaged", noticedOn="2026-06-09", noticedBy=f"Hand {number}", description=f"Hail {number}",
+        extent="plots", plotNumbers=[plot], consequence="none"))
+    except Exception as error:
+      faults.append(f"{type(error).__name__}: {error}")
+    finally:
+      own.close()
+
+  hands = [threading.Thread(target=record, args=(number,), daemon=True) for number in range(1, 7)]
+  for one in hands:
+    one.start()
+  for one in hands:
+    one.join(180)
+  assert not faults, faults
+  later = Workspace.open(location, Actor.operator("t"))
+  assert [one.number for one in later.deviations(trialCode)] == [1, 2, 3, 4, 5, 6]
   later.close()
