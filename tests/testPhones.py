@@ -76,7 +76,9 @@ def testALinkOpensOneFieldPageAndNothingElse(tmp_path, store):
   phone = Phone(letIn.port)
   answer, text = phone.ask("/trials/NORTH%201/collect")
   assert answer.status == 403 and b"This link is not open" in text
-  assert phone.ask(f"/phone/{link.token[:-1]}x")[0].status == 403
+  # A token is url-safe base64, so "x" is a letter it may itself end with; the character put in its place has to differ from the one taken out.
+  tampered = link.token[:-1] + ("-" if link.token[-1] != "-" else "_")
+  assert phone.ask(f"/phone/{tampered}")[0].status == 403
   answer, _ = phone.ask(f"/phone/{link.token}")
   assert answer.status == 302 and answer.headers["Cache-Control"] == "no-store" and phone.cookie[1] == "/trials/NORTH%201"
   target = answer.headers["Location"]
