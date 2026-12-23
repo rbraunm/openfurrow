@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import datetime
 import subprocess
+import sys
 from pathlib import Path
 
 from openfurrow.analysis import Environments
@@ -65,7 +66,9 @@ def addKeepingCommands(sub) -> None:
                                  "pooled error.")
   across.add_argument("database")
   across.add_argument("assessmentCode")
-  across.add_argument("trialCodes", nargs="+", metavar="trialCode")
+  across.add_argument("trialCodes", nargs="*", metavar="trialCode",
+                      help="the trials to analyse together; leave them out and name a protocol instead")
+  across.add_argument("--protocol", help="analyse every trial made from this protocol that holds the assessment")
   across.add_argument("--fixed", action="store_true", help="the sites and years stand for themselves, not for others like them")
   across.add_argument("--output", help="write the report to this file instead of stdout")
   across.add_argument("--locale", default=sourceLocale)
@@ -201,7 +204,19 @@ def _commandValidate(args) -> int:
 
 def _commandAcrossTrials(args) -> int:
   environments = Environments.fixed if args.fixed else Environments.random
-  report = _operator(args.database).reportAcrossTrials(args.trialCodes, args.assessmentCode, environments, args.locale).markdown
+  workspace = _operator(args.database)
+  codes = args.trialCodes
+  if bool(codes) == bool(args.protocol):
+    print("error: name the trials to analyse together, or one protocol with --protocol, not both", file=sys.stderr)
+    return 2
+  if args.protocol:
+    codes = [one.trialCode for one in workspace.protocolProgress(args.protocol)
+             if args.assessmentCode in {found.assessmentCode for found in workspace.loadPackage(one.trialCode).assessments}]
+    if not codes:
+      print(f"error: no trial of protocol '{args.protocol}' has an assessment '{args.assessmentCode}'", file=sys.stderr)
+      return 1
+    print(f"Trials of '{args.protocol}' with '{args.assessmentCode}': {', '.join(codes)}", file=sys.stderr)
+  report = workspace.reportAcrossTrials(codes, args.assessmentCode, environments, args.locale).markdown
   if args.output is None:
     print(report, end="")
   else:

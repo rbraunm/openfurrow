@@ -19,7 +19,7 @@ from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.cli.main import main
 from openfurrow.identity import Actor
 from openfurrow.reports.acrossTrials import buildCombinedReport
-from openfurrow.schema import TrialDocument, TrialLayout
+from openfurrow.schema import TrialDocument, TrialPackage, TrialLayout
 from openfurrow.service import createApp
 from openfurrow.validation import dataFolder
 from openfurrow.workspace import Workspace
@@ -219,3 +219,24 @@ def testTheReportWarnsWhereErrorsDifferAndWhereTreatmentsInteract():
   assert result.homogeneity.pValue < 0.001 and "finds that the trials' error variances differ" in report
   assert "Treatments did not behave alike in every trial" in report
   assert "Dunnett's test is not carried over" in buildCombinedReport(result, trials, 0.05, MeanComparison.dunnett).markdown
+
+
+def testTheCommandTakesAProtocolInsteadOfNamingEveryTrial(location, capsys):
+  """A season's trials of one protocol are analysed together without typing their codes."""
+  workspace = Workspace.open(location, Actor.operator("test"))
+  workspace.protocolFromTrial("N", "YIELDING", "the first of them")
+  for code in ("S", "W"):
+    package = workspace.loadPackage(code)
+    workspace.editPackage(code, TrialPackage.model_validate(package.model_dump(mode="json") | {
+      "trial": package.trial.model_dump(mode="json") | {"protocol": {"protocolCode": "YIELDING", "version": 1}}}))
+  assert main(["across-trials", location, "YIELD", "--protocol", "YIELDING"]) == 0
+  said = capsys.readouterr()
+  # The trial a protocol was made from does not itself name the protocol, so it is not one of its trials.
+  assert "Trials of 'YIELDING' with 'YIELD': S, W" in said.err
+  assert main(["across-trials", location, "YIELD", "S", "W"]) == 0
+  assert capsys.readouterr().out == said.out
+  assert main(["across-trials", location, "YIELD", "N", "--protocol", "YIELDING"]) == 2
+  assert "not both" in capsys.readouterr().err
+  assert main(["across-trials", location, "NOTHERE", "--protocol", "YIELDING"]) == 1
+  assert "no trial of protocol 'YIELDING' has an assessment 'NOTHERE'" in capsys.readouterr().err
+  workspace.close()
