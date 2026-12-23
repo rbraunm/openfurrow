@@ -274,3 +274,26 @@ def testTheTrialPageAsksBeforeClosingWithALaboratoryOutstanding(served):
   closed = client.post("/trials/KIT-1/retention",
                        data={"action": "close", "closedOn": "2026-09-30", "confirm": "samplesAwaited"})
   assert closed.status_code == 302 and workspace.trialList()[0].closedOn == datetime.date(2026, 9, 30)
+
+
+def testASampleIsCorrectedOnThePage(served):
+  workspace, document, client = served
+  plot = document.layout[0].plotNumber
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=plot, material="grian"))
+  page = text(client.get("/trials/KIT-1/samples"))
+  assert english.text("web.samples.change") in page
+  form = text(client.get("/trials/KIT-1/samples?sample=S-001"))
+  assert 'name="action" value="change"' in form and "grian" in form
+  changed = client.post("/trials/KIT-1/samples", data=formWith(form, "sampleCode") | {
+    "action": "change", "sampleCode": "S-001", "plotNumber": str(plot), "material": "grain",
+    "takenOn": "2026-09-14", "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]})
+  assert changed.status_code == 302
+  assert [one.material for one in workspace.samples("KIT-1")] == ["grain"]
+  workspace.submitSamples("KIT-1", submissionOf())
+  sent = text(client.get("/trials/KIT-1/samples?sample=S-001"))
+  assert 'name="action" value="take"' in sent, "a sample already sent is not offered for changing"
+  refused = client.post("/trials/KIT-1/samples", data={
+    "action": "change", "sampleCode": "S-001", "plotNumber": str(plot), "material": "barley",
+    "takenOn": "2026-09-14", "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]})
+  assert refused.status_code == 400 and "L-1" in text(refused)
+  assert [one.material for one in workspace.samples("KIT-1")] == ["grain"]

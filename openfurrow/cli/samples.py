@@ -39,6 +39,21 @@ def addSampleCommands(sub) -> None:
   take.add_argument("--note")
   take.set_defaults(handler=_commandTake)
 
+  change = commands.add_parser("change", help="state a sample anew; one already sent to a laboratory is not changed")
+  change.add_argument("database")
+  change.add_argument("trialCode")
+  change.add_argument("sampleCode", help="the code on the container")
+  change.add_argument("--plot", type=int, required=True, help="the plot it came from")
+  change.add_argument("--subsample", type=int, help="which subsample of the plot, where the assessments take them")
+  change.add_argument("--material", required=True, help="what it is of, e.g. grain or soil 0-30 cm")
+  change.add_argument("--on", dest="takenOn", required=True, help="the day it was taken, YYYY-MM-DD")
+  change.add_argument("--by", dest="takenBy", required=True, help="who took it")
+  change.add_argument("--amount", help="how much, e.g. '500 g'")
+  change.add_argument("--storage", help="how it is kept, e.g. 'frozen at -20 C'")
+  change.add_argument("--determines", required=True, help="the assessments the laboratory is to fill, e.g. PROT,OIL")
+  change.add_argument("--note")
+  change.set_defaults(handler=_commandChange)
+
   round_ = commands.add_parser("round", help="take one sample from every plot, or from the plots of one block")
   round_.add_argument("database")
   round_.add_argument("trialCode")
@@ -143,6 +158,18 @@ def _commandTake(args) -> int:
   }))
   print(f"Took sample '{taken.sampleCode}' of '{args.trialCode}'")
   print(_line(taken, None))
+  return 0
+
+
+def _commandChange(args) -> int:
+  workspace = _workspace(args)
+  changed = workspace.changeSample(args.trialCode, sampleFrom({
+    "sampleCode": args.sampleCode, "plotNumber": args.plot, "subsample": args.subsample, "material": args.material,
+    "takenOn": args.takenOn, "takenBy": args.takenBy, "amount": _quantity(args.amount), "storage": args.storage,
+    "assessmentCodes": _codes(args.determines), "note": args.note,
+  }))
+  print(f"Sample '{changed.sampleCode}' of '{args.trialCode}' now says:")
+  print(_line(changed, None))
   return 0
 
 

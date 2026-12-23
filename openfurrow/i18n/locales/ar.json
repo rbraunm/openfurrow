@@ -11345,6 +11345,14 @@
       "text": "أخذ عينة",
       "status": "machineDraft"
     },
+    "web.samples.changeIntro": {
+      "text": "ما تقوله العينة ⁦{sample}⁩. رمزها يبقى كما هو، والعينة المرسلة إلى مختبر لا تُغيّر.",
+      "status": "machineDraft"
+    },
+    "web.samples.change": {
+      "text": "تغيير عينة",
+      "status": "machineDraft"
+    },
     "web.samples.takeIntro": {
       "text": "قطعة واحدة لكل عينة. اكتب الرمز على الوعاء، وسمِّ كل تقييم على المختبر أن يملأه منها.",
       "status": "machineDraft"

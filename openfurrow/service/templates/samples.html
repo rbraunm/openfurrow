@@ -27,7 +27,7 @@
       <td dir="auto">{{ one.takenBy }}</td>
       <td>{% if one.amount %}<span dir="ltr">{{ t.significant(one.amount.value) }} {{ one.amount.unit }}</span>{% endif %}</td>
       <td class="code">{{ one.assessmentCodes | join(', ') }}</td>
-      <td>{% set sent = sentIn[one.sampleCode] %}{% if sent %}<a href="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=sent.submissionCode, locale=localeArgument) }}" class="code">{{ sent.submissionCode }}</a>{% else %}{{ t.text('web.samples.state.held') }}{% endif %}</td>
+      <td>{% set sent = sentIn[one.sampleCode] %}{% if sent %}<a href="{{ url_for('web.submission', trialCode=package.trial.trialCode, submissionCode=sent.submissionCode, locale=localeArgument) }}" class="code">{{ sent.submissionCode }}</a>{% else %}{{ t.text('web.samples.state.held') }}{% if maySample %} <a class="no-print" href="{{ url_for('web.samples', trialCode=package.trial.trialCode, sample=one.sampleCode, locale=localeArgument) }}#take">{{ t.text('web.samples.change') }}</a>{% endif %}{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -58,11 +58,11 @@
 </section>
 {% if maySample %}
 <section aria-labelledby="take">
-  <h2 id="take">{{ t.text('web.samples.take') }}</h2>
-  <p class="intro">{{ t.text('web.samples.takeIntro') }}</p>
-  {% if problem and problemOf == 'take' %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
+  <h2 id="take">{{ t.text('web.samples.change') if changing else t.text('web.samples.take') }}</h2>
+  <p class="intro">{{ t.text('web.samples.changeIntro', sample=changing) if changing else t.text('web.samples.takeIntro') }}</p>
+  {% if problem and problemOf in ('take', 'change') %}<div class="error" role="alert"><p>{{ problem }}</p></div>{% endif %}
   <form class="trial-form record-form" method="post" action="{{ url_for('web.samples', trialCode=package.trial.trialCode, locale=localeArgument) }}">
-    <input type="hidden" name="action" value="take">
+    <input type="hidden" name="action" value="{{ 'change' if changing else 'take' }}">
     <label><span class="field-label" for="sample-code">{{ t.text('web.samples.sampleCode') }}</span>
       <input type="text" id="sample-code" name="sampleCode" dir="ltr" value="{{ typedSample.sampleCode }}" required></label>
     <label><span class="field-label" for="sample-plot">{{ t.text('web.samples.plotNumber') }}</span>
@@ -92,7 +92,7 @@
     </fieldset>
     <label><span class="field-label" for="sample-note">{{ t.text('web.samples.note') }}</span>
       <textarea id="sample-note" name="note" dir="auto" rows="2">{{ typedSample.note }}</textarea></label>
-    <button class="button" type="submit">{{ t.text('web.samples.take') }}</button>
+    <button class="button" type="submit">{{ t.text('web.samples.change') if changing else t.text('web.samples.take') }}</button>
   </form>
 </section>
 <section aria-labelledby="round">

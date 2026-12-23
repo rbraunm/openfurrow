@@ -202,6 +202,9 @@ operations: dict[str, Operation] = {
                           {"type": "object", "properties": {"trialCode": _text, "samples": {"type": "array", "items": Sample}}, "required": ["trialCode", "samples"]},
                           201, {"oneOf": [Sample, {"type": "array", "items": Sample}]}),
   "listSubmissions": Operation("The record", "The sets of samples sent to laboratories, and what came back.", list[Submission]),
+  "changeSample": Operation(
+    "The record", "State a sample anew: what it is of, the day, who took it, how much, how it is kept, what it "
+    "determines and the note. One already sent to a laboratory is not changed.", Sample, takes=Sample),
   "submitSamples": Operation("The record", "Record that samples went to a laboratory; a sample is sent once.",
                              _submission, 201, Submission),
   "recordLaboratoryReceipt": Operation("The record", "Record the day a laboratory said it had the samples.", _submission,

@@ -11345,6 +11345,14 @@
       "text": "Take a sample",
       "status": "humanApproved"
     },
+    "web.samples.changeIntro": {
+      "text": "What sample {sample} says. Its code stays as it is; a sample already sent to a laboratory is not changed.",
+      "status": "humanApproved"
+    },
+    "web.samples.change": {
+      "text": "Change a sample",
+      "status": "humanApproved"
+    },
     "web.samples.takeIntro": {
       "text": "One plot per sample. Write the code on the container, and name every assessment the laboratory is to fill from it.",
       "status": "humanApproved"

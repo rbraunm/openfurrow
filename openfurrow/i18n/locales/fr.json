@@ -11345,6 +11345,14 @@
       "text": "Prelever un echantillon",
       "status": "machineDraft"
     },
+    "web.samples.changeIntro": {
+      "text": "Ce que dit l’échantillon {sample}. Son code ne change pas ; un échantillon déjà envoyé à un laboratoire ne se modifie pas.",
+      "status": "machineDraft"
+    },
+    "web.samples.change": {
+      "text": "Modifier un échantillon",
+      "status": "machineDraft"
+    },
     "web.samples.takeIntro": {
       "text": "Une parcelle par echantillon. Inscrivez le code sur le contenant et nommez chaque evaluation que le laboratoire doit remplir a partir de lui.",
       "status": "machineDraft"

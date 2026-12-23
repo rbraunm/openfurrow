@@ -621,3 +621,30 @@ def testAnArchivedTrialTakesNoFurtherSampleWhateverTheRuleSays(newStore):
     workspace.takeSample("KIT-1", sampleOf("S-002", plotNumber=plots[1]))
   with pytest.raises(EditRefused, match="archive"):
     workspace.recordLaboratoryReceipt("KIT-1", "L-1", datetime.date(2026, 10, 2))
+
+
+def testASampleIsCorrectedOnTheCommandLineAndTheAPI(newStore, capsys):
+  """A sample typed wrongly is put right wherever the person is working."""
+  location = newStore("correcting")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = trialIn(workspace)
+  plot = document.layout[0].plotNumber
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=plot, material="grian"))
+  assert main(["sample", "change", location, "KIT-1", "S-001", "--plot", str(plot), "--material", "grain",
+               "--on", "2026-09-14", "--by", "R. Ortiz", "--determines", "YIELD"]) == 0
+  assert "grain" in capsys.readouterr().out
+  assert [one.material for one in workspace.samples("KIT-1")] == ["grain"]
+
+  from openfurrow.service import createApp
+  client = createApp(location).test_client()
+  body = {"sampleCode": "S-001", "plotNumber": plot, "material": "wheat grain", "takenOn": "2026-09-14",
+          "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]}
+  answer = client.put("/api/v1/trials/KIT-1/samples/S-001", json=body)
+  assert answer.status_code == 200 and answer.get_json()["material"] == "wheat grain"
+  wrong = client.put("/api/v1/trials/KIT-1/samples/S-002", json=body)
+  assert wrong.status_code == 400 and "the address sample 'S-002'" in wrong.get_json()["error"]
+  workspace.submitSamples("KIT-1", submissionOf())
+  refused = client.put("/api/v1/trials/KIT-1/samples/S-001", json=body | {"material": "barley"})
+  assert refused.status_code == 400 and "L-1" in refused.get_json()["error"]
+  assert [one.material for one in workspace.samples("KIT-1")] == ["wheat grain"]
+  workspace.close()

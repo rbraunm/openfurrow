@@ -11345,6 +11345,14 @@
       "text": "Tomar una muestra",
       "status": "machineDraft"
     },
+    "web.samples.changeIntro": {
+      "text": "Lo que dice la muestra {sample}. Su código no cambia; una muestra ya enviada a un laboratorio no se cambia.",
+      "status": "machineDraft"
+    },
+    "web.samples.change": {
+      "text": "Cambiar una muestra",
+      "status": "machineDraft"
+    },
     "web.samples.takeIntro": {
       "text": "Una parcela por muestra. Escriba el codigo en el recipiente y nombre cada evaluacion que el laboratorio debe llenar con ella.",
       "status": "machineDraft"

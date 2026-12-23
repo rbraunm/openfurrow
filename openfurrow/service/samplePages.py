@@ -19,6 +19,18 @@ _blankSample = {"sampleCode": "", "plotNumber": "", "subsample": "", "material":
                 "amountValue": "", "amountUnit": "", "storage": "", "note": ""}
 _blankSubmission = {"submissionCode": "", "laboratory": "", "sentOn": "", "sentBy": "", "consignment": ""}
 _blankReturn = {"receivedOn": "", "reportedOn": "", "reportReference": "", "reason": ""}
+def _statedFrom(sample) -> dict:
+  """A sample as the form holds it, so that changing one starts from what it says."""
+  return {
+    "sampleCode": sample.sampleCode, "plotNumber": str(sample.plotNumber),
+    "subsample": "" if sample.subsample is None else str(sample.subsample), "material": sample.material,
+    "takenOn": sample.takenOn.isoformat(), "takenBy": sample.takenBy,
+    "amountValue": "" if sample.amount is None else str(sample.amount.value),
+    "amountUnit": "" if sample.amount is None else sample.amount.unit,
+    "storage": sample.storage or "", "note": sample.note or "",
+  }
+
+
 _blankRound = {"prefix": "", "block": "", "material": "", "takenOn": "", "takenBy": "", "amountValue": "",
                "amountUnit": "", "storage": ""}
 
@@ -92,8 +104,13 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
   def samples(trialCode: str) -> Response:
     """A trial's samples and submissions, the form that takes a sample, and the form that sends a set to a laboratory."""
     translator = translatorOf()
+    asked = request.args.get("sample", "")
+    held = {one.sampleCode: one for one in listing(trialCode)["samples"]}
+    changing = asked if asked in held and listing(trialCode)["sentIn"].get(asked) is None else ""
     context = listing(trialCode) | {
-      "typedSample": _blankSample | {"takenOn": datetime.date.today().isoformat()},
+      "changing": changing,
+      "typedSample": (_statedFrom(held[changing]) if changing
+                      else _blankSample | {"takenOn": datetime.date.today().isoformat()}),
       "typedSubmission": _blankSubmission | {"sentOn": datetime.date.today().isoformat()},
       "typedRound": _blankRound | {"takenOn": datetime.date.today().isoformat()},
       "problem": None, "problemOf": None,
@@ -102,11 +119,12 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
       workspace.require(Permission.enterValues, f"trial:{trialCode}")
       action = request.form.get("action")
       try:
-        if action == "take":
+        if action in ("take", "change"):
           context["typedSample"] = _typed(request.form, _blankSample)
           chosen = request.form.getlist("assessmentCodes")
-          workspace.takeSample(trialCode, sampleFrom(_statedSample(
-            context["typedSample"], chosen, translator.text("web.samples.problem.amount"))))
+          stated = sampleFrom(_statedSample(
+            context["typedSample"], chosen, translator.text("web.samples.problem.amount")))
+          (workspace.changeSample if action == "change" else workspace.takeSample)(trialCode, stated)
         elif action == "round":
           context["typedRound"] = _typed(request.form, _blankRound)
           chosen = request.form.getlist("assessmentCodes")

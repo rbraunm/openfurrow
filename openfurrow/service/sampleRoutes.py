@@ -54,6 +54,13 @@ def registerSampleRoutes(application: Flask, workspace: Workspace, jsonOf: Calla
       raise SampleError("the request body states one sample as a JSON object, or a round of them as an array")
     return jsonOf({"trialCode": trialCode, "samples": [workspace.takeSample(trialCode, sampleFrom(stated))]}, 201)
 
+  @application.put("/api/v1/trials/<trialCode>/samples/<sampleCode>")
+  def changeSample(trialCode: str, sampleCode: str) -> Response:
+    stated = _stated()
+    if stated.get("sampleCode", sampleCode) != sampleCode:
+      raise SampleError(f"the body states sample '{stated['sampleCode']}' and the address sample '{sampleCode}'")
+    return jsonOf(workspace.changeSample(trialCode, sampleFrom(stated | {"sampleCode": sampleCode})))
+
   @application.get("/api/v1/trials/<trialCode>/submissions")
   def listSubmissions(trialCode: str) -> Response:
     return jsonOf(workspace.submissions(trialCode))
