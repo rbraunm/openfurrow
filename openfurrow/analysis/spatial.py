@@ -45,6 +45,7 @@ class SpatialMethod(str, Enum):
   none = "none"
   nearestNeighbour = "nearestNeighbour"
   rowAndColumnTrend = "rowAndColumnTrend"
+  separableAR1 = "separableAR1"
 
 
 class SpatialTerm(BaseModel):
@@ -146,8 +147,8 @@ def analyzeSpatially(
   missingPlots: MissingPlotPolicy = MissingPlotPolicy.refuse, deviations: Sequence[Deviation] = (),
 ) -> SpatialResult:
   """The trial adjusted for where its plots stood, by nearest neighbours or by a trend along and across the rows."""
-  if method is SpatialMethod.none:
-    raise AnalysisError("a spatial adjustment is 'nearestNeighbour' or 'rowAndColumnTrend'; 'none' adjusts nothing")
+  if method not in _termNames:
+    raise AnalysisError(f"a covariate of the field is 'nearestNeighbour' or 'rowAndColumnTrend', not '{method.value}'")
   held = plotsPresent(assessmentCode, package, layout, observations, missingPlots, deviations, "a spatial adjustment")
   without = [plot.plotNumber for plot in held.plots if plot.row is None or plot.column is None]
   if without:

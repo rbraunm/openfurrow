@@ -4082,7 +4082,7 @@
       "status": "humanApproved"
     },
     "web.administration.setting.analysis.spatial": {
-      "text": "Whether a trial's report also analyses it adjusted for where its plots stood, which needs every plot's row and column. nearestNeighbour: each plot carries the mean of the residuals of the plots touching it (Papadakis, 1937), so that a patchy field leaves the error. rowAndColumnTrend: the position along the row and across the rows, and the squares of both, so that a gradient running through the field leaves it. none: no adjustment. A long thin field, or a trial of many varieties whose blocks are large, is where this is worth having; the report says what the adjustment was worth.",
+      "text": "Whether a trial's report also analyses it adjusted for where its plots stood, which needs every plot's row and column. nearestNeighbour: each plot carries the mean of the residuals of the plots touching it (Papadakis, 1937), so that a patchy field leaves the error. rowAndColumnTrend: the position along the row and across the rows, and the squares of both, so that a gradient running through the field leaves it. separableAR1: the error itself is fitted as correlated along the rows and across them by residual maximum likelihood, and the treatments are estimated under it, which is what the spatial literature on variety trials fits; it holds every pair of plots in one matrix, so it is for a trial of a few hundred plots and says so for a larger one. none: no adjustment. A long thin field, or a trial of many varieties whose blocks are large, is where this is worth having; the report says what the adjustment was worth.",
       "status": "humanApproved"
     },
     "web.administration.setting.identity.signInMode": {
@@ -7971,6 +7971,46 @@
     },
     "report.text.column.written": {
       "text": "Written",
+      "status": "humanApproved"
+    },
+    "report.separable.heading": {
+      "text": "The error of the field itself",
+      "status": "humanApproved"
+    },
+    "report.separable.note": {
+      "text": "A field's fertility does not jump from plot to plot: neighbouring plots agree, and the further apart two plots stand the less they agree. This analysis says how much, with one correlation along the rows and one across them, both estimated by residual maximum likelihood, and then estimates the treatments under that error. The means and their standard errors below answer the field as it is.",
+      "status": "humanApproved"
+    },
+    "report.separable.rowCorrelation": {
+      "text": "Correlation along the rows",
+      "status": "humanApproved"
+    },
+    "report.separable.columnCorrelation": {
+      "text": "Correlation across the rows",
+      "status": "humanApproved"
+    },
+    "report.separable.variance": {
+      "text": "Error variance",
+      "status": "humanApproved"
+    },
+    "report.separable.likelihood": {
+      "text": "Residual log-likelihood",
+      "status": "humanApproved"
+    },
+    "report.separable.correlated": {
+      "text": "The field is correlated: against an error that owes nothing to where the plots stood, the likelihood ratio is {ratio} on 2 degrees of freedom (P {probability}).",
+      "status": "humanApproved"
+    },
+    "report.separable.notCorrelated": {
+      "text": "The field shows no correlation worth the name: against an error that owes nothing to where the plots stood, the likelihood ratio is only {ratio} on 2 degrees of freedom (P {probability}), so the plain analysis above answers this trial.",
+      "status": "humanApproved"
+    },
+    "report.separable.difference": {
+      "text": "Two means are {held} apart on average under this error, against {plain} under an error that owes nothing to the field; a difference of {least} counts at alpha = {alpha}.",
+      "status": "humanApproved"
+    },
+    "report.separable.treatmentTest": {
+      "text": "Treatments under the fitted error: F({numerator}, {denominator}) = {statistic}, P {probability}. The denominator's degrees of freedom are those of the residual, which is an approximation where the error is estimated.",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

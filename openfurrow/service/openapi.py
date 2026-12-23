@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, QuantalResult, SpatialResult, StabilityResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, QuantalResult, SeparableResult, SpatialResult, StabilityResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis
@@ -144,6 +144,8 @@ operations: dict[str, Operation] = {
     "model": (str, "fourParameters or threeParameters (lower limit 0); default: the trial's setting, or four.")}),
   "analyzeQuantal": Operation("Analysis", "The probit or logit curve of a count out of a whole over the rates of each product, with the rates at which 10, 50 and 90 per cent respond.",
                               QuantalResult, query={"link": (str, "probit or logit; default: the trial's setting, or the probit.")}),
+  "analyzeFieldError": Operation(
+    "Analysis", "One assessment under an error correlated along the rows of the field and across them (AR1 by AR1), fitted by residual maximum likelihood: the two correlations, what they are worth against an uncorrelated error, and the treatment means under them.", SeparableResult),
   "analyzeSpatially": Operation(
     "Analysis", "One assessment adjusted for where its plots stood: the nearest-neighbour covariate of Papadakis, or a trend along and across the rows, with "
     "the analysis that follows and what the adjustment was worth.", SpatialResult, query={

@@ -453,6 +453,10 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       raise AnalysisError("method is 'nearestNeighbour' or 'rowAndColumnTrend'")
     return _json(workspace.analyzeSpatially(trialCode, assessmentCode, None if asked is None else SpatialMethod(asked)))
 
+  @application.get("/api/v1/trials/<trialCode>/field-error/<assessmentCode>")
+  def analyzeFieldError(trialCode: str, assessmentCode: str) -> Response:
+    return _json(workspace.analyzeFieldError(trialCode, assessmentCode))
+
   @application.get("/api/v1/trials/<trialCode>/correlations")
   def analyzeCorrelations(trialCode: str) -> Response:
     return _json(workspace.analyzeCorrelations(trialCode))

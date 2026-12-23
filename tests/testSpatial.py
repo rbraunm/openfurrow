@@ -163,7 +163,7 @@ def testTheModelWithoutTheCovariatesIsTheDesignsOwnAnalysis(design, treatments, 
 
 def testWhatCannotBeAdjustedIsSaid():
   document, layout = nursery()
-  with pytest.raises(AnalysisError, match="adjusts nothing"):
+  with pytest.raises(AnalysisError, match="not 'none'"):
     analyzeSpatially("Y", document.package, layout, document.observations, SpatialMethod.none)
   split = documentOf({"designType": "splitPlot", "replications": 3, "mainPlotFactor": "N", "subPlotFactor": "V", "fieldMap": {"plotsAcross": 6}},
                      {"N": ["0", "60", "120"], "V": ["early", "late"]})

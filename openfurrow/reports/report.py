@@ -58,6 +58,7 @@ from openfurrow.analysis.missingPlots import ExcludingDeviation, MissingPlotPoli
 from openfurrow.analysis.splitPlot import FactorSeparation, InteractionComparisons
 from openfurrow.analysis.doseResponse import DoseCurve, valueOn
 from openfurrow.analysis.quantal import QuantalCurve, QuantalLink, analyzeQuantal, shareOn
+from openfurrow.analysis.separable import analyzeSeparableAR1
 from openfurrow.analysis.spatial import SpatialMethod, analyzeSpatially
 from openfurrow.analysis.generalized import CountFamily
 from openfurrow.analysis.plotValues import missingSubsamples, plotValues
@@ -1052,7 +1053,9 @@ def _assessmentSection(
   """One assessment's section, and its single-error analysis when there is one."""
   withRandomBlocks = lambda: _randomBlocksLines(assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, meanComparison, missingPlots, translator) if (
     blocks.analysed(package.design.designType)) else []
-  overTheField = lambda: [] if spatial is SpatialMethod.none else _spatialLines(
+  overTheField = lambda: [] if spatial is SpatialMethod.none else _separableLines(
+    assessment.assessmentCode, package, layout, observations, deviations, significanceLevel, missingPlots, unit, translator
+  ) if spatial is SpatialMethod.separableAR1 else _spatialLines(
     assessment.assessmentCode, package, layout, observations, deviations, spatial, significanceLevel, meanComparison, missingPlots, unit, translator)
   rating = package.ratingFor(assessment.assessmentCode)
   lines = [
@@ -1431,6 +1434,39 @@ def _correlationLines(package: TrialPackage, layout, observations, deviations, s
       lines += [text("many", count=translator.integer(tests), expected=translator.integer(max(1, round(tests * significanceLevel))), alpha=_alphaText(significanceLevel, translator)), ""]
   lines += [line for code, reason in found.leftOut.items() for line in (text("leftOut", name=names[code], reason=reason), "")]
   return lines
+
+
+def _separableLines(assessmentCode, package: TrialPackage, layout, observations, deviations, significanceLevel, missingPlots, unit: str,
+                    translator: Translator) -> list[str]:
+  """The error of the field itself: the two correlations, what they are worth, and the treatment means under them."""
+  lines = [f"### {translator.text('report.separable.heading')}", ""]
+  try:
+    result = analyzeSeparableAR1(assessmentCode, package, layout, observations, missingPlots, deviations, significanceLevel)
+  except AnalysisError as error:
+    return lines + [translator.text("report.assessment.notAnalyzed", reason=str(error)), ""]
+  number = lambda value, decimals=4: translator.number(value, decimals=decimals)
+  lines += [translator.text("report.separable.note"), ""]
+  lines += [_field(translator, "report.separable.rowCorrelation", number(result.rowCorrelation, 3)),
+            _field(translator, "report.separable.columnCorrelation", number(result.columnCorrelation, 3)),
+            _field(translator, "report.separable.variance", number(result.errorVariance)),
+            _field(translator, "report.separable.likelihood", number(result.logLikelihood, 3)), ""]
+  told = translator.text(
+    "report.separable.correlated" if result.likelihoodRatioPValue <= significanceLevel else "report.separable.notCorrelated",
+    ratio=number(result.likelihoodRatio, 2), probability=_probabilityCell(result.likelihoodRatioPValue, translator))
+  lines += [told, "", translator.text(
+    "report.separable.treatmentTest", numerator=translator.integer(result.treatmentNumeratorDegreesOfFreedom),
+    denominator=translator.integer(result.treatmentDenominatorDegreesOfFreedom), statistic=number(result.treatmentFStatistic, 2),
+    probability=_probabilityCell(result.treatmentPValue, translator)), "", translator.text(
+    "report.separable.difference", held=number(result.averageStandardErrorOfDifference, 3),
+    plain=number(result.averageStandardErrorOfDifferenceIndependent, 3), least=number(result.leastSignificantDifference, 3),
+    alpha=_alphaText(significanceLevel, translator)), ""]
+  names = {treatment.treatmentCode: treatment.name for treatment in package.treatments}
+  header = [translator.text("report.means.column.treatment"), translator.text("report.means.column.adjustedMean", unit=unit),
+            translator.text("report.means.column.plots"), translator.text("report.means.column.standardError")]
+  lines += _table(header, [[one.treatmentCode if names[one.treatmentCode] == one.treatmentCode else f"{one.treatmentCode} {names[one.treatmentCode]}",
+                            number(one.mean, 3), translator.integer(one.observationCount), number(one.standardError, 3)]
+                           for one in sorted(result.means, key=lambda one: -one.mean)], translator)
+  return lines + [""]
 
 
 def _spatialLines(assessmentCode, package: TrialPackage, layout, observations, deviations, method: SpatialMethod, significanceLevel, meanComparison,

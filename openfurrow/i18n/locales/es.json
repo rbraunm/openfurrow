@@ -3157,6 +3157,46 @@
       "text": "Escrito",
       "status": "machineDraft"
     },
+    "report.separable.heading": {
+      "text": "El error del propio campo",
+      "status": "machineDraft"
+    },
+    "report.separable.note": {
+      "text": "La fertilidad de un campo no salta de parcela a parcela: las parcelas vecinas concuerdan, y cuanto mas separadas estan dos parcelas menos concuerdan. Este analisis dice cuanto, con una correlacion a lo largo de las filas y otra a traves de ellas, ambas estimadas por maxima verosimilitud residual, y luego estima los tratamientos bajo ese error. Las medias y sus errores estandar de abajo responden al campo tal como es.",
+      "status": "machineDraft"
+    },
+    "report.separable.rowCorrelation": {
+      "text": "Correlacion a lo largo de las filas",
+      "status": "machineDraft"
+    },
+    "report.separable.columnCorrelation": {
+      "text": "Correlacion a traves de las filas",
+      "status": "machineDraft"
+    },
+    "report.separable.variance": {
+      "text": "Varianza del error",
+      "status": "machineDraft"
+    },
+    "report.separable.likelihood": {
+      "text": "Log-verosimilitud residual",
+      "status": "machineDraft"
+    },
+    "report.separable.correlated": {
+      "text": "El campo esta correlacionado: frente a un error que nada debe a donde estuvieron las parcelas, la razon de verosimilitudes es {ratio} con 2 grados de libertad (P {probability}).",
+      "status": "machineDraft"
+    },
+    "report.separable.notCorrelated": {
+      "text": "El campo no muestra una correlacion digna de ese nombre: frente a un error que nada debe a donde estuvieron las parcelas, la razon de verosimilitudes es solo {ratio} con 2 grados de libertad (P {probability}), de modo que el analisis simple de arriba responde a este ensayo.",
+      "status": "machineDraft"
+    },
+    "report.separable.difference": {
+      "text": "Dos medias distan {held} en promedio bajo este error, frente a {plain} bajo un error que nada debe al campo; una diferencia de {least} cuenta con alfa = {alpha}.",
+      "status": "machineDraft"
+    },
+    "report.separable.treatmentTest": {
+      "text": "Tratamientos bajo el error ajustado: F({numerator}, {denominator}) = {statistic}, P {probability}. Los grados de libertad del denominador son los del residuo, lo que es una aproximacion cuando el error se estima.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -4674,7 +4714,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.spatial": {
-      "text": "Si el informe de un ensayo lo analiza tambien ajustado por donde estuvieron sus parcelas, lo que requiere la fila y la columna de cada parcela. nearestNeighbour: cada parcela lleva la media de los residuos de las parcelas que la tocan (Papadakis, 1937), de modo que un campo irregular sale del error. rowAndColumnTrend: la posicion a lo largo de la fila y a traves de las filas, y los cuadrados de ambas, de modo que un gradiente que atraviesa el campo sale de el. none: sin ajuste. Un campo largo y estrecho, o un ensayo de muchas variedades con bloques grandes, es donde esto vale la pena; el informe dice cuanto valio el ajuste.",
+      "text": "Si el informe de un ensayo lo analiza tambien ajustado por donde estuvieron sus parcelas, lo que requiere la fila y la columna de cada parcela. nearestNeighbour: cada parcela lleva la media de los residuos de las parcelas que la tocan (Papadakis, 1937), de modo que un campo irregular sale del error. rowAndColumnTrend: la posicion a lo largo de la fila y a traves de las filas, y los cuadrados de ambas, de modo que un gradiente que atraviesa el campo sale de el. separableAR1: el propio error se ajusta como correlacionado a lo largo de las filas y a traves de ellas por maxima verosimilitud residual, y los tratamientos se estiman bajo el, que es lo que ajusta la literatura espacial sobre ensayos de variedades; mantiene cada par de parcelas en una matriz, asi que es para un ensayo de unos cientos de parcelas y lo dice para uno mayor. none: sin ajuste. Un campo largo y estrecho, o un ensayo de muchas variedades con bloques grandes, es donde esto vale la pena; el informe dice cuanto valio el ajuste.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

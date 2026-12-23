@@ -49,8 +49,10 @@ from openfurrow.analysis import (
   DoseResponseResult,
   QuantalLink,
   QuantalResult,
+  SeparableResult,
   SpatialMethod,
   SpatialResult,
+  analyzeSeparableAR1 as _analyzeSeparableAR1,
   analyzeSpatially as _analyzeSpatially,
   PlannedDesign,
   ReplicationPlan,
@@ -1977,6 +1979,12 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return _analyzeSpatially(assessmentCode, trial.package, trial.layout, trial.observations,
                              SpatialMethod.nearestNeighbour if chosen is SpatialMethod.none else chosen,
                              trial.settings.missingPlots, trial.deviations)
+
+  def analyzeFieldError(self, trialCode: str, assessmentCode: str) -> SeparableResult:
+    """One assessment under an error correlated along the rows of the field and across them."""
+    trial = self._analysed(trialCode)
+    return _analyzeSeparableAR1(assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.missingPlots, trial.deviations,
+                                trial.settings.significanceLevel)
 
   def analyzeCorrelations(self, trialCode: str) -> CorrelationResult:
     """How every two numeric assessments of a trial go together."""

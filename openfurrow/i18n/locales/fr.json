@@ -3157,6 +3157,46 @@
       "text": "Inscrit",
       "status": "machineDraft"
     },
+    "report.separable.heading": {
+      "text": "L’erreur du champ lui-meme",
+      "status": "machineDraft"
+    },
+    "report.separable.note": {
+      "text": "La fertilite d’un champ ne saute pas d’une parcelle a l’autre : les parcelles voisines concordent, et plus deux parcelles sont eloignees moins elles concordent. Cette analyse dit de combien, avec une correlation le long des lignes et une en travers, toutes deux estimees par maximum de vraisemblance residuelle, puis estime les traitements sous cette erreur. Les moyennes et leurs erreurs types ci-dessous repondent au champ tel qu’il est.",
+      "status": "machineDraft"
+    },
+    "report.separable.rowCorrelation": {
+      "text": "Correlation le long des lignes",
+      "status": "machineDraft"
+    },
+    "report.separable.columnCorrelation": {
+      "text": "Correlation en travers des lignes",
+      "status": "machineDraft"
+    },
+    "report.separable.variance": {
+      "text": "Variance de l’erreur",
+      "status": "machineDraft"
+    },
+    "report.separable.likelihood": {
+      "text": "Log-vraisemblance residuelle",
+      "status": "machineDraft"
+    },
+    "report.separable.correlated": {
+      "text": "Le champ est correle : face a une erreur qui ne doit rien a l’emplacement des parcelles, le rapport de vraisemblance est {ratio} a 2 degres de liberte (P {probability}).",
+      "status": "machineDraft"
+    },
+    "report.separable.notCorrelated": {
+      "text": "Le champ ne montre pas de correlation digne de ce nom : face a une erreur qui ne doit rien a l’emplacement des parcelles, le rapport de vraisemblance n’est que de {ratio} a 2 degres de liberte (P {probability}), de sorte que l’analyse simple ci-dessus repond a cet essai.",
+      "status": "machineDraft"
+    },
+    "report.separable.difference": {
+      "text": "Deux moyennes sont distantes de {held} en moyenne sous cette erreur, contre {plain} sous une erreur qui ne doit rien au champ ; une difference de {least} compte a alpha = {alpha}.",
+      "status": "machineDraft"
+    },
+    "report.separable.treatmentTest": {
+      "text": "Traitements sous l’erreur ajustee : F({numerator}, {denominator}) = {statistic}, P {probability}. Les degres de liberte du denominateur sont ceux du residu, ce qui est une approximation lorsque l’erreur est estimee.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -4674,7 +4714,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.spatial": {
-      "text": "Si le rapport d’un essai l’analyse aussi en l’ajustant selon l’emplacement de ses parcelles, ce qui exige la ligne et la colonne de chaque parcelle. nearestNeighbour : chaque parcelle porte la moyenne des residus des parcelles qui la touchent (Papadakis, 1937), de sorte qu’un champ irregulier quitte l’erreur. rowAndColumnTrend : la position le long de la ligne et en travers des lignes, et les carres des deux, de sorte qu’un gradient traversant le champ la quitte. none : aucun ajustement. Un champ long et etroit, ou un essai de nombreuses varietes aux blocs etendus, est la ou cela vaut la peine ; le rapport dit ce que l’ajustement a apporte.",
+      "text": "Si le rapport d’un essai l’analyse aussi en l’ajustant selon l’emplacement de ses parcelles, ce qui exige la ligne et la colonne de chaque parcelle. nearestNeighbour : chaque parcelle porte la moyenne des residus des parcelles qui la touchent (Papadakis, 1937), de sorte qu’un champ irregulier quitte l’erreur. rowAndColumnTrend : la position le long de la ligne et en travers des lignes, et les carres des deux, de sorte qu’un gradient traversant le champ la quitte. separableAR1 : l’erreur elle-meme est ajustee comme correlee le long des lignes et en travers par maximum de vraisemblance residuelle, et les traitements sont estimes sous elle, ce qu’ajuste la litterature spatiale sur les essais varietaux ; elle tient chaque paire de parcelles dans une matrice, elle convient donc a un essai de quelques centaines de parcelles et le dit pour un plus grand. none : aucun ajustement. Un champ long et etroit, ou un essai de nombreuses varietes aux blocs etendus, est la ou cela vaut la peine ; le rapport dit ce que l’ajustement a apporte.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

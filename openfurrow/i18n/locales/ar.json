@@ -3157,6 +3157,46 @@
       "text": "المكتوب",
       "status": "machineDraft"
     },
+    "report.separable.heading": {
+      "text": "خطا الحقل نفسه",
+      "status": "machineDraft"
+    },
+    "report.separable.note": {
+      "text": "خصوبة الحقل لا تقفز من قطعة الى قطعة: فالقطع المتجاورة تتوافق، وكلما تباعدت قطعتان قل توافقهما. يقول هذا التحليل مقدار ذلك بمعامل ارتباط على طول الصفوف واخر عبرها، يقدران بطريقة الارجحية العظمى للبواقي، ثم يقدر المعاملات في ظل ذلك الخطا. والمتوسطات واخطاؤها المعيارية ادناه تجيب عن الحقل كما هو.",
+      "status": "machineDraft"
+    },
+    "report.separable.rowCorrelation": {
+      "text": "الارتباط على طول الصفوف",
+      "status": "machineDraft"
+    },
+    "report.separable.columnCorrelation": {
+      "text": "الارتباط عبر الصفوف",
+      "status": "machineDraft"
+    },
+    "report.separable.variance": {
+      "text": "تباين الخطا",
+      "status": "machineDraft"
+    },
+    "report.separable.likelihood": {
+      "text": "لوغاريتم الارجحية للبواقي",
+      "status": "machineDraft"
+    },
+    "report.separable.correlated": {
+      "text": "الحقل مرتبط: فمقابل خطا لا يدين بشيء لمواقع القطع، تبلغ نسبة الارجحية {ratio} بدرجتي حرية (P {probability}).",
+      "status": "machineDraft"
+    },
+    "report.separable.notCorrelated": {
+      "text": "لا يظهر الحقل ارتباطا يعتد به: فمقابل خطا لا يدين بشيء لمواقع القطع، لا تتجاوز نسبة الارجحية {ratio} بدرجتي حرية (P {probability})، ولذا يجيب التحليل البسيط اعلاه عن هذه التجربة.",
+      "status": "machineDraft"
+    },
+    "report.separable.difference": {
+      "text": "يفصل بين متوسطين {held} وسطيا في ظل هذا الخطا، مقابل {plain} في ظل خطا لا يدين للحقل بشيء؛ ويعتد بفرق قدره {least} عند الفا = {alpha}.",
+      "status": "machineDraft"
+    },
+    "report.separable.treatmentTest": {
+      "text": "المعاملات في ظل الخطا الملائم: F({numerator}, {denominator}) = {statistic}، P {probability}. ودرجات حرية المقام هي درجات البواقي، وهو تقريب حين يقدر الخطا.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -4674,7 +4714,7 @@
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.spatial": {
-      "text": "هل يحلل تقرير التجربة ايضا بعد تعديلها حسب مواقع قطعها، وهو ما يتطلب صف كل قطعة وعمودها. nearestNeighbour: تحمل كل قطعة متوسط بواقي القطع الملاصقة لها (بابادكيس، 1937)، فيخرج الحقل غير المتجانس من الخطا. rowAndColumnTrend: الموقع على طول الصف وعبر الصفوف ومربعاهما، فيخرج التدرج العابر للحقل منه. none: بلا تعديل. والحقل الطويل الضيق، او تجربة الاصناف الكثيرة ذات الكتل الكبيرة، هو موضع الفائدة؛ ويذكر التقرير ما افاده التعديل.",
+      "text": "هل يحلل تقرير التجربة ايضا بعد تعديلها حسب مواقع قطعها، وهو ما يتطلب صف كل قطعة وعمودها. nearestNeighbour: تحمل كل قطعة متوسط بواقي القطع الملاصقة لها (بابادكيس، 1937)، فيخرج الحقل غير المتجانس من الخطا. rowAndColumnTrend: الموقع على طول الصف وعبر الصفوف ومربعاهما، فيخرج التدرج العابر للحقل منه. separableAR1: يلائم الخطا نفسه مرتبطا على طول الصفوف وعبرها بطريقة الارجحية العظمى للبواقي، وتقدر المعاملات في ظله، وهو ما تلائمه ادبيات التحليل المكاني لتجارب الاصناف؛ وهو يحفظ كل زوج من القطع في مصفوفة واحدة، فيصلح لتجربة من بضع مئات القطع ويخبر عن ذلك فيما هو اكبر. none: بلا تعديل. والحقل الطويل الضيق، او تجربة الاصناف الكثيرة ذات الكتل الكبيرة، هو موضع الفائدة؛ ويذكر التقرير ما افاده التعديل.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {
