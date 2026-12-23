@@ -9,6 +9,7 @@ import pytest
 from openfurrow import TrialPackage, Workspace
 from openfurrow.cli.main import main
 from openfurrow.schema.product import Product
+from openfurrow.workspace import PlotNoteError
 
 from storeHelpers import standardPath, standardStudy
 
@@ -118,3 +119,25 @@ def testTheInspectionsAndTheMasterScheduleGoThroughTheCommandLine(store, tmp_pat
   assert held == 0 and "ESV-2025-01" in told and "Wheat" in told and "running" in told
   assert "1 inspections" in told and "0 not reported" in told
   assert "Fungicide A" in told, "the schedule is indexed by the test substance"
+
+
+def testNotesAboutPlotsAreWrittenAndListedOnTheCommandLine(store, capsys):
+  workspace, location = store
+  plot = workspace.layoutFor(code).plots[0].plotNumber
+  rated = workspace.loadPackage(code).assessments[0].assessmentCode
+  assert ran(capsys, "note", "list", location, code) == (0, "(no notes)\n")
+  held, shown = ran(capsys, "note", "write", location, code, "--plot", str(plot), "--text", "Flooded; half the plot stood in water",
+                    "--on", "2026-05-11", "--by", "R. Ortiz", "--assessment", rated)
+  assert held == 0 and f"Wrote note 1 about plot {plot}" in shown
+  held, shown = ran(capsys, "note", "write", location, code, "--plot", str(plot), "--text", "Still bare a week later",
+                    "--on", "2026-05-18", "--by", "R. Ortiz")
+  assert held == 0 and "note 2" in shown
+  held, listed = ran(capsys, "note", "list", location, code)
+  assert held == 0 and listed.count("\n") == 2
+  assert f"1\tplot {plot} ({rated})\t2026-05-11\tR. Ortiz\tFlooded" in listed
+  assert f"2\tplot {plot}\t2026-05-18\tR. Ortiz\tStill bare a week later" in listed
+  held, told = ran(capsys, "info", location, code)
+  assert held == 0 and "Notes from the field:" in told and "Still bare a week later" in told
+  with pytest.raises(PlotNoteError, match="which this trial does not have"):
+    main(["note", "write", location, code, "--plot", "1000000", "--text", "Nowhere", "--on", "2026-05-18", "--by", "R. Ortiz"])
+  assert len(workspace.plotNotes(code)) == 2

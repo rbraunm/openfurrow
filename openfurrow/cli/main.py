@@ -17,6 +17,7 @@ from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.exchange import addExchangeCommands
 from openfurrow.cli.keeping import addKeepingCommands
+from openfurrow.cli.plotNotes import addPlotNoteCommands, plotNoteLines
 from openfurrow.cli.records import addRecordCommands
 from openfurrow.cli.registry import addRegistryCommands
 from openfurrow.cli.setup import addDesktopCommand, addSetupCommand, passwordFromInput
@@ -316,6 +317,7 @@ def _buildParser() -> argparse.ArgumentParser:
   addKeepingCommands(sub)
   addRegistryCommands(sub)
   addRecordCommands(sub)
+  addPlotNoteCommands(sub)
 
   verifyParser = sub.add_parser("verify", help="check a trial round-trips to the same content hash")
   verifyParser.add_argument("database")
@@ -1265,6 +1267,11 @@ def _commandInfo(args) -> int:
   if deviations:
     print("Deviations:")
     for line in deviations:
+      print(f"  {line}")
+  notes = plotNoteLines(workspace, args.trialCode)
+  if notes:
+    print("Notes from the field:")
+    for line in notes:
       print(f"  {line}")
   print(f"Content hash: {workspace.contentHashFor(args.trialCode)}")
   return 0
