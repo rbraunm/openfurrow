@@ -322,7 +322,7 @@ from openfurrow.schema.valueRecord import (
   ValueRevision,
   ValueSource,
 )
-from openfurrow.store.trialList import TrialEntry, trialEntries as _trialEntries
+from openfurrow.store.trialList import TrialEntry, plotCounts as _plotCounts, trialEntries as _trialEntries, valuesRecorded as _valuesRecorded
 from openfurrow.store.valueHistory import ValueKey as _ValueKey, restoreRevisions as _restoreRevisions, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
   keepFile as _keepFileOfRun,
@@ -377,6 +377,7 @@ from openfurrow.store import (
   loadObservations as _loadObservations,
   valueCounts as _valueCounts,
   loadPackage as _loadPackage,
+  loadPackages as _loadPackages,
   readAgain as _readAgain,
   savePackage as _savePackage,
   saveObservations as _saveObservations,
@@ -1722,12 +1723,17 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
 
   def workDue(self) -> list[WorkItem]:
     """What every open trial the actor may see is waiting for, the oldest day first and what has no day last."""
+    open = [entry for entry in self.trialList() if entry.closedOn is None]
+    if not open:
+      return []
     found = []
-    for entry in self.trialList():
-      if entry.closedOn is not None:
-        continue
-      package = self.loadPackage(entry.trialCode)
-      found += _workDue(package, self.layoutFor(entry.trialCode), self.loadObservations(entry.trialCode), entry.site)
+    with _readSnapshot(self._engine) as session:
+      packages = _loadPackages(session, [entry.trialCode for entry in open])
+      plots = _plotCounts(session, packages)
+      recorded = _valuesRecorded(session, packages)
+    for entry in open:
+      held = {code: count for (trialCode, code), count in recorded.items() if trialCode == entry.trialCode}
+      found += _workDue(packages[entry.trialCode], plots[entry.trialCode], held, entry.site)
     return sorted(found, key=lambda one: (one.dueOn is None, one.dueOn or datetime.date.min, one.trialCode, one.code))
 
   def layoutFor(self, trialCode: str) -> TrialLayout:

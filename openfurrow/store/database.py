@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import datetime
+import logging
 import re
 import sqlite3
 from collections.abc import Iterator
@@ -16,6 +17,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
 storeVersion = 46
+log = logging.getLogger("openfurrow.store")
 
 
 class StoreError(RuntimeError):
@@ -1234,7 +1236,7 @@ def openEngine(location: str) -> Engine:
   if not isDatabaseURL(location):
     # One writes at a time; the others wait their turn rather than fail.
     engine = create_engine(f"sqlite:///{location}", connect_args={"timeout": 60})
-    event.listen(engine, "connect", _enableSqliteForeignKeys)
+    event.listen(engine, "connect", _sqlitePragmas)
     return engine
   return create_engine(location, pool_pre_ping=True)
 
@@ -1337,7 +1339,14 @@ def readSnapshot(engine: Engine) -> Iterator[Session]:
     connection.rollback()
 
 
-def _enableSqliteForeignKeys(dbapiConnection, connectionRecord) -> None:
+def _sqlitePragmas(dbapiConnection, connectionRecord) -> None:
+  """Foreign keys on, and the write-ahead log, which commits in a fraction of the time with the same durability."""
   cursor = dbapiConnection.cursor()
   cursor.execute("PRAGMA foreign_keys=ON")
+  cursor.execute("PRAGMA journal_mode=WAL")
+  held = cursor.fetchone()
+  cursor.execute("PRAGMA synchronous=FULL")
   cursor.close()
+  if held is not None and held[0].lower() not in ("wal", "memory"):
+    # A store on a network share cannot take the write-ahead log; SQLite keeps the journal it had and so do we.
+    log.warning("the store keeps its journal mode '%s': the write-ahead log is not available where it is", held[0])

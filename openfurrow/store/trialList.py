@@ -4,12 +4,13 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Collection
 
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from openfurrow.store.database import PlaceRow, PlotRow, TrialRow
+from openfurrow.store.database import CheckPlotRow, ObservationRow, PlaceRow, PlotRow, TrialRow
 
 
 class TrialEntry(BaseModel):
@@ -53,3 +54,22 @@ def trialEntries(session: Session) -> list[TrialEntry]:
     for row in session.execute(select(TrialRow.trialCode, TrialRow.title, TrialRow.crop, TrialRow.season, TrialRow.year, TrialRow.site, TrialRow.placeID,
                                       TrialRow.protocolCode, TrialRow.protocolVersion, TrialRow.closedOn)).all()]
   return sorted(entries, key=lambda entry: (-(entry.year or 0), entry.trialCode))
+
+
+def plotCounts(session: Session, trialCodes: Collection[str]) -> dict[str, int]:
+  """How many plots each named trial has, its check plots among them."""
+  held = {code: 0 for code in trialCodes}
+  for table in (PlotRow, CheckPlotRow):
+    for code, count in session.execute(select(table.trialCode, func.count()).group_by(table.trialCode)).all():
+      if code in held:
+        held[code] += count
+  return held
+
+
+def valuesRecorded(session: Session, trialCodes: Collection[str]) -> dict[tuple[str, str], int]:
+  """How many plots of each named trial hold a value of each assessment."""
+  wanted = set(trialCodes)
+  recorded = select(ObservationRow.trialCode, ObservationRow.assessmentCode, func.count(func.distinct(ObservationRow.plotNumber))).where(
+    (ObservationRow.numericValue.is_not(None)) | (ObservationRow.textValue.is_not(None))
+  ).group_by(ObservationRow.trialCode, ObservationRow.assessmentCode)
+  return {(code, assessmentCode): count for code, assessmentCode, count in session.execute(recorded).all() if code in wanted}

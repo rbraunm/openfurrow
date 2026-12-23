@@ -74,10 +74,13 @@ def makeBackup(location: str, folder: Path, at: datetime.datetime, version: int 
     else:
       with closing(sqlite3.connect(f"{Path(location).resolve().as_uri()}?mode=ro", uri=True)) as store, closing(sqlite3.connect(partial)) as copy:
         store.backup(copy)
+        # A backup is one file: a copy of a store that keeps a write-ahead log would carry that log beside it.
+        copy.execute("PRAGMA journal_mode=DELETE")
       checkSQLite(partial, version)
     os.replace(partial, path)
   finally:
-    partial.unlink(missing_ok=True)
+    for left in (partial, partial.with_name(partial.name + "-wal"), partial.with_name(partial.name + "-shm")):
+      left.unlink(missing_ok=True)
   digest = _digest(path)
   path.with_name(path.name + ".sha256").write_text(f"{digest} *{path.name}\n", encoding="ascii", newline="\n")
   return Backup(path=str(path), madeAt=_momentOf(path), sizeBytes=path.stat().st_size, sha256=digest)

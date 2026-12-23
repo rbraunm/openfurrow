@@ -7,7 +7,7 @@ import re
 import pytest
 
 from analysisDocuments import codes, documentOf
-from openfurrow.fieldWork import WorkKind, daysInTiming, dueDayOf, iCalendar, workDue
+from openfurrow.fieldWork import WorkKind, daysInTiming, dueDayOf, iCalendar, recordedPlots, workDue
 from openfurrow.i18n import translatorFor
 from openfurrow.identity import Actor
 from openfurrow.schema import Observation, TrialLayout, TrialPackage
@@ -34,7 +34,9 @@ def trialOf(trialCode="KIT-1", rated=(), **more):
 
 
 def dueIn(document):
-  return workDue(document.package, TrialLayout.forPackage(document.package, document.layout, []), document.observations)
+  layout = TrialLayout.forPackage(document.package, document.layout, [])
+  plots, recorded = recordedPlots(layout, document.observations)
+  return workDue(document.package, plots, recorded)
 
 
 @pytest.mark.parametrize("timing, days", [

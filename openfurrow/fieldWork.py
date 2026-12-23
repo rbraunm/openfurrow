@@ -66,24 +66,32 @@ def dueDayOf(package: TrialPackage, assessmentCode: str) -> datetime.date | None
   return application.date + datetime.timedelta(days=days)
 
 
-def workDue(package: TrialPackage, layout: TrialLayout, observations: list[Observation], site: str = "") -> list[WorkItem]:
-  """The assessments that are not finished and the applications without a day, in the order of the record."""
+def workDue(package: TrialPackage, plots: int, recorded: dict[str, int], site: str = "") -> list[WorkItem]:
+  """The assessments that are not finished and the applications without a day, in the order of the record.
+
+  `plots` counts the trial's plots, its check plots among them, and `recorded` how many of them hold a value of each assessment.
+  """
+  trial = package.trial
+  held = (trial.trialCode, trial.title, site or trial.site)
+  found = [WorkItem(trialCode=held[0], title=held[1], site=held[2], kind=WorkKind.application, code=one.applicationCode, name=one.method or one.applicationCode, timing=one.timing,
+                    dueOn=None, plots=plots, done=0) for one in package.applications if one.date is None]
+  for assessment in package.recordedAssessments:
+    code = assessment.assessmentCode
+    done = recorded.get(code, 0)
+    if done < plots:
+      found.append(WorkItem(trialCode=held[0], title=held[1], site=held[2], kind=WorkKind.assessment, code=code, name=package.ratingFor(code).name, timing=assessment.timing,
+                            dueOn=dueDayOf(package, code), plots=plots, done=done))
+  return found
+
+
+def recordedPlots(layout: TrialLayout, observations: list[Observation]) -> tuple[int, dict[str, int]]:
+  """How many plots a trial has and how many of them hold a value of each assessment, counted from what is at hand."""
   numbers = {plot.plotNumber for plot in (*layout.plots, *layout.checkPlots)}
   counted: dict[str, set[int]] = {}
   for one in observations:
     if one.value is not None and one.plotNumber in numbers:
       counted.setdefault(one.assessmentCode, set()).add(one.plotNumber)
-  trial = package.trial
-  held = (trial.trialCode, trial.title, site or trial.site)
-  found = [WorkItem(trialCode=held[0], title=held[1], site=held[2], kind=WorkKind.application, code=one.applicationCode, name=one.method or one.applicationCode, timing=one.timing,
-                    dueOn=None, plots=len(numbers), done=0) for one in package.applications if one.date is None]
-  for assessment in package.recordedAssessments:
-    code = assessment.assessmentCode
-    done = len(counted.get(code, ()))
-    if done < len(numbers):
-      found.append(WorkItem(trialCode=held[0], title=held[1], site=held[2], kind=WorkKind.assessment, code=code, name=package.ratingFor(code).name, timing=assessment.timing,
-                            dueOn=dueDayOf(package, code), plots=len(numbers), done=done))
-  return found
+  return len(numbers), {code: len(plots) for code, plots in counted.items()}
 
 
 def _escaped(text: str) -> str:

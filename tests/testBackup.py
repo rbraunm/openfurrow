@@ -17,6 +17,7 @@ from openfurrow.store.database import StoreError, storeVersion
 from openfurrow.tasks.backupTask import BackupParameters, folderFor
 from openfurrow.tasks.model import TaskError
 from openfurrow.workspace import Workspace
+from storeHelpers import standardStudy
 
 noon = datetime.datetime(2026, 12, 1, 12, tzinfo=datetime.UTC)
 
@@ -119,3 +120,22 @@ def testTheNewestAreKeptAndOtherFilesAreLeftAlone(tmp_path):
 def testAPostgreSQLStoreNeedsAFolderNamed():
   with pytest.raises(TaskError, match="a PostgreSQL store has no folder to keep backups beside"):
     folderFor("postgresql+pg8000://db.example.org/openfurrow", BackupParameters().folder)
+
+
+def testAStoreKeepsAWriteAheadLogAndABackupDoesNot(newStore, tmp_path):
+  location = newStore("journal")
+  workspace = Workspace.create(location)
+  try:
+    with closing(sqlite3.connect(location)) as store:
+      assert store.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+      assert store.execute("PRAGMA synchronous").fetchone()[0] == 2, "FULL: every commit reaches the disk"
+    standardStudy(workspace)
+    backup = makeBackup(location, tmp_path, datetime.datetime(2026, 6, 1, tzinfo=datetime.UTC))
+  finally:
+    workspace.close()
+  held = Path(backup.path)
+  assert held.exists() and not held.with_name(held.name + "-wal").exists() and not held.with_name(held.name + "-shm").exists()
+  assert not any(one.name.endswith(".partial") or one.name.endswith("-shm") for one in tmp_path.iterdir())
+  with closing(sqlite3.connect(held)) as copy:
+    assert copy.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+    assert copy.execute("SELECT count(*) FROM place").fetchone()[0] == 3

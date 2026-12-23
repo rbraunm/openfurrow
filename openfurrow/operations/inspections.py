@@ -10,10 +10,10 @@ from pydantic import BaseModel, ConfigDict
 
 from openfurrow.identity.model import ActorKind, Permission
 from openfurrow.schema.inspection import Inspection
-from openfurrow.schema.treatment import TreatmentRole
 from openfurrow.store import inspections as kept
 from openfurrow.store.database import StoreError
 from openfurrow.store.identity import permissionsAt
+from openfurrow.store.schedule import scheduleFacts
 
 
 class StudyStatus(str, Enum):
@@ -66,22 +66,21 @@ class InspectionOperations:
 
   def masterSchedule(self) -> list[ScheduleEntry]:
     """Every trial the actor may see as a line of the master schedule, indexed by test substance."""
+    codes = {entry.trialCode for entry in self.trialList()}
+    if not codes:
+      return []
+    today = self._clock().date()
+    with self._actingAnywhere(Permission.view) as session:
+      facts = scheduleFacts(session, codes)
     entries = []
-    for entry in self.trialList():
-      package = self.loadPackage(entry.trialCode)
-      substances = sorted({line.product for treatment in package.treatments if treatment.role is TreatmentRole.test
-                           for line in treatment.lines})
-      days = [application.date for application in package.applications if application.date is not None]
-      days += [assessment.date for assessment in package.assessments if assessment.date is not None]
-      own = self.inspections(entry.trialCode)
-      archived = self.archiveOf(entry.trialCode) is not None
-      started = min(days) if days else None
+    for code in sorted(codes):
+      held = facts[code]
+      started = held.firstWorkOn
       entries.append(ScheduleEntry(
-        trialCode=entry.trialCode, title=entry.title, substances=substances, testSystem=package.trial.crop,
-        nature=package.trial.objective, startedOn=started,
-        status=(StudyStatus.archived if archived else StudyStatus.closed if entry.closedOn is not None
-                else StudyStatus.running if started is not None and started <= self._clock().date() else StudyStatus.planned),
-        sponsor=package.trial.organization, studyDirector=(lambda found: None if found is None else found.userName)(self.responsibleFor(entry.trialCode)),
-        inspections=len(own), lastInspectedOn=max((one.inspectedOn for one in own), default=None),
-        unreported=sum(1 for one in own if not one.reported)))
+        trialCode=code, title=held.title, substances=held.substances, testSystem=held.testSystem, nature=held.nature,
+        startedOn=started,
+        status=(StudyStatus.archived if held.archived else StudyStatus.closed if held.closedOn is not None
+                else StudyStatus.running if started is not None and started <= today else StudyStatus.planned),
+        sponsor=held.sponsor, studyDirector=held.studyDirector, inspections=held.inspections,
+        lastInspectedOn=held.lastInspectedOn, unreported=held.unreported))
     return sorted(entries, key=lambda entry: ((entry.substances or [""])[0].casefold(), entry.trialCode))

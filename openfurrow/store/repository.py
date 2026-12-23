@@ -7,13 +7,13 @@ import json
 import threading
 import uuid
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from typing import Any, Iterator
 
 from sqlalchemy import event, func, inspect, select
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from openfurrow.store.database import (
   ApplicationRow,
@@ -436,6 +436,13 @@ class _Remembered:
         self._held.popitem(last=False)
     return found
 
+  def held(self, kind: str, mark: str | None) -> Any:
+    """What is in memory for this mark, or None; nothing is read and nothing is kept."""
+    if mark is None:
+      return None
+    with self._lock:
+      return self._held.get((kind, mark))
+
   def forget(self) -> None:
     with self._lock:
       self._held.clear()
@@ -460,6 +467,38 @@ def loadPackage(session: Session, trialCode: str) -> TrialPackage:
   """A trial's package."""
   trial = _trialRow(session, trialCode)
   return _remembered.get("package", trial.recordMark, lambda: _packageOf(trial))
+
+
+# SQLite takes at most 999 values in one IN, and a query of that many is slower to compile than it is worth.
+_atATime = 200
+_packageParts = ("siteDetails", "plotDimensions", "planting", "soil", "weather", "factors", "factorLevels", "targets", "treatments",
+                 "treatmentLines", "applications", "ratings", "assessments", "contrasts", "checkPlots", "plots")
+
+
+def loadPackages(session: Session, trialCodes: Sequence[str]) -> dict[str, TrialPackage]:
+  """The packages of many trials, read in one query for each part rather than fifteen for each trial."""
+  wanted = [code for code in trialCodes if code]
+  if not wanted:
+    return {}
+  found: dict[str, TrialPackage] = {}
+  asking = []
+  for code in wanted:
+    trial = session.get(TrialRow, code)
+    if trial is None:
+      raise TrialNotFoundError(f"trial '{code}' not found")
+    held = _remembered.held("package", trial.recordMark)
+    if held is None:
+      asking.append(code)
+    else:
+      found[code] = held
+  for chunk in range(0, len(asking), _atATime):
+    rows = session.execute(
+      select(TrialRow).where(TrialRow.trialCode.in_(asking[chunk:chunk + _atATime]))
+      .options(*[selectinload(getattr(TrialRow, part)) for part in _packageParts])
+    ).scalars().all()
+    for trial in rows:
+      found[trial.trialCode] = _remembered.get("package", trial.recordMark, lambda trial=trial: _packageOf(trial))
+  return {code: found[code] for code in wanted}
 
 
 def _packageOf(trial: TrialRow) -> TrialPackage:
