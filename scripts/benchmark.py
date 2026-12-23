@@ -56,12 +56,36 @@ def valuesFor(workspace: Workspace, trialCode: str, assessmentCode: str = "Y") -
   return [Observation(plotNumber=plot, assessmentCode=assessmentCode, value=1000.0 + (plot % 97) * 3.1) for plot in plots]
 
 
+def _profiled(work) -> str:
+  """What `work` spends its time on, the slowest fifteen lines of the project's own code first."""
+  import cProfile
+  import io
+  import pstats
+
+  profile = cProfile.Profile()
+  profile.enable()
+  work()
+  profile.disable()
+  out = io.StringIO()
+  pstats.Stats(profile, stream=out).sort_stats("cumulative").print_stats(60)
+  held = [line for line in out.getvalue().splitlines() if "openfurrow" in line or "sqlalchemy" in line or "pg8000" in line]
+  return "\n".join(held[:15])
+
+
+def _addedAgain(workspace: Workspace, package: dict, place: str) -> None:
+  """The same trial under another code, so that adding it can be profiled a second time."""
+  held = copy.deepcopy(package)
+  held["trial"]["trialCode"] = "BENCH-AGAIN"
+  workspace.addPackage(TrialPackage.model_validate(held), place)
+
+
 def main() -> None:
   parser = argparse.ArgumentParser(description=__doc__)
   parser.add_argument("--store", default=None, help="a SQLite file that does not exist yet, or a PostgreSQL URL; a temporary file when left out")
   parser.add_argument("--trials", type=int, default=100, help="how many small trials the store holds (default 100)")
   parser.add_argument("--treatments", type=int, default=50, help="the treatments of the big trial (default 50)")
   parser.add_argument("--blocks", type=int, default=40, help="the blocks of the big trial (default 40)")
+  parser.add_argument("--profile", action="store_true", help="also profile the two slowest writes and print where their time goes")
   given = parser.parse_args()
   location = given.store or str(Path(__import__("tempfile").mkdtemp()) / "benchmark.db")
   workspace = Workspace.create(location)
@@ -110,6 +134,11 @@ def main() -> None:
     size = len(answer.get_data())
     lines.append((f"{name} ({size // 1024} kB)", took(lambda address=address: client.get(address), cold=True)))
 
+  if given.profile:
+    for name, work in (("a trial of 2,000 plots added", lambda: _addedAgain(workspace, big, place)),
+                       ("2,000 values recorded over them", lambda: workspace.recordValues("BENCH-BIG", "Y", again, reason="Profiled"))):
+      print(f"\nWhere the time goes: {name}")
+      print(_profiled(work))
   width = max(len(name) for name, _ in lines)
   print(f"{'What':{width}}  milliseconds")
   for name, held in lines:

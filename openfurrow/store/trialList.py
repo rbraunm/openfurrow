@@ -73,3 +73,11 @@ def valuesRecorded(session: Session, trialCodes: Collection[str]) -> dict[tuple[
     (ObservationRow.numericValue.is_not(None)) | (ObservationRow.textValue.is_not(None))
   ).group_by(ObservationRow.trialCode, ObservationRow.assessmentCode)
   return {(code, assessmentCode): count for code, assessmentCode, count in session.execute(recorded).all() if code in wanted}
+
+
+def plotNumbersOf(session: Session, trialCode: str) -> set[int]:
+  """The numbers of a trial's plots, its check plots among them, without reading the layout itself."""
+  held: set[int] = set()
+  for table in (PlotRow, CheckPlotRow):
+    held |= set(session.execute(select(table.plotNumber).where(table.trialCode == trialCode)).scalars())
+  return held

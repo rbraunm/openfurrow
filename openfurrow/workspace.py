@@ -322,7 +322,7 @@ from openfurrow.schema.valueRecord import (
   ValueRevision,
   ValueSource,
 )
-from openfurrow.store.trialList import TrialEntry, plotCounts as _plotCounts, trialEntries as _trialEntries, valuesRecorded as _valuesRecorded
+from openfurrow.store.trialList import TrialEntry, plotCounts as _plotCounts, plotNumbersOf as _plotNumbersOf, trialEntries as _trialEntries, valuesRecorded as _valuesRecorded
 from openfurrow.store.valueHistory import ValueKey as _ValueKey, restoreRevisions as _restoreRevisions, revisions as _valueRevisions, writeRevisions as _writeRevisions
 from openfurrow.store.tasks import (
   keepFile as _keepFileOfRun,
@@ -2143,17 +2143,16 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
       self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
-      layout = self._layoutIn(session, package)
-      return sum(self._recordValuesIn(session, package, layout, code, *given) for code, given in byAssessment.items())
+      numbers = _plotNumbersOf(session, trialCode)
+      return sum(self._recordValuesIn(session, package, numbers, code, *given) for code, given in byAssessment.items())
 
-  def _recordValuesIn(self, session, package: TrialPackage, layout: TrialLayout, assessmentCode: str, observations: list[Observation], reason: str | None,
+  def _recordValuesIn(self, session, package: TrialPackage, plotNumbers: set[int], assessmentCode: str, observations: list[Observation], reason: str | None,
                       circumstances: dict[tuple[int, int | None], Circumstance], opened: dict[tuple[int, int | None], HeldValue]) -> int:
     trialCode, scope = package.trial.trialCode, f"trial:{package.trial.trialCode}"
     package.assessmentFor(assessmentCode)
     others = sorted({observation.assessmentCode for observation in observations} - {assessmentCode})
     if others:
       raise ObservationImportError(f"values of {others} were given for assessment '{assessmentCode}'")
-    plotNumbers = {plot.plotNumber for plot in layout.plots} | {check.plotNumber for check in layout.checkPlots}
     stray = sorted({observation.plotNumber for observation in observations} - plotNumbers)
     if stray:
       raise ObservationImportError(f"plots {stray} are not in trial '{trialCode}'")
@@ -2207,8 +2206,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
       package = _loadPackage(session, trialCode)
-      layout = self._layoutIn(session, package)
-      stray = sorted({o.plotNumber for o in observations} - {plot.plotNumber for plot in (*layout.plots, *layout.checkPlots)})
+      stray = sorted({o.plotNumber for o in observations} - _plotNumbersOf(session, trialCode))
       if stray:
         raise ObservationImportError(f"plots {stray} are not in trial '{trialCode}'")
       stored = {(o.plotNumber, o.assessmentCode, o.subsample): o.value for o in _loadObservations(session, trialCode)}
