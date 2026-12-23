@@ -7921,6 +7921,10 @@
       "text": "Por ejemplo 20, si en cada parcela se miran 20 plantas y se cuentan las enfermas.",
       "status": "machineDraft"
     },
+    "web.record.help.OntologyTerm.identifier": {
+      "text": "Tal como lo escribe la ontologia: CO_321:0000020 para un termino de Crop Ontology, AGRO:00000002 para Agronomy Ontology, TO:0000207 para Plant Trait Ontology, PO:0000003 para Plant Ontology. Copielo de la pagina de la propia ontologia, junto con su etiqueta, en lugar de escribirlo de memoria.",
+      "status": "machineDraft"
+    },
     "web.record.problem.needsValue": {
       "text": "Esto es necesario.",
       "status": "machineDraft"

@@ -7921,6 +7921,10 @@
       "text": "مثل 20، إذا فُحصت 20 نبتة في كل قطعة وعُدّت المريضة منها.",
       "status": "machineDraft"
     },
+    "web.record.help.OntologyTerm.identifier": {
+      "text": "كما تكتبه الأنطولوجيا: CO_321:0000020 لمصطلح من Crop Ontology، وAGRO:00000002 لـ Agronomy Ontology، وTO:0000207 لـ Plant Trait Ontology، وPO:0000003 لـ Plant Ontology. انسخه من صفحة الأنطولوجيا نفسها مع تسميته، بدلاً من كتابته من الذاكرة.",
+      "status": "machineDraft"
+    },
     "web.record.problem.needsValue": {
       "text": "هذا مطلوب.",
       "status": "machineDraft"

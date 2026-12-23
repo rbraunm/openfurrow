@@ -120,11 +120,11 @@ def _weatherRows(document: TrialDocument) -> tuple[list[list[Any]], dict[str, st
 
 
 def _dictionary(document: TrialDocument, table: PlotTable, tables: dict[str, list[list[Any]]], units: dict[str, str]) -> list[list[Any]]:
-  rows: list[list[Any]] = [["file", "column", "meaning", "unit", "type", "values", "missing", "assessmentCode", "timing", "date", "method"]]
+  rows: list[list[Any]] = [["file", "column", "meaning", "unit", "type", "values", "missing", "assessmentCode", "timing", "date", "method", "term"]]
   for column in table.columns:
     rating, assessment = column.rating, column.assessment
     if rating is None or assessment is None:
-      rows.append(["plots.csv", column.name, column.label, column.unit, "code" if column.name == "treatment" or column.holds != "design" else "", "", "", "", "", "", ""])
+      rows.append(["plots.csv", column.name, column.label, column.unit, "code" if column.name == "treatment" or column.holds != "design" else "", "", "", "", "", "", "", ""])
       continue
     allowed = "; ".join(f"{score} = {meaning}" for score, meaning in rating.scores.items()) or "; ".join(rating.allowedValues or [])
     if not allowed and (rating.minValue is not None or rating.maxValue is not None):
@@ -132,14 +132,15 @@ def _dictionary(document: TrialDocument, table: PlotTable, tables: dict[str, lis
     subsampled = f"; worked out as {assessment.calculation.told()}" if assessment.calculation is not None else "" if assessment.subsamples is None else f"; the {assessment.subsamples.rule.value} of {assessment.subsamples.count} subsamples"
     subsampled += "" if assessment.outOf is None else f"; a count out of {assessment.outOf.told()}"
     method = ". ".join(one for one in (rating.partRated, rating.method) if one)
+    term = "" if rating.term is None else f"{rating.term.label} ({rating.term.identifier}) {rating.term.address}"
     rows.append(["plots.csv", column.name, column.label + subsampled, column.unit, rating.dataType.value, allowed, "blank: not recorded, or kept out by a deviation",
-                 assessment.assessmentCode, assessment.timing, assessment.date, method])
+                 assessment.assessmentCode, assessment.timing, assessment.date, method, term])
   factors = {factor.factorCode: factor.name for factor in document.package.factors}
   for name, table_ in tables.items():
     if name == "plots.csv":
       continue
     told = _plainColumns[name]
-    rows += [[name, column, told.get(column) or f"Level of the factor {factors[column]}", units.get(column, "") if name == "weather.csv" else "", "", "", "blank: none", "", "", "", ""]
+    rows += [[name, column, told.get(column) or f"Level of the factor {factors[column]}", units.get(column, "") if name == "weather.csv" else "", "", "", "blank: none", "", "", "", "", ""]
              for column in table_[0]]
   return rows
 
@@ -190,7 +191,8 @@ def _crate(document: TrialDocument, facts: DatasetFacts, files: dict[str, bytes]
            "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
   people = [{"@id": f"https://orcid.org/{creator.orcid}" if creator.orcid else f"#creator-{number}", "@type": "Person", "name": creator.name,
              **({"affiliation": creator.affiliation} if creator.affiliation else {})} for number, creator in enumerate(facts.creators, start=1)]
-  measured = [{"@type": "PropertyValue", "name": row[2], **({"unitText": row[3]} if row[3] else {}), **({"measurementTechnique": row[10]} if row[10] else {})}
+  measured = [{"@type": "PropertyValue", "name": row[2], **({"unitText": row[3]} if row[3] else {}), **({"measurementTechnique": row[10]} if row[10] else {}),
+               **({"propertyID": row[11].rsplit(" ", 1)[1]} if row[11] else {})}
               for row in dictionary[1:] if row[7]]
   return {"@context": "https://w3id.org/ro/crate/1.1/context", "@graph": [
     {"@id": "ro-crate-metadata.json", "@type": "CreativeWork", "conformsTo": {"@id": "https://w3id.org/ro/crate/1.1"}, "about": {"@id": "./"}},

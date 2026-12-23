@@ -6473,6 +6473,10 @@
       "text": "Such as 20, where 20 plants are looked at on every plot and the sick ones are counted.",
       "status": "source"
     },
+    "web.record.help.OntologyTerm.identifier": {
+      "text": "As the ontology writes it: CO_321:0000020 for a Crop Ontology term, AGRO:00000002 for the Agronomy Ontology, TO:0000207 for the Plant Trait Ontology, PO:0000003 for the Plant Ontology. Copy it from the ontology's own page, with its label, rather than typing it from memory.",
+      "status": "source"
+    },
     "web.record.problem.needsValue": {
       "text": "This is needed.",
       "status": "source"
