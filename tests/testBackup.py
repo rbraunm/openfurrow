@@ -122,7 +122,9 @@ def testAPostgreSQLStoreNeedsAFolderNamed():
     folderFor("postgresql+pg8000://db.example.org/openfurrow", BackupParameters().folder)
 
 
-def testAStoreKeepsAWriteAheadLogAndABackupDoesNot(newStore, tmp_path):
+def testAStoreKeepsAWriteAheadLogAndABackupDoesNot(newStore, storeKind, tmp_path):
+  if storeKind != "sqlite":
+    pytest.skip("the write-ahead log is SQLite's own")
   location = newStore("journal")
   workspace = Workspace.create(location)
   try:
