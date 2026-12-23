@@ -10,7 +10,8 @@ import secrets
 from openfurrow.schema.trialPackage import RandomizationMethod
 from openfurrow.version import schemaVersion
 
-trialFields = ("trialCode", "title", "crop", "season", "year", "site", "objective", "investigator", "organization")
+trialFields = ("trialCode", "title", "crop", "season", "year", "site", "objective", "investigator", "organization",
+               "assessmentKnowledge")
 optionalTrialFields = {"year", "investigator", "organization"}
 treatmentFields = ("code", "name", "role")
 assessmentFields = ("code", "name", "dataType", "unit", "minValue", "maxValue", "categories")
@@ -30,7 +31,7 @@ class FormProblem(ValueError):
 
 def emptyForm() -> dict:
   return {
-    "trial": {field: "" for field in trialFields},
+    "trial": dict.fromkeys(trialFields, "") | {"assessmentKnowledge": "open"},
     "treatments": [dict.fromkeys(treatmentFields, "") for _ in range(startingRows["treatments"])],
     "assessments": [
       dict.fromkeys(assessmentFields, "") | {"dataType": "numeric"} for _ in range(startingRows["assessments"])
@@ -96,6 +97,9 @@ def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
   for field in optionalTrialFields:
     if not trial[field]:
       trial[field] = None
+  if not trial["assessmentKnowledge"]:
+    # A form that says nothing about it leaves the trial at the schema's own answer.
+    del trial["assessmentKnowledge"]
   treatments = []
   for row in typed["treatments"]:
     if not any(row[field].strip() for field in ("code", "name")):

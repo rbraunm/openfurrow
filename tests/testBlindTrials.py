@@ -203,3 +203,16 @@ def testTheFieldBookFileOfABlindTrialCarriesNoTreatment(newStore, tmp_path):
   assert {row.split(",")[3] for row in shown[1:]} == {"UTC", "a-1", "a_1", chr(34) + chr(66) + chr(34) + chr(34) + chr(50) + chr(34)}
   open_.close()
   other.close()
+
+
+def testTheNewTrialFormDeclaresABlindTrial(newStore):
+  from testTrialForm import filled
+  location = newStore("blindForm")
+  operator = Workspace.create(location)
+  standardStudy(operator)
+  client = createApp(location).test_client()
+  assert english.text("web.record.choice.Knowledge.blind") in text(client.get("/trials/form"))
+  made = client.post("/trials/form", data=filled(assessmentKnowledge="blind"))
+  assert made.status_code == 302, text(made)
+  assert operator.loadPackage("FORM-1").trial.assessmentKnowledge is Knowledge.blind
+  operator.close()

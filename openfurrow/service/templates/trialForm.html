@@ -24,6 +24,14 @@
         <input type="text" dir="auto" name="{{ field }}" value="{{ typed.trial[field] }}">
       </label>
       {% endfor %}
+      <label>
+        <span class="field-label" for="trial-knowledge">{{ t.text('report.field.assessmentKnowledge') }}</span>
+        <select id="trial-knowledge" name="assessmentKnowledge">
+          {% for one in ('open', 'blind') %}
+          <option value="{{ one }}"{% if typed.trial.assessmentKnowledge == one %} selected{% endif %}>{{ t.text('web.record.choice.Knowledge.' ~ one) }}</option>
+          {% endfor %}
+        </select>
+      </label>
     </div>
   </fieldset>
 
