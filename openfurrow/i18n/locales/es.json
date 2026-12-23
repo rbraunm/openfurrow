@@ -1,6 +1,10 @@
 {
   "locale": "es",
   "messages": {
+    "web.protocols.fromTrial": {
+      "text": "hecha a partir del ensayo",
+      "status": "machineDraft"
+    },
     "web.apiGuide.takes": {
       "text": "Recibe",
       "status": "machineDraft"

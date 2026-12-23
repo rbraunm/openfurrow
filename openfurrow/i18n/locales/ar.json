@@ -1,6 +1,10 @@
 {
   "locale": "ar",
   "messages": {
+    "web.protocols.fromTrial": {
+      "text": "مأخوذة من التجربة",
+      "status": "machineDraft"
+    },
     "web.apiGuide.takes": {
       "text": "يأخذ",
       "status": "machineDraft"

@@ -38,19 +38,21 @@ class RegistryOperations:
     with self._actingAnywhere(Permission.view) as session:
       return registry.protocolVersion(session, protocolCode, version)
 
-  def addProtocol(self, protocol: Protocol, note: str = "") -> registry.ProtocolVersion:
-    """Add a protocol, or the next version of one."""
-    return self._againIfLost(lambda: self._addedProtocol(protocol, note))
+  def addProtocol(self, protocol: Protocol, note: str = "", fromTrialCode: str | None = None) -> registry.ProtocolVersion:
+    """Add a protocol, or the next version of one; `fromTrialCode` where a trial's own plan is what it says."""
+    return self._againIfLost(lambda: self._addedProtocol(protocol, note, fromTrialCode))
 
-  def _addedProtocol(self, protocol: Protocol, note: str) -> registry.ProtocolVersion:
+  def _addedProtocol(self, protocol: Protocol, note: str, fromTrialCode: str | None) -> registry.ProtocolVersion:
     with self._actingAnywhere(Permission.manageRegistry) as session:
-      added = registry.addProtocolVersion(session, protocol, note, self.actor, self._clock())
-      self._audit(session, "protocol.add", "server", {"protocol": protocol.protocolCode, "version": added.version, "note": added.note})
+      added = registry.addProtocolVersion(session, protocol, note, self.actor, self._clock(), fromTrialCode)
+      self._audit(session, "protocol.add", "server", {
+        "protocol": protocol.protocolCode, "version": added.version, "note": added.note} | (
+          {"fromTrial": fromTrialCode} if fromTrialCode else {}))
       return added
 
   def protocolFromTrial(self, trialCode: str, protocolCode: str, note: str = "") -> registry.ProtocolVersion:
-    """Add what a trial plans as a protocol, or as the next version of one."""
-    return self.addProtocol(Protocol.fromPackage(protocolCode, self.loadPackage(trialCode)), note)
+    """Add what a trial plans as a protocol, or as the next version of one; the version keeps the trial it came from."""
+    return self.addProtocol(Protocol.fromPackage(protocolCode, self.loadPackage(trialCode)), note, trialCode)
 
   def addTrialFromProtocol(self, protocolCode: str, version: int, trial: TrialMetadata, place: str | None, seed: int | None = None) -> TrialPackage:
     """Add a trial made from a version of a protocol, its layout drawn from a seed."""

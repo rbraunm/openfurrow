@@ -26,6 +26,7 @@ class ProtocolVersion(BaseModel):
   version: int
   protocol: Protocol
   note: str
+  fromTrialCode: str | None = None
   addedByKind: str
   addedByName: str | None
   addedAt: AwareDatetime
@@ -45,10 +46,11 @@ class ProtocolSummary(BaseModel):
 
 def _version(row: ProtocolRow) -> ProtocolVersion:
   return ProtocolVersion(version=row.version, protocol=Protocol.model_validate_json(row.protocolJSON), note=row.note, addedByKind=row.addedByKind,
-                         addedByName=row.addedByName, addedAt=aware(row.addedAt))
+                         addedByName=row.addedByName, addedAt=aware(row.addedAt), fromTrialCode=row.fromTrialCode)
 
 
-def addProtocolVersion(session: Session, protocol: Protocol, note: str, actor: Actor, at: datetime.datetime) -> ProtocolVersion:
+def addProtocolVersion(session: Session, protocol: Protocol, note: str, actor: Actor, at: datetime.datetime,
+                       fromTrialCode: str | None = None) -> ProtocolVersion:
   """The protocol as its next version; refused when the latest version says the same."""
   latest = session.execute(select(ProtocolRow).where(ProtocolRow.protocolCode == protocol.protocolCode)
                            .order_by(ProtocolRow.version.desc()).limit(1)).scalar_one_or_none()
@@ -56,7 +58,8 @@ def addProtocolVersion(session: Session, protocol: Protocol, note: str, actor: A
     raise StoreError(f"protocol '{protocol.protocolCode}' already says this, as version {latest.version}")
   row = ProtocolRow(
     protocolCode=protocol.protocolCode, version=1 if latest is None else latest.version + 1, title=protocol.title, crop=protocol.crop,
-    protocolJSON=protocol.model_dump_json(), note=note.strip(), addedByKind=actor.kind.value, addedByName=actor.name, addedAt=stored(at))
+    protocolJSON=protocol.model_dump_json(), note=note.strip(), addedByKind=actor.kind.value, addedByName=actor.name,
+    addedAt=stored(at), fromTrialCode=fromTrialCode)
   session.add(row)
   session.flush()
   return _version(row)

@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 59
+storeVersion = 60
 log = logging.getLogger("openfurrow.store")
 
 
@@ -1134,6 +1134,7 @@ class ProtocolRow(Base):
   crop: Mapped[str]
   protocolJSON: Mapped[str] = mapped_column(Text)
   note: Mapped[str] = mapped_column(Text)
+  fromTrialCode: Mapped[str | None]
   addedByKind: Mapped[str]
   addedByName: Mapped[str | None]
   addedAt: Mapped[datetime.datetime]

@@ -1,6 +1,10 @@
 {
   "locale": "en-GB",
   "messages": {
+    "web.protocols.fromTrial": {
+      "text": "made from trial",
+      "status": "humanApproved"
+    },
     "web.apiGuide.takes": {
       "text": "Takes",
       "status": "humanApproved"

@@ -1,6 +1,10 @@
 {
   "locale": "en-US",
   "messages": {
+    "web.protocols.fromTrial": {
+      "text": "made from trial",
+      "status": "source"
+    },
     "web.apiGuide.takes": {
       "text": "Takes",
       "status": "source"

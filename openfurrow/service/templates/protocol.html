@@ -19,7 +19,7 @@
     {% for one in versions %}
     <li>
       <a href="{{ url_for('web.protocol', protocolCode=protocolCode, version=one.held.version, locale=localeArgument) }}"{% if one.held.version == shown.version %} aria-current="true"{% endif %}>{{ t.text('web.protocols.versionNumber', number=t.integer(one.held.version)) }}</a>:
-      <span dir="ltr">{{ one.added }}</span> <span class="code">{{ zone }}</span>, {{ actor(one.held.addedByKind, one.held.addedByName) }}{% if one.held.note %}; <span dir="auto">{{ one.held.note }}</span>{% endif %}
+      <span dir="ltr">{{ one.added }}</span> <span class="code">{{ zone }}</span>, {{ actor(one.held.addedByKind, one.held.addedByName) }}{% if one.held.note %}; <span dir="auto">{{ one.held.note }}</span>{% endif %}{% if one.held.fromTrialCode %}; {{ t.text('web.protocols.fromTrial') }} <a class="code" href="{{ url_for('web.trial', trialCode=one.held.fromTrialCode, locale=localeArgument) }}">{{ one.held.fromTrialCode }}</a>{% endif %}
     </li>
     {% endfor %}
   </ul>

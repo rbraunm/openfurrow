@@ -342,3 +342,27 @@ def testTheProtocolPageShowsThatProgress(newStore):
   assert "SITE-D" in page and "East Field" in page
   assert english.text("web.protocols.waiting") in page
   assert english.text("web.protocols.ofPlots", values="0", plots="12") in page
+
+
+def testAProtocolKeepsTheTrialItWasMadeFrom(store):
+  """A protocol made from a trial says so; the trial is not itself one of the trials made from it."""
+  made = store.protocolFromTrial("KIT-1", "FROMTRIAL", "the first of them")
+  assert made.fromTrialCode == "KIT-1"
+  [held] = store.protocolVersions("FROMTRIAL")
+  assert held.fromTrialCode == "KIT-1"
+  assert [one.trialCode for one in store.protocolProgress("FROMTRIAL")] == []
+  assert store.protocolDifferences("KIT-1") is None
+  typed = store.addProtocol(held.protocol.model_copy(update={"protocolCode": "TYPEDIN"}), "typed in")
+  assert typed.fromTrialCode is None
+  [event] = [one for one in store.auditEvents(limit=50) if one.action == "protocol.add" and one.detail.get("fromTrial")]
+  assert event.detail["fromTrial"] == "KIT-1"
+
+
+def testTheProtocolsPageSaysWhichTrialAVersionCameFrom(store, location):
+  from openfurrow.service import createApp
+  store.protocolFromTrial("KIT-1", "SHOWN", "from the first trial")
+  store.addProtocol(store.protocolVersions("SHOWN")[0].protocol.model_copy(update={"protocolCode": "PLAIN"}), "typed in")
+  client = createApp(location).test_client()
+  page = client.get("/protocols/SHOWN").get_data(as_text=True)
+  assert "made from trial" in page and 'href="/trials/KIT-1"' in page
+  assert "made from trial" not in client.get("/protocols/PLAIN").get_data(as_text=True)
