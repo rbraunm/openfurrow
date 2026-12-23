@@ -30,6 +30,7 @@ class DesignType(str, Enum):
   latinSquare = "latinSquare"
   stripPlot = "stripPlot"
   alphaLattice = "alphaLattice"
+  rowColumn = "rowColumn"
   augmentedBlocks = "augmentedBlocks"
 
   @property
@@ -86,6 +87,7 @@ class RandomizationMethod(str, Enum):
   sha256FisherYates1 = "sha256FisherYates1"
   sha256SpatialBalance1 = "sha256SpatialBalance1"
   sha256AlphaLattice1 = "sha256AlphaLattice1"
+  sha256LatticeSquare1 = "sha256LatticeSquare1"
   imported = "imported"
 
 
@@ -117,6 +119,9 @@ class DesignSpecification(BaseModel):
     default=None, ge=0, description="The seed of a generated layout; absent for an imported one.",
   )
   incompleteBlocks: int | None = Field(default=None, ge=2, description="Alpha-lattice: the incomplete blocks each replication is divided into.")
+  rowsInReplicate: int | None = Field(
+    default=None, ge=2, description="Row-column design: the rows each replication is laid out in; its columns are the treatments over the rows.",
+  )
   mainPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on main plots; strip plot: on the strips along the rows.")
   subPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on subplots; strip plot: on the strips across.")
   plotDimensions: PlotDimensions | None = None
@@ -165,6 +170,17 @@ class DesignSpecification(BaseModel):
         raise ValueError("a Latin square's rows and columns are randomized together; none is kept in treatment order")
       if self.randomizationMethod is RandomizationMethod.sha256SpatialBalance1:
         raise ValueError("a Latin square is balanced by its rows and columns; spatial balance applies to an RCBD's blocks")
+    if (self.designType is DesignType.rowColumn) != (self.rowsInReplicate is not None):
+      raise ValueError("a row-column design says how many rowsInReplicate each replication has, and no other design does")
+    if (self.designType is DesignType.rowColumn and generated) != (self.randomizationMethod is RandomizationMethod.sha256LatticeSquare1):
+      raise ValueError("a generated row-column design is made by the method sha256LatticeSquare1, and no other design is")
+    if self.designType is DesignType.rowColumn:
+      if self.checkArrangement is not CheckArrangement.none:
+        raise ValueError("untreated checks beside plots apply to an RCBD, not to a row-column design")
+      if self.firstBlockInTreatmentOrder:
+        raise ValueError("a row-column design's first replication is randomized like the others; none is kept in treatment order")
+      if self.fieldMap is not None:
+        raise ValueError("a row-column design lays out its own rows and columns in the field, so it takes no fieldMap")
     if (self.designType is DesignType.alphaLattice) != (self.incompleteBlocks is not None):
       raise ValueError("an alpha-lattice says how many incompleteBlocks each replication has, and no other design does")
     if (self.designType is DesignType.alphaLattice and generated) != (self.randomizationMethod is RandomizationMethod.sha256AlphaLattice1):
@@ -251,6 +267,14 @@ class TrialPackage(BaseModel):
         raise ValueError("an alpha-lattice of factorial treatments is not analysed by factors yet; declare no factors")
       if 2 * design.incompleteBlocks > len(self.treatments):
         raise ValueError(f"{len(self.treatments)} treatments do not fill {design.incompleteBlocks} incomplete blocks with two or more plots each")
+    if design.designType is DesignType.rowColumn:
+      if self.factors:
+        raise ValueError("a row-column design of factorial treatments is not analysed by factors yet; declare no factors")
+      rows = design.rowsInReplicate
+      if len(self.treatments) % rows:
+        raise ValueError(f"a row-column design fills whole rows: {len(self.treatments)} treatments do not divide into {rows} rows a replication")
+      if len(self.treatments) // rows < 2:
+        raise ValueError(f"{len(self.treatments)} treatments in {rows} rows leave fewer than two columns; a row-column design needs both")
     if design.designType is DesignType.augmentedBlocks:
       if self.factors:
         raise ValueError("an augmented design of factorial treatments is not analysed by factors; declare no factors")

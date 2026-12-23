@@ -79,7 +79,7 @@ class AnovaResult(BaseModel):
   @property
   def meansAreAdjusted(self) -> bool:
     """Whether the means are those of the model and not simply of the plots."""
-    return bool(self.missingCells) or self.designType in (DesignType.alphaLattice, DesignType.augmentedBlocks)
+    return bool(self.missingCells) or self.designType in (DesignType.alphaLattice, DesignType.rowColumn, DesignType.augmentedBlocks)
 
 
 def meanStandardError(result: AnovaResult, index: int) -> float:

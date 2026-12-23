@@ -186,11 +186,11 @@
       "status": "machineDraft"
     },
     "report.anova.source.row": {
-      "text": "الصف",
+      "text": "الصفوف داخل المكررات",
       "status": "machineDraft"
     },
     "report.anova.source.column": {
-      "text": "العمود",
+      "text": "الأعمدة داخل المكررات",
       "status": "machineDraft"
     },
     "report.anova.source.incompleteBlock": {
@@ -247,6 +247,10 @@
     },
     "report.anova.typeIIIAugmented": {
       "text": "مجاميع المربعات من النوع الثالث: تُعدَّل القطاعات للمعاملات والمعاملات للقطاعات. أسطر الشواهد والمدخلات ومقابلة بعضها ببعض أجزاء من سطر المعاملات، وكل منها معدل كذلك، فلا يساوي مجموعها المجموع الكلي. الخطأ هو تفاوت الشواهد من قطاع إلى آخر. ومتوسط المدخل هو قيمة قطعته الوحيدة معدلة بحسب أداء الشواهد في قطاعه.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIRowColumn": {
+      "text": "تُقارن معاملات المربع الشبكي داخل الصفوف والأعمدة التي وقعت فيها، فيُعدل كل حد بسائر الحدود ولا تجمع الأجزاء الكل.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -443,6 +447,10 @@
     },
     "report.assumptions.residualsNote.augmentedBlocks": {
       "text": "البواقي هي بواقي قطع الشواهد بعد القطاعات والشواهد؛ فالمدخل في قطعة واحدة يطابقها النموذج تماما ولا تدل على المصادفة. وهي قليلة ومقيدة، فاختبار التوزيع الطبيعي تقريبي.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.rowColumn": {
+      "text": "البواقي ماخوذة من نموذج المكررات والصفوف والاعمدة داخل كل مكرر والمعاملات؛ وهي مقيدة (مجموعها صفر في كل صف وكل عمود وكل معاملة)، لذا فان اختبار الاعتدالية تقريبي.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -727,6 +735,18 @@
     },
     "report.design.entries": {
       "text": "المدخلات، كل منها في قطعة واحدة",
+      "status": "machineDraft"
+    },
+    "report.design.rowColumn": {
+      "text": "مربع شبكي (صفوف وأعمدة داخل كل مكرر)",
+      "status": "machineDraft"
+    },
+    "report.design.rowsInReplicate": {
+      "text": "الصفوف في كل مكرر",
+      "status": "machineDraft"
+    },
+    "report.design.columnsInReplicate": {
+      "text": "الأعمدة في كل مكرر",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1495,6 +1515,10 @@
     },
     "report.reproducibility.augmentedMethodValue": {
       "text": "تحليل التباين لتصميم مزيد، مع تعديل المدخلات للقطاعات بواسطة الشواهد؛ {test} (ألفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.rowColumnMethodValue": {
+      "text": "تحليل تباين المربع الشبكي (المكررات والصفوف والاعمدة والمعاملات)، كل حد معدل بالنسبة الى سائر الحدود؛ {test} (الفا = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -5309,6 +5333,10 @@
       "text": "عدد القطاعات غير الكاملة عدد صحيح ابتداء من 2.",
       "status": "machineDraft"
     },
+    "web.form.problem.rowsInReplicate": {
+      "text": "عدد الصفوف في كل مكرر عدد صحيح ابتداء من 2.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "القطاعات، أو قطع كل معاملة",
       "status": "machineDraft"
@@ -5383,6 +5411,14 @@
     },
     "web.form.augmentedHelp": {
       "text": "لسلالات جديدة كثيرة بذورها قليلة: كل منها في قطعة واحدة. أعط معاملتين أو أكثر دورا غير دور الاختبار؛ فهي الشواهد، وتوجد في كل قطاع، وبها تُعرف فروق القطاعات.",
+      "status": "machineDraft"
+    },
+    "web.form.rowsInReplicate": {
+      "text": "عدد الصفوف في كل مكرر (المربع الشبكي)",
+      "status": "machineDraft"
+    },
+    "web.form.rowsInReplicateHelp": {
+      "text": "للمعاملات الكثيرة الموزعة في شبكة: كل مكرر مربع من الصفوف والاعمدة، وتقارن المعاملة داخل كليهما. ويجب ان يكون عدد المعاملات ذلك المربع (25 معاملة في 5 صفوف). واذا ترك فارغا فهو الجذر التربيعي لعدد المعاملات.",
       "status": "machineDraft"
     },
     "web.import.error": {

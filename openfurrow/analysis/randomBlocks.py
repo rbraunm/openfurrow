@@ -35,8 +35,8 @@ class BlockEffects(str, Enum):
   random = "random"
 
   def analysed(self, designType: DesignType) -> bool:
-    """Whether the mixed model is computed: where it is asked for, and for an alpha-lattice always, whose small blocks tell of the treatments too."""
-    return designType is DesignType.alphaLattice or (self is BlockEffects.random and designType.isBlocked)
+    """Whether the mixed model is computed: where it is asked for, and always for the designs whose incomplete blocks tell of the treatments too."""
+    return designType in (DesignType.alphaLattice, DesignType.rowColumn) or (self is BlockEffects.random and designType.isBlocked)
 
 
 class VarianceComponent(BaseModel):
@@ -173,6 +173,9 @@ def analyzeRandomBlocks(
     random = {"block": blocks}
     if designType is DesignType.alphaLattice:
       random["incompleteBlock"] = [(plot.block, plot.incompleteBlock) for plot in present]
+    if designType is DesignType.rowColumn:
+      random["row"] = [(plot.block, plot.row) for plot in present]
+      random["column"] = [(plot.block, plot.column) for plot in present]
     if designType.hasStrata:
       random["mainPlot"] = [(plot.block, levelsOf[plot.treatmentCode][design.mainPlotFactor]) for plot in present]
     if designType is DesignType.stripPlot:

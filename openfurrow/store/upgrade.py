@@ -469,7 +469,12 @@ def _to50(connection: Connection) -> None:
   connection.execute(text('ALTER TABLE "observation" ADD COLUMN "notAvailable" BOOLEAN NOT NULL DEFAULT FALSE'))
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50}
+def _to51(connection: Connection) -> None:
+  """The rows of each replication of a row-column design."""
+  _addColumns(connection, "trial", {"rowsInReplicate": Integer})
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51}
 
 
 def versionOf(location: str) -> int:

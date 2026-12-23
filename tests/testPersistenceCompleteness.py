@@ -156,6 +156,15 @@ def _alphaLattice():
   return TrialPackage.model_validate(given)
 
 
+def _rowColumn():
+  given = copy.deepcopy(_splitPlotPackage)
+  given["trial"]["trialCode"] = "LATTICE-1"
+  del given["factors"]
+  given["treatments"] = [{"treatmentCode": f"V{number:02d}", "name": f"Variety {number}"} for number in range(1, 26)]
+  given["design"] = {"designType": "rowColumn", "replications": 3, "rowsInReplicate": 5, "randomizationMethod": "sha256LatticeSquare1", "randomizationSeed": 9}
+  return TrialPackage.model_validate(given)
+
+
 _cannotDiffer: set[tuple[str, str]] = set()
 
 
@@ -175,6 +184,7 @@ def testMaximalPackagePopulatesEveryField():
   _recordPopulated(_package(), populated)
   _recordPopulated(_splitPlot(), populated)
   _recordPopulated(_alphaLattice(), populated)
+  _recordPopulated(_rowColumn(), populated)
   assert sorted(key for key, isSet in populated.items() if not isSet) == sorted(_cannotDiffer)
 
 
@@ -201,6 +211,17 @@ def testAlphaLatticeSurvivesStoreAndExchange(tmp_path, newStore):
   assert destination.loadPackage("ALPHA-1") == _alphaLattice() == source.loadPackage("ALPHA-1")
   assert destination.layoutFor("ALPHA-1") == source.layoutFor("ALPHA-1") == generateLayout(_alphaLattice())
   assert {plot.incompleteBlock for plot in destination.layoutFor("ALPHA-1").plots} == {1, 2, 3, 4}
+
+
+def testALatticeSquareSurvivesStoreAndExchange(tmp_path, newStore):
+  source, destination = Workspace.create(newStore("a")), Workspace.create(newStore("b"))
+  source.addPackage(_rowColumn(), standardStudy(source))
+  source.exportDocument("LATTICE-1", str(tmp_path / "doc.json"))
+  destination.importDocument(str(tmp_path / "doc.json"), standardStudy(destination))
+  assert destination.loadPackage("LATTICE-1") == _rowColumn() == source.loadPackage("LATTICE-1")
+  assert destination.layoutFor("LATTICE-1") == source.layoutFor("LATTICE-1") == generateLayout(_rowColumn())
+  plots = destination.layoutFor("LATTICE-1").plots
+  assert {plot.column for plot in plots} == {1, 2, 3, 4, 5} and {plot.row for plot in plots} == set(range(1, 16))
 
 
 def testSplitPlotExchangeRoundTripIsExact(tmp_path, newStore):

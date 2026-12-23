@@ -179,6 +179,21 @@ def checkIncompleteBlocks(count: int, plots: list[PlotAssignment]) -> None:
     raise ValueError(f"treatments {sorted(joined)[:5]} and {sorted(sets[0])[:5]} are never compared, through no chain of incomplete blocks")
 
 
+def checkRowColumnGrid(rows: int, treatments: int, plots: list[PlotAssignment]) -> None:
+  """Raise unless every replication fills a grid of so many rows, and as many columns as the treatments need, with one plot in each cell."""
+  columns = treatments // rows
+  byBlock: dict[int, list[PlotAssignment]] = {}
+  for plot in plots:
+    if plot.row is None or plot.column is None:
+      raise ValueError(f"plot {plot.plotNumber}: a row-column plot stands at a row and a column of its replication")
+    byBlock.setdefault(plot.block, []).append(plot)
+  for block, own in sorted(byBlock.items()):
+    first, leftmost = min(plot.row for plot in own), min(plot.column for plot in own)
+    places = {(plot.row - first, plot.column - leftmost) for plot in own}
+    if places != {(row, column) for row in range(rows) for column in range(columns)}:
+      raise ValueError(f"replication {block} does not fill a grid of {rows} rows and {columns} columns, one plot in each cell")
+
+
 def checkAugmentedBlocks(checkCodes: list[str], treatmentCodes: list[str], blocks: int, plots: list[PlotAssignment]) -> None:
   """Raise unless every block holds every check and each other treatment stands on one plot of the trial."""
   numbers = [plot.plotNumber for plot in plots]
@@ -240,6 +255,7 @@ class TrialLayout(BaseModel):
     default=None, description="Split plot: each treatment's main-plot level.",
   )
   incompleteBlocks: int | None = Field(default=None, description="Alpha-lattice: the incomplete blocks of each replication.")
+  rowsInReplicate: int | None = Field(default=None, description="Row-column: the rows each replication is laid out in.")
   checkCodes: list[str] | None = Field(default=None, description="Augmented design: the treatments in every block.")
   checkArrangement: CheckArrangement
   checkPlots: list[CheckPlot]
@@ -262,6 +278,10 @@ class TrialLayout(BaseModel):
       raise ValueError(f"a {self.designType.value} layout has no main plots")
     if self.designType is DesignType.latinSquare:
       checkLatinSquare(self.treatmentCodes, self.plots)
+    if (self.designType is DesignType.rowColumn) != (self.rowsInReplicate is not None):
+      raise ValueError(f"a row-column layout says how many rows a replication is laid out in, and a {self.designType.value} layout has none")
+    if self.designType is DesignType.rowColumn:
+      checkRowColumnGrid(self.rowsInReplicate, len(self.treatmentCodes), self.plots)
     if self.designType is DesignType.alphaLattice:
       if self.incompleteBlocks is None:
         raise ValueError("an alpha-lattice layout says how many incomplete blocks a replication has")
@@ -290,6 +310,7 @@ class TrialLayout(BaseModel):
       checkArrangement=package.design.checkArrangement,
       checkPlots=checkPlots,
       incompleteBlocks=package.design.incompleteBlocks,
+      rowsInReplicate=package.design.rowsInReplicate,
       checkCodes=package.checkCodes if package.design.designType is DesignType.augmentedBlocks else None,
       mainPlotLevels=(
         {treatment.treatmentCode: package.mainPlotLevelOf(treatment.treatmentCode) for treatment in package.treatments}

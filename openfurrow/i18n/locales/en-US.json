@@ -293,6 +293,18 @@
       "text": "Entries, each on one plot",
       "status": "source"
     },
+    "report.design.rowColumn": {
+      "text": "Lattice square (rows and columns within each replication)",
+      "status": "source"
+    },
+    "report.design.rowsInReplicate": {
+      "text": "Rows in each replication",
+      "status": "source"
+    },
+    "report.design.columnsInReplicate": {
+      "text": "Columns in each replication",
+      "status": "source"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "source"
@@ -1154,11 +1166,11 @@
       "status": "source"
     },
     "report.anova.source.row": {
-      "text": "Row",
+      "text": "Rows within replications",
       "status": "source"
     },
     "report.anova.source.column": {
-      "text": "Column",
+      "text": "Columns within replications",
       "status": "source"
     },
     "report.anova.source.incompleteBlock": {
@@ -1219,6 +1231,10 @@
     },
     "report.anova.typeIIIAugmented": {
       "text": "Sums of squares are Type III: blocks are adjusted for treatments and treatments for blocks. The lines for checks, entries and the one against the other are parts of the treatments' line, each adjusted as well, so nothing here adds up to the total. The error is what the checks vary by from block to block. An entry's mean is its one plot's value, adjusted by how the checks did in its block.",
+      "status": "source"
+    },
+    "report.anova.typeIIIRowColumn": {
+      "text": "The treatments of a lattice square are compared within the rows and the columns they stood in, so each term is adjusted for all the others and the parts do not add up to the whole.",
       "status": "source"
     },
     "report.heading.treatmentMeans": {
@@ -1415,6 +1431,10 @@
     },
     "report.assumptions.residualsNote.augmentedBlocks": {
       "text": "Residuals are those of the checks' plots after blocks and checks; an entry stands on one plot, which the model fits exactly and which says nothing of chance. They are few and constrained, so the normality test is approximate.",
+      "status": "source"
+    },
+    "report.assumptions.residualsNote.rowColumn": {
+      "text": "Residuals are from the model of replications, rows and columns within each replication, and treatments; they are constrained (they sum to zero within each row, each column and each treatment), so the normality test is approximate.",
       "status": "source"
     },
     "report.assumptions.recommendation": {
@@ -1869,6 +1889,10 @@
       "text": "The number of incomplete blocks is a whole number from 2.",
       "status": "source"
     },
+    "web.form.problem.rowsInReplicate": {
+      "text": "The number of rows in each replication is a whole number from 2.",
+      "status": "source"
+    },
     "web.form.plotsAcross": {
       "text": "Plots side by side in the field",
       "status": "source"
@@ -1887,6 +1911,14 @@
     },
     "web.form.augmentedHelp": {
       "text": "For many new lines with little seed: each stands on one plot. Give two or more treatments another role than test; they are the checks, stand in every block, and tell the blocks apart.",
+      "status": "source"
+    },
+    "web.form.rowsInReplicate": {
+      "text": "Rows in each replication (lattice square)",
+      "status": "source"
+    },
+    "web.form.rowsInReplicateHelp": {
+      "text": "For many treatments laid out on a grid: each replication is a square of rows and columns, and a treatment is compared within both. The number of treatments must be that square (25 treatments in 5 rows). Left empty, it is the square root of the treatment count.",
       "status": "source"
     },
     "web.add.error": {
@@ -6731,6 +6763,10 @@
     },
     "report.reproducibility.augmentedMethodValue": {
       "text": "Augmented design ANOVA, entries adjusted for blocks by the checks; {test} (alpha = {alpha})",
+      "status": "source"
+    },
+    "report.reproducibility.rowColumnMethodValue": {
+      "text": "Lattice square ANOVA (replications, rows, columns, treatments), each term adjusted for all the others; {test} (alpha = {alpha})",
       "status": "source"
     },
     "report.difference.lsd": {

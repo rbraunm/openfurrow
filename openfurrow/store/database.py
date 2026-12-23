@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 50
+storeVersion = 51
 log = logging.getLogger("openfurrow.store")
 
 
@@ -394,6 +394,7 @@ class TrialRow(Base):
   designType: Mapped[str]
   replications: Mapped[int]
   incompleteBlocks: Mapped[int | None]
+  rowsInReplicate: Mapped[int | None]
   randomizationMethod: Mapped[str]
   randomizationSeed: Mapped[int | None]
   firstBlockInTreatmentOrder: Mapped[bool]

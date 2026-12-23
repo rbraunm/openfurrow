@@ -141,6 +141,7 @@ def _trialColumns(package: TrialPackage) -> dict:
     "schemaVersion": package.schemaVersion,
     "designType": package.design.designType.value,
     "incompleteBlocks": package.design.incompleteBlocks,
+    "rowsInReplicate": package.design.rowsInReplicate,
     "replications": package.design.replications,
     "randomizationMethod": package.design.randomizationMethod.value,
     "randomizationSeed": package.design.randomizationSeed,
@@ -685,6 +686,7 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
     design=DesignSpecification(
       designType=DesignType(trial.designType),
       incompleteBlocks=trial.incompleteBlocks,
+      rowsInReplicate=trial.rowsInReplicate,
       replications=trial.replications,
       randomizationMethod=RandomizationMethod(trial.randomizationMethod),
       randomizationSeed=trial.randomizationSeed,

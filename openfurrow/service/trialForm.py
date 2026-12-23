@@ -41,6 +41,7 @@ def emptyForm() -> dict:
     "seed": "",
     "plotsAcross": "",
     "incompleteBlocks": "",
+    "rowsInReplicate": "",
   }
 
 
@@ -64,6 +65,7 @@ def formFromRequest(form) -> dict:
     "seed": form.get("seed", ""),
     "plotsAcross": form.get("plotsAcross", ""),
     "incompleteBlocks": form.get("incompleteBlocks", ""),
+    "rowsInReplicate": form.get("rowsInReplicate", ""),
   }
 
 
@@ -121,10 +123,17 @@ def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
       raise FormProblem("web.form.problem.incompleteBlocks")
     # A square lattice has as many blocks as plots in each; near it the plots of a block stay close and its comparisons good.
     design["incompleteBlocks"] = int(written) if written else max(2, round(math.sqrt(len(treatments))))
+  square = typed["designType"] == "rowColumn"
+  if square:
+    written = typed["rowsInReplicate"].strip()
+    if written and not (written.isascii() and written.isdigit()):
+      raise FormProblem("web.form.problem.rowsInReplicate")
+    design["rowsInReplicate"] = int(written) if written else max(2, round(math.sqrt(len(treatments))))
   if typed["layoutSource"] == "upload":
     design["randomizationMethod"] = RandomizationMethod.imported.value
   else:
-    design["randomizationMethod"] = (RandomizationMethod.sha256AlphaLattice1 if lattice else RandomizationMethod.sha256FisherYates1).value
+    design["randomizationMethod"] = (RandomizationMethod.sha256AlphaLattice1 if lattice else RandomizationMethod.sha256LatticeSquare1 if square
+                                     else RandomizationMethod.sha256FisherYates1).value
     seed = typed["seed"].strip()
     if seed and not seed.isdigit():
       raise FormProblem("web.form.problem.seed")
@@ -132,7 +141,7 @@ def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
     across = typed["plotsAcross"].strip()
     if across and not across.isdigit():
       raise FormProblem("web.form.problem.plotsAcross")
-    if across and typed["designType"] != "latinSquare":
+    if across and typed["designType"] not in ("latinSquare", "rowColumn"):
       design["fieldMap"] = {"plotsAcross": int(across)}
   return {
     "schemaVersion": schemaVersion,

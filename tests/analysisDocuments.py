@@ -45,6 +45,8 @@ entries = [{"treatmentCode": f"E{number:02d}", "name": f"Entry {number}"} for nu
 lattice = {"designType": "alphaLattice", "replications": 3, "incompleteBlocks": 4, "randomizationMethod": "sha256AlphaLattice1"}
 newLines = [{"treatmentCode": code, "name": code, "role": "reference"} for code in ("C1", "C2", "C3")] + [{"treatmentCode": f"N{number}", "name": f"Line {number}"} for number in range(1, 11)]
 augmented = {"designType": "augmentedBlocks", "replications": 4}
+varieties = [{"treatmentCode": f"V{number:02d}", "name": f"Variety {number}"} for number in range(1, 26)]
+latticeSquare = {"designType": "rowColumn", "replications": 3, "rowsInReplicate": 5, "randomizationMethod": "sha256LatticeSquare1"}
 kinds = {
   "blocks": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes),
   "blocks with missing plots": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes, without=(2, 9)),
@@ -74,6 +76,8 @@ kinds = {
   "percent control against the untreated of a square": lambda: documentOf(
     {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}],
     assessments=[{"assessmentCode": "YIELD", "ratingCode": "YIELD", "efficacy": {"method": "abbott"}}]),
+  "lattice square": lambda: documentOf(latticeSquare, treatments=varieties),
+  "lattice square with missing plots": lambda: documentOf(latticeSquare, treatments=varieties, without=(4, 40)),
   "Latin square": lambda: documentOf({"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}]),
   "Latin square with missing plots": lambda: documentOf(
     {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}], without=(0, 13)),

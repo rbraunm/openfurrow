@@ -18,6 +18,7 @@ from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.latinSquare import fitLatinSquare
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.rcbd import collectRCBDCells, fitRCBDCells
+from openfurrow.analysis.rowColumn import fitRowColumn, placeColumns
 from openfurrow.analysis.splitPlot import byTreatment, fitStrata, splitPlotValues, strataColumns
 from openfurrow.analysis.distributions import fDistributionSurvival, inverseNormalCdf, normalCdf
 from openfurrow.analysis.transforms import preferredTransform
@@ -370,6 +371,12 @@ def assessAssumptions(
     blocks = list(blockColumns(fit.held.plots, layout.replications, layout.incompleteBlocks).values())
     equalVariance = leveneOutcome(lambda: leveneOfModel(
       fit.model.residuals, [*blocks, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], blocks, fit.held.treatmentIndex), significanceLevel)
+  elif designType is DesignType.rowColumn:
+    fit = fitRowColumn(assessmentCode, package, layout, observations, missingPlots, deviations)
+    normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
+    places = list(placeColumns(fit.held.plots, layout.replications).values())
+    equalVariance = leveneOutcome(lambda: leveneOfModel(
+      fit.model.residuals, [*places, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], places, fit.held.treatmentIndex), significanceLevel)
   elif designType is DesignType.augmentedBlocks:
     # An entry's one plot is fitted exactly; what varies by chance shows on the checks' plots alone.
     fit = fitAugmentedBlocks(assessmentCode, package, layout, observations, missingPlots, deviations)

@@ -186,11 +186,11 @@
       "status": "machineDraft"
     },
     "report.anova.source.row": {
-      "text": "Ligne",
+      "text": "Rangees dans les repetitions",
       "status": "machineDraft"
     },
     "report.anova.source.column": {
-      "text": "Colonne",
+      "text": "Colonnes dans les repetitions",
       "status": "machineDraft"
     },
     "report.anova.source.incompleteBlock": {
@@ -247,6 +247,10 @@
     },
     "report.anova.typeIIIAugmented": {
       "text": "Les sommes des carrés sont de type III : les blocs sont ajustés pour les traitements et les traitements pour les blocs. Les lignes des témoins, des entrées et des uns contre les autres sont des parties de celle des traitements, chacune ajustée aussi, si bien que rien ne s’additionne au total. L’erreur est ce dont les témoins varient d’un bloc à l’autre. La moyenne d’une entrée est la valeur de son unique parcelle, ajustée selon le résultat des témoins dans son bloc.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIRowColumn": {
+      "text": "Les traitements d’un carre en treillis sont compares a l’interieur des rangees et des colonnes ou ils se trouvaient, donc chaque terme est ajuste pour tous les autres et les parties ne font pas le tout.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -443,6 +447,10 @@
     },
     "report.assumptions.residualsNote.augmentedBlocks": {
       "text": "Les résidus sont ceux des parcelles des témoins après blocs et témoins ; une entrée occupe une seule parcelle, que le modèle ajuste exactement et qui ne dit rien du hasard. Ils sont peu nombreux et contraints, si bien que le test de normalité est approché.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.rowColumn": {
+      "text": "Les residus proviennent du modele des repetitions, des lignes et des colonnes de chaque repetition, et des traitements ; ils sont contraints (leur somme est nulle dans chaque ligne, chaque colonne et chaque traitement), de sorte que le test de normalite est approximatif.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -727,6 +735,18 @@
     },
     "report.design.entries": {
       "text": "Entrées, chacune sur une parcelle",
+      "status": "machineDraft"
+    },
+    "report.design.rowColumn": {
+      "text": "Carre en treillis (rangees et colonnes dans chaque repetition)",
+      "status": "machineDraft"
+    },
+    "report.design.rowsInReplicate": {
+      "text": "Rangees dans chaque repetition",
+      "status": "machineDraft"
+    },
+    "report.design.columnsInReplicate": {
+      "text": "Colonnes dans chaque repetition",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1495,6 +1515,10 @@
     },
     "report.reproducibility.augmentedMethodValue": {
       "text": "ANOVA d’un dispositif augmenté, entrées ajustées pour les blocs par les témoins ; {test} (alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.rowColumnMethodValue": {
+      "text": "ANOVA en carre lattice (repetitions, lignes, colonnes, traitements), chaque terme ajuste pour tous les autres ; {test} (alpha = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -5309,6 +5333,10 @@
       "text": "Le nombre de blocs incomplets est un nombre entier à partir de 2.",
       "status": "machineDraft"
     },
+    "web.form.problem.rowsInReplicate": {
+      "text": "Le nombre de lignes dans chaque repetition est un nombre entier a partir de 2.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "Blocs, ou parcelles de chaque traitement",
       "status": "machineDraft"
@@ -5383,6 +5411,14 @@
     },
     "web.form.augmentedHelp": {
       "text": "Pour de nombreuses lignées nouvelles avec peu de semences : chacune est sur une seule parcelle. Donnez à deux traitements ou plus un autre rôle que test ; ce sont les témoins, présents dans chaque bloc, qui départagent les blocs.",
+      "status": "machineDraft"
+    },
+    "web.form.rowsInReplicate": {
+      "text": "Lignes dans chaque repetition (carre lattice)",
+      "status": "machineDraft"
+    },
+    "web.form.rowsInReplicateHelp": {
+      "text": "Pour de nombreux traitements disposes en grille : chaque repetition est un carre de lignes et de colonnes, et un traitement est compare dans les deux. Le nombre de traitements doit etre ce carre (25 traitements en 5 lignes). Laisse vide, il vaut la racine carree du nombre de traitements.",
       "status": "machineDraft"
     },
     "web.import.error": {

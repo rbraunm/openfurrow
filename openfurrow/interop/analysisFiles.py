@@ -74,6 +74,7 @@ class PlotTable:
     self.strips = package.design.designType is DesignType.stripPlot
     self.square = package.design.designType is DesignType.latinSquare
     self.lattice = package.design.designType is DesignType.alphaLattice
+    self.rowColumn = package.design.designType is DesignType.rowColumn
     taken = {"plot", "block", "position", "treatment", "mainplot", "incompleteblock", "row", "column"}
     placed = self.layout.plots[0].row is not None
     self.columns = [Column("plot", "Plot number"), Column("block", "Row of the square" if self.square else "Block (replication)"),
@@ -295,6 +296,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
     + ", ".join(f'{name} = "character"' for name in text) + "))",
     "plots$block <- factor(plots$block)", "plots$position <- factor(plots$position)",
     *(["plots$incompleteblock <- factor(plots$incompleteblock)"] if table.lattice else []),
+    *(["plots$row <- factor(plots$row)", "plots$column <- factor(plots$column)"] if table.rowColumn else []),
     f"plots$treatment <- factor(plots$treatment, levels = c({', '.join(_r(one.treatmentCode) for one in shared.package.treatments)}))",
   ]
   for factor in shared.package.factors:
@@ -355,7 +357,8 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
                 f'  record("{column.name}", stratum, trimws(rownames(found)), found$Df, found[["Sum Sq"]], found[["F value"]], found[["Pr(>F)"]])',
                 "}", f"print(with(d, tapply(y, list({main}, {sub}), mean)))"] + mixed
       continue
-    block = "block + position + " if table.square else "block / incompleteblock + " if table.lattice else "block + " if shared.blocked else ""
+    block = ("block + position + " if table.square else "block / incompleteblock + " if table.lattice else "block + block:row + block:column + " if table.rowColumn
+             else "block + " if shared.blocked else "")
     lines.append(f'fit <- analyse("{column.name}", "treatments", d, y ~ {block}treatment, "treatment")')
     for contrast in shared.package.contrasts:
       weights = ", ".join(f"{_r(term.treatmentCode)} = {term.coefficient!r}" for term in contrast.terms)
@@ -389,7 +392,8 @@ def _ranksInR(shared: _Scripts, column: Column) -> list[str]:
 
 def _countsInR(table: PlotTable, shared: _Scripts, column: Column, whole: str | None, family: str) -> list[str]:
   """The generalized linear model of a count, and the F test of its treatments."""
-  place = "block + position + " if table.square else "block:incompleteblock + " if table.lattice else "block + " if shared.blocked else ""
+  place = ("block + position + " if table.square else "block:incompleteblock + " if table.lattice else "block + block:row + block:column + " if table.rowColumn
+           else "block + " if shared.blocked else "")
   y = column.name if whole is None else f"cbind({column.name}, {whole} - {column.name})"
   model = {"poisson": "quasipoisson", "binomial": "quasibinomial"}.get(family)
   fit = lambda terms: f"glm({y} ~ {terms}, family = {model}, data = d, control = glm.control(1e-12, 100))"
@@ -404,7 +408,8 @@ def _countsInR(table: PlotTable, shared: _Scripts, column: Column, whole: str | 
 
 def _quantalInR(table: PlotTable, shared: _Scripts, column: Column, whole: str, series: DoseSeries, link: QuantalLink) -> list[str]:
   """The rate at which a share of the whole responds: the binomial fitted on the log of the rate, with Finney's heterogeneity where the counts call for it."""
-  place = "block + position + " if table.square else "block:incompleteblock + " if table.lattice else "block + " if shared.blocked else ""
+  place = ("block + position + " if table.square else "block:incompleteblock + " if table.lattice else "block + block:row + block:column + " if table.rowColumn
+           else "block + " if shared.blocked else "")
   rates = ", ".join(f"{_r(code)} = {value!r}" for code, value in series.doses.items())
   fit = lambda family: (f'glm(cbind({column.name}, {whole} - {column.name}) ~ log(rate) + {place.removesuffix(" + ") or "1"}, '
                         f'family = {family}(link = "{link.value}"), data = d, control = glm.control(1e-14, 200))')
@@ -433,7 +438,7 @@ def _correlationsInR(table: PlotTable, shared: _Scripts) -> list[str]:
   """Every two numeric assessments: over plots, over treatment means, and of the residuals of treatments and blocks."""
   main, sub = shared.factors if table.strata else ("", "")
   place = ("block + position + " if table.square else "block:incompleteblock + " if table.lattice else f"block:{main} + " + (f"block:{sub} + " if table.strips else "") if table.strata
-           else "block + " if shared.blocked else "")
+           else "block + block:row + block:column + " if table.rowColumn else "block + " if shared.blocked else "")
   lines = ["", "# How the assessments go together: over plots, over treatment means, and beside treatments and blocks.", "correlate <- function(first, second, d) {", "  d <- droplevels(subset(d, !is.na(y) & !is.na(z)))",
            '  told <- function(source, r, df) record(paste(first, second), "correlation", source, df, NA, r, 2 * pt(-abs(r) * sqrt(df / (1 - r^2)), df))',
            '  told("plots", cor(d$y, d$z), nrow(d) - 2)', "  means <- aggregate(cbind(y, z) ~ treatment, data = d, FUN = mean)", '  told("means", cor(means$y, means$z), nrow(means) - 2)',
@@ -451,6 +456,8 @@ def _mixedInR(table: PlotTable, shared: _Scripts, column: Column) -> list[str]:
     random = "(1 | block) + (1 | position)"
   elif table.lattice:
     random = "(1 | block) + (1 | block:incompleteblock)"
+  elif table.rowColumn:
+    random = "(1 | block) + (1 | block:row) + (1 | block:column)"
   elif table.strata:
     main, sub = shared.factors
     random = f"(1 | block) + (1 | block:{main})" + (f" + (1 | block:{sub})" if table.strips else "")
@@ -505,8 +512,9 @@ def sasProgram(table: PlotTable, settings: dict[str, Any]) -> str:
       transformed[column.name] = f"{column.name}_t"
       lines.append(f"  {column.name}_t = {_transformed(column.name, rating, True)};")
   lines += ["  label"] + [f"    {column.name} = {_sas(column.label + (f' ({column.unit})' if column.unit else ''))}" for column in table.columns] + ["  ;", "run;"]
-  block = "block position " if table.square else "block incompleteblock(block) " if table.lattice else "block " if shared.blocked else ""
-  classes = "block incompleteblock " if table.lattice else block
+  block = ("block position " if table.square else "block incompleteblock(block) " if table.lattice else "block row(block) column(block) " if table.rowColumn
+           else "block " if shared.blocked else "")
+  classes = "block incompleteblock " if table.lattice else "block row column " if table.rowColumn else block
   for column, rating, control in shared.analysed:
     where = [f"  where treatment ne {_sas(shared.untreated)};"] if shared.leavesOutUntreated(column) else []
     value = transformed.get(column.name, column.name)

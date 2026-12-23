@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from openfurrow.analysis.alphaLattice import analyzeAlphaLattice
+from openfurrow.analysis.rowColumn import analyzeRowColumn
 from openfurrow.analysis.anova import AnalysisError, AnovaResult
 from openfurrow.analysis.augmentedBlocks import analyzeAugmentedBlocks
 from openfurrow.analysis.crd import analyzeCrd
@@ -18,7 +19,7 @@ from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
 _byDesign = {DesignType.rcbd: analyzeRcbd, DesignType.crd: analyzeCrd, DesignType.latinSquare: analyzeLatinSquare, DesignType.alphaLattice: analyzeAlphaLattice,
-             DesignType.augmentedBlocks: analyzeAugmentedBlocks}
+             DesignType.rowColumn: analyzeRowColumn, DesignType.augmentedBlocks: analyzeAugmentedBlocks}
 
 
 def analyzeTreatments(

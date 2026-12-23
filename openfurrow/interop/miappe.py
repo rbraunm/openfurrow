@@ -66,6 +66,7 @@ _design = {
   DesignType.rcbd: "Randomized complete block design", DesignType.crd: "Completely randomized design", DesignType.splitPlot: "Split-plot design in complete blocks",
   DesignType.latinSquare: "Latin square", DesignType.stripPlot: "Strip-plot design in complete blocks",
   DesignType.augmentedBlocks: "Augmented design (replicated checks, unreplicated entries in blocks)", DesignType.alphaLattice: "Alpha-lattice design (resolvable incomplete blocks)",
+  DesignType.rowColumn: "Lattice square (rows and columns within each replication)",
 }
 
 
@@ -91,7 +92,7 @@ def _study(document: TrialDocument, closedOn: datetime.date | None) -> dict[str,
   days = [day for day in (planting and planting.sowingDate, *(one.date for one in package.applications), *(one.date for one in package.assessments)) if day]
   plotCount, size = len(document.layout) + len(document.checkPlots), design.plotDimensions
   layers = {DesignType.crd: "plot", DesignType.splitPlot: "block>main plot>plot", DesignType.stripPlot: "block>strip>plot", DesignType.latinSquare: "row>plot",
-            DesignType.alphaLattice: "replicate>block>plot"}.get(design.designType, "block>plot")
+            DesignType.alphaLattice: "replicate>block>plot", DesignType.rowColumn: "replicate>row>plot"}.get(design.designType, "block>plot")
   counts = [one.subsamples.count for one in package.assessments if one.subsamples is not None]
   return {
     "studyId": trial.trialCode, "studyTitle": trial.title, "studyDescription": trial.objective, "studyStartDate": min(days, default=None),

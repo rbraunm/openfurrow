@@ -186,11 +186,11 @@
       "status": "machineDraft"
     },
     "report.anova.source.row": {
-      "text": "Fila",
+      "text": "Filas dentro de repeticiones",
       "status": "machineDraft"
     },
     "report.anova.source.column": {
-      "text": "Columna",
+      "text": "Columnas dentro de repeticiones",
       "status": "machineDraft"
     },
     "report.anova.source.incompleteBlock": {
@@ -247,6 +247,10 @@
     },
     "report.anova.typeIIIAugmented": {
       "text": "Las sumas de cuadrados son de tipo III: los bloques se ajustan por los tratamientos y los tratamientos por los bloques. Las líneas de testigos, de entradas y de unos frente a otras son partes de la línea de tratamientos, cada una también ajustada, de modo que nada suma el total. El error es lo que varían los testigos de un bloque a otro. La media de una entrada es el valor de su única parcela, ajustado según el resultado de los testigos en su bloque.",
+      "status": "machineDraft"
+    },
+    "report.anova.typeIIIRowColumn": {
+      "text": "Los tratamientos de un cuadrado reticular se comparan dentro de las filas y columnas en que estuvieron, de modo que cada termino se ajusta por todos los demas y las partes no suman el total.",
       "status": "machineDraft"
     },
     "report.applications.column.application": {
@@ -443,6 +447,10 @@
     },
     "report.assumptions.residualsNote.augmentedBlocks": {
       "text": "Los residuos son los de las parcelas de los testigos tras bloques y testigos; una entrada está en una sola parcela, que el modelo ajusta exactamente y que nada dice del azar. Son pocos y están restringidos, por lo que la prueba de normalidad es aproximada.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.rowColumn": {
+      "text": "Los residuos provienen del modelo de repeticiones, filas y columnas dentro de cada repeticion, y tratamientos; estan restringidos (suman cero dentro de cada fila, cada columna y cada tratamiento), por lo que la prueba de normalidad es aproximada.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -727,6 +735,18 @@
     },
     "report.design.entries": {
       "text": "Entradas, cada una en una parcela",
+      "status": "machineDraft"
+    },
+    "report.design.rowColumn": {
+      "text": "Cuadrado reticular (filas y columnas dentro de cada repeticion)",
+      "status": "machineDraft"
+    },
+    "report.design.rowsInReplicate": {
+      "text": "Filas en cada repeticion",
+      "status": "machineDraft"
+    },
+    "report.design.columnsInReplicate": {
+      "text": "Columnas en cada repeticion",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1495,6 +1515,10 @@
     },
     "report.reproducibility.augmentedMethodValue": {
       "text": "ANOVA de diseño aumentado, entradas ajustadas por bloques mediante los testigos; {test} (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.rowColumnMethodValue": {
+      "text": "ANOVA de cuadrado reticular (repeticiones, filas, columnas, tratamientos), cada termino ajustado por todos los demas; {test} (alfa = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -5309,6 +5333,10 @@
       "text": "El número de bloques incompletos es un número entero a partir de 2.",
       "status": "machineDraft"
     },
+    "web.form.problem.rowsInReplicate": {
+      "text": "El numero de filas en cada repeticion es un numero entero desde 2.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "Bloques, o parcelas de cada tratamiento",
       "status": "machineDraft"
@@ -5383,6 +5411,14 @@
     },
     "web.form.augmentedHelp": {
       "text": "Para muchas líneas nuevas con poca semilla: cada una está en una sola parcela. Dé a dos o más tratamientos un papel distinto de ensayo; son los testigos, están en cada bloque y permiten distinguir los bloques.",
+      "status": "machineDraft"
+    },
+    "web.form.rowsInReplicate": {
+      "text": "Filas en cada repeticion (cuadrado reticular)",
+      "status": "machineDraft"
+    },
+    "web.form.rowsInReplicateHelp": {
+      "text": "Para muchos tratamientos dispuestos en cuadricula: cada repeticion es un cuadrado de filas y columnas, y un tratamiento se compara dentro de ambas. El numero de tratamientos debe ser ese cuadrado (25 tratamientos en 5 filas). Si se deja vacio, es la raiz cuadrada del numero de tratamientos.",
       "status": "machineDraft"
     },
     "web.import.error": {

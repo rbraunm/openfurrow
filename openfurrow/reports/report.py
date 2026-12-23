@@ -630,6 +630,9 @@ def _designSection(package: TrialPackage, layout: TrialLayout | None, translator
   if design.designType is DesignType.augmentedBlocks:
     lines.append(_field(translator, "report.design.checks", ", ".join(package.checkCodes)))
     lines.append(_field(translator, "report.design.entries", translator.integer(len(package.treatments) - len(package.checkCodes))))
+  if design.designType is DesignType.rowColumn:
+    lines.append(_field(translator, "report.design.rowsInReplicate", translator.integer(design.rowsInReplicate)))
+    lines.append(_field(translator, "report.design.columnsInReplicate", translator.integer(len(package.treatments) // design.rowsInReplicate)))
   if design.designType is DesignType.alphaLattice:
     lines.append(_field(translator, "report.design.incompleteBlocks", translator.integer(design.incompleteBlocks)))
   if design.designType is DesignType.alphaLattice and layout is not None:
@@ -1569,7 +1572,7 @@ def _sumsOfSquaresLines(result: AnovaResult, translator: Translator) -> list[str
       "",
     ]
   key = {DesignType.crd: "report.anova.typeIIINoBlocks", DesignType.latinSquare: "report.anova.typeIIISquare", DesignType.alphaLattice: "report.anova.typeIIIIncomplete",
-         DesignType.augmentedBlocks: "report.anova.typeIIIAugmented"}.get(
+         DesignType.augmentedBlocks: "report.anova.typeIIIAugmented", DesignType.rowColumn: "report.anova.typeIIIRowColumn"}.get(
     result.designType, "report.anova.typeIIIBlocks")
   return [translator.text(key), ""]
 
@@ -2024,6 +2027,7 @@ def _reproducibilitySection(
     DesignType.stripPlot: "report.reproducibility.stripPlotMethodValue",
     DesignType.alphaLattice: "report.reproducibility.alphaLatticeMethodValue",
     DesignType.augmentedBlocks: "report.reproducibility.augmentedMethodValue",
+    DesignType.rowColumn: "report.reproducibility.rowColumnMethodValue",
   }.get(package.design.designType, "report.reproducibility.methodValue")
   method = translator.text(
     methodKey,

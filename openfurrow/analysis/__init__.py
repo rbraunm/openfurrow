@@ -62,6 +62,7 @@ from openfurrow.analysis.planning import PlannedDesign, PlannedReplications, Rep
 from openfurrow.analysis.randomBlocks import BlockEffects, RandomBlocksResult, analyzeRandomBlocks
 from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
 from openfurrow.analysis.rcbd import analyzeRcbd
+from openfurrow.analysis.rowColumn import analyzeRowColumn
 from openfurrow.analysis.valueSummary import ValueSummary, summarizeValues
 from openfurrow.analysis.splitPlot import (
   FactorSeparation,
@@ -117,6 +118,7 @@ __all__ = [
   "analyzeAlphaLattice",
   "analyzeAugmentedBlocks",
   "analyzeLatinSquare",
+  "analyzeRowColumn",
   "analyzeTreatments",
   "CombinedResult",
   "Environments",

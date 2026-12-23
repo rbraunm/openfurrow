@@ -22,6 +22,8 @@ def _classes(plot: PlotAssignment, design: DesignType) -> list[tuple]:
     shared += [("along", plot.block, plot.mainPlot), ("across", plot.block, plot.column)]
   elif design is DesignType.alphaLattice:
     shared.append(("incompleteBlock", plot.block, plot.incompleteBlock))
+  elif design is DesignType.rowColumn:
+    shared += [("block", plot.block), ("row", plot.block, plot.row), ("column", plot.block, plot.column)]
   elif design is not DesignType.crd:
     shared.append(("block", plot.block))
   return shared
