@@ -516,3 +516,34 @@ def testTheCommandLineTakesARoundOfSamples(newStore, capsys):
   assert main(["sample", "round", location, "KIT-1", "X-", "--block", "9", "--material", "grain",
                "--on", "2026-09-16", "--by", "R. Ortiz", "--determines", "YIELD"]) == 1
   assert "no plots in block 9" in capsys.readouterr().err
+
+
+def testNoPersonIsNamedInAPublishedDataset(newStore):
+  """The dataset is published "without the names of people", and that must hold for every name the trial holds."""
+  import io
+  import zipfile
+  from openfurrow.interop.dataset import Creator, DatasetFacts, Licence
+  from openfurrow import PlotNoteFacts
+  location = newStore("namelessDataset")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = documentOf({"designType": "rcbd", "replications": 3}, treatments=codes)
+  stated = document.package.model_dump(mode="json")
+  stated["trial"]["trialCode"] = "KIT-1"
+  stated["trial"]["investigator"] = "Dr Investigator"
+  stated["assessments"][0]["assessedBy"] = "Mx Assessor"
+  workspace.addDocument(document.model_copy(update={"package": document.package.model_validate(stated)}),
+                        standardStudy(workspace))
+  plot = workspace.layoutFor("KIT-1").plots[0].plotNumber
+  workspace.recordPlotNote("KIT-1", PlotNoteFacts(
+    plotNumber=plot, text="Flooded", writtenOn="2026-05-11", writtenBy="Mr NoteWriter"))
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=plot, takenBy="Ms SampleTaker"))
+  workspace.submitSamples("KIT-1", submissionOf(sentBy="Mr Sender"))
+  facts = DatasetFacts(title="A trial", description="For a test", creators=[Creator(name="Someone")],
+                       licence=Licence.attribution, publishedOn="2026-12-23")
+  with zipfile.ZipFile(io.BytesIO(workspace.dataset("KIT-1", facts))) as archive:
+    whole = b"".join(archive.read(name) for name in archive.namelist())
+  for who in (b"Dr Investigator", b"Mx Assessor", b"Mr NoteWriter", b"Ms SampleTaker", b"Mr Sender"):
+    assert who not in whole, who
+  # What the trial itself holds is untouched: the dataset is a copy without them, not a forgetting.
+  assert workspace.samples("KIT-1")[0].takenBy == "Ms SampleTaker"
+  workspace.close()

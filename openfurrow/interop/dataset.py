@@ -80,14 +80,21 @@ class DatasetFacts(BaseModel):
 
 
 def withoutNames(document: TrialDocument) -> TrialDocument:
-  """The document without the people it names: investigator, organisation's people, who assessed and who noticed what."""
+  """The document without the people it names: the investigator, who assessed, who noticed what, who wrote a note about
+  a plot, who took a sample and who sent it to a laboratory."""
   package = document.package
   assessments = [assessment.model_copy(update={"assessedBy": None}) for assessment in package.assessments]
   deviations = [deviation.model_copy(update={
     "noticedBy": withheld, "withdrawal": None if deviation.withdrawal is None else deviation.withdrawal.model_copy(update={"withdrawnBy": withheld})})
     for deviation in document.deviations]
   trial = package.trial.model_copy(update={"investigator": None})
-  return document.model_copy(update={"package": package.model_copy(update={"trial": trial, "assessments": assessments}), "deviations": deviations})
+  return document.model_copy(update={
+    "package": package.model_copy(update={"trial": trial, "assessments": assessments}),
+    "deviations": deviations,
+    "plotNotes": [note.model_copy(update={"writtenBy": withheld}) for note in document.plotNotes],
+    "samples": [one.model_copy(update={"takenBy": withheld}) for one in document.samples],
+    "submissions": [one.model_copy(update={"sentBy": withheld}) for one in document.submissions],
+  })
 
 
 _plainColumns = {

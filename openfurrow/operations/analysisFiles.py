@@ -32,7 +32,9 @@ class AnalysisFileOperations:
     trial = self._analysed(trialCode)
     document = self._documentOf(trial)
     nameless = withoutNames(document)
-    options = self._reportOptions(trial, sourceLocale) | {"deviations": nameless.deviations, "attachments": (), "protocolDifferences": None}
+    options = self._reportOptions(trial, sourceLocale) | {
+      "deviations": nameless.deviations, "plotNotes": nameless.plotNotes, "samples": nameless.samples,
+      "submissions": nameless.submissions, "attachments": (), "protocolDifferences": None}
     built = buildReportWithCharts(nameless.package, trial.layout, trial.observations, secrets.token_hex(12), **options)
     markdown = re.sub(rf"^{built.marker}\d+\n\n?", "", built.markdown, flags=re.M)
     settings = {one.key: jsonValue(one.key, one.value) for one in trial.settings.effective}
