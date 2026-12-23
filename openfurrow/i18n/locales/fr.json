@@ -11656,6 +11656,18 @@
     "web.protocols.nothingWaiting": {
       "text": "rien",
       "status": "machineDraft"
+    },
+    "report.assessments.notAnalysed": {
+      "text": "Enregistrees mais non analysees : {assessments}. Leurs valeurs sont dans le registre et dans chaque export ; comparer les traitements par elles ne dirait rien.",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.analysed": {
+      "text": "Analysee",
+      "status": "machineDraft"
+    },
+    "web.record.help.Assessment.analysed": {
+      "text": "Laissez ceci de cote pour ce qui n’est enregistre que comme circonstance : le poids d’une parcelle derriere un rendement, la surface recoltee, une analyse de sol avant le semis. Ses valeurs sont conservees et exportees, et le rapport omet son analyse.",
+      "status": "machineDraft"
     }
   }
 }

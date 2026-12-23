@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 57
+storeVersion = 58
 log = logging.getLogger("openfurrow.store")
 
 
@@ -792,6 +792,7 @@ class AssessmentRow(Base):
   efficacyMethod: Mapped[str | None]
   efficacyBaselineAssessmentCode: Mapped[str | None]
   untreatedCheck: Mapped[str]
+  analysed: Mapped[bool]
   subsampleCount: Mapped[int | None]
   subsampleRule: Mapped[str | None]
   instrumentCode: Mapped[str | None]

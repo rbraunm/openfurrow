@@ -109,7 +109,7 @@ _maximalPackage = {
      "subsamples": {"count": 4, "rule": "sum"}},
     {"assessmentCode": "HALF", "ratingCode": "CT", "calculation": {"formula": "[CT14] / 2"}},
     {"assessmentCode": "SICK", "ratingCode": "CT", "outOf": {"number": 20}, "instrumentCode": "SCALE-1"}, {"assessmentCode": "DEAD", "ratingCode": "CT", "outOf": {"assessmentCode": "CT0"}},
-    {"assessmentCode": "WEIGHT", "ratingCode": "WEIGHT"}, {"assessmentCode": "WET", "ratingCode": "WET"},
+    {"assessmentCode": "WEIGHT", "ratingCode": "WEIGHT", "analysed": False}, {"assessmentCode": "WET", "ratingCode": "WET", "analysed": False},
     {"assessmentCode": "GRAIN", "ratingCode": "GRAIN", "calculation": {"yieldFromPlot": {
       "weightAssessmentCode": "WEIGHT", "harvestedArea": {"value": 12, "unit": "m2"}, "moistureAssessmentCode": "WET", "standardMoisture": 13.5,
       "bushelWeight": {"value": 60, "unit": "lb"}}}},

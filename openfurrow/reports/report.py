@@ -217,6 +217,8 @@ def buildReport(
   def results() -> list[str]:
     lines: list[str] = []
     for assessment in package.assessments:
+      if not assessment.analysed:
+        continue
       exclusions = _exclusionsOf(assessment.assessmentCode, package, layout, deviations)
       if package.ratingFor(assessment.assessmentCode).dataType is AssessmentDataType.numeric:
         excludedValues[assessment.assessmentCode] = exclusions
@@ -1015,6 +1017,9 @@ def _assessmentsSection(package: TrialPackage, translator: Translator) -> list[s
       translator.text("report.assessments.outOf", assessment=assessment.assessmentCode, whole=f"`{assessment.outOf.told()}`"), "")),
     *(line for assessment in package.assessments if assessment.calculation is not None for line in (
       translator.text("report.assessments.calculated", assessment=assessment.assessmentCode, formula=f"`{assessment.calculation.told()}`"), "")),
+    *([translator.text("report.assessments.notAnalysed", assessments=", ".join(
+      assessment.assessmentCode for assessment in package.assessments if not assessment.analysed)), ""]
+      if any(not assessment.analysed for assessment in package.assessments) else []),
   ]
 
 

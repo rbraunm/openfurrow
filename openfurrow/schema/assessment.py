@@ -241,6 +241,11 @@ class Assessment(BaseModel):
     default=None, description="How the values follow from other assessments of the trial; then none are recorded for this one.",
   )
 
+  analysed: bool = Field(
+    default=True,
+    description="Whether the report analyses it. A plot's weight, its area or a soil test before sowing is recorded and kept, but comparing the treatments by it says nothing.",
+  )
+
   instrumentCode: str | None = Field(default=None, min_length=1, description="The instrument it is measured with, by its code in the store.")
   outOf: Whole | None = Field(
     default=None, description="For a count of some out of a known whole, e.g. diseased plants out of those looked at: that whole.",

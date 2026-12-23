@@ -11656,6 +11656,18 @@
     "web.protocols.nothingWaiting": {
       "text": "nada",
       "status": "machineDraft"
+    },
+    "report.assessments.notAnalysed": {
+      "text": "Registradas pero no analizadas: {assessments}. Sus valores estan en el registro y en cada exportacion; comparar los tratamientos por ellas no diria nada.",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.analysed": {
+      "text": "Analizada",
+      "status": "machineDraft"
+    },
+    "web.record.help.Assessment.analysed": {
+      "text": "Desactivelo para lo que se registra solo como circunstancia: el peso de una parcela detras de un rendimiento, la superficie cosechada, un analisis de suelo antes de la siembra. Sus valores se conservan y se exportan, y el informe omite su analisis.",
+      "status": "machineDraft"
     }
   }
 }

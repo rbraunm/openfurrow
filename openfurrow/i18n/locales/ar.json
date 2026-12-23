@@ -11656,6 +11656,18 @@
     "web.protocols.nothingWaiting": {
       "text": "لا شيء",
       "status": "machineDraft"
+    },
+    "report.assessments.notAnalysed": {
+      "text": "مسجّلة ولكن غير مُحلّلة: {assessments}. قيمها في السجل وفي كل تصدير؛ ومقارنة المعاملات بها لن تقول شيئًا.",
+      "status": "machineDraft"
+    },
+    "web.record.label.Assessment.analysed": {
+      "text": "تُحلّل",
+      "status": "machineDraft"
+    },
+    "web.record.help.Assessment.analysed": {
+      "text": "اتركه معطّلًا لما يُسجّل كظرف فحسب: وزن القطعة خلف الغلة، والمساحة المحصودة، وتحليل التربة قبل الزراعة. تُحفظ قيمه وتُصدّر، ويترك التقرير تحليله.",
+      "status": "machineDraft"
     }
   }
 }

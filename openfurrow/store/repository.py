@@ -379,6 +379,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       efficacyMethod=None if assessment.efficacy is None else assessment.efficacy.method.value,
       efficacyBaselineAssessmentCode=None if assessment.efficacy is None else assessment.efficacy.baselineAssessmentCode,
       untreatedCheck=assessment.untreatedCheck.value,
+      analysed=assessment.analysed,
       subsampleCount=None if assessment.subsamples is None else assessment.subsamples.count,
       subsampleRule=None if assessment.subsamples is None else assessment.subsamples.rule.value,
       instrumentCode=assessment.instrumentCode,
@@ -575,6 +576,7 @@ def _packageOf(trial: TrialRow) -> TrialPackage:
         method=EfficacyMethod(row.efficacyMethod), baselineAssessmentCode=row.efficacyBaselineAssessmentCode,
       ),
       untreatedCheck=UntreatedCheck(row.untreatedCheck),
+      analysed=row.analysed,
       subsamples=None if row.subsampleCount is None else Subsamples(
         count=row.subsampleCount, rule=SubsampleRule(row.subsampleRule),
       ),

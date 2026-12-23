@@ -11656,6 +11656,18 @@
     "web.protocols.nothingWaiting": {
       "text": "nothing",
       "status": "source"
+    },
+    "report.assessments.notAnalysed": {
+      "text": "Recorded but not analysed: {assessments}. Their values are in the record and in every export; comparing the treatments by them would say nothing.",
+      "status": "source"
+    },
+    "web.record.label.Assessment.analysed": {
+      "text": "Analysed",
+      "status": "source"
+    },
+    "web.record.help.Assessment.analysed": {
+      "text": "Leave this off for what is recorded only as a circumstance: a plot's weight behind a yield, the area harvested, a soil test before sowing. Its values are kept and exported, and the report leaves out its analysis.",
+      "status": "source"
     }
   }
 }
