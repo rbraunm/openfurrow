@@ -459,11 +459,15 @@ _remembered = _Remembered(300)
 
 
 def recordMarkOf(session: Session, trialCode: str) -> str:
-  """The mark a trial's record has now; it is drawn afresh whenever the package or the layout is written."""
-  mark = session.execute(select(TrialRow.recordMark).where(TrialRow.trialCode == trialCode)).scalar_one_or_none()
-  if mark is None:
+  """The mark a trial's record has now, drawn afresh whenever the package or the layout is written.
+
+  A trial stored before the mark was kept has none until it is next written, and answers with nothing at all rather
+  than with a mark nobody can match.
+  """
+  found = session.execute(select(TrialRow.recordMark).where(TrialRow.trialCode == trialCode)).one_or_none()
+  if found is None:
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
-  return mark
+  return found[0] or ""
 
 
 def takeWriteLock(session: Session, trialCode: str) -> None:

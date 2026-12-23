@@ -117,6 +117,22 @@ your home directory):
 python -m pytest tests/testServiceInstall.py --service-install -n0
 ```
 
+### Measuring, not testing
+
+Two scripts measure instead of asserting; neither is part of the suite, because a figure that
+depends on the machine is no pass or fail.
+
+```bash
+python scripts/benchmark.py --trials 300        # the loop and the pages on a store of many trials
+python scripts/loadTest.py http://127.0.0.1:8420 --trial LFW-2026 --report LFW-2025 --raters 30
+```
+
+`benchmark.py` builds a store and times the writes, the analyses and the pages; `--profile`
+also says where the time of the two slowest writes goes. `loadTest.py` needs a store already
+being served without sign-in, and reports what the raters and the readers waited, what failed,
+and what met a value somebody else had changed. Run either before and after a change that is
+meant to make something faster, and put the two numbers in the issue.
+
 ### The testbed: PostgreSQL and the other fixtures
 
 The store runs on SQLite and on PostgreSQL, and the suite runs on either: `--store

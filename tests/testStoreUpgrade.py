@@ -14,6 +14,7 @@ from openfurrow.identity import Actor
 from openfurrow.store.backup import backupsIn, restoreBackup
 from openfurrow.store.database import StoreError, openEngine, storeVersion
 from openfurrow.store.upgrade import oldestVersion, steps, upgradeStore, versionOf
+from openfurrow.service import createApp
 from openfurrow.workspace import Workspace
 
 stores = Path(__file__).parent / "fixtures" / "stores"
@@ -80,7 +81,12 @@ def testAStoreOfVersion24KeepsItsRecordsAndEndsAsANewStoreIs(version24, tmp_path
   assert [account.userName for account in store.accounts()] == ["ana"]
   assert sum(len(store.deviations(code)) for code in hashesAt24) == 1
   assert store.keepAnalysis("yatesOats1935").contentHash == hashesAt24["yatesOats1935"]
+  # A trial stored before the record's mark was kept has none, and its pages must still open.
+  assert {store.recordMarkFor(code) for code in hashesAt24} == {""}
   store.close()
+  client = createApp(version24).test_client()
+  for code in hashesAt24:
+    assert client.get(f"/trials/{code}/record/details").status_code == 200, code
 
 
 def testTheCommandBacksTheStoreUpFirstAndSaysWhenThereIsNothingToDo(version24, tmp_path, capsys):
