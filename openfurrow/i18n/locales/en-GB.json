@@ -3973,6 +3973,10 @@
       "text": "Whether an assessment that counts some out of a whole gets the rate at which a share responds, for every product given at three rates or more. none: it does not. probit: the share is fitted over the log of the rate on the probit scale, as a bioassay of mortality is. logit: the same on the logit scale. The untreated check is no part of the curve, and a check that responded is refused: a natural response is not taken off the rates yet.",
       "status": "humanApproved"
     },
+    "web.administration.setting.analysis.stability": {
+      "text": "Whether the report of several trials analysed together also says how each treatment answers the environment: its regression on the environments' means (Finlay and Wilkinson, Eberhart and Russell), the interaction's principal components (AMMI) with their scores, and which environments agree. stability: it does, where there are three environments or more. none: it does not. This is what a variety trial over sites and years is run to find out, so it is on unless a department turns it off.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "humanApproved"
@@ -7591,6 +7595,86 @@
     },
     "report.quantal.caption": {
       "text": "Each dot is the share responding at a rate, over all its plots; the rates are on a logarithmic axis.",
+      "status": "humanApproved"
+    },
+    "report.stability.heading": {
+      "text": "How each treatment answers the environment",
+      "status": "humanApproved"
+    },
+    "report.stability.note": {
+      "text": "Each treatment's means are regressed on the environments' means, as Finlay and Wilkinson and then Eberhart and Russell set out. A slope of 1 answers the environment as the average treatment does; a slope above 1 gains more where the environment is good and loses more where it is poor; a slope below 1 holds its ground. What the regression leaves is tested against the pooled error: a treatment whose slope is not told from 1 and whose deviations are no larger than error behaves predictably, and is marked so.",
+      "status": "humanApproved"
+    },
+    "report.stability.column.slope": {
+      "text": "Slope",
+      "status": "humanApproved"
+    },
+    "report.stability.column.deviations": {
+      "text": "Deviations from it",
+      "status": "humanApproved"
+    },
+    "report.stability.column.behaviour": {
+      "text": "Behaves",
+      "status": "humanApproved"
+    },
+    "report.stability.column.component": {
+      "text": "Component",
+      "status": "humanApproved"
+    },
+    "report.stability.column.share": {
+      "text": "Share of the interaction",
+      "status": "humanApproved"
+    },
+    "report.stability.column.cumulative": {
+      "text": "Running total",
+      "status": "humanApproved"
+    },
+    "report.stability.column.what": {
+      "text": "Treatment or environment",
+      "status": "humanApproved"
+    },
+    "report.stability.predictable": {
+      "text": "predictably",
+      "status": "humanApproved"
+    },
+    "report.stability.notPredictable": {
+      "text": "not predictably",
+      "status": "humanApproved"
+    },
+    "report.stability.partition": {
+      "text": "The interaction between treatment and environment, divided",
+      "status": "humanApproved"
+    },
+    "report.stability.source.regressions": {
+      "text": "How much the regressions differ",
+      "status": "humanApproved"
+    },
+    "report.stability.source.deviations": {
+      "text": "What they leave",
+      "status": "humanApproved"
+    },
+    "report.stability.components": {
+      "text": "The interaction's principal components (AMMI)",
+      "status": "humanApproved"
+    },
+    "report.stability.componentsNote": {
+      "text": "The interaction is broken into components, largest first, on Gollob's degrees of freedom and tested against the pooled error. Where the first one or two hold most of it, the treatments and the environments can be read together on their scores below: a treatment and an environment with scores of the same sign agree, and the further from zero, the more of the interaction they carry.",
+      "status": "humanApproved"
+    },
+    "report.stability.scores": {
+      "text": "Scores on the first two components",
+      "status": "humanApproved"
+    },
+    "report.stability.agreement": {
+      "text": "Which environments agree",
+      "status": "humanApproved"
+    },
+    "report.stability.agreementNote": {
+      "text": "The correlation between every two environments over the treatments' means. Two environments with a high correlation rank the treatments alike and one of them may carry the other's answer; a correlation near zero or below it says they are telling different stories, and both are needed.",
+      "status": "humanApproved"
+    },
+    "report.stability.notTold": {
+      "text": "There is no answer to the environment to show: {reason}",
       "status": "humanApproved"
     },
     "web.deviations.heading": {

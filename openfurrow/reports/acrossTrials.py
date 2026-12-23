@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-from openfurrow.analysis import CombinedResult, MeanComparison, separateMeans
+from openfurrow.analysis import AnalysisError, CombinedResult, MeanComparison, separateMeans
+from openfurrow.analysis.stability import StabilityAnalysis, analyzeStability
 from openfurrow.analysis.acrossTrials import TrialInputs
 from openfurrow.analysis.missingPlots import SumsOfSquares
 from openfurrow.analysis.transforms import backTransformMean
@@ -17,21 +18,22 @@ from openfurrow.version import softwareVersion
 
 def buildCombinedReport(
   result: CombinedResult, trials: list[TrialInputs], significanceLevel: float, meanComparison: MeanComparison, locale: str = sourceLocale,
-  marker: str | None = None,
+  marker: str | None = None, stability: StabilityAnalysis = StabilityAnalysis.none,
 ) -> ReportWithCharts:
   """The trials one by one, whether their errors may be pooled, the combined analysis of variance and the means over all of them."""
   if marker is None:
-    return ReportWithCharts(_text(result, trials, significanceLevel, meanComparison, translatorFor(locale)), "", [])
+    return ReportWithCharts(_text(result, trials, significanceLevel, meanComparison, translatorFor(locale), stability), "", [])
   charts: list = []
   token = single._chartSink.set((marker, charts))
   try:
-    text = _text(result, trials, significanceLevel, meanComparison, translatorFor(locale))
+    text = _text(result, trials, significanceLevel, meanComparison, translatorFor(locale), stability)
   finally:
     single._chartSink.reset(token)
   return ReportWithCharts(text, marker, charts)
 
 
-def _text(result: CombinedResult, trials: list[TrialInputs], significanceLevel: float, meanComparison: MeanComparison, translator: Translator) -> str:
+def _text(result: CombinedResult, trials: list[TrialInputs], significanceLevel: float, meanComparison: MeanComparison, translator: Translator,
+          stability: StabilityAnalysis = StabilityAnalysis.none) -> str:
   anova, package = result.anova, trials[0].package
   rating = package.ratingFor(result.assessmentCode)
   unit = f" ({rating.unit})" if rating.unit else ""
@@ -67,6 +69,8 @@ def _text(result: CombinedResult, trials: list[TrialInputs], significanceLevel: 
   if interaction.pValue is not None and interaction.pValue <= significanceLevel:
     lines += [translator.text("report.across.interacts", alpha=alpha), ""]
   lines += _means(result, trials, translator)
+  if stability is StabilityAnalysis.stability:
+    lines += _stabilityLines(result, significanceLevel, translator)
   lines += [
     f"## {translator.text('report.heading.reproducibility')}", "",
     single._field(translator, "report.reproducibility.method", translator.text(
@@ -113,3 +117,50 @@ def _means(result: CombinedResult, trials: list[TrialInputs], translator: Transl
     [[shown(one.means[code]) for one in result.trials] for code in codes], None, "", "", translator)
   return [f"## {translator.text('report.across.means')}", "", *single._table(header, rows, translator), "",
           *([] if chart is None else single._chartLines(chart))]
+
+
+def _stabilityLines(result: CombinedResult, significanceLevel: float, translator: Translator) -> list[str]:
+  """Each treatment's regression on the environment, the interaction's partition and its components, and which environments agree."""
+  text = lambda key, **values: translator.text(f"report.stability.{key}", **values)
+  lines = [f"## {text('heading')}", ""]
+  error = next(row for row in result.anova.table if row.source == "error")
+  interaction = next(row for row in result.anova.table if row.source == "treatmentByEnvironment")
+  try:
+    held = analyzeStability(
+      result.assessmentCode, [mean.treatmentCode for mean in result.anova.treatmentMeans], [one.trialCode for one in result.trials],
+      [one.means for one in result.trials], [one.replications for one in result.trials], error.meanSquare, error.degreesOfFreedom,
+      interaction.sumOfSquares, significanceLevel)
+  except AnalysisError as error:
+    return lines + [text("notTold", reason=str(error)), ""]
+  number = translator.significant
+  header = [translator.text("report.means.column.treatment"), translator.text("report.across.column.mean"), text("column.slope"),
+            translator.text("report.means.column.standardError"), translator.text("report.anova.column.probability"), text("column.deviations"),
+            translator.text("report.anova.column.probability"), text("column.behaviour")]
+  rows = [[one.treatmentCode, number(one.mean), translator.number(one.slope, decimals=3), translator.number(one.slopeStandardError, decimals=3),
+           single._probabilityCell(one.slopePValue, translator), number(one.deviationMeanSquare),
+           single._probabilityCell(one.deviationPValue, translator), text("predictable" if one.settled else "notPredictable")]
+          for one in held.lines]
+  lines += [text("note"), "", *single._table(header, rows, translator), "", f"### {text('partition')}", ""]
+  partitionHeader = [translator.text("report.anova.column.source"), translator.text("report.anova.column.degreesOfFreedom"),
+                     translator.text("report.anova.column.sumOfSquares"), translator.text("report.anova.column.meanSquare"),
+                     translator.text("report.anova.column.fStatistic"), translator.text("report.anova.column.probability")]
+  lines += single._table(partitionHeader, [
+    [text(f"source.{one.source}"), translator.integer(one.degreesOfFreedom), number(one.sumOfSquares), number(one.meanSquare),
+     None if one.fStatistic is None else translator.number(one.fStatistic, decimals=2), single._probabilityCell(one.pValue, translator)]
+    for one in held.partition], translator)
+  lines += ["", f"### {text('components')}", "", text("componentsNote"), "", *single._table(
+    [text("column.component"), translator.text("report.anova.column.degreesOfFreedom"), translator.text("report.anova.column.sumOfSquares"),
+     translator.text("report.anova.column.meanSquare"), translator.text("report.anova.column.fStatistic"), translator.text("report.anova.column.probability"),
+     text("column.share"), text("column.cumulative")],
+    [[f"PC{one.number}", translator.integer(one.degreesOfFreedom), number(one.sumOfSquares), number(one.meanSquare),
+      translator.number(one.fStatistic, decimals=2), single._probabilityCell(one.pValue, translator),
+      translator.number(one.sharePercent, decimals=1), translator.number(one.cumulativePercent, decimals=1)] for one in held.components], translator)]
+  if len(held.components) >= 2:
+    lines += ["", f"### {text('scores')}", "", *single._table(
+      [text("column.what"), "PC1", "PC2"],
+      [[code, translator.number(scores[0], decimals=3), translator.number(scores[1], decimals=3)]
+       for code, scores in (*held.treatmentScores.items(), *held.environmentScores.items())], translator)]
+  lines += ["", f"### {text('agreement')}", "", text("agreementNote"), "", *single._table(
+    ["", *held.environments],
+    [[name, *(translator.number(value, decimals=3) for value in row)] for name, row in zip(held.environments, held.environmentCorrelations)], translator), ""]
+  return lines

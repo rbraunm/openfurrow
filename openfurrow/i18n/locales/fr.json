@@ -2877,6 +2877,86 @@
       "text": "Chaque point est la proportion qui repond a une dose, sur toutes ses parcelles ; les doses sont sur un axe logarithmique.",
       "status": "machineDraft"
     },
+    "report.stability.heading": {
+      "text": "Comment chaque traitement repond au milieu",
+      "status": "machineDraft"
+    },
+    "report.stability.note": {
+      "text": "Les moyennes de chaque traitement sont regressees sur les moyennes des milieux, comme l’ont pose Finlay et Wilkinson puis Eberhart et Russell. Une pente de 1 repond au milieu comme le traitement moyen ; une pente superieure a 1 gagne davantage la ou le milieu est bon et perd davantage la ou il est pauvre ; une pente inferieure a 1 tient bon. Ce que la regression laisse est teste contre l’erreur combinee : un traitement dont la pente ne se distingue pas de 1 et dont les ecarts ne depassent pas l’erreur se comporte de facon previsible, et il est signale ainsi.",
+      "status": "machineDraft"
+    },
+    "report.stability.column.slope": {
+      "text": "Pente",
+      "status": "machineDraft"
+    },
+    "report.stability.column.deviations": {
+      "text": "Ecarts a celle-ci",
+      "status": "machineDraft"
+    },
+    "report.stability.column.behaviour": {
+      "text": "Se comporte",
+      "status": "machineDraft"
+    },
+    "report.stability.column.component": {
+      "text": "Composante",
+      "status": "machineDraft"
+    },
+    "report.stability.column.share": {
+      "text": "Part de l’interaction",
+      "status": "machineDraft"
+    },
+    "report.stability.column.cumulative": {
+      "text": "Total cumule",
+      "status": "machineDraft"
+    },
+    "report.stability.column.what": {
+      "text": "Traitement ou milieu",
+      "status": "machineDraft"
+    },
+    "report.stability.predictable": {
+      "text": "de facon previsible",
+      "status": "machineDraft"
+    },
+    "report.stability.notPredictable": {
+      "text": "de facon imprevisible",
+      "status": "machineDraft"
+    },
+    "report.stability.partition": {
+      "text": "L’interaction entre traitement et milieu, divisee",
+      "status": "machineDraft"
+    },
+    "report.stability.source.regressions": {
+      "text": "De combien les regressions different",
+      "status": "machineDraft"
+    },
+    "report.stability.source.deviations": {
+      "text": "Ce qu’elles laissent",
+      "status": "machineDraft"
+    },
+    "report.stability.components": {
+      "text": "Les composantes principales de l’interaction (AMMI)",
+      "status": "machineDraft"
+    },
+    "report.stability.componentsNote": {
+      "text": "L’interaction est decomposee en composantes, la plus grande d’abord, sur les degres de liberte de Gollob et testees contre l’erreur combinee. Lorsque la premiere ou les deux premieres en retiennent l’essentiel, les traitements et les milieux se lisent ensemble sur leurs scores ci-dessous : un traitement et un milieu dont les scores ont le meme signe s’accordent, et plus ils sont loin de zero, plus ils portent d’interaction.",
+      "status": "machineDraft"
+    },
+    "report.stability.scores": {
+      "text": "Scores sur les deux premieres composantes",
+      "status": "machineDraft"
+    },
+    "report.stability.agreement": {
+      "text": "Quels milieux s’accordent",
+      "status": "machineDraft"
+    },
+    "report.stability.agreementNote": {
+      "text": "La correlation entre chaque paire de milieux sur les moyennes des traitements. Deux milieux fortement correles classent les traitements de la meme facon et l’un peut porter la reponse de l’autre ; une correlation proche de zero ou negative dit qu’ils racontent des histoires differentes, et les deux sont necessaires.",
+      "status": "machineDraft"
+    },
+    "report.stability.notTold": {
+      "text": "Il n’y a pas de reponse au milieu a montrer : {reason}",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -4387,6 +4467,10 @@
     },
     "web.administration.setting.analysis.quantalCurve": {
       "text": "Si une notation qui compte une partie d’un total recoit la dose a laquelle une proportion repond, pour chaque produit applique a trois doses ou plus. none : elle ne la recoit pas. probit : la proportion est ajustee sur le logarithme de la dose sur l’echelle probit, comme dans un essai biologique de mortalite. logit : de meme sur l’echelle logit. Le temoin non traite ne fait pas partie de la courbe, et un temoin qui a repondu est refuse : une reponse naturelle n’est pas encore retiree des doses.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.stability": {
+      "text": "Si le rapport de plusieurs essais analyses ensemble dit aussi comment chaque traitement repond au milieu : sa regression sur les moyennes des milieux (Finlay et Wilkinson, Eberhart et Russell), les composantes principales de l’interaction (AMMI) avec leurs scores, et quels milieux s’accordent. stability : il le dit, des qu’il y a trois milieux ou plus. none : il ne le dit pas. C’est ce qu’un essai varietal mene sur des sites et des annees cherche a savoir, donc c’est actif sauf si un departement le desactive.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

@@ -12,6 +12,11 @@ from statsmodels.formula.api import ols
 from openfurrow.analysis import AnalysisError, Environments, analyzeAcrossTrials
 from openfurrow.analysis.stability import analyzeStability, meanMatrix
 from openfurrow.validation.withR import findRscript
+from openfurrow.identity import Actor
+from openfurrow.schema import TrialDocument
+from openfurrow.service import createApp
+from openfurrow.workspace import Workspace
+from storeHelpers import standardStudy
 from testAcrossTrials import trial
 
 
@@ -150,3 +155,30 @@ def testTheComponentsAndThePartitionAreAgricolaesOwn(tmp_path):
     sign = 1.0 if ours[held.treatments[0]] * theirs[held.treatments[0]] > 0.0 else -1.0
     assert [ours[label] for label in ours] == pytest.approx([sign * theirs[label] for label in ours], rel=1e-8), number
 
+
+
+def testTheReportAndTheAPIHaveIt(newStore):
+  location = newStore("stability")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  place = standardStudy(workspace)
+  trials, _ = combined(codes=("N", "S", "W"), replications=3)
+  for one in trials:
+    workspace.addDocument(TrialDocument(package=one.package, layout=one.layout.plots, observations=one.observations), place)
+  codes = [one.package.trial.trialCode for one in trials]
+  report = workspace.reportAcrossTrials(codes, "YIELD").markdown
+  assert "## How each treatment answers the environment" in report
+  assert "### The interaction's principal components (AMMI)" in report and "| PC1 |" in report
+  assert "### Which environments agree" in report and "Behaves" in report
+  workspace.setSetting("server", "analysis.stability", "none")
+  assert "answers the environment" not in workspace.reportAcrossTrials(codes, "YIELD").markdown
+  workspace.setSetting("server", "analysis.stability", "stability")
+
+  client = createApp(location).test_client()
+  query = "&".join([*(f"trial={code}" for code in codes), "assessment=YIELD"])
+  answer = client.get(f"/api/v1/across-trials/stability?{query}").json
+  assert answer["environments"] == codes and len(answer["lines"]) == len(answer["treatments"])
+  assert [one["number"] for one in answer["components"]] == [1, 2]
+  assert client.get(f"/api/v1/across-trials/stability?{query}&environments=sometimes").status_code == 400
+  two = "&".join([f"trial={codes[0]}", f"trial={codes[1]}", "assessment=YIELD"])
+  assert client.get(f"/api/v1/across-trials/stability?{two}").status_code == 400, "two environments tell no answer to the environment"
+  workspace.close()

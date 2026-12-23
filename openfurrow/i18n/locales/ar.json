@@ -2877,6 +2877,86 @@
       "text": "كل نقطة هي نسبة الاستجابة عند جرعة عبر كل قطعها؛ والجرعات على محور لوغاريتمي.",
       "status": "machineDraft"
     },
+    "report.stability.heading": {
+      "text": "كيف يستجيب كل معاملة للبيئة",
+      "status": "machineDraft"
+    },
+    "report.stability.note": {
+      "text": "تُرجع متوسطات كل معاملة على متوسطات البيئات، كما وضع ذلك فنلاي وويلكنسون ثم إيبرهارت وراسل. الميل 1 يعني استجابة كالمعاملة الوسط؛ والميل فوق 1 يكسب أكثر حيث تجود البيئة ويخسر أكثر حيث تسوء؛ والميل دون 1 يثبت. وما تتركه الانحدارات يُختبر بالخطأ المجمع.",
+      "status": "machineDraft"
+    },
+    "report.stability.column.slope": {
+      "text": "الميل",
+      "status": "machineDraft"
+    },
+    "report.stability.column.deviations": {
+      "text": "الانحرافات عنه",
+      "status": "machineDraft"
+    },
+    "report.stability.column.behaviour": {
+      "text": "السلوك",
+      "status": "machineDraft"
+    },
+    "report.stability.column.component": {
+      "text": "المركبة",
+      "status": "machineDraft"
+    },
+    "report.stability.column.share": {
+      "text": "حصة من التداخل",
+      "status": "machineDraft"
+    },
+    "report.stability.column.cumulative": {
+      "text": "الإجمالي التراكمي",
+      "status": "machineDraft"
+    },
+    "report.stability.column.what": {
+      "text": "معاملة أو بيئة",
+      "status": "machineDraft"
+    },
+    "report.stability.predictable": {
+      "text": "على نحو متوقع",
+      "status": "machineDraft"
+    },
+    "report.stability.notPredictable": {
+      "text": "على نحو غير متوقع",
+      "status": "machineDraft"
+    },
+    "report.stability.partition": {
+      "text": "التداخل بين المعاملة والبيئة، مقسّمًا",
+      "status": "machineDraft"
+    },
+    "report.stability.source.regressions": {
+      "text": "مقدار اختلاف الانحدارات",
+      "status": "machineDraft"
+    },
+    "report.stability.source.deviations": {
+      "text": "ما تتركه",
+      "status": "machineDraft"
+    },
+    "report.stability.components": {
+      "text": "المركبات الرئيسية للتداخل (AMMI)",
+      "status": "machineDraft"
+    },
+    "report.stability.componentsNote": {
+      "text": "يُفكك التداخل إلى مركبات، الأكبر أولاً، على درجات حرية غولوب وتُختبر بالخطأ المجمع.",
+      "status": "machineDraft"
+    },
+    "report.stability.scores": {
+      "text": "الدرجات على المركبتين الأوليين",
+      "status": "machineDraft"
+    },
+    "report.stability.agreement": {
+      "text": "أي البيئات تتفق",
+      "status": "machineDraft"
+    },
+    "report.stability.agreementNote": {
+      "text": "الارتباط بين كل بيئتين عبر متوسطات المعاملات.",
+      "status": "machineDraft"
+    },
+    "report.stability.notTold": {
+      "text": "لا توجد استجابة للبيئة لعرضها: {reason}",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -4387,6 +4467,10 @@
     },
     "web.administration.setting.analysis.quantalCurve": {
       "text": "ما إذا كان التقييم الذي يعدّ جزءًا من كل ينال الجرعة التي تستجيب عندها نسبة، لكل منتج يُعطى بثلاث جرعات أو أكثر. none: لا ينالها. probit: تُقدر النسبة على لوغاريتم الجرعة على مقياس البروبت، كما في مقايسة حيوية للنفوق. logit: مثله على مقياس اللوجت. والشاهد غير المعامل ليس جزءًا من المنحنى، ويُرفض الشاهد الذي استجاب: إذ لم تُطرح بعد الاستجابة الطبيعية من الجرعات.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.stability": {
+      "text": "ما إذا كان تقرير عدة تجارب محللة معًا يذكر كذلك كيف يستجيب كل معاملة للبيئة. stability: يذكره عند ثلاث بيئات فأكثر. none: لا يذكره.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

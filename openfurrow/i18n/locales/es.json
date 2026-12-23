@@ -2877,6 +2877,86 @@
       "text": "Cada punto es la proporcion que responde a una dosis, sobre todas sus parcelas; las dosis estan en un eje logaritmico.",
       "status": "machineDraft"
     },
+    "report.stability.heading": {
+      "text": "Como responde cada tratamiento al ambiente",
+      "status": "machineDraft"
+    },
+    "report.stability.note": {
+      "text": "Las medias de cada tratamiento se regresan sobre las medias de los ambientes, como establecieron Finlay y Wilkinson y despues Eberhart y Russell. Una pendiente de 1 responde al ambiente como el tratamiento medio; una pendiente mayor que 1 gana mas donde el ambiente es bueno y pierde mas donde es pobre; una pendiente menor que 1 se mantiene. Lo que la regresion deja se contrasta con el error combinado: un tratamiento cuya pendiente no se distingue de 1 y cuyas desviaciones no superan al error se comporta de forma previsible, y asi se senala.",
+      "status": "machineDraft"
+    },
+    "report.stability.column.slope": {
+      "text": "Pendiente",
+      "status": "machineDraft"
+    },
+    "report.stability.column.deviations": {
+      "text": "Desviaciones de ella",
+      "status": "machineDraft"
+    },
+    "report.stability.column.behaviour": {
+      "text": "Se comporta",
+      "status": "machineDraft"
+    },
+    "report.stability.column.component": {
+      "text": "Componente",
+      "status": "machineDraft"
+    },
+    "report.stability.column.share": {
+      "text": "Parte de la interaccion",
+      "status": "machineDraft"
+    },
+    "report.stability.column.cumulative": {
+      "text": "Total acumulado",
+      "status": "machineDraft"
+    },
+    "report.stability.column.what": {
+      "text": "Tratamiento o ambiente",
+      "status": "machineDraft"
+    },
+    "report.stability.predictable": {
+      "text": "de forma previsible",
+      "status": "machineDraft"
+    },
+    "report.stability.notPredictable": {
+      "text": "de forma imprevisible",
+      "status": "machineDraft"
+    },
+    "report.stability.partition": {
+      "text": "La interaccion entre tratamiento y ambiente, dividida",
+      "status": "machineDraft"
+    },
+    "report.stability.source.regressions": {
+      "text": "Cuanto difieren las regresiones",
+      "status": "machineDraft"
+    },
+    "report.stability.source.deviations": {
+      "text": "Lo que dejan",
+      "status": "machineDraft"
+    },
+    "report.stability.components": {
+      "text": "Los componentes principales de la interaccion (AMMI)",
+      "status": "machineDraft"
+    },
+    "report.stability.componentsNote": {
+      "text": "La interaccion se descompone en componentes, el mayor primero, con los grados de libertad de Gollob y contrastados con el error combinado. Cuando el primero o los dos primeros retienen casi todo, los tratamientos y los ambientes pueden leerse juntos en sus puntuaciones de abajo: un tratamiento y un ambiente con puntuaciones del mismo signo concuerdan, y cuanto mas lejos de cero, mas interaccion llevan.",
+      "status": "machineDraft"
+    },
+    "report.stability.scores": {
+      "text": "Puntuaciones en los dos primeros componentes",
+      "status": "machineDraft"
+    },
+    "report.stability.agreement": {
+      "text": "Que ambientes concuerdan",
+      "status": "machineDraft"
+    },
+    "report.stability.agreementNote": {
+      "text": "La correlacion entre cada dos ambientes sobre las medias de los tratamientos. Dos ambientes con una correlacion alta ordenan los tratamientos igual y uno puede llevar la respuesta del otro; una correlacion cercana a cero o negativa dice que cuentan historias distintas, y hacen falta ambos.",
+      "status": "machineDraft"
+    },
+    "report.stability.notTold": {
+      "text": "No hay respuesta al ambiente que mostrar: {reason}",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -4387,6 +4467,10 @@
     },
     "web.administration.setting.analysis.quantalCurve": {
       "text": "Si una evaluacion que cuenta algunos de un total recibe la dosis a la que responde una proporcion, para cada producto aplicado a tres dosis o mas. none: no la recibe. probit: la proporcion se ajusta sobre el logaritmo de la dosis en la escala probit, como en un bioensayo de mortalidad. logit: lo mismo en la escala logit. El testigo sin tratar no forma parte de la curva, y un testigo que respondio se rechaza: todavia no se descuenta una respuesta natural.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.stability": {
+      "text": "Si el informe de varios ensayos analizados juntos dice tambien como responde cada tratamiento al ambiente: su regresion sobre las medias de los ambientes (Finlay y Wilkinson, Eberhart y Russell), los componentes principales de la interaccion (AMMI) con sus puntuaciones, y que ambientes concuerdan. stability: lo dice, cuando hay tres ambientes o mas. none: no lo dice. Es lo que un ensayo de variedades a lo largo de sitios y anos busca averiguar, de modo que esta activado salvo que un departamento lo desactive.",
       "status": "machineDraft"
     },
     "web.administration.setting.identity.sessionHours": {

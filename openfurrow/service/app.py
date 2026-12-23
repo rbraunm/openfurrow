@@ -475,6 +475,15 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
       raise AnalysisError("environments is 'random' or 'fixed'") from error
     return _json(workspace.analyzeAcrossTrials(request.args.getlist("trial"), request.args.get("assessment", ""), environments))
 
+  @application.get("/api/v1/across-trials/stability")
+  def stabilityAcrossTrials() -> Response:
+    """How each treatment of the trials named answers the environment; `environments` is random or fixed."""
+    try:
+      environments = Environments(request.args.get("environments", Environments.random.value))
+    except ValueError as error:
+      raise AnalysisError("environments is 'random' or 'fixed'") from error
+    return _json(workspace.stabilityAcrossTrials(request.args.getlist("trial"), request.args.get("assessment", ""), environments))
+
   @application.get("/api/v1/trials/<trialCode>/report")
   def report(trialCode: str) -> Response:
     """The Markdown report."""

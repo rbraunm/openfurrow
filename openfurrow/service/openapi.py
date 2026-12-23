@@ -13,7 +13,7 @@ from flask import Flask, Response
 from pydantic import BaseModel
 from pydantic.json_schema import models_json_schema
 
-from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, QuantalResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
+from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, CorrelationResult, DoseResponseResult, GeneralizedResult, QuantalResult, StabilityResult, MeanSeparation, OverTimeResult, RandomBlocksResult, RankResult, ReplicationPlan, SplitPlotResult, ValueSummary
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis
@@ -150,6 +150,11 @@ operations: dict[str, Operation] = {
   "analyzeAcrossTrials": Operation("Analysis", "One assessment of several trials analysed together.", CombinedResult, query={
     "trial": (list[str], "A trial; given once for each."), "assessment": (str, "The assessment every one of them has."),
     "environments": (str, "`random` (the default) or `fixed`.")}, required=("trial", "assessment")),
+  "stabilityAcrossTrials": Operation(
+    "Analysis", "How each treatment answers the environment over several trials: the regressions, the interaction's components and the agreement between "
+    "environments.", StabilityResult, query={
+      "trial": (list[str], "A trial; given once for each."), "assessment": (str, "The assessment every one of them has."),
+      "environments": (str, "`random` (the default) or `fixed`.")}, required=("trial", "assessment")),
   "report": Operation("Analysis", "The report as Markdown.", "text/markdown", query=_locale),
   "wordReport": Operation("Analysis", "The report as a Word file.", wordContentType, query=_locale),
   "analysisFiles": Operation("Analysis", "The data with programs for R and SAS and an Excel workbook, as a zip archive.", "application/zip"),
