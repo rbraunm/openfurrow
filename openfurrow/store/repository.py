@@ -747,17 +747,20 @@ def saveObservations(session: Session, trialCode: str, observations: list[Observ
         f"observation already exists for plot {observation.plotNumber}, "
         f"assessment '{observation.assessmentCode}' subsample {observation.subsample} in trial '{trialCode}'"
       )
-    numericValue, textValue = _splitValue(observation.value)
-    session.add(ObservationRow(
-      trialCode=trialCode,
-      plotNumber=observation.plotNumber,
-      assessmentCode=observation.assessmentCode,
-      subsample=observation.subsample or 0,
-      numericValue=numericValue,
-      textValue=textValue,
-      outOfRangeConfirmed=observation.outOfRangeConfirmed,
-    ))
+  insertRows(session, ObservationRow, [_observationValues(trialCode, observation) for observation in observations])
+  if observations and session.info.get(_byItsValues) != trialCode:
+    # Rows written this way are not in the session, which is what tells it a trial is to be weighed again.
+    session.info.setdefault(_toWeigh, set()).add(trialCode)
   session.flush()
+
+
+def _observationValues(trialCode: str, observation: Observation) -> dict:
+  numericValue, textValue = _splitValue(observation.value)
+  return {
+    "trialCode": trialCode, "plotNumber": observation.plotNumber, "assessmentCode": observation.assessmentCode,
+    "subsample": observation.subsample or 0, "numericValue": numericValue, "textValue": textValue,
+    "outOfRangeConfirmed": observation.outOfRangeConfirmed,
+  }
 
 
 def _observationOf(row: ObservationRow) -> Observation:
@@ -812,18 +815,17 @@ def changeObservations(
         gone += 1
         change -= _bytesOf(_observationOf(row))
         session.delete(row)
+    added = []
     for observation in observations:
       row = rows.get((observation.plotNumber, observation.assessmentCode, observation.subsample or 0))
       if row is None:
-        session.add(ObservationRow(
-          trialCode=trialCode, plotNumber=observation.plotNumber, assessmentCode=observation.assessmentCode,
-          subsample=observation.subsample or 0, numericValue=_splitValue(observation.value)[0], textValue=_splitValue(observation.value)[1],
-          outOfRangeConfirmed=observation.outOfRangeConfirmed))
+        added.append(_observationValues(trialCode, observation))
         continue
       gone += 1
       change -= _bytesOf(_observationOf(row))
       row.numericValue, row.textValue = _splitValue(observation.value)
       row.outOfRangeConfirmed = observation.outOfRangeConfirmed
+    insertRows(session, ObservationRow, added)
     session.flush()
   finally:
     session.info.pop(_byItsValues, None)
