@@ -65,8 +65,11 @@ def _commandMerge(args) -> int:
   print(f"Merged '{args.trialCode}' from {fromWhere}: {report.added} values added, {report.same} already the same, {len(report.disagreements)} disagreed about")
   for one in report.disagreements:
     print(f"  plot {one.plotNumber} {one.assessmentCode}{'' if one.subsample is None else f' subsample {one.subsample}'}: here {one.here!r}, there {one.there!r}")
-  if report.deviationsDiffer:
-    print("  the two stores record different deviations; those are not merged")
+  if report.deviationsAdded or report.deviationsSame:
+    print(f"  deviations: {report.deviationsAdded} brought in, {report.deviationsSame} already the same")
+  for one in report.deviationsDisagreed:
+    print(f"  deviation {one.hereNumber} here, {one.thereNumber} there: withdrawn {'here' if one.withdrawnHere else 'there'} only; "
+          f"neither was changed ({one.description})")
   print(f"Content hash here is now {workspace.contentHashFor(args.trialCode)[:12]}")
   return 0 if report.settled else 1
 

@@ -10058,7 +10058,7 @@
       "status": "source"
     },
     "web.transfer.deviationsDiffer": {
-      "text": "The two stores record different deviations. Those are not merged; look at both and record what is right here.",
+      "text": "A deviation both stores recorded was withdrawn in one of them only. Neither was changed; look at both and withdraw or keep it here.",
       "status": "source"
     },
     "web.transfer.notYours": {
@@ -10067,6 +10067,22 @@
     },
     "web.transfer.heading": {
       "text": "Send or fetch this trial",
+      "status": "source"
+    },
+    "web.transfer.deviationsMerged": {
+      "text": "{added} deviations brought in, {same} were already the same.",
+      "status": "source"
+    },
+    "web.transfer.deviationWithdrawn": {
+      "text": "Deviation {here} here, {there} there: withdrawn {where} only.",
+      "status": "source"
+    },
+    "web.transfer.here": {
+      "text": "here",
+      "status": "source"
+    },
+    "web.transfer.there": {
+      "text": "there",
       "status": "source"
     }
   }

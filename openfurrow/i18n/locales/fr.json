@@ -10058,7 +10058,7 @@
       "status": "machineDraft"
     },
     "web.transfer.deviationsDiffer": {
-      "text": "Les deux dépôts consignent des écarts différents. Ils ne sont pas fusionnés ; regardez les deux et consignez ici ce qui convient.",
+      "text": "Un écart consigné dans les deux dépôts n’a été retiré que dans l’un. Aucun n’a été modifié ; regardez les deux et retirez-le ou gardez-le ici.",
       "status": "machineDraft"
     },
     "web.transfer.notYours": {
@@ -10067,6 +10067,22 @@
     },
     "web.transfer.heading": {
       "text": "Envoyer ou rapatrier cet essai",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationsMerged": {
+      "text": "{added} écarts repris, {same} déjà identiques.",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationWithdrawn": {
+      "text": "Écart {here} ici, {there} là-bas : retiré {where} seulement.",
+      "status": "machineDraft"
+    },
+    "web.transfer.here": {
+      "text": "ici",
+      "status": "machineDraft"
+    },
+    "web.transfer.there": {
+      "text": "là-bas",
       "status": "machineDraft"
     }
   }

@@ -21,7 +21,15 @@
   <ul>{% for one in merged.disagreements %}<li><span class="code">{{ one.assessmentCode }}</span> {{ t.text('web.transfer.plot', plot=t.integer(one.plotNumber)) }}: <bdi>{{ one.here }}</bdi> / <bdi>{{ one.there }}</bdi></li>{% endfor %}</ul>
 </div>
 {% endif %}
-{% if merged.deviationsDiffer %}<div class="warning" role="note">{{ t.text('web.transfer.deviationsDiffer') }}</div>{% endif %}
+{% if merged.deviationsAdded or merged.deviationsSame %}
+<p>{{ t.text('web.transfer.deviationsMerged', added=t.integer(merged.deviationsAdded), same=t.integer(merged.deviationsSame)) }}</p>
+{% endif %}
+{% if merged.deviationsDisagreed %}
+<div class="warning" role="note">
+  <p>{{ t.text('web.transfer.deviationsDiffer') }}</p>
+  <ul>{% for one in merged.deviationsDisagreed %}<li>{{ t.text('web.transfer.deviationWithdrawn', here=t.integer(one.hereNumber), there=t.integer(one.thereNumber), where=t.text('web.transfer.here' if one.withdrawnHere else 'web.transfer.there')) }} <bdi>{{ one.description }}</bdi></li>{% endfor %}</ul>
+</div>
+{% endif %}
 {% endif %}
 {% if mayManage or mayEnter %}
 <form class="import-form" method="post" enctype="multipart/form-data" action="{{ url_for('web.transferTrial', trialCode=package.trial.trialCode, locale=localeArgument) }}">

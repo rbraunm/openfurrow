@@ -88,7 +88,7 @@ from openfurrow.importers.layoutCsv import LayoutFileError, readLayoutCsv as _re
 from openfurrow.importers.weatherCsv import WeatherFileError, readWeatherCsv as _readWeatherCsv
 from openfurrow.design import generateLayout as _generateLayout
 from openfurrow.fieldWork import WorkItem, workDue as _workDue
-from openfurrow.merge import MergeReport, partsThatDiffer, valuesToMerge
+from openfurrow.merge import MergeReport, deviationsToMerge as _deviationsToMerge, partsThatDiffer, valuesToMerge
 from openfurrow.exchange import (
   BundleContext as _BundleContext,
   CarriedSetting as _CarriedSetting,
@@ -1989,10 +1989,10 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     return trialCode
 
   def mergeValues(self, trialCode: str, other: TrialDocument, fromWhere: str) -> MergeReport:
-    """Bring in the values of the same trial kept in another store: those this one lacks, with a reason naming where they came from.
+    """Bring in the values and the deviations of the same trial kept in another store: those this one lacks, with a reason naming where they came from.
 
     The two must agree on the package and the layout. A plot both have a value for is left as it is and named in the report, so that whoever
-    runs the merge decides; nothing is overwritten here.
+    runs the merge decides; nothing is overwritten here. A deviation both recorded, which one of them withdrew, is named in the same way.
     """
     if other.package.trial.trialCode != trialCode:
       raise StoreError(f"the trial given is '{other.package.trial.trialCode}', not '{trialCode}'")
@@ -2009,11 +2009,24 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         self._requireEditable(session, trialCode, EditArea.values)
         _saveObservations(session, trialCode, added)
         self._writeRevisions(session, trialCode, added, ValueSource.merged, reason=f"merged from {fromWhere}")
+    carried, deviationsSame, deviationsDisagreed = _deviationsToMerge(here.deviations, other.deviations)
+    if carried:
+      with self._acting(Permission.editRecord, f"trial:{trialCode}") as session:
+        self._requireEditable(session, trialCode, EditArea.values)
+        package = _loadPackage(session, trialCode)
+        recorded = _loadDeviations(session, trialCode)
+        numbered = [_numbered(len(recorded) + place + 1, one.facts(), one.withdrawal) for place, one in enumerate(carried)]
+        _checkDeviations(package, self._layoutIn(session, package), recorded + numbered)
+        _saveDeviations(session, trialCode, numbered)
+        for one in numbered:
+          self._audit(session, "deviation.merge", f"trial:{trialCode}", {
+            "deviation": one.model_dump(mode="json"), "from": fromWhere})
     report = MergeReport(trialCode=trialCode, added=len(added), same=same, disagreements=disagreements,
-                         deviationsDiffer=[one.model_dump(mode="json") for one in here.deviations] != [one.model_dump(mode="json") for one in other.deviations])
+                         deviationsAdded=len(carried), deviationsSame=deviationsSame, deviationsDisagreed=deviationsDisagreed)
     with self._acting(Permission.enterValues, f"trial:{trialCode}") as session:
       self._audit(session, "values.merge", f"trial:{trialCode}", {
-        "from": fromWhere, "added": report.added, "same": report.same, "disagreements": len(report.disagreements), "deviationsDiffer": report.deviationsDiffer})
+        "from": fromWhere, "added": report.added, "same": report.same, "disagreements": len(report.disagreements),
+        "deviationsAdded": report.deviationsAdded, "deviationsSame": report.deviationsSame, "deviationsDisagreed": len(report.deviationsDisagreed)})
     return report
 
   def bundleFor(self, trialCode: str) -> bytes:

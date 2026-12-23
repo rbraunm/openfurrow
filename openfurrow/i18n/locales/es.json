@@ -10058,7 +10058,7 @@
       "status": "machineDraft"
     },
     "web.transfer.deviationsDiffer": {
-      "text": "Los dos almacenes registran desviaciones distintas. No se incorporan; mire ambas y registre aquí lo que corresponda.",
+      "text": "Una desviación registrada en ambos almacenes se retiró solo en uno. No se ha cambiado ninguna; mire ambas y retírela o manténgala aquí.",
       "status": "machineDraft"
     },
     "web.transfer.notYours": {
@@ -10067,6 +10067,22 @@
     },
     "web.transfer.heading": {
       "text": "Enviar o traer este ensayo",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationsMerged": {
+      "text": "{added} desviaciones incorporadas, {same} ya eran iguales.",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationWithdrawn": {
+      "text": "Desviación {here} aquí, {there} allí: retirada solo {where}.",
+      "status": "machineDraft"
+    },
+    "web.transfer.here": {
+      "text": "aquí",
+      "status": "machineDraft"
+    },
+    "web.transfer.there": {
+      "text": "allí",
       "status": "machineDraft"
     }
   }

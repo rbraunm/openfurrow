@@ -10058,7 +10058,7 @@
       "status": "machineDraft"
     },
     "web.transfer.deviationsDiffer": {
-      "text": "يسجل المخزنان انحرافات مختلفة. وهي لا تُدمج؛ فانظر في كليهما وسجل هنا ما هو صحيح.",
+      "text": "انحراف سجله المخزنان سُحب في أحدهما فقط. لم يُغير أي منهما؛ فانظر في كليهما واسحبه أو أبقه هنا.",
       "status": "machineDraft"
     },
     "web.transfer.notYours": {
@@ -10067,6 +10067,22 @@
     },
     "web.transfer.heading": {
       "text": "إرسال هذه التجربة أو جلبها",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationsMerged": {
+      "text": "أُدخل ⁦{added}⁩ انحرافا، و⁦{same}⁩ كانت متطابقة.",
+      "status": "machineDraft"
+    },
+    "web.transfer.deviationWithdrawn": {
+      "text": "الانحراف ⁦{here}⁩ هنا و⁦{there}⁩ هناك: سُحب ⁦{where}⁩ فقط.",
+      "status": "machineDraft"
+    },
+    "web.transfer.here": {
+      "text": "هنا",
+      "status": "machineDraft"
+    },
+    "web.transfer.there": {
+      "text": "هناك",
       "status": "machineDraft"
     }
   }

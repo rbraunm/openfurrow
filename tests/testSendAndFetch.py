@@ -11,6 +11,7 @@ from openfurrow.config import defaultConfig
 from openfurrow.i18n import translatorFor
 from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.schema import DeviationFacts, Observation
+from openfurrow.schema.deviation import Withdrawal
 from openfurrow.service import createApp
 from openfurrow.service.runner import makeServer
 from openfurrow.workspace import Workspace
@@ -132,13 +133,35 @@ def testWhereTheTwoDisagreeNothingIsOverwritten(desk, capsys):
   assert {one.plotNumber: one.value for one in here.loadObservations("KIT-1")} == {101: 101.0, 102: 102.0, 103: 7.5}, "what is here stays, and what is only there comes in"
 
 
-def testADeviationOnlyOneStoreRecordsIsSaid(desk, capsys):
+def deerInThePlot(number=101):
+  return DeviationFacts(kind="plotLostOrDamaged", noticedOn="2026-06-09", noticedBy="Field lead", description=f"Deer in plot {number}", extent="plots",
+                        plotNumbers=[number], consequence="valuesExcluded", excludedAssessmentCodes=["YIELD"])
+
+
+def testADeviationOnlyOneStoreRecordsComesInWithTheValues(desk, capsys):
   here, there, address, path = desk
   valuesIn(there, [101])
-  there.recordDeviation("KIT-1", DeviationFacts(kind="plotLostOrDamaged", noticedOn="2026-06-09", noticedBy="Field lead", description="Deer in the plot", extent="plots",
-                                                plotNumbers=[101], consequence="valuesExcluded", excludedAssessmentCodes=["YIELD"]))
+  there.recordDeviation("KIT-1", deerInThePlot())
+  here.recordDeviation("KIT-1", deerInThePlot(102))
   code, told = said(capsys, "merge", path, "KIT-1", address)
-  assert code == 1 and "different deviations; those are not merged" in told and here.deviations("KIT-1") == []
+  assert code == 0 and "deviations: 1 brought in, 0 already the same" in told
+  carried = [one for one in here.deviations("KIT-1") if one.description == "Deer in plot 101"]
+  assert [one.number for one in here.deviations("KIT-1")] == [1, 2], "what comes in is numbered after what is here"
+  assert len(carried) == 1 and carried[0].number == 2 and carried[0].plotNumbers == [101]
+  assert [one.description for one in there.deviations("KIT-1")] == ["Deer in plot 101"], "nothing goes the other way"
+  [event] = [one for one in here.auditEvents("trial:KIT-1") if one.action == "deviation.merge"]
+  assert event.detail["deviation"]["description"] == "Deer in plot 101" and event.detail["from"] == address
+  assert "deviations: 0 brought in, 1 already the same" in said(capsys, "merge", path, "KIT-1", address)[1]
+
+
+def testADeviationWithdrawnInOneStoreOnlyIsLeftToAPerson(desk, capsys):
+  here, there, address, path = desk
+  there.recordDeviation("KIT-1", deerInThePlot())
+  assert said(capsys, "merge", path, "KIT-1", address)[0] == 0
+  there.withdrawDeviation("KIT-1", 1, Withdrawal(withdrawnOn="2026-06-10", withdrawnBy="Field lead", reason="It was a hare"))
+  code, told = said(capsys, "merge", path, "KIT-1", address)
+  assert code == 1 and "withdrawn there only" in told and "deviation 1 here, 1 there" in told
+  assert here.deviations("KIT-1")[0].withdrawal is None, "a withdrawal is not carried over a person's head"
 
 
 def testAnotherTrialOfTheSameCodeIsRefused(desk, newStore, capsys):
