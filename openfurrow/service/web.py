@@ -817,6 +817,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
     context = {
       "trialCode": trialCode,
       "reportHtml": _reportHTML(built, translator),
+      "paperSize": workspace.paperSizeFor(trialCode).cssSize,
     }
     return Response(render_template("report.html", **context, **_localeContext(translator)))
 

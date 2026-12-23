@@ -133,6 +133,7 @@ from openfurrow.interop.fieldbook import (
   writeTraitFile as _writeTraitFile,
 )
 from openfurrow.reports import buildReport as _buildReport
+from openfurrow.reports.paper import PaperSize
 from openfurrow.reports.sections import sectionsIn
 from openfurrow.reports.report import ReportWithCharts, buildReportWithCharts as _buildReportWithCharts
 from openfurrow.schema import (
@@ -525,6 +526,7 @@ class AnalysisSettings:
   letterhead: str | None
   boxPlots: bool
   otherUnits: bool
+  paperSize: PaperSize
   effective: list[EffectiveSetting]
 
 
@@ -889,6 +891,15 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       if key in ("identity.passwordSignIn", "identity.emergencyAccount"):
         self._requireAWayInForEmergencies(session)
 
+  def paperSizeFor(self, trialCode: str) -> PaperSize:
+    """The sheet this trial's printed pages are laid out for (setting report.paperSize)."""
+    with _readSnapshot(self._engine) as session:
+      self._require(session, Permission.view, f"trial:{trialCode}")
+      for setting in _effectiveSettings(session, f"trial:{trialCode}"):
+        if setting.key == "report.paperSize":
+          return setting.value
+    raise StoreError("the setting report.paperSize is not defined")
+
   def effectiveSettings(self, scope: str) -> list[EffectiveSetting]:
     """Every setting's value at a scope, and where it was set."""
     with self._acting(Permission.view, scope) if scope != "server" else _sessionScope(self._engine) as session:
@@ -966,7 +977,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         AnalysisSettings(
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
-          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], effective=effective,
+          rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], otherUnits=values["report.otherUnits"], paperSize=values["report.paperSize"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _keptApprovals(session, trialCode),
         _keptDeposits(session, trialCode), _loadPlotNotes(session, trialCode), _loadSamples(session, trialCode),
         _loadSubmissions(session, trialCode))

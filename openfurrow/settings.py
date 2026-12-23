@@ -29,6 +29,7 @@ from openfurrow.editing import (
   settingKey as editSettingKey,
 )
 from openfurrow.identity.model import normalizedUserName, PasswordSignIn, Permission, SignInMode
+from openfurrow.reports.paper import PaperSize
 from openfurrow.reports.sections import checkedLetterhead, checkedSections, sections
 from openfurrow.schema.valueRecord import ChangeReason
 from openfurrow.retention import RetentionPolicy, StorageArea, checkedRule, defaultRuleOf, policiesOf, settingKey
@@ -111,6 +112,7 @@ definitions: dict[str, SettingDefinition] = {
     SettingDefinition("report.otherUnits", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.boxPlots", TypeAdapter(bool), False, everyScope),
     SettingDefinition("report.letterhead", TypeAdapter(Annotated[str, AfterValidator(checkedLetterhead)] | None), None, everyScope),
+    SettingDefinition("report.paperSize", TypeAdapter(PaperSize), PaperSize.letter, everyScope),
     SettingDefinition("identity.signInMode", TypeAdapter(SignInMode), SignInMode.open, frozenset({SettingScope.server})),
     SettingDefinition("identity.passwordSignIn", TypeAdapter(PasswordSignIn), PasswordSignIn.everyone, serverOnly),
     SettingDefinition("identity.emergencyAccount", TypeAdapter(Annotated[str, AfterValidator(normalizedUserName)] | None), None, serverOnly),

@@ -10,6 +10,7 @@ import markdown as markdownLibrary
 
 from openfurrow.i18n import Translator
 from openfurrow.interop.wordDocument import reportDocument
+from openfurrow.reports.paper import PaperSize
 from openfurrow.reports.figures import figureOf
 from openfurrow.reports.report import ReportWithCharts
 
@@ -34,8 +35,9 @@ def reportHTML(built: ReportWithCharts, translator: Translator) -> str:
   return body
 
 
-def reportInWord(built: ReportWithCharts, translator: Translator) -> bytes:
+def reportInWord(built: ReportWithCharts, translator: Translator, paperSize: PaperSize = PaperSize.letter) -> bytes:
   """A report as a .docx file."""
   heading = re.search(r"^# (.+)$", built.markdown, re.M)
   markers = [built.markerFor(index) for index in range(len(built.charts))]
-  return reportDocument(renderMarkdown(built.markdown), built.charts, markers, heading.group(1) if heading else "OpenFurrow", translator)
+  return reportDocument(renderMarkdown(built.markdown), built.charts, markers,
+                        heading.group(1) if heading else "OpenFurrow", translator, paperSize)

@@ -11556,6 +11556,10 @@
     "report.samples.reference": {
       "text": "الشحنة {submission} إلى {laboratory} مُبلّغ عنها تحت {reference}.",
       "status": "machineDraft"
+    },
+    "web.administration.setting.report.paperSize": {
+      "text": "الورقة التي يُنسّق عليها التقرير المطبوع والصفحات التي تُطبع. letter: 8.5 في 11 بوصة، كما تُطبع في أمريكا الشمالية. a4: 210 في 297 ملمترًا، كما تُطبع في بقية العالم.",
+      "status": "machineDraft"
     }
   }
 }

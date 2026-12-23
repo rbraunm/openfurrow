@@ -11,6 +11,7 @@ import pytest
 from analysisDocuments import codes, documentOf, kinds
 from openfurrow.cli.main import main
 from openfurrow.identity import Actor
+from openfurrow.reports.paper import PaperSize
 from openfurrow.service import createApp
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
@@ -116,3 +117,26 @@ def testManyPairsWithUnequalReplicationAreToldByTheirCriticalDifference(store):
   rows = [line for line in section.splitlines() if re.match(r"\| [\d.]+ \|", line)]
   assert len(rows) == 2 and rows[0].endswith("| all other pairs |") and rows[1].endswith(f"| {short} with every other treatment |")
   assert float(rows[0].split("|")[1]) < float(rows[1].split("|")[1])
+
+
+def testTheSheetFollowsTheSettingAndTheLetterSizeIsTheDefault(store):
+  code = added(store, documentOf({"designType": "rcbd", "replications": 3}, treatments=codes))
+  page = partsOf(store.wordReport(code))["word/document.xml"].iter(f"{word}pgSz")
+  size = next(page)
+  assert (size.get(f"{word}w"), size.get(f"{word}h")) == ("12240", "15840")
+  store.setSetting(f"trial:{code}", "report.paperSize", "a4")
+  size = next(partsOf(store.wordReport(code))["word/document.xml"].iter(f"{word}pgSz"))
+  assert (size.get(f"{word}w"), size.get(f"{word}h")) == ("11906", "16838")
+  assert store.paperSizeFor(code) is PaperSize.a4
+
+
+def testThePagesThatPrintSayWhichSheetTheyAreLaidOutFor(store, newStore):
+  code = added(store, documentOf({"designType": "rcbd", "replications": 3}, treatments=codes))
+  client = createApp(newStore("word")).test_client()
+  for address in (f"/trials/{code}/labels", f"/trials/{code}/field-sheet", f"/trials/{code}/signs",
+                  f"/trials/{code}/report"):
+    page = client.get(address).get_data(as_text=True)
+    assert "@page { size: letter; }" in page, address
+  store.setSetting(f"trial:{code}", "report.paperSize", "a4")
+  assert "@page { size: A4; }" in client.get(f"/trials/{code}/labels").get_data(as_text=True)
+  assert "@page" not in client.get("/").get_data(as_text=True)

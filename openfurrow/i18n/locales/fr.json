@@ -11556,6 +11556,10 @@
     "report.samples.reference": {
       "text": "L’envoi {submission} a {laboratory} est rapporte sous la reference {reference}.",
       "status": "machineDraft"
+    },
+    "web.administration.setting.report.paperSize": {
+      "text": "La feuille pour laquelle le rapport imprime et les pages a imprimer sont mis en page. letter : 8,5 sur 11 pouces, comme on imprime en Amerique du Nord. a4 : 210 sur 297 millimetres, comme on imprime dans le reste du monde.",
+      "status": "machineDraft"
     }
   }
 }

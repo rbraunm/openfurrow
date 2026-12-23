@@ -37,7 +37,8 @@ def registerSignPages(blueprint: Blueprint, workspace: Workspace, translatorOf: 
       plot["treatmentName"] = names.get(plot["treatment"], "")
     settings = {setting.key: setting.value for setting in workspace.effectiveSettings(f"trial:{trialCode}")}
     return {"package": package, "plots": plots, "lines": treatmentLines(package, translator, bool(settings["report.otherUnits"])),
-            "blind": request.args.get("blind") == "yes", **contextOf(translator)}
+            "blind": request.args.get("blind") == "yes", "paperSize": workspace.paperSizeFor(trialCode).cssSize,
+            **contextOf(translator)}
 
   @blueprint.get("/trials/<trialCode>/signs")
   def signs(trialCode: str) -> Response:

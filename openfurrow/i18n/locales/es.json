@@ -11556,6 +11556,10 @@
     "report.samples.reference": {
       "text": "El envio {submission} a {laboratory} se informa con la referencia {reference}.",
       "status": "machineDraft"
+    },
+    "web.administration.setting.report.paperSize": {
+      "text": "La hoja para la que se componen el informe impreso y las paginas que se imprimen. letter: 8,5 por 11 pulgadas, como se imprime en America del Norte. a4: 210 por 297 milimetros, como se imprime en el resto del mundo.",
+      "status": "machineDraft"
     }
   }
 }

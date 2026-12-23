@@ -11556,6 +11556,10 @@
     "report.samples.reference": {
       "text": "Consignment {submission} to {laboratory} is reported under {reference}.",
       "status": "source"
+    },
+    "web.administration.setting.report.paperSize": {
+      "text": "The sheet a printed report and the pages that print are laid out for. letter: 8.5 by 11 inches, as North America prints. a4: 210 by 297 millimetres, as the rest of the world prints.",
+      "status": "source"
     }
   }
 }

@@ -62,6 +62,7 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
       "samples": taken,
       "submissions": sent,
       "sentIn": {one.sampleCode: submissionOfSample(one.sampleCode, sent) for one in taken},
+      "paperSize": workspace.paperSizeFor(trialCode).cssSize,
       "held": samplesHeld(taken, sent),
       "plots": [plot.plotNumber for plot in workspace.layoutFor(trialCode).plots],
       "assessments": [one for one in package.assessments if one.calculation is None],

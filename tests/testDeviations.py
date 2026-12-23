@@ -792,7 +792,8 @@ def testEveryFactOfADeviationSurvivesTheStoreTheExchangeAndTheBundle(newStore, t
     assert received.excludedPlots(trialCode, "Y") == source.excludedPlots(trialCode, "Y")
   assert sorted(source.excludedPlots(trialCode, "Y")) == sorted(original.deviations[0].plotNumbers)
   [added] = [event for event in fromJson.auditEvents() if event.action == "trial.add"]
-  assert added.detail == {"place": standardPath, "values": 24, "deviations": 3, "plotNotes": 0}
+  assert added.detail == {"place": standardPath, "values": 24, "deviations": 3, "plotNotes": 0,
+                          "samples": 0, "submissions": 0}
   with sessionScope(source._engine) as session:
     assert contentHash(storedDocument(session, trialCode)) == source.contentHashFor(trialCode)
 

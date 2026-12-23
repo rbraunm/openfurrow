@@ -96,4 +96,5 @@ def registerQualityPages(blueprint: Blueprint, workspace: Workspace, translatorO
       if code not in known:
         raise NotFoundError(f"no assessment '{code}' in trial '{trialCode}'")
     columns = [{"assessment": package.assessmentFor(code), "rating": package.ratingFor(code), "limits": limitsText(package.ratingFor(code), translator)} for code in codes]
-    return Response(render_template("fieldSheet.html", package=package, columns=columns, codes=codes, plots=walkingOrder(layout), **contextOf(translator)))
+    return Response(render_template("fieldSheet.html", package=package, columns=columns, codes=codes, plots=walkingOrder(layout),
+                                    paperSize=workspace.paperSizeFor(trialCode).cssSize, **contextOf(translator)))

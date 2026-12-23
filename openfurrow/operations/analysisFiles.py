@@ -20,9 +20,10 @@ class AnalysisFileOperations:
     return analysisFiles(self._documentOf(trial), {one.key: jsonValue(one.key, one.value) for one in trial.settings.effective})
 
   def wordReport(self, trialCode: str, locale: str = sourceLocale) -> bytes:
-    """The trial's report as a Word file, its charts among the text."""
+    """The trial's report as a Word file, its charts among the text, on the sheet the setting report.paperSize names."""
     from openfurrow.reports.rendering import reportInWord
-    return reportInWord(self.buildReportWithCharts(trialCode, secrets.token_hex(12), locale), translatorFor(locale))
+    built = self.buildReportWithCharts(trialCode, secrets.token_hex(12), locale)
+    return reportInWord(built, translatorFor(locale), self._analysed(trialCode).settings.paperSize)
 
   def dataset(self, trialCode: str, facts: DatasetFacts) -> bytes:
     """The trial as a dataset to publish: tables, dictionary, methods, licence and checksums, without the names of people."""

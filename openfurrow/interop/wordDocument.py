@@ -14,6 +14,7 @@ from openfurrow.interop.workbook import plainText
 from openfurrow.reports.biplots import Biplot, biplotRange
 from openfurrow.reports.boxCharts import BoxChart, boxAxisRange
 from openfurrow.reports.charts import MeansChart, axisRange, tickDecimals
+from openfurrow.reports.paper import PaperSize
 from openfurrow.reports.curveCharts import CurveChart, curveAxisRange, standIn
 from openfurrow.reports.figures import Chart
 from openfurrow.reports.lineCharts import LineChart, lineAxisRange
@@ -328,7 +329,8 @@ def _styles(locale: str) -> str:
     '<w:tcPr><w:shd w:val="clear" w:color="auto" w:fill="E9EFF0"/></w:tcPr></w:tblStylePr></w:style></w:styles>')
 
 
-def reportDocument(html: str, charts: list[Chart], markers: list[str], title: str, translator: Translator) -> bytes:
+def reportDocument(html: str, charts: list[Chart], markers: list[str], title: str, translator: Translator,
+                   paperSize: PaperSize = PaperSize.letter) -> bytes:
   """The Word file of a report given as the HTML its Markdown makes, with each chart where its marker stands; the same report gives the same bytes."""
   isRightToLeft = translator.direction == "rtl"
   placed = {marker: _chartInText(chart, number, isRightToLeft) for number, (marker, chart) in enumerate(zip(markers, charts, strict=True), start=1)}
@@ -339,7 +341,8 @@ def reportDocument(html: str, charts: list[Chart], markers: list[str], title: st
   if content.count("<w:drawing>") != len(charts):
     raise RuntimeError(f"{content.count('<w:drawing>')} of the report's {len(charts)} charts found their place")
   direction = "<w:bidi/>" if isRightToLeft else ""
-  section = ('<w:sectPr><w:footerReference w:type="default" r:id="footer"/><w:pgSz w:w="12240" w:h="15840"/>'
+  width, height = paperSize.twips
+  section = (f'<w:sectPr><w:footerReference w:type="default" r:id="footer"/><w:pgSz w:w="{width}" w:h="{height}"/>'
              f'<w:pgMar w:top="1200" w:right="1200" w:bottom="1100" w:left="1200" w:header="600" w:footer="500" w:gutter="0"/>{direction}</w:sectPr>')
   numbers = range(1, len(charts) + 1)
   page = '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> {} </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>1</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>'
