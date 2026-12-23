@@ -1017,6 +1017,10 @@
       "text": "Sustancias de ensayo, de control y de referencia",
       "status": "machineDraft"
     },
+    "report.heading.qualityAssurance": {
+      "text": "Garantía de calidad",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2745,6 +2749,42 @@
       "text": "Alguno de los lotes anteriores no se ha caracterizado: no se determinó qué es, su concentración ni su pureza antes de usarlo.",
       "status": "machineDraft"
     },
+    "report.quality.statement": {
+      "text": "La unidad de garantía de calidad realizó las inspecciones siguientes y comunicó lo encontrado a la dirección y al director del estudio en las fechas indicadas.",
+      "status": "machineDraft"
+    },
+    "report.quality.column.kind": {
+      "text": "Qué se inspeccionó",
+      "status": "machineDraft"
+    },
+    "report.quality.column.phase": {
+      "text": "Fase",
+      "status": "machineDraft"
+    },
+    "report.quality.column.inspectedOn": {
+      "text": "Día",
+      "status": "machineDraft"
+    },
+    "report.quality.column.inspectedBy": {
+      "text": "Por quién",
+      "status": "machineDraft"
+    },
+    "report.quality.column.reportedToManagementOn": {
+      "text": "Comunicado a la dirección",
+      "status": "machineDraft"
+    },
+    "report.quality.column.reportedToDirectorOn": {
+      "text": "Comunicado al director del estudio",
+      "status": "machineDraft"
+    },
+    "report.quality.departures": {
+      "text": "{count} inspección(es) encontraron que el estudio se apartó de su protocolo sin autorización.",
+      "status": "machineDraft"
+    },
+    "report.quality.notReported": {
+      "text": "{count} inspección(es) no se han comunicado tanto a la dirección como al director del estudio.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Su cuenta",
       "status": "machineDraft"
@@ -3637,6 +3677,10 @@
       "text": "Meter ensayos en el archivo y sacarlos",
       "status": "machineDraft"
     },
+    "web.administration.permission.inspectQuality": {
+      "text": "Inspeccionar estudios para la unidad de garantía de calidad",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "Inicio de sesión mediante un servidor Apereo CAS.",
       "status": "machineDraft"
@@ -4079,6 +4123,10 @@
     },
     "web.administration.role.archivist": {
       "text": "Archivero",
+      "status": "machineDraft"
+    },
+    "web.administration.role.qualityAssurance": {
+      "text": "Garantía de calidad",
       "status": "machineDraft"
     },
     "web.administration.roles.all": {
@@ -7309,6 +7357,46 @@
       "text": "Cantidad tomada",
       "status": "machineDraft"
     },
+    "web.record.label.Inspection.inspectionID": {
+      "text": "Número",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.trialCode": {
+      "text": "Ensayo",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.kind": {
+      "text": "Qué se inspeccionó",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.phase": {
+      "text": "Qué fase",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.inspectedOn": {
+      "text": "Día",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.inspectedBy": {
+      "text": "Por quién",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.findings": {
+      "text": "Lo que se encontró",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.unauthorizedDeparture": {
+      "text": "El estudio se apartó de su protocolo sin autorización",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.reportedToManagementOn": {
+      "text": "Comunicado a la dirección el",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.reportedToDirectorOn": {
+      "text": "Comunicado al director del estudio el",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "el producto formulado",
       "status": "machineDraft"
@@ -7447,6 +7535,26 @@
     },
     "web.record.choice.MovementKind.reserved": {
       "text": "Guardado como muestra de reserva",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.studyPhase": {
+      "text": "Una fase del estudio",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.facility": {
+      "text": "Las instalaciones",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.process": {
+      "text": "Un proceso",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.dataAudit": {
+      "text": "Los datos brutos",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.finalReport": {
+      "text": "El informe final frente a los datos brutos",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -9479,6 +9587,118 @@
     },
     "web.batches.reserveDue": {
       "text": "El trabajo duró más de cuatro semanas, por lo que se guarda una muestra de reserva de cada lote. No consta ninguna para:",
+      "status": "machineDraft"
+    },
+    "web.schedule.heading": {
+      "text": "Programa maestro",
+      "status": "machineDraft"
+    },
+    "web.schedule.intro": {
+      "text": "Todos los estudios de los que lleva cuenta la unidad de garantía de calidad, indexados por la sustancia que ensayan: el sistema en que se realizan, lo que preguntan, cuándo empezó su trabajo, en qué punto están, quién los paga y quién los dirige.",
+      "status": "machineDraft"
+    },
+    "web.schedule.nothing": {
+      "text": "Todavía no hay ningún estudio del que llevar cuenta.",
+      "status": "machineDraft"
+    },
+    "web.schedule.download": {
+      "text": "Descargar el programa",
+      "status": "machineDraft"
+    },
+    "web.schedule.noSubstance": {
+      "text": "sin sustancia de ensayo indicada",
+      "status": "machineDraft"
+    },
+    "web.schedule.unreported": {
+      "text": "{count} sin comunicar",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.substances": {
+      "text": "Sustancia de ensayo",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.code": {
+      "text": "Ensayo",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.title": {
+      "text": "Título",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.testSystem": {
+      "text": "Sistema de ensayo",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.nature": {
+      "text": "Naturaleza del estudio",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.startedOn": {
+      "text": "Inicio del trabajo",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.status": {
+      "text": "Estado",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.sponsor": {
+      "text": "Promotor",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.studyDirector": {
+      "text": "Director del estudio",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.inspections": {
+      "text": "Inspecciones",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.lastInspectedOn": {
+      "text": "Última inspección",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.planned": {
+      "text": "Planificado",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.running": {
+      "text": "En curso",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.closed": {
+      "text": "Cerrado",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.archived": {
+      "text": "En el archivo",
+      "status": "machineDraft"
+    },
+    "web.inspections.heading": {
+      "text": "Inspecciones",
+      "status": "machineDraft"
+    },
+    "web.inspections.intro": {
+      "text": "Lo que la unidad de garantía de calidad examinó en este estudio, lo que encontró y cuándo lo comunicó a la dirección y al director del estudio.",
+      "status": "machineDraft"
+    },
+    "web.inspections.nothing": {
+      "text": "Este estudio no se ha inspeccionado.",
+      "status": "machineDraft"
+    },
+    "web.inspections.add": {
+      "text": "Registrar una inspección",
+      "status": "machineDraft"
+    },
+    "web.inspections.addIntro": {
+      "text": "Quien inspecciona un estudio es independiente de quien lo realiza: una cuenta que puede introducir los valores del ensayo no puede registrar una inspección de este.",
+      "status": "machineDraft"
+    },
+    "web.inspections.departure": {
+      "text": "se apartó del protocolo sin autorización",
+      "status": "machineDraft"
+    },
+    "web.inspections.notYet": {
+      "text": "todavía no",
       "status": "machineDraft"
     },
     "health.store.ok": {

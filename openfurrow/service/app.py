@@ -19,6 +19,7 @@ from openfurrow.retention import RetentionError
 from openfurrow.interop.brapi import BrAPIError
 from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.schema import TrialPackage
+from openfurrow.schema.inspection import Inspection
 from openfurrow.schema.valueRecord import HeldValue
 from openfurrow.identity.model import Actor, SignInMode
 from openfurrow.service.brapiRoutes import brapiPrefix, registerBrAPIRoutes
@@ -369,6 +370,19 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   @application.get("/api/v1/trials/<trialCode>/values/<assessmentCode>/summary")
   def summarizeValues(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.summarizeValues(trialCode, assessmentCode))
+
+  @application.get("/api/v1/master-schedule")
+  def masterSchedule() -> Response:
+    return _json(workspace.masterSchedule())
+
+  @application.get("/api/v1/trials/<trialCode>/inspections")
+  def trialInspections(trialCode: str) -> Response:
+    return _json(workspace.inspections(trialCode))
+
+  @application.post("/api/v1/trials/<trialCode>/inspections")
+  def recordInspection(trialCode: str) -> Response:
+    asked = Inspection.model_validate(json.loads(request.get_data()) | {"trialCode": trialCode})
+    return _json(workspace.recordInspection(asked), 201)
 
   @application.get("/api/v1/batches")
   def batches() -> Response:

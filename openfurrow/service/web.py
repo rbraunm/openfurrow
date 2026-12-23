@@ -35,6 +35,7 @@ from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
 from openfurrow.service.archivePages import registerArchivePages
 from openfurrow.service.batchPages import registerBatchPages
+from openfurrow.service.inspectionPages import registerInspectionPages
 from openfurrow.service.calendarPages import registerCalendarPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
@@ -202,6 +203,8 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "trialBatches": workspace.batchesOf(trialCode),
       "batchesMissing": workspace.batchesMissing(trialCode),
       "reserveSamplesDue": workspace.reserveSamplesDue(trialCode) if rules["records.underGLP"].value else [],
+      "inspectionCount": len(workspace.inspections(trialCode)),
+      "mayInspect": Permission.inspectQuality in held,
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator) | deviationContext(workspace, trialCode)
 
@@ -538,6 +541,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerInstrumentPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerBatchPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerInspectionPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerFieldBookPages(blueprint, workspace, _translator, _localeContext)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.schedule.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t.text('web.schedule.heading') }}</h1>
+  <a class="download" href="{{ url_for('web.masterScheduleFile', locale=localeArgument) }}">{{ t.text('web.schedule.download') }}</a>
+</div>
+<p class="intro">{{ t.text('web.schedule.intro') }}</p>
+{% if not entries %}<p class="notice">{{ t.text('web.schedule.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    {% for column in columns %}<th scope="col"{% if column == 'inspections' %} class="num"{% endif %}>{{ t.text('web.schedule.column.' ~ column) }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+    {% for entry in entries %}
+    <tr>
+      <th scope="row" dir="auto">{% if entry.substances %}{{ entry.substances | join(', ') }}{% else %}{{ t.text('web.schedule.noSubstance') }}{% endif %}</th>
+      <td><a class="code" href="{{ url_for('web.trial', trialCode=entry.trialCode, locale=localeArgument) }}">{{ entry.trialCode }}</a></td>
+      <td dir="auto">{{ entry.title }}</td><td dir="auto">{{ entry.testSystem }}</td><td dir="auto">{{ entry.nature }}</td>
+      <td>{% if entry.startedOn %}{{ t.date(entry.startedOn) }}{% endif %}</td>
+      <td>{{ t.text('web.schedule.status.' ~ entry.status.value) }}</td>
+      <td dir="auto">{{ entry.sponsor or '' }}</td>
+      <td>{% if entry.studyDirector %}<span class="code">{{ entry.studyDirector }}</span>{% else %}{{ t.text('web.handOver.nobody') }}{% endif %}</td>
+      <td class="num"><a href="{{ url_for('web.inspections', trialCode=entry.trialCode, locale=localeArgument) }}">{{ t.integer(entry.inspections) }}</a>{% if entry.unreported %} <strong>({{ t.text('web.schedule.unreported', count=t.integer(entry.unreported)) }})</strong>{% endif %}</td>
+      <td>{% if entry.lastInspectedOn %}{{ t.date(entry.lastInspectedOn) }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

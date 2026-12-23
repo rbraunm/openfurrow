@@ -65,6 +65,7 @@ from openfurrow.design.alphaLattice import averageEfficiency, blocksOf
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
 from openfurrow.schema.batch import Batch
+from openfurrow.schema.inspection import Inspection
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
 from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.factor import Factor
@@ -187,6 +188,7 @@ def buildReport(
   countModels: CountModel = CountModel.none,
   otherUnits: bool = False,
   batches: Sequence[Batch] = (),
+  inspections: Sequence[Inspection] = (),
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -224,6 +226,7 @@ def buildReport(
     "targets": _targetsSection(package, translator),
     "treatments": _treatmentsSection(package, translator),
     "substances": _substancesSection(batches, translator),
+    "qualityAssurance": _qualityAssuranceSection(inspections, translator),
     "applications": _applicationsSection(package, translator),
     "soil": _soilSection(package, translator),
     "weather": _weatherSection(package, translator),
@@ -684,6 +687,26 @@ def _substanceText(substance: ActiveSubstance, translator: Translator) -> str:
   if substance.concentration is None:
     return substance.name
   return f"{substance.name} {_quantityText(substance.concentration, translator)}"
+
+
+def _qualityAssuranceSection(inspections: Sequence[Inspection], translator: Translator) -> list[str]:
+  """The statement 40 CFR 160.185(a)(14) asks for: which inspections were made, when, and when they were reported."""
+  if not inspections:
+    return []
+  names = ("kind", "phase", "inspectedOn", "inspectedBy", "reportedToManagementOn", "reportedToDirectorOn")
+  rows = [[translator.text(f"web.record.choice.InspectionKind.{one.kind.value}"), one.phase, translator.date(one.inspectedOn), one.inspectedBy,
+           None if one.reportedToManagementOn is None else translator.date(one.reportedToManagementOn),
+           None if one.reportedToDirectorOn is None else translator.date(one.reportedToDirectorOn)]
+          for one in sorted(inspections, key=lambda one: (one.inspectedOn, one.inspectionID))]
+  lines = [f"## {translator.text('report.heading.qualityAssurance')}", "", translator.text("report.quality.statement"), "",
+           *_table([translator.text(f"report.quality.column.{name}") for name in names], rows, translator), ""]
+  departures = [one for one in inspections if one.unauthorizedDeparture]
+  if departures:
+    lines += [translator.text("report.quality.departures", count=translator.integer(len(departures))), ""]
+  waiting = [one for one in inspections if not one.reported]
+  if waiting:
+    lines += [translator.text("report.quality.notReported", count=translator.integer(len(waiting))), ""]
+  return lines
 
 
 def _substancesSection(batches: Sequence[Batch], translator: Translator) -> list[str]:

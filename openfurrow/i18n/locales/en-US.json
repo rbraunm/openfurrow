@@ -3549,6 +3549,10 @@
       "text": "Put trials in the archive and take them out",
       "status": "source"
     },
+    "web.administration.permission.inspectQuality": {
+      "text": "Inspect studies for the quality assurance unit",
+      "status": "source"
+    },
     "web.administration.role.viewer": {
       "text": "Viewer",
       "status": "source"
@@ -3847,6 +3851,10 @@
     },
     "web.administration.role.archivist": {
       "text": "Archivist",
+      "status": "source"
+    },
+    "web.administration.role.qualityAssurance": {
+      "text": "Quality assurance",
       "status": "source"
     },
     "web.administration.settings.scope": {
@@ -6081,6 +6089,46 @@
       "text": "Amount taken",
       "status": "source"
     },
+    "web.record.label.Inspection.inspectionID": {
+      "text": "Number",
+      "status": "source"
+    },
+    "web.record.label.Inspection.trialCode": {
+      "text": "Trial",
+      "status": "source"
+    },
+    "web.record.label.Inspection.kind": {
+      "text": "What was inspected",
+      "status": "source"
+    },
+    "web.record.label.Inspection.phase": {
+      "text": "Which phase",
+      "status": "source"
+    },
+    "web.record.label.Inspection.inspectedOn": {
+      "text": "Day",
+      "status": "source"
+    },
+    "web.record.label.Inspection.inspectedBy": {
+      "text": "By whom",
+      "status": "source"
+    },
+    "web.record.label.Inspection.findings": {
+      "text": "What was found",
+      "status": "source"
+    },
+    "web.record.label.Inspection.unauthorizedDeparture": {
+      "text": "The study departed from its protocol without authorization",
+      "status": "source"
+    },
+    "web.record.label.Inspection.reportedToManagementOn": {
+      "text": "Reported to management on",
+      "status": "source"
+    },
+    "web.record.label.Inspection.reportedToDirectorOn": {
+      "text": "Reported to the study director on",
+      "status": "source"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "source"
@@ -6221,6 +6269,26 @@
       "text": "Held back as a reserve sample",
       "status": "source"
     },
+    "web.record.choice.InspectionKind.studyPhase": {
+      "text": "A phase of the study",
+      "status": "source"
+    },
+    "web.record.choice.InspectionKind.facility": {
+      "text": "The facility",
+      "status": "source"
+    },
+    "web.record.choice.InspectionKind.process": {
+      "text": "A process",
+      "status": "source"
+    },
+    "web.record.choice.InspectionKind.dataAudit": {
+      "text": "The raw data",
+      "status": "source"
+    },
+    "web.record.choice.InspectionKind.finalReport": {
+      "text": "The final report against the raw data",
+      "status": "source"
+    },
     "web.record.help.Rating.allowedValues": {
       "text": "One on each line.",
       "status": "source"
@@ -6327,6 +6395,10 @@
     },
     "report.heading.substances": {
       "text": "Test, control and reference substances",
+      "status": "source"
+    },
+    "report.heading.qualityAssurance": {
+      "text": "Quality assurance",
       "status": "source"
     },
     "report.deviations.none": {
@@ -7291,6 +7363,42 @@
     },
     "report.substances.notCharacterized": {
       "text": "A batch above was not characterized: what it is, how strong it is and how pure it is were not determined before it was used.",
+      "status": "source"
+    },
+    "report.quality.statement": {
+      "text": "The quality assurance unit made the inspections below, and reported what it found to management and to the study director on the days given.",
+      "status": "source"
+    },
+    "report.quality.column.kind": {
+      "text": "What was inspected",
+      "status": "source"
+    },
+    "report.quality.column.phase": {
+      "text": "Phase",
+      "status": "source"
+    },
+    "report.quality.column.inspectedOn": {
+      "text": "Day",
+      "status": "source"
+    },
+    "report.quality.column.inspectedBy": {
+      "text": "By whom",
+      "status": "source"
+    },
+    "report.quality.column.reportedToManagementOn": {
+      "text": "Reported to management",
+      "status": "source"
+    },
+    "report.quality.column.reportedToDirectorOn": {
+      "text": "Reported to the study director",
+      "status": "source"
+    },
+    "report.quality.departures": {
+      "text": "{count} inspection(s) found that the study departed from its protocol without authorization.",
+      "status": "source"
+    },
+    "report.quality.notReported": {
+      "text": "{count} inspection(s) have not been reported to both management and the study director.",
       "status": "source"
     },
     "web.deviations.heading": {
@@ -9479,6 +9587,118 @@
     },
     "web.batches.reserveDue": {
       "text": "The work ran over four weeks, so a reserve sample is kept of each batch. None is recorded for:",
+      "status": "source"
+    },
+    "web.schedule.heading": {
+      "text": "Master schedule",
+      "status": "source"
+    },
+    "web.schedule.intro": {
+      "text": "Every study the quality assurance unit keeps track of, indexed by the substance it tests: the system it runs on, what it asks, when its work began, where it stands, who pays for it and who directs it.",
+      "status": "source"
+    },
+    "web.schedule.nothing": {
+      "text": "There is no study to keep track of yet.",
+      "status": "source"
+    },
+    "web.schedule.download": {
+      "text": "Download the schedule",
+      "status": "source"
+    },
+    "web.schedule.noSubstance": {
+      "text": "no test substance named",
+      "status": "source"
+    },
+    "web.schedule.unreported": {
+      "text": "{count} not reported",
+      "status": "source"
+    },
+    "web.schedule.column.substances": {
+      "text": "Test substance",
+      "status": "source"
+    },
+    "web.schedule.column.code": {
+      "text": "Trial",
+      "status": "source"
+    },
+    "web.schedule.column.title": {
+      "text": "Title",
+      "status": "source"
+    },
+    "web.schedule.column.testSystem": {
+      "text": "Test system",
+      "status": "source"
+    },
+    "web.schedule.column.nature": {
+      "text": "Nature of the study",
+      "status": "source"
+    },
+    "web.schedule.column.startedOn": {
+      "text": "Work began",
+      "status": "source"
+    },
+    "web.schedule.column.status": {
+      "text": "Status",
+      "status": "source"
+    },
+    "web.schedule.column.sponsor": {
+      "text": "Sponsor",
+      "status": "source"
+    },
+    "web.schedule.column.studyDirector": {
+      "text": "Study director",
+      "status": "source"
+    },
+    "web.schedule.column.inspections": {
+      "text": "Inspections",
+      "status": "source"
+    },
+    "web.schedule.column.lastInspectedOn": {
+      "text": "Last inspected",
+      "status": "source"
+    },
+    "web.schedule.status.planned": {
+      "text": "Planned",
+      "status": "source"
+    },
+    "web.schedule.status.running": {
+      "text": "Running",
+      "status": "source"
+    },
+    "web.schedule.status.closed": {
+      "text": "Closed",
+      "status": "source"
+    },
+    "web.schedule.status.archived": {
+      "text": "In the archive",
+      "status": "source"
+    },
+    "web.inspections.heading": {
+      "text": "Inspections",
+      "status": "source"
+    },
+    "web.inspections.intro": {
+      "text": "What the quality assurance unit looked at in this study, what it found, and when it reported that to management and to the study director.",
+      "status": "source"
+    },
+    "web.inspections.nothing": {
+      "text": "This study has not been inspected.",
+      "status": "source"
+    },
+    "web.inspections.add": {
+      "text": "Record an inspection",
+      "status": "source"
+    },
+    "web.inspections.addIntro": {
+      "text": "Whoever inspects a study is separate from whoever runs it: an account that may enter the trial's values may not record an inspection of it.",
+      "status": "source"
+    },
+    "web.inspections.departure": {
+      "text": "departed from the protocol without authorization",
+      "status": "source"
+    },
+    "web.inspections.notYet": {
+      "text": "not yet",
       "status": "source"
     },
     "health.store.ok": {

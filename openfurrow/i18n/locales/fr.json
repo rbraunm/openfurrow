@@ -1017,6 +1017,10 @@
       "text": "Substances d’essai, de contrôle et de référence",
       "status": "machineDraft"
     },
+    "report.heading.qualityAssurance": {
+      "text": "Assurance qualité",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label} : {value}",
       "status": "machineDraft"
@@ -2745,6 +2749,42 @@
       "text": "Un des lots ci-dessus n’a pas été caractérisé : ce qu’il est, sa teneur et sa pureté n’ont pas été déterminés avant son emploi.",
       "status": "machineDraft"
     },
+    "report.quality.statement": {
+      "text": "L’unité d’assurance qualité a réalisé les inspections ci-dessous et a communiqué ses constats à la direction et au directeur de l’étude aux dates indiquées.",
+      "status": "machineDraft"
+    },
+    "report.quality.column.kind": {
+      "text": "Ce qui a été inspecté",
+      "status": "machineDraft"
+    },
+    "report.quality.column.phase": {
+      "text": "Phase",
+      "status": "machineDraft"
+    },
+    "report.quality.column.inspectedOn": {
+      "text": "Jour",
+      "status": "machineDraft"
+    },
+    "report.quality.column.inspectedBy": {
+      "text": "Par qui",
+      "status": "machineDraft"
+    },
+    "report.quality.column.reportedToManagementOn": {
+      "text": "Communiqué à la direction",
+      "status": "machineDraft"
+    },
+    "report.quality.column.reportedToDirectorOn": {
+      "text": "Communiqué au directeur de l’étude",
+      "status": "machineDraft"
+    },
+    "report.quality.departures": {
+      "text": "{count} inspection(s) ont constaté que l’étude s’est écartée de son protocole sans autorisation.",
+      "status": "machineDraft"
+    },
+    "report.quality.notReported": {
+      "text": "{count} inspection(s) n’ont pas été communiquées à la fois à la direction et au directeur de l’étude.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "Votre compte",
       "status": "machineDraft"
@@ -3637,6 +3677,10 @@
       "text": "Mettre des essais aux archives et les en retirer",
       "status": "machineDraft"
     },
+    "web.administration.permission.inspectQuality": {
+      "text": "Inspecter des études pour l’unité d’assurance qualité",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "Connexion par un serveur Apereo CAS.",
       "status": "machineDraft"
@@ -4079,6 +4123,10 @@
     },
     "web.administration.role.archivist": {
       "text": "Archiviste",
+      "status": "machineDraft"
+    },
+    "web.administration.role.qualityAssurance": {
+      "text": "Assurance qualité",
       "status": "machineDraft"
     },
     "web.administration.roles.all": {
@@ -7309,6 +7357,46 @@
       "text": "Quantité prélevée",
       "status": "machineDraft"
     },
+    "web.record.label.Inspection.inspectionID": {
+      "text": "Numéro",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.trialCode": {
+      "text": "Essai",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.kind": {
+      "text": "Ce qui a été inspecté",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.phase": {
+      "text": "Quelle phase",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.inspectedOn": {
+      "text": "Jour",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.inspectedBy": {
+      "text": "Par qui",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.findings": {
+      "text": "Ce qui a été constaté",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.unauthorizedDeparture": {
+      "text": "L’étude s’est écartée de son protocole sans autorisation",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.reportedToManagementOn": {
+      "text": "Communiqué à la direction le",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.reportedToDirectorOn": {
+      "text": "Communiqué au directeur de l’étude le",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "le produit formulé",
       "status": "machineDraft"
@@ -7447,6 +7535,26 @@
     },
     "web.record.choice.MovementKind.reserved": {
       "text": "Conservé comme échantillon de réserve",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.studyPhase": {
+      "text": "Une phase de l’étude",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.facility": {
+      "text": "L’installation",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.process": {
+      "text": "Un processus",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.dataAudit": {
+      "text": "Les données brutes",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.finalReport": {
+      "text": "Le rapport final face aux données brutes",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -9479,6 +9587,118 @@
     },
     "web.batches.reserveDue": {
       "text": "Le travail a duré plus de quatre semaines, un échantillon de réserve est donc conservé de chaque lot. Aucun n’est consigné pour :",
+      "status": "machineDraft"
+    },
+    "web.schedule.heading": {
+      "text": "Calendrier général",
+      "status": "machineDraft"
+    },
+    "web.schedule.intro": {
+      "text": "Toutes les études dont l’unité d’assurance qualité tient le compte, indexées par la substance qu’elles éprouvent : le système sur lequel elles portent, ce qu’elles demandent, le début de leurs travaux, leur état, qui les finance et qui les dirige.",
+      "status": "machineDraft"
+    },
+    "web.schedule.nothing": {
+      "text": "Il n’y a encore aucune étude à suivre.",
+      "status": "machineDraft"
+    },
+    "web.schedule.download": {
+      "text": "Télécharger le calendrier",
+      "status": "machineDraft"
+    },
+    "web.schedule.noSubstance": {
+      "text": "aucune substance d’essai nommée",
+      "status": "machineDraft"
+    },
+    "web.schedule.unreported": {
+      "text": "{count} non communiquées",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.substances": {
+      "text": "Substance d’essai",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.code": {
+      "text": "Essai",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.title": {
+      "text": "Titre",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.testSystem": {
+      "text": "Système d’essai",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.nature": {
+      "text": "Nature de l’étude",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.startedOn": {
+      "text": "Début des travaux",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.status": {
+      "text": "État",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.sponsor": {
+      "text": "Commanditaire",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.studyDirector": {
+      "text": "Directeur de l’étude",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.inspections": {
+      "text": "Inspections",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.lastInspectedOn": {
+      "text": "Dernière inspection",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.planned": {
+      "text": "Prévue",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.running": {
+      "text": "En cours",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.closed": {
+      "text": "Clôturée",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.archived": {
+      "text": "Aux archives",
+      "status": "machineDraft"
+    },
+    "web.inspections.heading": {
+      "text": "Inspections",
+      "status": "machineDraft"
+    },
+    "web.inspections.intro": {
+      "text": "Ce que l’unité d’assurance qualité a examiné dans cette étude, ce qu’elle a constaté, et quand elle l’a communiqué à la direction et au directeur de l’étude.",
+      "status": "machineDraft"
+    },
+    "web.inspections.nothing": {
+      "text": "Cette étude n’a pas été inspectée.",
+      "status": "machineDraft"
+    },
+    "web.inspections.add": {
+      "text": "Consigner une inspection",
+      "status": "machineDraft"
+    },
+    "web.inspections.addIntro": {
+      "text": "Qui inspecte une étude est distinct de qui la conduit : un compte qui peut saisir les valeurs de l’essai ne peut pas en consigner une inspection.",
+      "status": "machineDraft"
+    },
+    "web.inspections.departure": {
+      "text": "écart au protocole sans autorisation",
+      "status": "machineDraft"
+    },
+    "web.inspections.notYet": {
+      "text": "pas encore",
       "status": "machineDraft"
     },
     "health.store.ok": {

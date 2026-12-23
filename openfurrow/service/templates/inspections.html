@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% import "recordFields.html" as record with context %}
+{% block title %}{{ t.text('web.inspections.heading') }} {{ package.trial.trialCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.trial', trialCode=package.trial.trialCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.entry.back') }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.inspections.heading') }}</h1>
+  <p class="code trial-code">{{ package.trial.trialCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.inspections.intro') }}</p>
+{% if not inspections %}<p class="notice">{{ t.text('web.inspections.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.record.label.Inspection.inspectedOn') }}</th><th scope="col">{{ t.text('web.record.label.Inspection.kind') }}</th>
+    <th scope="col">{{ t.text('web.record.label.Inspection.phase') }}</th><th scope="col">{{ t.text('web.record.label.Inspection.inspectedBy') }}</th>
+    <th scope="col">{{ t.text('web.record.label.Inspection.findings') }}</th><th scope="col">{{ t.text('web.record.label.Inspection.reportedToManagementOn') }}</th>
+    <th scope="col">{{ t.text('web.record.label.Inspection.reportedToDirectorOn') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in inspections %}
+    <tr>
+      <th scope="row">{{ t.date(one.inspectedOn) }}</th>
+      <td>{{ t.text('web.record.choice.InspectionKind.' ~ one.kind.value) }}</td>
+      <td dir="auto">{{ one.phase or '' }}</td><td dir="auto">{{ one.inspectedBy }}</td>
+      <td dir="auto">{{ one.findings or '' }}{% if one.unauthorizedDeparture %} <strong>{{ t.text('web.inspections.departure') }}</strong>{% endif %}</td>
+      <td>{% if one.reportedToManagementOn %}{{ t.date(one.reportedToManagementOn) }}{% else %}{{ t.text('web.inspections.notYet') }}{% endif %}</td>
+      <td>{% if one.reportedToDirectorOn %}{{ t.date(one.reportedToDirectorOn) }}{% else %}{{ t.text('web.inspections.notYet') }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% if mayInspect %}
+<section aria-labelledby="add">
+  <h2 id="add">{{ t.text('web.inspections.add') }}</h2>
+  <p class="intro">{{ t.text('web.inspections.addIntro') }}</p>
+  {% if problemsOf %}<div class="error" role="alert"><p>{{ t.text('web.record.notSaved') }}</p>{% for problem in problemsOf.get('', []) %}<p>{{ problem }}</p>{% endfor %}</div>{% endif %}
+  <form class="trial-form record-form" method="post" action="{{ url_for('web.inspections', trialCode=package.trial.trialCode, locale=localeArgument) }}">
+    {{ record.fields(items) }}
+    <div class="form-actions"><button class="button" type="submit">{{ t.text('web.entry.save') }}</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

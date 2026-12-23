@@ -17,6 +17,8 @@ from openfurrow.analysis import AnovaResult, Assumptions, ContrastResult, Correl
 from openfurrow.analysis.acrossTrials import CombinedResult
 from openfurrow.analysisRuns import AnalysisRun, RunCheck
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis
+from openfurrow.schema.inspection import Inspection
+from openfurrow.operations.inspections import ScheduleEntry
 from openfurrow.schema.instrument import Instrument, ServiceRecord
 from openfurrow.store.archive import ArchiveRemoval, ArchivedTrial, IndexEntry
 from openfurrow.attachments import Attachment
@@ -116,6 +118,9 @@ operations: dict[str, Operation] = {
     "difference": (float, "The difference worth finding, in percent of the mean."), "significanceLevel": (float, "Default: the server's setting analysis.significanceLevel."),
     "power": (float, "The chance of finding it, 0.5 to 0.99; default 0.8.")}, required=("treatments", "coefficientOfVariation", "difference")),
   "summarizeValues": Operation("Analysis", "An assessment's value on every plot with its distance from the treatment's mean, and each treatment's quartiles.", ValueSummary),
+  "masterSchedule": Operation("The record", "Every study indexed by its test substance, with its system, its nature, its days, its status and its director.", list[ScheduleEntry]),
+  "trialInspections": Operation("The record", "The inspections the quality assurance unit made of a trial, the latest first.", list[Inspection]),
+  "recordInspection": Operation("The record", "Record an inspection of a trial; refused for an account that may enter its values.", Inspection, 201, Inspection),
   "batches": Operation("The record", "The batches of the substances, by product and lot.", list[Batch], query={"product": (str, "One product's batches only.")}),
   "batchMovements": Operation("The record", "Where amounts of the batches went: received, given out, returned, disposed of, or held back as a reserve sample.", list[BatchMovement],
                               query={"product": (str, "One product only."), "batch": (str, "One lot of that product only."), "trial": (str, "What went to or was reserved for one trial.")}),

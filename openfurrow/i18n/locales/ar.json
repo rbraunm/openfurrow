@@ -1017,6 +1017,10 @@
       "text": "مواد الاختبار والشاهد والمرجع",
       "status": "machineDraft"
     },
+    "report.heading.qualityAssurance": {
+      "text": "ضمان الجودة",
+      "status": "machineDraft"
+    },
     "report.labelValue": {
       "text": "{label}: {value}",
       "status": "machineDraft"
@@ -2745,6 +2749,42 @@
       "text": "إحدى الدفعات أعلاه لم تُوصَّف: لم تُحدد ماهيتها ولا تركيزها ولا نقاؤها قبل استعمالها.",
       "status": "machineDraft"
     },
+    "report.quality.statement": {
+      "text": "أجرت وحدة ضمان الجودة عمليات التفتيش أدناه وأبلغت الإدارة ومدير الدراسة بما وجدته في التواريخ المذكورة.",
+      "status": "machineDraft"
+    },
+    "report.quality.column.kind": {
+      "text": "ما جرى تفتيشه",
+      "status": "machineDraft"
+    },
+    "report.quality.column.phase": {
+      "text": "المرحلة",
+      "status": "machineDraft"
+    },
+    "report.quality.column.inspectedOn": {
+      "text": "اليوم",
+      "status": "machineDraft"
+    },
+    "report.quality.column.inspectedBy": {
+      "text": "بواسطة من",
+      "status": "machineDraft"
+    },
+    "report.quality.column.reportedToManagementOn": {
+      "text": "إبلاغ الإدارة",
+      "status": "machineDraft"
+    },
+    "report.quality.column.reportedToDirectorOn": {
+      "text": "إبلاغ مدير الدراسة",
+      "status": "machineDraft"
+    },
+    "report.quality.departures": {
+      "text": "وجدت ⁦{count}⁩ من عمليات التفتيش أن الدراسة حادت عن بروتوكولها دون إذن.",
+      "status": "machineDraft"
+    },
+    "report.quality.notReported": {
+      "text": "لم تُبلَّغ ⁦{count}⁩ من عمليات التفتيش إلى كل من الإدارة ومدير الدراسة.",
+      "status": "machineDraft"
+    },
     "web.account.heading": {
       "text": "حسابك",
       "status": "machineDraft"
@@ -3637,6 +3677,10 @@
       "text": "إيداع التجارب الأرشيف وإخراجها منه",
       "status": "machineDraft"
     },
+    "web.administration.permission.inspectQuality": {
+      "text": "تفتيش الدراسات لحساب وحدة ضمان الجودة",
+      "status": "machineDraft"
+    },
     "web.administration.provider.about.cas": {
       "text": "تسجيل الدخول عبر خادم Apereo CAS.",
       "status": "machineDraft"
@@ -4079,6 +4123,10 @@
     },
     "web.administration.role.archivist": {
       "text": "أمين الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.administration.role.qualityAssurance": {
+      "text": "ضمان الجودة",
       "status": "machineDraft"
     },
     "web.administration.roles.all": {
@@ -7309,6 +7357,46 @@
       "text": "الكمية المأخوذة",
       "status": "machineDraft"
     },
+    "web.record.label.Inspection.inspectionID": {
+      "text": "الرقم",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.trialCode": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.kind": {
+      "text": "ما جرى تفتيشه",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.phase": {
+      "text": "أي مرحلة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.inspectedOn": {
+      "text": "اليوم",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.inspectedBy": {
+      "text": "بواسطة من",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.findings": {
+      "text": "ما وُجد",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.unauthorizedDeparture": {
+      "text": "حادت الدراسة عن بروتوكولها دون إذن",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.reportedToManagementOn": {
+      "text": "أُبلغت الإدارة في",
+      "status": "machineDraft"
+    },
+    "web.record.label.Inspection.reportedToDirectorOn": {
+      "text": "أُبلغ مدير الدراسة في",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "المنتج المجهَّز",
       "status": "machineDraft"
@@ -7447,6 +7535,26 @@
     },
     "web.record.choice.MovementKind.reserved": {
       "text": "محفوظة كعينة احتياطية",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.studyPhase": {
+      "text": "مرحلة من الدراسة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.facility": {
+      "text": "المنشأة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.process": {
+      "text": "إجراء",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.dataAudit": {
+      "text": "البيانات الخام",
+      "status": "machineDraft"
+    },
+    "web.record.choice.InspectionKind.finalReport": {
+      "text": "التقرير النهائي مقابل البيانات الخام",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -9479,6 +9587,118 @@
     },
     "web.batches.reserveDue": {
       "text": "استمر العمل أكثر من أربعة أسابيع، لذا تُحفظ عينة احتياطية من كل دفعة. ولا توجد عينة مسجلة لـ:",
+      "status": "machineDraft"
+    },
+    "web.schedule.heading": {
+      "text": "الجدول الرئيسي",
+      "status": "machineDraft"
+    },
+    "web.schedule.intro": {
+      "text": "كل دراسة تتابعها وحدة ضمان الجودة، مفهرسة بالمادة التي تختبرها: النظام الذي تجري عليه، وما تسأل عنه، ومتى بدأ العمل فيها، وأين وصلت، ومن يمولها ومن يديرها.",
+      "status": "machineDraft"
+    },
+    "web.schedule.nothing": {
+      "text": "لا توجد بعد دراسة لمتابعتها.",
+      "status": "machineDraft"
+    },
+    "web.schedule.download": {
+      "text": "تنزيل الجدول",
+      "status": "machineDraft"
+    },
+    "web.schedule.noSubstance": {
+      "text": "لم تُسمَّ مادة اختبار",
+      "status": "machineDraft"
+    },
+    "web.schedule.unreported": {
+      "text": "⁦{count}⁩ دون إبلاغ",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.substances": {
+      "text": "مادة الاختبار",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.code": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.title": {
+      "text": "العنوان",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.testSystem": {
+      "text": "نظام الاختبار",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.nature": {
+      "text": "طبيعة الدراسة",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.startedOn": {
+      "text": "بداية العمل",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.status": {
+      "text": "الحالة",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.sponsor": {
+      "text": "الجهة الممولة",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.studyDirector": {
+      "text": "مدير الدراسة",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.inspections": {
+      "text": "عمليات التفتيش",
+      "status": "machineDraft"
+    },
+    "web.schedule.column.lastInspectedOn": {
+      "text": "آخر تفتيش",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.planned": {
+      "text": "مخططة",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.running": {
+      "text": "جارية",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.closed": {
+      "text": "مغلقة",
+      "status": "machineDraft"
+    },
+    "web.schedule.status.archived": {
+      "text": "في الأرشيف",
+      "status": "machineDraft"
+    },
+    "web.inspections.heading": {
+      "text": "عمليات التفتيش",
+      "status": "machineDraft"
+    },
+    "web.inspections.intro": {
+      "text": "ما فحصته وحدة ضمان الجودة في هذه الدراسة، وما وجدته، ومتى أبلغت به الإدارة ومدير الدراسة.",
+      "status": "machineDraft"
+    },
+    "web.inspections.nothing": {
+      "text": "لم تخضع هذه الدراسة للتفتيش.",
+      "status": "machineDraft"
+    },
+    "web.inspections.add": {
+      "text": "تسجيل تفتيش",
+      "status": "machineDraft"
+    },
+    "web.inspections.addIntro": {
+      "text": "من يفتش الدراسة منفصل عمن يديرها: الحساب الذي يمكنه إدخال قيم التجربة لا يمكنه تسجيل تفتيش عليها.",
+      "status": "machineDraft"
+    },
+    "web.inspections.departure": {
+      "text": "حياد عن البروتوكول دون إذن",
+      "status": "machineDraft"
+    },
+    "web.inspections.notYet": {
+      "text": "ليس بعد",
       "status": "machineDraft"
     },
     "health.store.ok": {

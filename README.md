@@ -122,6 +122,15 @@ openfurrow archive-index trials.db                           # one line per arch
 openfurrow unarchive trials.db MY-TRIAL "A correction the study director asked for"
 ```
 
+The quality assurance unit has a master schedule of every study, indexed by the substance it
+tests, with the system it runs on, what it asks, when its work began, where it stands, who
+pays for it and who directs it, at `/master-schedule` and as a spreadsheet. Its inspections
+are recorded against the trial and the phase they looked at, with what was found, whether the
+study departed from its protocol without authorization, and the days that was reported to
+management and to the study director; the report then carries the statement those inspections
+make. A holder of `inspectQuality` -- the built-in role `qualityAssurance` -- records them,
+and an account that may enter a trial's values may not inspect it.
+
 What a study uses is a batch, not just a product: each carries the lot its label does, what a
 laboratory determined it to be (strength, purity, composition, and until when it is stable),
 where every amount of it went, and what mixtures made from it were found to be -- how evenly

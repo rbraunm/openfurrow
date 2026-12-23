@@ -27,6 +27,7 @@ from openfurrow.editing import EditArea, EditRule
 from openfurrow.i18n import loadCatalog, sourceLocale
 from openfurrow.service import createApp
 from openfurrow.schema.batch import Batch, BatchMovement, MixAnalysis
+from openfurrow.schema.inspection import Inspection
 from openfurrow.schema.instrument import Instrument, ServiceRecord
 from openfurrow.schema.product import Product
 from openfurrow.service.modelForm import FieldGroup, FieldKind, enumerationOf, fields, formItems, modelsIn, shapeOf, under
@@ -489,13 +490,13 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
       shown.add(shapeOf(item.name))
       if item.kind is FieldKind.choice:
         enumeration = enumerationOf((recordModels | modelsIn(Product) | modelsIn(Instrument) | modelsIn(ServiceRecord) | modelsIn(Batch) | modelsIn(BatchMovement)
-                                     | modelsIn(MixAnalysis))[item.model], item.setting)
+                                     | modelsIn(MixAnalysis) | modelsIn(Inspection))[item.model], item.setting)
         choices.update(choiceKey(enumeration, value) for value in item.choices)
 
   for part in parts.values():
     walk(formItems(TrialPackage, chosen=under(*part.paths, without=part.without)), part.tables)
   walk(formItems(Product), frozenset({"activeSubstances"}))
-  for model in (Instrument, ServiceRecord, Batch, BatchMovement, MixAnalysis):
+  for model in (Instrument, ServiceRecord, Batch, BatchMovement, MixAnalysis, Inspection):
     walk(formItems(model), frozenset())
   everyField = {shapeOf(field.name) for field in fields(formItems(TrialPackage))}
   assert everyField - shown == {

@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 44
+storeVersion = 45
 
 
 class StoreError(RuntimeError):
@@ -1059,6 +1059,26 @@ class ProductRow(Base):
   changedByKind: Mapped[str]
   changedByName: Mapped[str | None]
   changedAt: Mapped[datetime.datetime]
+
+
+class InspectionRow(Base):
+  """An inspection of a trial by the quality assurance unit, kept as it was signed."""
+
+  __tablename__ = "inspection"
+
+  inspectionID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  kind: Mapped[str]
+  phase: Mapped[str | None]
+  inspectedOn: Mapped[datetime.date]
+  inspectedBy: Mapped[str]
+  findings: Mapped[str] = mapped_column(Text)
+  unauthorizedDeparture: Mapped[bool]
+  reportedToManagementOn: Mapped[datetime.date | None]
+  reportedToDirectorOn: Mapped[datetime.date | None]
+  recordedByKind: Mapped[str]
+  recordedByName: Mapped[str | None]
+  recordedAt: Mapped[datetime.datetime]
 
 
 class BatchRow(Base):
