@@ -22,6 +22,7 @@ from openfurrow.qualification import (
   qualificationMarkdown,
 )
 from openfurrow.service import createApp
+from openfurrow.store.database import storeVersion
 from openfurrow.store import NotFoundError
 from openfurrow.version import schemaVersion, softwareVersion
 from openfurrow.workspace import NotPermitted
@@ -71,13 +72,13 @@ def testTheDigestFollowsEveryInstalledFile():
 
 def testAQualificationSaysWhatIsInstalledAndWhetherItComputesWhatItSays(store):
   report = store.qualifyInstallation()
-  assert (report.softwareVersion, report.schemaVersion, report.storeVersion) == (softwareVersion, schemaVersion, 46)
+  assert (report.softwareVersion, report.schemaVersion, report.storeVersion) == (softwareVersion, schemaVersion, storeVersion)
   assert report.at == start and report.filesDigest == filesDigest(installedFiles())
   assert "numpy" in report.dependencies and report.dependencies["numpy"]
   assert checkOf(report, "files").state == "first" and checkOf(report, "files").level is Level.ok
   assert checkOf(report, "dependencies").level is Level.ok
   assert checkOf(report, "locales").state == "whole"
-  assert checkOf(report, "store").state == "current" and checkOf(report, "store").facts == {"store": 46}
+  assert checkOf(report, "store").state == "current" and checkOf(report, "store").facts == {"store": storeVersion}
   figures = checkOf(report, "figures")
   assert figures.state == "reproduced" and figures.facts["figures"] > 100 and figures.facts["analyses"] > 5
   assert checkOf(report, "roundTrip").state == "same" and len(checkOf(report, "roundTrip").facts["contentHash"]) == 64
