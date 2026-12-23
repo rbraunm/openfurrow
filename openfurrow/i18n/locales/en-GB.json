@@ -3969,6 +3969,10 @@
       "text": "Whether counts are also analysed as counts, by generalized linear models: ratings whose kind is count, and assessments that say what they are out of. none: they are not. quasiLikelihood: Poisson, or binomial for a count out of a whole, with a dispersion; the choice for most trials. negativeBinomial: the negative binomial for counts that are out of no whole.",
       "status": "humanApproved"
     },
+    "web.administration.setting.analysis.quantalCurve": {
+      "text": "Whether an assessment that counts some out of a whole gets the rate at which a share responds, for every product given at three rates or more. none: it does not. probit: the share is fitted over the log of the rate on the probit scale, as a bioassay of mortality is. logit: the same on the logit scale. The untreated check is no part of the curve, and a check that responded is refused: a natural response is not taken off the rates yet.",
+      "status": "humanApproved"
+    },
     "web.administration.setting.identity.signInMode": {
       "text": "open: everyone who reaches the server may do everything. accounts: each person signs in and holds the roles given to them.",
       "status": "humanApproved"

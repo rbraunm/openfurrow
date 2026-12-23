@@ -4385,6 +4385,10 @@
       "text": "Si les comptages sont aussi analysés comme des comptages, par des modèles linéaires généralisés : notations de type count et évaluations qui disent sur quel total elles portent. none : non. quasiLikelihood : Poisson, ou binomiale pour un comptage sur un total, avec dispersion ; le choix pour la plupart des essais. negativeBinomial : la binomiale négative pour les comptages sans total.",
       "status": "machineDraft"
     },
+    "web.administration.setting.analysis.quantalCurve": {
+      "text": "Si une notation qui compte une partie d’un total recoit la dose a laquelle une proportion repond, pour chaque produit applique a trois doses ou plus. none : elle ne la recoit pas. probit : la proportion est ajustee sur le logarithme de la dose sur l’echelle probit, comme dans un essai biologique de mortalite. logit : de meme sur l’echelle logit. Le temoin non traite ne fait pas partie de la courbe, et un temoin qui a repondu est refuse : une reponse naturelle n’est pas encore retiree des doses.",
+      "status": "machineDraft"
+    },
     "web.administration.setting.identity.sessionHours": {
       "text": "Combien d’heures dure une connexion avant que la personne se reconnecte : de 1 à 720.",
       "status": "machineDraft"

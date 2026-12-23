@@ -16,12 +16,14 @@ from openfurrow.analysis import AnalysisError, MeanComparison, checkPairs
 from openfurrow.analysis.anova import exclusionsFor
 from openfurrow.analysis.checks import plotEfficacies
 from openfurrow.analysis.correlations import CorrelationTables
+from openfurrow.analysis.doseResponse import DoseSeries, doseSeriesOf
 from openfurrow.analysis.generalized import CountModel
 from openfurrow.analysis.meanSeparation import multipleRange
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.analysis.ranks import RankTests
 from openfurrow.analysis.plotValues import plotValues
+from openfurrow.analysis.quantal import QuantalLink
 from openfurrow.analysis.wallerDuncan import ratioFor
 from openfurrow.interop.workbook import Sheet, workbookBytes
 from openfurrow.schema.assessment import Assessment, AssessmentDataType, EfficacyMethod, Rating, Transform, UntreatedCheck
@@ -257,6 +259,11 @@ class _Scripts:
     self.counted = [] if table.strata else [(column, None if column.assessment.outOf is None else str(column.assessment.outOf.number or table.valueNames[column.assessment.outOf.assessmentCode]), (
       "binomial" if column.assessment.outOf is not None else "negativeBinomial" if counted is CountModel.negativeBinomial else "poisson"))
       for column, rating, _ in self.analysed if counted.analysed(column.assessment, rating)]
+    link = QuantalLink(settings.get("analysis.quantalCurve", QuantalLink.none))
+    series = {} if link is QuantalLink.none or table.strata else {one.product: one for one in doseSeriesOf(package)}
+    self.quantal = [(column, str(column.assessment.outOf.number or table.valueNames[column.assessment.outOf.assessmentCode]), one, link)
+                    for column, rating, _ in self.analysed if column.assessment.outOf is not None
+                    for one in series.values() if set(one.doses) >= {treatment.treatmentCode for treatment in package.treatments} - {self.untreated}]
     self.correlated = list(combinations(self.analysed, 2)) if settings.get("analysis.correlations") == CorrelationTables.numericRatings else []
     ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
     self.ranked = [column for column in table.columns if column.holds == "value" and ranked.analysed(column.rating.dataType)] if (
@@ -361,6 +368,7 @@ def rScript(table: PlotTable, settings: dict[str, Any]) -> str:
       lines += [f"d$y <- d${control}", f'analyse("{control}", "treatments", droplevels(subset(d, !is.na(y))), y ~ {block}treatment, "treatment")']
   lines += [line for column in shared.ranked for line in _ranksInR(shared, column)]
   lines += [line for one in shared.counted for line in _countsInR(table, shared, *one)]
+  lines += [line for one in shared.quantal for line in _quantalInR(table, shared, *one)]
   lines += _correlationsInR(table, shared) if shared.correlated else []
   if shared.package.contrasts:
     lines += ["", "# Planned contrasts of a split or strip plot compare over several errors; the report has them."] if table.strata else [
@@ -392,6 +400,30 @@ def _countsInR(table: PlotTable, shared: _Scripts, column: Column, whole: str | 
   return lines + [f"fit <- {fit(place + 'treatment')}", f"tested <- anova({fit(place.removesuffix(' + ') or '1')}, fit, test = \"F\")", "print(tested)", "print(summary(fit))",
                   f'record("{column.name}", "generalized", "treatment", tested$Df[2], tested$Deviance[2], tested$F[2], tested[["Pr(>F)"]][2])',
                   f'record("{column.name}", "generalized", "error", df.residual(fit), deviance(fit), NA, NA)']
+
+
+def _quantalInR(table: PlotTable, shared: _Scripts, column: Column, whole: str, series: DoseSeries, link: QuantalLink) -> list[str]:
+  """The rate at which a share of the whole responds: the binomial fitted on the log of the rate, with Finney's heterogeneity where the counts call for it."""
+  place = "block + position + " if table.square else "block:incompleteblock + " if table.lattice else "block + " if shared.blocked else ""
+  rates = ", ".join(f"{_r(code)} = {value!r}" for code, value in series.doses.items())
+  fit = lambda family: (f'glm(cbind({column.name}, {whole} - {column.name}) ~ log(rate) + {place.removesuffix(" + ") or "1"}, '
+                        f'family = {family}(link = "{link.value}"), data = d, control = glm.control(1e-14, 200))')
+  return ["", f"# {shared.heading(column)}, the rate of {series.product} at which a share responds",
+          "# The blocks are effects that add up to nothing here, so the curve is the average block's, not the first block's.",
+          "local({",
+          '  held <- options(contrasts = c("contr.sum", "contr.poly"))',
+          "  on.exit(options(held))",
+          f"  rate <- c({rates})",
+          f"  d <- droplevels(subset(plots, !is.na({column.name})))",
+          "  d$rate <- rate[as.character(d$treatment)]",
+          "  d <- droplevels(subset(d, !is.na(rate) & rate > 0))",
+          f"  fit <- {fit('binomial')}",
+          f"  if (pchisq(deviance(fit), df.residual(fit), lower.tail = FALSE) < {shared.alpha!r}) fit <- {fit('quasibinomial')}",
+          "  print(summary(fit))",
+          f'  record("{column.name}", "quantal", {_r("line " + series.product)}, df.residual(fit), deviance(fit), coef(fit)[[2]], summary(fit)$coefficients[2, 2])',
+          "  half <- MASS::dose.p(fit, p = 0.5)",
+          f'  record("{column.name}", "quantal", {_r("half " + series.product)}, NA, exp(as.numeric(half)), exp(as.numeric(half)) * attr(half, "SE")[1], NA)',
+          "})"]
 
 
 def _correlationsInR(table: PlotTable, shared: _Scripts) -> list[str]:

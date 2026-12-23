@@ -4385,6 +4385,10 @@
       "text": "Si los conteos se analizan además como conteos, con modelos lineales generalizados: evaluaciones cuyo tipo es count y las que dicen sobre qué total son. none: no. quasiLikelihood: Poisson, o binomial para un conteo sobre un total, con dispersión; lo indicado para la mayoría de los ensayos. negativeBinomial: la binomial negativa para conteos sin total.",
       "status": "machineDraft"
     },
+    "web.administration.setting.analysis.quantalCurve": {
+      "text": "Si una evaluacion que cuenta algunos de un total recibe la dosis a la que responde una proporcion, para cada producto aplicado a tres dosis o mas. none: no la recibe. probit: la proporcion se ajusta sobre el logaritmo de la dosis en la escala probit, como en un bioensayo de mortalidad. logit: lo mismo en la escala logit. El testigo sin tratar no forma parte de la curva, y un testigo que respondio se rechaza: todavia no se descuenta una respuesta natural.",
+      "status": "machineDraft"
+    },
     "web.administration.setting.identity.sessionHours": {
       "text": "Cuántas horas dura un inicio de sesión antes de que la persona vuelva a iniciarla: de 1 a 720.",
       "status": "machineDraft"

@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from openfurrow.analysis import AnalysisError, CorrelationTables, CountModel, RankTests, analyzeCorrelations, analyzeFactorial, analyzeGeneralized, analyzeRanks, analyzeSplitPlot, analyzeTreatments
+from openfurrow.analysis import AnalysisError, CorrelationTables, CountModel, QuantalLink, RankTests, analyzeCorrelations, analyzeFactorial, analyzeGeneralized, analyzeQuantal, analyzeRanks, analyzeSplitPlot, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.interop.analysisFiles import PlotTable, analysisFiles
 from openfurrow.schema import TrialDocument, TrialLayout
@@ -89,6 +89,16 @@ def compareWithR(document: TrialDocument, settings: dict[str, Any], rscript: str
       counts = {row.source: row for row in analyzeGeneralized(code, *held, counted, *policy).onLink.table}
       compare(code, ("generalized", "treatment"), counts["treatment"])
       compare(code, ("generalized", "error"), counts["error"])
+    link = QuantalLink(settings.get("analysis.quantalCurve", QuantalLink.none))
+    if link is not QuantalLink.none and assessment.outOf is not None and not package.design.designType.hasStrata:
+      for curve in analyzeQuantal(code, *held, link, *policy, float(settings["analysis.significanceLevel"])).curves:
+        line = told[(table.valueNames[code], "quantal", f"line {curve.product}")]
+        half = told[(table.valueNames[code], "quantal", f"half {curve.product}")]
+        lethal = next(one for one in curve.lethalDoses if one.effectPercent == 50)
+        found.extend(RComparison(code, f"quantal {curve.product}", figure, float(one), float(other)) for figure, one, other in (
+          ("degrees of freedom", curve.degreesOfFreedom, line["df"]), ("deviance", curve.deviance, line["sumOfSquares"]),
+          ("slope", curve.slope.value, line["f"]), ("standard error of the slope", curve.slope.standardError, line["p"]),
+          ("rate at which half respond", lethal.dose, half["sumOfSquares"]), ("its standard error", lethal.standardError, half["f"])))
     if package.design.designType.hasStrata:
       result = analyzeSplitPlot(code, *held, document.deviations)
       rows, main, sub = {row.source: row for row in result.table}, result.mainPlotFactor, result.subPlotFactor

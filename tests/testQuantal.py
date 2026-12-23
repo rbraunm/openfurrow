@@ -9,7 +9,9 @@ from openfurrow.i18n import translatorFor
 from openfurrow.identity import Actor
 from openfurrow.reports import buildReport
 from openfurrow.reports.report import buildReportWithCharts
+from openfurrow.interop.analysisFiles import PlotTable, rScript
 from openfurrow.service import createApp
+from openfurrow.validation.withR import compareWithR, findRscript
 from openfurrow.workspace import Workspace
 from storeHelpers import standardStudy
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
@@ -193,3 +195,22 @@ def testThePagesAndTheAPIHaveIt(newStore):
   page = client.get(f"/trials/{code}/report").text
   assert "curve-chart" in page and "LD50 11.7" in page
   workspace.close()
+
+
+def testTheExportedRProgramFitsTheSameCurve():
+  """The R program OpenFurrow writes for a statistician, run in R, comes out where OpenFurrow does."""
+  document = trialOf(scattered)
+  settings = {"analysis.significanceLevel": 0.05, "analysis.meanComparison": "protectedLSD", "analysis.missingPlots": "refuse", "analysis.quantalCurve": "probit"}
+  program = rScript(PlotTable(document), settings)
+  assert 'glm(cbind(DEAD, 20 - DEAD) ~ log(rate) + block, family = binomial(link = "probit")' in program
+  assert 'family = quasibinomial(link = "probit")' in program, "the counts may scatter, and then Finney's factor is R's dispersion"
+  assert 'options(contrasts = c("contr.sum", "contr.poly"))' in program, "the blocks add up to nothing, so the curve is the average block's"
+  assert "MASS::dose.p(fit, p = 0.5)" in program
+  assert "quantal" not in rScript(PlotTable(document), settings | {"analysis.quantalCurve": "none"})
+  if findRscript() is None:
+    pytest.skip("R is not on this machine")
+  compared = [one for one in compareWithR(document, settings, findRscript()) if one.source.startswith("quantal")]
+  assert [one.figure for one in compared] == [
+    "degrees of freedom", "deviance", "slope", "standard error of the slope", "rate at which half respond", "its standard error"]
+  # The blocks are coded in a basis of its own on each side, which spans the same space and leaves the last digit or two to the arithmetic.
+  assert [one for one in compared if one.relativeDifference > 1e-7] == []
