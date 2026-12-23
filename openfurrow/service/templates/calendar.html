@@ -24,7 +24,8 @@
         <th scope="row"><a class="code" href="{{ url_for('web.trial', trialCode=item.trialCode, locale=localeArgument) }}">{{ item.trialCode }}</a></th>
         <td><bdi>{{ t.text('web.calendar.summary.' ~ item.kind.value, name=item.name, trial=item.trialCode) }}</bdi> <span class="code">{{ item.code }}</span></td>
         <td>{{ item.timing or '' }}</td><td dir="auto">{{ item.site }}</td>
-        <td class="num">{% if item.kind.value == 'assessment' %}<a href="{{ url_for('web.collect', trialCode=item.trialCode, assessment=item.code, locale=localeArgument) }}">{{ t.text('web.collect.progress', done=t.integer(item.done), all=t.integer(item.plots)) }}</a>{% endif %}</td>
+        <td class="num">{% if item.kind.value == 'assessment' %}<a href="{{ url_for('web.collect', trialCode=item.trialCode, assessment=item.code, locale=localeArgument) }}">{{ t.text('web.collect.progress', done=t.integer(item.done), all=t.integer(item.plots)) }}</a>
+          {%- else %}<a href="{{ url_for('web.recordPart', trialCode=item.trialCode, part='applications', locale=localeArgument) }}">{{ t.text('web.calendar.recordTheDay') }}</a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>

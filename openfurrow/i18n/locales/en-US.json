@@ -9277,6 +9277,10 @@
       "text": "Timing: {timing}",
       "status": "source"
     },
+    "web.calendar.recordTheDay": {
+      "text": "record the day it was made",
+      "status": "source"
+    },
     "web.signs.heading": {
       "text": "Plot signs",
       "status": "source"

@@ -111,3 +111,14 @@ def testThePageAndTheFileAreServed(newStore):
   assert client.get("/calendar.ics?locale=fr").text.count("Noter") == 2 and translatorFor("fr").text("web.calendar.heading") in client.get("/calendar.ics?locale=fr").text
   assert "/calendar" in client.get("/").text
   workspace.close()
+
+
+def testEachPieceOfWorkLinksToWhereItIsRecorded(newStore):
+  location = newStore("calendarLinks")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  workspace.addDocument(trialOf("LINK-1"), standardStudy(workspace))
+  page = createApp(location).test_client().get("/calendar").text
+  assert page.count("/trials/LINK-1/collect?assessment=SEV") == 3
+  assert page.count("/trials/LINK-1/record/applications") == 1
+  assert translatorFor("en-US").text("web.calendar.recordTheDay") in page
+  workspace.close()

@@ -9277,6 +9277,10 @@
       "text": "التوقيت: {timing}",
       "status": "machineDraft"
     },
+    "web.calendar.recordTheDay": {
+      "text": "تسجيل يوم تنفيذها",
+      "status": "machineDraft"
+    },
     "web.signs.heading": {
       "text": "لافتات القطع",
       "status": "machineDraft"

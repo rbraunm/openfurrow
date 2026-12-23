@@ -9277,6 +9277,10 @@
       "text": "Momento: {timing}",
       "status": "machineDraft"
     },
+    "web.calendar.recordTheDay": {
+      "text": "registrar el día en que se hizo",
+      "status": "machineDraft"
+    },
     "web.signs.heading": {
       "text": "Carteles de parcela",
       "status": "machineDraft"
