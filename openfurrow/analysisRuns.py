@@ -46,6 +46,7 @@ from openfurrow.analysis import (
   seriesOf,
   splitPlotInteractionComparisons,
 )
+from openfurrow.analysis.homogeneity import EqualVarianceTest
 from openfurrow.analysis.meanSeparation import MeanComparison
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.analysis.splitPlot import SplitPlotResult
@@ -126,6 +127,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
   # A run kept before one of these settings came does not have it.
   randomBlocks = BlockEffects(settings.get("analysis.blocks", BlockEffects.fixed)).analysed(package.design.designType)
   ranked = RankTests(settings.get("analysis.rankTests", RankTests.ordinal))
+  varianceTest = EqualVarianceTest(settings.get("analysis.equalVariance", EqualVarianceTest.levene))
   countModel = CountModel(settings.get("analysis.countModels", CountModel.none))
   curve = DoseResponse(settings.get("analysis.doseResponse", DoseResponse.none))
   held = (package, layout, document.observations)
@@ -185,7 +187,7 @@ def computeResults(document: TrialDocument, settings: dict[str, Any]) -> dict[st
     if curve is not DoseResponse.none:
       own["dose response"] = _attempt(lambda: analyzeDoseResponse(code, *held, curve, missing, deviations, alpha))
     own |= byRanks
-    own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations))
+    own["assumptions"] = _attempt(lambda: assessAssumptions(code, *held, alpha, missing, deviations, varianceTest))
     results[code] = own
 
   def area(ratingCode: str) -> Any:

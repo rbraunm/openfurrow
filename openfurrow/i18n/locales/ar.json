@@ -13,6 +13,10 @@
       "text": "تجانس التباين بين المعاملات (Brown-Forsythe)",
       "status": "machineDraft"
     },
+    "diagnostic.bartlett.name": {
+      "text": "تساوي التباين بين المعاملات (⁦Bartlett⁩)",
+      "status": "machineDraft"
+    },
     "diagnostic.line": {
       "text": "{name}: {statistic}. {reading}",
       "status": "machineDraft"
@@ -47,6 +51,10 @@
     },
     "diagnostic.notComputed.needsTwoByTwo": {
       "text": "لم يُحسب: يتطلب معاملتين وقطعتين على الأقل من كل منهما",
+      "status": "machineDraft"
+    },
+    "diagnostic.notComputed.aTreatmentDoesNotVary": {
+      "text": "لم يُحسَب: جميع قطع معاملة واحدة تعطي القيمة نفسها، فلا تباين لتلك المعاملة يُقارَن",
       "status": "machineDraft"
     },
     "diagnostic.notComputed.noDeviationVariation": {
@@ -475,6 +483,10 @@
     },
     "report.assumptions.varianceNote.blocks": {
       "text": "يُختبر تساوي التباين على البواقي بعد القطاعات والمعاملات باختبار ليفين كما صححه أونيل وماثيوز (2002) للقطاعات. ومع ثلاثة مكررات أو أربعة لا يكشف إلا الفروق الكبيرة.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote.bartlett": {
+      "text": "يُختبر تساوي التباين على قيم كل معاملة بمربع كاي لـبارتلت، وهو الاختبار الذي يطبعه ⁦ARM⁩. يطلب أن تكون القيم طبيعية، ويقرأ تباينًا غير متساوٍ حيث لا تكون كذلك، بخلاف اختبار ليفين.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.crd": {
@@ -4775,6 +4787,10 @@
     },
     "web.administration.setting.analysis.blocks": {
       "text": "هل يضيف التقرير إلى تحليل التباين التحليلَ بقطاعات عشوائية. ⁦fixed⁩: تحليل التباين وحده. ⁦random⁩: يضاف نموذج مختلط تكون فيه القطاعات والقطع الكاملة في القطع المنشقة والشرائح تأثيرات عشوائية؛ وهو يقول الشيء نفسه إذا لم تنقص أي قطعة، ويستفيد من القطع الموجودة أفضل إذا نقص بعضها.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.equalVariance": {
+      "text": "أي اختبار لتساوي التباين بين المعاملات يطبع التقرير: ⁦levene⁩ اختبار ليفين مُصحّحًا للقطاعات، أو ⁦Brown-Forsythe⁩ حيث لا قطاعات، وهو يصمد حين لا تكون القيم طبيعية، أو ⁦bartlett⁩ مربع كاي لـبارتلت على تباينات المعاملات، وهو السطر الذي يطبعه ⁦ARM⁩.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.rankTests": {

@@ -47,6 +47,7 @@ from openfurrow.analysis import (
   analyzeOverTime as _analyzeOverTime,
   assessAssumptions as _assessAssumptions,
   BlockEffects,
+  EqualVarianceTest,
   CountModel,
   GeneralizedResult,
   DoseResponse,
@@ -526,6 +527,7 @@ class AnalysisSettings:
   dunnettCheck: TreatmentRole
   missingPlots: MissingPlotPolicy
   blocks: BlockEffects
+  equalVariance: EqualVarianceTest
   rankTests: RankTests
   correlations: CorrelationTables
   doseResponse: DoseResponse
@@ -1042,6 +1044,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
           significanceLevel=values["analysis.significanceLevel"], meanComparison=values["analysis.meanComparison"],
           dunnettCheck=values["analysis.dunnettCheck"],
           missingPlots=values["analysis.missingPlots"], blocks=values["analysis.blocks"],
+          equalVariance=values["analysis.equalVariance"],
           rankTests=values["analysis.rankTests"], correlations=values["analysis.correlations"], doseResponse=values["analysis.doseResponse"], countModels=values["analysis.countModels"], quantalCurve=values["analysis.quantalCurve"], spatial=values["analysis.spatial"], sections=values["report.sections"], letterhead=values["report.letterhead"], boxPlots=values["report.boxPlots"], meanIntervals=values["report.meanIntervals"], otherUnits=values["report.otherUnits"], paperSize=values["report.paperSize"], effective=effective,
         ), _listAttachments(session, trialCode), self._protocolDifferencesIn(session, package), self._batchesOfPackage(session, package), _keptInspections(session, trialCode), _keptApprovals(session, trialCode),
         _keptDeposits(session, trialCode), _loadPlotNotes(session, trialCode), _loadSamples(session, trialCode),
@@ -2157,7 +2160,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     trial = self._analysed(trialCode)
     return _assessAssumptions(
       assessmentCode, trial.package, trial.layout, trial.observations, trial.settings.significanceLevel,
-      trial.settings.missingPlots, trial.deviations,
+      trial.settings.missingPlots, trial.deviations, trial.settings.equalVariance,
     )
 
   @staticmethod
@@ -2165,7 +2168,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     settings = trial.settings
     return {
       "significanceLevel": settings.significanceLevel, "meanComparison": settings.meanComparison, "locale": locale,
-      "dunnettCheck": settings.dunnettCheck,
+      "dunnettCheck": settings.dunnettCheck, "equalVariance": settings.equalVariance,
       "settingsUsed": settings.effective, "missingPlots": settings.missingPlots, "blocks": settings.blocks, "rankTests": settings.rankTests, "correlations": settings.correlations, "doseResponse": settings.doseResponse, "countModels": settings.countModels, "quantalCurve": settings.quantalCurve, "spatial": settings.spatial, "deviations": trial.deviations,
       "attachments": trial.attachments, "protocolDifferences": trial.protocolDifferences, "sections": sectionsIn(settings.sections),
       "letterhead": settings.letterhead, "boxPlots": settings.boxPlots, "meanIntervals": settings.meanIntervals, "otherUnits": settings.otherUnits, "batches": trial.batches, "inspections": trial.inspections, "approvals": trial.approvals, "deposits": trial.deposits, "plotNotes": trial.plotNotes, "samples": trial.samples, "submissions": trial.submissions,

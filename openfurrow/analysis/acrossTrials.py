@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict
 
 from openfurrow.analysis.anova import AnalysisError, AnovaResult, AnovaSource, TreatmentMean, coefficientOfVariation, requireError, tested
 from openfurrow.analysis.crd import collectCRDGroups
-from openfurrow.analysis.distributions import chiSquareSurvival
+from openfurrow.analysis.homogeneity import Homogeneity, bartlett
 from openfurrow.analysis.linearModel import codedColumns, fitColumns
 from openfurrow.analysis.meanSeparation import MeanComparison, commonValue, criticalValue
 from openfurrow.analysis.missingPlots import MissingPlotPolicy, SumsOfSquares
@@ -61,16 +61,6 @@ class EnvironmentSummary(BaseModel):
   leastSignificantDifference: float | None
 
 
-class Homogeneity(BaseModel):
-  """Bartlett's test that the trials' error variances are one."""
-
-  model_config = ConfigDict(extra="forbid")
-
-  statistic: float
-  degreesOfFreedom: int
-  pValue: float
-
-
 class CombinedResult(BaseModel):
   """The trials one by one, Bartlett's test of pooling their errors, and the analysis of variance over all of them."""
 
@@ -84,16 +74,6 @@ class CombinedResult(BaseModel):
   anova: AnovaResult
   pooledErrorMeanSquare: float
   pooledErrorDegreesOfFreedom: int
-
-
-def bartlett(variances: Sequence[float], degreesOfFreedom: Sequence[int]) -> Homogeneity:
-  """Bartlett's chi-square for variances with their degrees of freedom, with his correction."""
-  total = sum(degreesOfFreedom)
-  pooled = sum(variance * df for variance, df in zip(variances, degreesOfFreedom)) / total
-  statistic = total * math.log(pooled) - sum(df * math.log(variance) for variance, df in zip(variances, degreesOfFreedom))
-  correction = 1.0 + (sum(1.0 / df for df in degreesOfFreedom) - 1.0 / total) / (3.0 * (len(variances) - 1))
-  corrected = max(0.0, statistic / correction)
-  return Homogeneity(statistic=corrected, degreesOfFreedom=len(variances) - 1, pValue=chiSquareSurvival(corrected, len(variances) - 1))
 
 
 def _valuesOf(code: str, trial: TrialInputs, treatmentCodes: list[str], missingPlots: MissingPlotPolicy) -> tuple[numpy.ndarray, ...]:

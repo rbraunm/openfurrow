@@ -19,6 +19,7 @@ from openfurrow.analysis.stability import StabilityAnalysis
 from openfurrow.analysis.generalized import CountModel
 from openfurrow.analysis.meanSeparation import MeanComparison
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.homogeneity import EqualVarianceTest
 from openfurrow.analysis.randomBlocks import BlockEffects
 from openfurrow.analysis.ranks import RankTests
 from openfurrow.editing import (
@@ -113,6 +114,7 @@ definitions: dict[str, SettingDefinition] = {
     ),
     SettingDefinition("analysis.missingPlots", TypeAdapter(MissingPlotPolicy), MissingPlotPolicy.refuse, everyScope),
     SettingDefinition("analysis.blocks", TypeAdapter(BlockEffects), BlockEffects.fixed, everyScope),
+    SettingDefinition("analysis.equalVariance", TypeAdapter(EqualVarianceTest), EqualVarianceTest.levene, everyScope),
     SettingDefinition("analysis.rankTests", TypeAdapter(RankTests), RankTests.ordinal, everyScope),
     SettingDefinition("analysis.correlations", TypeAdapter(CorrelationTables), CorrelationTables.none, everyScope),
     SettingDefinition("analysis.doseResponse", TypeAdapter(DoseResponse), DoseResponse.none, everyScope),

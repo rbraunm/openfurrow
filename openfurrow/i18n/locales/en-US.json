@@ -1477,6 +1477,10 @@
       "text": "Equal variance is tested on the residuals, after blocks and treatments, by Levene's test as O'Neill and Mathews (2002) correct it for blocks. With three or four replications it finds only large differences.",
       "status": "source"
     },
+    "report.assumptions.varianceNote.bartlett": {
+      "text": "Equal variance is tested on each treatment's own values by Bartlett's chi-square, the test ARM prints. It asks that the values be normal, and reads unequal variance where they are not; Levene's test does not.",
+      "status": "source"
+    },
     "report.assumptions.varianceNote.crd": {
       "text": "With three plots of a treatment, the test of equal variance finds only very large differences.",
       "status": "source"
@@ -2681,6 +2685,10 @@
       "text": "Equal variance across treatments (Brown-Forsythe)",
       "status": "source"
     },
+    "diagnostic.bartlett.name": {
+      "text": "Equal variance across treatments (Bartlett)",
+      "status": "source"
+    },
     "diagnostic.equalVariance.flagged": {
       "text": "Unequal error variance across treatments",
       "status": "source"
@@ -2723,6 +2731,10 @@
     },
     "diagnostic.notComputed.needsTwoByTwo": {
       "text": "not computed: needs at least two treatments and two plots of each",
+      "status": "source"
+    },
+    "diagnostic.notComputed.aTreatmentDoesNotVary": {
+      "text": "not computed: every plot of a treatment reads the same, so that treatment has no variance to compare",
       "status": "source"
     },
     "diagnostic.notComputed.noDeviationVariation": {
@@ -4063,6 +4075,10 @@
     },
     "web.administration.setting.analysis.blocks": {
       "text": "Whether the report adds the analysis with random blocks to the analysis of variance. fixed: the analysis of variance alone. random: also a mixed model with blocks, and the whole plots of split and strip plots, as random effects; it says the same where no plot is missing, and uses the plots present better where some are.",
+      "status": "source"
+    },
+    "web.administration.setting.analysis.equalVariance": {
+      "text": "Which test of equal variance across treatments the report prints: levene (Levene's test, corrected for blocks, or Brown-Forsythe where there are none, which holds up where the values are not normal) or bartlett (Bartlett's chi-square on the treatments' variances, the line ARM prints).",
       "status": "source"
     },
     "web.administration.setting.analysis.rankTests": {

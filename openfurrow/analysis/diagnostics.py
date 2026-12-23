@@ -11,8 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from openfurrow.analysis.alphaLattice import blockColumns, fitAlphaLattice
 from openfurrow.analysis.augmentedBlocks import fitAugmentedBlocks
 from openfurrow.analysis.anova import additiveResiduals, collectBlockTreatmentCells
-from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups
-from openfurrow.analysis.homogeneity import Mirrored, leveneOfModel, leveneOfTable
+from openfurrow.analysis.crd import collectCRDGroups, fitCRDGroups, groupsByTreatment
+from openfurrow.analysis.homogeneity import EqualVarianceTest, Mirrored, bartlett, leveneOfModel, leveneOfTable
 from openfurrow.analysis.leastSquares import TreatmentFit
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.latinSquare import fitLatinSquare
@@ -195,6 +195,23 @@ def brownForsytheGroups(groups, significanceLevel=0.05):
                 else "diagnostic.equalVariance.clear"))
 
 
+def bartlettGroups(groups, significanceLevel=0.05):
+  """Bartlett's test of equal variances across treatments, each given by the values of its own plots, as ARM prints it."""
+  nameKey = "diagnostic.bartlett.name"
+  sizes = [int(group.size) for group in groups]
+  if len(groups) < 2 or min(sizes) < 2:
+    return DiagnosticOutcome(nameKey=nameKey, computed=False, notComputedKey="diagnostic.notComputed.needsTwoByTwo")
+  variances = [float(numpy.var(group, ddof=1)) for group in groups]
+  if min(variances) <= 0.0:
+    return DiagnosticOutcome(nameKey=nameKey, computed=False, notComputedKey="diagnostic.notComputed.aTreatmentDoesNotVary")
+  found = bartlett(variances, [size - 1 for size in sizes])
+  return DiagnosticOutcome(
+    nameKey=nameKey, computed=True, statisticName="chi-square", statistic=found.statistic,
+    numeratorDegreesOfFreedom=found.degreesOfFreedom, pValue=found.pValue,
+    readingKey=("diagnostic.equalVariance.flagged" if found.pValue < significanceLevel
+                else "diagnostic.equalVariance.clear"))
+
+
 def tukeyNonAdditivity(matrix, significanceLevel=0.05):
   """Tukey's one-degree-of-freedom test for block-by-treatment non-additivity."""
   nameKey = "diagnostic.nonAdditivity.name"
@@ -331,11 +348,19 @@ def recommendTransform(outcomes, measurementKind, currentTransform, significance
 
 def assessAssumptions(
   assessmentCode, package, layout, observations, significanceLevel=0.05, missingPlots=MissingPlotPolicy.refuse,
-  deviations=(),
+  deviations=(), equalVarianceTest=EqualVarianceTest.levene,
 ):
   """Compute the report-only ANOVA assumption diagnostics for one assessment."""
   if not 0.0 < significanceLevel < 1.0:
     raise ValueError(f"significanceLevel must be in (0, 1), got {significanceLevel}")
+  bartlettsTest = equalVarianceTest is EqualVarianceTest.bartlett
+
+  def acrossTreatments(computeLevene, level):
+    """The test of equal variances across treatments the settings ask for."""
+    if bartlettsTest:
+      return bartlettGroups(groupsByTreatment(assessmentCode, package, layout, observations, deviations).values, level)
+    return leveneOutcome(computeLevene, level)
+
   rating = package.ratingFor(assessmentCode)
   designType = package.design.designType
   nonAdditivity = None
@@ -357,26 +382,26 @@ def assessAssumptions(
       mainResiduals, significanceLevel, "diagnostic.stripNormality.name" if strips else "diagnostic.mainPlotNormality.name")
     normality = shapiroWilkResiduals(
       residuals, significanceLevel, "diagnostic.interactionNormality.name" if strips else "diagnostic.subPlotNormality.name")
-    equalVariance = leveneOutcome(lambda: leveneOfModel(
+    equalVariance = acrossTreatments(lambda: leveneOfModel(
       residuals, strataColumns(package, cells, blockIndex, treatmentIndex, designType), [codedColumns([(len(cells.blocks), blockIndex)])], treatmentIndex), significanceLevel)
   elif designType is DesignType.latinSquare:
     fit = fitLatinSquare(assessmentCode, package, layout, observations, missingPlots, deviations)
     normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
     size = layout.replications
     square = [codedColumns([(size, fit.rowIndex)]), codedColumns([(size, fit.columnIndex)])]
-    equalVariance = leveneOutcome(lambda: leveneOfModel(
+    equalVariance = acrossTreatments(lambda: leveneOfModel(
       fit.model.residuals, [*square, codedColumns([(size, fit.treatmentIndex)])], square, fit.treatmentIndex), significanceLevel)
   elif designType is DesignType.alphaLattice:
     fit = fitAlphaLattice(assessmentCode, package, layout, observations, missingPlots, deviations)
     normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
     blocks = list(blockColumns(fit.held.plots, layout.replications, layout.incompleteBlocks).values())
-    equalVariance = leveneOutcome(lambda: leveneOfModel(
+    equalVariance = acrossTreatments(lambda: leveneOfModel(
       fit.model.residuals, [*blocks, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], blocks, fit.held.treatmentIndex), significanceLevel)
   elif designType is DesignType.rowColumn:
     fit = fitRowColumn(assessmentCode, package, layout, observations, missingPlots, deviations)
     normality = shapiroWilkResiduals(fit.model.residuals, significanceLevel)
     places = list(placeColumns(fit.held.plots, layout.replications).values())
-    equalVariance = leveneOutcome(lambda: leveneOfModel(
+    equalVariance = acrossTreatments(lambda: leveneOfModel(
       fit.model.residuals, [*places, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], places, fit.held.treatmentIndex), significanceLevel)
   elif designType is DesignType.partiallyReplicated:
     # A treatment on one plot is fitted exactly; what varies by chance shows on the plots of the treatments that stand twice.
@@ -385,7 +410,7 @@ def assessAssumptions(
     residuals, replicatedIndex = fit.model.residuals[twice], numpy.unique(fit.held.treatmentIndex[twice], return_inverse=True)[1]
     normality = shapiroWilkResiduals(residuals, significanceLevel)
     blocks = [fit.blockColumns()[twice]]
-    equalVariance = leveneOutcome(lambda: leveneOfModel(
+    equalVariance = acrossTreatments(lambda: leveneOfModel(
       residuals, [*blocks, codedColumns([(int(replicatedIndex.max()) + 1, replicatedIndex)])], blocks, replicatedIndex), significanceLevel)
   elif designType is DesignType.augmentedBlocks:
     # An entry's one plot is fitted exactly; what varies by chance shows on the checks' plots alone.
@@ -394,14 +419,14 @@ def assessAssumptions(
     residuals, checkIndex = fit.model.residuals[ofChecks], numpy.unique(fit.held.treatmentIndex[ofChecks], return_inverse=True)[1]
     normality = shapiroWilkResiduals(residuals, significanceLevel)
     blocks = [fit.blockColumns()[ofChecks]]
-    equalVariance = leveneOutcome(lambda: leveneOfModel(residuals, [*blocks, codedColumns([(int(checkIndex.max()) + 1, checkIndex)])], blocks, checkIndex), significanceLevel)
+    equalVariance = acrossTreatments(lambda: leveneOfModel(residuals, [*blocks, codedColumns([(int(checkIndex.max()) + 1, checkIndex)])], blocks, checkIndex), significanceLevel)
   elif designType is DesignType.crd:
     groups = collectCRDGroups(assessmentCode, package, layout, observations, missingPlots, deviations)
     if groups.missing:
       normality = shapiroWilkResiduals(fitCRDGroups(groups).residuals, significanceLevel)
     else:
       normality = shapiroWilkResiduals(crdResiduals(numpy.array(groups.values, dtype=float).T), significanceLevel)
-    equalVariance = brownForsytheGroups(groups.values, significanceLevel)
+    equalVariance = (bartlettGroups if bartlettsTest else brownForsytheGroups)(groups.values, significanceLevel)
   else:
     cells = collectRCBDCells(assessmentCode, package, layout, observations, missingPlots, deviations)
     if cells.missing:
@@ -410,12 +435,12 @@ def assessAssumptions(
       nonAdditivity = nonAdditivityOfFit(fit, blockIndex, treatmentIndex, significanceLevel)
       normality = shapiroWilkResiduals(fit.residuals, significanceLevel)
       blocks = codedColumns([(cells.values.shape[0], blockIndex)])
-      equalVariance = leveneOutcome(lambda: leveneOfModel(
+      equalVariance = acrossTreatments(lambda: leveneOfModel(
         fit.residuals, [blocks, codedColumns([(cells.values.shape[1], treatmentIndex)])], [blocks], treatmentIndex), significanceLevel)
     else:
       nonAdditivity = tukeyNonAdditivity(cells.values, significanceLevel)
       normality = shapiroWilkResiduals(rcbdResiduals(cells.values), significanceLevel)
-      equalVariance = leveneOutcome(lambda: leveneOfTable(additiveResiduals(cells.values)), significanceLevel)
+      equalVariance = acrossTreatments(lambda: leveneOfTable(additiveResiduals(cells.values)), significanceLevel)
   outcomes = [outcome for outcome in (equalVariance, nonAdditivity, mainPlotNormality, normality) if outcome is not None]
   recommendationKey, recommendationTransform, recommendationKind = recommendTransform(
     outcomes,
@@ -431,7 +456,9 @@ def assessAssumptions(
     mainPlotNormality=mainPlotNormality,
     normality=normality,
     residualsNoteKey=f"report.assumptions.residualsNote.{designType.value}",
-    varianceNoteKey="report.assumptions.varianceNote.crd" if designType is DesignType.crd else "report.assumptions.varianceNote.blocks",
+    varianceNoteKey=("report.assumptions.varianceNote.bartlett" if bartlettsTest
+                     else "report.assumptions.varianceNote.crd" if designType is DesignType.crd
+                     else "report.assumptions.varianceNote.blocks"),
     recommendationKey=recommendationKey,
     recommendationTransform=recommendationTransform,
     recommendationKind=recommendationKind,

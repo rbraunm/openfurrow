@@ -53,13 +53,11 @@ class CRDGroups:
   excludedBy: dict[int, list[ExcludingDeviation]]
 
 
-def collectCRDGroups(
+def groupsByTreatment(
   assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
-  missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation] = (),
+  deviations: Sequence[Deviation] = (),
 ) -> CRDGroups:
-  """A CRD assessment's values by treatment, refused unless complete or its missing plots can be handled."""
-  if layout.designType is not DesignType.crd:
-    raise AnalysisError(f"analyzeCrd requires a completely randomized layout, got {layout.designType.value}")
+  """An assessment's values by treatment, whatever the design, with the plots that have none listed as missing."""
   rating = measuredRating(assessmentCode, package, "the ANOVA")
   treatmentCodes = package.analysedTreatmentCodes(assessmentCode)
   plotNumbers = [
@@ -85,6 +83,18 @@ def collectCRDGroups(
     ],
     excludedBy=excludedBy,
   )
+  return groups
+
+
+def collectCRDGroups(
+  assessmentCode: str, package: TrialPackage, layout: TrialLayout, observations: list[Observation],
+  missingPlots: MissingPlotPolicy, deviations: Sequence[Deviation] = (),
+) -> CRDGroups:
+  """A CRD assessment's values by treatment, refused unless complete or its missing plots can be handled."""
+  if layout.designType is not DesignType.crd:
+    raise AnalysisError(f"analyzeCrd requires a completely randomized layout, got {layout.designType.value}")
+  groups = groupsByTreatment(assessmentCode, package, layout, observations, deviations)
+  treatmentCodes, plotNumbers, excludedBy = groups.treatmentCodes, groups.plotNumbers, groups.excludedBy
   if not groups.missing:
     return groups
   if missingPlots is MissingPlotPolicy.refuse:

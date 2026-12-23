@@ -59,6 +59,7 @@ from openfurrow.analysis.missingPlots import (
 )
 from openfurrow.analysis.overTime import OverTimeResult, analyzeOverTime, areaCode, areaUnderCurve, seriesOf
 from openfurrow.analysis.planning import PlannedDesign, PlannedReplications, ReplicationPlan, ReplicationQuestion, planReplications
+from openfurrow.analysis.homogeneity import EqualVarianceTest
 from openfurrow.analysis.randomBlocks import BlockEffects, RandomBlocksResult, analyzeRandomBlocks
 from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
 from openfurrow.analysis.partialReplication import analyzePartiallyReplicated
@@ -143,6 +144,7 @@ __all__ = [
   "analyzeSplitPlot",
   "assessAssumptions",
   "BlockEffects",
+  "EqualVarianceTest",
   "ContrastResult",
   "RandomBlocksResult",
   "analyzeRandomBlocks",

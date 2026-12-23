@@ -13,7 +13,7 @@ from statsmodels.stats.anova import anova_lm
 
 from analysisDocuments import codes, documentOf
 from openfurrow.analysis import AnalysisError, Environments, MeanComparison, TrialInputs, analyzeAcrossTrials, separateMeans
-from openfurrow.analysis.acrossTrials import bartlett
+from openfurrow.analysis.homogeneity import bartlett
 from openfurrow.analysis.distributions import chiSquareSurvival
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
 from openfurrow.cli.main import main

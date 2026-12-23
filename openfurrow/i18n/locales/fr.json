@@ -13,6 +13,10 @@
       "text": "Égalité des variances entre traitements (Brown-Forsythe)",
       "status": "machineDraft"
     },
+    "diagnostic.bartlett.name": {
+      "text": "Variance égale entre les traitements (Bartlett)",
+      "status": "machineDraft"
+    },
     "diagnostic.line": {
       "text": "{name} : {statistic}. {reading}",
       "status": "machineDraft"
@@ -47,6 +51,10 @@
     },
     "diagnostic.notComputed.needsTwoByTwo": {
       "text": "non calculé : requiert au moins deux traitements et deux parcelles de chacun",
+      "status": "machineDraft"
+    },
+    "diagnostic.notComputed.aTreatmentDoesNotVary": {
+      "text": "non calculé : toutes les parcelles d’un traitement donnent la même valeur, ce traitement n’a donc aucune variance à comparer",
       "status": "machineDraft"
     },
     "diagnostic.notComputed.noDeviationVariation": {
@@ -475,6 +483,10 @@
     },
     "report.assumptions.varianceNote.blocks": {
       "text": "L’égalité des variances est testée sur les résidus, après blocs et traitements, par le test de Levene corrigé pour les blocs par O’Neill et Mathews (2002). Avec trois ou quatre répétitions, il ne détecte que de grandes différences.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote.bartlett": {
+      "text": "La variance égale est testée sur les valeurs propres à chaque traitement par le khi-deux de Bartlett, le test qu’imprime ARM. Il demande que les valeurs soient normales et lit une variance inégale là où elles ne le sont pas ; le test de Levene, non.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.crd": {
@@ -4775,6 +4787,10 @@
     },
     "web.administration.setting.analysis.blocks": {
       "text": "Si le rapport ajoute à l’analyse de variance l’analyse à blocs aléatoires. fixed : l’analyse de variance seule. random : en plus un modèle mixte où les blocs, et les grandes parcelles des split-plots et strip-plots, sont des effets aléatoires ; il dit la même chose quand aucune parcelle ne manque et tire mieux parti des parcelles présentes quand il en manque.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.equalVariance": {
+      "text": "Quel test de variance égale entre les traitements le rapport imprime. levene : le test de Levene, corrigé pour les blocs, ou Brown-Forsythe quand il n’y en a pas, qui tient quand les valeurs ne sont pas normales. bartlett : le khi-deux de Bartlett sur les variances des traitements, la ligne qu’imprime ARM.",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.rankTests": {

@@ -45,6 +45,7 @@ from openfurrow.analysis import (
   areaCode,
   areaUnderCurve,
   assessAssumptions,
+  EqualVarianceTest,
   estimateContrasts,
   methodKeyFor,
   separateMeans,
@@ -97,6 +98,7 @@ from openfurrow.version import softwareVersion
 _chartSink: ContextVar[tuple[str, list[Chart]] | None] = ContextVar("chartSink", default=None)
 _otherUnits: ContextVar[bool] = ContextVar("otherUnits", default=False)
 _dunnettCheck: ContextVar[TreatmentRole] = ContextVar("dunnettCheck", default=TreatmentRole.untreatedControl)
+_equalVariance: ContextVar[EqualVarianceTest] = ContextVar("equalVariance", default=EqualVarianceTest.levene)
 
 
 class ReportWithCharts:
@@ -190,6 +192,7 @@ def buildReport(
   sections: Sequence[str] = everySection,
   letterhead: str | None = None,
   blocks: BlockEffects = BlockEffects.fixed,
+  equalVariance: EqualVarianceTest = EqualVarianceTest.levene,
   rankTests: RankTests = RankTests.ordinal,
   correlations: CorrelationTables = CorrelationTables.none,
   boxPlots: bool = False,
@@ -214,6 +217,7 @@ def buildReport(
     )
   translator = translatorFor(locale)
   token = _otherUnits.set(otherUnits)
+  varianceToken = _equalVariance.set(equalVariance)
   checkToken = _dunnettCheck.set(dunnettCheck)
   withMissingPlots: list[AnovaResult] = []
   excludedValues: dict[str, _Exclusions] = {}
@@ -268,6 +272,7 @@ def buildReport(
   )
   _otherUnits.reset(token)
   _dunnettCheck.reset(checkToken)
+  _equalVariance.reset(varianceToken)
   lines = _titleLines(package, letterhead, translator) + [line for name in sections for line in built[name]]
   return "\n".join(lines).rstrip() + "\n"
 
@@ -2119,7 +2124,7 @@ def _assumptionsSubsection(
   assessmentCode, package, layout, observations, deviations, significanceLevel, translator: Translator, missingPlots: MissingPlotPolicy,
 ) -> list[str]:
   assumptions = assessAssumptions(
-    assessmentCode, package, layout, observations, significanceLevel, missingPlots, deviations,
+    assessmentCode, package, layout, observations, significanceLevel, missingPlots, deviations, _equalVariance.get(),
   )
   lines = [
     f"### {translator.text('report.heading.assumptions')}",
@@ -2165,6 +2170,11 @@ def _diagnosticLine(outcome, translator: Translator) -> str:
       f"F({translator.integer(outcome.numeratorDegreesOfFreedom)}, "
       f"{translator.integer(outcome.denominatorDegreesOfFreedom)}) "
       f"= {translator.number(outcome.statistic, decimals=2)}"
+    )
+  elif outcome.numeratorDegreesOfFreedom is not None:
+    statistic = (
+      f"{outcome.statisticName}({translator.integer(outcome.numeratorDegreesOfFreedom)}) "
+      f"= {translator.number(outcome.statistic, decimals=4)}"
     )
   else:
     statistic = f"{outcome.statisticName} = {translator.number(outcome.statistic, decimals=4)}"

@@ -10,11 +10,40 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import Enum
 
 import numpy
+from pydantic import BaseModel, ConfigDict
 
-from openfurrow.analysis.distributions import fDistributionSurvival
+from openfurrow.analysis.distributions import chiSquareSurvival, fDistributionSurvival
 from openfurrow.analysis.linearModel import codedColumns
+
+
+class EqualVarianceTest(str, Enum):
+  """Which test of equal variances across treatments a trial's report prints."""
+
+  levene = "levene"
+  bartlett = "bartlett"
+
+
+class Homogeneity(BaseModel):
+  """Bartlett's test that several variances are one."""
+
+  model_config = ConfigDict(extra="forbid")
+
+  statistic: float
+  degreesOfFreedom: int
+  pValue: float
+
+
+def bartlett(variances: Sequence[float], degreesOfFreedom: Sequence[int]) -> Homogeneity:
+  """Bartlett's chi-square for variances with their degrees of freedom, with his correction."""
+  total = sum(degreesOfFreedom)
+  pooled = sum(variance * df for variance, df in zip(variances, degreesOfFreedom)) / total
+  statistic = total * math.log(pooled) - sum(df * math.log(variance) for variance, df in zip(variances, degreesOfFreedom))
+  correction = 1.0 + (sum(1.0 / df for df in degreesOfFreedom) - 1.0 / total) / (3.0 * (len(variances) - 1))
+  corrected = max(0.0, statistic / correction)
+  return Homogeneity(statistic=corrected, degreesOfFreedom=len(variances) - 1, pValue=chiSquareSurvival(corrected, len(variances) - 1))
 
 
 class Mirrored(ValueError):

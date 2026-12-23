@@ -388,6 +388,11 @@ and R are never a runtime dependency, and every statistic the report prints is c
 in the test suite against a published table or an independent implementation
 ([VALIDATION.md](VALIDATION.md)).
 
+Equal variance across treatments is tested by Levene's, corrected for blocks after
+O'Neill and Mathews (2002), or by Brown-Forsythe where there are no blocks;
+`analysis.equalVariance` set to `bartlett` prints instead the Bartlett chi-square that
+ARM prints, for the reader who reads the two reports side by side.
+
 A table with missing plots is refused by default, naming the plots. The setting
 `analysis.missingPlots` analyses it instead, by least squares on the plots present
 (adjusted means, each pair compared on its own standard error), in complete blocks, a completely

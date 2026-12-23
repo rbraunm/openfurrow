@@ -13,6 +13,10 @@
       "text": "Igualdad de varianzas entre tratamientos (Brown-Forsythe)",
       "status": "machineDraft"
     },
+    "diagnostic.bartlett.name": {
+      "text": "Varianza igual entre tratamientos (Bartlett)",
+      "status": "machineDraft"
+    },
     "diagnostic.line": {
       "text": "{name}: {statistic}. {reading}",
       "status": "machineDraft"
@@ -47,6 +51,10 @@
     },
     "diagnostic.notComputed.needsTwoByTwo": {
       "text": "no calculado: requiere al menos dos tratamientos y dos parcelas de cada uno",
+      "status": "machineDraft"
+    },
+    "diagnostic.notComputed.aTreatmentDoesNotVary": {
+      "text": "no calculado: todas las parcelas de un tratamiento dan el mismo valor, por lo que ese tratamiento no tiene varianza que comparar",
       "status": "machineDraft"
     },
     "diagnostic.notComputed.noDeviationVariation": {
@@ -475,6 +483,10 @@
     },
     "report.assumptions.varianceNote.blocks": {
       "text": "La igualdad de varianzas se prueba con los residuos, tras bloques y tratamientos, mediante la prueba de Levene corregida para bloques por O'Neill y Mathews (2002). Con tres o cuatro repeticiones solo detecta diferencias grandes.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.varianceNote.bartlett": {
+      "text": "La varianza igual se prueba sobre los propios valores de cada tratamiento con la chi cuadrado de Bartlett, la prueba que imprime ARM. Exige que los valores sean normales y lee varianza desigual donde no lo son; la prueba de Levene no.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.crd": {
@@ -4775,6 +4787,10 @@
     },
     "web.administration.setting.analysis.blocks": {
       "text": "Si el informe añade al análisis de varianza el análisis con bloques aleatorios. fixed: solo el análisis de varianza. random: además un modelo mixto con los bloques, y las parcelas enteras de los diseños en parcelas divididas y en franjas, como efectos aleatorios; dice lo mismo cuando no falta ninguna parcela y aprovecha mejor las presentes cuando faltan algunas.",
+      "status": "machineDraft"
+    },
+    "web.administration.setting.analysis.equalVariance": {
+      "text": "Qué prueba de varianza igual entre tratamientos imprime el informe: levene (la prueba de Levene, corregida por bloques, o Brown-Forsythe cuando no los hay, que aguanta cuando los valores no son normales) o bartlett (la chi cuadrado de Bartlett sobre las varianzas de los tratamientos, la línea que imprime ARM).",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.rankTests": {
