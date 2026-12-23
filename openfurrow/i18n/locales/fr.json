@@ -1557,6 +1557,10 @@
       "text": "ANOVA partiellement repliquee (blocs et traitements), chaque terme ajuste pour l’autre ; {test} (alpha = {alpha})",
       "status": "machineDraft"
     },
+    "report.reproducibility.doi": {
+      "text": "Depose sous",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "arc sinus-racine carrée",
       "status": "machineDraft"
@@ -9391,6 +9395,30 @@
     },
     "web.dataset.incomplete": {
       "text": "Incomplet ou incorrect : {fields}.",
+      "status": "machineDraft"
+    },
+    "web.dataset.deposit": {
+      "text": "Le deposer et obtenir un DOI",
+      "status": "machineDraft"
+    },
+    "web.dataset.depositHelp": {
+      "text": "Le jeu de donnees est envoye au depot, qui lui attribue un DOI ; le DOI, l’adresse de l’enregistrement et la somme de controle de ce qui a ete envoye sont gardes avec l’essai. Cela exige le jeton du depot dans la variable d’environnement {variable} ; sans elle rien n’est envoye. Le bac a sable repond comme le depot reel, pour un essai complet.",
+      "status": "machineDraft"
+    },
+    "web.dataset.deposited": {
+      "text": "Depose",
+      "status": "machineDraft"
+    },
+    "web.dataset.target": {
+      "text": "Ou le deposer",
+      "status": "machineDraft"
+    },
+    "web.dataset.target.zenodo": {
+      "text": "Zenodo",
+      "status": "machineDraft"
+    },
+    "web.dataset.target.zenodoSandbox": {
+      "text": "Le bac a sable de Zenodo (un essai)",
       "status": "machineDraft"
     },
     "web.quality.heading": {

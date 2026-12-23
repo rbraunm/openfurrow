@@ -502,7 +502,27 @@ def _to53(connection: Connection) -> None:
   ).create(connection)
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53}
+def _to54(connection: Connection) -> None:
+  """The deposits of a trial's dataset with a repository."""
+  tables = MetaData()
+  Table("trial", tables, Column("trialCode", String, primary_key=True))
+  Table(
+    "deposit", tables,
+    Column("depositID", Integer, primary_key=True, autoincrement=True),
+    Column("trialCode", ForeignKey("trial.trialCode", ondelete="CASCADE"), nullable=False, index=True),
+    Column("target", String, nullable=False),
+    Column("depositionID", String, nullable=False),
+    Column("doi", String, nullable=False),
+    Column("recordURL", String, nullable=False),
+    Column("archiveSha256", String, nullable=False),
+    Column("sizeBytes", BigInteger, nullable=False),
+    Column("depositedByKind", String, nullable=False),
+    Column("depositedByName", String),
+    Column("depositedAt", DateTime, nullable=False),
+  ).create(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46, 46: _to47, 47: _to48, 48: _to49, 49: _to50, 50: _to51, 51: _to52, 52: _to53, 53: _to54}
 
 
 def versionOf(location: str) -> int:

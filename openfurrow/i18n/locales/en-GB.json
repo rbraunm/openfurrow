@@ -6853,6 +6853,10 @@
       "text": "Partially replicated ANOVA (blocks and treatments), each term adjusted for the other; {test} (alpha = {alpha})",
       "status": "humanApproved"
     },
+    "report.reproducibility.doi": {
+      "text": "Deposited as",
+      "status": "humanApproved"
+    },
     "report.difference.lsd": {
       "text": "LSD",
       "status": "humanApproved"
@@ -9391,6 +9395,30 @@
     },
     "web.dataset.incomplete": {
       "text": "Not complete or not right: {fields}.",
+      "status": "humanApproved"
+    },
+    "web.dataset.deposit": {
+      "text": "Deposit it and get a DOI",
+      "status": "humanApproved"
+    },
+    "web.dataset.depositHelp": {
+      "text": "The dataset is sent to the repository, which gives it a DOI; the DOI, the record's address and the checksum of what was sent are kept with the trial. This needs the repository's token in the environment variable {variable}; without it nothing is sent. The sandbox answers as the live repository does, for a trial run of the whole thing.",
+      "status": "humanApproved"
+    },
+    "web.dataset.deposited": {
+      "text": "Deposited",
+      "status": "humanApproved"
+    },
+    "web.dataset.target": {
+      "text": "Where to deposit it",
+      "status": "humanApproved"
+    },
+    "web.dataset.target.zenodo": {
+      "text": "Zenodo",
+      "status": "humanApproved"
+    },
+    "web.dataset.target.zenodoSandbox": {
+      "text": "Zenodo's sandbox (a trial run)",
       "status": "humanApproved"
     },
     "web.quality.heading": {

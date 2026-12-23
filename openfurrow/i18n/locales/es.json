@@ -1557,6 +1557,10 @@
       "text": "ANOVA parcialmente replicado (bloques y tratamientos), cada termino ajustado por el otro; {test} (alfa = {alpha})",
       "status": "machineDraft"
     },
+    "report.reproducibility.doi": {
+      "text": "Depositado como",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "arcoseno-raíz cuadrada",
       "status": "machineDraft"
@@ -9391,6 +9395,30 @@
     },
     "web.dataset.incomplete": {
       "text": "Incompleto o incorrecto: {fields}.",
+      "status": "machineDraft"
+    },
+    "web.dataset.deposit": {
+      "text": "Depositarlo y obtener un DOI",
+      "status": "machineDraft"
+    },
+    "web.dataset.depositHelp": {
+      "text": "El conjunto de datos se envia al repositorio, que le da un DOI; el DOI, la direccion del registro y la suma de comprobacion de lo enviado se guardan con el ensayo. Esto requiere el token del repositorio en la variable de entorno {variable}; sin ella no se envia nada. El sandbox responde igual que el repositorio real, para una prueba completa.",
+      "status": "machineDraft"
+    },
+    "web.dataset.deposited": {
+      "text": "Depositado",
+      "status": "machineDraft"
+    },
+    "web.dataset.target": {
+      "text": "Donde depositarlo",
+      "status": "machineDraft"
+    },
+    "web.dataset.target.zenodo": {
+      "text": "Zenodo",
+      "status": "machineDraft"
+    },
+    "web.dataset.target.zenodoSandbox": {
+      "text": "El sandbox de Zenodo (una prueba)",
       "status": "machineDraft"
     },
     "web.quality.heading": {

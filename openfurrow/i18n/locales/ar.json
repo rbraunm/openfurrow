@@ -1557,6 +1557,10 @@
       "text": "تحليل تباين مكرر جزئيا (الكتل والمعاملات)، كل حد معدل بالنسبة الى الاخر؛ {test} (الفا = {alpha})",
       "status": "machineDraft"
     },
+    "report.reproducibility.doi": {
+      "text": "مودع تحت",
+      "status": "machineDraft"
+    },
     "report.scale.arcsinSqrt": {
       "text": "الجيب العكسي للجذر التربيعي",
       "status": "machineDraft"
@@ -9391,6 +9395,30 @@
     },
     "web.dataset.incomplete": {
       "text": "غير مكتمل أو غير صحيح: {fields}.",
+      "status": "machineDraft"
+    },
+    "web.dataset.deposit": {
+      "text": "ايداعه والحصول على معرف DOI",
+      "status": "machineDraft"
+    },
+    "web.dataset.depositHelp": {
+      "text": "ترسل مجموعة البيانات الى المستودع الذي يمنحها معرف DOI؛ ويحفظ مع التجربة المعرف وعنوان السجل ومجموع التحقق لما ارسل. ويتطلب ذلك رمز المستودع في متغير البيئة {variable}؛ وبدونه لا يرسل شيء. ويجيب الصندوق الرملي كما يجيب المستودع الحقيقي، لتجربة كاملة.",
+      "status": "machineDraft"
+    },
+    "web.dataset.deposited": {
+      "text": "مودع",
+      "status": "machineDraft"
+    },
+    "web.dataset.target": {
+      "text": "اين يودع",
+      "status": "machineDraft"
+    },
+    "web.dataset.target.zenodo": {
+      "text": "Zenodo",
+      "status": "machineDraft"
+    },
+    "web.dataset.target.zenodoSandbox": {
+      "text": "صندوق Zenodo الرملي (تجربة)",
       "status": "machineDraft"
     },
     "web.quality.heading": {

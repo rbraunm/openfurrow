@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 53
+storeVersion = 54
 log = logging.getLogger("openfurrow.store")
 
 
@@ -1147,6 +1147,24 @@ class ApprovalRow(Base):
   signedByKind: Mapped[str]
   signedByName: Mapped[str | None]
   signedAt: Mapped[datetime.datetime]
+
+
+class DepositRow(Base):
+  """One deposit of a trial's dataset with a repository that gave it a DOI; never updated."""
+
+  __tablename__ = "deposit"
+
+  depositID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  trialCode: Mapped[str] = mapped_column(ForeignKey("trial.trialCode", ondelete="CASCADE"), index=True)
+  target: Mapped[str]
+  depositionID: Mapped[str]
+  doi: Mapped[str]
+  recordURL: Mapped[str]
+  archiveSha256: Mapped[str]
+  sizeBytes: Mapped[int] = mapped_column(BigInteger)
+  depositedByKind: Mapped[str]
+  depositedByName: Mapped[str | None]
+  depositedAt: Mapped[datetime.datetime]
 
 
 class BatchRow(Base):

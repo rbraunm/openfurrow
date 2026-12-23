@@ -23,6 +23,25 @@
     <label class="choice"><input type="radio" name="licence" value="{{ licence.value }}"{% if licence.value == typed.licence %} checked{% endif %}> {{ name }}: {{ t.text('web.dataset.licence.' + licence.name) }}</label>
     {% endfor %}
   </fieldset>
-  <p class="manage-actions"><button class="button" type="submit">{{ t.text('web.dataset.make') }}</button></p>
+  <fieldset>
+    <legend>{{ t.text('web.dataset.target') }}</legend>
+    {% for one in targets %}
+    <label class="choice"><input type="radio" name="target" value="{{ one.value }}"{% if loop.last %} checked{% endif %}> {{ t.text('web.dataset.target.' + one.value) }}</label>
+    {% endfor %}
+    <p class="help">{{ t.text('web.dataset.depositHelp', variable=tokenVariable) }}</p>
+  </fieldset>
+  <p class="manage-actions"><button class="button" type="submit" name="what" value="make">{{ t.text('web.dataset.make') }}</button>
+    <button class="button button-quiet" type="submit" name="what" value="deposit">{{ t.text('web.dataset.deposit') }}</button></p>
 </form>
+{% if deposits %}
+<section aria-labelledby="deposited">
+  <h2 id="deposited">{{ t.text('web.dataset.deposited') }}</h2>
+  <ul>
+    {% for one in deposits %}
+    <li><a href="{{ one.recordURL }}" dir="ltr">{{ one.doi }}</a> <span class="code">{{ t.text('web.dataset.target.' + one.target.value) }}</span>
+      <span class="code" dir="ltr">{{ one.archiveSha256 }}</span></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% endblock %}

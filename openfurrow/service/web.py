@@ -20,6 +20,7 @@ from openfurrow.config import OpenFurrowConfig, defaultConfig
 from openfurrow.demonstration import addDemonstration
 from openfurrow.health import schedulerLateSeconds
 from openfurrow.interop.dataset import Creator, DatasetFacts, Licence, licenceNames
+from openfurrow.interop.deposit import DepositTarget, tokenVariable
 from openfurrow.interop.wordDocument import contentType as wordContentType
 from openfurrow.i18n import availableLocales, sourceLocale, translatorFor
 from openfurrow.reports.rendering import renderMarkdown, reportHTML
@@ -734,11 +735,11 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
 
   @blueprint.route("/trials/<trialCode>/dataset", methods=["GET", "POST"])
   def dataset(trialCode: str) -> Response:
-    """What a dataset to publish says about itself, and the dataset."""
+    """What a dataset to publish says about itself, the dataset, and depositing it with a repository that gives it a DOI."""
     translator = _translator()
     trial = workspace.loadPackage(trialCode).trial
     typed = {"title": trial.title, "description": trial.objective, "creators": trial.investigator or "", "licence": Licence.attribution.value, "keywords": trial.crop,
-             "funding": ""} | {name: request.form[name] for name in request.form}
+             "funding": "", "target": DepositTarget.zenodoSandbox.value} | {name: request.form[name] for name in request.form}
     problem = None
     if request.method == "POST":
       try:
@@ -746,13 +747,17 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
           title=typed["title"], description=typed["description"], creators=[Creator.fromLine(line) for line in typed["creators"].splitlines() if line.strip()],
           licence=typed["licence"], keywords=[word.strip() for word in typed["keywords"].split(",") if word.strip()], funding=typed["funding"].strip() or None,
           publishedOn=datetime.datetime.now(ZoneInfo(_serverZone())).date())
+        if request.form.get("what") == "deposit":
+          workspace.depositDataset(trialCode, facts, DepositTarget(typed["target"]))
+          return redirect(_localized(url_for("web.dataset", trialCode=trialCode), translator))
         return _attachment(workspace.dataset(trialCode, facts), f"{trialCode}-dataset.zip", "application/zip")
       except ValidationError as error:
         problem = translator.text("web.dataset.incomplete", fields=", ".join(sorted({str(one["loc"][0]) if one["loc"] else one["msg"] for one in error.errors()})))
       except ValueError as error:
         problem = str(error)
-    return Response(render_template("dataset.html", trialCode=trialCode, typed=typed, problem=problem, licences=licenceNames, **_localeContext(translator)),
-                    400 if problem else 200)
+    return Response(render_template(
+      "dataset.html", trialCode=trialCode, typed=typed, problem=problem, licences=licenceNames, targets=list(DepositTarget),
+      tokenVariable=tokenVariable, deposits=workspace.deposits(trialCode), **_localeContext(translator)), 400 if problem else 200)
 
   @blueprint.get("/trials/<trialCode>/miappe")
   def miappe(trialCode: str) -> Response:

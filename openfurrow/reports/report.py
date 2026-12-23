@@ -68,6 +68,7 @@ from openfurrow.design.alphaLattice import averageEfficiency, blocksOf
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
 from openfurrow.schema.batch import Batch
+from openfurrow.interop.deposit import DepositRecord
 from openfurrow.schema.approval import Approval
 from openfurrow.schema.inspection import Inspection
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
@@ -197,6 +198,7 @@ def buildReport(
   batches: Sequence[Batch] = (),
   inspections: Sequence[Inspection] = (),
   approvals: Sequence[Approval] = (),
+  deposits: Sequence[DepositRecord] = (),
   plotNotes: Sequence[PlotNote] = (),
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
@@ -251,7 +253,7 @@ def buildReport(
   }
   built["reproducibility"] = _reproducibilitySection(
     package, layout, observations, deviations, significanceLevel, meanComparison, translator, settingsUsed or [],
-    missingPlots, withMissingPlots, excludedValues,
+    missingPlots, withMissingPlots, excludedValues, deposits,
   )
   _otherUnits.reset(token)
   lines = _titleLines(package, letterhead, translator) + [line for name in sections for line in built[name]]
@@ -2169,6 +2171,7 @@ def _excludedValuesRecord(excludedValues: dict[str, _Exclusions], translator: Tr
 def _reproducibilitySection(
   package, layout, observations, deviations, significanceLevel, meanComparison, translator: Translator, settingsUsed,
   missingPlots: MissingPlotPolicy, withMissingPlots: list[AnovaResult], excludedValues: dict[str, _Exclusions],
+  deposits: Sequence[DepositRecord] = (),
 ) -> list[str]:
   test = translator.text(methodKeyFor(meanComparison))
   if package.factors and meanComparison in ownTreatmentsOnly:
@@ -2230,6 +2233,8 @@ def _reproducibilitySection(
       translator, "report.reproducibility.inputHash", inputHash(package, layout, observations, deviations)
     )
   )
+  for one in deposits:
+    lines.append(_field(translator, "report.reproducibility.doi", f"{one.doi} ({one.recordURL})"))
   lines.append(
     "- "
     + translator.text(
