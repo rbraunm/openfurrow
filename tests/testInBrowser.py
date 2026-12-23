@@ -682,7 +682,8 @@ def testNoPageBreaksARuleOfWCAG(site, phone, axe, locale):
   assert not problems, json.dumps(problems, indent=1)
 
 
-administration = ["accounts", "groups", "roles", "assignments", "settings", "sign-in-mode", "providers", "workloads", "tasks", "retention", "audit", "status"]
+administration = ["accounts", "groups", "roles", "assignments", "settings", "sign-in-mode", "providers", "workloads", "tasks", "retention", "audit", "status",
+                  "words", "qualification"]
 
 
 def testTheAdministrationBreaksNoRuleEither(site, phone, axe):
