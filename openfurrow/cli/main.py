@@ -17,6 +17,7 @@ from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
 from openfurrow.cli.exchange import addExchangeCommands
 from openfurrow.cli.keeping import addKeepingCommands
+from openfurrow.cli.records import addRecordCommands
 from openfurrow.cli.registry import addRegistryCommands
 from openfurrow.cli.setup import addDesktopCommand, addSetupCommand, passwordFromInput
 from openfurrow.config import defaultConfig, loadConfig
@@ -314,6 +315,7 @@ def _buildParser() -> argparse.ArgumentParser:
   addDeviationCommands(sub)
   addKeepingCommands(sub)
   addRegistryCommands(sub)
+  addRecordCommands(sub)
 
   verifyParser = sub.add_parser("verify", help="check a trial round-trips to the same content hash")
   verifyParser.add_argument("database")

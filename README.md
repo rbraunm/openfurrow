@@ -129,6 +129,10 @@ its study director, its days, where it is held, and what is held with it.
 openfurrow archive trials.db MY-TRIAL "Cabinet 3, shelf B" --report "Cabinet 3, folder 11"
 openfurrow archive-index trials.db                           # one line per archived trial
 openfurrow unarchive trials.db MY-TRIAL "A correction the study director asked for"
+openfurrow batch list trials.db                              # every lot with what it was determined to be
+openfurrow batch movement trials.db received.json            # an amount received, given out or held back
+openfurrow instrument list trials.db                         # what measured a trial, and when it is due again
+openfurrow inspection schedule trials.db                     # the master schedule, by test substance
 ```
 
 `openfurrow qualify <store>` qualifies the installation: it records what is installed (the
