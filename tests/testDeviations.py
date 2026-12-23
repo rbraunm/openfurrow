@@ -498,7 +498,8 @@ def seedRate(missing=(), **options):
 
 def testAReportWithoutDeviationsSaysSo():
   text = buildReport(*seedRate())
-  assert "## Deviations\n\nNo deviation from the plan is recorded.\n\n## Assessment: Response (Y)\n" in text
+  assert ("## Deviations\n\nNo deviation from the plan is recorded.\n\n"
+          "## Notes from the field\n\nNo note was written about a plot.\n\n## Assessment: Response (Y)\n") in text
   assert "- Values excluded by deviations: none\n" in text
 
 

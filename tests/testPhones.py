@@ -86,13 +86,18 @@ def testALinkOpensOneFieldPageAndNothingElse(tmp_path, store):
   linked = set(re.findall(rb'(?:href|src|action|data-[a-z]+)="(/[^"?]*)', text))
   for address in sorted(linked):
     status = phone.ask(address.decode())[0].status
-    assert status == (403 if address.endswith((b"/values", b"/photo")) else 200), address
+    assert status == (403 if address.endswith((b"/values", b"/photo", b"/note")) else 200), address
   values = json.loads(phone.ask("/trials/NORTH%201/collect/data")[1])
   number, code = values["plots"][0]["plot"], values["assessments"][0]["code"]
   body = json.dumps({"values": [{"assessment": code, "plot": number, "value": 7.5, "opened": None}]})
   assert json.loads(phone.ask("/trials/NORTH%201/collect/values", body)[1]) == {"results": [{"status": "saved"}]}
   assert [(one.plotNumber, one.value) for one in workspace.loadObservations("NORTH 1")] == [(number, 7.5)]
   assert phone.ask("/trials/NORTH%201/collect/values", body, Origin="http://elsewhere.example")[0].status == 403
+
+  note = json.dumps({"plot": number, "assessment": code, "text": "Flooded; the water stood over half the plot",
+                     "writtenOn": "2026-05-11", "writtenBy": "R. Ortiz"})
+  assert json.loads(phone.ask("/trials/NORTH%201/collect/note", note)[1]) == {"note": 1}
+  assert [one.text for one in workspace.plotNotes("NORTH 1")] == ["Flooded; the water stood over half the plot"]
 
   phone.cookie = (phone.cookie[0], "/")
   for address in ("/", "/trials/NORTH%201", "/trials/NORTH%201/report", "/trials/NORTH%201/phone", "/trials/SOUTH-1/collect", "/trials/SOUTH-1/collect/data",

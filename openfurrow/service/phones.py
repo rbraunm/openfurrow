@@ -26,7 +26,7 @@ listenAddress = "0.0.0.0"
 hotspotAddress = "192.168.137.1"
 linkDays = (1, 7, 30)
 _cookie = "openfurrowPhone"
-_fieldPage = re.compile(r"/trials/([^/]+)/collect(/data|/values|/photo)?")
+_fieldPage = re.compile(r"/trials/([^/]+)/collect(/data|/values|/photo|/note)?")
 log = logging.getLogger("openfurrow.phones")
 
 
