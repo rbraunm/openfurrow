@@ -15,7 +15,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 45
+storeVersion = 46
 
 
 class StoreError(RuntimeError):
@@ -1059,6 +1059,21 @@ class ProductRow(Base):
   changedByKind: Mapped[str]
   changedByName: Mapped[str | None]
   changedAt: Mapped[datetime.datetime]
+
+
+class QualificationRunRow(Base):
+  """One qualification of the installation: what was installed, and what each check found."""
+
+  __tablename__ = "qualificationRun"
+
+  runID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  ranAt: Mapped[datetime.datetime]
+  softwareVersion: Mapped[str]
+  filesDigest: Mapped[str]
+  verdict: Mapped[str]
+  reportJSON: Mapped[str] = mapped_column(Text)
+  ranByKind: Mapped[str]
+  ranByName: Mapped[str | None]
 
 
 class InspectionRow(Base):

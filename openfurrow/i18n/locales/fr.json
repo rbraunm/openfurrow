@@ -2945,6 +2945,10 @@
       "text": "Si l’installation se porte bien : sa base, son planificateur, ses tâches, ses sauvegardes, son disque et son certificat.",
       "status": "machineDraft"
     },
+    "web.administration.about.qualification": {
+      "text": "Une installation sous bonnes pratiques de laboratoire doit fournir un dossier de validation du logiciel qui détient ses données brutes. Voici la part qu’une machine peut fournir : la qualification d’installation et opérationnelle, exécutée et conservée ici.",
+      "status": "machineDraft"
+    },
     "web.administration.account.activeHeading": {
       "text": "Actif ou désactivé",
       "status": "machineDraft"
@@ -3479,6 +3483,10 @@
     },
     "web.administration.done.handedOver": {
       "text": "Les essais ont été transmis.",
+      "status": "machineDraft"
+    },
+    "web.administration.done.qualified": {
+      "text": "L’installation a été qualifiée.",
       "status": "machineDraft"
     },
     "web.administration.enabled": {
@@ -4247,6 +4255,10 @@
     },
     "web.administration.section.status": {
       "text": "État",
+      "status": "machineDraft"
+    },
+    "web.administration.section.qualification": {
+      "text": "Qualification",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
@@ -9701,6 +9713,30 @@
       "text": "pas encore",
       "status": "machineDraft"
     },
+    "web.qualification.intro": {
+      "text": "Ce qui est installé, s’il est intact, et s’il calcule toujours ce qu’il annonce. Chaque exécution est conservée comme relevé de l’installation, et le document de n’importe laquelle peut être remis à un auditeur.",
+      "status": "machineDraft"
+    },
+    "web.qualification.run": {
+      "text": "Qualifier l’installation maintenant",
+      "status": "machineDraft"
+    },
+    "web.qualification.none": {
+      "text": "Cette installation n’a pas encore été qualifiée.",
+      "status": "machineDraft"
+    },
+    "web.qualification.latest": {
+      "text": "La dernière qualification",
+      "status": "machineDraft"
+    },
+    "web.qualification.runs": {
+      "text": "Toutes les qualifications conservées",
+      "status": "machineDraft"
+    },
+    "web.qualification.column.ranAt": {
+      "text": "Exécutée le",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "La base répond et est de la version {version}.",
       "status": "machineDraft"
@@ -9767,6 +9803,194 @@
     },
     "health.certificate.unreadable": {
       "text": "Le fichier du certificat est illisible.",
+      "status": "machineDraft"
+    },
+    "qualification.heading": {
+      "text": "Qualification de l’installation",
+      "status": "machineDraft"
+    },
+    "qualification.intro": {
+      "text": "OpenFurrow {software}, qualifié le {at} : ce qui est installé, s’il est intact, et s’il calcule toujours ce qu’il annonce.",
+      "status": "machineDraft"
+    },
+    "qualification.installation": {
+      "text": "Ce qui est installé",
+      "status": "machineDraft"
+    },
+    "qualification.dependencies": {
+      "text": "Les paquets sur lesquels il fonctionne",
+      "status": "machineDraft"
+    },
+    "qualification.checks": {
+      "text": "Ce que chaque vérification a constaté",
+      "status": "machineDraft"
+    },
+    "qualification.absent": {
+      "text": "non installé",
+      "status": "machineDraft"
+    },
+    "qualification.column.fact": {
+      "text": "Élément",
+      "status": "machineDraft"
+    },
+    "qualification.column.value": {
+      "text": "Valeur",
+      "status": "machineDraft"
+    },
+    "qualification.column.package": {
+      "text": "Paquet",
+      "status": "machineDraft"
+    },
+    "qualification.column.version": {
+      "text": "Version",
+      "status": "machineDraft"
+    },
+    "qualification.column.check": {
+      "text": "Vérification",
+      "status": "machineDraft"
+    },
+    "qualification.column.outcome": {
+      "text": "Constat",
+      "status": "machineDraft"
+    },
+    "qualification.fact.softwareVersion": {
+      "text": "Version d’OpenFurrow",
+      "status": "machineDraft"
+    },
+    "qualification.fact.schemaVersion": {
+      "text": "Version du schéma",
+      "status": "machineDraft"
+    },
+    "qualification.fact.storeVersion": {
+      "text": "Version du dépôt",
+      "status": "machineDraft"
+    },
+    "qualification.fact.pythonVersion": {
+      "text": "Version de Python",
+      "status": "machineDraft"
+    },
+    "qualification.fact.platform": {
+      "text": "Machine",
+      "status": "machineDraft"
+    },
+    "qualification.fact.installedAt": {
+      "text": "Installé à",
+      "status": "machineDraft"
+    },
+    "qualification.fact.filesDigest": {
+      "text": "Empreinte des fichiers installés",
+      "status": "machineDraft"
+    },
+    "qualification.check.files": {
+      "text": "Les fichiers installés",
+      "status": "machineDraft"
+    },
+    "qualification.check.record": {
+      "text": "Le relevé de l’installation",
+      "status": "machineDraft"
+    },
+    "qualification.check.dependencies": {
+      "text": "Les paquets sur lesquels il fonctionne",
+      "status": "machineDraft"
+    },
+    "qualification.check.locales": {
+      "text": "Les langues",
+      "status": "machineDraft"
+    },
+    "qualification.check.store": {
+      "text": "Le dépôt",
+      "status": "machineDraft"
+    },
+    "qualification.check.figures": {
+      "text": "Les chiffres publiés",
+      "status": "machineDraft"
+    },
+    "qualification.check.roundTrip": {
+      "text": "Un essai écrit puis relu",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.first": {
+      "text": "{files} fichiers sont installés ; leur empreinte est {digest}. C’est la première qualification de cette installation.",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.unchanged": {
+      "text": "{files} fichiers, empreinte {digest} : les mêmes qu’à la dernière qualification, {wasAt}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.changedWithinAVersion": {
+      "text": "{files} fichiers, empreinte {digest} : ils ont changé depuis la dernière qualification ({wasAt}, empreinte {wasDigest}) alors que la version, non.",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.changedWithTheVersion": {
+      "text": "{files} fichiers, empreinte {digest} : ils ont changé depuis la dernière qualification ({wasAt}), qui portait sur la version {wasVersion}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.record.noRecord": {
+      "text": "Le paquet à {installedAt} ne porte aucun relevé d’installation, ses fichiers ne peuvent donc être confrontés à aucun ; c’est une copie des sources, non une version installée.",
+      "status": "machineDraft"
+    },
+    "qualification.state.record.differs": {
+      "text": "{differing} des {recorded} fichiers relevés diffèrent de ce qui a été installé : {differ}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.record.whole": {
+      "text": "Chacun des {recorded} fichiers relevés est tel qu’il a été installé ; {unrecorded} autres fichiers ne figurent pas au relevé.",
+      "status": "machineDraft"
+    },
+    "qualification.state.dependencies.met": {
+      "text": "Les {required} paquets requis sont installés dans une version que leur exigence autorise.",
+      "status": "machineDraft"
+    },
+    "qualification.state.dependencies.unmet": {
+      "text": "Sur {required} paquets requis, il manque : {absent} ; sont hors de leur exigence : {outside}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.locales.whole": {
+      "text": "Chaque langue ({locales}) répond pour les {messages} messages.",
+      "status": "machineDraft"
+    },
+    "qualification.state.locales.lacking": {
+      "text": "Sur les {messages} messages de la langue source, certains manquent : {lacking}. Les langues installées sont {locales}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.store.current": {
+      "text": "Le dépôt est en version {store}, celle qu’écrit cette version.",
+      "status": "machineDraft"
+    },
+    "qualification.state.store.behind": {
+      "text": "Le dépôt est en version {store} ; cette version en écrit {build}. Mettez-le à niveau.",
+      "status": "machineDraft"
+    },
+    "qualification.state.store.ahead": {
+      "text": "Le dépôt est en version {store}, écrite par un OpenFurrow postérieur à celui-ci, qui lit {build}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.figures.reproduced": {
+      "text": "Les {figures} chiffres publiés de {analyses} analyses ont été recalculés ici.",
+      "status": "machineDraft"
+    },
+    "qualification.state.figures.differ": {
+      "text": "{agreeing} des {figures} chiffres publiés de {analyses} analyses ont été recalculés ici.",
+      "status": "machineDraft"
+    },
+    "qualification.state.roundTrip.same": {
+      "text": "Un essai écrit puis relu a la même empreinte de contenu, {contentHash}.",
+      "status": "machineDraft"
+    },
+    "qualification.state.roundTrip.differs": {
+      "text": "Un essai écrit puis relu a changé : {contentHash} est devenu {roundTripHash}.",
+      "status": "machineDraft"
+    },
+    "qualification.verdict.ok": {
+      "text": "Toutes les vérifications sont passées.",
+      "status": "machineDraft"
+    },
+    "qualification.verdict.warning": {
+      "text": "Aucune vérification n’a échoué ; certaines demandent un examen.",
+      "status": "machineDraft"
+    },
+    "qualification.verdict.failed": {
+      "text": "Une vérification a échoué. Cette installation n’est pas qualifiée tant qu’elle n’est pas passée.",
       "status": "machineDraft"
     }
   }

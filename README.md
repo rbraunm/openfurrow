@@ -122,6 +122,17 @@ openfurrow archive-index trials.db                           # one line per arch
 openfurrow unarchive trials.db MY-TRIAL "A correction the study director asked for"
 ```
 
+`openfurrow qualify <store>` qualifies the installation: it records what is installed (the
+version, the schema, the store, Python, the machine, and a digest over every installed file),
+holds the files against the installer's own record where there is one and against the last
+qualification's digest, checks that every required package is installed within its requirement
+and that every language answers for every message, computes the published figures again, writes
+a trial out and reads it back to the same content hash, and takes the installation's health.
+Every run is kept in the store and can be handed over as a document; Administration >
+Qualification runs one and shows them. [QUALIFICATION.md](QUALIFICATION.md) is the validation
+package around it: what the system is for, what it is built of, what shows that it does what it
+says, how a change is controlled, and what a facility records with each release.
+
 The quality assurance unit has a master schedule of every study, indexed by the substance it
 tests, with the system it runs on, what it asks, when its work began, where it stands, who
 pays for it and who directs it, at `/master-schedule` and as a spreadsheet. Its inspections

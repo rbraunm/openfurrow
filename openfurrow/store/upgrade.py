@@ -412,7 +412,24 @@ def _to45(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["inspection"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45}
+def _to46(connection: Connection) -> None:
+  """The qualifications of the installation."""
+  tables = MetaData()
+  Table(
+    "qualificationRun", tables,
+    Column("runID", Integer, primary_key=True, autoincrement=True),
+    Column("ranAt", DateTime, nullable=False),
+    Column("softwareVersion", String, nullable=False),
+    Column("filesDigest", String, nullable=False),
+    Column("verdict", String, nullable=False),
+    Column("reportJSON", Text, nullable=False),
+    Column("ranByKind", String, nullable=False),
+    Column("ranByName", String),
+  )
+  tables.create_all(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44, 44: _to45, 45: _to46}
 
 
 def versionOf(location: str) -> int:

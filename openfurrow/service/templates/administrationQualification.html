@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.administration.section.qualification') }} - {{ t.text('web.administration.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% block content %}
+{% import "administrationParts.html" as parts with context %}
+{{ parts.nav('qualification') }}
+<div class="page-head">
+  <h1>{{ t.text('web.administration.section.qualification') }}</h1>
+</div>
+{{ parts.messages() }}
+<p class="intro">{{ t.text('web.administration.about.qualification') }}</p>
+<p class="intro">{{ t.text('web.qualification.intro') }}</p>
+<form class="import-form" method="post" action="{{ url_for('web.administrationQualification') }}">
+  <div class="form-actions"><button class="button" type="submit">{{ t.text('web.qualification.run') }}</button></div>
+</form>
+{% if not kept %}<p class="notice">{{ t.text('web.qualification.none') }}</p>{% else %}
+<h2>{{ t.text('web.qualification.latest') }}</h2>
+<dl class="detail">
+  <dt>{{ t.text('web.qualification.column.ranAt') }}</dt><dd><span dir="ltr">{{ moment(report.at) }}</span> <span class="code">{{ zone }}</span></dd>
+  <dt>{{ t.text('qualification.fact.softwareVersion') }}</dt><dd class="code" dir="ltr">{{ report.softwareVersion }}</dd>
+  <dt>{{ t.text('qualification.fact.filesDigest') }}</dt><dd class="code" dir="ltr">{{ report.filesDigest }}</dd>
+  <dt>{{ t.text('qualification.fact.platform') }}</dt><dd dir="ltr">{{ report.platform }}, Python {{ report.pythonVersion }}</dd>
+</dl>
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('qualification.column.check') }}</th><th scope="col">{{ t.text('web.status.column.level') }}</th>
+    <th scope="col">{{ t.text('qualification.column.outcome') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for check in report.checks %}
+    <tr>
+      <th scope="row">{{ checkName(check) }}</th>
+      <td><span class="level level-{{ check.level.value }}">{{ t.text('web.status.level.' ~ check.level.value) }}</span></td>
+      <td dir="auto">{{ checkText(check) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+<p>{{ t.text('qualification.verdict.' ~ report.verdict.value) }}</p>
+<h2>{{ t.text('web.qualification.runs') }}</h2>
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.qualification.column.ranAt') }}</th><th scope="col">{{ t.text('qualification.column.version') }}</th>
+    <th scope="col">{{ t.text('web.status.column.level') }}</th><th scope="col">{{ t.text('qualification.fact.filesDigest') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in kept %}
+    <tr>
+      <th scope="row"><span dir="ltr">{{ moment(one.at) }}</span></th>
+      <td class="code" dir="ltr">{{ one.softwareVersion }}</td>
+      <td><span class="level level-{{ one.verdict.value }}">{{ t.text('web.status.level.' ~ one.verdict.value) }}</span></td>
+      <td class="code" dir="ltr">{{ one.filesDigest[:16] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

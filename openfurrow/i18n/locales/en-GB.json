@@ -5121,12 +5121,20 @@
       "text": "Status",
       "status": "humanApproved"
     },
+    "web.administration.section.qualification": {
+      "text": "Qualification",
+      "status": "humanApproved"
+    },
     "web.administration.about.retention": {
       "text": "What the store holds in each storage area and the rule each is kept by, the holds, and pruning. Trial records, files as received and the audit log are kept until someone decides otherwise; expired sessions and tokens leave after 30 days and finished task runs after 90 unless their rules are changed.",
       "status": "humanApproved"
     },
     "web.administration.about.status": {
       "text": "Whether the installation is well: its store, scheduler, tasks, backups, disk and certificate.",
+      "status": "humanApproved"
+    },
+    "web.administration.about.qualification": {
+      "text": "A facility under Good Laboratory Practice is asked for a validation package for the software that holds its raw data. This is the part of it a machine can answer: the installation and operational qualification, run here and kept here.",
       "status": "humanApproved"
     },
     "web.administration.setting.retention.trialRecords": {
@@ -5171,6 +5179,10 @@
     },
     "web.administration.done.handedOver": {
       "text": "The trials were handed over.",
+      "status": "humanApproved"
+    },
+    "web.administration.done.qualified": {
+      "text": "The installation was qualified.",
       "status": "humanApproved"
     },
     "web.retention.pruning.audit": {
@@ -9701,6 +9713,30 @@
       "text": "not yet",
       "status": "humanApproved"
     },
+    "web.qualification.intro": {
+      "text": "What is installed, whether it is whole, and whether it still computes what it says. Each run is kept as the facility's record of it, and an auditor can be handed the document of any of them.",
+      "status": "humanApproved"
+    },
+    "web.qualification.run": {
+      "text": "Qualify the installation now",
+      "status": "humanApproved"
+    },
+    "web.qualification.none": {
+      "text": "This installation has not been qualified yet.",
+      "status": "humanApproved"
+    },
+    "web.qualification.latest": {
+      "text": "The latest qualification",
+      "status": "humanApproved"
+    },
+    "web.qualification.runs": {
+      "text": "Every qualification kept",
+      "status": "humanApproved"
+    },
+    "web.qualification.column.ranAt": {
+      "text": "Run at",
+      "status": "humanApproved"
+    },
     "health.store.ok": {
       "text": "The store answers and is of version {version}.",
       "status": "humanApproved"
@@ -9767,6 +9803,194 @@
     },
     "health.certificate.unreadable": {
       "text": "The certificate file cannot be read.",
+      "status": "humanApproved"
+    },
+    "qualification.heading": {
+      "text": "Qualification of the installation",
+      "status": "humanApproved"
+    },
+    "qualification.intro": {
+      "text": "OpenFurrow {software}, qualified on {at}: what is installed, whether it is whole, and whether it still computes what it says.",
+      "status": "humanApproved"
+    },
+    "qualification.installation": {
+      "text": "What is installed",
+      "status": "humanApproved"
+    },
+    "qualification.dependencies": {
+      "text": "The packages it runs on",
+      "status": "humanApproved"
+    },
+    "qualification.checks": {
+      "text": "What each check found",
+      "status": "humanApproved"
+    },
+    "qualification.absent": {
+      "text": "not installed",
+      "status": "humanApproved"
+    },
+    "qualification.column.fact": {
+      "text": "Fact",
+      "status": "humanApproved"
+    },
+    "qualification.column.value": {
+      "text": "Value",
+      "status": "humanApproved"
+    },
+    "qualification.column.package": {
+      "text": "Package",
+      "status": "humanApproved"
+    },
+    "qualification.column.version": {
+      "text": "Version",
+      "status": "humanApproved"
+    },
+    "qualification.column.check": {
+      "text": "Check",
+      "status": "humanApproved"
+    },
+    "qualification.column.outcome": {
+      "text": "What was found",
+      "status": "humanApproved"
+    },
+    "qualification.fact.softwareVersion": {
+      "text": "OpenFurrow version",
+      "status": "humanApproved"
+    },
+    "qualification.fact.schemaVersion": {
+      "text": "Schema version",
+      "status": "humanApproved"
+    },
+    "qualification.fact.storeVersion": {
+      "text": "Store version",
+      "status": "humanApproved"
+    },
+    "qualification.fact.pythonVersion": {
+      "text": "Python version",
+      "status": "humanApproved"
+    },
+    "qualification.fact.platform": {
+      "text": "Machine",
+      "status": "humanApproved"
+    },
+    "qualification.fact.installedAt": {
+      "text": "Installed at",
+      "status": "humanApproved"
+    },
+    "qualification.fact.filesDigest": {
+      "text": "Digest of the installed files",
+      "status": "humanApproved"
+    },
+    "qualification.check.files": {
+      "text": "The installed files",
+      "status": "humanApproved"
+    },
+    "qualification.check.record": {
+      "text": "The installation record",
+      "status": "humanApproved"
+    },
+    "qualification.check.dependencies": {
+      "text": "The packages it runs on",
+      "status": "humanApproved"
+    },
+    "qualification.check.locales": {
+      "text": "The languages",
+      "status": "humanApproved"
+    },
+    "qualification.check.store": {
+      "text": "The store",
+      "status": "humanApproved"
+    },
+    "qualification.check.figures": {
+      "text": "The published figures",
+      "status": "humanApproved"
+    },
+    "qualification.check.roundTrip": {
+      "text": "A trial written out and read back",
+      "status": "humanApproved"
+    },
+    "qualification.state.files.first": {
+      "text": "{files} files are installed; their digest is {digest}. This is the first qualification of this installation.",
+      "status": "humanApproved"
+    },
+    "qualification.state.files.unchanged": {
+      "text": "{files} files, digest {digest}: the same as at the last qualification, {wasAt}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.files.changedWithinAVersion": {
+      "text": "{files} files, digest {digest}: they changed since the last qualification ({wasAt}, digest {wasDigest}) although the version did not.",
+      "status": "humanApproved"
+    },
+    "qualification.state.files.changedWithTheVersion": {
+      "text": "{files} files, digest {digest}: they changed since the last qualification ({wasAt}), which ran version {wasVersion}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.record.noRecord": {
+      "text": "The package at {installedAt} carries no installation record, so its files cannot be held against one; this is a copy of the source, not an installed release.",
+      "status": "humanApproved"
+    },
+    "qualification.state.record.differs": {
+      "text": "{differing} of {recorded} recorded files differ from what was installed: {differ}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.record.whole": {
+      "text": "Every one of the {recorded} recorded files is as it was installed; {unrecorded} further files are not in the record.",
+      "status": "humanApproved"
+    },
+    "qualification.state.dependencies.met": {
+      "text": "All {required} required packages are installed at a version their requirement allows.",
+      "status": "humanApproved"
+    },
+    "qualification.state.dependencies.unmet": {
+      "text": "Of {required} required packages, these are missing: {absent}; these are outside their requirement: {outside}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.locales.whole": {
+      "text": "Every language ({locales}) answers for all {messages} messages.",
+      "status": "humanApproved"
+    },
+    "qualification.state.locales.lacking": {
+      "text": "Of the {messages} messages of the source language, some are missing: {lacking}. The languages installed are {locales}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.store.current": {
+      "text": "The store is at version {store}, which this build writes.",
+      "status": "humanApproved"
+    },
+    "qualification.state.store.behind": {
+      "text": "The store is at version {store}; this build writes {build}. Upgrade it.",
+      "status": "humanApproved"
+    },
+    "qualification.state.store.ahead": {
+      "text": "The store is at version {store}, written by a later OpenFurrow than this one, which reads {build}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.figures.reproduced": {
+      "text": "All {figures} published figures of {analyses} analyses were computed again here.",
+      "status": "humanApproved"
+    },
+    "qualification.state.figures.differ": {
+      "text": "{agreeing} of {figures} published figures of {analyses} analyses were computed again here.",
+      "status": "humanApproved"
+    },
+    "qualification.state.roundTrip.same": {
+      "text": "A trial written out and read back has the same content hash, {contentHash}.",
+      "status": "humanApproved"
+    },
+    "qualification.state.roundTrip.differs": {
+      "text": "A trial written out and read back changed: {contentHash} became {roundTripHash}.",
+      "status": "humanApproved"
+    },
+    "qualification.verdict.ok": {
+      "text": "Every check passed.",
+      "status": "humanApproved"
+    },
+    "qualification.verdict.warning": {
+      "text": "No check failed; some ask to be looked at.",
+      "status": "humanApproved"
+    },
+    "qualification.verdict.failed": {
+      "text": "A check failed. This installation is not qualified until it passes.",
       "status": "humanApproved"
     }
   }

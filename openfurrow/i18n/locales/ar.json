@@ -2945,6 +2945,10 @@
       "text": "هل التثبيت بحالة جيدة: المخزن والمجدول والمهام والنسخ الاحتياطية والقرص والشهادة.",
       "status": "machineDraft"
     },
+    "web.administration.about.qualification": {
+      "text": "يُطلب من منشأة خاضعة لممارسات المختبر الجيدة ملف تحقق للبرمجية التي تحفظ بياناتها الخام. وهذا هو الجزء الذي يمكن للآلة أن تقدمه: تأهيل التثبيت والتشغيل، يجري هنا ويُحفظ هنا.",
+      "status": "machineDraft"
+    },
     "web.administration.account.activeHeading": {
       "text": "نشط أم معطّل",
       "status": "machineDraft"
@@ -3479,6 +3483,10 @@
     },
     "web.administration.done.handedOver": {
       "text": "سُلّمت التجارب.",
+      "status": "machineDraft"
+    },
+    "web.administration.done.qualified": {
+      "text": "جرى تأهيل التثبيت.",
       "status": "machineDraft"
     },
     "web.administration.enabled": {
@@ -4247,6 +4255,10 @@
     },
     "web.administration.section.status": {
       "text": "الحالة",
+      "status": "machineDraft"
+    },
+    "web.administration.section.qualification": {
+      "text": "التأهيل",
       "status": "machineDraft"
     },
     "web.administration.setting.analysis.meanComparison": {
@@ -9701,6 +9713,30 @@
       "text": "ليس بعد",
       "status": "machineDraft"
     },
+    "web.qualification.intro": {
+      "text": "ما المثبَّت، وهل هو سليم، وهل ما زال يحسب ما يقول. يُحفظ كل تشغيل بوصفه سجل المنشأة له، ويمكن تسليم مدقق وثيقة أي منها.",
+      "status": "machineDraft"
+    },
+    "web.qualification.run": {
+      "text": "تأهيل التثبيت الآن",
+      "status": "machineDraft"
+    },
+    "web.qualification.none": {
+      "text": "لم يجر تأهيل هذا التثبيت بعد.",
+      "status": "machineDraft"
+    },
+    "web.qualification.latest": {
+      "text": "آخر تأهيل",
+      "status": "machineDraft"
+    },
+    "web.qualification.runs": {
+      "text": "كل التأهيلات المحفوظة",
+      "status": "machineDraft"
+    },
+    "web.qualification.column.ranAt": {
+      "text": "وقت التشغيل",
+      "status": "machineDraft"
+    },
     "health.store.ok": {
       "text": "المخزن يستجيب وهو من الإصدار {version}.",
       "status": "machineDraft"
@@ -9767,6 +9803,194 @@
     },
     "health.certificate.unreadable": {
       "text": "تتعذر قراءة ملف الشهادة.",
+      "status": "machineDraft"
+    },
+    "qualification.heading": {
+      "text": "تأهيل التثبيت",
+      "status": "machineDraft"
+    },
+    "qualification.intro": {
+      "text": "أوبن‌فارو ⁦{software}⁩، جرى تأهيله في ⁦{at}⁩: ما المثبَّت، وهل هو سليم، وهل ما زال يحسب ما يقول.",
+      "status": "machineDraft"
+    },
+    "qualification.installation": {
+      "text": "ما المثبَّت",
+      "status": "machineDraft"
+    },
+    "qualification.dependencies": {
+      "text": "الحزم التي يعمل عليها",
+      "status": "machineDraft"
+    },
+    "qualification.checks": {
+      "text": "ما وجدته كل عملية فحص",
+      "status": "machineDraft"
+    },
+    "qualification.absent": {
+      "text": "غير مثبَّت",
+      "status": "machineDraft"
+    },
+    "qualification.column.fact": {
+      "text": "البند",
+      "status": "machineDraft"
+    },
+    "qualification.column.value": {
+      "text": "القيمة",
+      "status": "machineDraft"
+    },
+    "qualification.column.package": {
+      "text": "الحزمة",
+      "status": "machineDraft"
+    },
+    "qualification.column.version": {
+      "text": "الإصدار",
+      "status": "machineDraft"
+    },
+    "qualification.column.check": {
+      "text": "الفحص",
+      "status": "machineDraft"
+    },
+    "qualification.column.outcome": {
+      "text": "ما وُجد",
+      "status": "machineDraft"
+    },
+    "qualification.fact.softwareVersion": {
+      "text": "إصدار أوبن‌فارو",
+      "status": "machineDraft"
+    },
+    "qualification.fact.schemaVersion": {
+      "text": "إصدار المخطط",
+      "status": "machineDraft"
+    },
+    "qualification.fact.storeVersion": {
+      "text": "إصدار المخزن",
+      "status": "machineDraft"
+    },
+    "qualification.fact.pythonVersion": {
+      "text": "إصدار بايثون",
+      "status": "machineDraft"
+    },
+    "qualification.fact.platform": {
+      "text": "الجهاز",
+      "status": "machineDraft"
+    },
+    "qualification.fact.installedAt": {
+      "text": "مكان التثبيت",
+      "status": "machineDraft"
+    },
+    "qualification.fact.filesDigest": {
+      "text": "بصمة الملفات المثبَّتة",
+      "status": "machineDraft"
+    },
+    "qualification.check.files": {
+      "text": "الملفات المثبَّتة",
+      "status": "machineDraft"
+    },
+    "qualification.check.record": {
+      "text": "سجل التثبيت",
+      "status": "machineDraft"
+    },
+    "qualification.check.dependencies": {
+      "text": "الحزم التي يعمل عليها",
+      "status": "machineDraft"
+    },
+    "qualification.check.locales": {
+      "text": "اللغات",
+      "status": "machineDraft"
+    },
+    "qualification.check.store": {
+      "text": "المخزن",
+      "status": "machineDraft"
+    },
+    "qualification.check.figures": {
+      "text": "الأرقام المنشورة",
+      "status": "machineDraft"
+    },
+    "qualification.check.roundTrip": {
+      "text": "تجربة كُتبت ثم قُرئت",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.first": {
+      "text": "عدد الملفات المثبَّتة ⁦{files}⁩، وبصمتها ⁦{digest}⁩. هذا أول تأهيل لهذا التثبيت.",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.unchanged": {
+      "text": "⁦{files}⁩ ملفا، البصمة ⁦{digest}⁩: هي نفسها عند التأهيل الأخير، ⁦{wasAt}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.changedWithinAVersion": {
+      "text": "⁦{files}⁩ ملفا، البصمة ⁦{digest}⁩: تغيرت منذ التأهيل الأخير (⁦{wasAt}⁩، البصمة ⁦{wasDigest}⁩) مع أن الإصدار لم يتغير.",
+      "status": "machineDraft"
+    },
+    "qualification.state.files.changedWithTheVersion": {
+      "text": "⁦{files}⁩ ملفا، البصمة ⁦{digest}⁩: تغيرت منذ التأهيل الأخير (⁦{wasAt}⁩) الذي جرى على الإصدار ⁦{wasVersion}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.record.noRecord": {
+      "text": "الحزمة في ⁦{installedAt}⁩ لا تحمل سجل تثبيت، فلا يمكن مقابلة ملفاتها بأي سجل؛ هذه نسخة من الشفرة المصدرية لا إصدار مثبَّت.",
+      "status": "machineDraft"
+    },
+    "qualification.state.record.differs": {
+      "text": "⁦{differing}⁩ من ⁦{recorded}⁩ ملفا مسجلا تختلف عما جرى تثبيته: ⁦{differ}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.record.whole": {
+      "text": "كل من الملفات المسجلة وعددها ⁦{recorded}⁩ كما جرى تثبيته؛ و⁦{unrecorded}⁩ ملفا آخر ليست في السجل.",
+      "status": "machineDraft"
+    },
+    "qualification.state.dependencies.met": {
+      "text": "الحزم المطلوبة وعددها ⁦{required}⁩ مثبَّتة بإصدار يسمح به اشتراطها.",
+      "status": "machineDraft"
+    },
+    "qualification.state.dependencies.unmet": {
+      "text": "من بين ⁦{required}⁩ حزمة مطلوبة، هذه ناقصة: ⁦{absent}⁩؛ وهذه خارج اشتراطها: ⁦{outside}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.locales.whole": {
+      "text": "كل لغة (⁦{locales}⁩) تغطي الرسائل كلها وعددها ⁦{messages}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.locales.lacking": {
+      "text": "من رسائل لغة المصدر وعددها ⁦{messages}⁩ تنقص بعضها: ⁦{lacking}⁩. واللغات المثبَّتة هي ⁦{locales}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.store.current": {
+      "text": "المخزن عند الإصدار ⁦{store}⁩، وهو ما تكتبه هذه النسخة.",
+      "status": "machineDraft"
+    },
+    "qualification.state.store.behind": {
+      "text": "المخزن عند الإصدار ⁦{store}⁩، وهذه النسخة تكتب ⁦{build}⁩. فلتجر ترقيته.",
+      "status": "machineDraft"
+    },
+    "qualification.state.store.ahead": {
+      "text": "المخزن عند الإصدار ⁦{store}⁩ الذي كتبه أوبن‌فارو أحدث من هذا الذي يقرأ ⁦{build}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.figures.reproduced": {
+      "text": "أُعيد هنا حساب كل الأرقام المنشورة وعددها ⁦{figures}⁩ من ⁦{analyses}⁩ تحليلا.",
+      "status": "machineDraft"
+    },
+    "qualification.state.figures.differ": {
+      "text": "أُعيد هنا حساب ⁦{agreeing}⁩ من ⁦{figures}⁩ رقما منشورا من ⁦{analyses}⁩ تحليلا.",
+      "status": "machineDraft"
+    },
+    "qualification.state.roundTrip.same": {
+      "text": "تجربة كُتبت ثم قُرئت لها البصمة نفسها، ⁦{contentHash}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.state.roundTrip.differs": {
+      "text": "تغيرت تجربة كُتبت ثم قُرئت: صارت ⁦{contentHash}⁩ هي ⁦{roundTripHash}⁩.",
+      "status": "machineDraft"
+    },
+    "qualification.verdict.ok": {
+      "text": "اجتازت كل الفحوص.",
+      "status": "machineDraft"
+    },
+    "qualification.verdict.warning": {
+      "text": "لم يفشل أي فحص؛ بعضها يستدعي النظر.",
+      "status": "machineDraft"
+    },
+    "qualification.verdict.failed": {
+      "text": "فشل أحد الفحوص. هذا التثبيت غير مؤهل حتى يجتازه.",
       "status": "machineDraft"
     }
   }

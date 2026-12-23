@@ -371,6 +371,15 @@ def _registerRoutes(application: Flask, workspace: Workspace, config: OpenFurrow
   def summarizeValues(trialCode: str, assessmentCode: str) -> Response:
     return _json(workspace.summarizeValues(trialCode, assessmentCode))
 
+  @application.get("/api/v1/qualifications")
+  def qualifications() -> Response:
+    return _json(workspace.qualifications())
+
+  @application.post("/api/v1/qualifications")
+  def qualifyInstallation() -> Response:
+    tls = config.service.tls
+    return _json(workspace.qualifyInstallation(tls.certificateFile if tls.enabled else None), 201)
+
   @application.get("/api/v1/master-schedule")
   def masterSchedule() -> Response:
     return _json(workspace.masterSchedule())

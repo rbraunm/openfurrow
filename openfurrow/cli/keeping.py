@@ -45,6 +45,15 @@ def addKeepingCommands(sub) -> None:
   status.add_argument("--config", help="the config file it is served with, for its certificate")
   status.set_defaults(handler=_commandStatus)
 
+  qualify = sub.add_parser("qualify", help="qualify the installation: what is installed, whether it is whole, and whether it computes what it says",
+                           epilog="The result is kept in the store as the facility's record of it. Exit code 0 when all is well, 1 on a warning, "
+                                  "2 when something has failed.")
+  qualify.add_argument("database")
+  qualify.add_argument("--config", help="the config file it is served with, for its certificate")
+  qualify.add_argument("--report", metavar="FILE", help="write the qualification to a Markdown file")
+  qualify.add_argument("--locale", default=sourceLocale, help="the language of the report")
+  qualify.set_defaults(handler=_commandQualify)
+
   validate = sub.add_parser("validate", help="compute published analyses and compare every figure with the printed one",
                             epilog="Exit code 0 when every figure agrees, 1 when one does not. Needs no store.")
   validate.add_argument("--report", metavar="FILE", help="write the comparison to a Markdown file")
@@ -142,6 +151,21 @@ def _commandStatus(args) -> int:
   for check in checks:
     print(f"{check.name}\t{check.level.value}\t{checkText(check, translator)}")
   return exitCodes[worst(checks)]
+
+
+def _commandQualify(args) -> int:
+  from openfurrow.qualification import checkText as qualificationText, qualificationMarkdown
+
+  translator = translatorFor(args.locale)
+  tls = (loadConfig(args.config) if args.config else defaultConfig()).service.tls
+  report = _operator(args.database).qualifyInstallation(tls.certificateFile if tls.enabled else None)
+  for check in report.checks:
+    print(f"{check.name}\t{check.level.value}\t{qualificationText(check, translator)}")
+  print(f"{report.softwareVersion}\t{report.filesDigest}\t{report.verdict.value}")
+  if args.report:
+    Path(args.report).write_text(qualificationMarkdown(report, translator), encoding="utf-8", newline="\n")
+    print(f"Wrote {args.report}")
+  return exitCodes[report.verdict]
 
 
 def _commandValidate(args) -> int:

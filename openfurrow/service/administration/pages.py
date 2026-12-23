@@ -27,13 +27,14 @@ sectionEndpoints = {
   "workloads": "web.administrationWorkloads",
   "tasks": "web.tasks",
   "status": "web.administrationStatus",
+  "qualification": "web.administrationQualification",
   "retention": "web.administrationRetention",
   "audit": "web.administrationAudit",
 }
 doneCodes = frozenset({
   "created", "passwordSet", "deactivated", "reactivated", "linked", "joined", "left", "deleted", "defined", "saved",
   "given", "takenBack", "handedOver", "set", "cleared", "added", "enabled", "disabled", "removed", "pruned", "nothingPruned",
-  "unlinked", "revoked",
+  "unlinked", "revoked", "qualified",
 })
 refusals = (IdentityError, StoreError, TaskError, SettingError, ScopeError, ValidationError, RetentionError)
 settingPermissions = frozenset(definition.permission for definition in definitions.values())
@@ -81,6 +82,7 @@ class Pages:
       "workloads": Permission.manageAccess in held,
       "tasks": Permission.manageTasks in held,
       "status": Permission.manageTasks in held,
+      "qualification": Permission.manageTasks in held,
       "retention": Permission.manageRetention in held,
       "audit": bool(self.workspace.scopesGranting(Permission.viewAudit)),
     }

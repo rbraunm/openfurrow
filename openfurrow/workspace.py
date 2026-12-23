@@ -294,6 +294,7 @@ from openfurrow.store.signOffs import restoreSignOff as _restoreSignOff, signOff
 from openfurrow.operations.archive import ArchiveOperations
 from openfurrow.operations.batches import BatchOperations
 from openfurrow.operations.inspections import InspectionOperations
+from openfurrow.operations.qualification import QualificationOperations
 from openfurrow.schema.batch import Batch
 from openfurrow.store.batches import listBatches as _listBatches
 from openfurrow.schema.inspection import Inspection
@@ -523,7 +524,8 @@ class RoundTripCheck(BaseModel):
 
 
 class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOperations, ArchiveOperations, AttachmentOperations, BatchOperations, BrAPIOperations, BrAPIImageOperations,
-                InspectionOperations, InstrumentOperations, HealthOperations, InvitationOperations, QualityOperations, RegistryOperations, ResponsibilityOperations):
+                InspectionOperations, InstrumentOperations, HealthOperations, InvitationOperations, QualificationOperations, QualityOperations, RegistryOperations,
+                ResponsibilityOperations):
   """One store of trials -- a SQLite file or a PostgreSQL database -- and the trial loop over it."""
 
   def __init__(self, engine, actor: Actor | None = None, clock: Callable[[], datetime.datetime] = _utcNow,
