@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from contextlib import contextmanager
 from typing import Any, Iterator
 
-from sqlalchemy import delete, event, func, inspect, select, tuple_
+from sqlalchemy import delete, event, func, inspect, select, tuple_, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, selectinload
 
@@ -456,6 +456,17 @@ class _Remembered:
 
 
 _remembered = _Remembered(300)
+
+
+def takeWriteLock(session: Session, trialCode: str) -> None:
+  """Make this transaction the writer of a trial before it reads what it is about to add to.
+
+  Two people recording a note or a deviation at the same moment would both read the trial's notes, both see the same
+  next number, and one would lose its write. Writing to the trial's own row first, before anything is read, takes the
+  lock: SQLite's on the store, PostgreSQL's on that row, and in both the second writer waits for the first instead of
+  reading beside it. The row is written as it stands, so nothing about the trial changes and no cache of it is stale.
+  """
+  session.execute(update(TrialRow).where(TrialRow.trialCode == trialCode).values(recordMark=TrialRow.recordMark))
 
 
 def readAgain() -> None:

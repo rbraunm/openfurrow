@@ -74,12 +74,14 @@ def main() -> None:
   parser.add_argument("--readers", type=int, default=5)
   parser.add_argument("--pause", type=float, default=10.0, help="seconds between a rater's values, on average")
   parser.add_argument("--seconds", type=float, default=60.0)
+  parser.add_argument("--assessment", help="which of the trial's assessments the raters record; the first that is due by default")
   parser.add_argument("--idle", type=float, default=25.0,
                       help="open another connection where one has been unused this long; OpenFurrow closes an idle connection after 30 s (default 25)")
   given = parser.parse_args()
   parsed = urlparse(given.address)
   first = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=60)
-  first.request("GET", f"/trials/{given.trial}/collect/data")
+  asked = "" if given.assessment is None else f"?assessment={given.assessment}"
+  first.request("GET", f"/trials/{given.trial}/collect/data{asked}")
   trial = json.loads(first.getresponse().read())
   [assessment, *_] = trial["assessments"]
   scale = [one["value"] for one in assessment["scores"]] if assessment["scores"] else [1, 2, 3, 4, 5]

@@ -21,6 +21,7 @@ from openfurrow.store.repository import (
   savePackage,
   saveObservations,
   sessionScope,
+  takeWriteLock,
 )
 
 __all__ = [
@@ -46,6 +47,7 @@ __all__ = [
   "savePackage",
   "saveObservations",
   "sessionScope",
+  "takeWriteLock",
   "isDatabaseURL",
   "storeVersion",
 ]

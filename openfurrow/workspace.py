@@ -445,6 +445,7 @@ from openfurrow.store import (
   savePackage as _savePackage,
   saveObservations as _saveObservations,
   sessionScope as _sessionScope,
+  takeWriteLock as _takeWriteLock,
 )
 
 __all__ = [
@@ -672,8 +673,9 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       try:
         return work()
       except (IntegrityError, NumberTakenError):
-        # Writers that read again at the same instant collide again; each waits a little, and a different little.
-        time.sleep(random.uniform(0.0, _waitSeconds * attempt))
+        # The first reading again is at once: a value is settled by seeing the one that appeared. Writers that are all
+        # taking the same next number collide again, so from the second each waits a little, and a different little.
+        time.sleep(random.uniform(0.0, _waitSeconds * (attempt - 1)))
     return work()
 
   @contextmanager
@@ -2521,6 +2523,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.enterValues, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       written = _loadPlotNotes(session, trialCode)
       note = _numberedNote(len(written) + 1, facts)
@@ -2738,6 +2741,7 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
     scope = f"trial:{trialCode}"
     with self._acting(Permission.editRecord, scope) as session:
       self._requireEditable(session, trialCode, EditArea.values)
+      _takeWriteLock(session, trialCode)
       package = _loadPackage(session, trialCode)
       recorded = _loadDeviations(session, trialCode)
       deviation = _numbered(len(recorded) + 1, facts)
