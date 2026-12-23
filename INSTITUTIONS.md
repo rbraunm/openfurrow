@@ -56,6 +56,23 @@ update checks, no fonts or scripts from other sites, no artificial intelligence 
 
 [ACCESSIBILITY.md](ACCESSIBILITY.md) is a conformance report for WCAG 2.1 A and AA. No screen reader user has evaluated it yet, and it says so.
 
+## What a field technician needs
+
+A browser, and nothing installed. The field pages are web pages: they work on a phone, on a tablet, on a laptop, with a
+touch screen or without, and offline once opened.
+
+| Tested on every change | What is checked |
+|---|---|
+| Chromium, Firefox and WebKit | Every page of the workflow, in English and in Arabic (right to left): the rules of WCAG 2.1 A and AA, and that no page is wider than the screen. WebKit is the engine Safari is built on, which is the browser of an iPhone and an iPad. |
+| A phone, 360 by 640, and on its side | The collection page plot by plot, with the keyboard over half the screen; nothing to tap under 43.5 px; the whole trial carried along and rated without a connection. |
+| A tablet, 800 by 1280 | The same, and the trial's own pages. |
+| A Surface, 912 by 1368, and a Chromebook, 1366 by 768 | The same, with a touch screen. |
+| 320 px wide, and wider text spacing | A page at 400 % zoom on a 1280 px screen still reads, and nothing is cut off (WCAG 1.4.10, 1.4.12). |
+
+What is **not** tested: real hardware. The sizes and the engines above are Playwright's, on a build machine; no iPhone,
+Android phone or Chromebook has been held in a hand and used in a field. Nor has a screen reader. A pilot that does
+either is worth more than any of the above, and we would like to hear what it found.
+
 ## The numbers
 
 [VALIDATION.md](VALIDATION.md) sets every figure of published worked analyses beside what OpenFurrow computes and what R computes. Anyone can repeat it on the machine it
