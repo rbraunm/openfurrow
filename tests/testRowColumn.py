@@ -146,10 +146,10 @@ def testTheErrorIsTheModelsOwnHoweverItIsWritten():
   errorSum, errorDf = residualOf(design, values)
   assert rows["error"].sumOfSquares == pytest.approx(errorSum, rel=1e-12)
   assert rows["error"].degreesOfFreedom == errorDf == 24
-  assert [rows[name].degreesOfFreedom for name in ("block", "row", "column", "treatment")] == [2, 12, 12, 24]
-  assert sum(rows[name].degreesOfFreedom for name in ("block", "row", "column", "treatment", "error")) == rows["total"].degreesOfFreedom == 74
+  assert [rows[name].degreesOfFreedom for name in ("block", "rowInReplicate", "columnInReplicate", "treatment")] == [2, 12, 12, 24]
+  assert sum(rows[name].degreesOfFreedom for name in ("block", "rowInReplicate", "columnInReplicate", "treatment", "error")) == rows["total"].degreesOfFreedom == 74
   # A lattice square compares its treatments within rows and columns, so the treatments are not orthogonal to them and the parts do not add up.
-  assert sum(rows[name].sumOfSquares for name in ("block", "row", "column", "treatment", "error")) < rows["total"].sumOfSquares
+  assert sum(rows[name].sumOfSquares for name in ("block", "rowInReplicate", "columnInReplicate", "treatment", "error")) < rows["total"].sumOfSquares
   without = numpy.hstack([design[:, :1 + 3 + 15 + 15]])
   treatmentSum, treatmentDf = residualOf(without, values)
   assert rows["treatment"].sumOfSquares == pytest.approx(treatmentSum - errorSum, rel=1e-10), "the treatments are what they add to the places"
@@ -218,7 +218,7 @@ def testRowsAndColumnsAreRandomAsInLmerTest():
   told = {name: [float(one) for one in values.replace(" ", "").split(",")] for name, _, values in
           (line.partition(":") for line in done.stdout.strip().splitlines() if ":" in line)}
   assert [one.variance for one in held.components] == pytest.approx(told["variances"], rel=1e-5, abs=1e-9)
-  assert [one.source for one in held.components] == ["block", "row", "column", "error"]
+  assert [one.source for one in held.components] == ["block", "rowInReplicate", "columnInReplicate", "error"]
   [test] = held.tests
   assert test.numeratorDegreesOfFreedom == told["treatment"][0]
   assert test.denominatorDegreesOfFreedom == pytest.approx(told["treatment"][1], rel=2e-3)

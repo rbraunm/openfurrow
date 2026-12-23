@@ -47,6 +47,7 @@ newLines = [{"treatmentCode": code, "name": code, "role": "reference"} for code 
 augmented = {"designType": "augmentedBlocks", "replications": 4}
 varieties = [{"treatmentCode": f"V{number:02d}", "name": f"Variety {number}"} for number in range(1, 26)]
 latticeSquare = {"designType": "rowColumn", "replications": 3, "rowsInReplicate": 5, "randomizationMethod": "sha256LatticeSquare1"}
+partlyReplicated = {"designType": "partiallyReplicated", "replications": 2, "replicatedEntries": 10, "randomizationMethod": "sha256PartialReplication1"}
 kinds = {
   "blocks": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes),
   "blocks with missing plots": lambda: documentOf({"designType": "rcbd", "replications": 4}, treatments=codes, without=(2, 9)),
@@ -77,6 +78,8 @@ kinds = {
     {"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}],
     assessments=[{"assessmentCode": "YIELD", "ratingCode": "YIELD", "efficacy": {"method": "abbott"}}]),
   "lattice square": lambda: documentOf(latticeSquare, treatments=varieties),
+  "partially replicated": lambda: documentOf(partlyReplicated, treatments=varieties[:24]),
+  "partially replicated with missing plots": lambda: documentOf(partlyReplicated, treatments=varieties[:24], without=(3, 20)),
   "lattice square with missing plots": lambda: documentOf(latticeSquare, treatments=varieties, without=(4, 40)),
   "Latin square": lambda: documentOf({"designType": "latinSquare", "replications": 5}, treatments=[*codes, {"treatmentCode": "E", "name": "E"}]),
   "Latin square with missing plots": lambda: documentOf(

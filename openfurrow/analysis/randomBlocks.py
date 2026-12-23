@@ -40,7 +40,9 @@ class BlockEffects(str, Enum):
 
 
 class VarianceComponent(BaseModel):
-  """The variance of a random effect: `block`, `incompleteBlock`, `row`, `column`, `mainPlot`, `subPlot` (the strips across) or `error`."""
+  """The variance of a random effect: `block`, `incompleteBlock`, `row`, `column`, `rowInReplicate`, `columnInReplicate`, `mainPlot`, `subPlot` (the strips
+  across) or `error`.
+  """
 
   model_config = ConfigDict(extra="forbid")
 
@@ -174,8 +176,8 @@ def analyzeRandomBlocks(
     if designType is DesignType.alphaLattice:
       random["incompleteBlock"] = [(plot.block, plot.incompleteBlock) for plot in present]
     if designType is DesignType.rowColumn:
-      random["row"] = [(plot.block, plot.row) for plot in present]
-      random["column"] = [(plot.block, plot.column) for plot in present]
+      random["rowInReplicate"] = [(plot.block, plot.row) for plot in present]
+      random["columnInReplicate"] = [(plot.block, plot.column) for plot in present]
     if designType.hasStrata:
       random["mainPlot"] = [(plot.block, levelsOf[plot.treatmentCode][design.mainPlotFactor]) for plot in present]
     if designType is DesignType.stripPlot:

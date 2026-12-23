@@ -67,6 +67,7 @@ _design = {
   DesignType.latinSquare: "Latin square", DesignType.stripPlot: "Strip-plot design in complete blocks",
   DesignType.augmentedBlocks: "Augmented design (replicated checks, unreplicated entries in blocks)", DesignType.alphaLattice: "Alpha-lattice design (resolvable incomplete blocks)",
   DesignType.rowColumn: "Lattice square (rows and columns within each replication)",
+  DesignType.partiallyReplicated: "Partially replicated design (p-rep: some entries on two plots, the rest on one)",
 }
 
 

@@ -61,6 +61,7 @@ from openfurrow.analysis.overTime import OverTimeResult, analyzeOverTime, areaCo
 from openfurrow.analysis.planning import PlannedDesign, PlannedReplications, ReplicationPlan, ReplicationQuestion, planReplications
 from openfurrow.analysis.randomBlocks import BlockEffects, RandomBlocksResult, analyzeRandomBlocks
 from openfurrow.analysis.ranks import RankResult, RankTests, analyzeRanks
+from openfurrow.analysis.partialReplication import analyzePartiallyReplicated
 from openfurrow.analysis.rcbd import analyzeRcbd
 from openfurrow.analysis.rowColumn import analyzeRowColumn
 from openfurrow.analysis.valueSummary import ValueSummary, summarizeValues
@@ -118,6 +119,7 @@ __all__ = [
   "analyzeAlphaLattice",
   "analyzeAugmentedBlocks",
   "analyzeLatinSquare",
+  "analyzePartiallyReplicated",
   "analyzeRowColumn",
   "analyzeTreatments",
   "CombinedResult",

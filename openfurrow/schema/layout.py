@@ -194,6 +194,26 @@ def checkRowColumnGrid(rows: int, treatments: int, plots: list[PlotAssignment]) 
       raise ValueError(f"replication {block} does not fill a grid of {rows} rows and {columns} columns, one plot in each cell")
 
 
+def checkPartialReplication(treatmentCodes: list[str], blocks: int, plots: list[PlotAssignment]) -> None:
+  """Raise unless the blocks are of one size, every treatment stands on one plot or two, and no treatment stands twice in a block."""
+  members: dict[int, list[str]] = {}
+  for plot in plots:
+    members.setdefault(plot.block, []).append(plot.treatmentCode)
+  if sorted(members) != list(range(1, blocks + 1)):
+    raise ValueError(f"a partially replicated design of {blocks} blocks has plots in blocks {sorted(members)}")
+  sizes = {len(own) for own in members.values()}
+  if len(sizes) != 1:
+    raise ValueError(f"the blocks of a partially replicated design are of one size, and these hold {[len(members[block]) for block in sorted(members)]} plots")
+  for block, own in sorted(members.items()):
+    twice = sorted({code for code in own if own.count(code) > 1})
+    if twice:
+      raise ValueError(f"treatments {twice} stand more than once in block {block}; the two plots of a replicated treatment stand in two blocks")
+  counts = {code: sum(own.count(code) for own in members.values()) for code in treatmentCodes}
+  wrong = sorted(code for code, count in counts.items() if count not in (1, 2))
+  if wrong:
+    raise ValueError(f"treatments {wrong} stand on {[counts[code] for code in wrong]} plots; a partially replicated design gives each one plot or two")
+
+
 def checkAugmentedBlocks(checkCodes: list[str], treatmentCodes: list[str], blocks: int, plots: list[PlotAssignment]) -> None:
   """Raise unless every block holds every check and each other treatment stands on one plot of the trial."""
   numbers = [plot.plotNumber for plot in plots]
@@ -264,6 +284,8 @@ class TrialLayout(BaseModel):
   def plotsFormCompleteBlocks(self) -> TrialLayout:
     if self.designType is DesignType.crd:
       checkCompletelyRandomized(self.treatmentCodes, self.replications, self.plots)
+    elif self.designType is DesignType.partiallyReplicated:
+      checkPartialReplication(self.treatmentCodes, self.replications, self.plots)
     elif self.designType is DesignType.augmentedBlocks:
       if self.checkCodes is None:
         raise ValueError("an augmented layout says which treatments are its checks")

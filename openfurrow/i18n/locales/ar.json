@@ -186,11 +186,11 @@
       "status": "machineDraft"
     },
     "report.anova.source.row": {
-      "text": "الصفوف داخل المكررات",
+      "text": "الصف",
       "status": "machineDraft"
     },
     "report.anova.source.column": {
-      "text": "الأعمدة داخل المكررات",
+      "text": "العمود",
       "status": "machineDraft"
     },
     "report.anova.source.incompleteBlock": {
@@ -207,6 +207,14 @@
     },
     "report.anova.source.checksAgainstEntries": {
       "text": "الشواهد مقابل المدخلات",
+      "status": "machineDraft"
+    },
+    "report.anova.source.rowInReplicate": {
+      "text": "الصفوف داخل المكررات",
+      "status": "machineDraft"
+    },
+    "report.anova.source.columnInReplicate": {
+      "text": "الاعمدة داخل المكررات",
       "status": "machineDraft"
     },
     "report.anova.transformedScale": {
@@ -451,6 +459,10 @@
     },
     "report.assumptions.residualsNote.rowColumn": {
       "text": "البواقي ماخوذة من نموذج المكررات والصفوف والاعمدة داخل كل مكرر والمعاملات؛ وهي مقيدة (مجموعها صفر في كل صف وكل عمود وكل معاملة)، لذا فان اختبار الاعتدالية تقريبي.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.partiallyReplicated": {
+      "text": "البواقي هي بواقي قطع المعاملات الموجودة مرتين؛ اما المعاملة في قطعة واحدة فيلائمها النموذج تماما ولا تقول شيئا عن الصدفة. وهي قليلة ومقيدة، لذا فان اختبار الاعتدالية تقريبي.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -747,6 +759,18 @@
     },
     "report.design.columnsInReplicate": {
       "text": "الأعمدة في كل مكرر",
+      "status": "machineDraft"
+    },
+    "report.design.partiallyReplicated": {
+      "text": "مكرر جزئيا (بعض المعاملات في قطعتين والباقي في قطعة واحدة)",
+      "status": "machineDraft"
+    },
+    "report.design.replicatedEntries": {
+      "text": "المعاملات في قطعتين",
+      "status": "machineDraft"
+    },
+    "report.design.singleEntries": {
+      "text": "المعاملات في قطعة واحدة",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1519,6 +1543,10 @@
     },
     "report.reproducibility.rowColumnMethodValue": {
       "text": "تحليل تباين المربع الشبكي (المكررات والصفوف والاعمدة والمعاملات)، كل حد معدل بالنسبة الى سائر الحدود؛ {test} (الفا = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.partiallyReplicatedMethodValue": {
+      "text": "تحليل تباين مكرر جزئيا (الكتل والمعاملات)، كل حد معدل بالنسبة الى الاخر؛ {test} (الفا = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -5337,6 +5365,14 @@
       "text": "عدد الصفوف في كل مكرر عدد صحيح ابتداء من 2.",
       "status": "machineDraft"
     },
+    "web.form.problem.replicatedEntries": {
+      "text": "عدد المعاملات في قطعتين عدد صحيح ابتداء من 2.",
+      "status": "machineDraft"
+    },
+    "web.form.problem.replicatedEntriesFit": {
+      "text": "لا يملا اي عدد من المعاملات المكررة هذه الكتل بالتساوي؛ فحدد كم معاملة تقف في قطعتين، او غير عدد الكتل.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "القطاعات، أو قطع كل معاملة",
       "status": "machineDraft"
@@ -5419,6 +5455,14 @@
     },
     "web.form.rowsInReplicateHelp": {
       "text": "للمعاملات الكثيرة الموزعة في شبكة: كل مكرر مربع من الصفوف والاعمدة، وتقارن المعاملة داخل كليهما. ويجب ان يكون عدد المعاملات ذلك المربع (25 معاملة في 5 صفوف). واذا ترك فارغا فهو الجذر التربيعي لعدد المعاملات.",
+      "status": "machineDraft"
+    },
+    "web.form.replicatedEntries": {
+      "text": "المعاملات في قطعتين (مكرر جزئيا)",
+      "status": "machineDraft"
+    },
+    "web.form.replicatedEntriesHelp": {
+      "text": "لتجربة الاجيال المبكرة ذات السلالات الكثيرة: تقف هذه في قطعتين، في كتلتين مختلفتين، ويقف الباقي في قطعة واحدة. وبها تقيس التجربة خطاها. واذا ترك فارغا فنحو ثلث المعاملات يكرر.",
       "status": "machineDraft"
     },
     "web.import.error": {
@@ -7803,6 +7847,14 @@
     },
     "web.record.choice.RandomizationMethod.sha256AlphaLattice1": {
       "text": "موزَّع عشوائيًا هنا، بتصميم ألفا الشبكي",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256LatticeSquare1": {
+      "text": "عشوائي هنا، كمربع شبكي",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256PartialReplication1": {
+      "text": "عشوائي هنا، مكرر جزئيا",
       "status": "machineDraft"
     },
     "web.record.choice.CheckArrangement.none": {

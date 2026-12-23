@@ -17,6 +17,7 @@ from openfurrow.analysis.leastSquares import TreatmentFit
 from openfurrow.analysis.linearModel import codedColumns
 from openfurrow.analysis.latinSquare import fitLatinSquare
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.partialReplication import fitPartiallyReplicated
 from openfurrow.analysis.rcbd import collectRCBDCells, fitRCBDCells
 from openfurrow.analysis.rowColumn import fitRowColumn, placeColumns
 from openfurrow.analysis.splitPlot import byTreatment, fitStrata, splitPlotValues, strataColumns
@@ -377,6 +378,15 @@ def assessAssumptions(
     places = list(placeColumns(fit.held.plots, layout.replications).values())
     equalVariance = leveneOutcome(lambda: leveneOfModel(
       fit.model.residuals, [*places, codedColumns([(len(fit.held.treatmentCodes), fit.held.treatmentIndex)])], places, fit.held.treatmentIndex), significanceLevel)
+  elif designType is DesignType.partiallyReplicated:
+    # A treatment on one plot is fitted exactly; what varies by chance shows on the plots of the treatments that stand twice.
+    fit = fitPartiallyReplicated(assessmentCode, package, layout, observations, missingPlots, deviations)
+    twice = fit.isReplicated[fit.held.treatmentIndex]
+    residuals, replicatedIndex = fit.model.residuals[twice], numpy.unique(fit.held.treatmentIndex[twice], return_inverse=True)[1]
+    normality = shapiroWilkResiduals(residuals, significanceLevel)
+    blocks = [fit.blockColumns()[twice]]
+    equalVariance = leveneOutcome(lambda: leveneOfModel(
+      residuals, [*blocks, codedColumns([(int(replicatedIndex.max()) + 1, replicatedIndex)])], blocks, replicatedIndex), significanceLevel)
   elif designType is DesignType.augmentedBlocks:
     # An entry's one plot is fitted exactly; what varies by chance shows on the checks' plots alone.
     fit = fitAugmentedBlocks(assessmentCode, package, layout, observations, missingPlots, deviations)

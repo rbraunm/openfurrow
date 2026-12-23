@@ -86,7 +86,8 @@ def analyzeRowColumn(
     coefficientOfVariation=coefficientOfVariation(errorMeanSquare, grandMean), errorMeanSquare=errorMeanSquare, errorDegreesOfFreedom=errorDf,
     sumsOfSquares=SumsOfSquares.typeIII,
     table=[
-      *[tested(name, model.degreesOfFreedom[name], model.sumsOfSquares[name], errorMeanSquare, errorDf) for name in ("block", "row", "column", "treatment")],
+      *[tested(source, model.degreesOfFreedom[name], model.sumsOfSquares[name], errorMeanSquare, errorDf) for name, source in
+        (("block", "block"), ("row", "rowInReplicate"), ("column", "columnInReplicate"), ("treatment", "treatment"))],
       AnovaSource(source="error", degreesOfFreedom=errorDf, sumOfSquares=model.errorSumOfSquares, meanSquare=errorMeanSquare),
       AnovaSource(source="total", degreesOfFreedom=held.values.size - 1, sumOfSquares=model.totalSumOfSquares),
     ],

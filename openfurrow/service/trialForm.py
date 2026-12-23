@@ -42,6 +42,7 @@ def emptyForm() -> dict:
     "plotsAcross": "",
     "incompleteBlocks": "",
     "rowsInReplicate": "",
+    "replicatedEntries": "",
   }
 
 
@@ -66,7 +67,16 @@ def formFromRequest(form) -> dict:
     "plotsAcross": form.get("plotsAcross", ""),
     "incompleteBlocks": form.get("incompleteBlocks", ""),
     "rowsInReplicate": form.get("rowsInReplicate", ""),
+    "replicatedEntries": form.get("replicatedEntries", ""),
   }
+
+
+def _replicatedDefault(treatments: int, blocks: int) -> int:
+  """About a third of the treatments on two plots, raised to the next number whose plots fill every block alike."""
+  for replicated in range(max(blocks, -(-treatments // 3)), treatments):
+    if (treatments + replicated) % blocks == 0 and 2 * replicated % blocks == 0:
+      return replicated
+  raise FormProblem("web.form.problem.replicatedEntriesFit")
 
 
 def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
@@ -129,11 +139,17 @@ def packageFromForm(typed: dict, decimalSeparator: str) -> dict:
     if written and not (written.isascii() and written.isdigit()):
       raise FormProblem("web.form.problem.rowsInReplicate")
     design["rowsInReplicate"] = int(written) if written else max(2, round(math.sqrt(len(treatments))))
+  partial = typed["designType"] == "partiallyReplicated"
+  if partial:
+    written = typed["replicatedEntries"].strip()
+    if written and not (written.isascii() and written.isdigit()):
+      raise FormProblem("web.form.problem.replicatedEntries")
+    design["replicatedEntries"] = int(written) if written else _replicatedDefault(len(treatments), replications)
   if typed["layoutSource"] == "upload":
     design["randomizationMethod"] = RandomizationMethod.imported.value
   else:
     design["randomizationMethod"] = (RandomizationMethod.sha256AlphaLattice1 if lattice else RandomizationMethod.sha256LatticeSquare1 if square
-                                     else RandomizationMethod.sha256FisherYates1).value
+                                     else RandomizationMethod.sha256PartialReplication1 if partial else RandomizationMethod.sha256FisherYates1).value
     seed = typed["seed"].strip()
     if seed and not seed.isdigit():
       raise FormProblem("web.form.problem.seed")

@@ -186,11 +186,11 @@
       "status": "machineDraft"
     },
     "report.anova.source.row": {
-      "text": "Rangees dans les repetitions",
+      "text": "Ligne",
       "status": "machineDraft"
     },
     "report.anova.source.column": {
-      "text": "Colonnes dans les repetitions",
+      "text": "Colonne",
       "status": "machineDraft"
     },
     "report.anova.source.incompleteBlock": {
@@ -207,6 +207,14 @@
     },
     "report.anova.source.checksAgainstEntries": {
       "text": "Témoins contre entrées",
+      "status": "machineDraft"
+    },
+    "report.anova.source.rowInReplicate": {
+      "text": "Lignes dans les repetitions",
+      "status": "machineDraft"
+    },
+    "report.anova.source.columnInReplicate": {
+      "text": "Colonnes dans les repetitions",
       "status": "machineDraft"
     },
     "report.anova.transformedScale": {
@@ -451,6 +459,10 @@
     },
     "report.assumptions.residualsNote.rowColumn": {
       "text": "Les residus proviennent du modele des repetitions, des lignes et des colonnes de chaque repetition, et des traitements ; ils sont contraints (leur somme est nulle dans chaque ligne, chaque colonne et chaque traitement), de sorte que le test de normalite est approximatif.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.partiallyReplicated": {
+      "text": "Les residus sont ceux des parcelles des traitements presents deux fois ; un traitement sur une seule parcelle est ajuste exactement par le modele et ne dit rien du hasard. Ils sont peu nombreux et contraints, de sorte que le test de normalite est approximatif.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -747,6 +759,18 @@
     },
     "report.design.columnsInReplicate": {
       "text": "Colonnes dans chaque repetition",
+      "status": "machineDraft"
+    },
+    "report.design.partiallyReplicated": {
+      "text": "Partiellement replique (certains traitements sur deux parcelles, les autres sur une)",
+      "status": "machineDraft"
+    },
+    "report.design.replicatedEntries": {
+      "text": "Traitements sur deux parcelles",
+      "status": "machineDraft"
+    },
+    "report.design.singleEntries": {
+      "text": "Traitements sur une parcelle",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1519,6 +1543,10 @@
     },
     "report.reproducibility.rowColumnMethodValue": {
       "text": "ANOVA en carre lattice (repetitions, lignes, colonnes, traitements), chaque terme ajuste pour tous les autres ; {test} (alpha = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.partiallyReplicatedMethodValue": {
+      "text": "ANOVA partiellement repliquee (blocs et traitements), chaque terme ajuste pour l’autre ; {test} (alpha = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -5337,6 +5365,14 @@
       "text": "Le nombre de lignes dans chaque repetition est un nombre entier a partir de 2.",
       "status": "machineDraft"
     },
+    "web.form.problem.replicatedEntries": {
+      "text": "Le nombre de traitements sur deux parcelles est un nombre entier a partir de 2.",
+      "status": "machineDraft"
+    },
+    "web.form.problem.replicatedEntriesFit": {
+      "text": "Aucun nombre de traitements repliques ne remplit ces blocs de maniere egale ; indiquez combien de traitements occupent deux parcelles, ou changez le nombre de blocs.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "Blocs, ou parcelles de chaque traitement",
       "status": "machineDraft"
@@ -5419,6 +5455,14 @@
     },
     "web.form.rowsInReplicateHelp": {
       "text": "Pour de nombreux traitements disposes en grille : chaque repetition est un carre de lignes et de colonnes, et un traitement est compare dans les deux. Le nombre de traitements doit etre ce carre (25 traitements en 5 lignes). Laisse vide, il vaut la racine carree du nombre de traitements.",
+      "status": "machineDraft"
+    },
+    "web.form.replicatedEntries": {
+      "text": "Traitements sur deux parcelles (partiellement replique)",
+      "status": "machineDraft"
+    },
+    "web.form.replicatedEntriesHelp": {
+      "text": "Pour un essai de premiere generation comportant de nombreuses lignees : ceux-ci occupent deux parcelles, dans deux blocs differents, et les autres une seule. C’est par eux que l’essai mesure son erreur. Laisse vide, environ un tiers des traitements sont repliques.",
       "status": "machineDraft"
     },
     "web.import.error": {
@@ -7803,6 +7847,14 @@
     },
     "web.record.choice.RandomizationMethod.sha256AlphaLattice1": {
       "text": "randomisé ici, en alpha-lattice",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256LatticeSquare1": {
+      "text": "randomise ici, en carre lattice",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256PartialReplication1": {
+      "text": "randomise ici, partiellement replique",
       "status": "machineDraft"
     },
     "web.record.choice.CheckArrangement.none": {

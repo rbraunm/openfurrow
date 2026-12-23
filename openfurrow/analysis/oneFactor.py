@@ -12,6 +12,7 @@ from openfurrow.analysis.augmentedBlocks import analyzeAugmentedBlocks
 from openfurrow.analysis.crd import analyzeCrd
 from openfurrow.analysis.latinSquare import analyzeLatinSquare
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
+from openfurrow.analysis.partialReplication import analyzePartiallyReplicated
 from openfurrow.analysis.rcbd import analyzeRcbd
 from openfurrow.schema.deviation import Deviation
 from openfurrow.schema.layout import TrialLayout
@@ -19,7 +20,8 @@ from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
 _byDesign = {DesignType.rcbd: analyzeRcbd, DesignType.crd: analyzeCrd, DesignType.latinSquare: analyzeLatinSquare, DesignType.alphaLattice: analyzeAlphaLattice,
-             DesignType.rowColumn: analyzeRowColumn, DesignType.augmentedBlocks: analyzeAugmentedBlocks}
+             DesignType.rowColumn: analyzeRowColumn, DesignType.partiallyReplicated: analyzePartiallyReplicated,
+             DesignType.augmentedBlocks: analyzeAugmentedBlocks}
 
 
 def analyzeTreatments(

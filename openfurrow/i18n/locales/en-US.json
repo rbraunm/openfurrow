@@ -305,6 +305,18 @@
       "text": "Columns in each replication",
       "status": "source"
     },
+    "report.design.partiallyReplicated": {
+      "text": "Partially replicated (some treatments on two plots, the rest on one)",
+      "status": "source"
+    },
+    "report.design.replicatedEntries": {
+      "text": "Treatments on two plots",
+      "status": "source"
+    },
+    "report.design.singleEntries": {
+      "text": "Treatments on one plot",
+      "status": "source"
+    },
     "report.splitPlot.source.mainPlotError": {
       "text": "Main-plot error (a)",
       "status": "source"
@@ -1166,11 +1178,11 @@
       "status": "source"
     },
     "report.anova.source.row": {
-      "text": "Rows within replications",
+      "text": "Row",
       "status": "source"
     },
     "report.anova.source.column": {
-      "text": "Columns within replications",
+      "text": "Column",
       "status": "source"
     },
     "report.anova.source.incompleteBlock": {
@@ -1187,6 +1199,14 @@
     },
     "report.anova.source.checksAgainstEntries": {
       "text": "Checks against entries",
+      "status": "source"
+    },
+    "report.anova.source.rowInReplicate": {
+      "text": "Rows within replications",
+      "status": "source"
+    },
+    "report.anova.source.columnInReplicate": {
+      "text": "Columns within replications",
       "status": "source"
     },
     "report.anova.grandMean": {
@@ -1435,6 +1455,10 @@
     },
     "report.assumptions.residualsNote.rowColumn": {
       "text": "Residuals are from the model of replications, rows and columns within each replication, and treatments; they are constrained (they sum to zero within each row, each column and each treatment), so the normality test is approximate.",
+      "status": "source"
+    },
+    "report.assumptions.residualsNote.partiallyReplicated": {
+      "text": "Residuals are those of the plots of the treatments that stand twice; a treatment on one plot is fitted exactly by the model and says nothing of chance. They are few and constrained, so the normality test is approximate.",
       "status": "source"
     },
     "report.assumptions.recommendation": {
@@ -1893,6 +1917,14 @@
       "text": "The number of rows in each replication is a whole number from 2.",
       "status": "source"
     },
+    "web.form.problem.replicatedEntries": {
+      "text": "The number of treatments on two plots is a whole number from 2.",
+      "status": "source"
+    },
+    "web.form.problem.replicatedEntriesFit": {
+      "text": "No number of replicated treatments fills these blocks evenly; say how many treatments stand on two plots, or change the number of blocks.",
+      "status": "source"
+    },
     "web.form.plotsAcross": {
       "text": "Plots side by side in the field",
       "status": "source"
@@ -1919,6 +1951,14 @@
     },
     "web.form.rowsInReplicateHelp": {
       "text": "For many treatments laid out on a grid: each replication is a square of rows and columns, and a treatment is compared within both. The number of treatments must be that square (25 treatments in 5 rows). Left empty, it is the square root of the treatment count.",
+      "status": "source"
+    },
+    "web.form.replicatedEntries": {
+      "text": "Treatments on two plots (partially replicated)",
+      "status": "source"
+    },
+    "web.form.replicatedEntriesHelp": {
+      "text": "For an early-generation trial of many lines: these stand on two plots, in two different blocks, and the rest stand on one. They are what the trial measures its error by. Left empty, about a third of the treatments are replicated.",
       "status": "source"
     },
     "web.add.error": {
@@ -6345,6 +6385,14 @@
       "text": "randomized here, as an alpha-lattice",
       "status": "source"
     },
+    "web.record.choice.RandomizationMethod.sha256LatticeSquare1": {
+      "text": "randomized here, as a lattice square",
+      "status": "source"
+    },
+    "web.record.choice.RandomizationMethod.sha256PartialReplication1": {
+      "text": "randomized here, partially replicated",
+      "status": "source"
+    },
     "web.record.choice.CheckArrangement.none": {
       "text": "none",
       "status": "source"
@@ -6767,6 +6815,10 @@
     },
     "report.reproducibility.rowColumnMethodValue": {
       "text": "Lattice square ANOVA (replications, rows, columns, treatments), each term adjusted for all the others; {test} (alpha = {alpha})",
+      "status": "source"
+    },
+    "report.reproducibility.partiallyReplicatedMethodValue": {
+      "text": "Partially replicated ANOVA (blocks and treatments), each term adjusted for the other; {test} (alpha = {alpha})",
       "status": "source"
     },
     "report.difference.lsd": {

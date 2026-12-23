@@ -603,6 +603,8 @@ def _designSection(package: TrialPackage, layout: TrialLayout | None, translator
     plotCount = len(layout.plots)
   elif design.designType is DesignType.augmentedBlocks:
     plotCount = len(package.checkCodes) * (design.replications - 1) + len(package.treatments)
+  elif design.designType is DesignType.partiallyReplicated:
+    plotCount = len(package.treatments) + design.replicatedEntries
   else:
     plotCount = len(package.treatments) * design.replications
   lines = [
@@ -633,6 +635,9 @@ def _designSection(package: TrialPackage, layout: TrialLayout | None, translator
   if design.designType is DesignType.rowColumn:
     lines.append(_field(translator, "report.design.rowsInReplicate", translator.integer(design.rowsInReplicate)))
     lines.append(_field(translator, "report.design.columnsInReplicate", translator.integer(len(package.treatments) // design.rowsInReplicate)))
+  if design.designType is DesignType.partiallyReplicated:
+    lines.append(_field(translator, "report.design.replicatedEntries", translator.integer(design.replicatedEntries)))
+    lines.append(_field(translator, "report.design.singleEntries", translator.integer(len(package.treatments) - design.replicatedEntries)))
   if design.designType is DesignType.alphaLattice:
     lines.append(_field(translator, "report.design.incompleteBlocks", translator.integer(design.incompleteBlocks)))
   if design.designType is DesignType.alphaLattice and layout is not None:
@@ -1401,7 +1406,9 @@ def _randomBlocksLines(assessmentCode, package: TrialPackage, layout, observatio
   if result.leftOutPlots:
     lines += [translator.text("report.randomBlocks.leftOut", plots=", ".join(map(str, result.leftOutPlots))), ""]
   design = package.design
-  sourceNames = {"block": "report.anova.source.block", "incompleteBlock": "report.anova.source.incompleteBlock", "row": "report.anova.source.row", "column": "report.anova.source.column", "error": "report.anova.source.error"}
+  sourceNames = {"block": "report.anova.source.block", "incompleteBlock": "report.anova.source.incompleteBlock", "row": "report.anova.source.row", "column": "report.anova.source.column",
+                 "rowInReplicate": "report.anova.source.rowInReplicate", "columnInReplicate": "report.anova.source.columnInReplicate",
+                 "error": "report.anova.source.error"}
   strips = {"mainPlot": design.mainPlotFactor, "subPlot": design.subPlotFactor}
   lines += _filledTable([translator.text("report.anova.column.source"), translator.text("report.randomBlocks.variance")], [
     [translator.text("report.randomBlocks.plotsOf", factor=factors[strips[one.source]].name) if one.source in strips else translator.text(sourceNames[one.source]), number(one.variance, 4)]
@@ -2028,6 +2035,7 @@ def _reproducibilitySection(
     DesignType.alphaLattice: "report.reproducibility.alphaLatticeMethodValue",
     DesignType.augmentedBlocks: "report.reproducibility.augmentedMethodValue",
     DesignType.rowColumn: "report.reproducibility.rowColumnMethodValue",
+    DesignType.partiallyReplicated: "report.reproducibility.partiallyReplicatedMethodValue",
   }.get(package.design.designType, "report.reproducibility.methodValue")
   method = translator.text(
     methodKey,

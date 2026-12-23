@@ -59,7 +59,7 @@
   <fieldset>
     <legend>{{ t.text('web.form.designHeading') }}</legend>
     <div class="layout-source">
-      <label class="choice"><input type="radio" name="designType" value="rcbd" {% if typed.designType not in ('crd', 'latinSquare', 'alphaLattice', 'rowColumn', 'augmentedBlocks') %}checked{% endif %}> {{ t.text('report.design.rcbd') }}</label>
+      <label class="choice"><input type="radio" name="designType" value="rcbd" {% if typed.designType not in ('crd', 'latinSquare', 'alphaLattice', 'rowColumn', 'partiallyReplicated', 'augmentedBlocks') %}checked{% endif %}> {{ t.text('report.design.rcbd') }}</label>
       <label class="choice"><input type="radio" name="designType" value="crd" {% if typed.designType == 'crd' %}checked{% endif %}> {{ t.text('report.design.crd') }}</label>
       <label class="choice"><input type="radio" name="designType" value="latinSquare" {% if typed.designType == 'latinSquare' %}checked{% endif %}> {{ t.text('report.design.latinSquare') }}</label>
       <label class="choice"><input type="radio" name="designType" value="alphaLattice" {% if typed.designType == 'alphaLattice' %}checked{% endif %}> {{ t.text('report.design.alphaLattice') }}</label>
@@ -73,6 +73,12 @@
         <span class="field-label">{{ t.text('web.form.rowsInReplicate') }}</span>
         <input type="text" class="number" inputmode="numeric" name="rowsInReplicate" value="{{ typed.rowsInReplicate }}" aria-describedby="rows-help">
         <span id="rows-help" class="help">{{ t.text('web.form.rowsInReplicateHelp') }}</span>
+      </label>
+      <label class="choice"><input type="radio" name="designType" value="partiallyReplicated" {% if typed.designType == 'partiallyReplicated' %}checked{% endif %}> {{ t.text('report.design.partiallyReplicated') }}</label>
+      <label class="indent">
+        <span class="field-label">{{ t.text('web.form.replicatedEntries') }}</span>
+        <input type="text" class="number" inputmode="numeric" name="replicatedEntries" value="{{ typed.replicatedEntries }}" aria-describedby="replicated-help">
+        <span id="replicated-help" class="help">{{ t.text('web.form.replicatedEntriesHelp') }}</span>
       </label>
       <label class="choice"><input type="radio" name="designType" value="augmentedBlocks" {% if typed.designType == 'augmentedBlocks' %}checked{% endif %} aria-describedby="augmented-help"> {{ t.text('report.design.augmentedBlocks') }}</label>
       <span id="augmented-help" class="help indent">{{ t.text('web.form.augmentedHelp') }}</span>

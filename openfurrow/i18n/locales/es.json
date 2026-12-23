@@ -186,11 +186,11 @@
       "status": "machineDraft"
     },
     "report.anova.source.row": {
-      "text": "Filas dentro de repeticiones",
+      "text": "Fila",
       "status": "machineDraft"
     },
     "report.anova.source.column": {
-      "text": "Columnas dentro de repeticiones",
+      "text": "Columna",
       "status": "machineDraft"
     },
     "report.anova.source.incompleteBlock": {
@@ -207,6 +207,14 @@
     },
     "report.anova.source.checksAgainstEntries": {
       "text": "Testigos frente a entradas",
+      "status": "machineDraft"
+    },
+    "report.anova.source.rowInReplicate": {
+      "text": "Filas dentro de repeticiones",
+      "status": "machineDraft"
+    },
+    "report.anova.source.columnInReplicate": {
+      "text": "Columnas dentro de repeticiones",
       "status": "machineDraft"
     },
     "report.anova.transformedScale": {
@@ -451,6 +459,10 @@
     },
     "report.assumptions.residualsNote.rowColumn": {
       "text": "Los residuos provienen del modelo de repeticiones, filas y columnas dentro de cada repeticion, y tratamientos; estan restringidos (suman cero dentro de cada fila, cada columna y cada tratamiento), por lo que la prueba de normalidad es aproximada.",
+      "status": "machineDraft"
+    },
+    "report.assumptions.residualsNote.partiallyReplicated": {
+      "text": "Los residuos son los de las parcelas de los tratamientos que figuran dos veces; un tratamiento en una sola parcela es ajustado exactamente por el modelo y no dice nada del azar. Son pocos y estan restringidos, por lo que la prueba de normalidad es aproximada.",
       "status": "machineDraft"
     },
     "report.assumptions.varianceNote.blocks": {
@@ -747,6 +759,18 @@
     },
     "report.design.columnsInReplicate": {
       "text": "Columnas en cada repeticion",
+      "status": "machineDraft"
+    },
+    "report.design.partiallyReplicated": {
+      "text": "Parcialmente replicado (algunos tratamientos en dos parcelas, el resto en una)",
+      "status": "machineDraft"
+    },
+    "report.design.replicatedEntries": {
+      "text": "Tratamientos en dos parcelas",
+      "status": "machineDraft"
+    },
+    "report.design.singleEntries": {
+      "text": "Tratamientos en una parcela",
       "status": "machineDraft"
     },
     "report.deviations.application": {
@@ -1519,6 +1543,10 @@
     },
     "report.reproducibility.rowColumnMethodValue": {
       "text": "ANOVA de cuadrado reticular (repeticiones, filas, columnas, tratamientos), cada termino ajustado por todos los demas; {test} (alfa = {alpha})",
+      "status": "machineDraft"
+    },
+    "report.reproducibility.partiallyReplicatedMethodValue": {
+      "text": "ANOVA parcialmente replicado (bloques y tratamientos), cada termino ajustado por el otro; {test} (alfa = {alpha})",
       "status": "machineDraft"
     },
     "report.scale.arcsinSqrt": {
@@ -5337,6 +5365,14 @@
       "text": "El numero de filas en cada repeticion es un numero entero desde 2.",
       "status": "machineDraft"
     },
+    "web.form.problem.replicatedEntries": {
+      "text": "El numero de tratamientos en dos parcelas es un numero entero desde 2.",
+      "status": "machineDraft"
+    },
+    "web.form.problem.replicatedEntriesFit": {
+      "text": "Ningun numero de tratamientos replicados llena estos bloques por igual; indique cuantos tratamientos figuran en dos parcelas, o cambie el numero de bloques.",
+      "status": "machineDraft"
+    },
     "web.form.replications": {
       "text": "Bloques, o parcelas de cada tratamiento",
       "status": "machineDraft"
@@ -5419,6 +5455,14 @@
     },
     "web.form.rowsInReplicateHelp": {
       "text": "Para muchos tratamientos dispuestos en cuadricula: cada repeticion es un cuadrado de filas y columnas, y un tratamiento se compara dentro de ambas. El numero de tratamientos debe ser ese cuadrado (25 tratamientos en 5 filas). Si se deja vacio, es la raiz cuadrada del numero de tratamientos.",
+      "status": "machineDraft"
+    },
+    "web.form.replicatedEntries": {
+      "text": "Tratamientos en dos parcelas (parcialmente replicado)",
+      "status": "machineDraft"
+    },
+    "web.form.replicatedEntriesHelp": {
+      "text": "Para un ensayo de generacion temprana con muchas lineas: estos figuran en dos parcelas, en dos bloques distintos, y el resto en una. Son con lo que el ensayo mide su error. Si se deja vacio, se replica cerca de un tercio de los tratamientos.",
       "status": "machineDraft"
     },
     "web.import.error": {
@@ -7803,6 +7847,14 @@
     },
     "web.record.choice.RandomizationMethod.sha256AlphaLattice1": {
       "text": "aleatorizada aquí, como alfa-látice",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256LatticeSquare1": {
+      "text": "aleatorizado aqui, como cuadrado reticular",
+      "status": "machineDraft"
+    },
+    "web.record.choice.RandomizationMethod.sha256PartialReplication1": {
+      "text": "aleatorizado aqui, parcialmente replicado",
       "status": "machineDraft"
     },
     "web.record.choice.CheckArrangement.none": {

@@ -80,6 +80,8 @@ _reportNames = {
   ("FactorLevel", "name"): _name,
   ("DesignSpecification", "designType"): "report.design.design",
   ("DesignSpecification", "incompleteBlocks"): "report.design.incompleteBlocks",
+  ("DesignSpecification", "rowsInReplicate"): "report.design.rowsInReplicate",
+  ("DesignSpecification", "replicatedEntries"): "report.design.replicatedEntries",
   ("DesignSpecification", "replications"): "web.form.replications",
   ("DesignSpecification", "randomizationSeed"): "report.design.seed",
   ("DesignSpecification", "mainPlotFactor"): "report.design.mainPlotFactor",

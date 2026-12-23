@@ -165,6 +165,16 @@ def _rowColumn():
   return TrialPackage.model_validate(given)
 
 
+def _partiallyReplicated():
+  given = copy.deepcopy(_splitPlotPackage)
+  given["trial"]["trialCode"] = "PREP-1"
+  del given["factors"]
+  given["treatments"] = [{"treatmentCode": f"L{number:03d}", "name": f"Line {number}"} for number in range(1, 25)]
+  given["design"] = {"designType": "partiallyReplicated", "replications": 2, "replicatedEntries": 10,
+                     "randomizationMethod": "sha256PartialReplication1", "randomizationSeed": 6}
+  return TrialPackage.model_validate(given)
+
+
 _cannotDiffer: set[tuple[str, str]] = set()
 
 
@@ -185,6 +195,7 @@ def testMaximalPackagePopulatesEveryField():
   _recordPopulated(_splitPlot(), populated)
   _recordPopulated(_alphaLattice(), populated)
   _recordPopulated(_rowColumn(), populated)
+  _recordPopulated(_partiallyReplicated(), populated)
   assert sorted(key for key, isSet in populated.items() if not isSet) == sorted(_cannotDiffer)
 
 
@@ -222,6 +233,16 @@ def testALatticeSquareSurvivesStoreAndExchange(tmp_path, newStore):
   assert destination.layoutFor("LATTICE-1") == source.layoutFor("LATTICE-1") == generateLayout(_rowColumn())
   plots = destination.layoutFor("LATTICE-1").plots
   assert {plot.column for plot in plots} == {1, 2, 3, 4, 5} and {plot.row for plot in plots} == set(range(1, 16))
+
+
+def testAPartiallyReplicatedTrialSurvivesStoreAndExchange(tmp_path, newStore):
+  source, destination = Workspace.create(newStore("a")), Workspace.create(newStore("b"))
+  source.addPackage(_partiallyReplicated(), standardStudy(source))
+  source.exportDocument("PREP-1", str(tmp_path / "doc.json"))
+  destination.importDocument(str(tmp_path / "doc.json"), standardStudy(destination))
+  assert destination.loadPackage("PREP-1") == _partiallyReplicated() == source.loadPackage("PREP-1")
+  assert destination.layoutFor("PREP-1") == source.layoutFor("PREP-1") == generateLayout(_partiallyReplicated())
+  assert len(destination.layoutFor("PREP-1").plots) == 34
 
 
 def testSplitPlotExchangeRoundTripIsExact(tmp_path, newStore):

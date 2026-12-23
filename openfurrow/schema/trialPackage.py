@@ -31,6 +31,7 @@ class DesignType(str, Enum):
   stripPlot = "stripPlot"
   alphaLattice = "alphaLattice"
   rowColumn = "rowColumn"
+  partiallyReplicated = "partiallyReplicated"
   augmentedBlocks = "augmentedBlocks"
 
   @property
@@ -88,6 +89,7 @@ class RandomizationMethod(str, Enum):
   sha256SpatialBalance1 = "sha256SpatialBalance1"
   sha256AlphaLattice1 = "sha256AlphaLattice1"
   sha256LatticeSquare1 = "sha256LatticeSquare1"
+  sha256PartialReplication1 = "sha256PartialReplication1"
   imported = "imported"
 
 
@@ -121,6 +123,9 @@ class DesignSpecification(BaseModel):
   incompleteBlocks: int | None = Field(default=None, ge=2, description="Alpha-lattice: the incomplete blocks each replication is divided into.")
   rowsInReplicate: int | None = Field(
     default=None, ge=2, description="Row-column design: the rows each replication is laid out in; its columns are the treatments over the rows.",
+  )
+  replicatedEntries: int | None = Field(
+    default=None, ge=2, description="Partially replicated design: how many of the treatments stand on two plots; the rest stand on one.",
   )
   mainPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on main plots; strip plot: on the strips along the rows.")
   subPlotFactor: str | None = Field(default=None, min_length=1, description="Split plot: the factor on subplots; strip plot: on the strips across.")
@@ -181,6 +186,18 @@ class DesignSpecification(BaseModel):
         raise ValueError("a row-column design's first replication is randomized like the others; none is kept in treatment order")
       if self.fieldMap is not None:
         raise ValueError("a row-column design lays out its own rows and columns in the field, so it takes no fieldMap")
+    if (self.designType is DesignType.partiallyReplicated) != (self.replicatedEntries is not None):
+      raise ValueError("a partially replicated design says how many replicatedEntries stand on two plots, and no other design does")
+    if (self.designType is DesignType.partiallyReplicated and generated) != (self.randomizationMethod is RandomizationMethod.sha256PartialReplication1):
+      raise ValueError("a generated partially replicated design is made by the method sha256PartialReplication1, and no other design is")
+    if self.designType is DesignType.partiallyReplicated:
+      if self.checkArrangement is not CheckArrangement.none:
+        raise ValueError("untreated checks beside plots apply to an RCBD, not to a partially replicated design")
+      if self.firstBlockInTreatmentOrder:
+        raise ValueError("a partially replicated design has no block in treatment order; its blocks hold different treatments")
+      if self.replicatedEntries < self.replications:
+        raise ValueError(f"{self.replicatedEntries} replicated entries in {self.replications} blocks leave no degrees of freedom for error; "
+                         f"a partially replicated design takes at least as many replicated entries as blocks")
     if (self.designType is DesignType.alphaLattice) != (self.incompleteBlocks is not None):
       raise ValueError("an alpha-lattice says how many incompleteBlocks each replication has, and no other design does")
     if (self.designType is DesignType.alphaLattice and generated) != (self.randomizationMethod is RandomizationMethod.sha256AlphaLattice1):
@@ -275,6 +292,17 @@ class TrialPackage(BaseModel):
         raise ValueError(f"a row-column design fills whole rows: {len(self.treatments)} treatments do not divide into {rows} rows a replication")
       if len(self.treatments) // rows < 2:
         raise ValueError(f"{len(self.treatments)} treatments in {rows} rows leave fewer than two columns; a row-column design needs both")
+    if design.designType is DesignType.partiallyReplicated:
+      if self.factors:
+        raise ValueError("a partially replicated design of factorial treatments is not analysed by factors; declare no factors")
+      if design.replicatedEntries >= len(self.treatments):
+        raise ValueError(f"a partially replicated design leaves some treatments on one plot: {design.replicatedEntries} of {len(self.treatments)} are replicated")
+      plots = len(self.treatments) + design.replicatedEntries
+      if plots % design.replications:
+        raise ValueError(f"{len(self.treatments)} treatments and {design.replicatedEntries} replicated make {plots} plots, which do not divide into "
+                         f"{design.replications} blocks of one size")
+      if 2 * design.replicatedEntries % design.replications:
+        raise ValueError(f"the two plots of each of {design.replicatedEntries} replicated treatments do not spread evenly over {design.replications} blocks")
     if design.designType is DesignType.augmentedBlocks:
       if self.factors:
         raise ValueError("an augmented design of factorial treatments is not analysed by factors; declare no factors")
