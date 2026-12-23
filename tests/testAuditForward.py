@@ -111,7 +111,9 @@ def listening(context=None):
         held.append(part)
   thread = threading.Thread(target=serve, daemon=True)
   thread.start()
-  return listener.getsockname()[1], lambda: (thread.join(10), listener.close(), b"".join(held))[2]
+  # The wait is long because it is only there to stop a hung test: the thread ends as soon as the forwarder closes,
+  # and a short wait makes the test fail on a machine that is merely busy.
+  return listener.getsockname()[1], lambda: (thread.join(60), listener.close(), b"".join(held))[2]
 
 
 def testOverTCPAndTLSNothingIsLostOrRunTogether(store, tmp_path):
