@@ -378,6 +378,16 @@ class TrialPackage(BaseModel):
     return self
 
   @model_validator(mode="after")
+  def aMixtureIsOfWhatWasApplied(self) -> TrialPackage:
+    for application in self.applications:
+      applied = {line.product for treatment in self.treatments for line in treatment.lines
+                 if application.applicationCode in line.applicationCodes}
+      for one in application.mix:
+        if one.product not in applied:
+          raise ValueError(f"application '{application.applicationCode}': the mixture holds '{one.product}', which no treatment takes at it")
+    return self
+
+  @model_validator(mode="after")
   def actualDosesNameWhatWasPlanned(self) -> TrialPackage:
     treatments = {treatment.treatmentCode: treatment for treatment in self.treatments}
     for application in self.applications:

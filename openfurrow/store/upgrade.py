@@ -12,7 +12,9 @@ from sqlalchemy import (
   Connection,
   Date,
   DateTime,
+  Float,
   ForeignKey,
+  ForeignKeyConstraint,
   Integer,
   LargeBinary,
   MetaData,
@@ -338,7 +340,56 @@ def _to43(connection: Connection) -> None:
   tables.create_all(connection, tables=[tables.tables["archivedTrial"], tables.tables["archiveRemoval"]])
 
 
-steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43}
+def _to44(connection: Connection) -> None:
+  """Batches of a product, where each went, what was mixed from it, and the mixture of an application."""
+  _addColumns(connection, "application", {"mix": Text})
+  tables = MetaData()
+  Table(
+    "batch", tables,
+    Column("productKey", String, primary_key=True),
+    Column("batchCode", String, primary_key=True),
+    Column("product", String, nullable=False),
+    Column("batchJSON", Text, nullable=False),
+    Column("changedByKind", String, nullable=False),
+    Column("changedByName", String),
+    Column("changedAt", DateTime, nullable=False),
+  )
+  Table(
+    "batchMovement", tables,
+    Column("movementID", Integer, primary_key=True, autoincrement=True),
+    Column("productKey", String, nullable=False, index=True),
+    Column("batchCode", String, nullable=False),
+    Column("kind", String, nullable=False),
+    Column("happenedOn", Date, nullable=False),
+    Column("amountValue", Float),
+    Column("amountUnit", String),
+    Column("party", String, nullable=False),
+    Column("trialCode", String),
+    Column("note", Text, nullable=False),
+    ForeignKeyConstraint(["productKey", "batchCode"], ["batch.productKey", "batch.batchCode"], ondelete="CASCADE"),
+  )
+  Table(
+    "mixAnalysis", tables,
+    Column("analysisID", Integer, primary_key=True, autoincrement=True),
+    Column("productKey", String, nullable=False, index=True),
+    Column("batchCode", String, nullable=False),
+    Column("trialCode", String, nullable=False, index=True),
+    Column("applicationCode", String),
+    Column("sampledOn", Date, nullable=False),
+    Column("determinedBy", String, nullable=False),
+    Column("expectedValue", Float),
+    Column("expectedUnit", String),
+    Column("foundValue", Float),
+    Column("foundUnit", String),
+    Column("uniformityPercent", Float),
+    Column("stableForHours", Float),
+    Column("documentReference", String),
+    ForeignKeyConstraint(["productKey", "batchCode"], ["batch.productKey", "batch.batchCode"], ondelete="CASCADE"),
+  )
+  tables.create_all(connection)
+
+
+steps: dict[int, Callable[[Connection], None]] = {24: _to25, 25: _to26, 26: _to27, 27: _to28, 28: _to29, 29: _to30, 30: _to31, 31: _to32, 32: _to33, 33: _to34, 34: _to35, 35: _to36, 36: _to37, 37: _to38, 38: _to39, 39: _to40, 40: _to41, 41: _to42, 42: _to43, 43: _to44}
 
 
 def versionOf(location: str) -> int:

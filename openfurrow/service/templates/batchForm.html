@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% import "recordFields.html" as record with context %}
+{% block title %}{{ (was[1] if was else t.text('web.batches.add')) }} - {{ t.text('web.batches.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.batches', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.batches.heading') }}</a></p>
+<div class="page-head"><h1 dir="auto">{{ (was[1] if was else t.text('web.batches.add')) }}</h1></div>
+<p class="intro">{{ t.text('web.batches.formIntro') }}</p>
+{% if products %}<p class="intro">{{ t.text('web.batches.products', products=products | join(', ')) }}</p>{% endif %}
+{% if problemsOf %}
+<div class="error" role="alert"><p>{{ t.text('web.record.notSaved') }}</p>{% for problem in problemsOf.get('', []) %}<p>{{ problem }}</p>{% endfor %}</div>
+{% endif %}
+<form class="trial-form record-form" method="post" action="{{ url_for('web.batchForm', product=was[0] if was else none, batch=was[1] if was else none, locale=localeArgument) }}">
+  {% if not readOnly %}<button class="visually-hidden" type="submit" name="save" value="yes" tabindex="-1" aria-hidden="true"></button>{% endif %}
+  {{ record.fields(items) }}
+  {% if not readOnly %}
+  <div class="form-actions">
+    <button class="button" type="submit" name="save" value="yes">{{ t.text('web.entry.save') }}</button>
+    {% if was %}<button class="button button-danger" type="submit" name="delete" value="yes">{{ t.text('web.batches.delete') }}</button>{% endif %}
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

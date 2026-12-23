@@ -333,6 +333,10 @@
       "text": "نُفِّذ بـ",
       "status": "machineDraft"
     },
+    "report.applications.row.mix": {
+      "text": "الدفعات في الخليط",
+      "status": "machineDraft"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "جافة",
       "status": "machineDraft"
@@ -1007,6 +1011,10 @@
     },
     "report.heading.contrasts": {
       "text": "المقارنات المخطط لها",
+      "status": "machineDraft"
+    },
+    "report.heading.substances": {
+      "text": "مواد الاختبار والشاهد والمرجع",
       "status": "machineDraft"
     },
     "report.labelValue": {
@@ -2695,6 +2703,46 @@
     },
     "report.counts.share": {
       "text": "النسبة (0 إلى 1)",
+      "status": "machineDraft"
+    },
+    "report.substances.column.product": {
+      "text": "المنتج",
+      "status": "machineDraft"
+    },
+    "report.substances.column.batchCode": {
+      "text": "رقم الدفعة",
+      "status": "machineDraft"
+    },
+    "report.substances.column.determinedOn": {
+      "text": "تاريخ التحديد",
+      "status": "machineDraft"
+    },
+    "report.substances.column.determinedBy": {
+      "text": "المختبر الذي حدده",
+      "status": "machineDraft"
+    },
+    "report.substances.column.strength": {
+      "text": "التركيز",
+      "status": "machineDraft"
+    },
+    "report.substances.column.purity": {
+      "text": "النقاء",
+      "status": "machineDraft"
+    },
+    "report.substances.column.composition": {
+      "text": "التركيب",
+      "status": "machineDraft"
+    },
+    "report.substances.column.stableUntil": {
+      "text": "مستقرة حتى",
+      "status": "machineDraft"
+    },
+    "report.substances.column.documentReference": {
+      "text": "مكان حفظ الشهادة",
+      "status": "machineDraft"
+    },
+    "report.substances.notCharacterized": {
+      "text": "إحدى الدفعات أعلاه لم تُوصَّف: لم تُحدد ماهيتها ولا تركيزها ولا نقاؤها قبل استعمالها.",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -6713,6 +6761,10 @@
       "text": "المقارنة {number}",
       "status": "machineDraft"
     },
+    "web.record.row.MixedBatch": {
+      "text": "دفعة في الخليط {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "بيانات التجربة",
       "status": "machineDraft"
@@ -7105,6 +7157,158 @@
       "text": "الجهاز",
       "status": "machineDraft"
     },
+    "web.record.label.Batch.batchCode": {
+      "text": "رقم الدفعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.product": {
+      "text": "المنتج",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.characterization": {
+      "text": "ما تبين أنها عليه",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.stableUntil": {
+      "text": "مستقرة حتى",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.storedAt": {
+      "text": "ظروف الحفظ",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.labelled": {
+      "text": "تحمل العبوة الاسم والدفعة وتاريخ الانتهاء وظروف الحفظ",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.notes": {
+      "text": "ملاحظات",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.determinedOn": {
+      "text": "تاريخ التحديد",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.determinedBy": {
+      "text": "المختبر الذي حدده",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.method": {
+      "text": "الطريقة المتبعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.strength": {
+      "text": "التركيز",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.purity": {
+      "text": "النقاء",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.composition": {
+      "text": "التركيب",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.documentReference": {
+      "text": "مكان حفظ الشهادة",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.movementID": {
+      "text": "الرقم",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.batchCode": {
+      "text": "رقم الدفعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.product": {
+      "text": "المنتج",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.kind": {
+      "text": "ما حدث",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.happenedOn": {
+      "text": "اليوم",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.amount": {
+      "text": "الكمية",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.party": {
+      "text": "من أو إلى من",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.trialCode": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.note": {
+      "text": "ملاحظة",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.analysisID": {
+      "text": "الرقم",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.batchCode": {
+      "text": "رقم الدفعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.product": {
+      "text": "المنتج",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.trialCode": {
+      "text": "التجربة",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.applicationCode": {
+      "text": "المعاملة التطبيقية",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.sampledOn": {
+      "text": "تاريخ أخذ العينة",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.determinedBy": {
+      "text": "المختبر الذي حددها",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.expected": {
+      "text": "التركيز المقصود",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.found": {
+      "text": "التركيز الموجود",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.uniformityPercent": {
+      "text": "تجانس الخليط",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.stableForHours": {
+      "text": "مدة الثبات (ساعات)",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.documentReference": {
+      "text": "مكان حفظ الشهادة",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixedBatch.product": {
+      "text": "المنتج",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixedBatch.batchCode": {
+      "text": "رقم الدفعة",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixedBatch.amount": {
+      "text": "الكمية المأخوذة",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "المنتج المجهَّز",
       "status": "machineDraft"
@@ -7223,6 +7427,26 @@
     },
     "web.record.choice.ServiceKind.repair": {
       "text": "إصلاح",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.received": {
+      "text": "مستلمة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.distributed": {
+      "text": "مُسلَّمة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.returned": {
+      "text": "مُعادة",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.disposed": {
+      "text": "مُتخلَّص منها",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.reserved": {
+      "text": "محفوظة كعينة احتياطية",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -9151,6 +9375,110 @@
     },
     "web.archive.removal.returnedAt": {
       "text": "تاريخ الإعادة",
+      "status": "machineDraft"
+    },
+    "web.batches.heading": {
+      "text": "الدفعات",
+      "status": "machineDraft"
+    },
+    "web.batches.intro": {
+      "text": "كل دفعة جاءت منها مواد تجربة: ما تبين أنها عليه قبل استعمالها، وأين ذهبت كمياتها، وما تبين أن الخلائط المصنوعة منها عليه.",
+      "status": "machineDraft"
+    },
+    "web.batches.add": {
+      "text": "إضافة دفعة",
+      "status": "machineDraft"
+    },
+    "web.batches.change": {
+      "text": "تعديل الدفعة",
+      "status": "machineDraft"
+    },
+    "web.batches.delete": {
+      "text": "حذف الدفعة",
+      "status": "machineDraft"
+    },
+    "web.batches.nothing": {
+      "text": "لم تُسجل بعد أي دفعة.",
+      "status": "machineDraft"
+    },
+    "web.batches.notDetermined": {
+      "text": "غير محدد",
+      "status": "machineDraft"
+    },
+    "web.batches.notCharacterized": {
+      "text": "لم تُوصَّف هذه الدفعة. ما تستعمله دراسة خاضعة لممارسات المختبر الجيدة يُحدَّد من حيث الهوية والتركيز والنقاء والتركيب قبل استعماله.",
+      "status": "machineDraft"
+    },
+    "web.batches.reserved": {
+      "text": "عينة احتياطية",
+      "status": "machineDraft"
+    },
+    "web.batches.movements": {
+      "text": "أين ذهبت كمياتها",
+      "status": "machineDraft"
+    },
+    "web.batches.noMovements": {
+      "text": "لم يُسجل شيء عن وجهة هذه الدفعة.",
+      "status": "machineDraft"
+    },
+    "web.batches.addMovement": {
+      "text": "تسجيل كمية",
+      "status": "machineDraft"
+    },
+    "web.batches.movementIntro": {
+      "text": "ما استُلم أو سُلِّم أو أُعيد أو تم التخلص منه أو حُفظ كعينة احتياطية لتجربة.",
+      "status": "machineDraft"
+    },
+    "web.batches.analyses": {
+      "text": "الخلائط المصنوعة منها",
+      "status": "machineDraft"
+    },
+    "web.batches.analysesIntro": {
+      "text": "يُحلَّل خليط مادة مع حاملها لمعرفة مدى تجانسه وتركيزه ومدة ثباته.",
+      "status": "machineDraft"
+    },
+    "web.batches.noAnalyses": {
+      "text": "لم يُحلَّل أي خليط مصنوع من هذه الدفعة.",
+      "status": "machineDraft"
+    },
+    "web.batches.addAnalysis": {
+      "text": "تسجيل تحليل",
+      "status": "machineDraft"
+    },
+    "web.batches.analysisIntro": {
+      "text": "ما تبين أن خليطا مصنوعا من هذه الدفعة عليه.",
+      "status": "machineDraft"
+    },
+    "web.batches.formIntro": {
+      "text": "تنتمي الدفعة إلى منتج في الفهرس وتحمل رقم الدفعة الذي يحمله ملصقها.",
+      "status": "machineDraft"
+    },
+    "web.batches.products": {
+      "text": "يضم الفهرس: ⁦{products}⁩",
+      "status": "machineDraft"
+    },
+    "web.batches.column.strength": {
+      "text": "التركيز",
+      "status": "machineDraft"
+    },
+    "web.batches.column.movements": {
+      "text": "الكميات",
+      "status": "machineDraft"
+    },
+    "web.batches.column.analyses": {
+      "text": "الخلائط",
+      "status": "machineDraft"
+    },
+    "web.batches.column.recovery": {
+      "text": "نسبة إلى المقصود",
+      "status": "machineDraft"
+    },
+    "web.batches.missing": {
+      "text": "يذكر خليط رقم دفعة لا يحمل المخزن أي سجل لها، فلا يوجد بيان بما كانت عليه:",
+      "status": "machineDraft"
+    },
+    "web.batches.reserveDue": {
+      "text": "استمر العمل أكثر من أربعة أسابيع، لذا تُحفظ عينة احتياطية من كل دفعة. ولا توجد عينة مسجلة لـ:",
       "status": "machineDraft"
     },
     "health.store.ok": {

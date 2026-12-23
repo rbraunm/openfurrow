@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% import "recordFields.html" as record with context %}
+{% block title %}{{ t.text('web.batches.' ~ ('addMovement' if kind == 'movement' else 'addAnalysis')) }} - {{ batch.batchCode }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.batch', product=batch.product, batch=batch.batchCode, locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ batch.batchCode }}</a></p>
+<div class="page-head">
+  <h1>{{ t.text('web.batches.' ~ ('addMovement' if kind == 'movement' else 'addAnalysis')) }}</h1>
+  <p class="code trial-code">{{ batch.batchCode }}</p>
+</div>
+<p class="intro">{{ t.text('web.batches.' ~ ('movementIntro' if kind == 'movement' else 'analysisIntro')) }}</p>
+{% if problemsOf %}
+<div class="error" role="alert"><p>{{ t.text('web.record.notSaved') }}</p>{% for problem in problemsOf.get('', []) %}<p>{{ problem }}</p>{% endfor %}</div>
+{% endif %}
+<form class="trial-form record-form" method="post" action="{{ url_for('web.batchMovementForm' if kind == 'movement' else 'web.batchAnalysisForm', product=batch.product, batch=batch.batchCode, locale=localeArgument) }}">
+  {{ record.fields(items) }}
+  {% if not readOnly %}<div class="form-actions"><button class="button" type="submit">{{ t.text('web.entry.save') }}</button></div>{% endif %}
+</form>
+{% endblock %}

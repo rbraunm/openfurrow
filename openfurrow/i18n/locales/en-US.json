@@ -569,6 +569,10 @@
       "text": "Made with",
       "status": "source"
     },
+    "report.applications.row.mix": {
+      "text": "Batches in the mixture",
+      "status": "source"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "Dry",
       "status": "source"
@@ -5529,6 +5533,10 @@
       "text": "Comparison {number}",
       "status": "source"
     },
+    "web.record.row.MixedBatch": {
+      "text": "Batch in the mixture {number}",
+      "status": "source"
+    },
     "web.record.part.details.title": {
       "text": "Trial details",
       "status": "source"
@@ -5921,6 +5929,158 @@
       "text": "Instrument",
       "status": "source"
     },
+    "web.record.label.Batch.batchCode": {
+      "text": "Lot",
+      "status": "source"
+    },
+    "web.record.label.Batch.product": {
+      "text": "Product",
+      "status": "source"
+    },
+    "web.record.label.Batch.characterization": {
+      "text": "What it was determined to be",
+      "status": "source"
+    },
+    "web.record.label.Batch.stableUntil": {
+      "text": "Stable until",
+      "status": "source"
+    },
+    "web.record.label.Batch.storedAt": {
+      "text": "Kept under",
+      "status": "source"
+    },
+    "web.record.label.Batch.labelled": {
+      "text": "The container carries its name, lot, expiry and storage conditions",
+      "status": "source"
+    },
+    "web.record.label.Batch.notes": {
+      "text": "Notes",
+      "status": "source"
+    },
+    "web.record.label.Characterization.determinedOn": {
+      "text": "Determined on",
+      "status": "source"
+    },
+    "web.record.label.Characterization.determinedBy": {
+      "text": "By which laboratory",
+      "status": "source"
+    },
+    "web.record.label.Characterization.method": {
+      "text": "By which method",
+      "status": "source"
+    },
+    "web.record.label.Characterization.strength": {
+      "text": "Strength",
+      "status": "source"
+    },
+    "web.record.label.Characterization.purity": {
+      "text": "Purity",
+      "status": "source"
+    },
+    "web.record.label.Characterization.composition": {
+      "text": "Composition",
+      "status": "source"
+    },
+    "web.record.label.Characterization.documentReference": {
+      "text": "Where the certificate is held",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.movementID": {
+      "text": "Number",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.batchCode": {
+      "text": "Lot",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.product": {
+      "text": "Product",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.kind": {
+      "text": "What happened",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.happenedOn": {
+      "text": "Day",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.amount": {
+      "text": "Amount",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.party": {
+      "text": "From or to whom",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.trialCode": {
+      "text": "Trial",
+      "status": "source"
+    },
+    "web.record.label.BatchMovement.note": {
+      "text": "Note",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.analysisID": {
+      "text": "Number",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.batchCode": {
+      "text": "Lot",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.product": {
+      "text": "Product",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.trialCode": {
+      "text": "Trial",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.applicationCode": {
+      "text": "Application",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.sampledOn": {
+      "text": "Sampled on",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.determinedBy": {
+      "text": "By which laboratory",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.expected": {
+      "text": "Made to",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.found": {
+      "text": "Found",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.uniformityPercent": {
+      "text": "How evenly mixed",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.stableForHours": {
+      "text": "Held for (hours)",
+      "status": "source"
+    },
+    "web.record.label.MixAnalysis.documentReference": {
+      "text": "Where the certificate is held",
+      "status": "source"
+    },
+    "web.record.label.MixedBatch.product": {
+      "text": "Product",
+      "status": "source"
+    },
+    "web.record.label.MixedBatch.batchCode": {
+      "text": "Lot",
+      "status": "source"
+    },
+    "web.record.label.MixedBatch.amount": {
+      "text": "Amount taken",
+      "status": "source"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "source"
@@ -6041,6 +6201,26 @@
       "text": "repair",
       "status": "source"
     },
+    "web.record.choice.MovementKind.received": {
+      "text": "Received",
+      "status": "source"
+    },
+    "web.record.choice.MovementKind.distributed": {
+      "text": "Given out",
+      "status": "source"
+    },
+    "web.record.choice.MovementKind.returned": {
+      "text": "Returned",
+      "status": "source"
+    },
+    "web.record.choice.MovementKind.disposed": {
+      "text": "Disposed of",
+      "status": "source"
+    },
+    "web.record.choice.MovementKind.reserved": {
+      "text": "Held back as a reserve sample",
+      "status": "source"
+    },
     "web.record.help.Rating.allowedValues": {
       "text": "One on each line.",
       "status": "source"
@@ -6143,6 +6323,10 @@
     },
     "report.heading.contrasts": {
       "text": "Planned contrasts",
+      "status": "source"
+    },
+    "report.heading.substances": {
+      "text": "Test, control and reference substances",
       "status": "source"
     },
     "report.deviations.none": {
@@ -7067,6 +7251,46 @@
     },
     "report.counts.share": {
       "text": "Share (0 to 1)",
+      "status": "source"
+    },
+    "report.substances.column.product": {
+      "text": "Product",
+      "status": "source"
+    },
+    "report.substances.column.batchCode": {
+      "text": "Lot",
+      "status": "source"
+    },
+    "report.substances.column.determinedOn": {
+      "text": "Determined on",
+      "status": "source"
+    },
+    "report.substances.column.determinedBy": {
+      "text": "By which laboratory",
+      "status": "source"
+    },
+    "report.substances.column.strength": {
+      "text": "Strength",
+      "status": "source"
+    },
+    "report.substances.column.purity": {
+      "text": "Purity",
+      "status": "source"
+    },
+    "report.substances.column.composition": {
+      "text": "Composition",
+      "status": "source"
+    },
+    "report.substances.column.stableUntil": {
+      "text": "Stable until",
+      "status": "source"
+    },
+    "report.substances.column.documentReference": {
+      "text": "Where the certificate is held",
+      "status": "source"
+    },
+    "report.substances.notCharacterized": {
+      "text": "A batch above was not characterized: what it is, how strong it is and how pure it is were not determined before it was used.",
       "status": "source"
     },
     "web.deviations.heading": {
@@ -9151,6 +9375,110 @@
     },
     "web.archive.removal.returnedAt": {
       "text": "Back",
+      "status": "source"
+    },
+    "web.batches.heading": {
+      "text": "Batches",
+      "status": "source"
+    },
+    "web.batches.intro": {
+      "text": "Every batch a trial's substances came from: what it was determined to be before it was used, where its amounts went, and what mixtures made from it were found to be.",
+      "status": "source"
+    },
+    "web.batches.add": {
+      "text": "Add a batch",
+      "status": "source"
+    },
+    "web.batches.change": {
+      "text": "Change the batch",
+      "status": "source"
+    },
+    "web.batches.delete": {
+      "text": "Delete the batch",
+      "status": "source"
+    },
+    "web.batches.nothing": {
+      "text": "No batch is recorded yet.",
+      "status": "source"
+    },
+    "web.batches.notDetermined": {
+      "text": "not determined",
+      "status": "source"
+    },
+    "web.batches.notCharacterized": {
+      "text": "This batch was not characterized. What a study under Good Laboratory Practice uses is determined for its identity, strength, purity and composition before it is used.",
+      "status": "source"
+    },
+    "web.batches.reserved": {
+      "text": "reserve sample",
+      "status": "source"
+    },
+    "web.batches.movements": {
+      "text": "Where its amounts went",
+      "status": "source"
+    },
+    "web.batches.noMovements": {
+      "text": "Nothing is recorded of where this batch went.",
+      "status": "source"
+    },
+    "web.batches.addMovement": {
+      "text": "Record an amount",
+      "status": "source"
+    },
+    "web.batches.movementIntro": {
+      "text": "What was received, given out, returned, disposed of, or held back as a reserve sample for a trial.",
+      "status": "source"
+    },
+    "web.batches.analyses": {
+      "text": "Mixtures made from it",
+      "status": "source"
+    },
+    "web.batches.analysesIntro": {
+      "text": "A mixture of a substance with its carrier is tested for how evenly it was mixed, how strong it was, and how long it held.",
+      "status": "source"
+    },
+    "web.batches.noAnalyses": {
+      "text": "No mixture made from this batch has been analysed.",
+      "status": "source"
+    },
+    "web.batches.addAnalysis": {
+      "text": "Record an analysis",
+      "status": "source"
+    },
+    "web.batches.analysisIntro": {
+      "text": "What a mixture made from this batch was found to be.",
+      "status": "source"
+    },
+    "web.batches.formIntro": {
+      "text": "A batch belongs to a product of the catalog and carries the lot its label does.",
+      "status": "source"
+    },
+    "web.batches.products": {
+      "text": "The catalog holds: {products}",
+      "status": "source"
+    },
+    "web.batches.column.strength": {
+      "text": "Strength",
+      "status": "source"
+    },
+    "web.batches.column.movements": {
+      "text": "Amounts",
+      "status": "source"
+    },
+    "web.batches.column.analyses": {
+      "text": "Mixtures",
+      "status": "source"
+    },
+    "web.batches.column.recovery": {
+      "text": "Of what it was made to",
+      "status": "source"
+    },
+    "web.batches.missing": {
+      "text": "A mixture names a lot the store holds no batch for, so what it was is not recorded:",
+      "status": "source"
+    },
+    "web.batches.reserveDue": {
+      "text": "The work ran over four weeks, so a reserve sample is kept of each batch. None is recorded for:",
       "status": "source"
     },
     "health.store.ok": {

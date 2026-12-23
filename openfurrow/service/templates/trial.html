@@ -162,6 +162,15 @@
   {% if labelFindings %}
   <div class="warning" role="note"><p>{{ t.text('web.products.findings') }}</p><ul dir="ltr">{% for finding in labelFindings %}<li>{{ finding }}</li>{% endfor %}</ul></div>
   {% endif %}
+  {% if trialBatches %}
+  <p>{{ t.text('web.batches.heading') }}: {% for one in trialBatches %}<a class="code" href="{{ url_for('web.batch', product=one.product, batch=one.batchCode, locale=locale if locale != 'en-US' else none) }}">{{ one.batchCode }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if batchesMissing %}
+  <div class="warning" role="note"><p>{{ t.text('web.batches.missing') }}</p><ul dir="ltr">{% for lot in batchesMissing %}<li>{{ lot }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  {% if reserveSamplesDue %}
+  <div class="warning" role="note"><p>{{ t.text('web.batches.reserveDue') }}</p><ul dir="ltr">{% for lot in reserveSamplesDue %}<li>{{ lot }}</li>{% endfor %}</ul></div>
+  {% endif %}
 </section>
 
 <section aria-labelledby="exports">

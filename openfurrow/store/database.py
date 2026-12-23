@@ -10,12 +10,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, LargeBinary, Text, case, column, event, inspect, select
+from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, ForeignKeyConstraint, Index, LargeBinary, Text, case, column, event, inspect, select
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 43
+storeVersion = 44
 
 
 class StoreError(RuntimeError):
@@ -710,6 +710,7 @@ class ApplicationRow(Base):
   cloudCover: Mapped[float | None]
   soilMoisture: Mapped[str | None]
   actualDoses: Mapped[str | None] = mapped_column(Text)
+  mix: Mapped[str | None] = mapped_column(Text)
   instrumentCode: Mapped[str | None]
   notes: Mapped[str | None]
 
@@ -1058,6 +1059,60 @@ class ProductRow(Base):
   changedByKind: Mapped[str]
   changedByName: Mapped[str | None]
   changedAt: Mapped[datetime.datetime]
+
+
+class BatchRow(Base):
+  """A batch of a product of the catalog, by the lot it carries."""
+
+  __tablename__ = "batch"
+
+  productKey: Mapped[str] = mapped_column(primary_key=True)
+  batchCode: Mapped[str] = mapped_column(primary_key=True)
+  product: Mapped[str]
+  batchJSON: Mapped[str] = mapped_column(Text)
+  changedByKind: Mapped[str]
+  changedByName: Mapped[str | None]
+  changedAt: Mapped[datetime.datetime]
+
+
+class BatchMovementRow(Base):
+  """An amount of a batch received, given out, returned, disposed of, or held back as a reserve sample."""
+
+  __tablename__ = "batchMovement"
+  __table_args__ = (ForeignKeyConstraint(["productKey", "batchCode"], ["batch.productKey", "batch.batchCode"], ondelete="CASCADE"),)
+
+  movementID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  productKey: Mapped[str] = mapped_column(index=True)
+  batchCode: Mapped[str]
+  kind: Mapped[str]
+  happenedOn: Mapped[datetime.date]
+  amountValue: Mapped[float | None]
+  amountUnit: Mapped[str | None]
+  party: Mapped[str]
+  trialCode: Mapped[str | None]
+  note: Mapped[str] = mapped_column(Text)
+
+
+class MixAnalysisRow(Base):
+  """What a mixture of a batch with its carrier was found to be."""
+
+  __tablename__ = "mixAnalysis"
+  __table_args__ = (ForeignKeyConstraint(["productKey", "batchCode"], ["batch.productKey", "batch.batchCode"], ondelete="CASCADE"),)
+
+  analysisID: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+  productKey: Mapped[str] = mapped_column(index=True)
+  batchCode: Mapped[str]
+  trialCode: Mapped[str] = mapped_column(index=True)
+  applicationCode: Mapped[str | None]
+  sampledOn: Mapped[datetime.date]
+  determinedBy: Mapped[str]
+  expectedValue: Mapped[float | None]
+  expectedUnit: Mapped[str | None]
+  foundValue: Mapped[float | None]
+  foundUnit: Mapped[str | None]
+  uniformityPercent: Mapped[float | None]
+  stableForHours: Mapped[float | None]
+  documentReference: Mapped[str | None]
 
 
 class InstrumentRow(Base):

@@ -569,6 +569,10 @@
       "text": "Made with",
       "status": "humanApproved"
     },
+    "report.applications.row.mix": {
+      "text": "Batches in the mixture",
+      "status": "humanApproved"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "Dry",
       "status": "humanApproved"
@@ -5529,6 +5533,10 @@
       "text": "Comparison {number}",
       "status": "humanApproved"
     },
+    "web.record.row.MixedBatch": {
+      "text": "Batch in the mixture {number}",
+      "status": "humanApproved"
+    },
     "web.record.part.details.title": {
       "text": "Trial details",
       "status": "humanApproved"
@@ -5921,6 +5929,158 @@
       "text": "Instrument",
       "status": "humanApproved"
     },
+    "web.record.label.Batch.batchCode": {
+      "text": "Lot",
+      "status": "humanApproved"
+    },
+    "web.record.label.Batch.product": {
+      "text": "Product",
+      "status": "humanApproved"
+    },
+    "web.record.label.Batch.characterization": {
+      "text": "What it was determined to be",
+      "status": "humanApproved"
+    },
+    "web.record.label.Batch.stableUntil": {
+      "text": "Stable until",
+      "status": "humanApproved"
+    },
+    "web.record.label.Batch.storedAt": {
+      "text": "Kept under",
+      "status": "humanApproved"
+    },
+    "web.record.label.Batch.labelled": {
+      "text": "The container carries its name, lot, expiry and storage conditions",
+      "status": "humanApproved"
+    },
+    "web.record.label.Batch.notes": {
+      "text": "Notes",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.determinedOn": {
+      "text": "Determined on",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.determinedBy": {
+      "text": "By which laboratory",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.method": {
+      "text": "By which method",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.strength": {
+      "text": "Strength",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.purity": {
+      "text": "Purity",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.composition": {
+      "text": "Composition",
+      "status": "humanApproved"
+    },
+    "web.record.label.Characterization.documentReference": {
+      "text": "Where the certificate is held",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.movementID": {
+      "text": "Number",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.batchCode": {
+      "text": "Lot",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.product": {
+      "text": "Product",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.kind": {
+      "text": "What happened",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.happenedOn": {
+      "text": "Day",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.amount": {
+      "text": "Amount",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.party": {
+      "text": "From or to whom",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.trialCode": {
+      "text": "Trial",
+      "status": "humanApproved"
+    },
+    "web.record.label.BatchMovement.note": {
+      "text": "Note",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.analysisID": {
+      "text": "Number",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.batchCode": {
+      "text": "Lot",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.product": {
+      "text": "Product",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.trialCode": {
+      "text": "Trial",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.applicationCode": {
+      "text": "Application",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.sampledOn": {
+      "text": "Sampled on",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.determinedBy": {
+      "text": "By which laboratory",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.expected": {
+      "text": "Made to",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.found": {
+      "text": "Found",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.uniformityPercent": {
+      "text": "How evenly mixed",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.stableForHours": {
+      "text": "Held for (hours)",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixAnalysis.documentReference": {
+      "text": "Where the certificate is held",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixedBatch.product": {
+      "text": "Product",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixedBatch.batchCode": {
+      "text": "Lot",
+      "status": "humanApproved"
+    },
+    "web.record.label.MixedBatch.amount": {
+      "text": "Amount taken",
+      "status": "humanApproved"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "the formulated product",
       "status": "humanApproved"
@@ -6041,6 +6201,26 @@
       "text": "repair",
       "status": "humanApproved"
     },
+    "web.record.choice.MovementKind.received": {
+      "text": "Received",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MovementKind.distributed": {
+      "text": "Given out",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MovementKind.returned": {
+      "text": "Returned",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MovementKind.disposed": {
+      "text": "Disposed of",
+      "status": "humanApproved"
+    },
+    "web.record.choice.MovementKind.reserved": {
+      "text": "Held back as a reserve sample",
+      "status": "humanApproved"
+    },
     "web.record.help.Rating.allowedValues": {
       "text": "One on each line.",
       "status": "humanApproved"
@@ -6143,6 +6323,10 @@
     },
     "report.heading.contrasts": {
       "text": "Planned contrasts",
+      "status": "humanApproved"
+    },
+    "report.heading.substances": {
+      "text": "Test, control and reference substances",
       "status": "humanApproved"
     },
     "report.deviations.none": {
@@ -7067,6 +7251,46 @@
     },
     "report.counts.share": {
       "text": "Share (0 to 1)",
+      "status": "humanApproved"
+    },
+    "report.substances.column.product": {
+      "text": "Product",
+      "status": "humanApproved"
+    },
+    "report.substances.column.batchCode": {
+      "text": "Lot",
+      "status": "humanApproved"
+    },
+    "report.substances.column.determinedOn": {
+      "text": "Determined on",
+      "status": "humanApproved"
+    },
+    "report.substances.column.determinedBy": {
+      "text": "By which laboratory",
+      "status": "humanApproved"
+    },
+    "report.substances.column.strength": {
+      "text": "Strength",
+      "status": "humanApproved"
+    },
+    "report.substances.column.purity": {
+      "text": "Purity",
+      "status": "humanApproved"
+    },
+    "report.substances.column.composition": {
+      "text": "Composition",
+      "status": "humanApproved"
+    },
+    "report.substances.column.stableUntil": {
+      "text": "Stable until",
+      "status": "humanApproved"
+    },
+    "report.substances.column.documentReference": {
+      "text": "Where the certificate is held",
+      "status": "humanApproved"
+    },
+    "report.substances.notCharacterized": {
+      "text": "A batch above was not characterized: what it is, how strong it is and how pure it is were not determined before it was used.",
       "status": "humanApproved"
     },
     "web.deviations.heading": {
@@ -9151,6 +9375,110 @@
     },
     "web.archive.removal.returnedAt": {
       "text": "Back",
+      "status": "humanApproved"
+    },
+    "web.batches.heading": {
+      "text": "Batches",
+      "status": "humanApproved"
+    },
+    "web.batches.intro": {
+      "text": "Every batch a trial's substances came from: what it was determined to be before it was used, where its amounts went, and what mixtures made from it were found to be.",
+      "status": "humanApproved"
+    },
+    "web.batches.add": {
+      "text": "Add a batch",
+      "status": "humanApproved"
+    },
+    "web.batches.change": {
+      "text": "Change the batch",
+      "status": "humanApproved"
+    },
+    "web.batches.delete": {
+      "text": "Delete the batch",
+      "status": "humanApproved"
+    },
+    "web.batches.nothing": {
+      "text": "No batch is recorded yet.",
+      "status": "humanApproved"
+    },
+    "web.batches.notDetermined": {
+      "text": "not determined",
+      "status": "humanApproved"
+    },
+    "web.batches.notCharacterized": {
+      "text": "This batch was not characterized. What a study under Good Laboratory Practice uses is determined for its identity, strength, purity and composition before it is used.",
+      "status": "humanApproved"
+    },
+    "web.batches.reserved": {
+      "text": "reserve sample",
+      "status": "humanApproved"
+    },
+    "web.batches.movements": {
+      "text": "Where its amounts went",
+      "status": "humanApproved"
+    },
+    "web.batches.noMovements": {
+      "text": "Nothing is recorded of where this batch went.",
+      "status": "humanApproved"
+    },
+    "web.batches.addMovement": {
+      "text": "Record an amount",
+      "status": "humanApproved"
+    },
+    "web.batches.movementIntro": {
+      "text": "What was received, given out, returned, disposed of, or held back as a reserve sample for a trial.",
+      "status": "humanApproved"
+    },
+    "web.batches.analyses": {
+      "text": "Mixtures made from it",
+      "status": "humanApproved"
+    },
+    "web.batches.analysesIntro": {
+      "text": "A mixture of a substance with its carrier is tested for how evenly it was mixed, how strong it was, and how long it held.",
+      "status": "humanApproved"
+    },
+    "web.batches.noAnalyses": {
+      "text": "No mixture made from this batch has been analysed.",
+      "status": "humanApproved"
+    },
+    "web.batches.addAnalysis": {
+      "text": "Record an analysis",
+      "status": "humanApproved"
+    },
+    "web.batches.analysisIntro": {
+      "text": "What a mixture made from this batch was found to be.",
+      "status": "humanApproved"
+    },
+    "web.batches.formIntro": {
+      "text": "A batch belongs to a product of the catalog and carries the lot its label does.",
+      "status": "humanApproved"
+    },
+    "web.batches.products": {
+      "text": "The catalog holds: {products}",
+      "status": "humanApproved"
+    },
+    "web.batches.column.strength": {
+      "text": "Strength",
+      "status": "humanApproved"
+    },
+    "web.batches.column.movements": {
+      "text": "Amounts",
+      "status": "humanApproved"
+    },
+    "web.batches.column.analyses": {
+      "text": "Mixtures",
+      "status": "humanApproved"
+    },
+    "web.batches.column.recovery": {
+      "text": "Of what it was made to",
+      "status": "humanApproved"
+    },
+    "web.batches.missing": {
+      "text": "A mixture names a lot the store holds no batch for, so what it was is not recorded:",
+      "status": "humanApproved"
+    },
+    "web.batches.reserveDue": {
+      "text": "The work ran over four weeks, so a reserve sample is kept of each batch. None is recorded for:",
       "status": "humanApproved"
     },
     "health.store.ok": {

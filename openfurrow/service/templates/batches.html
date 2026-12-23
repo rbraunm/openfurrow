@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t.text('web.batches.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ t.text('web.batches.heading') }}</h1>
+  {% if mayManage %}<a class="button button-quiet" href="{{ url_for('web.batchForm', locale=localeArgument) }}">{{ t.text('web.batches.add') }}</a>{% endif %}
+</div>
+<p class="intro">{{ t.text('web.batches.intro') }}</p>
+<form class="import-form" method="get" action="{{ url_for('web.batches') }}" role="search">
+  {% if localeArgument %}<input type="hidden" name="locale" value="{{ locale }}">{% endif %}
+  <div class="field-row"><label class="field-label" for="find">{{ t.text('web.trials.find') }}</label><input type="search" id="find" name="find" dir="auto" value="{{ find }}"> <button class="button button-quiet" type="submit">{{ t.text('web.trials.show') }}</button></div>
+</form>
+{% if not shown %}<p class="notice">{{ t.text('web.batches.nothing') }}</p>{% else %}
+<div class="table-scroll"><table class="trials">
+  <thead><tr>
+    <th scope="col">{{ t.text('web.record.label.Batch.batchCode') }}</th><th scope="col">{{ t.text('web.record.label.Batch.product') }}</th>
+    <th scope="col">{{ t.text('web.batches.column.strength') }}</th><th scope="col">{{ t.text('web.record.label.Characterization.purity') }}</th>
+    <th scope="col">{{ t.text('web.record.label.Batch.stableUntil') }}</th><th scope="col" class="num">{{ t.text('web.batches.column.movements') }}</th>
+    <th scope="col" class="num">{{ t.text('web.batches.column.analyses') }}</th>
+  </tr></thead>
+  <tbody>
+    {% for one in shown %}
+    <tr>
+      <th scope="row"><a class="code" href="{{ url_for('web.batch', product=one.batch.product, batch=one.batch.batchCode, locale=localeArgument) }}">{{ one.batch.batchCode }}</a></th>
+      <td dir="auto">{{ one.batch.product }}</td>
+      <td>{% if one.batch.characterization and one.batch.characterization.strength %}<span dir="ltr">{{ t.significant(one.batch.characterization.strength.value) }} {{ one.batch.characterization.strength.unit }}</span>{% else %}{{ t.text('web.batches.notDetermined') }}{% endif %}</td>
+      <td>{% if one.batch.characterization and one.batch.characterization.purity is not none %}{{ t.text('report.value.percent', value=t.significant(one.batch.characterization.purity)) }}{% endif %}</td>
+      <td>{% if one.batch.stableUntil %}{{ t.date(one.batch.stableUntil) }}{% endif %}</td>
+      <td class="num">{{ t.integer(one.movements) }}{% if one.reserved %} ({{ t.text('web.batches.reserved') }}){% endif %}</td>
+      <td class="num">{{ t.integer(one.analyses) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

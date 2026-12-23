@@ -38,6 +38,21 @@ class ActualDose(BaseModel):
     return rate
 
 
+class MixedBatch(BaseModel):
+  """A batch the mixture applied at one application was made from."""
+
+  model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+
+  product: str = Field(min_length=1, description="The product, as the treatment's line names it.")
+  batchCode: str = Field(min_length=1, max_length=120, description="The lot it was taken from.")
+  amount: Quantity | None = Field(default=None, description="How much of the batch went into the mixture.")
+
+  @field_validator("amount")
+  @classmethod
+  def amountIsPositive(cls, amount: Quantity | None) -> Quantity | None:
+    return requirePositive(amount, "the amount taken from a batch")
+
+
 class Application(BaseModel):
   """One pass over the field: its plan, and what was done and found when it was made."""
 
@@ -64,12 +79,21 @@ class Application(BaseModel):
   soilMoisture: SoilMoisture | None = None
   actualDoses: list[ActualDose] = Field(default_factory=list, description="The rates applied, where they were determined.")
   instrumentCode: str | None = Field(default=None, min_length=1, description="The sprayer or seeder it was made with, by its code in the store.")
+  mix: list[MixedBatch] = Field(default_factory=list, description="The batches the mixture was made from, where they were recorded.")
   notes: str | None = Field(default=None, min_length=1)
 
   @field_validator("pressure", "travelSpeed", "sprayVolume")
   @classmethod
   def amountIsPositive(cls, quantity: Quantity | None, info) -> Quantity | None:
     return requirePositive(quantity, info.field_name)
+
+  @field_validator("mix")
+  @classmethod
+  def oneLineOfABatch(cls, mix: list[MixedBatch]) -> list[MixedBatch]:
+    named = [(one.product, one.batchCode) for one in mix]
+    if len(set(named)) != len(named):
+      raise ValueError("a batch of a product is in the mixture of the application more than once")
+    return mix
 
   @field_validator("actualDoses")
   @classmethod

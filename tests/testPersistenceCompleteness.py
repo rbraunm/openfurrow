@@ -78,7 +78,8 @@ _maximalPackage = {
      "airTemperature": {"value": 14.5, "unit": "C"}, "relativeHumidity": 64.5,
      "windSpeed": {"value": 2.1, "unit": "m/s"}, "cloudCover": 30, "soilMoisture": "moist",
      "instrumentCode": "SPRAYER-1", "notes": "Dew on the crop", "actualDoses": [
-       {"treatmentCode": "T2", "product": "Adjuvant A", "rate": {"value": 0.46, "unit": "L/ha"}, "notes": "1.6 L of 20 L left over"}]},
+       {"treatmentCode": "T2", "product": "Adjuvant A", "rate": {"value": 0.46, "unit": "L/ha"}, "notes": "1.6 L of 20 L left over"}],
+     "mix": [{"product": "Adjuvant A", "batchCode": "L-2026-11", "amount": {"value": 0.4, "unit": "L"}}]},
     {"applicationCode": "A", "timing": "BBCH 31"},
   ],
   "design": {"designType": "rcbd", "replications": 3, "randomizationMethod": "sha256FisherYates1", "randomizationSeed": 99,

@@ -64,6 +64,7 @@ from openfurrow.attachments import Attachment
 from openfurrow.design.alphaLattice import averageEfficiency, blocksOf
 from openfurrow.i18n import Translator, sourceLocale, translatorFor
 from openfurrow.schema.application import Application
+from openfurrow.schema.batch import Batch
 from openfurrow.schema.deviation import AnalysisConsequence, Deviation, DeviationExtent
 from openfurrow.schema.document import TrialDocument, contentHash
 from openfurrow.schema.factor import Factor
@@ -185,6 +186,7 @@ def buildReport(
   doseResponse: DoseResponse = DoseResponse.none,
   countModels: CountModel = CountModel.none,
   otherUnits: bool = False,
+  batches: Sequence[Batch] = (),
 ) -> str:
   """Build the Markdown trial report, rendered in `locale`; `protocolDifferences` is None where no protocol is at hand."""
   if layout.trialCode != package.trial.trialCode:
@@ -221,6 +223,7 @@ def buildReport(
     "design": _designSection(package, layout, translator),
     "targets": _targetsSection(package, translator),
     "treatments": _treatmentsSection(package, translator),
+    "substances": _substancesSection(batches, translator),
     "applications": _applicationsSection(package, translator),
     "soil": _soilSection(package, translator),
     "weather": _weatherSection(package, translator),
@@ -683,6 +686,29 @@ def _substanceText(substance: ActiveSubstance, translator: Translator) -> str:
   return f"{substance.name} {_quantityText(substance.concentration, translator)}"
 
 
+def _substancesSection(batches: Sequence[Batch], translator: Translator) -> list[str]:
+  """What each batch the trial's mixtures were made from was determined to be, as 40 CFR 160.185(a)(5) asks a report to say."""
+  if not batches:
+    return []
+  names = ("product", "batchCode", "determinedOn", "determinedBy", "strength", "purity", "composition", "stableUntil", "documentReference")
+  rows = []
+  for batch in batches:
+    told = batch.characterization
+    rows.append([
+      batch.product, batch.batchCode,
+      None if told is None else translator.date(told.determinedOn), None if told is None else told.determinedBy,
+      None if told is None or told.strength is None else _quantityText(told.strength, translator),
+      None if told is None or told.purity is None else translator.text("report.value.percent", value=translator.number(told.purity, decimals=_authoredDecimals(told.purity))),
+      None if told is None else told.composition,
+      None if batch.stableUntil is None else translator.date(batch.stableUntil),
+      None if told is None else told.documentReference,
+    ])
+  lines = [f"## {translator.text('report.heading.substances')}", "", *_table([translator.text(f"report.substances.column.{name}") for name in names], rows, translator), ""]
+  if any(batch.characterization is None for batch in batches):
+    lines += [translator.text("report.substances.notCharacterized"), ""]
+  return lines
+
+
 def _applicationsSection(package: TrialPackage, translator: Translator) -> list[str]:
   """What is recorded of each application: one column for each, one row for each fact."""
   if not package.applications:
@@ -929,6 +955,8 @@ def _applicationFacts(application: Application, translator: Translator) -> dict[
       None if application.soilMoisture is None
       else translator.text(f"report.applications.soilMoisture.{application.soilMoisture.value}")
     ),
+    "mix": "; ".join(f"{one.product} {one.batchCode}" + ("" if one.amount is None else f" ({_quantityText(one.amount, translator)})")
+                     for one in application.mix) or None,
     "notes": application.notes,
   }
 

@@ -162,6 +162,7 @@ def recordedPackage(change=None):
        "cropStage": "BBCH 30", "targetStage": "First pustules",
        "airTemperature": {"value": 14.5, "unit": "C"}, "relativeHumidity": 64.5,
        "windSpeed": {"value": 2.1, "unit": "m/s"}, "cloudCover": 30, "soilMoisture": "moist",
+       "mix": [{"product": "Fungicide A", "batchCode": "L-2026-11", "amount": {"value": 0.4, "unit": "L"}}],
        "notes": "Dew | light\nwind"},
       {"applicationCode": "B", "timing": "BBCH 39"},
     ],
@@ -247,6 +248,7 @@ def testReportTabulatesWhatIsRecordedOfEachApplication():
     "| Wind speed | 2.1 m/s | - |\n"
     "| Cloud cover | 30% | - |\n"
     "| Soil moisture | Moist | - |\n"
+    "| Batches in the mixture | Fungicide A L-2026-11 (0.4 L) | - |\n"
     "| Notes | Dew \\| light wind | - |\n"
     "\n## Ratings"
   ) in report

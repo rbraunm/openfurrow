@@ -235,6 +235,7 @@ def _fillPackage(trial: TrialRow, package: TrialPackage) -> None:
       cloudCover=application.cloudCover,
       soilMoisture=application.soilMoisture.value if application.soilMoisture is not None else None,
       actualDoses=_listText(application.actualDoses),
+      mix=_listText(application.mix),
       instrumentCode=application.instrumentCode,
       notes=application.notes,
     ))
@@ -933,6 +934,7 @@ def _applicationFrom(row: ApplicationRow) -> Application:
     cloudCover=row.cloudCover,
     soilMoisture=SoilMoisture(row.soilMoisture) if row.soilMoisture is not None else None,
     actualDoses=json.loads(row.actualDoses) if row.actualDoses is not None else [],
+    mix=json.loads(row.mix) if row.mix is not None else [],
     instrumentCode=row.instrumentCode,
     notes=row.notes,
   )

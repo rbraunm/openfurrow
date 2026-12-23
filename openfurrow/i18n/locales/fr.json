@@ -333,6 +333,10 @@
       "text": "Faite avec",
       "status": "machineDraft"
     },
+    "report.applications.row.mix": {
+      "text": "Lots dans le mélange",
+      "status": "machineDraft"
+    },
     "report.applications.soilMoisture.dry": {
       "text": "Sec",
       "status": "machineDraft"
@@ -1007,6 +1011,10 @@
     },
     "report.heading.contrasts": {
       "text": "Contrastes prévus",
+      "status": "machineDraft"
+    },
+    "report.heading.substances": {
+      "text": "Substances d’essai, de contrôle et de référence",
       "status": "machineDraft"
     },
     "report.labelValue": {
@@ -2695,6 +2703,46 @@
     },
     "report.counts.share": {
       "text": "Proportion (0 à 1)",
+      "status": "machineDraft"
+    },
+    "report.substances.column.product": {
+      "text": "Produit",
+      "status": "machineDraft"
+    },
+    "report.substances.column.batchCode": {
+      "text": "Lot",
+      "status": "machineDraft"
+    },
+    "report.substances.column.determinedOn": {
+      "text": "Déterminé le",
+      "status": "machineDraft"
+    },
+    "report.substances.column.determinedBy": {
+      "text": "Par quel laboratoire",
+      "status": "machineDraft"
+    },
+    "report.substances.column.strength": {
+      "text": "Teneur",
+      "status": "machineDraft"
+    },
+    "report.substances.column.purity": {
+      "text": "Pureté",
+      "status": "machineDraft"
+    },
+    "report.substances.column.composition": {
+      "text": "Composition",
+      "status": "machineDraft"
+    },
+    "report.substances.column.stableUntil": {
+      "text": "Stable jusqu’au",
+      "status": "machineDraft"
+    },
+    "report.substances.column.documentReference": {
+      "text": "Où le certificat est conservé",
+      "status": "machineDraft"
+    },
+    "report.substances.notCharacterized": {
+      "text": "Un des lots ci-dessus n’a pas été caractérisé : ce qu’il est, sa teneur et sa pureté n’ont pas été déterminés avant son emploi.",
       "status": "machineDraft"
     },
     "web.account.heading": {
@@ -6713,6 +6761,10 @@
       "text": "Comparaison {number}",
       "status": "machineDraft"
     },
+    "web.record.row.MixedBatch": {
+      "text": "Lot dans le mélange {number}",
+      "status": "machineDraft"
+    },
     "web.record.part.details.title": {
       "text": "Informations de l’essai",
       "status": "machineDraft"
@@ -7105,6 +7157,158 @@
       "text": "Instrument",
       "status": "machineDraft"
     },
+    "web.record.label.Batch.batchCode": {
+      "text": "Lot",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.product": {
+      "text": "Produit",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.characterization": {
+      "text": "Ce qu’il a été déterminé être",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.stableUntil": {
+      "text": "Stable jusqu’au",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.storedAt": {
+      "text": "Conservé dans",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.labelled": {
+      "text": "Le contenant porte son nom, son lot, sa péremption et ses conditions de conservation",
+      "status": "machineDraft"
+    },
+    "web.record.label.Batch.notes": {
+      "text": "Notes",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.determinedOn": {
+      "text": "Déterminé le",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.determinedBy": {
+      "text": "Par quel laboratoire",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.method": {
+      "text": "Par quelle méthode",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.strength": {
+      "text": "Teneur",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.purity": {
+      "text": "Pureté",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.composition": {
+      "text": "Composition",
+      "status": "machineDraft"
+    },
+    "web.record.label.Characterization.documentReference": {
+      "text": "Où le certificat est conservé",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.movementID": {
+      "text": "Numéro",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.batchCode": {
+      "text": "Lot",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.product": {
+      "text": "Produit",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.kind": {
+      "text": "Ce qui s’est passé",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.happenedOn": {
+      "text": "Jour",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.amount": {
+      "text": "Quantité",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.party": {
+      "text": "De qui ou à qui",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.trialCode": {
+      "text": "Essai",
+      "status": "machineDraft"
+    },
+    "web.record.label.BatchMovement.note": {
+      "text": "Note",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.analysisID": {
+      "text": "Numéro",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.batchCode": {
+      "text": "Lot",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.product": {
+      "text": "Produit",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.trialCode": {
+      "text": "Essai",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.applicationCode": {
+      "text": "Application",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.sampledOn": {
+      "text": "Échantillonné le",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.determinedBy": {
+      "text": "Par quel laboratoire",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.expected": {
+      "text": "Préparée à",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.found": {
+      "text": "Trouvée",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.uniformityPercent": {
+      "text": "Homogénéité du mélange",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.stableForHours": {
+      "text": "Tenue (heures)",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixAnalysis.documentReference": {
+      "text": "Où le certificat est conservé",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixedBatch.product": {
+      "text": "Produit",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixedBatch.batchCode": {
+      "text": "Lot",
+      "status": "machineDraft"
+    },
+    "web.record.label.MixedBatch.amount": {
+      "text": "Quantité prélevée",
+      "status": "machineDraft"
+    },
     "web.record.choice.RateBasis.formulatedProduct": {
       "text": "le produit formulé",
       "status": "machineDraft"
@@ -7223,6 +7427,26 @@
     },
     "web.record.choice.ServiceKind.repair": {
       "text": "réparation",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.received": {
+      "text": "Reçu",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.distributed": {
+      "text": "Remis",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.returned": {
+      "text": "Rendu",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.disposed": {
+      "text": "Éliminé",
+      "status": "machineDraft"
+    },
+    "web.record.choice.MovementKind.reserved": {
+      "text": "Conservé comme échantillon de réserve",
       "status": "machineDraft"
     },
     "web.record.help.Rating.allowedValues": {
@@ -9151,6 +9375,110 @@
     },
     "web.archive.removal.returnedAt": {
       "text": "Rendu",
+      "status": "machineDraft"
+    },
+    "web.batches.heading": {
+      "text": "Lots",
+      "status": "machineDraft"
+    },
+    "web.batches.intro": {
+      "text": "Tous les lots dont proviennent les substances d’un essai : ce qu’il a été déterminé être avant son emploi, où ses quantités sont allées, et ce que les mélanges qui en ont été faits se sont révélés être.",
+      "status": "machineDraft"
+    },
+    "web.batches.add": {
+      "text": "Ajouter un lot",
+      "status": "machineDraft"
+    },
+    "web.batches.change": {
+      "text": "Modifier le lot",
+      "status": "machineDraft"
+    },
+    "web.batches.delete": {
+      "text": "Supprimer le lot",
+      "status": "machineDraft"
+    },
+    "web.batches.nothing": {
+      "text": "Aucun lot n’est encore consigné.",
+      "status": "machineDraft"
+    },
+    "web.batches.notDetermined": {
+      "text": "non déterminée",
+      "status": "machineDraft"
+    },
+    "web.batches.notCharacterized": {
+      "text": "Ce lot n’a pas été caractérisé. Ce qu’emploie une étude sous bonnes pratiques de laboratoire est déterminé quant à son identité, sa teneur, sa pureté et sa composition avant son emploi.",
+      "status": "machineDraft"
+    },
+    "web.batches.reserved": {
+      "text": "échantillon de réserve",
+      "status": "machineDraft"
+    },
+    "web.batches.movements": {
+      "text": "Où ses quantités sont allées",
+      "status": "machineDraft"
+    },
+    "web.batches.noMovements": {
+      "text": "Rien n’est consigné sur la destination de ce lot.",
+      "status": "machineDraft"
+    },
+    "web.batches.addMovement": {
+      "text": "Consigner une quantité",
+      "status": "machineDraft"
+    },
+    "web.batches.movementIntro": {
+      "text": "Ce qui a été reçu, remis, rendu, éliminé ou conservé comme échantillon de réserve pour un essai.",
+      "status": "machineDraft"
+    },
+    "web.batches.analyses": {
+      "text": "Mélanges qui en ont été faits",
+      "status": "machineDraft"
+    },
+    "web.batches.analysesIntro": {
+      "text": "Un mélange d’une substance avec son support est analysé pour son homogénéité, sa teneur et sa tenue dans le temps.",
+      "status": "machineDraft"
+    },
+    "web.batches.noAnalyses": {
+      "text": "Aucun mélange fait de ce lot n’a été analysé.",
+      "status": "machineDraft"
+    },
+    "web.batches.addAnalysis": {
+      "text": "Consigner une analyse",
+      "status": "machineDraft"
+    },
+    "web.batches.analysisIntro": {
+      "text": "Ce qu’un mélange fait de ce lot s’est révélé être.",
+      "status": "machineDraft"
+    },
+    "web.batches.formIntro": {
+      "text": "Un lot appartient à un produit du catalogue et porte le lot qu’indique son étiquette.",
+      "status": "machineDraft"
+    },
+    "web.batches.products": {
+      "text": "Le catalogue contient : {products}",
+      "status": "machineDraft"
+    },
+    "web.batches.column.strength": {
+      "text": "Teneur",
+      "status": "machineDraft"
+    },
+    "web.batches.column.movements": {
+      "text": "Quantités",
+      "status": "machineDraft"
+    },
+    "web.batches.column.analyses": {
+      "text": "Mélanges",
+      "status": "machineDraft"
+    },
+    "web.batches.column.recovery": {
+      "text": "De ce qui était visé",
+      "status": "machineDraft"
+    },
+    "web.batches.missing": {
+      "text": "Un mélange nomme un lot dont le dépôt n’a aucune fiche, donc ce qu’il était n’est pas consigné :",
+      "status": "machineDraft"
+    },
+    "web.batches.reserveDue": {
+      "text": "Le travail a duré plus de quatre semaines, un échantillon de réserve est donc conservé de chaque lot. Aucun n’est consigné pour :",
       "status": "machineDraft"
     },
     "health.store.ok": {

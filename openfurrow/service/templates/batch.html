@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}{{ batch.batchCode }} - {{ t.text('web.batches.heading') }} - {{ t.text('web.app.name') }}{% endblock %}
+{% set localeArgument = locale if locale != 'en-US' else none %}
+{% block content %}
+<p class="back"><a href="{{ url_for('web.batches', locale=localeArgument) }}">{{ ('&rarr;' if direction == 'rtl' else '&larr;') | safe }} {{ t.text('web.batches.heading') }}</a></p>
+<div class="page-head">
+  <h1 dir="auto">{{ batch.product }}</h1>
+  <p class="code trial-code">{{ batch.batchCode }}</p>
+  {% if mayManage %}<a class="button button-quiet" href="{{ url_for('web.batchForm', product=batch.product, batch=batch.batchCode, locale=localeArgument) }}">{{ t.text('web.batches.change') }}</a>{% endif %}
+</div>
+{% if batch.characterization %}
+<dl class="detail">
+  <dt>{{ t.text('web.record.label.Characterization.determinedOn') }}</dt><dd>{{ t.date(batch.characterization.determinedOn) }}</dd>
+  <dt>{{ t.text('web.record.label.Characterization.determinedBy') }}</dt><dd dir="auto">{{ batch.characterization.determinedBy }}</dd>
+  {% if batch.characterization.method %}<dt>{{ t.text('web.record.label.Characterization.method') }}</dt><dd dir="auto">{{ batch.characterization.method }}</dd>{% endif %}
+  {% if batch.characterization.strength %}<dt>{{ t.text('web.batches.column.strength') }}</dt><dd dir="ltr">{{ t.significant(batch.characterization.strength.value) }} {{ batch.characterization.strength.unit }}</dd>{% endif %}
+  {% if batch.characterization.purity is not none %}<dt>{{ t.text('web.record.label.Characterization.purity') }}</dt><dd>{{ t.text('report.value.percent', value=t.significant(batch.characterization.purity)) }}</dd>{% endif %}
+  {% if batch.characterization.composition %}<dt>{{ t.text('web.record.label.Characterization.composition') }}</dt><dd dir="auto">{{ batch.characterization.composition }}</dd>{% endif %}
+  {% if batch.characterization.documentReference %}<dt>{{ t.text('web.record.label.Characterization.documentReference') }}</dt><dd dir="auto">{{ batch.characterization.documentReference }}</dd>{% endif %}
+  {% if batch.stableUntil %}<dt>{{ t.text('web.record.label.Batch.stableUntil') }}</dt><dd>{{ t.date(batch.stableUntil) }}</dd>{% endif %}
+  {% if batch.storedAt %}<dt>{{ t.text('web.record.label.Batch.storedAt') }}</dt><dd dir="auto">{{ batch.storedAt }}</dd>{% endif %}
+  <dt>{{ t.text('web.record.label.Batch.labelled') }}</dt><dd>{{ t.text('report.value.yes' if batch.labelled else 'report.value.no') }}</dd>
+</dl>
+{% else %}
+<p class="warning" role="note">{{ t.text('web.batches.notCharacterized') }}</p>
+{% endif %}
+{% if batch.notes %}<p dir="auto">{{ batch.notes }}</p>{% endif %}
+
+<section aria-labelledby="movements">
+  <h2 id="movements">{{ t.text('web.batches.movements') }}</h2>
+  {% if not movements %}<p class="notice">{{ t.text('web.batches.noMovements') }}</p>{% else %}
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.record.label.BatchMovement.happenedOn') }}</th><th scope="col">{{ t.text('web.record.label.BatchMovement.kind') }}</th>
+      <th scope="col">{{ t.text('web.record.label.BatchMovement.amount') }}</th><th scope="col">{{ t.text('web.record.label.BatchMovement.party') }}</th>
+      <th scope="col">{{ t.text('web.record.label.BatchMovement.trialCode') }}</th><th scope="col">{{ t.text('web.record.label.BatchMovement.note') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for one in movements %}
+      <tr>
+        <th scope="row">{{ t.date(one.happenedOn) }}</th>
+        <td>{{ t.text('web.record.choice.MovementKind.' ~ one.kind.value) }}</td>
+        <td>{% if one.amount %}<span dir="ltr">{{ t.significant(one.amount.value) }} {{ one.amount.unit }}</span>{% endif %}</td>
+        <td dir="auto">{{ one.party }}</td>
+        <td>{% if one.trialCode %}<a class="code" href="{{ url_for('web.trial', trialCode=one.trialCode, locale=localeArgument) }}">{{ one.trialCode }}</a>{% endif %}</td>
+        <td dir="auto">{{ one.note or '' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if mayManage %}<p><a class="button button-quiet" href="{{ url_for('web.batchMovementForm', product=batch.product, batch=batch.batchCode, locale=localeArgument) }}">{{ t.text('web.batches.addMovement') }}</a></p>{% endif %}
+</section>
+
+<section aria-labelledby="analyses">
+  <h2 id="analyses">{{ t.text('web.batches.analyses') }}</h2>
+  <p class="intro">{{ t.text('web.batches.analysesIntro') }}</p>
+  {% if not analyses %}<p class="notice">{{ t.text('web.batches.noAnalyses') }}</p>{% else %}
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.record.label.MixAnalysis.sampledOn') }}</th><th scope="col">{{ t.text('web.record.label.MixAnalysis.trialCode') }}</th>
+      <th scope="col">{{ t.text('web.record.label.MixAnalysis.applicationCode') }}</th><th scope="col">{{ t.text('web.record.label.MixAnalysis.determinedBy') }}</th>
+      <th scope="col">{{ t.text('web.record.label.MixAnalysis.expected') }}</th><th scope="col">{{ t.text('web.record.label.MixAnalysis.found') }}</th>
+      <th scope="col" class="num">{{ t.text('web.batches.column.recovery') }}</th><th scope="col" class="num">{{ t.text('web.record.label.MixAnalysis.uniformityPercent') }}</th>
+      <th scope="col" class="num">{{ t.text('web.record.label.MixAnalysis.stableForHours') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for one in analyses %}
+      <tr>
+        <th scope="row">{{ t.date(one.sampledOn) }}</th>
+        <td><a class="code" href="{{ url_for('web.trial', trialCode=one.trialCode, locale=localeArgument) }}">{{ one.trialCode }}</a></td>
+        <td>{% if one.applicationCode %}<span class="code">{{ one.applicationCode }}</span>{% endif %}</td>
+        <td dir="auto">{{ one.determinedBy }}</td>
+        <td>{% if one.expected %}<span dir="ltr">{{ t.significant(one.expected.value) }} {{ one.expected.unit }}</span>{% endif %}</td>
+        <td>{% if one.found %}<span dir="ltr">{{ t.significant(one.found.value) }} {{ one.found.unit }}</span>{% endif %}</td>
+        <td class="num">{% if recovery[one.analysisID] is not none %}{{ t.text('report.value.percent', value=t.significant(recovery[one.analysisID])) }}{% endif %}</td>
+        <td class="num">{% if one.uniformityPercent is not none %}{{ t.text('report.value.percent', value=t.significant(one.uniformityPercent)) }}{% endif %}</td>
+        <td class="num">{% if one.stableForHours is not none %}{{ t.significant(one.stableForHours) }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
+  {% if mayManage %}<p><a class="button button-quiet" href="{{ url_for('web.batchAnalysisForm', product=batch.product, batch=batch.batchCode, locale=localeArgument) }}">{{ t.text('web.batches.addAnalysis') }}</a></p>{% endif %}
+</section>
+{% endblock %}

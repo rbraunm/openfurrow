@@ -34,6 +34,7 @@ from openfurrow.service.acrossTrialsPages import registerAcrossTrialsPages
 from openfurrow.service.analysisPages import registerAnalysisPages
 from openfurrow.service.deviationPages import deviationContext, registerDeviationPages
 from openfurrow.service.archivePages import registerArchivePages
+from openfurrow.service.batchPages import registerBatchPages
 from openfurrow.service.calendarPages import registerCalendarPages
 from openfurrow.service.collectPages import registerCollectPages
 from openfurrow.service.fieldBookPages import registerFieldBookPages
@@ -198,6 +199,9 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
       "attachmentCount": len(workspace.attachments(trialCode)),
       "protocolDifferences": workspace.protocolDifferences(trialCode),
       "labelFindings": workspace.labelFindings(trialCode),
+      "trialBatches": workspace.batchesOf(trialCode),
+      "batchesMissing": workspace.batchesMissing(trialCode),
+      "reserveSamplesDue": workspace.reserveSamplesDue(trialCode) if rules["records.underGLP"].value else [],
       "retentionNotice": translator.text(f"web.retention.done.{done}") if done in _trialActions else None,
     } | _retentionWords(translator) | deviationContext(workspace, trialCode)
 
@@ -533,6 +537,7 @@ def createWebBlueprint(workspace: Workspace, config: OpenFurrowConfig | None = N
   registerSignPages(blueprint, workspace, _translator, _localeContext)
   registerRegistryPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _renderMarkdown, _placeChoices)
   registerInstrumentPages(blueprint, workspace, _translator, _localeContext, _localized)
+  registerBatchPages(blueprint, workspace, _translator, _localeContext, _localized)
   registerQualityPages(blueprint, workspace, _translator, _localeContext, _moment, _serverZone)
   registerFieldBookPages(blueprint, workspace, _translator, _localeContext)
   registerAnalysisPages(blueprint, workspace, _translator, _localeContext, _localized, _moment, _serverZone, _reportHTML)
