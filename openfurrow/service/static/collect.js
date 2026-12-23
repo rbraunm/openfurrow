@@ -249,9 +249,24 @@ function numberField(slot, label) {
     if (event.key === "Enter" && following) { event.preventDefault(); following.input.focus(); }
   });
   slot.input = input;
-  row.append(input);
+  if (slot.assessment.counted) row.append(counterButton(slot, -1), input, counterButton(slot, 1));
+  else row.append(input);
   if (slot.assessment.unit) row.append(made("span", "", slot.assessment.unit));
   return row;
+}
+
+
+function counterButton(slot, by) {
+  const button = made("button", "button button-quiet collect-counter", by > 0 ? "+1" : "-1");
+  button.type = "button";
+  button.setAttribute("aria-label", said(by > 0 ? "countUp" : "countDown"));
+  button.addEventListener("click", () => {
+    const floor = slot.assessment.minimum === null ? 0 : slot.assessment.minimum;
+    const held = read(slot, slot.input.value);
+    const now = held.problem || held.value === null ? 0 : held.value;
+    slot.input.value = written(Math.max(floor, now + by));
+  });
+  return button;
 }
 
 function dayField(slot, label) {

@@ -8921,6 +8921,14 @@
       "text": "\"{text}\" is not a day of the calendar. A date is written as the year, the month and the day: 2026-04-30.",
       "status": "source"
     },
+    "web.collect.countUp": {
+      "text": "One more",
+      "status": "source"
+    },
+    "web.collect.countDown": {
+      "text": "One fewer",
+      "status": "source"
+    },
     "web.labels.heading": {
       "text": "Plot labels",
       "status": "source"

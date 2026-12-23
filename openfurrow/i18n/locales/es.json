@@ -8921,6 +8921,14 @@
       "text": "\"{text}\" no es un dia del calendario. Una fecha se escribe con el ano, el mes y el dia: 2026-04-30.",
       "status": "machineDraft"
     },
+    "web.collect.countUp": {
+      "text": "Uno mas",
+      "status": "machineDraft"
+    },
+    "web.collect.countDown": {
+      "text": "Uno menos",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Etiquetas de parcela",
       "status": "machineDraft"

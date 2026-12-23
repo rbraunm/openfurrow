@@ -515,6 +515,10 @@ fieldset { min-width: 0; }
 }
 .collect-many .collect-field { border-block-start: 1px solid var(--line); padding-top: 0.5rem; padding-bottom: 0.5rem; }
 .collect-many .collect-number input { font-size: 1.5rem; width: 7rem; }
+.collect-counter { font: 600 1.4rem var(--mono); min-width: 3.4rem; min-height: 3.4rem; border: 2px solid var(--furrow); }
+.collect-day { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.6rem; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+.collect-day input { font: 600 1.3rem var(--mono); padding: 0.45rem; color: var(--ink); background: var(--panel); border: 2px solid var(--furrow); border-radius: var(--radius); }
+.collect-today { min-height: 3rem; }
 .collect-subsamples { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0 0.6rem; }
 .collect-subsamples .collect-number input { width: 5.5rem; }
 .collect-subsample { color: var(--furrow); min-width: 1.4rem; }

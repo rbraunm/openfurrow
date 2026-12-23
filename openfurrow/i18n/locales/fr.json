@@ -8921,6 +8921,14 @@
       "text": "\"{text}\" n’est pas un jour du calendrier. Une date s’ecrit avec l’annee, le mois et le jour : 2026-04-30.",
       "status": "machineDraft"
     },
+    "web.collect.countUp": {
+      "text": "Un de plus",
+      "status": "machineDraft"
+    },
+    "web.collect.countDown": {
+      "text": "Un de moins",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Étiquettes de parcelle",
       "status": "machineDraft"

@@ -238,6 +238,62 @@ def testAPlotIsFoundByAnythingItKnows(site, phone):
   waitUntil(phone, "plot", 203), "the plot found is the plot opened"
 
 
+@pytest.fixture
+def tally(tmp_path):
+  """A trial whose ratings are a count to tap up and a day of the calendar."""
+  path = str(tmp_path / "tally.db")
+  workspace = Workspace.create(path, Actor.operator("test"))
+  place = standardStudy(workspace)
+  document = documentOf(
+    {"designType": "rcbd", "replications": 3, "fieldMap": {"plotsAcross": 4}}, treatments=codes, without=range(10 ** 6),
+    ratings=[{"ratingCode": "LARV", "name": "Larvae on ten plants", "dataType": "numeric", "measurementKind": "count", "minValue": 0},
+             {"ratingCode": "FLWR", "name": "Date of flowering", "dataType": "date"}],
+    assessments=[{"assessmentCode": code, "ratingCode": code} for code in ("LARV", "FLWR")])
+  trialCode = workspace.addDocument(document, place)
+  config = defaultConfig()
+  server = makeServer(createApp(path), config.model_copy(update={"service": config.service.model_copy(update={"port": 0})}))
+  threading.Thread(target=server.run, daemon=True).start()
+  yield dataclasses.make_dataclass("Tally", ["base", "workspace", "trialCode"])(f"http://localhost:{server.port}", workspace, trialCode)
+  server.stop()
+  workspace.close()
+
+
+def testACountGoesUpWithATapAndADayIsGivenAsToday(tally, phone):
+  phone.goto(f"{tally.base}/trials/{tally.trialCode}/collect?assessment=LARV")
+  waitUntil(phone, "plot", 101)
+  for _ in range(3):
+    phone.get_by_label("One more").click()
+  assert phone.locator('[data-part="fields"] input').first.input_value() == "3"
+  phone.get_by_label("One fewer").click()
+  assert phone.locator('[data-part="fields"] input').first.input_value() == "2"
+  for _ in range(5):
+    phone.get_by_label("One fewer").click()
+  assert phone.locator('[data-part="fields"] input').first.input_value() == "0", "a count does not go below none"
+  phone.get_by_label("One more").click()
+  part(phone, "next").click()
+  waitUntil(phone, "plot", 102)
+  for _ in range(60):
+    held = {one.plotNumber: one.value for one in tally.workspace.loadObservations(tally.trialCode) if one.assessmentCode == "LARV"}
+    if held:
+      break
+    phone.wait_for_timeout(100)
+  assert held == {101: 1.0}
+
+  phone.goto(f"{tally.base}/trials/{tally.trialCode}/collect?assessment=FLWR")
+  waitUntil(phone, "plot", 101)
+  phone.get_by_role("button", name="Today").click()
+  day = phone.locator('[data-part="fields"] input').first.input_value()
+  assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", day), day
+  part(phone, "next").click()
+  waitUntil(phone, "plot", 102)
+  for _ in range(60):
+    held = {one.plotNumber: one.value for one in tally.workspace.loadObservations(tally.trialCode) if one.assessmentCode == "FLWR"}
+    if held:
+      break
+    phone.wait_for_timeout(100)
+  assert held == {101: day}
+
+
 def untilStored(phone, site, settled, tries=60):
   """Wait for the store to hold what the page has sent; the page says it is saved before the server has answered."""
   for _ in range(tries):

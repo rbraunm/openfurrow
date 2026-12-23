@@ -103,7 +103,7 @@ def testTheFieldPageAndTheStoreCarryTheDay(newStore):
   assert workspace.loadObservations(trialCode)[0].value in [str(one.value) for one in document.observations]
   client = createApp(location).test_client()
   told = client.get(f"/trials/{trialCode}/collect/data?assessment=FLWR").get_json()
-  assert told["assessments"][0]["day"] is True and told["assessments"][0]["allowedValues"] is None
+  assert told["assessments"][0]["day"] is True and told["assessments"][0]["counted"] is False and told["assessments"][0]["allowedValues"] is None
   held = next(str(one.value) for one in workspace.loadObservations(trialCode) if one.plotNumber == first)
   answer = client.post(f"/trials/{trialCode}/collect/values", json={"values": [{"plot": first, "assessment": "FLWR", "value": "2026-06-01", "opened": held}]},
                        headers={"Origin": "http://localhost"})

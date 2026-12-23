@@ -8921,6 +8921,14 @@
       "text": "\"{text}\" ليس يوما من التقويم. وتكتب التاريخ بالسنة فالشهر فاليوم: 2026-04-30.",
       "status": "machineDraft"
     },
+    "web.collect.countUp": {
+      "text": "واحد اكثر",
+      "status": "machineDraft"
+    },
+    "web.collect.countDown": {
+      "text": "واحد اقل",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "ملصقات القطع",
       "status": "machineDraft"
