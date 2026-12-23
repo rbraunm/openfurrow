@@ -87,3 +87,20 @@ def testTheDemonstrationSendsASoilSampleOfEveryPlotToALaboratory(location):
   # The point of the pre-sowing count: the infested soil was the same under every variety.
   assert "## Assessment: Fusarium in the soil (SOIL0)" in report and "(P = 0.4811)" in report
   workspace.close()
+
+
+def testEveryPageOfTheDemonstrationOpens(location):
+  """What an evaluator opens first must open: every page of a trial, for the finished one and for next season's."""
+  client = createApp(location).test_client()
+  pages = ["", "/report", "/entry", "/samples", "/samples/labels", "/submissions/SOIL-2025", "/map", "/signs",
+           "/tour", "/values", "/labels", "/deviations", "/approvals", "/inspections", "/attachments", "/analyses",
+           "/quality", "/field-sheet", "/dataset", "/record/details", "/record/ratings", "/protocol", "/archive",
+           "/history", "/transfer", "/invitations"]
+  for code in ("LFW-2025", "LFW-2026"):
+    for page in pages:
+      if page == "/submissions/SOIL-2025" and code == "LFW-2026":
+        continue
+      answer = client.get(f"/trials/{code}{page}")
+      assert answer.status_code == 200, f"/trials/{code}{page} answered {answer.status_code}"
+  for page in ("/", "/places", "/protocols", "/products", "/trait-dictionaries", "/across-trials", "/calendar", "/tasks"):
+    assert client.get(page).status_code == 200, page
