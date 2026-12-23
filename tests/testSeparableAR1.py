@@ -11,7 +11,10 @@ import pytest
 from analysisDocuments import documentOf, varieties
 from openfurrow.analysis import AnalysisError, analyzeTreatments
 from openfurrow.analysis.missingPlots import MissingPlotPolicy
-from openfurrow.analysis.separable import analyzeSeparableAR1, correlationMatrix, mostPlots
+from openfurrow.analysis.linearModel import codedColumns
+from openfurrow.analysis.plotsPresent import plotsPresent
+from openfurrow.analysis.separable import _at, analyzeSeparableAR1, correlationMatrix, gridOf, inverseAR1, mostPlots
+from openfurrow.analysis.spatial import designColumns
 from openfurrow.analysis.spatial import SpatialMethod
 from openfurrow.reports.report import buildReport
 from openfurrow.service import createApp
@@ -111,6 +114,47 @@ def testTheCorrelationFallsWithEveryPlotApart():
   assert negative[0, 2] == pytest.approx(-0.5) and negative[0, 3] == pytest.approx(-0.125)
 
 
+def modelOf(document, layout, assessmentCode):
+  """The values, the model and the places, as the fit builds them."""
+  held = plotsPresent(assessmentCode, document.package, layout, document.observations, MissingPlotPolicy.refuse, (), "a test")
+  places = designColumns(document.package, layout, held)
+  treatments = codedColumns([(len(held.treatmentCodes), held.treatmentIndex)])
+  model = numpy.hstack([numpy.ones((held.values.size, 1)), *places.values(), treatments])
+  rows = numpy.array([plot.row for plot in held.plots], dtype=float)
+  columns = numpy.array([plot.column for plot in held.plots], dtype=float)
+  return held.values, model, rows, columns
+
+
+@pytest.mark.parametrize("kind", ["with gaps", "without gaps"])
+def testTheTwoWaysOfHoldingTheErrorAgreeToTheLastDigit(kind):
+  """The grid's two small inverses and the whole matrix of every pair are the same arithmetic: on the same field they give the same fit."""
+  if kind == "with gaps":
+    document, layout = nursery()
+    values, model, rows, columns = modelOf(document, layout, "Y")
+  else:
+    document = documentOf({"designType": "rcbd", "replications": 3, "fieldMap": {"plotsAcross": 8}}, treatments=varieties[:8])
+    layout = TrialLayout.forPackage(document.package, document.layout, document.checkPlots)
+    values, model, rows, columns = modelOf(document, layout, "YIELD")
+  grid = gridOf(rows, columns)
+  assert grid is not None and (grid.empty.size > 0) == (kind == "with gaps")
+  down, across = numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :])
+  for pair in ((0.4, 0.6), (-0.3, 0.75), (0.0, 0.0)):
+    overGrid = _at(values, model, down, across, *pair, 0.0, grid)
+    overPairs = _at(values, model, down, across, *pair, 0.0, None)
+    assert overGrid.logLikelihood == pytest.approx(overPairs.logLikelihood, rel=1e-10), pair
+    assert overGrid.variance == pytest.approx(overPairs.variance, rel=1e-10), pair
+    assert overGrid.coefficients == pytest.approx(overPairs.coefficients, rel=1e-8, abs=1e-10), pair
+    assert overGrid.covariance == pytest.approx(overPairs.covariance, rel=1e-7, abs=1e-12), pair
+
+
+def testTheInverseOfAnAR1IsItsOwn():
+  for size, correlation in ((1, 0.5), (2, 0.5), (5, -0.4), (7, 0.9)):
+    whole = numpy.power(correlation, numpy.abs(numpy.arange(size)[:, None] - numpy.arange(size)[None, :]))
+    inverse, logDeterminant = inverseAR1(size, correlation)
+    assert inverse @ whole == pytest.approx(numpy.eye(size), abs=1e-12), (size, correlation)
+    assert logDeterminant == pytest.approx(numpy.linalg.slogdet(whole)[1], abs=1e-12), (size, correlation)
+
+
 def testWhatCannotBeFittedIsSaid():
   placeless = documentOf({"designType": "rcbd", "replications": 4}, treatments=varieties[:6])
   nowhere = TrialLayout.forPackage(placeless.package, placeless.layout, placeless.checkPlots)
@@ -130,12 +174,16 @@ def testWhatCannotBeFittedIsSaid():
 
 
 def testATrialTooBigForTheWholeMatrixIsTold():
+  """A field whose plots fill a rectangle is fitted whatever its size; one whose plots do not is held pair by pair, and that has a limit."""
   big = documentOf({"designType": "rcbd", "replications": 4, "fieldMap": {"plotsAcross": 20}},
                    treatments=[{"treatmentCode": f"V{number:03d}", "name": f"Variety {number}"} for number in range(1, 160)])
   layout = TrialLayout.forPackage(big.package, big.layout, big.checkPlots)
-  assert len(layout.plots) > mostPlots
-  with pytest.raises(AnalysisError, match=f"more than the {mostPlots} this analysis fits"):
-    analyzeSeparableAR1("YIELD", big.package, layout, big.observations)
+  assert len(layout.plots) > mostPlots and gridOf(numpy.array([float(plot.row) for plot in layout.plots]),
+                                                  numpy.array([float(plot.column) for plot in layout.plots])) is not None
+  spread = layout.model_copy(update={"plots": [plot.model_copy(update={"column": plot.column * 2}) for plot in layout.plots]})
+  assert gridOf(numpy.array([float(plot.row) for plot in spread.plots]), numpy.array([float(plot.column) for plot in spread.plots])) is None
+  with pytest.raises(AnalysisError, match=f"more than the {mostPlots} that fits"):
+    analyzeSeparableAR1("YIELD", big.package, spread, big.observations)
 
 
 def testTheSettingAddsItToTheReportAndTheAPI(newStore):

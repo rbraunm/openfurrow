@@ -6,6 +6,11 @@ how much, with one correlation along the rows and one across them, and estimates
 standard errors then answer the field as it is, which is what the spatial literature on variety trials (Cullis and Gleeson 1991, Gilmour, Cullis and Verbyla
 1997) fits with ASReml and what SpATS answers with splines. The correlations are profiled: for any pair the error variance has a closed form, so only the two
 correlations are searched, over a grid and then by golden sections, which is deterministic and needs nothing beyond numpy.
+
+Where the plots fill a rectangle of rows and columns that run one after another, the error is never held as the correlation of every pair: its inverse is the
+Kronecker product of two small tridiagonal matrices, each written in closed form, and its determinant the sum of their two determinants, so a solve costs two
+small multiplications instead of one large factorization. A rectangle with some cells empty - a trial with a few gaps - is reached from the whole rectangle
+through those cells alone. The plots of a field that is no rectangle are held pair by pair, which has a limit of a few hundred.
 """
 
 from __future__ import annotations
@@ -30,6 +35,8 @@ from openfurrow.schema.observation import Observation
 from openfurrow.schema.trialPackage import DesignType, TrialPackage
 
 mostPlots = 600
+mostCells = 40000
+_mostEmpty = 0.25
 _widest = 0.98
 _coarse = 7
 _passes = 4
@@ -88,8 +95,13 @@ class _Fit:
   logLikelihood: float
   variance: float
   coefficients: numpy.ndarray
-  covariance: numpy.ndarray
-  information: numpy.ndarray
+  factor: numpy.ndarray
+
+  @property
+  def covariance(self) -> numpy.ndarray:
+    """The covariance of the coefficients, from the factored information; numpy's own inverse takes no account of the triangle."""
+    unit = numpy.eye(self.factor.shape[0])
+    return self.variance * _whitened(self.factor.T, _whitened(self.factor, unit), upper=True)
 
 
 def correlationMatrix(rows: numpy.ndarray, columns: numpy.ndarray, rowCorrelation: float, columnCorrelation: float) -> numpy.ndarray:
@@ -97,40 +109,138 @@ def correlationMatrix(rows: numpy.ndarray, columns: numpy.ndarray, rowCorrelatio
   return numpy.power(rowCorrelation, numpy.abs(rows[:, None] - rows[None, :])) * numpy.power(columnCorrelation, numpy.abs(columns[:, None] - columns[None, :]))
 
 
-def _whitened(factor: numpy.ndarray, right: numpy.ndarray) -> numpy.ndarray:
-  """The solution of L X = B for a lower triangular L, row by row; numpy's own solver takes no account of the triangle."""
-  held = numpy.array(right, dtype=float)
-  for index in range(factor.shape[0]):
-    held[index] -= factor[index, :index] @ held[:index]
-    held[index] /= factor[index, index]
-  return held
+@dataclass(frozen=True)
+class Grid:
+  """The rectangle of rows and columns the plots stand in: where each plot sits in it, and which of its cells hold no plot."""
+
+  rows: int
+  columns: int
+  places: numpy.ndarray
+  empty: numpy.ndarray
+
+  @property
+  def cells(self) -> int:
+    return self.rows * self.columns
 
 
-def _at(values: numpy.ndarray, model: numpy.ndarray, down: numpy.ndarray, across: numpy.ndarray, rowCorrelation: float, columnCorrelation: float,
-        scale: float = 0.0) -> _Fit:
-  """The generalized least squares fit at one pair of correlations, with the residual log-likelihood the error variance is profiled out of."""
+def gridOf(rows: numpy.ndarray, columns: numpy.ndarray) -> Grid | None:
+  """The grid the plots fill, where their rows and their columns run one after another; nothing where they do not, which the whole matrix answers instead."""
+  held = []
+  for places in (rows, columns):
+    ordered = numpy.unique(places)
+    if ordered.size > 1 and not numpy.allclose(numpy.diff(ordered), 1.0):
+      return None
+    held.append(ordered)
+  downPlaces, acrossPlaces = (numpy.searchsorted(ordered, places) for ordered, places in zip(held, (rows, columns)))
+  at = downPlaces * held[1].size + acrossPlaces
+  if numpy.unique(at).size != at.size:
+    return None
+  grid = Grid(held[0].size, held[1].size, at, numpy.setdiff1d(numpy.arange(held[0].size * held[1].size), at))
+  return grid if grid.cells <= mostCells and grid.empty.size <= _mostEmpty * grid.cells else None
+
+
+def inverseAR1(size: int, correlation: float) -> tuple[numpy.ndarray, float]:
+  """The inverse of an AR1 correlation matrix, which is tridiagonal and written in closed form, and the logarithm of its determinant."""
+  if size == 1:
+    return numpy.ones((1, 1)), 0.0
+  spread = 1.0 - correlation ** 2
+  held = numpy.zeros((size, size))
+  numpy.fill_diagonal(held, 1.0 + correlation ** 2)
+  held[0, 0] = held[-1, -1] = 1.0
+  rest = numpy.arange(size - 1)
+  held[rest, rest + 1] = held[rest + 1, rest] = -correlation
+  return held / spread, (size - 1) * math.log(spread)
+
+
+def _overGrid(grid: Grid, down: numpy.ndarray, across: numpy.ndarray, right: numpy.ndarray) -> numpy.ndarray:
+  """The inverse of the whole grid's correlation applied to some columns: the two small inverses, one down the rows and one across them."""
+  held = numpy.zeros((grid.cells, right.shape[1]))
+  held[grid.places] = right
+  shaped = held.reshape(grid.rows, grid.columns, right.shape[1])
+  return numpy.einsum("ij,jkc,lk->ilc", down, shaped, across, optimize=True).reshape(grid.cells, right.shape[1])
+
+
+@dataclass(frozen=True)
+class _Error:
+  """What a pair of correlations makes of the error: how to solve with it, and the logarithm of its determinant."""
+
+  solve: object
+  logDeterminant: float
+
+
+def _errorOverGrid(grid: Grid, rowCorrelation: float, columnCorrelation: float) -> _Error:
+  """The error of a field whose plots fill a rectangle, without ever holding every pair of plots in one matrix."""
+  down, logDown = inverseAR1(grid.rows, rowCorrelation)
+  across, logAcross = inverseAR1(grid.columns, columnCorrelation)
+  logWhole = grid.columns * logDown + grid.rows * logAcross
+  if grid.empty.size == 0:
+    return _Error(lambda right: _overGrid(grid, down, across, right)[grid.places], logWhole)
+  # The plots present are a part of the grid: their own inverse follows from the whole grid's through the cells that hold no plot.
+  unit = numpy.zeros((grid.cells, grid.empty.size))
+  unit[grid.empty, numpy.arange(grid.empty.size)] = 1.0
+  shaped = unit.reshape(grid.rows, grid.columns, grid.empty.size)
+  columnsOfInverse = numpy.einsum("ij,jkc,lk->ilc", down, shaped, across, optimize=True).reshape(grid.cells, grid.empty.size)
+  missing = columnsOfInverse[grid.empty]
+  present = columnsOfInverse[grid.places]
+  sign, logMissing = numpy.linalg.slogdet(missing)
+  if sign <= 0.0:
+    raise AnalysisError(f"the correlations {rowCorrelation:.3f} along the rows and {columnCorrelation:.3f} across them describe no field")
+  correction = numpy.linalg.solve(missing, present.T)
+
+  def solve(right: numpy.ndarray) -> numpy.ndarray:
+    whole = _overGrid(grid, down, across, right)[grid.places]
+    return whole - present @ (correction @ right)
+
+  return _Error(solve, logWhole + logMissing)
+
+
+def _errorOverPairs(down: numpy.ndarray, across: numpy.ndarray, rowCorrelation: float, columnCorrelation: float) -> _Error:
+  """The error as the correlation of every pair of plots, factored whole; the answer for a field the plots do not fill a rectangle of."""
   correlation = numpy.power(rowCorrelation, down) * numpy.power(columnCorrelation, across)
   try:
     factor = numpy.linalg.cholesky(correlation)
   except numpy.linalg.LinAlgError as error:
     raise AnalysisError(f"the correlations {rowCorrelation:.3f} along the rows and {columnCorrelation:.3f} across them describe no field") from error
-  whitened = _whitened(factor, numpy.hstack([model, values[:, None]]))
-  whitenedModel, whitenedValues = whitened[:, :-1], whitened[:, -1]
-  information = whitenedModel.T @ whitenedModel
-  coefficients = numpy.linalg.solve(information, whitenedModel.T @ whitenedValues)
-  residuals = whitenedValues - whitenedModel @ coefficients
+  logDeterminant = 2.0 * float(numpy.log(numpy.diagonal(factor)).sum())
+  return _Error(lambda right: _whitened(factor.T, _whitened(factor, right), upper=True), logDeterminant)
+
+
+def _whitened(factor: numpy.ndarray, right: numpy.ndarray, upper: bool = False) -> numpy.ndarray:
+  """The solution of L X = B for a triangular L, row by row; numpy's own solver takes no account of the triangle."""
+  held = numpy.array(right, dtype=float)
+  size = factor.shape[0]
+  for step in range(size):
+    index = size - 1 - step if upper else step
+    beyond = slice(index + 1, size) if upper else slice(0, index)
+    held[index] -= factor[index, beyond] @ held[beyond]
+    held[index] /= factor[index, index]
+  return held
+
+
+def _at(values: numpy.ndarray, model: numpy.ndarray, down: numpy.ndarray, across: numpy.ndarray, rowCorrelation: float, columnCorrelation: float,
+        scale: float = 0.0, grid: Grid | None = None) -> _Fit:
+  """The generalized least squares fit at one pair of correlations, with the residual log-likelihood the error variance is profiled out of."""
+  error = _errorOverGrid(grid, rowCorrelation, columnCorrelation) if grid is not None else _errorOverPairs(down, across, rowCorrelation, columnCorrelation)
+  solved = error.solve(numpy.hstack([model, values[:, None]]))
+  solvedModel, solvedValues = solved[:, :-1], solved[:, -1]
+  information = model.T @ solvedModel
+  try:
+    factor = numpy.linalg.cholesky(information)
+  except numpy.linalg.LinAlgError as error:
+    raise AnalysisError(f"the model is not estimable under the correlations {rowCorrelation:.3f} and {columnCorrelation:.3f}") from error
+  rhs = model.T @ solvedValues
+  coefficients = _whitened(factor.T, _whitened(factor, rhs[:, None]), upper=True)[:, 0]
   freedom = values.size - model.shape[1]
-  variance = float(residuals @ residuals) / freedom
-  logCorrelation = 2.0 * float(numpy.log(numpy.diagonal(factor)).sum())
-  _, logInformation = numpy.linalg.slogdet(information)
+  variance = (float(values @ solvedValues) - float(rhs @ coefficients)) / freedom
+  logInformation = 2.0 * float(numpy.log(numpy.diagonal(factor)).sum())
   # The determinant is of an orthonormal basis of the model, so that the likelihood does not depend on how the design's columns happen to be coded.
-  logLikelihood = -0.5 * (freedom * (math.log(2.0 * math.pi * variance) + 1.0) + logCorrelation + float(logInformation) - scale)
-  return _Fit(logLikelihood, variance, coefficients, variance * numpy.linalg.inv(information), numpy.linalg.inv(information))
+  logLikelihood = -0.5 * (freedom * (math.log(2.0 * math.pi * variance) + 1.0) + error.logDeterminant + logInformation - scale)
+  return _Fit(logLikelihood, variance, coefficients, factor)
 
 
-def _bestCorrelations(values, model, down, across, scale) -> tuple[float, float]:
+def _bestCorrelations(values, model, down, across, scale, grid: Grid | None) -> tuple[float, float]:
   """The pair of correlations where the residual likelihood is highest: a grid first, then golden sections along each in turn."""
-  likelihood = lambda pair: _at(values, model, down, across, *pair, scale).logLikelihood
+  likelihood = lambda pair: _at(values, model, down, across, *pair, scale, grid).logLikelihood
   places = numpy.linspace(-_widest, _widest, _coarse)
   rowCorrelation, columnCorrelation = max(((float(one), float(other)) for one in places for other in places), key=likelihood)
   for _ in range(_passes):
@@ -163,21 +273,24 @@ def analyzeSeparableAR1(
   without = [plot.plotNumber for plot in held.plots if plot.row is None or plot.column is None]
   if without:
     raise AnalysisError(f"plots {without[:5]} have no row and column; an error of the field is fitted on where the plots stood")
-  if held.values.size > mostPlots:
-    raise AnalysisError(f"{held.values.size} plots are more than the {mostPlots} this analysis fits: every pair of plots is held in one matrix. "
-                        "A nearest-neighbour adjustment or a trend across the field answers a trial of this size")
+  rows = numpy.array([plot.row for plot in held.plots], dtype=float)
+  columns = numpy.array([plot.column for plot in held.plots], dtype=float)
+  grid = gridOf(rows, columns)
+  if grid is None and held.values.size > mostPlots:
+    raise AnalysisError(f"the plots of this trial do not fill a rectangle of rows and columns, so every pair of them is held in one matrix, and "
+                        f"{held.values.size} plots are more than the {mostPlots} that fits. A nearest-neighbour adjustment or a trend across the field "
+                        "answers a trial of this size")
   places = designColumns(package, layout, held)
   treatments = codedColumns([(len(held.treatmentCodes), held.treatmentIndex)])
   model = numpy.hstack([numpy.ones((held.values.size, 1)), *places.values(), treatments])
   if numpy.linalg.matrix_rank(model) != model.shape[1]:
     raise AnalysisError(f"assessment '{assessmentCode}' is not estimable with its missing plots: the plots present do not connect every level with every other")
-  rows = numpy.array([plot.row for plot in held.plots], dtype=float)
-  columns = numpy.array([plot.column for plot in held.plots], dtype=float)
-  down, across = numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :])
+  down, across = (numpy.zeros((0, 0)), numpy.zeros((0, 0))) if grid is not None else (
+    numpy.abs(rows[:, None] - rows[None, :]), numpy.abs(columns[:, None] - columns[None, :]))
   scale = 2.0 * float(numpy.log(numpy.abs(numpy.diagonal(numpy.linalg.qr(model, mode="r")))).sum())
-  rowCorrelation, columnCorrelation = _bestCorrelations(held.values, model, down, across, scale)
-  fit = _at(held.values, model, down, across, rowCorrelation, columnCorrelation, scale)
-  independent = _at(held.values, model, down, across, 0.0, 0.0, scale)
+  rowCorrelation, columnCorrelation = _bestCorrelations(held.values, model, down, across, scale, grid)
+  fit = _at(held.values, model, down, across, rowCorrelation, columnCorrelation, scale, grid)
+  independent = _at(held.values, model, down, across, 0.0, 0.0, scale, grid)
   ratio = 2.0 * (fit.logLikelihood - independent.logLikelihood)
   count = len(held.treatmentCodes)
   at = model.shape[1] - count + 1
