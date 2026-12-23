@@ -148,8 +148,8 @@ def testConfirmationTravelsThroughStoreExportAndHash(tmp_path, newStore, served)
   assert stored[plots[0]].outOfRangeConfirmed is True and stored[checks[0]].outOfRangeConfirmed is False
   exported = tmp_path / "doc.json"
   workspace.exportDocument("ENT-1", str(exported))
-  assert {"plotNumber": plots[0], "assessmentCode": "SEV", "value": 120.0, "outOfRangeConfirmed": True, "subsample": None} in json.loads(
-    exported.read_text(encoding="utf-8"))["observations"]
+  assert {"plotNumber": plots[0], "assessmentCode": "SEV", "value": 120.0, "outOfRangeConfirmed": True, "subsample": None,
+          "notAvailable": False} in json.loads(exported.read_text(encoding="utf-8"))["observations"]
   other = Workspace.create(newStore("other"))
   other.importDocument(str(exported), standardStudy(other))
   assert other.contentHashFor("ENT-1") == workspace.contentHashFor("ENT-1")

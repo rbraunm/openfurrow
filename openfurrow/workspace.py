@@ -2198,12 +2198,14 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       raise ObservationImportError(f"a plot of assessment '{assessmentCode}' was given two values at once")
 
     def state(observation: Observation | None) -> tuple:
-      return (None, False) if observation is None or observation.value is None else (observation.value, observation.outOfRangeConfirmed)
+      if observation is None or (observation.value is None and not observation.notAvailable):
+        return (None, False, False)
+      return (observation.value, observation.outOfRangeConfirmed, observation.notAvailable)
 
     changed = {key: one for key, one in given.items() if state(one) != state(stored.get(key))}
     self._requireAsOpened(session, trialCode, assessmentCode, changed, stored, opened)
-    written = [one for one in changed.values() if one.value is not None]
-    removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None]
+    written = [one for one in changed.values() if one.value is not None or one.notAvailable]
+    removed = [(plot, assessmentCode, subsample) for (plot, subsample), one in changed.items() if one.value is None and not one.notAvailable]
     try:
       _checkObservationValues(package, written)
     except ValueError as error:

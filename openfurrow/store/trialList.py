@@ -68,10 +68,10 @@ def plotCounts(session: Session, trialCodes: Collection[str]) -> dict[str, int]:
 
 
 def valuesRecorded(session: Session, trialCodes: Collection[str]) -> dict[tuple[str, str], int]:
-  """How many plots of each named trial hold a value of each assessment."""
+  """How many plots of each named trial are done for each assessment: a value, or the mark that there was nothing to record."""
   wanted = set(trialCodes)
   recorded = select(ObservationRow.trialCode, ObservationRow.assessmentCode, func.count(func.distinct(ObservationRow.plotNumber))).where(
-    (ObservationRow.numericValue.is_not(None)) | (ObservationRow.textValue.is_not(None))
+    (ObservationRow.numericValue.is_not(None)) | (ObservationRow.textValue.is_not(None)) | (ObservationRow.notAvailable)
   ).group_by(ObservationRow.trialCode, ObservationRow.assessmentCode)
   return {(code, assessmentCode): count for code, assessmentCode, count in session.execute(recorded).all() if code in wanted}
 

@@ -16,7 +16,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship
 
-storeVersion = 49
+storeVersion = 50
 log = logging.getLogger("openfurrow.store")
 
 
@@ -840,6 +840,7 @@ class ObservationRow(Base):
   numericValue: Mapped[float | None]
   textValue: Mapped[str | None]
   outOfRangeConfirmed: Mapped[bool]
+  notAvailable: Mapped[bool] = mapped_column(default=False)
 
   trial: Mapped[TrialRow] = relationship(back_populates="observations")
 

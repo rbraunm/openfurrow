@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class Observation(BaseModel):
@@ -21,3 +21,13 @@ class Observation(BaseModel):
     default=False,
     description="A person confirmed this value although it is outside its rating's limits.",
   )
+  notAvailable: bool = Field(
+    default=False,
+    description="Somebody looked and there was nothing to record: no plant, no sample, nothing to score. Told apart from a plot nobody has reached yet.",
+  )
+
+  @model_validator(mode="after")
+  def nothingToRecordHasNoValue(self) -> Observation:
+    if self.notAvailable and self.value is not None:
+      raise ValueError(f"plot {self.plotNumber} of assessment '{self.assessmentCode}': a value and 'nothing to record' are not both true")
+    return self

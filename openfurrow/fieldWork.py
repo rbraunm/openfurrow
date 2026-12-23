@@ -85,11 +85,11 @@ def workDue(package: TrialPackage, plots: int, recorded: dict[str, int], site: s
 
 
 def recordedPlots(layout: TrialLayout, observations: list[Observation]) -> tuple[int, dict[str, int]]:
-  """How many plots a trial has and how many of them hold a value of each assessment, counted from what is at hand."""
+  """How many plots a trial has and how many of them are done for each assessment: a value, or the mark that there was nothing to record."""
   numbers = {plot.plotNumber for plot in (*layout.plots, *layout.checkPlots)}
   counted: dict[str, set[int]] = {}
   for one in observations:
-    if one.value is not None and one.plotNumber in numbers:
+    if (one.value is not None or one.notAvailable) and one.plotNumber in numbers:
       counted.setdefault(one.assessmentCode, set()).add(one.plotNumber)
   return len(numbers), {code: len(plots) for code, plots in counted.items()}
 

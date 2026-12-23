@@ -742,11 +742,11 @@ def _observationRows(session: Session, trialCode: str, observations: list[Observ
     return {}
   rows = session.execute(select(
     ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample, ObservationRow.numericValue,
-    ObservationRow.textValue, ObservationRow.outOfRangeConfirmed,
+    ObservationRow.textValue, ObservationRow.outOfRangeConfirmed, ObservationRow.notAvailable,
   ).where(ObservationRow.trialCode == trialCode, ObservationRow.assessmentCode.in_(sorted(assessments)))).all()
   return {(row.plotNumber, row.assessmentCode, row.subsample): Observation(
     plotNumber=row.plotNumber, assessmentCode=row.assessmentCode, value=_joinValue(row.numericValue, row.textValue),
-    subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed) for row in rows}
+    subsample=row.subsample or None, outOfRangeConfirmed=row.outOfRangeConfirmed, notAvailable=row.notAvailable) for row in rows}
 
 
 def saveObservations(session: Session, trialCode: str, observations: list[Observation]) -> None:
@@ -772,7 +772,7 @@ def _observationValues(trialCode: str, observation: Observation) -> dict:
   return {
     "trialCode": trialCode, "plotNumber": observation.plotNumber, "assessmentCode": observation.assessmentCode,
     "subsample": observation.subsample or 0, "numericValue": numericValue, "textValue": textValue,
-    "outOfRangeConfirmed": observation.outOfRangeConfirmed,
+    "outOfRangeConfirmed": observation.outOfRangeConfirmed, "notAvailable": observation.notAvailable,
   }
 
 
@@ -788,7 +788,7 @@ def loadObservations(session: Session, trialCode: str, assessmentCode: str | Non
     raise TrialNotFoundError(f"trial '{trialCode}' not found")
   chosen = select(
     ObservationRow.plotNumber, ObservationRow.assessmentCode, ObservationRow.subsample, ObservationRow.numericValue, ObservationRow.textValue,
-    ObservationRow.outOfRangeConfirmed,
+    ObservationRow.outOfRangeConfirmed, ObservationRow.notAvailable,
   ).where(ObservationRow.trialCode == trialCode)
   if assessmentCode is not None:
     chosen = chosen.where(ObservationRow.assessmentCode == assessmentCode)
@@ -802,6 +802,7 @@ def loadObservations(session: Session, trialCode: str, assessmentCode: str | Non
       value=_joinValue(row.numericValue, row.textValue),
       subsample=row.subsample or None,
       outOfRangeConfirmed=row.outOfRangeConfirmed,
+      notAvailable=row.notAvailable,
     )
     for row in rows
   ]
