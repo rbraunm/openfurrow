@@ -22,6 +22,8 @@ and no contract to sign.
 | Data | What of it | Where it is | How long (each a setting) |
 |---|---|---|---|
 | Trials | Design, layout, treatments, values, reports; unpublished research | The store | Until deleted |
+| Names in the record | As typed by whoever keeps it: the investigator and the organization, who took a sample, who sent a consignment, who noticed a deviation, who wrote a note about a plot, who inspected and who approved. A value also keeps the account that recorded it | The store | With the trial; a dataset published from it carries none of them |
+| What trials draw on | Protocols, the product catalog with its labels, crops' trait dictionaries, the words a field may hold, instruments with their calibration, batches of each substance | The store | Until deleted |
 | Files as received | What people imported, byte for byte; photographs and documents they attached | The store | Until deleted |
 | People | User name, display name, e-mail if given, roles, a scrypt hash of a local password | The store | An account is switched off, not deleted, so that the record keeps its names |
 | Who did what | Audit log and the history of every value: user name, time, whether by page, API or command, what changed | The store | Kept, unless a rule is set |
