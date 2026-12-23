@@ -123,7 +123,7 @@ def registerRegistryPages(blueprint: Blueprint, workspace: Workspace, translator
     context = {
       "protocolCode": protocolCode, "shown": shown, "plan": markdownOf(planMarkdown(sample, translator.locale)),
       "versions": [{"held": one, "added": momentOf(one.addedAt, zoneOf(), translator)} for one in versions], "zone": zoneOf(),
-      "trials": workspace.trialsOfProtocol(protocolCode), "mayAddTrials": bool(workspace.scopesGranting(Permission.manageTrials)),
+      "trials": workspace.protocolProgress(protocolCode), "mayAddTrials": bool(workspace.scopesGranting(Permission.manageTrials)),
       "placeChoices": placeChoicesOf(translator), "selectedPlace": request.form.get("place"), "problem": None, "facts": trialFacts,
       "typed": {name: "" for name in (*trialFacts, "seed")} | {"title": shown.protocol.title},
     } | changed

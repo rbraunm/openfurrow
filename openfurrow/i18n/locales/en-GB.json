@@ -11624,6 +11624,38 @@
     "web.traits.file": {
       "text": "The dictionary's file",
       "status": "humanApproved"
+    },
+    "web.protocols.version": {
+      "text": "Version",
+      "status": "humanApproved"
+    },
+    "web.protocols.values": {
+      "text": "Values",
+      "status": "humanApproved"
+    },
+    "web.protocols.assessments": {
+      "text": "Assessments finished",
+      "status": "humanApproved"
+    },
+    "web.protocols.waiting": {
+      "text": "Waiting for",
+      "status": "humanApproved"
+    },
+    "web.protocols.notLatest": {
+      "text": "not the newest",
+      "status": "humanApproved"
+    },
+    "web.protocols.ofPlots": {
+      "text": "{values} of {plots}",
+      "status": "humanApproved"
+    },
+    "web.protocols.closed": {
+      "text": "closed {day}",
+      "status": "humanApproved"
+    },
+    "web.protocols.nothingWaiting": {
+      "text": "nothing",
+      "status": "humanApproved"
     }
   }
 }

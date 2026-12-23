@@ -28,12 +28,28 @@
 {% if trials %}
 <section aria-labelledby="made">
   <h2 id="made">{{ t.text('web.protocols.trials') }}</h2>
-  {% if trials | length > 1 %}<p><a href="{{ url_for('web.acrossTrials', protocol=protocolCode, trial=trials | map(attribute=0) | list, locale=localeArgument) }}">{{ t.text('web.across.heading') }}</a></p>{% endif %}
-  <ul>
-    {% for code, version in trials %}
-    <li><a class="code" href="{{ url_for('web.trial', trialCode=code, locale=localeArgument) }}">{{ code }}</a> ({{ t.text('web.protocols.versionNumber', number=t.integer(version)) }})</li>
-    {% endfor %}
-  </ul>
+  {% if trials | length > 1 %}<p><a href="{{ url_for('web.acrossTrials', protocol=protocolCode, trial=trials | map(attribute='trialCode') | list, locale=localeArgument) }}">{{ t.text('web.across.heading') }}</a></p>{% endif %}
+  <div class="table-scroll"><table class="trials">
+    <thead><tr>
+      <th scope="col">{{ t.text('web.trials.column.code') }}</th><th scope="col">{{ t.text('report.field.site') }}</th>
+      <th scope="col">{{ t.text('report.field.season') }}</th><th scope="col">{{ t.text('web.protocols.version') }}</th>
+      <th scope="col">{{ t.text('web.protocols.values') }}</th><th scope="col">{{ t.text('web.protocols.assessments') }}</th>
+      <th scope="col">{{ t.text('web.protocols.waiting') }}</th>
+    </tr></thead>
+    <tbody>
+      {% for one in trials %}
+      <tr>
+        <th scope="row"><a class="code" href="{{ url_for('web.trial', trialCode=one.trialCode, locale=localeArgument) }}">{{ one.trialCode }}</a></th>
+        <td dir="auto">{{ one.site }}</td>
+        <td dir="auto">{{ one.season }}</td>
+        <td>{% if one.version %}{{ t.integer(one.version) }}{% if not one.isLatestVersion %} <span class="help">{{ t.text('web.protocols.notLatest') }}</span>{% endif %}{% endif %}</td>
+        <td class="code">{{ t.text('web.protocols.ofPlots', values=t.integer(one.values), plots=t.integer(one.plots * one.assessments)) }}</td>
+        <td class="code">{{ t.text('web.protocols.ofPlots', values=t.integer(one.finished), plots=t.integer(one.assessments)) }}</td>
+        <td>{% if one.closedOn %}{{ t.text('web.protocols.closed', day=t.date(one.closedOn)) }}{% elif one.waitingFor %}<span dir="auto">{{ one.waitingFor.name }}</span>{% if one.waitingFor.dueOn %} &middot; {{ t.date(one.waitingFor.dueOn) }}{% endif %}{% else %}{{ t.text('web.protocols.nothingWaiting') }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
 </section>
 {% endif %}
 

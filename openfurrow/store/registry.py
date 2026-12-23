@@ -86,12 +86,6 @@ def listProtocols(session: Session) -> list[ProtocolSummary]:
           for code, row in latest.items()]
 
 
-def trialsOfProtocol(session: Session, protocolCode: str) -> list[tuple[str, int]]:
-  """The trials made from a protocol, with the version of each."""
-  return [(code, version) for code, version in session.execute(
-    select(TrialRow.trialCode, TrialRow.protocolVersion).where(TrialRow.protocolCode == protocolCode).order_by(TrialRow.trialCode)).all()]
-
-
 def _nameKey(name: str) -> str:
   return " ".join(name.split()).casefold()
 

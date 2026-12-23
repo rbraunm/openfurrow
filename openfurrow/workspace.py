@@ -531,6 +531,24 @@ class AnalysisSettings:
 
 
 @dataclasses.dataclass(frozen=True)
+class ProtocolTrial:
+  """One trial made from a protocol, and how far it has come."""
+
+  trialCode: str
+  title: str
+  site: str
+  season: str
+  version: int | None
+  isLatestVersion: bool
+  plots: int
+  values: int
+  assessments: int
+  finished: int
+  closedOn: datetime.date | None
+  waitingFor: WorkItem | None
+
+
+@dataclasses.dataclass(frozen=True)
 class AnalysedTrial:
   """Everything an analysis or a report of a trial is computed from, as the store held it at one moment."""
 
@@ -1842,6 +1860,30 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
       held = {code: count for (trialCode, code), count in recorded.items() if trialCode == entry.trialCode}
       found += _workDue(packages[entry.trialCode], plots[entry.trialCode], held, entry.site)
     return sorted(found, key=lambda one: (one.dueOn is None, one.dueOn or datetime.date.min, one.trialCode, one.code))
+
+  def protocolProgress(self, protocolCode: str) -> list[ProtocolTrial]:
+    """The trials made from a protocol that the actor may see, each with its site, its values and what it is waiting for."""
+    latest = max((one.version for one in self.protocolVersions(protocolCode)), default=None)
+    entries = [entry for entry in self.trialList() if entry.protocolCode == protocolCode]
+    if not entries:
+      return []
+    with _readSnapshot(self._engine) as session:
+      packages = _loadPackages(session, [entry.trialCode for entry in entries])
+      plots = _plotCounts(session, packages)
+      recorded = _valuesRecorded(session, packages)
+    found = []
+    for entry in entries:
+      package, count = packages[entry.trialCode], plots[entry.trialCode]
+      held = {code: number for (trialCode, code), number in recorded.items() if trialCode == entry.trialCode}
+      taken = [one.assessmentCode for one in package.recordedAssessments]
+      waiting = _workDue(package, count, held, entry.site) if entry.closedOn is None else []
+      found.append(ProtocolTrial(
+        trialCode=entry.trialCode, title=entry.title, site=entry.site, season=entry.season,
+        version=entry.protocolVersion, isLatestVersion=entry.protocolVersion == latest, plots=count,
+        values=sum(held.get(code, 0) for code in taken), assessments=len(taken),
+        finished=sum(1 for code in taken if held.get(code, 0) >= count), closedOn=entry.closedOn,
+        waitingFor=waiting[0] if waiting else None))
+    return sorted(found, key=lambda one: (one.site, one.trialCode))
 
   def layoutFor(self, trialCode: str) -> TrialLayout:
     """The trial's recorded layout."""

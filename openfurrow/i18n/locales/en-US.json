@@ -11624,6 +11624,38 @@
     "web.traits.file": {
       "text": "The dictionary's file",
       "status": "source"
+    },
+    "web.protocols.version": {
+      "text": "Version",
+      "status": "source"
+    },
+    "web.protocols.values": {
+      "text": "Values",
+      "status": "source"
+    },
+    "web.protocols.assessments": {
+      "text": "Assessments finished",
+      "status": "source"
+    },
+    "web.protocols.waiting": {
+      "text": "Waiting for",
+      "status": "source"
+    },
+    "web.protocols.notLatest": {
+      "text": "not the newest",
+      "status": "source"
+    },
+    "web.protocols.ofPlots": {
+      "text": "{values} of {plots}",
+      "status": "source"
+    },
+    "web.protocols.closed": {
+      "text": "closed {day}",
+      "status": "source"
+    },
+    "web.protocols.nothingWaiting": {
+      "text": "nothing",
+      "status": "source"
     }
   }
 }

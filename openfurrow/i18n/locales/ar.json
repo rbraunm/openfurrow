@@ -11624,6 +11624,38 @@
     "web.traits.file": {
       "text": "ملف المعجم",
       "status": "machineDraft"
+    },
+    "web.protocols.version": {
+      "text": "الإصدار",
+      "status": "machineDraft"
+    },
+    "web.protocols.values": {
+      "text": "القيم",
+      "status": "machineDraft"
+    },
+    "web.protocols.assessments": {
+      "text": "التقييمات المنجزة",
+      "status": "machineDraft"
+    },
+    "web.protocols.waiting": {
+      "text": "بانتظار",
+      "status": "machineDraft"
+    },
+    "web.protocols.notLatest": {
+      "text": "ليس الأحدث",
+      "status": "machineDraft"
+    },
+    "web.protocols.ofPlots": {
+      "text": "{values} من {plots}",
+      "status": "machineDraft"
+    },
+    "web.protocols.closed": {
+      "text": "أُغلق في {day}",
+      "status": "machineDraft"
+    },
+    "web.protocols.nothingWaiting": {
+      "text": "لا شيء",
+      "status": "machineDraft"
     }
   }
 }

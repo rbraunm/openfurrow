@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Protocols, the product catalog, and what is attached to a trial."""
 
+import datetime
 import io
 import json
 import zipfile
@@ -8,7 +9,7 @@ import zipfile
 import pytest
 from pydantic import ValidationError
 
-from analysisDocuments import kinds
+from analysisDocuments import codes, documentOf, kinds
 from openfurrow.cli.main import main
 from openfurrow.exchange import ExchangeError
 from openfurrow.identity import Actor, Permission, RoleAssignment, RoleDefinition
@@ -73,7 +74,8 @@ def testATrialMadeFromAProtocolFollowsItUntilItsPlanIsChanged(store):
   assert second.version == 2 and [one.version for one in store.protocolVersions("SEED-26")] == [2, 1]
   assert store.protocolVersion("SEED-26", 1).protocol.plan["treatments"][1]["lines"][0]["rate"]["value"] == 0.8
   assert [(one.protocolCode, one.latestVersion, one.trialCount) for one in store.protocols()] == [("SEED-26", 2, 1)]
-  assert store.trialsOfProtocol("SEED-26") == [("NEXT-1", 1)]
+  made = store.protocolProgress("SEED-26")
+  assert [(one.trialCode, one.version, one.isLatestVersion) for one in made] == [("NEXT-1", 1, False)]
   with pytest.raises(NotFoundError, match="protocol 'SEED-26' has no version 3"):
     store.addTrialFromProtocol("SEED-26", 3, facts, None)
 
@@ -290,3 +292,53 @@ def testTheAPIAndTheCommandLineDoTheSame(store, location, tmp_path, capsys):
   assert "attachment 2" in said("attachment", "add", "KIT-1", str(tmp_path / "map.pdf"), "--caption", "Map")
   said("attachment", "download", "KIT-1", "2", str(tmp_path / "back.pdf"))
   assert (tmp_path / "back.pdf").read_bytes() == b"%PDF-1.4 map"
+
+
+def testAProtocolSaysHowFarEachOfItsTrialsHasCome(newStore):
+  from openfurrow import Observation
+  store = Workspace.create(newStore("protocolProgress"), Actor.operator("t"))
+  place = standardStudy(store)
+  document = documentOf({"designType": "rcbd", "replications": 3}, treatments=codes,
+                        assessments=[{"assessmentCode": "SEV", "ratingCode": "YIELD", "timing": "14 days"},
+                                     {"assessmentCode": "YIELD", "ratingCode": "YIELD", "timing": "Harvest"}])
+  stated = document.package.model_dump(mode="json")
+  stated["trial"]["trialCode"] = "SITE-A"
+  store.addDocument(document.model_copy(update={"package": document.package.model_validate(stated)}), place)
+  store.protocolFromTrial("SITE-A", "SERIES-1")
+  for code, site in (("SITE-B", "South Field"), ("SITE-C", "West Field")):
+    store.addTrialFromProtocol("SERIES-1", 1, TrialMetadata(
+      trialCode=code, title="A series", crop="Wheat", season="2027", site=site, objective="Compare"), place, seed=7)
+  plots = [plot.plotNumber for plot in store.layoutFor("SITE-B").plots]
+  store.recordValues("SITE-B", "SEV", [Observation(plotNumber=number, assessmentCode="SEV", value=3.0) for number in plots])
+  store.closeTrial("SITE-C", datetime.date(2026, 10, 1))
+
+  told = {one.trialCode: one for one in store.protocolProgress("SERIES-1")}
+  assert sorted(told) == ["SITE-B", "SITE-C"]
+  assert (told["SITE-B"].site, told["SITE-B"].season) == ("South Field", "2027")
+  assert (told["SITE-B"].plots, told["SITE-B"].assessments) == (len(plots), 2)
+  assert (told["SITE-B"].values, told["SITE-B"].finished) == (len(plots), 1)
+  assert told["SITE-B"].waitingFor.code == "YIELD" and told["SITE-B"].isLatestVersion
+  assert told["SITE-C"].closedOn is not None and told["SITE-C"].waitingFor is None
+  assert told["SITE-C"].values == 0
+  store.close()
+
+
+def testTheProtocolPageShowsThatProgress(newStore):
+  from administrationHelpers import text
+  from openfurrow.i18n import translatorFor
+  location = newStore("protocolProgressPage")
+  store = Workspace.create(location, Actor.operator("t"))
+  place = standardStudy(store)
+  document = documentOf({"designType": "rcbd", "replications": 3}, treatments=codes)
+  stated = document.package.model_dump(mode="json")
+  stated["trial"]["trialCode"] = "SITE-A"
+  store.addDocument(document.model_copy(update={"package": document.package.model_validate(stated)}), place)
+  store.protocolFromTrial("SITE-A", "SERIES-2")
+  store.addTrialFromProtocol("SERIES-2", 1, TrialMetadata(
+    trialCode="SITE-D", title="A series", crop="Wheat", season="2027", site="East Field", objective="Compare"), place, seed=7)
+  store.close()
+  page = text(createApp(location).test_client().get("/protocols/SERIES-2"))
+  english = translatorFor("en-US")
+  assert "SITE-D" in page and "East Field" in page
+  assert english.text("web.protocols.waiting") in page
+  assert english.text("web.protocols.ofPlots", values="0", plots="12") in page

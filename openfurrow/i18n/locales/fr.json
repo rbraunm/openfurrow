@@ -11624,6 +11624,38 @@
     "web.traits.file": {
       "text": "Le fichier du dictionnaire",
       "status": "machineDraft"
+    },
+    "web.protocols.version": {
+      "text": "Version",
+      "status": "machineDraft"
+    },
+    "web.protocols.values": {
+      "text": "Valeurs",
+      "status": "machineDraft"
+    },
+    "web.protocols.assessments": {
+      "text": "Evaluations terminees",
+      "status": "machineDraft"
+    },
+    "web.protocols.waiting": {
+      "text": "En attente de",
+      "status": "machineDraft"
+    },
+    "web.protocols.notLatest": {
+      "text": "pas la plus recente",
+      "status": "machineDraft"
+    },
+    "web.protocols.ofPlots": {
+      "text": "{values} sur {plots}",
+      "status": "machineDraft"
+    },
+    "web.protocols.closed": {
+      "text": "cloture le {day}",
+      "status": "machineDraft"
+    },
+    "web.protocols.nothingWaiting": {
+      "text": "rien",
+      "status": "machineDraft"
     }
   }
 }

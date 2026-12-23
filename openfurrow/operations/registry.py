@@ -37,12 +37,6 @@ class RegistryOperations:
     with self._actingAnywhere(Permission.view) as session:
       return registry.protocolVersion(session, protocolCode, version)
 
-  def trialsOfProtocol(self, protocolCode: str) -> list[tuple[str, int]]:
-    """The trials made from a protocol that the actor may view, each with its version."""
-    with self._actingAnywhere(Permission.view) as session:
-      found = registry.trialsOfProtocol(session, protocolCode)
-    return [(code, version) for code, version in found if Permission.view in self.permissionsAt(f"trial:{code}")]
-
   def addProtocol(self, protocol: Protocol, note: str = "") -> registry.ProtocolVersion:
     """Add a protocol, or the next version of one."""
     with self._actingAnywhere(Permission.manageRegistry) as session:

@@ -11624,6 +11624,38 @@
     "web.traits.file": {
       "text": "El archivo del diccionario",
       "status": "machineDraft"
+    },
+    "web.protocols.version": {
+      "text": "Version",
+      "status": "machineDraft"
+    },
+    "web.protocols.values": {
+      "text": "Valores",
+      "status": "machineDraft"
+    },
+    "web.protocols.assessments": {
+      "text": "Evaluaciones terminadas",
+      "status": "machineDraft"
+    },
+    "web.protocols.waiting": {
+      "text": "A la espera de",
+      "status": "machineDraft"
+    },
+    "web.protocols.notLatest": {
+      "text": "no es la mas reciente",
+      "status": "machineDraft"
+    },
+    "web.protocols.ofPlots": {
+      "text": "{values} de {plots}",
+      "status": "machineDraft"
+    },
+    "web.protocols.closed": {
+      "text": "cerrado el {day}",
+      "status": "machineDraft"
+    },
+    "web.protocols.nothingWaiting": {
+      "text": "nada",
+      "status": "machineDraft"
     }
   }
 }
