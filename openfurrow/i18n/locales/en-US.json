@@ -8709,6 +8709,18 @@
       "text": "Nothing to record: somebody looked at this plot and found nothing to score. Give a value to replace it, or tap the button again to take the mark off.",
       "status": "source"
     },
+    "web.collect.find": {
+      "text": "Find a plot",
+      "status": "source"
+    },
+    "web.collect.findHelp": {
+      "text": "By its number, its block, its row or place, or its treatment; part of any of them will do.",
+      "status": "source"
+    },
+    "web.collect.findNone": {
+      "text": "No plot of this trial matches {text}.",
+      "status": "source"
+    },
     "web.labels.heading": {
       "text": "Plot labels",
       "status": "source"

@@ -8709,6 +8709,18 @@
       "text": "لا شيء يُسجل: نظر أحدهم إلى هذه القطعة فلم يجد ما يُقيّم. أعطِ قيمة لتحل محلها، أو اضغط الزر مرة أخرى لإزالة العلامة.",
       "status": "machineDraft"
     },
+    "web.collect.find": {
+      "text": "ابحث عن قطعة",
+      "status": "machineDraft"
+    },
+    "web.collect.findHelp": {
+      "text": "برقمها أو مكررها أو صفها أو موضعها أو معاملتها؛ ويكفي جزء من أي منها.",
+      "status": "machineDraft"
+    },
+    "web.collect.findNone": {
+      "text": "لا توجد قطعة في هذه التجربة تطابق {text}.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "ملصقات القطع",
       "status": "machineDraft"

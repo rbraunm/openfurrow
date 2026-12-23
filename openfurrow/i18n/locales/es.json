@@ -8709,6 +8709,18 @@
       "text": "Nada que registrar: alguien miro esta parcela y no encontro nada que puntuar. De un valor para sustituirlo, o pulse de nuevo el boton para quitar la marca.",
       "status": "machineDraft"
     },
+    "web.collect.find": {
+      "text": "Buscar una parcela",
+      "status": "machineDraft"
+    },
+    "web.collect.findHelp": {
+      "text": "Por su numero, su bloque, su fila o posicion, o su tratamiento; basta con parte de cualquiera de ellos.",
+      "status": "machineDraft"
+    },
+    "web.collect.findNone": {
+      "text": "Ninguna parcela de este ensayo coincide con {text}.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Etiquetas de parcela",
       "status": "machineDraft"

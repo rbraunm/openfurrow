@@ -128,18 +128,31 @@ function plotState(plot) {
   return isDone(plot) ? "done" : "empty";
 }
 
+const searchable = (plot) => [plot.plot, plot.block, plot.row, plot.column, plot.treatment, plot.check ? said("check") : ""]
+  .filter((one) => one !== null && one !== undefined && one !== "").map((one) => String(one).toLowerCase());
+
+function matches(plot, text) {
+  /* Any word of the search must be part of something the plot knows, so "3 t4" finds treatment T4 in block 3. */
+  const held = searchable(plot);
+  return text.toLowerCase().split(/\s+/).filter(Boolean).every((word) => held.some((one) => one.includes(word)));
+}
+
 function showList() {
   if (!part("plots").open) return;
-  const list = part("list");
-  if (list.childElementCount !== trial.plots.length) {
-    fill(list, trial.plots.map((plot, index) => {
+  const list = part("list"), text = part("find").value.trim();
+  const shown = text ? trial.plots.map((plot, index) => [plot, index]).filter(([plot]) => matches(plot, text)) : trial.plots.map((plot, index) => [plot, index]);
+  part("findNone").hidden = Boolean(shown.length) || !text;
+  if (!shown.length && text) part("findNone").textContent = said("findNone", { text });
+  if (list.childElementCount !== shown.length || list.dataset.text !== text) {
+    list.dataset.text = text;
+    fill(list, shown.map(([plot, index]) => {
       const button = Object.assign(made("button", "collect-plot", plot.plot), { type: "button" });
       button.addEventListener("click", () => { part("plots").open = false; show(index); });
       return button;
     }));
   }
-  trial.plots.forEach((plot, index) => {
-    const button = list.children[index], state = plotState(plot);
+  shown.forEach(([plot, index], place) => {
+    const button = list.children[place], state = plotState(plot);
     if (button.dataset.state !== state) button.dataset.state = state;
     if (index === at) button.setAttribute("aria-current", "true");
     else if (button.hasAttribute("aria-current")) button.removeAttribute("aria-current");
@@ -631,6 +644,7 @@ async function start() {
   part("nothing").addEventListener("click", () => inTurn(markNothing));
   part("noteSend").addEventListener("click", () => inTurn(keepNote));
   part("plots").addEventListener("toggle", showList);
+  part("find").addEventListener("input", showList);
   part("toMissing").addEventListener("click", () => show(trial.plots.findIndex((plot) => undone.has(plot.plot) && !plot.excluded)));
   part("again").addEventListener("click", () => show(at));
   addEventListener("online", () => { offline = false; send(); });

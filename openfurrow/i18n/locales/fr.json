@@ -8709,6 +8709,18 @@
       "text": "Rien a noter : quelqu’un a regarde cette parcelle et n’a rien trouve a noter. Donnez une valeur pour la remplacer, ou appuyez de nouveau sur le bouton pour retirer la marque.",
       "status": "machineDraft"
     },
+    "web.collect.find": {
+      "text": "Trouver une parcelle",
+      "status": "machineDraft"
+    },
+    "web.collect.findHelp": {
+      "text": "Par son numero, son bloc, sa rangee ou sa place, ou son traitement ; une partie de l’un d’eux suffit.",
+      "status": "machineDraft"
+    },
+    "web.collect.findNone": {
+      "text": "Aucune parcelle de cet essai ne correspond a {text}.",
+      "status": "machineDraft"
+    },
     "web.labels.heading": {
       "text": "Étiquettes de parcelle",
       "status": "machineDraft"

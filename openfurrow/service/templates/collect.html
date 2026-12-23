@@ -82,6 +82,10 @@
     </div>
     <details data-part="plots">
       <summary>{{ t.text('web.collect.allPlots') }}</summary>
+      <div class="field-row"><label class="field-label" for="collect-find">{{ t.text('web.collect.find') }}</label>
+        <input type="search" id="collect-find" data-part="find" dir="auto" autocomplete="off" inputmode="search"></div>
+      <p class="help">{{ t.text('web.collect.findHelp') }}</p>
+      <p class="help" role="status" data-part="findNone" hidden></p>
       <div class="collect-list" data-part="list"></div>
     </details>
     <details>

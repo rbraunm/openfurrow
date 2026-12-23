@@ -211,14 +211,41 @@ def testANoteAboutAPlotWaitsForAConnectionAndIsKeptWithTheTrial(site, phone):
   assert part(phone, "noteStatus").text_content() == "" and not part(phone, "note").get_attribute("open")
 
 
+def testAPlotIsFoundByAnythingItKnows(site, phone):
+  phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV")
+  waitUntil(phone, "plot", 101)
+  part(phone, "plots").locator("summary").click()
+  plots = part(phone, "list").locator(".collect-plot")
+  assert plots.count() == 12, "every plot to begin with"
+
+  part(phone, "find").fill("203")
+  assert [plots.nth(index).text_content() for index in range(plots.count())] == ["203"], "by its number"
+  treatment = phone.evaluate("trial.plots.find((one) => one.plot === 203).treatment")
+  part(phone, "find").fill(treatment)
+  found = [int(plots.nth(index).text_content()) for index in range(plots.count())]
+  assert 203 in found and len(found) == 3, "by its treatment, one plot a block"
+  part(phone, "find").fill(f"203 {treatment}")
+  assert [plots.nth(index).text_content() for index in range(plots.count())] == ["203"], "both words must fit"
+  part(phone, "find").fill(f"{treatment} zzz")
+  assert plots.count() == 0, "every word must fit, so one that fits nothing leaves nothing"
+  part(phone, "find").fill("zzz")
+  waitUntil(phone, "findNone", "No plot of this trial matches zzz")
+  assert plots.count() == 0
+  part(phone, "find").fill("")
+  assert plots.count() == 12 and part(phone, "findNone").is_hidden()
+  part(phone, "find").fill("203")
+  plots.first.click()
+  waitUntil(phone, "plot", 203), "the plot found is the plot opened"
+
+
 def untilStored(phone, site, settled, tries=60):
   """Wait for the store to hold what the page has sent; the page says it is saved before the server has answered."""
   for _ in range(tries):
-    plots = sorted(one.plotNumber for one in site.workspace.loadObservations("FIELD-1") if one.assessmentCode == "SEV")
-    if settled(plots):
-      return plots
+    found = [one for one in site.workspace.loadObservations("FIELD-1") if one.assessmentCode == "SEV"]
+    if settled(found):
+      return found
     phone.wait_for_timeout(100)
-  raise AssertionError(f"the store still holds {plots}")
+  raise AssertionError(f"the store still holds {[(one.plotNumber, one.value, one.notAvailable) for one in found]}")
 
 
 def testAPlotWithNothingToRecordIsMarkedAndCountedAsDone(site, phone):
@@ -236,7 +263,7 @@ def testAPlotWithNothingToRecordIsMarkedAndCountedAsDone(site, phone):
   waitUntil(phone, "plot", 101)
   assert part(phone, "absent").is_visible() and part(phone, "nothing").get_attribute("aria-pressed") == "true"
   give(phone, "17")
-  waitUntil(phone, "status", "Everything is saved")
+  untilStored(phone, site, lambda found: [one.value for one in found] == [17.0])
   assert held(site) == {101: 17.0}, "a value replaces the mark"
   assert [one.notAvailable for one in site.workspace.loadObservations("FIELD-1") if one.assessmentCode == "SEV"] == [False]
 
@@ -244,11 +271,11 @@ def testAPlotWithNothingToRecordIsMarkedAndCountedAsDone(site, phone):
   waitUntil(phone, "plot", 102)
   part(phone, "nothing").click()
   waitUntil(phone, "plot", 103), "a marked plot is left behind, as a rated one is"
-  untilStored(phone, site, lambda plots: plots == [101, 102])
+  untilStored(phone, site, lambda found: sorted(one.plotNumber for one in found) == [101, 102])
   phone.goto(f"{site.base}/trials/FIELD-1/collect?assessment=SEV&plot=102")
   waitUntil(phone, "plot", 102)
   part(phone, "nothing").click()
-  untilStored(phone, site, lambda plots: plots == [101])
+  untilStored(phone, site, lambda found: sorted(one.plotNumber for one in found) == [101])
 
 
 @pytest.fixture
