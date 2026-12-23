@@ -11680,6 +11680,10 @@
     "web.administration.setting.report.meanIntervals": {
       "text": "Whether the table of treatment means also gives each mean's confidence interval, at the trial's significance level. A mean's own interval says how well it is known; it is not a test between two treatments, which the mean separation is.",
       "status": "humanApproved"
+    },
+    "web.samples.problem.amount": {
+      "text": "How much was taken is a number and the unit it is in: 500 and g, or 1 and kg. Give both, or neither.",
+      "status": "humanApproved"
     }
   }
 }

@@ -11680,6 +11680,10 @@
     "web.administration.setting.report.meanIntervals": {
       "text": "Si le tableau des moyennes par traitement donne aussi l’intervalle de confiance de chaque moyenne, au seuil de l’essai. L’intervalle d’une moyenne dit avec quelle precision elle est connue ; ce n’est pas un test entre deux traitements, ce que fait la separation des moyennes.",
       "status": "machineDraft"
+    },
+    "web.samples.problem.amount": {
+      "text": "La quantite prelevee est un nombre et son unite : 500 et g, ou 1 et kg. Donnez les deux, ou aucun.",
+      "status": "machineDraft"
     }
   }
 }

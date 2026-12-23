@@ -242,3 +242,18 @@ def testTheAPITakesARoundOfSamplesWholeOrNotAtAll(served):
   assert len(workspace.samples("KIT-1")) == 3
   empty = client.post("/api/v1/trials/KIT-1/samples", data=json.dumps([]))
   assert empty.status_code == 400 and "at least one sample" in json.loads(empty.get_data())["error"]
+
+
+def testHalfAnAmountIsSaidPlainlyAndNotInTheSchemasWords(served):
+  """A field technician reads the page, not pydantic: half an amount says what to give, not that a string is short."""
+  workspace, document, client = served
+  form = formWith(text(client.get("/trials/KIT-1/samples")), "sampleCode")
+  refused = client.post("/trials/KIT-1/samples", data=form | {
+    "action": "take", "sampleCode": "S-001", "plotNumber": str(document.layout[0].plotNumber), "material": "grain",
+    "takenOn": "2026-09-14", "takenBy": "R. Ortiz", "amountValue": "500", "amountUnit": "",
+    "assessmentCodes": ["YIELD"]})
+  assert refused.status_code == 400
+  said = html.unescape(text(refused))
+  assert english.text("web.samples.problem.amount") in said
+  assert "String should have at least" not in said
+  assert workspace.samples("KIT-1") == []

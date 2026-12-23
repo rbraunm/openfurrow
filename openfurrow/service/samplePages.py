@@ -27,10 +27,12 @@ def _typed(form, blank: dict) -> dict:
   return {name: form.get(name, "").strip() for name in blank}
 
 
-def _statedSample(typed: dict, assessmentCodes: list[str]) -> dict:
-  """What the form states, as the facts of a sample are written."""
+def _statedSample(typed: dict, assessmentCodes: list[str], said: str = "") -> dict:
+  """What the form states, as the facts of a sample are written; `said` is what to answer for half an amount."""
   amount = None
   if typed["amountValue"] or typed["amountUnit"]:
+    if not (typed["amountValue"] and typed["amountUnit"]):
+      raise SampleError(said or "how much was taken is a number and the unit it is in, e.g. 500 and g")
     amount = {"value": typed["amountValue"], "unit": typed["amountUnit"]}
   return {
     "sampleCode": typed["sampleCode"],
@@ -46,12 +48,12 @@ def _statedSample(typed: dict, assessmentCodes: list[str]) -> dict:
   }
 
 
-def _round(typed: dict, plots: list[int], assessmentCodes: list[str]) -> list[dict]:
+def _round(typed: dict, plots: list[int], assessmentCodes: list[str], said: str = "") -> list[dict]:
   """A sample of every plot of the round, each stating what the one form says and taking the plot's number into its code."""
   return [_statedSample(
     {name: typed.get(name, "") for name in _blankSample} | {
       "sampleCode": f"{typed['prefix']}{number}", "plotNumber": str(number), "subsample": "", "note": ""},
-    assessmentCodes) for number in plots]
+    assessmentCodes, said) for number in plots]
 
 
 def _said(error: Exception) -> str:
@@ -103,13 +105,15 @@ def registerSamplePages(blueprint: Blueprint, workspace: Workspace, translatorOf
         if action == "take":
           context["typedSample"] = _typed(request.form, _blankSample)
           chosen = request.form.getlist("assessmentCodes")
-          workspace.takeSample(trialCode, sampleFrom(_statedSample(context["typedSample"], chosen)))
+          workspace.takeSample(trialCode, sampleFrom(_statedSample(
+            context["typedSample"], chosen, translator.text("web.samples.problem.amount"))))
         elif action == "round":
           context["typedRound"] = _typed(request.form, _blankRound)
           chosen = request.form.getlist("assessmentCodes")
           block = context["typedRound"]["block"]
           plots = context["plots"] if not block else context["plotsOfBlock"].get(int(block), [])
-          workspace.takeSamples(trialCode, [sampleFrom(one) for one in _round(context["typedRound"], plots, chosen)])
+          workspace.takeSamples(trialCode, [sampleFrom(one) for one in _round(
+            context["typedRound"], plots, chosen, translator.text("web.samples.problem.amount"))])
         elif action == "submit":
           context["typedSubmission"] = _typed(request.form, _blankSubmission)
           stated = dict(context["typedSubmission"])

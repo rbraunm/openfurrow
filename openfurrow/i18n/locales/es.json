@@ -11680,6 +11680,10 @@
     "web.administration.setting.report.meanIntervals": {
       "text": "Si la tabla de medias de tratamiento tambien da el intervalo de confianza de cada media, al nivel de significacion del ensayo. El intervalo de una media dice con que precision se conoce; no es una prueba entre dos tratamientos, que es lo que hace la separacion de medias.",
       "status": "machineDraft"
+    },
+    "web.samples.problem.amount": {
+      "text": "Cuanto se tomo es un numero y la unidad en que esta: 500 y g, o 1 y kg. Indique ambos, o ninguno.",
+      "status": "machineDraft"
     }
   }
 }
