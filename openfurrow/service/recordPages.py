@@ -382,7 +382,8 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
         try:
           after = TrialPackage.model_validate(data)
           if not problemsOf:
-            outcome = workspace.editPackage(trialCode, after, frozenset(request.form.getlist("confirm")))
+            outcome = workspace.editPackage(trialCode, after, frozenset(request.form.getlist("confirm")),
+                                            expecting=request.form.get("recordMark") or None)
         except ValidationError as error:
           for found in error.errors():
             name = reading.fieldOf(tuple(found["loc"]))
@@ -412,6 +413,7 @@ def registerRecordPages(blueprint: Blueprint, workspace: Workspace, translatorOf
     takesValues = EditArea.assessments in areas and areas[EditArea.assessments].rule is EditRule.untilFirstValue
     context = {
       "package": package, "part": parts[part], "items": items, "typed": typed, "problemsOf": problemsOf,
+      "recordMark": workspace.recordMarkFor(trialCode),
       "general": general, "consequences": consequences, "refusal": refusal, "outcome": outcome,
       "readOnly": not permitted or len(locks) == len(areas), "locks": locks, "permitted": permitted,
       "permissions": [translator.text(f"web.administration.permission.{name}")

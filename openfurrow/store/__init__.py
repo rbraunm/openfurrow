@@ -20,6 +20,7 @@ from openfurrow.store.repository import (
   replaceWeather,
   savePackage,
   saveObservations,
+  recordMarkOf,
   sessionScope,
   takeWriteLock,
 )
@@ -46,6 +47,7 @@ __all__ = [
   "replaceWeather",
   "savePackage",
   "saveObservations",
+  "recordMarkOf",
   "sessionScope",
   "takeWriteLock",
   "isDatabaseURL",

@@ -55,6 +55,7 @@
 
 <form class="trial-form record-form" method="post"
       action="{{ url_for('web.recordPart', trialCode=package.trial.trialCode, part=part.name, locale=localeArgument) }}">
+  <input type="hidden" name="recordMark" value="{{ recordMark }}">
   {% if not readOnly %}
   <button class="visually-hidden" type="submit" name="save" value="yes" tabindex="-1" aria-hidden="true"></button>
   {% endif %}

@@ -87,6 +87,7 @@ from openfurrow.editing import (
   Editing,
   EditOutcome,
   EditRefused,
+  Phrase,
   TrialState as _TrialState,
   areasChanged as _areasChanged,
   changesBetween as _changesBetween,
@@ -444,6 +445,7 @@ from openfurrow.store import (
   readAgain as _readAgain,
   savePackage as _savePackage,
   saveObservations as _saveObservations,
+  recordMarkOf as _recordMarkOf,
   sessionScope as _sessionScope,
   takeWriteLock as _takeWriteLock,
 )
@@ -1833,10 +1835,23 @@ class Workspace(AcrossTrialsOperations, AnalysisRunOperations, AnalysisFileOpera
         for area in EditArea
       }, state)
 
-  def editPackage(self, trialCode: str, package: TrialPackage, confirmed: frozenset[str] = frozenset()) -> EditOutcome:
-    """Replace a stored trial's package with another of the same trial, as importing the changed document would."""
+  def recordMarkFor(self, trialCode: str) -> str:
+    """The mark the trial's record has now, which an editor reads before it changes it and gives back when it writes."""
+    with self._acting(Permission.view, f"trial:{trialCode}") as session:
+      return _recordMarkOf(session, trialCode)
+
+  def editPackage(self, trialCode: str, package: TrialPackage, confirmed: frozenset[str] = frozenset(),
+                  expecting: str | None = None) -> EditOutcome:
+    """Replace a stored trial's package with another of the same trial, as importing the changed document would.
+
+    `expecting` is the record's mark as the editor read it; where the record has been written since, nothing is
+    changed and the editor is told, rather than writing over what somebody else put there.
+    """
     scope = f"trial:{trialCode}"
     with self._acting(Permission.view, scope) as session:
+      _takeWriteLock(session, trialCode)
+      if expecting is not None and _recordMarkOf(session, trialCode) != expecting:
+        raise EditRefused(Phrase("web.record.outOfDate"))
       before = _loadPackage(session, trialCode)
       layout = self._layoutIn(session, before)
       observations = _loadObservations(session, trialCode)

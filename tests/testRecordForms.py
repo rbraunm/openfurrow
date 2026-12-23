@@ -510,3 +510,21 @@ def testEveryFieldOfTheSchemaIsOnAPageAndEveryFieldAndChoiceHasAName():
   assert {key for key in keys if key.startswith("editing.rule.")} == {f"editing.rule.{rule.value}" for rule in EditRule}
   assert {key for key in keys if key.startswith("web.administration.setting.editing.")} == {
     f"web.administration.setting.editing.{name}" for name in [*(area.value for area in EditArea), "changeReason"]}
+
+
+def testAnEditOfARecordSomebodyElseChangedSavesNothingAndSaysSo(setup):
+  """Two people open the same part; the second is told rather than writing over the first's words."""
+  store, client, _ = setup
+  ana = RecordPages(client, trialCode)
+  ben = RecordPages(client, trialCode)
+  anaPage, benPage = ana.show("details"), ben.show("details")
+  ana.save("details", {"trial.objective": "What Ana typed"}, page=anaPage)
+  refused = ben.send("details", {"trial.site": "What Ben typed"}, page=benPage)
+  assert refused.status_code == 409
+  assert loadCatalog(sourceLocale).text("web.record.outOfDate") in text(refused)
+  held = store.loadPackage(trialCode).trial
+  assert held.objective == "What Ana typed" and held.site != "What Ben typed"
+  # Opening the page again shows the record as it stands, and saving then works.
+  ben.save("details", {"trial.site": "What Ben typed"})
+  assert store.loadPackage(trialCode).trial.site == "What Ben typed"
+  assert store.loadPackage(trialCode).trial.objective == "What Ana typed"

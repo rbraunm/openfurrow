@@ -458,6 +458,14 @@ class _Remembered:
 _remembered = _Remembered(300)
 
 
+def recordMarkOf(session: Session, trialCode: str) -> str:
+  """The mark a trial's record has now; it is drawn afresh whenever the package or the layout is written."""
+  mark = session.execute(select(TrialRow.recordMark).where(TrialRow.trialCode == trialCode)).scalar_one_or_none()
+  if mark is None:
+    raise TrialNotFoundError(f"trial '{trialCode}' not found")
+  return mark
+
+
 def takeWriteLock(session: Session, trialCode: str) -> None:
   """Make this transaction the writer of a trial before it reads what it is about to add to.
 
