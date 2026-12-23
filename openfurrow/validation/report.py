@@ -44,7 +44,10 @@ def validationReport(outcomes: list[CaseOutcome], environment: dict[str, str] | 
     lines += [
       "## Independent implementations", "",
       "The project's tests also compare with other software, on these data and on generated trials: the analyses of variance, least-squares means and "
-      "their errors with statsmodels and R; the t, F, normal and studentized range distributions, Dunnett's test and the assumption tests with scipy. "
+      "their errors with statsmodels and R; the t, F, normal and studentized range distributions, Dunnett's test and the assumption tests with scipy; "
+      "the log-logistic dose-response curves with R's drc and minpack.lm; the quantal curves of a count out of a whole with R's glm, binomial and "
+      "quasibinomial on the probit and the logit scale, and with MASS's dose.p, on the beetle mortality of Bliss (1935) as Table 7.2 of Dobson (2001) "
+      "prints it (`scripts/quantalOracle.R` computes that comparison). "
       "`openfurrow validate --with-r` makes the comparison with R on a machine that has it.", "",
       "SAS has not been used for any comparison: the project has no licence. `openfurrow export --analysis` writes a SAS program for whoever does.", ""]
   return "\n".join(lines)
