@@ -27,6 +27,7 @@ from openfurrow.service.brapiRoutes import brapiPrefix, registerBrAPIRoutes
 from openfurrow.service.givenValues import GivenValues
 from openfurrow.service.openapi import registerOpenAPI
 from openfurrow.service.deviationRoutes import registerDeviationRoutes
+from openfurrow.service.sampleRoutes import registerSampleRoutes
 from openfurrow.service.registryRoutes import registerRegistryRoutes
 from openfurrow.service.providerRoutes import installProvisioning
 from openfurrow.service.responsibilityPages import recordReadings, registerResponsibilityRoutes
@@ -44,6 +45,7 @@ from openfurrow.workspace import (
   DeviationError,
   EditRefused,
   PlotNoteError,
+  SampleError,
   ReasonNeeded,
   ValueConflict,
   ExchangeError,
@@ -72,6 +74,7 @@ def createApp(databasePath: str, config: OpenFurrowConfig | None = None) -> Flas
   _registerErrorHandlers(application)
   _registerRoutes(application, workspace, settings)
   registerDeviationRoutes(application, workspace, _json)
+  registerSampleRoutes(application, workspace, _json)
   registerResponsibilityRoutes(application, workspace, _json)
   registerBrAPIRoutes(application, workspace)
   recordReadings(application, workspace)
@@ -189,6 +192,10 @@ def _registerErrorHandlers(application: Flask) -> None:
 
   @application.errorhandler(PlotNoteError)
   def plotNoteFailure(error: PlotNoteError) -> Response:
+    return _error(str(error), 400)
+
+  @application.errorhandler(SampleError)
+  def sampleFailure(error: SampleError) -> Response:
     return _error(str(error), 400)
 
   @application.errorhandler(MessageError)

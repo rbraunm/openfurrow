@@ -31,6 +31,7 @@ from openfurrow.received import ReceivedFile
 from openfurrow.retention import PruneReport, RetentionStatus
 from openfurrow.schema import Deviation, Observation, TrialDocument, TrialLayout, TrialPackage
 from openfurrow.schema.deviation import DeviationFacts, Withdrawal
+from openfurrow.schema.sample import Sample, Submission
 from openfurrow.schema.plotNote import PlotNote, PlotNoteFacts
 from openfurrow.schema.product import Product
 from openfurrow.schema.protocol import Protocol
@@ -74,6 +75,7 @@ _place = {"place": (str, "The place the trial goes in, a path such as station/fu
 _locale = {"locale": (str, "The report's language, such as en-US, es, fr or ar.")}
 _file = "application/octet-stream"
 _deviation = {"type": "object", "properties": {"trialCode": _text, "deviation": Deviation, "contentHash": _hash}, "required": ["trialCode", "deviation", "contentHash"]}
+_submission = {"type": "object", "properties": {"trialCode": _text, "submission": Submission}, "required": ["trialCode", "submission"]}
 
 operations: dict[str, Operation] = {
   "openAPIDocument": Operation("The API", "This document.", {"type": "object"}, public=True),
@@ -182,6 +184,20 @@ operations: dict[str, Operation] = {
   "listPlotNotes": Operation("The record", "What people wrote at single plots; a note changes no value and excludes nothing.", list[PlotNote]),
   "recordPlotNote": Operation("The record", "Write a note about a plot; it takes the next number. Whoever may enter a value may write one.",
                               {"type": "object", "properties": {"trialCode": _text, "note": PlotNote}, "required": ["trialCode", "note"]}, 201, PlotNoteFacts),
+  "listSamples": Operation("The record", "What was taken from a plot for a laboratory to determine.", list[Sample]),
+  "takeSample": Operation("The record", "Record a sample taken from one plot. Whoever may enter a value may take one.",
+                          {"type": "object", "properties": {"trialCode": _text, "sample": Sample}, "required": ["trialCode", "sample"]}, 201, Sample),
+  "listSubmissions": Operation("The record", "The sets of samples sent to laboratories, and what came back.", list[Submission]),
+  "submitSamples": Operation("The record", "Record that samples went to a laboratory; a sample is sent once.",
+                             _submission, 201, Submission),
+  "recordLaboratoryReceipt": Operation("The record", "Record the day a laboratory said it had the samples.", _submission,
+                                       takes=_facts(receivedOn=_text)),
+  "recordLaboratoryReport": Operation("The record", "Record the day a laboratory reported, and the reference of its report.", _submission,
+                                      takes={"type": "object", "properties": {"reportedOn": _text, "reportReference": _text}, "required": ["reportedOn"]}),
+  "recordLaboratoryResults": Operation("The record", "Write a laboratory's results onto the plots its samples came from; the submission must be recorded as reported.",
+                                       _facts(trialCode=_text, submissionCode=_text, values={"type": "integer"}),
+                                       takes={"type": "object", "properties": {
+                                         "results": {"type": "object", "additionalProperties": {"type": "object"}}, "reason": _text}, "required": ["results"]}),
   "listAttachments": Operation("The record", "Photographs and documents kept with the trial.", list[Attachment]),
   "addAttachment": Operation("The record", "Keep the request's body as a file of the trial.", Attachment, 201, _file, {
     "fileName": (str, "Its name."), "caption": (str, "What it shows."), "takenOn": (str, "The day it is of, YYYY-MM-DD."), "plot": (int, "The plot it is of."),

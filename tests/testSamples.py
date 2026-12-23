@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from analysisDocuments import codes, documentOf
 from openfurrow import Sample, SampleError, Submission, TrialDocument, Workspace, contentHash
+from openfurrow.cli.main import main
 from openfurrow.identity import Actor, RoleAssignment
 from openfurrow.identity.model import ActorKind
 from openfurrow.schema.sample import samplesAwaited, samplesHeld, submissionOfSample
@@ -362,3 +363,57 @@ def testATrialWithNoSampleHasNoSuchSection(newStore):
   trialIn(workspace)
   assert "Samples and laboratories" not in workspace.buildReport("KIT-1")
   workspace.close()
+
+
+def testTheCommandLineTakesSendsAndReadsResults(newStore, tmp_path, capsys):
+  location = newStore("samplesCli")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = trialIn(workspace)
+  plot = document.layout[0].plotNumber
+  workspace.close()
+  assert main(["sample", "list", location, "KIT-1"]) == 0
+  assert "(no samples)" in capsys.readouterr().out
+  assert main(["sample", "take", location, "KIT-1", "S-001", "--plot", str(plot), "--material", "grain",
+               "--on", "2026-09-14", "--by", "R. Ortiz", "--amount", "500 g", "--determines", "YIELD"]) == 0
+  assert "Took sample 'S-001'" in capsys.readouterr().out
+  assert main(["sample", "send", location, "KIT-1", "L-1", "--laboratory", "State Seed Laboratory",
+               "--on", "2026-09-16", "--by", "R. Ortiz", "--samples", "S-001"]) == 0
+  assert "to State Seed Laboratory as 'L-1'" in capsys.readouterr().out
+  assert main(["sample", "received", location, "KIT-1", "L-1", "--on", "2026-09-18"]) == 0
+  capsys.readouterr()
+  assert main(["sample", "reported", location, "KIT-1", "L-1", "--on", "2026-10-02", "--reference", "SSL-2026-4471"]) == 0
+  assert "SSL-2026-4471" in capsys.readouterr().out
+  path = tmp_path / "results.csv"
+  path.write_text("Sample,YIELD" + chr(10) + "S-001,4.20" + chr(10), encoding="utf-8")
+  assert main(["sample", "results", location, "KIT-1", "L-1", str(path), "--reason", "SSL-2026-4471"]) == 0
+  assert "Recorded 1 value(s)" in capsys.readouterr().out
+  assert main(["sample", "list", location, "KIT-1"]) == 0
+  listed = capsys.readouterr().out
+  assert "S-001" in listed and "reported 2026-10-02" in listed
+  later = Workspace.open(location, Actor.operator("t"))
+  values = {one.plotNumber: one.value for one in later.loadObservations("KIT-1") if one.assessmentCode == "YIELD"}
+  assert values[plot] == 4.2
+  later.close()
+
+
+def testTheCommandLineRefusesABadDayAndAStrayPlot(newStore, capsys):
+  location = newStore("samplesCliRefused")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  trialIn(workspace)
+  workspace.close()
+  assert main(["sample", "take", location, "KIT-1", "S-001", "--plot", "999999", "--material", "grain",
+               "--on", "2026-09-14", "--by", "R. Ortiz", "--determines", "YIELD"]) == 1
+  assert "is not in the trial" in capsys.readouterr().err
+  assert main(["sample", "received", location, "KIT-1", "L-1", "--on", "the Tuesday"]) == 1
+  assert "is no day" in capsys.readouterr().err
+
+
+def testTheTrialShowsItsSamples(newStore, capsys):
+  location = newStore("samplesCliShow")
+  workspace = Workspace.create(location, Actor.operator("t"))
+  document = trialIn(workspace)
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=document.layout[0].plotNumber))
+  workspace.close()
+  assert main(["info", location, "KIT-1"]) == 0
+  shown = capsys.readouterr().out
+  assert "Samples:" in shown and "S-001" in shown and "held here" in shown

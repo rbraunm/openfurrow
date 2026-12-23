@@ -15,6 +15,7 @@ from pathlib import Path
 from openfurrow.analysis import PlannedDesign, ReplicationQuestion, planReplications
 from openfurrow.analysisRuns import RunError
 from openfurrow.cli.deviations import addDeviationCommands, deviationLines
+from openfurrow.cli.samples import addSampleCommands, sampleLines
 from openfurrow.cli.exchange import addExchangeCommands
 from openfurrow.cli.keeping import addKeepingCommands
 from openfurrow.cli.plotNotes import addPlotNoteCommands, plotNoteLines
@@ -46,6 +47,7 @@ from openfurrow.workspace import (
   MessageError,
   NotPermitted,
   ObservationImportError,
+  SampleError,
   StoreError,
   TaskError,
   WeatherFileError,
@@ -71,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
   except (
     StoreError, ExchangeError, ObservationImportError, AnalysisError, MessageError,
     ValidationError, OSError, json.JSONDecodeError, WeatherFileError, SettingError, ScopeError, IdentityError,
-    NotPermitted, TaskError, RunError, DeploymentError, RetentionError, EditRefused, DeviationError,
+    NotPermitted, TaskError, RunError, DeploymentError, RetentionError, EditRefused, DeviationError, SampleError,
   ) as error:
     print(f"error: {error}", file=sys.stderr)
     return 1
@@ -314,6 +316,7 @@ def _buildParser() -> argparse.ArgumentParser:
   retentionRelease.set_defaults(handler=_commandRetentionRelease)
 
   addDeviationCommands(sub)
+  addSampleCommands(sub)
   addKeepingCommands(sub)
   addRegistryCommands(sub)
   addRecordCommands(sub)
@@ -1272,6 +1275,11 @@ def _commandInfo(args) -> int:
   if notes:
     print("Notes from the field:")
     for line in notes:
+      print(f"  {line}")
+  samples = sampleLines(workspace, args.trialCode)
+  if samples:
+    print("Samples:")
+    for line in samples:
       print(f"  {line}")
   print(f"Content hash: {workspace.contentHashFor(args.trialCode)}")
   return 0

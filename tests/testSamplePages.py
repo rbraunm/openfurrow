@@ -2,6 +2,7 @@
 """The pages a sample is taken on, sent from, and the laboratory's file read in on."""
 
 import html
+import json
 
 import pytest
 
@@ -120,3 +121,58 @@ def testAResultsPostWithoutAFileSaysSo(served):
                         content_type="multipart/form-data")
   assert refused.status_code == 400
   assert english.text("web.samples.problem.noFile") in text(refused)
+
+
+def testTheAPITakesSamplesSendsThemAndBringsTheResultsBack(served):
+  workspace, document, client = served
+  plot = document.layout[0].plotNumber
+  samples = "/api/v1/trials/KIT-1/samples"
+  assert json.loads(client.get(samples).get_data()) == []
+  taken = client.post(samples, data=json.dumps({
+    "sampleCode": "S-001", "plotNumber": plot, "material": "grain", "takenOn": "2026-09-14",
+    "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]}))
+  assert taken.status_code == 201 and json.loads(taken.get_data())["sample"]["sampleCode"] == "S-001"
+  assert [one["sampleCode"] for one in json.loads(client.get(samples).get_data())] == ["S-001"]
+
+  submissions = "/api/v1/trials/KIT-1/submissions"
+  sent = client.post(submissions, data=json.dumps({
+    "submissionCode": "L-1", "laboratory": "State Seed Laboratory", "sentOn": "2026-09-16",
+    "sentBy": "R. Ortiz", "sampleCodes": ["S-001"]}))
+  assert sent.status_code == 201 and json.loads(sent.get_data())["submission"]["sampleCodes"] == ["S-001"]
+
+  results = f"{submissions}/L-1/results"
+  tooEarly = client.post(results, data=json.dumps({"results": {"S-001": {"YIELD": 4.2}}}))
+  assert tooEarly.status_code == 400 and "not recorded as reported" in json.loads(tooEarly.get_data())["error"]
+  assert client.post(f"{submissions}/L-1/receipt", data=json.dumps({"receivedOn": "2026-09-18"})).status_code == 200
+  reported = client.post(f"{submissions}/L-1/report", data=json.dumps({
+    "reportedOn": "2026-10-02", "reportReference": "SSL-2026-4471"}))
+  assert reported.status_code == 200 and json.loads(reported.get_data())["submission"]["reportReference"] == "SSL-2026-4471"
+  written = client.post(results, data=json.dumps({
+    "results": {"S-001": {"YIELD": 4.2}}, "reason": "State Seed Laboratory SSL-2026-4471"}))
+  assert written.status_code == 200 and json.loads(written.get_data())["values"] == 1
+  values = {one.plotNumber: one.value for one in workspace.loadObservations("KIT-1") if one.assessmentCode == "YIELD"}
+  assert values[plot] == 4.2
+
+
+def testTheAPIRefusesASampleOfNoPlotAndASubmissionOfNoSample(served):
+  workspace, document, client = served
+  stray = client.post("/api/v1/trials/KIT-1/samples", data=json.dumps({
+    "sampleCode": "S-001", "plotNumber": 999999, "material": "grain", "takenOn": "2026-09-14",
+    "takenBy": "R. Ortiz", "assessmentCodes": ["YIELD"]}))
+  assert stray.status_code == 400 and "is not in the trial" in json.loads(stray.get_data())["error"]
+  unknown = client.post("/api/v1/trials/KIT-1/submissions", data=json.dumps({
+    "submissionCode": "L-1", "laboratory": "State Seed Laboratory", "sentOn": "2026-09-16",
+    "sentBy": "R. Ortiz", "sampleCodes": ["S-404"]}))
+  assert unknown.status_code == 400 and "is not a sample of this trial" in json.loads(unknown.get_data())["error"]
+  assert client.get("/api/v1/trials/NOPE/samples").status_code == 404
+  assert client.post("/api/v1/trials/KIT-1/samples", data=b"not json").status_code == 400
+  assert workspace.samples("KIT-1") == []
+
+
+def testTheDocumentOverTheAPICarriesTheSamples(served):
+  workspace, document, client = served
+  workspace.takeSample("KIT-1", sampleOf(plotNumber=document.layout[0].plotNumber))
+  workspace.submitSamples("KIT-1", submissionOf())
+  told = json.loads(client.get("/api/v1/trials/KIT-1/document").get_data())
+  assert [one["sampleCode"] for one in told["samples"]] == ["S-001"]
+  assert [one["submissionCode"] for one in told["submissions"]] == ["L-1"]
